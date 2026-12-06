@@ -24,6 +24,7 @@ jobs:
       - run: npm test
       - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
+      - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
       - run: node packages/cli/index.js plan . > "$RUNNER_TEMP/cryptobridge-plan.json"
       - if: matrix.node == 24
         run: node packages/cli/index.js lab 5
@@ -71,14 +72,21 @@ jobs:
             docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$dir:/data" "$image" "$@"
           }
           cdx validate --input-file /data/original.json --input-version v1_6 --fail-on-errors
+          node scripts/cbom-fixture.js --xml > "$dir/native.xml"
+          cdx validate --input-file /data/native.xml --input-version v1_6 --fail-on-errors
+          python3 scripts/cbom-xml-projection.py "$dir/native.xml" > "$dir/native-projection.json"
+          node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/native-projection.json" | tee "$dir/result.json"
           cdx convert --input-file /data/original.json --output-file /data/converted.xml --output-format xml --output-version v1_6
-          if ! cdx validate --input-file /data/converted.xml --input-version v1_6 --fail-on-errors; then
-            nl -ba "$dir/converted.xml" | sed -n '1,80p'
-            exit 1
+          if cdx validate --input-file /data/converted.xml --input-version v1_6 --fail-on-errors > "$dir/converter-validation.txt" 2>&1; then
+            cdx convert --input-file /data/converted.xml --output-file /data/roundtrip.json --output-format json --output-version v1_6
+            cdx validate --input-file /data/roundtrip.json --input-version v1_6 --fail-on-errors
+            node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/roundtrip.json"
+          else
+            cat "$dir/converter-validation.txt"
+            grep -F "the 'xsi:nil' attribute must not be present" "$dir/converter-validation.txt"
+            grep -F '<executionEnvironment xsi:nil="true"' "$dir/converted.xml"
+            echo '::warning::Known CycloneDX CLI conversion defect reproduced; external round-trip remains unsupported'
           fi
-          cdx convert --input-file /data/converted.xml --output-file /data/roundtrip.json --output-format json --output-version v1_6
-          cdx validate --input-file /data/roundtrip.json --input-version v1_6 --fail-on-errors
-          node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/roundtrip.json" | tee "$dir/result.json"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
