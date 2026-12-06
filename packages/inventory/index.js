@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { readSource } from '../core/read-source.js';
+import { dependencyGraph, traceDependencies } from './graph.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
@@ -13,7 +14,7 @@ function safeRange(value) {
 }
 
 export async function inventory(root) {
-  const result = { dependencies: [], resolved: [], warnings: [] };
+  const result = { dependencies: [], resolved: [], warnings: [], graph: null };
   try {
     const manifest = JSON.parse(await readSource(join(root, 'package.json'), 1024 * 1024));
     for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
@@ -44,6 +45,26 @@ export async function inventory(root) {
       });
     }
     result.resolved.sort((a, b) => a.location < b.location ? -1 : a.location > b.location ? 1 : 0);
+    if (Object.hasOwn(lock.packages, '')) {
+      try {
+        const graph = dependencyGraph(lock);
+        result.graph = {
+          packageCount: graph.nodes.length,
+          edgeCount: graph.edges.length,
+          unresolvedCount: graph.unresolved.length,
+          unsupportedCount: graph.unsupported.length,
+          traces: traceDependencies(graph, result.resolved.map(item => item.location)),
+          scope: graph.scope
+        };
+        if (graph.unresolved.length || graph.unsupported.length) {
+          result.warnings.push('Dependency graph contains unresolved or unsupported entries');
+        }
+      } catch {
+        result.warnings.push('Dependency graph could not be constructed within supported limits');
+      }
+    } else {
+      result.warnings.push('Lockfile root package entry missing; dependency graph unavailable');
+    }
   } catch (error) {
     if (error.code !== 'ENOENT') result.warnings.push('npm lockfile could not be read or parsed');
   }
