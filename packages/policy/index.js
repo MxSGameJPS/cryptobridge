@@ -16,10 +16,10 @@ export const policy = Object.freeze({
   })
 });
 
-export function evaluate(findings) {
+export function evaluate(findings, activePolicy = policy) {
   return findings.map(finding => ({
     ...finding,
-    status: Object.hasOwn(policy.statuses, finding.algorithm)
-      ? policy.statuses[finding.algorithm] : 'unknown'
+    status: Object.hasOwn(activePolicy.statuses, finding.algorithm)
+      ? activePolicy.statuses[finding.algorithm] : 'unknown'
   }));
 }
