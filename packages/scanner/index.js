@@ -1,7 +1,7 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { readSource } from '../core/read-source.js';
-import { analyzeSource } from './semantic.js';
+import { analyzeSource, createSourceResolver } from './semantic.js';
 import { rules } from './rules.js';
 
 const excluded = new Set(['node_modules', '.git', '.next', 'dist', 'coverage']);
@@ -9,6 +9,7 @@ const sourceExtension = /\.(?:js|jsx|mjs|cjs|ts|tsx)$/i;
 const maxFileBytes = 1024 * 1024;
 const maxEntries = 50000;
 const maxDepth = 64;
+const maxSourceBytes = 32 * 1024 * 1024;
 
 export async function scan(root) {
   const entry = await lstat(root);
@@ -16,6 +17,8 @@ export async function scan(root) {
   const findings = [];
   const skipped = [];
   const operations = [];
+  const sources = new Map();
+  let sourceBytes = 0;
   const semanticSkipped = [];
   const coverage = { filesRead: 0, filesParsed: 0, entriesVisited: 0, excludedDirectories: 0, symbolicLinks: 0, truncated: false };
   const display = path => relative(root, path).split('\\').join('/');
@@ -53,15 +56,16 @@ export async function scan(root) {
       } else if (entry.isFile() && sourceExtension.test(entry.name)) {
         try {
           const source = await readSource(path, maxFileBytes);
-          coverage.filesRead++;
-          try {
-            const semantic = analyzeSource(display(path), source);
-            operations.push(...semantic.operations);
-            if (semantic.status === 'parsed') coverage.filesParsed++;
-            else semanticSkipped.push({ file: display(path), reason: semantic.status });
-          } catch {
-            semanticSkipped.push({ file: display(path), reason: 'analysis-error' });
+          const bytes = Buffer.byteLength(source, 'utf8');
+          if (sourceBytes + bytes > maxSourceBytes) {
+            coverage.truncated = true;
+            skipped.push(display(path));
+            stopped = true;
+            break;
           }
+          sourceBytes += bytes;
+          sources.set(display(path), source);
+          coverage.filesRead++;
           for (const [index, line] of source.split(/\r?\n/).entries()) {
             for (const rule of rules) {
               const match = rule.pattern.exec(line);
@@ -83,5 +87,17 @@ export async function scan(root) {
   }
 
   await walk(root, 0);
+  const lookup = createSourceResolver(sources);
+  for (const [file, source] of sources) {
+    try {
+      const semantic = analyzeSource(file, source, lookup);
+      for (const operation of semantic.operations) operations.push(operation);
+      if (semantic.status === 'parsed') coverage.filesParsed++;
+      else semanticSkipped.push({ file, reason: semantic.status });
+    } catch {
+      semanticSkipped.push({ file, reason: 'analysis-error' });
+    }
+  }
+  coverage.sourceBytes = sourceBytes;
   return { findings, operations, skipped, semanticSkipped, coverage };
 }
