@@ -5,8 +5,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [
   'packages/bridge/index.js',
+  'packages/bridge/index.d.ts',
   'packages/providers/node.js',
+  'packages/providers/node.d.ts',
   'packages/providers/index.js',
+  'packages/providers/index.d.ts',
   'doc/runtime.html',
   'doc/styles.css',
   'SECURITY.md'
@@ -26,7 +29,8 @@ export async function buildRuntimePackage(destination) {
       './bridge': './packages/bridge/index.js',
       './providers/node': './packages/providers/node.js'
     },
-    files: ['index.js', ...files]
+    types: './index.d.ts',
+    files: ['index.js', 'index.d.ts', ...files]
   };
   await mkdir(destination);
   for (const file of files) {
@@ -38,6 +42,13 @@ export async function buildRuntimePackage(destination) {
     "export { createBridge } from './packages/bridge/index.js';",
     "export { nodeProvider } from './packages/providers/node.js';",
     "export { capabilities } from './packages/providers/index.js';",
+    ''
+  ].join('\n'));
+  await writeFile(join(destination, 'index.d.ts'), [
+    "export * from './packages/bridge/index.js';",
+    "export { nodeProvider } from './packages/providers/node.js';",
+    "export { capabilities } from './packages/providers/index.js';",
+    "export type { Capabilities } from './packages/providers/index.js';",
     ''
   ].join('\n'));
   await writeFile(join(destination, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
