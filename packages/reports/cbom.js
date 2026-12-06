@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 const primitives = new Map([
   ['MD5', 'hash'], ['SHA-1', 'hash'], ['SHA-256', 'hash'],
   ['SHA-384', 'hash'], ['SHA-512', 'hash'], ['Ed25519', 'signature'],
-  ['X25519', 'key-agreement'], ['ML-KEM', 'kem'], ['ML-DSA', 'signature'],
+  ['X25519', 'key-agree'], ['ML-KEM', 'kem'], ['ML-DSA', 'signature'],
   ['SLH-DSA', 'signature'], ['HMAC', 'mac'], ['AES-GCM', 'ae'], ['AES-CBC', 'block-cipher']
 ]);
 
