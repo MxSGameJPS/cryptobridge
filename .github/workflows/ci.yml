@@ -75,10 +75,13 @@ jobs:
           dir="$RUNNER_TEMP/acvp"
           mkdir -p "$dir"
           revision=975de31eb83d87039ec88934fdc47d8c312b892d
-          for name in ML-DSA-keyGen-FIPS204 ML-KEM-keyGen-FIPS203; do
+          for name in ML-DSA-keyGen-FIPS204 ML-KEM-keyGen-FIPS203 ML-DSA-sigVer-FIPS204 ML-KEM-encapDecap-FIPS203; do
             curl --fail --silent --show-error --location --max-time 60 --retry 2 "https://raw.githubusercontent.com/usnistgov/ACVP-Server/$revision/gen-val/json-files/$name/internalProjection.json" -o "$dir/$name.json"
           done
           node scripts/acvp-keygen.js "$dir" "$RUNNER_TEMP/pq-reference/node_modules/@noble/post-quantum"
+      - name: NIST ACVP operation vectors
+        shell: bash
+        run: node scripts/acvp-operations.js "$RUNNER_TEMP/acvp" "$RUNNER_TEMP/pq-reference/node_modules/@noble/post-quantum"
       - name: Independent implementation interoperability
         shell: bash
         run: |
