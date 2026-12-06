@@ -1,6 +1,7 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { readSource } from '../core/read-source.js';
+import { analyzeSource } from './semantic.js';
 import { rules } from './rules.js';
 
 const excluded = new Set(['node_modules', '.git', '.next', 'dist', 'coverage']);
@@ -14,7 +15,9 @@ export async function scan(root) {
   if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Expected a directory');
   const findings = [];
   const skipped = [];
-  const coverage = { filesRead: 0, entriesVisited: 0, excludedDirectories: 0, symbolicLinks: 0, truncated: false };
+  const operations = [];
+  const semanticSkipped = [];
+  const coverage = { filesRead: 0, filesParsed: 0, entriesVisited: 0, excludedDirectories: 0, symbolicLinks: 0, truncated: false };
   const display = path => relative(root, path).split('\\').join('/');
   let stopped = false;
 
@@ -51,6 +54,14 @@ export async function scan(root) {
         try {
           const source = await readSource(path, maxFileBytes);
           coverage.filesRead++;
+          try {
+            const semantic = analyzeSource(display(path), source);
+            operations.push(...semantic.operations);
+            if (semantic.status === 'parsed') coverage.filesParsed++;
+            else semanticSkipped.push({ file: display(path), reason: semantic.status });
+          } catch {
+            semanticSkipped.push({ file: display(path), reason: 'analysis-error' });
+          }
           for (const [index, line] of source.split(/\r?\n/).entries()) {
             for (const rule of rules) {
               const match = rule.pattern.exec(line);
@@ -72,5 +83,5 @@ export async function scan(root) {
   }
 
   await walk(root, 0);
-  return { findings, skipped, coverage };
+  return { findings, operations, skipped, semanticSkipped, coverage };
 }
