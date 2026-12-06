@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { createPublicKey, verify, createHash } from 'node:crypto';
+import { createPublicKey, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { createBridge } from '../packages/bridge/index.js';
+
+const bridge = createBridge({ allowedSuites: ['ml-dsa-65'] });
 const [directory, referenceDirectory] = process.argv.slice(2);
 if (!directory || !referenceDirectory) throw new Error('Supply fixture and reference package directories');
 const load = name => import(pathToFileURL(join(resolve(referenceDirectory), name)).href);
@@ -39,7 +42,7 @@ for (const vector of signatures) {
   const signature = hex(vector.signature, 3309);
   const context = hex(vector.context);
   assert.ok(context.length <= 255);
-  assert.equal(verify(null, message, { key, context }, signature), vector.testPassed, 'Native sigVer tcId ' + vector.tcId);
+  assert.equal(bridge.verify('ml-dsa-65', key, message, signature, context), vector.testPassed, 'Native sigVer tcId ' + vector.tcId);
   assert.equal(ml_dsa65.verify(signature, message, raw, { context }), vector.testPassed, 'Reference sigVer tcId ' + vector.tcId);
   if (vector.testPassed) accepted++;
   else rejected++;
