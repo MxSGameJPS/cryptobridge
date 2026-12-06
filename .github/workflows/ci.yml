@@ -190,15 +190,7 @@ jobs:
           npm pack "$runtime" --ignore-scripts --json --pack-destination "$out" > "$out/runtime-pack.json"
           runtime_archive="$out/$(node -p "require('$runtime/package.json').name + '-' + require('$runtime/package.json').version + '.tgz'")"
           tar -tzf "$runtime_archive" > "$out/runtime-package-files.txt"
-          if grep -Ev '^package/(package\.json|index\.js|SECURITY\.md|packages/bridge/index\.js|packages/providers/(index|node)\.js|doc/(runtime\.html|styles\.css))
-          printf '%s\n' "$GITHUB_SHA" > commit.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: cryptobridge-preview-${{ github.sha }}
-          path: ${{ runner.temp }}/package-preview/
-          if-no-files-found: error
-          retention-days: 14
- "$out/runtime-package-files.txt"; then
+          if grep -Ev '^package/(package\.json|index\.js|SECURITY\.md|packages/bridge/index\.js|packages/providers/(index|node)\.js|doc/(runtime\.html|styles\.css))$' "$out/runtime-package-files.txt"; then
             echo 'Unexpected files in runtime package'
             exit 1
           fi
