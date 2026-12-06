@@ -22,10 +22,10 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 | --- | --- |
 | Scanner | Lexical indicators and selected static calls resolved through AST |
 | Inventory | Selected declarations and resolved npm lockfile entries |
-| Policy | Versioned review classifications |
+| Policy | Versioned review classifications and explicit custom policies |
 | Migration | Manual migration guidance; approval required |
 | Providers | Runtime capability enumeration only |
-| CLI | JSON reports and local commands |
+| CLI | JSON reports, policy checks and report comparison |
 
 ## Getting started
 
@@ -37,9 +37,10 @@ npm test
 npm run scan -- scan .
 npm run scan -- plan .
 npm run scan -- capabilities
+npm run scan -- check . --policy policies/example.json
 ```
 
-Replace the scan or plan target with your project directory. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
+Replace the scan, plan or check target with your project directory. Use an explicit policy for check; example.json is illustrative, not a universal security policy. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
 
 ## Vision
 
