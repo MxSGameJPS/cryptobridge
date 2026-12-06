@@ -20,12 +20,19 @@ function hex(value, length) {
   return Buffer.from(value, 'hex');
 }
 
+const fixtureDigests = new Map([
+  ['ML-DSA-sigVer-FIPS204', '47cdd6314c7f746d02421ffcba89d4dbc7bb875ac49e07a029fdfc26fba55437'],
+  ['ML-KEM-encapDecap-FIPS203', 'a556952ce869bb89c3a3196a701dad89647c193a34c86eafb61a9d710d5b810f']
+]);
+
 async function groups(name) {
   const bytes = await readFile(join(directory, name + '.json'));
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  assert.equal(sha256, fixtureDigests.get(name), 'Fixture digest mismatch: ' + name);
   const json = JSON.parse(bytes);
   const data = Array.isArray(json) ? json.find(item => Array.isArray(item.testGroups)) : json;
   assert.ok(data?.testGroups);
-  return { groups: data.testGroups, sha256: createHash('sha256').update(bytes).digest('hex') };
+  return { groups: data.testGroups, sha256 };
 }
 
 const dsa = await groups('ML-DSA-sigVer-FIPS204');
