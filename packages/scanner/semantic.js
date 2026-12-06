@@ -176,6 +176,55 @@ function helperValue(context, node, state, depth) {
   }
 }
 
+function referenceCounts(context) {
+  if (context.referenceCounts !== undefined) return context.referenceCounts;
+  const counts = new Map();
+  const pending = [context.parsed];
+  let visited = 0;
+  while (pending.length) {
+    const node = pending.pop();
+    if (++visited > 100000 || ts.isWithStatement(node) ||
+        (ts.isIdentifier(node) && node.text === 'eval')) {
+      context.referenceCounts = null;
+      return null;
+    }
+    if (ts.isIdentifier(node)) {
+      const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+        ? context.checker.getShorthandAssignmentValueSymbol(node.parent)
+        : context.checker.getSymbolAtLocation(node);
+      if (symbol) counts.set(symbol, (counts.get(symbol) ?? 0) + 1);
+    }
+    ts.forEachChild(node, child => { pending.push(child); });
+  }
+  context.referenceCounts = counts;
+  return counts;
+}
+
+function localRecord(context, node, state, depth = 0) {
+  if (!node || depth > 16 || --state.remaining < 0) return;
+  if (ts.isParenthesizedExpression(node)) return localRecord(context, node.expression, state, depth + 1);
+  if (ts.isObjectLiteralExpression(node)) return node;
+  if (!ts.isIdentifier(node)) return;
+  const symbol = context.checker.getSymbolAtLocation(node);
+  const declarations = symbol?.declarations;
+  if (declarations?.length !== 1) return;
+  const declaration = declarations[0];
+  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
+      !ts.isVariableDeclarationList(declaration.parent) || !(declaration.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      declaration.parent.parent.modifiers?.some(modifier =>
+        modifier.kind === ts.SyntaxKind.ExportKeyword || modifier.kind === ts.SyntaxKind.DeclareKeyword) ||
+      declaration.getStart() >= node.getStart() ||
+      referenceCounts(context)?.get(symbol) !== 2) return;
+  return localRecord(context, declaration.initializer, state, depth + 1);
+}
+
+function recordProperty(context, object, name, state, depth = 0) {
+  if (name === '__proto__' || name === 'constructor' || name === 'prototype') return;
+  const record = localRecord(context, object, state, depth);
+  return constant(context, property(record, name), state, depth + 1);
+}
+
 function constant(context, node, state, depth = 0) {
   if (!node || depth > 16 || --state.remaining < 0) return;
   const { checker, file, lookup } = context;
@@ -184,6 +233,12 @@ function constant(context, node, state, depth = 0) {
   }
   if (ts.isParenthesizedExpression(node)) return constant(context, node.expression, state, depth + 1);
   if (ts.isCallExpression(node)) return helperValue(context, node, state, depth);
+  if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
+    return recordProperty(context, node.expression, node.name.text, state, depth + 1);
+  }
+  if (ts.isElementAccessExpression(node) && !node.questionDotToken && ts.isStringLiteral(node.argumentExpression)) {
+    return recordProperty(context, node.expression, node.argumentExpression.text, state, depth + 1);
+  }
   if (ts.isTemplateExpression(node)) {
     let result = node.head.text;
     for (const span of node.templateSpans) {
@@ -225,7 +280,7 @@ function constant(context, node, state, depth = 0) {
 
 function property(object, name) {
   if (!object || !ts.isObjectLiteralExpression(object)) return;
-  if (object.properties.some(p => (!ts.isPropertyAssignment(p) && !ts.isShorthandPropertyAssignment(p)) || ts.isComputedPropertyName(p.name))) return;
+  if (object.properties.some(p => (!ts.isPropertyAssignment(p) && !ts.isShorthandPropertyAssignment(p)) || ts.isComputedPropertyName(p.name) || p.name.text === '__proto__')) return;
   const matches = object.properties.filter(p => p.name.text === name);
   if (matches.length !== 1) return;
   return ts.isShorthandPropertyAssignment(matches[0]) ? matches[0].name : matches[0].initializer;
@@ -241,11 +296,10 @@ function argumentsFor(binding, args) {
     if (!Object.hasOwn(positions, method)) return;
     const [purpose, index] = positions[method];
     const argument = args[index];
-    return { purpose, values: [argument && ts.isObjectLiteralExpression(argument)
-      ? property(argument, 'name') : argument] };
+    return { purpose, values: [{ argument, field: 'name', allowString: true }] };
   }
   if (library === 'jsonwebtoken') {
-    if (method === 'sign') return { purpose: 'signature', values: [property(args[2], 'algorithm')] };
+    if (method === 'sign') return { purpose: 'signature', values: [{ argument: args[2], field: 'algorithm' }] };
     if (method === 'verify') {
       const value = property(args[2], 'algorithms');
       return { purpose: 'verification', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
@@ -260,8 +314,16 @@ function argumentsFor(binding, args) {
   if (!Object.hasOwn(purpose, method)) return;
   let value = args[0];
   if ((method === 'generateKeyPair' || method === 'generateKeyPairSync') &&
-      value && ts.isStringLiteral(value) && value.text === 'ec') value = property(args[1], 'namedCurve');
+      value && ts.isStringLiteral(value) && value.text === 'ec') value = { argument: args[1], field: 'namedCurve' };
   return { purpose: purpose[method], values: [value] };
+}
+
+function operationValue(context, value, state) {
+  if (value && Object.hasOwn(value, 'field')) {
+    const raw = value.allowString ? constant(context, value.argument, state) : undefined;
+    return typeof raw === 'string' ? raw : recordProperty(context, value.argument, value.field, state);
+  }
+  return constant(context, value, state);
 }
 
 function argumentValue(context, argument, state, depth = 0) {
@@ -312,11 +374,18 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
     return {
       binding, purpose: operation.purpose, trace: nextTrace,
       values: (operation.values.length ? operation.values : [undefined]).map(value => {
-        const resolved = argumentValue(helper.context, value, state);
-        const raw = resolved.value;
+        const previousSources = state.sources;
+        state.sources = new Set();
+        let raw, sources;
+        try {
+          raw = operationValue(helper.context, value, state);
+          sources = [...state.sources];
+        } finally {
+          state.sources = previousSources;
+        }
         return {
           algorithm: typeof raw === 'string' ? algorithms.get(raw.toLowerCase()) ?? null : null,
-          ...(typeof raw === 'string' && resolved.sources.length ? { valueSources: resolved.sources.sort() } : {})
+          ...(typeof raw === 'string' && sources.length ? { valueSources: sources.sort() } : {})
         };
       })
     };
@@ -378,7 +447,7 @@ export function analyzeSource(file, source, lookup) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
           const state = evidenceState();
-          const raw = constant(context, value, state);
+          const raw = operationValue(context, value, state);
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
