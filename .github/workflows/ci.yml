@@ -152,7 +152,7 @@ jobs:
           out="$RUNNER_TEMP/package-preview"
           consumer="$RUNNER_TEMP/package-consumer"
           mkdir -p "$out" "$consumer"
-          npm pack --ignore-scripts --pack-destination "$out"
+          npm pack --ignore-scripts --json --pack-destination "$out" > "$out/pack.json"
           archive="$out/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
           tar -tzf "$archive" > "$out/package-files.txt"
           if grep -Ev '^package/(package\.json|index\.js|README\.md|SECURITY\.md|LICENSE([.][^/]+)?|packages/[^/]+/[^/]+\.js|policies/[^/]+\.json|doc/[^/]+\.(html|css))$' "$out/package-files.txt"; then
@@ -163,6 +163,25 @@ jobs:
           cd "$consumer"
           node --input-type=module -e "import {createBridge} from 'cryptobridge-research'; const bridge = createBridge({allowedSuites:['ed25519']}); const {privateKey,publicKey}=bridge.generate('ed25519'); const message=Buffer.from('package smoke test'); if(!bridge.verify('ed25519',publicKey,message,bridge.sign('ed25519',privateKey,message))) process.exit(1);"
           ./node_modules/.bin/cryptobridge capabilities > "$out/capabilities.json"
+          node --input-type=module -e "import {createBridge} from 'cryptobridge-research/bridge'; if(typeof createBridge !== 'function') process.exit(1);"
+          node --input-type=module -e "import {scan} from 'cryptobridge-research/discovery'; if(typeof scan !== 'function') process.exit(1);"
+          python3 - "$out" "$consumer" <<'PY'
+          import json, pathlib, sys
+          out, consumer = map(pathlib.Path, sys.argv[1:])
+          pack = json.loads((out / "pack.json").read_text())[0]
+          modules = consumer / "node_modules"
+          def size(path):
+              return sum(p.stat().st_size for p in path.rglob("*") if p.is_file() and not p.is_symlink())
+          own = size(modules / "cryptobridge-research")
+          parser = size(modules / "typescript")
+          result = {
+              "archiveBytes": pack["size"], "unpackedBytes": pack["unpackedSize"],
+              "packageFiles": pack["entryCount"], "installedPackageBytes": own,
+              "typescriptBytes": parser, "installedNodeModulesBytes": size(modules)
+          }
+          (out / "size.json").write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps(result, indent=2))
+          PY
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt
