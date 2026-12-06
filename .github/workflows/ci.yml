@@ -58,6 +58,30 @@ jobs:
           done
           node scripts/cbom-fixture.js > "$dir/fixture.json"
           npm exec --yes --ignore-scripts --package=ajv-cli@5.0.0 -- ajv validate --spec=draft7 --strict=false --validate-formats=false -s "$dir/bom-1.6.schema.json" -r "$dir/spdx.schema.json" -r "$dir/jsf-0.82.schema.json" -d "$dir/fixture.json"
+      - name: CycloneDX CLI JSON and XML interoperability
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/cbom-roundtrip"
+          mkdir -p "$dir"
+          node scripts/cbom-fixture.js > "$dir/original.json"
+          image=cyclonedx/cyclonedx-cli@sha256:e5a218d772f6b5693c276031bf64e70076a9ad842fc23d306252f242127a81a8
+          docker pull "$image"
+          cdx() {
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$dir:/data" "$image" "$@"
+          }
+          cdx validate --input-file /data/original.json --input-version v1_6 --fail-on-errors
+          cdx convert --input-file /data/original.json --output-file /data/converted.xml --output-format xml --output-version v1_6
+          cdx validate --input-file /data/converted.xml --input-version v1_6 --fail-on-errors
+          cdx convert --input-file /data/converted.xml --output-file /data/roundtrip.json --output-format json --output-version v1_6
+          cdx validate --input-file /data/roundtrip.json --input-version v1_6 --fail-on-errors
+          node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/roundtrip.json" | tee "$dir/result.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-cbom-roundtrip-${{ github.sha }}
+          path: ${{ runner.temp }}/cbom-roundtrip/
+          if-no-files-found: error
+          retention-days: 14
   pq-reference:
     runs-on: ubuntu-latest
     timeout-minutes: 10
