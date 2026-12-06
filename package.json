@@ -13,5 +13,17 @@
   "license": "UNLICENSED",
   "dependencies": {
     "typescript": "5.8.3"
-  }
+  },
+  "exports": "./index.js",
+  "bin": {
+    "cryptobridge": "./packages/cli/index.js"
+  },
+  "files": [
+    "index.js",
+    "packages/",
+    "policies/",
+    "doc/",
+    "README.md",
+    "SECURITY.md"
+  ]
 }
