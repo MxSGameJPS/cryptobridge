@@ -49,3 +49,32 @@ jobs:
           done
           node scripts/cbom-fixture.js > "$dir/fixture.json"
           npm exec --yes --ignore-scripts --package=ajv-cli@5.0.0 -- ajv validate --spec=draft7 --strict=false --validate-formats=false -s "$dir/bom-1.6.schema.json" -r "$dir/spdx.schema.json" -r "$dir/jsf-0.82.schema.json" -d "$dir/fixture.json"
+  pq-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: NIST ACVP key generation vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/acvp"
+          mkdir -p "$dir"
+          revision=975de31eb83d87039ec88934fdc47d8c312b892d
+          for name in ML-DSA-keyGen-FIPS204 ML-KEM-keyGen-FIPS203; do
+            curl --fail --silent --show-error --location --max-time 60 --retry 2 "https://raw.githubusercontent.com/usnistgov/ACVP-Server/$revision/gen-val/json-files/$name/internalProjection.json" -o "$dir/$name.json"
+          done
+          node scripts/acvp-keygen.js "$dir"
+      - name: Independent implementation interoperability
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/pq-reference"
+          npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund --save-exact @noble/post-quantum@0.7.1
+          npm ls --prefix "$dir" --all
+          node scripts/pq-interoperability.js "$dir/node_modules/@noble/post-quantum"
