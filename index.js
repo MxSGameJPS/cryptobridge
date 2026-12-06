@@ -9,3 +9,4 @@ export { createBridge } from './packages/bridge/index.js';
 export { nodeProvider } from './packages/providers/node.js';
 export { laboratory } from './packages/laboratory/index.js';
 export { toCbom } from './packages/reports/cbom.js';
+export { dependencyGraph, traceDependencies } from './packages/inventory/graph.js';
