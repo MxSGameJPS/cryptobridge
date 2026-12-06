@@ -49,7 +49,7 @@ export interface NativeBridge<Allowed extends NativeSuite = NativeSuite> {
 
 export function createBridge<const Allowed extends NativeSuite>(options: {
   allowedSuites: readonly [Allowed, ...Allowed[]];
-  provider?: undefined;
+  provider?: undefined | typeof import('../providers/node.js').nodeProvider;
 }): Readonly<NativeBridge<Allowed>>;
 
 export function createBridge<S extends string, K extends string, Key, Bytes extends Uint8Array>(options: {
