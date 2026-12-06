@@ -1,0 +1,54 @@
+import { readSource } from '../core/read-source.js';
+
+const fields = ['file', 'algorithm', 'library', 'method', 'purpose'];
+
+function counts(report, section) {
+  const map = new Map();
+  if (!Array.isArray(report[section])) throw new Error('Invalid report section');
+  for (const item of report[section]) {
+    if (!item || typeof item.file !== 'string' || !Object.hasOwn(item, 'algorithm') ||
+        fields.some(key => item[key] != null && typeof item[key] !== 'string')) {
+      throw new Error('Invalid report evidence');
+    }
+    const key = JSON.stringify(fields.map(field => item[field] ?? null));
+    map.set(key, (map.get(key) ?? 0) + 1);
+  }
+  return map;
+}
+
+function compareSection(before, after, section) {
+  const oldCounts = counts(before, section);
+  const newCounts = counts(after, section);
+  const changes = [];
+  for (const key of [...new Set([...oldCounts.keys(), ...newCounts.keys()])].sort()) {
+    const previous = oldCounts.get(key) ?? 0;
+    const current = newCounts.get(key) ?? 0;
+    if (previous === current) continue;
+    const evidence = Object.fromEntries(fields.map((name, index) => [name, JSON.parse(key)[index]]));
+    changes.push({ ...evidence, previous, current, change: current - previous });
+  }
+  return changes;
+}
+
+export function compareReports(before, after) {
+  if (!before || !after || before.schemaVersion !== '1.1' || after.schemaVersion !== '1.1') {
+    throw new Error('Both reports must use schema 1.1');
+  }
+  const warnings = [];
+  if (before.policyVersion !== after.policyVersion || before.policySha256 !== after.policySha256 ||
+      before.policyBaseVersion !== after.policyBaseVersion) warnings.push('Policy differs between reports');
+  for (const [label, report] of [['before', before], ['after', after]]) {
+    if (!report.coverage || report.coverage.truncated || report.skipped?.length ||
+        report.semanticSkipped?.length || report.inventory?.warnings?.length) warnings.push(label + ' report has incomplete or unknown coverage');
+  }
+  return {
+    warnings,
+    lexicalChanges: compareSection(before, after, 'findings'),
+    operationChanges: compareSection(before, after, 'operations'),
+    note: 'Compares counts per file and operation; line moves are ignored. Compare the same project and scanner version. Changes are not proof of security regressions.'
+  };
+}
+
+export async function readReport(path) {
+  return JSON.parse(await readSource(path, 16 * 1024 * 1024));
+}
