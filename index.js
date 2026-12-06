@@ -5,3 +5,6 @@ export { plan } from './packages/migration/index.js';
 export { capabilities } from './packages/providers/index.js';
 export { loadPolicy, blockedOperations } from './packages/policy/custom.js';
 export { compareReports } from './packages/reports/diff.js';
+export { createBridge } from './packages/bridge/index.js';
+export { nodeProvider } from './packages/providers/node.js';
+export { laboratory } from './packages/laboratory/index.js';
