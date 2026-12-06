@@ -6,6 +6,8 @@ const algorithms = new Map([
   ['rsa', 'RSA'], ['rsa-pss', 'RSA'], ['rs256', 'RSA'], ['rs384', 'RSA'], ['rs512', 'RSA'],
   ['ps256', 'RSA'], ['ps384', 'RSA'], ['ps512', 'RSA'],
   ['ed25519', 'Ed25519'], ['x25519', 'X25519'],
+  ['aes-gcm', 'AES-GCM'], ['aes-cbc', 'AES-CBC'], ['hmac', 'HMAC'],
+  ['rsassa-pkcs1-v1_5', 'RSA'], ['rsa-oaep', 'RSA'],
   ['md5', 'MD5'], ['sha1', 'SHA-1'], ['sha-1', 'SHA-1'],
   ['sha256', 'SHA-256'], ['sha-256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha512', 'SHA-512'],
   ['ml-kem-512', 'ML-KEM'], ['ml-kem-768', 'ML-KEM'], ['ml-kem-1024', 'ML-KEM'],
@@ -18,11 +20,37 @@ function moduleName(node) {
   return name && ts.isStringLiteral(name) && modules.has(name.text) ? name.text : undefined;
 }
 
+function requireModule(checker, expression) {
+  if (!expression || !ts.isCallExpression(expression) ||
+      !ts.isIdentifier(expression.expression) || expression.expression.text !== 'require' ||
+      checker.getSymbolAtLocation(expression.expression)?.declarations?.length ||
+      expression.arguments.length !== 1) return;
+  const name = expression.arguments[0];
+  if (ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
+}
+
+function commonBinding(checker, declaration) {
+  if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
+      (declaration.parent.flags & ts.NodeFlags.Const)) {
+    const library = requireModule(checker, declaration.initializer);
+    if (library) return { library };
+  }
+  if (ts.isBindingElement(declaration) && !declaration.initializer && !declaration.dotDotDotToken &&
+      ts.isObjectBindingPattern(declaration.parent)) {
+    const variable = declaration.parent.parent;
+    if (!ts.isVariableDeclaration(variable) || !ts.isVariableDeclarationList(variable.parent) ||
+        !(variable.parent.flags & ts.NodeFlags.Const)) return;
+    const library = requireModule(checker, variable.initializer);
+    const name = declaration.propertyName ?? declaration.name;
+    if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name))) return { library, method: name.text };
+  }
+}
+
 function importBinding(checker, identifier) {
   const declaration = checker.getSymbolAtLocation(identifier)?.declarations?.[0];
   if (!declaration) return;
   const library = moduleName(declaration);
-  if (!library) return;
+  if (!library) return commonBinding(checker, declaration);
   if (ts.isImportSpecifier(declaration) && !declaration.isTypeOnly && !declaration.parent.parent.isTypeOnly) {
     return { library, method: (declaration.propertyName ?? declaration.name).text };
   }
@@ -32,7 +60,19 @@ function importBinding(checker, identifier) {
   }
 }
 
+function globalCrypto(checker, expression) {
+  if (ts.isIdentifier(expression) && expression.text === 'crypto' &&
+      !checker.getSymbolAtLocation(expression)?.declarations?.length) return true;
+  return ts.isPropertyAccessExpression(expression) && expression.name.text === 'crypto' &&
+    ts.isIdentifier(expression.expression) && expression.expression.text === 'globalThis' &&
+    !checker.getSymbolAtLocation(expression.expression)?.declarations?.length;
+}
+
 function callee(checker, expression) {
+  if (ts.isPropertyAccessExpression(expression) && ts.isPropertyAccessExpression(expression.expression) &&
+      expression.expression.name.text === 'subtle' && globalCrypto(checker, expression.expression.expression)) {
+    return { library: 'webcrypto', method: expression.name.text };
+  }
   if (ts.isIdentifier(expression)) return importBinding(checker, expression);
   if (ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression)) {
     const binding = importBinding(checker, expression.expression);
@@ -70,6 +110,17 @@ function property(object, name) {
 
 function argumentsFor(binding, args) {
   const { library, method } = binding;
+  if (library === 'webcrypto') {
+    const positions = { digest: ['hash', 0], generateKey: ['key-generation', 0],
+      sign: ['signature', 0], verify: ['verification', 0], encrypt: ['encryption', 0],
+      decrypt: ['decryption', 0], deriveBits: ['key-derivation', 0], deriveKey: ['key-derivation', 0],
+      importKey: ['key-import', 2] };
+    if (!Object.hasOwn(positions, method)) return;
+    const [purpose, index] = positions[method];
+    const argument = args[index];
+    return { purpose, values: [argument && ts.isObjectLiteralExpression(argument)
+      ? property(argument, 'name') : argument] };
+  }
   if (library === 'jsonwebtoken') {
     if (method === 'sign') return { purpose: 'signature', values: [property(args[2], 'algorithm')] };
     if (method === 'verify') {
