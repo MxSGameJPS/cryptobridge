@@ -1,3 +1,3 @@
 # Engineering instructions
 
-Use JavaScript ESM, modular responsibilities, node:test, and semantic HTML in /doc. Never invent cryptographic primitives or claim audit status. Require explicit review before migration or key changes. Keep policy versioned and document false positives and negatives.
+Use JavaScript ESM, modular responsibilities and node:test. All canonical human-facing technical documentation must be semantic HTML under /doc, with separate CSS, accessible navigation and links to related pages. Keep README.md as the GitHub presentation and root security/contribution Markdown files as navigation entry points. Keep /instrucao for agent instructions. Never invent cryptographic primitives or claim audit status. Require explicit review before migration or key changes. Keep policies versioned and document false positives and negatives. Update HTML documentation with every relevant change.
