@@ -25,7 +25,6 @@ test('native laboratory checks classical and supported post-quantum round trips'
   for (const id of ['ed25519', 'ecdsa-p256-sha256']) {
     assert.equal(report.results.find(item => item.id === id).status, 'passed', id);
   }
-  // CI targets Node 24, where these native algorithms are expected to be available.
   if (Number(process.versions.node.split('.')[0]) === 24) {
     for (const id of ['ml-dsa-65', 'ml-kem-768']) {
       assert.equal(report.results.find(item => item.id === id).status, 'passed', id);
