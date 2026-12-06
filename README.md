@@ -24,7 +24,9 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 | Inventory | Selected declarations and resolved npm lockfile entries |
 | Policy | Versioned review classifications and explicit custom policies |
 | Migration | Manual migration guidance; approval required |
-| Providers | Runtime capability enumeration only |
+| Providers | Runtime enumeration and experimental native cryptographic suites |
+| Bridge | Explicit suite allowlist and separate signature/KEM operations |
+| Laboratory | Local round trips with generated keys and basic timing |
 | CLI | JSON reports, policy checks and report comparison |
 
 ## Getting started
@@ -37,16 +39,21 @@ npm test
 npm run scan -- scan .
 npm run scan -- plan .
 npm run scan -- capabilities
+npm run scan -- lab 5
 npm run scan -- check . --policy policies/example.json
 ```
 
 Replace the scan, plan or check target with your project directory. Use an explicit policy for check; example.json is illustrative, not a universal security policy. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
 
+## Experimental provider
+
+The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory is limited to local round trips, not validation against official test vectors. No application protocol, key storage or migration of existing keys is implemented.
+
 ## Vision
 
 The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
 
-Broader semantic analysis, complete transitive dependency graphs, CBOM, cryptographic adapters, benchmarks and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+Broader semantic analysis, complete transitive dependency graphs, CBOM, additional cryptographic adapters, known-answer tests, cross-provider interoperability and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
 
 ## Community and responsible research
 
