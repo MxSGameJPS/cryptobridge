@@ -76,16 +76,18 @@ for (const vector of decap) {
   const secret = hex(vector.dk, 2400);
   const ciphertext = hex(vector.c, 1088);
   const expected = hex(vector.k, 32);
-  let result, native;
+  let result, native, encodedKey;
   try {
     result = ml_kem768.decapsulate(ciphertext, secret);
     assert.ok(expected.equals(result), 'Reference decapsulation tcId ' + vector.tcId);
-    const key = createPrivateKey({ key: secret, format: 'raw-private', asymmetricKeyType: 'ml-kem-768' });
+    encodedKey = Buffer.concat([Buffer.from('30820978020100300b06096086480165030404020482096404820960', 'hex'), secret]);
+    const key = createPrivateKey({ key: encodedKey, format: 'der', type: 'pkcs8' });
     native = bridge.decapsulate('ml-kem-768', key, ciphertext);
     assert.ok(expected.equals(native), 'Native decapsulation tcId ' + vector.tcId);
   } finally {
     secret.fill(0);
     expected.fill(0);
+    encodedKey?.fill(0);
     result?.fill(0);
     native?.fill(0);
   }
