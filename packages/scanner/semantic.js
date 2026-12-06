@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { posix } from 'node:path';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken']);
 const algorithms = new Map([
@@ -80,24 +81,68 @@ function callee(checker, expression) {
   }
 }
 
-function constant(checker, node, depth = 0) {
-  if (!node || depth > 16) return;
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
-  if (ts.isParenthesizedExpression(node)) return constant(checker, node.expression, depth + 1);
+function exportedConstant(context, name) {
+  const { parsed, checker } = context;
+  const symbol = checker.getSymbolAtLocation(parsed);
+  if (!symbol) return;
+  const exported = checker.getExportsOfModule(symbol).find(item => item.name === name);
+  const declarations = exported?.declarations;
+  const declaration = declarations?.length === 1 ? declarations[0] : undefined;
+  if (!declaration || !ts.isVariableDeclaration(declaration) ||
+      !ts.isIdentifier(declaration.name) ||
+      !ts.isVariableDeclarationList(declaration.parent) ||
+      !(declaration.parent.flags & ts.NodeFlags.Const) ||
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      declaration.parent.parent.parent !== parsed ||
+      !declaration.parent.parent.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) return;
+  return declaration.initializer;
+}
+
+function importedConstant(declaration, file, lookup) {
+  if (!lookup || !ts.isImportSpecifier(declaration) || declaration.isTypeOnly ||
+      declaration.parent.parent.isTypeOnly) return;
+  const statement = ts.findAncestor(declaration, ts.isImportDeclaration);
+  const specifier = statement?.moduleSpecifier;
+  if (!specifier || !ts.isStringLiteral(specifier) ||
+      !/^\.\.?\//.test(specifier.text) ||
+      !/\.(?:js|jsx|mjs|cjs|ts|tsx)$/.test(specifier.text) ||
+      /[\\?#]/.test(specifier.text)) return;
+  const target = posix.normalize(posix.join(posix.dirname(file), specifier.text));
+  if (target === '..' || target.startsWith('../') || posix.isAbsolute(target)) return;
+  const context = lookup(target);
+  if (!context) return;
+  const initializer = exportedConstant(context, (declaration.propertyName ?? declaration.name).text);
+  if (initializer) return { context, initializer, target };
+}
+
+function constant(context, node, state, depth = 0) {
+  if (!node || depth > 16 || --state.remaining < 0) return;
+  const { checker, file, lookup } = context;
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+    return node.text.length <= 128 ? node.text : undefined;
+  }
+  if (ts.isParenthesizedExpression(node)) return constant(context, node.expression, state, depth + 1);
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
-    const left = constant(checker, node.left, depth + 1);
-    const right = constant(checker, node.right, depth + 1);
+    const left = constant(context, node.left, state, depth + 1);
+    const right = constant(context, node.right, state, depth + 1);
     if (typeof left === 'string' && typeof right === 'string' && left.length + right.length <= 128) return left + right;
   }
-  if (ts.isIdentifier(node)) {
-    const declarations = checker.getSymbolAtLocation(node)?.declarations;
-    const declaration = declarations?.length === 1 ? declarations[0] : undefined;
-    if (declaration && ts.isVariableDeclaration(declaration) &&
-        ts.isVariableDeclarationList(declaration.parent) &&
-        (declaration.parent.flags & ts.NodeFlags.Const) &&
-        declaration.getStart() < node.getStart()) {
-      return constant(checker, declaration.initializer, depth + 1);
-    }
+  if (!ts.isIdentifier(node)) return;
+  const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+    ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node);
+  const declarations = symbol?.declarations;
+  const declaration = declarations?.length === 1 ? declarations[0] : undefined;
+  if (!declaration) return;
+  if (ts.isVariableDeclaration(declaration) &&
+      ts.isVariableDeclarationList(declaration.parent) &&
+      (declaration.parent.flags & ts.NodeFlags.Const) &&
+      declaration.getStart() < node.getStart()) {
+    return constant(context, declaration.initializer, state, depth + 1);
+  }
+  const imported = importedConstant(declaration, file, lookup);
+  if (imported) {
+    state.sources.add(imported.target);
+    return constant(imported.context, imported.initializer, state, depth + 1);
   }
 }
 
@@ -142,12 +187,11 @@ function argumentsFor(binding, args) {
   return { purpose: purpose[method], values: [value] };
 }
 
-export function analyzeSource(file, source) {
+function createContext(file, source, lookup) {
   const filename = 'input.' + (file.split('.').pop().toLowerCase());
   const parsed = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
-  if (parsed.parseDiagnostics.length) return { operations: [], status: 'parse-error' };
+  if (parsed.parseDiagnostics.length) return null;
 
-  // Resolve local bindings without reading dependencies, tsconfig or the target filesystem.
   const options = { allowJs: true, noLib: true, noResolve: true, types: [], target: ts.ScriptTarget.Latest };
   const host = {
     getSourceFile: name => name === filename ? parsed : undefined,
@@ -162,7 +206,26 @@ export function analyzeSource(file, source) {
     getNewLine: () => '\n'
   };
   const program = ts.createProgram([filename], options, host);
-  const checker = program.getTypeChecker();
+  return { file, parsed, checker: program.getTypeChecker(), lookup };
+}
+
+export function createSourceResolver(sources) {
+  const cache = new Map();
+  function lookup(file) {
+    if (!sources.has(file)) return;
+    if (cache.has(file)) return cache.get(file);
+    const context = createContext(file, sources.get(file), lookup);
+    if (cache.size >= 16) cache.delete(cache.keys().next().value);
+    cache.set(file, context);
+    return context;
+  }
+  return lookup;
+}
+
+export function analyzeSource(file, source, lookup) {
+  const context = lookup ? lookup(file) : createContext(file, source);
+  if (!context) return { operations: [], status: 'parse-error' };
+  const { parsed, checker } = context;
   const operations = [];
   const pending = [parsed];
   let visited = 0;
@@ -175,12 +238,14 @@ export function analyzeSource(file, source) {
       if (operation) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
-          const raw = constant(checker, value);
+          const state = { remaining: 128, sources: new Set() };
+          const raw = constant(context, value, state);
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
             algorithm: typeof raw === 'string' ? algorithms.get(raw.toLowerCase()) ?? null : null,
-            confidence: 'static-call'
+            confidence: 'static-call',
+            ...(typeof raw === 'string' && state.sources.size ? { valueSources: [...state.sources].sort() } : {})
           });
         }
       }
