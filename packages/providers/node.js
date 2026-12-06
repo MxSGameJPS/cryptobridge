@@ -24,6 +24,16 @@ function requireBytes(value) {
   if (!Buffer.isBuffer(value) && !(value instanceof Uint8Array)) throw new TypeError('Expected byte data');
 }
 
+function signatureKey(suite, key, context) {
+  if (context === undefined) return key;
+  if (suite.type !== 'ml-dsa-65') throw new Error('Context is not supported by this suite');
+  requireBytes(context);
+  if (context.byteLength > 255) throw new RangeError('Signature context exceeds 255 bytes');
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major < 24 || (major === 24 && minor < 8)) throw new Error('Signature context requires Node.js 24.8 or newer');
+  return { key, context };
+}
+
 export const nodeProvider = Object.freeze({
   id: 'node-crypto',
   suites: Object.freeze([...suites].map(([id, suite]) => Object.freeze({ id, purpose: suite.purpose }))),
@@ -32,18 +42,18 @@ export const nodeProvider = Object.freeze({
     const options = suite.curve ? { namedCurve: suite.curve } : {};
     return crypto.generateKeyPairSync(suite.type, options);
   },
-  sign(id, privateKey, message) {
+  sign(id, privateKey, message, context) {
     const suite = getSuite(id, 'signature');
     requireKey(privateKey, suite, 'private');
     requireBytes(message);
-    return crypto.sign(suite.digest, message, privateKey);
+    return crypto.sign(suite.digest, message, signatureKey(suite, privateKey, context));
   },
-  verify(id, publicKey, message, signature) {
+  verify(id, publicKey, message, signature, context) {
     const suite = getSuite(id, 'signature');
     requireKey(publicKey, suite, 'public');
     requireBytes(message);
     requireBytes(signature);
-    return crypto.verify(suite.digest, message, publicKey, signature);
+    return crypto.verify(suite.digest, message, signatureKey(suite, publicKey, context), signature);
   },
   encapsulate(id, publicKey) {
     const suite = getSuite(id, 'kem');
