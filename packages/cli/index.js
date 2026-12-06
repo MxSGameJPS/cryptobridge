@@ -4,6 +4,7 @@ import { evaluate, policy } from '../policy/index.js';
 import { loadPolicy, blockedOperations } from '../policy/custom.js';
 import { inventory } from '../inventory/index.js';
 import { plan } from '../migration/index.js';
+import { migrationWorklist } from '../migration/evidence.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
 import { toCbom } from '../reports/cbom.js';
@@ -68,6 +69,7 @@ try {
       ...(command === 'check' ? { blockedOperations: blocked } : {}),
       limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
     };
+    if (command === 'plan') report.worklist = migrationWorklist(report);
     print(report);
     if (result.skipped.length || result.semanticSkipped.length || result.coverage.truncated || dependencies.warnings.length) {
       process.exitCode = 2;
