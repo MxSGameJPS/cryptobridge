@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+
+function run(...args) {
+  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 30000 });
+  if (result.error) throw result.error;
+  return { code: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+test('CLI distinguishes policy violations, incomplete scans and lexical evidence', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-cli-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'test-1', statuses: { MD5: 'blocked' } }));
+    const source = join(root, 'auth.js');
+    await writeFile(source, "const example = 'MD5';");
+    const lexical = run('check', root, '--policy', policy);
+    assert.equal(lexical.code, 0);
+    assert.equal(JSON.parse(lexical.stdout).blockedOperations.length, 0);
+    await writeFile(source, "import { createHash } from 'node:crypto'; createHash('md5');");
+    const blocked = run('check', root, '--policy', policy);
+    assert.equal(blocked.code, 1);
+    assert.equal(JSON.parse(blocked.stdout).blockedOperations.length, 1);
+    await writeFile(join(root, 'broken.js'), 'const x = ;');
+    const incomplete = run('check', root, '--policy', policy);
+    assert.equal(incomplete.code, 2);
+    assert.equal(JSON.parse(incomplete.stdout).semanticSkipped.length, 1);
+    assert.equal(run('check', root).code, 2);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('CLI produces usable scan, plan, CBOM and diff reports', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-cli-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'auth.js'), "import { createHash } from 'node:crypto'; createHash('sha256');");
+    const scan = run('scan', root);
+    assert.equal(scan.code, 0);
+    const report = join(root, 'report.json');
+    await writeFile(report, scan.stdout);
+    const plan = run('plan', root);
+    assert.equal(plan.code, 0);
+    assert.equal(JSON.parse(plan.stdout).worklist.operations[0].algorithm, 'SHA-256');
+    const cbom = run('cbom', report);
+    assert.equal(cbom.code, 0);
+    assert.equal(JSON.parse(cbom.stdout).components[0].name, 'SHA-256');
+    const diff = run('diff', report, report);
+    assert.equal(diff.code, 0);
+    assert.deepEqual(JSON.parse(diff.stdout).operationChanges, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
