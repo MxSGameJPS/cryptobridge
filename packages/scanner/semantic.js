@@ -103,9 +103,10 @@ function constant(checker, node, depth = 0) {
 
 function property(object, name) {
   if (!object || !ts.isObjectLiteralExpression(object)) return;
-  if (object.properties.some(p => !ts.isPropertyAssignment(p) || ts.isComputedPropertyName(p.name))) return;
+  if (object.properties.some(p => (!ts.isPropertyAssignment(p) && !ts.isShorthandPropertyAssignment(p)) || ts.isComputedPropertyName(p.name))) return;
   const matches = object.properties.filter(p => p.name.text === name);
-  return matches.length === 1 ? matches[0].initializer : undefined;
+  if (matches.length !== 1) return;
+  return ts.isShorthandPropertyAssignment(matches[0]) ? matches[0].name : matches[0].initializer;
 }
 
 function argumentsFor(binding, args) {
