@@ -40,10 +40,13 @@ npm run scan -- scan .
 npm run scan -- plan .
 npm run scan -- capabilities
 npm run scan -- lab 5
+node packages/cli/index.js benchmark 100 20 3 1024 > benchmark.json
 npm run scan -- check . --policy policies/example.json
 ```
 
 Replace the scan, plan or check target with your project directory. Use an explicit policy for check; example.json is illustrative, not a universal security policy. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
+
+For the benchmark, use Node.js 24 with post-quantum support. Its raw samples and process metrics follow the [benchmark protocol](doc/research.html); the CI smoke workload is not a performance baseline.
 
 ## Experimental provider
 
