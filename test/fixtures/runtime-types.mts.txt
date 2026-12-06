@@ -44,3 +44,39 @@ pq.generate('ed25519');
 customBridge.sign('custom-sign', 123, message);
 // @ts-expect-error
 fullBridge({ allowedSuites: ['unknown'] });
+
+import {
+  scan, inventory, evaluate, policy, loadPolicy, blockedOperations, plan,
+  migrationWorklist, compareReports, toCbom, toCbomXml,
+  dependencyGraph, traceDependencies, laboratory, benchmark
+} from 'cryptobridge-research';
+import type { Report, Operation, Cbom, BenchmarkReport } from 'cryptobridge-research';
+
+const scanned = await scan('.');
+const dependencies = await inventory('.');
+const active = await loadPolicy('policy.json');
+const operations = evaluate(scanned.operations, active);
+const report: Report = {
+  schemaVersion: '1.1', policyVersion: policy.version,
+  ...scanned, operations, inventory: dependencies
+};
+const blocked = blockedOperations(operations);
+const item: Operation | undefined = blocked[0];
+const bom: Cbom = toCbom(report);
+const xml: string = toCbomXml(report);
+const changes: number = compareReports(report, report).operationChanges.length;
+const review = migrationWorklist(report);
+const advice = plan(scanned.findings);
+const graph = dependencyGraph({ lockfileVersion: 3, packages: { '': {} } });
+const traces = traceDependencies(graph, ['']);
+const lab = laboratory(1);
+const bench: BenchmarkReport = benchmark({ suites: ['ed25519'], iterations: 1 });
+const traceFile: string | undefined = item?.wrapperTrace?.[0]?.file;
+// @ts-expect-error
+benchmark({ suites: ['rsa'] });
+// @ts-expect-error
+scan(123);
+// @ts-expect-error
+evaluate([{ algorithm: 123 }]);
+// @ts-expect-error
+toCbom({ schemaVersion: '2.0', operations: [] });
