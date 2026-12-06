@@ -1,17 +1,69 @@
 # CryptoBridge
-Experimental cryptographic agility research toolkit for Node.js 22+. Not audited or production ready.
 
-## Quick start
-```sh
+**Cryptographic agility and migration research framework for JavaScript and Node.js.**
+
+![Status](https://img.shields.io/badge/status-research%20preview-orange)
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-green)
+
+[Documentation](doc/index.html) · [Architecture](doc/architecture.html) · [Research](doc/research.html) · [Roadmap](doc/roadmap.html) · [Security](doc/security.html)
+
+## Motivation
+
+Cryptographic standards evolve. Software must be capable of responding to changes in algorithms, protocols and security requirements without unnecessary architectural disruption.
+
+CryptoBridge is a research and engineering initiative to make cryptographic discovery, policy evaluation and migration planning more accessible, transparent and reproducible.
+
+Its purpose is not to invent cryptographic primitives or claim that any particular standard has been broken. It explores how applications can prepare for cryptographic change using established standards and independently reviewed implementations.
+
+## Current capabilities
+
+| Module | Research preview |
+| --- | --- |
+| Scanner | Lexical references to selected algorithms in source files |
+| Inventory | Selected declared dependencies in the root package manifest |
+| Policy | Versioned review classifications |
+| Migration | Manual migration guidance; approval required |
+| Providers | Runtime capability enumeration only |
+| CLI | JSON reports and local commands |
+
+## Getting started
+
+Requires Node.js 22 or newer. From the repository root:
+
+```bash
 npm test
 npm run scan -- scan .
 npm run scan -- plan .
 npm run scan -- capabilities
 ```
-Read-only lexical source inventory, selected root manifest dependencies, versioned review policy, runtime capabilities and manual migration planning. No automatic changes, key handling or custom cryptography. Findings are not vulnerabilities; absence of findings is not assurance.
+
+Replace the scan or plan target with your project directory. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
+
+## Vision
+
+The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
+
+Semantic analysis, transitive inventory, CBOM, cryptographic adapters, benchmarks and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+
+## Community and responsible research
+
+Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). External code contributions should wait until licensing is finalized.
+
+## Project status
+
+**Experimental research preview. Not independently audited or production ready.** Automated tests are present, but their execution results have not yet been independently confirmed in this documentation. The npm package is not published. Apache-2.0 is the proposed license, not an effective grant; public repository visibility alone does not confer open-source licensing rights.
 
 ## Português
-Ferramenta experimental de inventário e planejamento de migração criptográfica. Não substitui auditoria. Consulte doc/index.html, THREAT_MODEL.md e SECURITY.md.
 
-## Status
-Private npm package configuration prevents accidental publication. Apache-2.0 proposed but not yet applied. Research comparison, AST and transitive dependency analysis, actual cryptographic providers and independent validation remain pending.
+O CryptoBridge é uma iniciativa de pesquisa e engenharia voltada à agilidade criptográfica. Seu objetivo é facilitar a identificação de tecnologias criptográficas, a avaliação de políticas e o planejamento de transições seguras, sem substituir automaticamente algoritmos ou chaves.
+
+A versão atual é experimental. A proposta de longo prazo inclui descoberta semântica, inventário padronizado, abstração de provedores e validação de interoperabilidade. Toda a documentação técnica oficial está organizada em [HTML na pasta /doc](doc/index.html).
+
+## Founder and maintainer / Idealizador e mantenedor
+
+**Saulo Pavanello**  
+**Software Engineer / Engenheiro de Software**  
+[GitHub — MxSGameJPS](https://github.com/MxSGameJPS)
+
+*Build software prepared for cryptographic change.*
