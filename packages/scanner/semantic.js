@@ -271,6 +271,57 @@ function recordProperty(context, object, name, state, depth = 0) {
   return constant(context, property(record, name), state, depth + 1);
 }
 
+function stringLiteralValue(node) {
+  return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+    node.text.length <= 128 ? node.text : undefined;
+}
+
+function straightLineValue(context, node, declaration, symbol, state) {
+  if (!ts.isExternalModule(context.parsed) || !ts.isVariableDeclaration(declaration) ||
+      !ts.isIdentifier(declaration.name) || !ts.isVariableDeclarationList(declaration.parent) ||
+      !(declaration.parent.flags & ts.NodeFlags.Let) ||
+      declaration.parent.declarations.length !== 1 ||
+      !ts.isVariableStatement(declaration.parent.parent)) return;
+  const statement = declaration.parent.parent;
+  if (statement.modifiers?.length) return;
+  const block = statement.parent;
+  if (!ts.isSourceFile(block) && !ts.isBlock(block)) return;
+  const refs = recordReferences(context)?.get(symbol);
+  if (!refs || refs.length > 64 || !refs.includes(node)) return;
+  let selected = stringLiteralValue(declaration.initializer);
+  let latest = declaration.getStart();
+  let writes = 0;
+  for (const ref of refs) {
+    if (--state.remaining < 0) return;
+    if (ref === declaration.name) continue;
+    const parent = ref.parent;
+    if (ref.getStart() <= declaration.getStart()) return;
+    if (ts.isBinaryExpression(parent) && parent.left === ref &&
+        parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isExpressionStatement(parent.parent) && parent.parent.parent === block) {
+      writes++;
+      if (parent.getStart() < node.getStart() && parent.getStart() > latest) {
+        latest = parent.getStart();
+        selected = stringLiteralValue(parent.right);
+      }
+      continue;
+    }
+    if (ts.isCallExpression(parent) && parent.arguments.includes(ref) &&
+        !parent.questionDotToken && !parent.arguments.some(ts.isSpreadElement) &&
+        ts.isExpressionStatement(parent.parent) && parent.parent.parent === block) {
+      const binding = callee(context.checker, parent.expression);
+      const operation = binding && argumentsFor(binding, parent.arguments);
+      if (operation?.values.some(value => value === ref || value?.argument === ref)) continue;
+    }
+    if (ts.isVariableDeclaration(parent) && parent.initializer === ref &&
+        ts.isIdentifier(parent.name) && ts.isVariableDeclarationList(parent.parent) &&
+        (parent.parent.flags & ts.NodeFlags.Const) &&
+        ts.isVariableStatement(parent.parent.parent) && parent.parent.parent.parent === block) continue;
+    return;
+  }
+  return writes ? selected : undefined;
+}
+
 function constant(context, node, state, depth = 0) {
   if (!node || depth > 16 || --state.remaining < 0) return;
   const { checker, file, lookup } = context;
@@ -316,6 +367,10 @@ function constant(context, node, state, depth = 0) {
       (declaration.parent.flags & ts.NodeFlags.Const) &&
       declaration.getStart() < node.getStart()) {
     return constant(context, declaration.initializer, state, depth + 1);
+  }
+  if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
+      (declaration.parent.flags & ts.NodeFlags.Let)) {
+    return straightLineValue(context, node, declaration, symbol, state);
   }
   const imported = importedConstant(declaration, file, lookup);
   if (imported) {
