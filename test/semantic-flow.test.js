@@ -53,3 +53,55 @@ test('leaves branching, captured, exported and compound assignments unresolved',
     ]), [null], extra);
   }
 });
+
+test('merges equivalent branches and preserves earlier constant snapshots', () => {
+  assert.deepEqual(analyze([
+    "let name = 'sha1';",
+    "const before = name;",
+    "createHash(name);",
+    "if (flag) { name = 'sha256'; } else { name = 'sha256'; }",
+    "createHash(name);",
+    "createHash(before);"
+  ]), ['SHA-1', 'SHA-256', 'SHA-1']);
+});
+
+test('divergent branches remain unknown until a later definite assignment', () => {
+  assert.deepEqual(analyze([
+    "let name = 'sha256';",
+    "createHash(name);",
+    "if (flag) name = 'md5'; else name = 'sha512';",
+    "createHash(name);",
+    "const ambiguous = name;",
+    "name = 'sha384';",
+    "createHash(name);",
+    "createHash(ambiguous);"
+  ]), ['SHA-256', null, 'SHA-384', null]);
+});
+
+test('unknown branch values are never inferred as a definite algorithm', () => {
+  assert.deepEqual(analyze([
+    "let name = 'sha256';",
+    "if (flag) name = 'sha512'; else name = process.env.HASH;",
+    "createHash(name);",
+    "name = 'sha384';",
+    "createHash(name);"
+  ]), [null, 'SHA-384']);
+});
+
+test('rejects unsupported branch shapes, reads and writes', () => {
+  for (const conditional of [
+    "if (flag) { name = 'sha256'; log(); } else name = 'sha256';",
+    "if (flag) name = 'sha256'; else if (other) name = 'sha256';",
+    "if (name) name = 'sha256'; else name = 'sha256';",
+    "if (flag) name = 'sha256'; else name += '256';",
+    "if (flag) { name = 'sha256'; createHash(name); } else name = 'sha256';"
+  ]) {
+    const algorithms = analyze([
+      "let name = 'sha1';",
+      conditional,
+      "createHash(name);"
+    ]);
+    assert.ok(algorithms.length > 0, conditional);
+    assert.ok(algorithms.every(value => value === null), conditional);
+  }
+});
