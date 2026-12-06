@@ -64,9 +64,10 @@ jobs:
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/pq-reference"
-          npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund --save-exact @noble/post-quantum@0.7.1
+          mkdir -p "$dir"
+          cp reference/pq/package*.json "$dir/"
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
           npm ls --prefix "$dir" --all
-          cat "$dir/package-lock.json"
       - name: NIST ACVP key generation vectors
         shell: bash
         run: |
