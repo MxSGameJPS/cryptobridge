@@ -10,7 +10,7 @@ const algorithms = new Map([
   ['aes-gcm', 'AES-GCM'], ['aes-cbc', 'AES-CBC'], ['hmac', 'HMAC'],
   ['rsassa-pkcs1-v1_5', 'RSA'], ['rsa-oaep', 'RSA'],
   ['md5', 'MD5'], ['sha1', 'SHA-1'], ['sha-1', 'SHA-1'],
-  ['sha256', 'SHA-256'], ['sha-256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha512', 'SHA-512'],
+  ['sha256', 'SHA-256'], ['sha-256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha-384', 'SHA-384'], ['sha512', 'SHA-512'], ['sha-512', 'SHA-512'],
   ['ml-kem-512', 'ML-KEM'], ['ml-kem-768', 'ML-KEM'], ['ml-kem-1024', 'ML-KEM'],
   ['ml-dsa-44', 'ML-DSA'], ['ml-dsa-65', 'ML-DSA'], ['ml-dsa-87', 'ML-DSA']
 ]);
@@ -154,9 +154,9 @@ function helperValue(context, node, state, depth) {
       state.activeHelpers.has(helper.initializer)) return;
   const values = [];
   for (const argument of node.arguments) {
-    const value = constant(context, argument, state, depth + 1);
-    if (typeof value !== 'string') return;
-    values.push(value);
+    const resolved = argumentValue(context, argument, state, depth + 1);
+    if (typeof resolved.value !== 'string') return;
+    values.push(resolved);
   }
   const bindings = new Map();
   for (const [index, parameter] of helper.parameters.entries()) {
@@ -202,7 +202,11 @@ function constant(context, node, state, depth = 0) {
   if (!ts.isIdentifier(node)) return;
   const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
     ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node);
-  if (state.bindings.has(symbol)) return state.bindings.get(symbol);
+  if (state.bindings.has(symbol)) {
+    const resolved = state.bindings.get(symbol);
+    for (const source of resolved.sources) state.sources.add(source);
+    return resolved.value;
+  }
   const declarations = symbol?.declarations;
   const declaration = declarations?.length === 1 ? declarations[0] : undefined;
   if (!declaration) return;
@@ -260,6 +264,16 @@ function argumentsFor(binding, args) {
   return { purpose: purpose[method], values: [value] };
 }
 
+function argumentValue(context, argument, state, depth = 0) {
+  const previous = state.sources;
+  state.sources = new Set();
+  try {
+    return { value: constant(context, argument, state, depth), sources: [...state.sources] };
+  } finally {
+    state.sources = previous;
+  }
+}
+
 function evidenceState() {
   return { remaining: 128, sources: new Set(), bindings: new Map(), activeHelpers: new Set() };
 }
@@ -285,7 +299,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
   for (const [index, parameter] of helper.parameters.entries()) {
     const symbol = helper.context.checker.getSymbolAtLocation(parameter.name);
     if (!symbol || bindings.has(symbol)) return;
-    bindings.set(symbol, constant(context, node.arguments[index], state));
+    bindings.set(symbol, argumentValue(context, node.arguments[index], state));
   }
   const previous = state.bindings;
   state.activeHelpers.add(helper.initializer);
@@ -298,10 +312,11 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
     return {
       binding, purpose: operation.purpose, trace: nextTrace,
       values: (operation.values.length ? operation.values : [undefined]).map(value => {
-        const raw = constant(helper.context, value, state);
+        const resolved = argumentValue(helper.context, value, state);
+        const raw = resolved.value;
         return {
           algorithm: typeof raw === 'string' ? algorithms.get(raw.toLowerCase()) ?? null : null,
-          ...(typeof raw === 'string' && state.sources.size ? { valueSources: [...state.sources].sort() } : {})
+          ...(typeof raw === 'string' && resolved.sources.length ? { valueSources: resolved.sources.sort() } : {})
         };
       })
     };
