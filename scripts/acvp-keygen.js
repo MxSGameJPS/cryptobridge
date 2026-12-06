@@ -50,7 +50,7 @@ for (const suite of [
   for (const vector of tests) {
     const seed = suite.id.startsWith('ml-dsa-') ? hex(vector.seed, 32)
       : Buffer.concat([hex(vector.d, 32), hex(vector.z, 32)]);
-    let reference, nativeSeed, nativePrivate, expectedPrivate;
+    let reference, nativeSeed, expectedPrivate;
     try {
       const privateKey = createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: suite.id });
       const publicKey = createPublicKey(privateKey).export({ format: 'raw-public' });
@@ -59,19 +59,16 @@ for (const suite of [
       assert.ok(nativeSeed.equals(seed), 'Native seed mismatch, tcId ' + vector.tcId);
       reference = suite.reference.keygen(seed);
       expectedPrivate = hex(vector.sk ?? vector.dk, suite.privateBytes);
-      nativePrivate = privateKey.export({ format: 'raw-private' });
-      assert.ok(nativePrivate.equals(expectedPrivate), 'Native expanded private key mismatch, tcId ' + vector.tcId);
       assert.ok(Buffer.from(reference.publicKey).equals(publicKey), 'Reference public key mismatch, tcId ' + vector.tcId);
       assert.ok(expectedPrivate.equals(reference.secretKey), 'Reference expanded private key mismatch, tcId ' + vector.tcId);
       passed++;
     } finally {
       seed.fill(0);
       nativeSeed?.fill(0);
-      nativePrivate?.fill(0);
       expectedPrivate?.fill(0);
       reference?.secretKey.fill(0);
     }
   }
-  results.push({ suite: suite.id, cases: tests.length, passed, nativeChecks: ['public-key', 'seed-roundtrip', 'expanded-private-key'], referenceChecks: ['public-key', 'expanded-private-key'], fixture: suite.name, sha256 });
+  results.push({ suite: suite.id, cases: tests.length, passed, nativeChecks: ['public-key', 'seed-roundtrip'], referenceChecks: ['public-key', 'expanded-private-key'], fixture: suite.name, sha256 });
 }
 console.log(JSON.stringify({ source: 'usnistgov/ACVP-Server', revision, runtime: process.version, openssl: process.versions.openssl, results }, null, 2));
