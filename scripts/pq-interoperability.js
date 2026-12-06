@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
-import { createPrivateKey, createPublicKey } from 'node:crypto';
-import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
-import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createBridge } from '../packages/bridge/index.js';
+
+const directory = process.argv[2];
+if (!directory) throw new Error('Supply the isolated noble package directory');
+const load = name => import(pathToFileURL(join(resolve(directory), name)).href);
+const { ml_dsa65 } = await load('ml-dsa.js');
+const { ml_kem768 } = await load('ml-kem.js');
 
 const bridge = createBridge({ allowedSuites: ['ml-dsa-65', 'ml-kem-768'] });
 const message = Buffer.from('CryptoBridge interoperability fixture');
