@@ -21,12 +21,12 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 | Module | Research preview |
 | --- | --- |
 | Scanner | Lexical indicators and selected ESM, CommonJS and Web Crypto calls |
-| Inventory | Selected declarations and resolved npm lockfile entries |
+| Inventory | Selected declarations, resolved npm lockfile entries and shortest dependency traces |
 | Policy | Versioned review classifications and explicit custom policies |
 | Migration | Manual migration guidance; approval required |
 | Providers | Runtime enumeration and experimental native cryptographic suites |
 | Bridge | Explicit suite allowlist and separate signature/KEM operations |
-| Laboratory | Local round trips with generated keys and basic timing |
+| Laboratory | Local round trips, per-operation timing statistics and RFC 8032 tests |
 | CLI | JSON reports, policy checks, report comparison and partial CycloneDX CBOM export |
 
 ## Getting started
@@ -47,13 +47,13 @@ Replace the scan, plan or check target with your project directory. Use an expli
 
 ## Experimental provider
 
-The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory is limited to local round trips, not validation against official test vectors. No application protocol, key storage or migration of existing keys is implemented.
+The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; official post-quantum vectors remain pending. No application protocol, key storage or migration of existing keys is implemented.
 
 ## Vision
 
 The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
 
-Broader semantic analysis, complete transitive dependency graphs, CBOM schema validation, additional cryptographic adapters, known-answer tests, cross-provider interoperability and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+Broader semantic analysis, broader dependency resolution, external CBOM interoperability, additional cryptographic adapters, known-answer tests, cross-provider interoperability and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
 
 ## Community and responsible research
 
