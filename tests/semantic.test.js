@@ -57,3 +57,27 @@ test('records verification allowlist algorithms separately', () => {
 test('malformed input has explicit parse status', () => {
   assert.equal(analyzeSource('broken.js', 'const x = ;').status, 'parse-error');
 });
+
+test('recognizes CommonJS destructuring and namespace access', () => {
+  const result = analyzeSource('hash.cjs', [
+    "const { createHash: digest } = require('node:crypto');",
+    "const crypto = require('crypto');",
+    "digest('sha256');",
+    "crypto.createHash('md5');"
+  ].join('\n'));
+  assert.deepEqual(result.operations.map(op => op.algorithm), ['SHA-256', 'MD5']);
+});
+
+test('ignores a locally declared require function', () => {
+  const result = analyzeSource('hash.js', "function require(name) { return {}; } const crypto = require('crypto'); crypto.createHash('md5');");
+  assert.equal(result.operations.length, 0);
+});
+
+test('recognizes global Web Crypto without confusing shadowed objects', () => {
+  const result = analyzeSource('browser.js', [
+    "globalThis.crypto.subtle.digest('SHA-256', data);",
+    "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);",
+    "function example(crypto) { crypto.subtle.digest('SHA-1', data); }"
+  ].join('\n'));
+  assert.deepEqual(result.operations.map(op => op.algorithm), ['SHA-256', 'AES-GCM']);
+});
