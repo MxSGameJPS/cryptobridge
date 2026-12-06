@@ -6,6 +6,7 @@ import { inventory } from '../inventory/index.js';
 import { plan } from '../migration/index.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
+import { toCbom } from '../reports/cbom.js';
 import { laboratory } from '../laboratory/index.js';
 
 const [command, ...args] = process.argv.slice(2);
@@ -36,6 +37,10 @@ try {
     print(report);
     if (report.results.some(item => item.status === 'failed')) process.exitCode = 1;
     else if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
+  } else if (command === 'cbom' && args.length === 1) {
+    const report = await readReport(args[0]);
+    print(toCbom(report));
+    if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
     print(difference);
@@ -70,7 +75,7 @@ try {
       process.exitCode = 1;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, lab [iterations], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json>, lab [iterations], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
