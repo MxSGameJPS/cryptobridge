@@ -37,7 +37,7 @@ test('resolves JWT options and string property inputs to wrappers', () => {
   ]), ['P-256', null, 'SHA-256']);
 });
 
-test('does not infer algorithms from mutable, reused, exported or escaping records', () => {
+test('does not infer algorithms from mutable, exported or escaping records', () => {
   assert.deepEqual(analyze([
     "import { createHash } from 'node:crypto';",
     "let mutable = { name: 'sha256' };",
@@ -48,16 +48,13 @@ test('does not infer algorithms from mutable, reused, exported or escaping recor
     "const escaped = { name: 'sha256' };",
     "unknown(escaped);",
     "createHash(escaped.name);",
-    "const reused = { name: 'sha256' };",
-    "createHash(reused.name);",
-    "createHash(reused.name);",
     "export const exported = { name: 'sha256' };",
     "createHash(exported.name);",
     "const aliased = { name: 'sha256' };",
     "const alias = aliased;",
     "alias.name = 'md5';",
     "createHash(aliased.name);"
-  ]), Array(7).fill(null));
+  ]), Array(5).fill(null));
 });
 
 test('rejects unsupported object shapes and external objects', () => {
@@ -80,4 +77,47 @@ test('does not resolve local objects in files containing eval', () => {
     "eval(source);",
     "createHash(config.name);"
   ]), [null]);
+});
+
+test('resolves multiple literal property reads and single-use alias chains', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const settings = { first: 'sha256', second: 'sha512' };",
+    "const config = settings;",
+    "const name = config.first;",
+    "createHash(name);",
+    "createHash(config['second']);",
+    "createHash(config.first);"
+  ]), ['SHA-256', 'SHA-512', 'SHA-256']);
+});
+
+test('rejects multi-use records with writes, escapes or unrecognized reads', () => {
+  for (const statement of [
+    "config.name = 'md5';", "delete config.name;", "config.name++;",
+    "Object.assign(config, other);", "unknown(config);",
+    "config.name();", "const copy = config;", "export { config };",
+    "const key = 'name'; unknown(config[key]);"
+  ]) {
+    assert.deepEqual(analyze([
+      "import { createHash } from 'node:crypto';",
+      "const config = { name: 'sha256' };",
+      statement,
+      "createHash(config.name);"
+    ]), [null], statement);
+  }
+});
+
+test('rejects reused records containing nonliteral fields or duplicate keys', () => {
+  for (const initializer of [
+    "{ name: 'sha256', nested: {} }",
+    "{ name: 'sha256', other: compute() }",
+    "{ name: 'sha256', name: 'md5' }"
+  ]) {
+    assert.deepEqual(analyze([
+      "import { createHash } from 'node:crypto';",
+      "const config = " + initializer + ";",
+      "createHash(config.name);",
+      "createHash(config.name);"
+    ]), [null, null]);
+  }
 });
