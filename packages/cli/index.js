@@ -9,6 +9,7 @@ import { migrationWorklist } from '../migration/evidence.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
 import { toCbom } from '../reports/cbom.js';
+import { toCbomXml } from '../reports/cbom-xml.js';
 import { laboratory } from '../laboratory/index.js';
 import { benchmark } from '../laboratory/benchmark.js';
 
@@ -45,9 +46,10 @@ try {
     const report = benchmark({ iterations, warmup, rounds, messageBytes });
     print(report);
     if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
-  } else if (command === 'cbom' && args.length === 1) {
+  } else if (command === 'cbom' && (args.length === 1 || (args.length === 2 && args[1] === '--xml'))) {
     const report = await readReport(args[0]);
-    print(toCbom(report));
+    if (args[1] === '--xml') process.stdout.write(toCbomXml(report));
+    else print(toCbom(report));
     if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
@@ -84,7 +86,7 @@ try {
       process.exitCode = 1;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json>, lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
