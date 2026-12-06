@@ -47,13 +47,13 @@ Replace the scan, plan or check target with your project directory. Use an expli
 
 ## Experimental provider
 
-The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; official post-quantum vectors remain pending. No application protocol, key storage or migration of existing keys is implemented.
+The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; CI additionally runs NIST ACVP key-generation samples for ML-DSA-65 and ML-KEM-768 and a separate interoperability harness against Noble. Consult the individual workflow results; this is not ACVP certification. No application protocol, key storage or migration of existing keys is implemented.
 
 ## Vision
 
 The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
 
-Broader semantic analysis, broader dependency resolution, external CBOM interoperability, additional cryptographic adapters, known-answer tests, cross-provider interoperability and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+Broader semantic analysis, broader dependency resolution, external CBOM interoperability, additional cryptographic adapters, broader known-answer tests, additional provider integrations and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
 
 ## Community and responsible research
 
