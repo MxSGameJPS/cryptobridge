@@ -11,3 +11,4 @@ export { laboratory } from './packages/laboratory/index.js';
 export { toCbom } from './packages/reports/cbom.js';
 export { dependencyGraph, traceDependencies } from './packages/inventory/graph.js';
 export { migrationWorklist } from './packages/migration/evidence.js';
+export { benchmark } from './packages/laboratory/benchmark.js';
