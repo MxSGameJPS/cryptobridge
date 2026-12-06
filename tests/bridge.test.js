@@ -54,3 +54,23 @@ test('ML-KEM altered ciphertext does not produce the original shared key', {
     received?.fill(0);
   }
 });
+
+test('ML-DSA context binds signatures to the specified purpose', {
+  skip: Number(process.versions.node.split('.')[0]) !== 24
+}, () => {
+  const bridge = createBridge({ allowedSuites: ['ml-dsa-65'] });
+  const pair = bridge.generate('ml-dsa-65');
+  const message = Buffer.from('fixture');
+  const context = Buffer.from('invoice:v1');
+  const signature = bridge.sign('ml-dsa-65', pair.privateKey, message, context);
+  assert.equal(bridge.verify('ml-dsa-65', pair.publicKey, message, signature, context), true);
+  assert.equal(bridge.verify('ml-dsa-65', pair.publicKey, message, signature, Buffer.from('receipt:v1')), false);
+  assert.equal(bridge.verify('ml-dsa-65', pair.publicKey, message, signature), false);
+  assert.throws(() => bridge.sign('ml-dsa-65', pair.privateKey, message, Buffer.alloc(256)), /255 bytes/);
+});
+
+test('unsupported signature context is rejected rather than ignored', () => {
+  const bridge = createBridge({ allowedSuites: ['ed25519'] });
+  const pair = bridge.generate('ed25519');
+  assert.throws(() => bridge.sign('ed25519', pair.privateKey, Buffer.from('fixture'), Buffer.from('context')), /not supported/);
+});
