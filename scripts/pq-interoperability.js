@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { createPrivateKey, createPublicKey } from 'node:crypto';
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';
+import { createBridge } from '../packages/bridge/index.js';
+
+const bridge = createBridge({ allowedSuites: ['ml-dsa-65', 'ml-kem-768'] });
+const message = Buffer.from('CryptoBridge interoperability fixture');
+
+const dsa = bridge.generate('ml-dsa-65');
+const dsaSeed = dsa.privateKey.export({ format: 'raw-seed' });
+const nobleDsa = ml_dsa65.keygen(dsaSeed);
+try {
+  assert.deepEqual(Buffer.from(nobleDsa.publicKey), dsa.publicKey.export({ format: 'raw-public' }));
+  const nativeSignature = bridge.sign('ml-dsa-65', dsa.privateKey, message);
+  assert.equal(ml_dsa65.verify(nativeSignature, message, nobleDsa.publicKey), true);
+  const nobleSignature = ml_dsa65.sign(message, nobleDsa.secretKey);
+  assert.equal(bridge.verify('ml-dsa-65', dsa.publicKey, message, nobleSignature), true);
+  const changed = Buffer.from(message);
+  changed[0] ^= 1;
+  assert.equal(ml_dsa65.verify(nativeSignature, changed, nobleDsa.publicKey), false);
+  assert.equal(bridge.verify('ml-dsa-65', dsa.publicKey, changed, nobleSignature), false);
+} finally {
+  dsaSeed.fill(0);
+  nobleDsa.secretKey.fill(0);
+}
+
+const kem = bridge.generate('ml-kem-768');
+const kemSeed = kem.privateKey.export({ format: 'raw-seed' });
+const nobleKem = ml_kem768.keygen(kemSeed);
+let native, noble, nativeDecoded, nobleDecoded;
+try {
+  assert.deepEqual(Buffer.from(nobleKem.publicKey), kem.publicKey.export({ format: 'raw-public' }));
+  native = bridge.encapsulate('ml-kem-768', kem.publicKey);
+  nobleDecoded = ml_kem768.decapsulate(native.ciphertext, nobleKem.secretKey);
+  assert.deepEqual(Buffer.from(nobleDecoded), native.sharedKey);
+  noble = ml_kem768.encapsulate(nobleKem.publicKey);
+  nativeDecoded = bridge.decapsulate('ml-kem-768', kem.privateKey, noble.cipherText);
+  assert.deepEqual(nativeDecoded, Buffer.from(noble.sharedSecret));
+} finally {
+  kemSeed.fill(0);
+  nobleKem.secretKey.fill(0);
+  native?.sharedKey.fill(0);
+  noble?.sharedSecret.fill(0);
+  nativeDecoded?.fill(0);
+  nobleDecoded?.fill(0);
+}
+
+console.log(JSON.stringify({ runtime: process.version, openssl: process.versions.openssl, results: [
+  { suite: 'ml-dsa-65', status: 'passed', directions: ['native-to-noble', 'noble-to-native'], negativeMessage: true },
+  { suite: 'ml-kem-768', status: 'passed', directions: ['native-to-noble', 'noble-to-native'] }
+]}, null, 2));
