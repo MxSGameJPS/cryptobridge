@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { buildRuntimePackage } from '../scripts/runtime-package.js';
+
+test('runtime preview contains shared implementation and no package dependencies', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'cryptobridge-runtime-'));
+  const target = join(temp, 'package');
+  try {
+    const manifest = await buildRuntimePackage(target);
+    assert.equal(manifest.private, true);
+    assert.equal(manifest.dependencies, undefined);
+    assert.equal(manifest.optionalDependencies, undefined);
+    assert.equal(manifest.peerDependencies, undefined);
+    for (const file of ['packages/bridge/index.js', 'packages/providers/node.js', 'packages/providers/index.js']) {
+      assert.deepEqual(await readFile(join(target, file)), await readFile(new URL('../' + file, import.meta.url)));
+    }
+    const { createBridge } = await import(pathToFileURL(join(target, 'index.js')).href);
+    const bridge = createBridge({ allowedSuites: ['ed25519'] });
+    const { privateKey, publicKey } = bridge.generate('ed25519');
+    const message = Buffer.from('runtime fixture');
+    const signature = bridge.sign('ed25519', privateKey, message);
+    assert.equal(bridge.verify('ed25519', publicKey, message, signature), true);
+    assert.equal(bridge.verify('ed25519', publicKey, Buffer.from('different'), signature), false);
+    await assert.rejects(buildRuntimePackage(target), { code: 'EEXIST' });
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
