@@ -176,28 +176,67 @@ function helperValue(context, node, state, depth) {
   }
 }
 
-function referenceCounts(context) {
-  if (context.referenceCounts !== undefined) return context.referenceCounts;
-  const counts = new Map();
+function recordReferences(context) {
+  if (context.recordReferences !== undefined) return context.recordReferences;
+  const references = new Map();
   const pending = [context.parsed];
   let visited = 0;
   while (pending.length) {
     const node = pending.pop();
     if (++visited > 100000 || ts.isWithStatement(node) ||
         (ts.isIdentifier(node) && node.text === 'eval')) {
-      context.referenceCounts = null;
+      context.recordReferences = null;
       return null;
     }
     if (ts.isIdentifier(node)) {
       const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
         ? context.checker.getShorthandAssignmentValueSymbol(node.parent)
         : context.checker.getSymbolAtLocation(node);
-      if (symbol) counts.set(symbol, (counts.get(symbol) ?? 0) + 1);
+      if (symbol) {
+        if (!references.has(symbol)) references.set(symbol, []);
+        references.get(symbol).push(node);
+      }
     }
     ts.forEachChild(node, child => { pending.push(child); });
   }
-  context.referenceCounts = counts;
-  return counts;
+  context.recordReferences = references;
+  return references;
+}
+
+function readOnlyReference(context, node, record) {
+  const access = node.parent;
+  let name;
+  if (ts.isPropertyAccessExpression(access) && access.expression === node && !access.questionDotToken) {
+    name = access.name.text;
+  } else if (ts.isElementAccessExpression(access) && access.expression === node &&
+      !access.questionDotToken && ts.isStringLiteral(access.argumentExpression)) {
+    name = access.argumentExpression.text;
+  }
+  if (!name || ['__proto__', 'constructor', 'prototype'].includes(name)) return false;
+  const value = property(record, name);
+  if (!value || !(ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value))) return false;
+  const parent = access.parent;
+  if (ts.isCallExpression(parent) && parent.arguments.includes(access) && !parent.questionDotToken) {
+    const binding = callee(context.checker, parent.expression);
+    const operation = binding && argumentsFor(binding, parent.arguments);
+    return !!operation?.values.some(argument => argument === access || argument?.argument === access);
+  }
+  return ts.isVariableDeclaration(parent) && parent.initializer === access &&
+    ts.isIdentifier(parent.name) && ts.isVariableDeclarationList(parent.parent) &&
+    !!(parent.parent.flags & ts.NodeFlags.Const);
+}
+
+function stableRecord(context, declaration, record, references) {
+  if (references.length === 2) return true;
+  if (!ts.isExternalModule(context.parsed) || references.length > 64) return false;
+  if (record.properties.some(item => !ts.isPropertyAssignment(item) ||
+      ts.isComputedPropertyName(item.name) ||
+      ['__proto__', 'constructor', 'prototype'].includes(item.name.text) ||
+      !(ts.isStringLiteral(item.initializer) || ts.isNoSubstitutionTemplateLiteral(item.initializer)))) return false;
+  const names = record.properties.map(item => item.name.text);
+  if (new Set(names).size !== names.length) return false;
+  return references.every(reference => reference === declaration.name ||
+    (reference.getStart() > declaration.getStart() && readOnlyReference(context, reference, record)));
 }
 
 function localRecord(context, node, state, depth = 0) {
@@ -214,9 +253,11 @@ function localRecord(context, node, state, depth = 0) {
       !ts.isVariableStatement(declaration.parent.parent) ||
       declaration.parent.parent.modifiers?.some(modifier =>
         modifier.kind === ts.SyntaxKind.ExportKeyword || modifier.kind === ts.SyntaxKind.DeclareKeyword) ||
-      declaration.getStart() >= node.getStart() ||
-      referenceCounts(context)?.get(symbol) !== 2) return;
-  return localRecord(context, declaration.initializer, state, depth + 1);
+      declaration.getStart() >= node.getStart()) return;
+  const references = recordReferences(context)?.get(symbol);
+  if (!references || references.length < 2 || references.length > 64) return;
+  const record = localRecord(context, declaration.initializer, state, depth + 1);
+  if (record && stableRecord(context, declaration, record, references)) return record;
 }
 
 function recordProperty(context, object, name, state, depth = 0) {
