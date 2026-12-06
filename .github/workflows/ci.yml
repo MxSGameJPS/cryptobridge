@@ -24,6 +24,7 @@ jobs:
       - run: npm test
       - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
+      - run: node packages/cli/index.js plan . > "$RUNNER_TEMP/cryptobridge-plan.json"
       - if: matrix.node == 24
         run: node packages/cli/index.js lab 5
   cbom-schema:
