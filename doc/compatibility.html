@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compatibility | CryptoBridge</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><p class="brand">CryptoBridge <span>v0.1.0 · Research preview</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="security.html">Security</a> <a href="research.html">Research</a> <a href="roadmap.html">Roadmap</a> <a href="contributing.html">Contributing</a></nav></header>
+<main id="main">
+<h1>Where CryptoBridge fits</h1>
+<p>There are two different questions to ask before choosing CryptoBridge: where will the toolkit run, and what source code will it inspect? Discovery runs outside the application. The Runtime preview runs inside a compatible Node.js process. Neither needs to be shipped to a browser to inspect browser-side code.</p>
+<table>
+<thead><tr><th scope="col">Environment</th><th scope="col">Discovery</th><th scope="col">Runtime</th></tr></thead>
+<tbody>
+<tr><td>Node.js 22 and 24</td><td>CI-tested on JavaScript and TypeScript fixtures</td><td>Classical operations; post-quantum suites require compatible Node/OpenSSL. Node 24 installed-package smoke test covers all four suites.</td></tr>
+<tr><td>Express, Fastify, NestJS, Koa, Hapi</td><td>Selected JS/TS source calls</td><td>Candidate for Node-based server integration; framework-specific tests pending</td></tr>
+<tr><td>Next.js, Nuxt, SvelteKit, Astro</td><td>Selected JS/TS source calls</td><td>Node server-side routes only, subject to framework configuration; integration tests pending</td></tr>
+<tr><td>React, Vue, Angular, Svelte</td><td>Selected JS/JSX/TS/TSX files; standalone Vue/Svelte templates not parsed</td><td>No supported browser provider</td></tr>
+<tr><td>React Native and Electron</td><td>Selected JS/TS source calls</td><td>No supported React Native runtime; Electron main process is a candidate subject to embedded Node version, untested</td></tr>
+<tr><td>Edge runtimes, Deno, Bun</td><td>Run the CLI in a separate Node environment on supported files</td><td>No verified runtime compatibility</td></tr>
+<tr><td>Python, Java, C#, Go, Rust, PHP, Ruby, C/C++, Kotlin, Swift, Dart</td><td>No language-specific semantic analysis</td><td>No native language binding; JSON/XML reports may be consumed independently or the CLI invoked as a separate Node process</td></tr>
+</tbody>
+</table>
+<p>These framework names describe intended integration boundaries, not certified support. Discovery does not yet understand framework-specific routing, dependency injection, templates or arbitrary third-party cryptographic APIs. It reads selected source extensions and known call patterns; an empty result is not proof of safety.</p>
+<h2>Typical research use cases</h2>
+<p>Security and platform engineers can inventory selected cryptographic calls in JavaScript services and compare reports during upgrades. Application teams can test policies in CI without adding a runtime dependency. Researchers can reproduce the laboratory checks and examine classical and post-quantum interoperability. Regulated deployments need independent review, protocol design and relevant compliance assessments before using the experimental runtime.</p>
+<h2>Languages and modules</h2>
+<p>The package is written in JavaScript ES modules. JavaScript callers can import it directly. TypeScript callers can use its JavaScript exports in a compatible Node environment, but published declaration files and strict type-checking support have not yet been implemented. CommonJS interoperability depends on the Node release's require(esm) support; an installed runtime smoke test checks it on Node 24. No browser bundle or non-JavaScript native SDK is provided.</p>
+<h2 lang="pt-BR">Compatibilidade</h2>
+<p lang="pt-BR">O Discovery analisa padrões selecionados de JavaScript e TypeScript, inclusive JSX e TSX. O Runtime usa a criptografia nativa do Node.js. Outros ambientes, linguagens e frameworks exigem testes ou adaptadores específicos; compatibilidade potencial não significa suporte validado.</p>
+</main>
+<footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
+</body></html>
