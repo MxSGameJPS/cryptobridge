@@ -115,6 +115,67 @@ function importedConstant(declaration, file, lookup) {
   if (initializer) return { context, initializer, target };
 }
 
+function stringHelper(context, expression) {
+  if (!ts.isIdentifier(expression)) return;
+  const declarations = context.checker.getSymbolAtLocation(expression)?.declarations;
+  if (declarations?.length !== 1) return;
+  const declaration = declarations[0];
+  const imported = importedConstant(declaration, context.file, context.lookup);
+  let initializer, target = context;
+  if (imported) {
+    initializer = imported.initializer;
+    target = imported.context;
+  } else if (ts.isVariableDeclaration(declaration) &&
+      ts.isVariableDeclarationList(declaration.parent) &&
+      (declaration.parent.flags & ts.NodeFlags.Const) &&
+      ts.isVariableStatement(declaration.parent.parent) &&
+      declaration.parent.parent.parent === context.parsed &&
+      declaration.getStart() < expression.getStart()) {
+    initializer = declaration.initializer;
+  }
+  if (!initializer || !ts.isArrowFunction(initializer) ||
+      initializer.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword) ||
+      initializer.parameters.length > 8 ||
+      initializer.parameters.some(parameter => !ts.isIdentifier(parameter.name) ||
+        parameter.initializer || parameter.dotDotDotToken)) return;
+  let body = initializer.body;
+  if (ts.isBlock(body)) {
+    if (body.statements.length !== 1 || !ts.isReturnStatement(body.statements[0])) return;
+    body = body.statements[0].expression;
+  }
+  if (!body) return;
+  return { context: target, parameters: initializer.parameters, body, source: imported?.target, initializer };
+}
+
+function helperValue(context, node, state, depth) {
+  if (node.questionDotToken || node.arguments.some(ts.isSpreadElement)) return;
+  const helper = stringHelper(context, node.expression);
+  if (!helper || node.arguments.length !== helper.parameters.length ||
+      state.activeHelpers.has(helper.initializer)) return;
+  const values = [];
+  for (const argument of node.arguments) {
+    const value = constant(context, argument, state, depth + 1);
+    if (typeof value !== 'string') return;
+    values.push(value);
+  }
+  const bindings = new Map();
+  for (const [index, parameter] of helper.parameters.entries()) {
+    const symbol = helper.context.checker.getSymbolAtLocation(parameter.name);
+    if (!symbol || bindings.has(symbol)) return;
+    bindings.set(symbol, values[index]);
+  }
+  const previous = state.bindings;
+  state.activeHelpers.add(helper.initializer);
+  state.bindings = bindings;
+  if (helper.source) state.sources.add(helper.source);
+  try {
+    return constant(helper.context, helper.body, state, depth + 1);
+  } finally {
+    state.bindings = previous;
+    state.activeHelpers.delete(helper.initializer);
+  }
+}
+
 function constant(context, node, state, depth = 0) {
   if (!node || depth > 16 || --state.remaining < 0) return;
   const { checker, file, lookup } = context;
@@ -122,6 +183,17 @@ function constant(context, node, state, depth = 0) {
     return node.text.length <= 128 ? node.text : undefined;
   }
   if (ts.isParenthesizedExpression(node)) return constant(context, node.expression, state, depth + 1);
+  if (ts.isCallExpression(node)) return helperValue(context, node, state, depth);
+  if (ts.isTemplateExpression(node)) {
+    let result = node.head.text;
+    for (const span of node.templateSpans) {
+      const value = constant(context, span.expression, state, depth + 1);
+      if (typeof value !== 'string') return;
+      result += value + span.literal.text;
+      if (result.length > 128) return;
+    }
+    return result;
+  }
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
     const left = constant(context, node.left, state, depth + 1);
     const right = constant(context, node.right, state, depth + 1);
@@ -130,6 +202,7 @@ function constant(context, node, state, depth = 0) {
   if (!ts.isIdentifier(node)) return;
   const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
     ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node);
+  if (state.bindings.has(symbol)) return state.bindings.get(symbol);
   const declarations = symbol?.declarations;
   const declaration = declarations?.length === 1 ? declarations[0] : undefined;
   if (!declaration) return;
@@ -238,7 +311,7 @@ export function analyzeSource(file, source, lookup) {
       if (operation) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
-          const state = { remaining: 128, sources: new Set() };
+          const state = { remaining: 128, sources: new Set(), bindings: new Map(), activeHelpers: new Set() };
           const raw = constant(context, value, state);
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
