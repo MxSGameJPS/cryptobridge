@@ -20,8 +20,8 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 
 | Module | Research preview |
 | --- | --- |
-| Scanner | Lexical references to selected algorithms in source files |
-| Inventory | Selected declared dependencies in the root package manifest |
+| Scanner | Lexical indicators with file, line, column and coverage counts |
+| Inventory | Selected declarations and resolved npm lockfile entries |
 | Policy | Versioned review classifications |
 | Migration | Manual migration guidance; approval required |
 | Providers | Runtime capability enumeration only |
@@ -44,7 +44,7 @@ Replace the scan or plan target with your project directory. Reports are advisor
 
 The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
 
-Semantic analysis, transitive inventory, CBOM, cryptographic adapters, benchmarks and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+Semantic analysis, complete transitive dependency graphs, CBOM, cryptographic adapters, benchmarks and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
 
 ## Community and responsible research
 
