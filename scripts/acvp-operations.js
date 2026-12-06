@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import { createPublicKey, verify, createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [directory, referenceDirectory] = process.argv.slice(2);
+if (!directory || !referenceDirectory) throw new Error('Supply fixture and reference package directories');
+const load = name => import(pathToFileURL(join(resolve(referenceDirectory), name)).href);
+const { ml_dsa65 } = await load('ml-dsa.js');
+const { ml_kem768 } = await load('ml-kem.js');
+
+function hex(value, length) {
+  assert.equal(typeof value, 'string');
+  assert.match(value, /^(?:[0-9a-fA-F]{2})*$/);
+  if (length !== undefined) assert.equal(value.length, length * 2);
+  return Buffer.from(value, 'hex');
+}
+
+async function groups(name) {
+  const bytes = await readFile(join(directory, name + '.json'));
+  const json = JSON.parse(bytes);
+  const data = Array.isArray(json) ? json.find(item => Array.isArray(item.testGroups)) : json;
+  assert.ok(data?.testGroups);
+  return { groups: data.testGroups, sha256: createHash('sha256').update(bytes).digest('hex') };
+}
+
+const dsa = await groups('ML-DSA-sigVer-FIPS204');
+const signatures = dsa.groups.filter(group => group.parameterSet === 'ML-DSA-65' &&
+  group.testType === 'AFT' && group.signatureInterface === 'external' &&
+  group.preHash === 'pure' && group.externalMu === false).flatMap(group => group.tests);
+assert.equal(signatures.length, 15);
+let accepted = 0, rejected = 0;
+for (const vector of signatures) {
+  assert.equal(typeof vector.testPassed, 'boolean');
+  const raw = hex(vector.pk, 1952);
+  const key = createPublicKey({ key: raw, format: 'raw-public', asymmetricKeyType: 'ml-dsa-65' });
+  const message = hex(vector.message);
+  const signature = hex(vector.signature, 3309);
+  const context = hex(vector.context);
+  assert.ok(context.length <= 255);
+  assert.equal(verify(null, message, { key, context }, signature), vector.testPassed, 'Native sigVer tcId ' + vector.tcId);
+  assert.equal(ml_dsa65.verify(signature, message, raw, { context }), vector.testPassed, 'Reference sigVer tcId ' + vector.tcId);
+  if (vector.testPassed) accepted++;
+  else rejected++;
+}
+assert.ok(accepted && rejected);
+
+const kem = await groups('ML-KEM-encapDecap-FIPS203');
+const encap = kem.groups.filter(group => group.parameterSet === 'ML-KEM-768' &&
+  group.testType === 'AFT' && group.function === 'encapsulation').flatMap(group => group.tests);
+const decap = kem.groups.filter(group => group.parameterSet === 'ML-KEM-768' &&
+  group.testType === 'VAL' && group.function === 'decapsulation').flatMap(group => group.tests);
+assert.equal(encap.length, 25);
+assert.equal(decap.length, 10);
+for (const vector of encap) {
+  const result = ml_kem768.encapsulate(hex(vector.ek, 1184), hex(vector.m, 32));
+  try {
+    assert.deepEqual(Buffer.from(result.cipherText), hex(vector.c, 1088), 'Reference encapsulation tcId ' + vector.tcId);
+    assert.ok(Buffer.from(result.sharedSecret).equals(hex(vector.k, 32)), 'Reference shared secret tcId ' + vector.tcId);
+  } finally {
+    result.sharedSecret.fill(0);
+  }
+}
+for (const vector of decap) {
+  const secret = hex(vector.dk, 2400);
+  let result;
+  try {
+    result = ml_kem768.decapsulate(hex(vector.c, 1088), secret);
+    assert.ok(Buffer.from(result).equals(hex(vector.k, 32)), 'Reference decapsulation tcId ' + vector.tcId);
+  } finally {
+    secret.fill(0);
+    result?.fill(0);
+  }
+}
+
+console.log(JSON.stringify({ runtime: process.version, openssl: process.versions.openssl, results: [
+  { suite: 'ml-dsa-65', operation: 'pure external signature verification', backends: ['node-crypto', 'noble'], cases: signatures.length, accepted, rejected, sha256: dsa.sha256 },
+  { suite: 'ml-kem-768', operation: 'deterministic encapsulation and decapsulation', backends: ['noble'], encapsulationCases: encap.length, decapsulationCases: decap.length, sha256: kem.sha256 }
+]}, null, 2));
