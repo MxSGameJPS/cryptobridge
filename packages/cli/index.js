@@ -16,18 +16,20 @@ try {
     const result = await scan(target);
     const dependencies = await inventory(target);
     const report = {
-      schemaVersion: '1.0',
+      schemaVersion: '1.1',
       policyVersion: policy.version,
       findings: evaluate(result.findings),
+      operations: evaluate(result.operations),
+      semanticSkipped: result.semanticSkipped,
       skipped: result.skipped,
       coverage: result.coverage,
       inventory: dependencies,
-      ...(command === 'plan' ? { migration: plan(result.findings) } : {}),
-      limitations: 'Lexical evidence and selected npm metadata only; not a security verdict.'
+      ...(command === 'plan' ? { migration: plan([...result.findings, ...result.operations.filter(item => item.algorithm !== null)]) } : {}),
+      limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
     };
 
     console.log(JSON.stringify(report, null, 2));
-    if (result.skipped.length || result.coverage.truncated || dependencies.warnings.length) {
+    if (result.skipped.length || result.semanticSkipped.length || result.coverage.truncated || dependencies.warnings.length) {
       process.exitCode = 2;
     }
   } else {
