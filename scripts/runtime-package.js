@@ -1,0 +1,51 @@
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const files = [
+  'packages/bridge/index.js',
+  'packages/providers/node.js',
+  'packages/providers/index.js',
+  'doc/runtime.html',
+  'doc/styles.css',
+  'SECURITY.md'
+];
+
+export async function buildRuntimePackage(destination) {
+  const full = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+  const manifest = {
+    name: 'cryptobridge-runtime-research',
+    version: full.version,
+    private: true,
+    type: 'module',
+    engines: full.engines,
+    license: full.license,
+    exports: {
+      '.': './index.js',
+      './bridge': './packages/bridge/index.js',
+      './providers/node': './packages/providers/node.js'
+    },
+    files: ['index.js', ...files]
+  };
+  await mkdir(destination);
+  for (const file of files) {
+    const target = join(destination, file);
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(join(root, file), target);
+  }
+  await writeFile(join(destination, 'index.js'), [
+    "export { createBridge } from './packages/bridge/index.js';",
+    "export { nodeProvider } from './packages/providers/node.js';",
+    "export { capabilities } from './packages/providers/index.js';",
+    ''
+  ].join('\n'));
+  await writeFile(join(destination, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  if (process.argv.length !== 3) throw new Error('Usage: node scripts/runtime-package.js <new-directory>');
+  const manifest = await buildRuntimePackage(resolve(process.argv[2]));
+  console.log(manifest.name + '@' + manifest.version);
+}
