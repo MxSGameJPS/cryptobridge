@@ -83,34 +83,30 @@ export function dependencyGraph(lock) {
 }
 
 export function traceDependencies(graph, targets) {
-  const reverse = new Map();
+  const outgoing = new Map();
   for (const edge of graph.edges) {
-    const incoming = reverse.get(edge.to) ?? [];
-    incoming.push(edge.from);
-    reverse.set(edge.to, incoming);
+    const children = outgoing.get(edge.from) ?? [];
+    children.push(edge.to);
+    outgoing.set(edge.from, children);
   }
-  const traces = [];
-  for (const target of [...new Set(targets)].sort()) {
-    const queue = [target];
-    const next = new Map([[target, null]]);
-    for (let i = 0; i < queue.length; i++) {
-      const current = queue[i];
-      if (current === '') break;
-      for (const parent of reverse.get(current) ?? []) {
-        if (next.has(parent)) continue;
-        next.set(parent, current);
-        queue.push(parent);
-      }
+  const queue = [''];
+  const previous = new Map([['', null]]);
+  for (let i = 0; i < queue.length; i++) {
+    const current = queue[i];
+    for (const child of outgoing.get(current) ?? []) {
+      if (previous.has(child)) continue;
+      previous.set(child, current);
+      queue.push(child);
     }
+  }
+  return [...new Set(targets)].sort().map(location => {
     const path = [];
-    if (next.has('')) {
-      let current = '';
-      while (current !== null) {
+    if (previous.has(location)) {
+      for (let current = location; current !== null; current = previous.get(current)) {
         path.push(current);
-        current = next.get(current);
       }
+      path.reverse();
     }
-    traces.push({ location: target, path, reachable: path.length > 0 });
-  }
-  return traces;
+    return { location, path, reachable: path.length > 0 };
+  });
 }
