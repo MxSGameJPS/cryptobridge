@@ -78,3 +78,19 @@ test('stops cyclic imported wrappers and resolves simple Web Crypto options', ()
   assert.equal(operations[1].algorithm, 'SHA-384');
   assert.equal(operations[1].library, 'webcrypto');
 });
+
+test('reports only source values contributing to the resolved algorithm', () => {
+  const operations = analyze([
+    "import { hash } from './helpers.js';",
+    "import { algorithm } from './algorithm.js';",
+    "import { unrelated } from './other.js';",
+    "hash(algorithm, unrelated);"
+  ].join('\n'), {
+    'helpers.js': "import { createHash } from 'node:crypto'; export const hash = (name, data) => createHash(name);",
+    'algorithm.js': "export const algorithm = 'sha256';",
+    'other.js': "export const unrelated = 'text';"
+  });
+  assert.equal(operations[0].algorithm, 'SHA-256');
+  assert.deepEqual(operations[0].valueSources, ['algorithm.js']);
+  assert.deepEqual(operations[0].wrapperTrace.map(item => item.file), ['helpers.js']);
+});
