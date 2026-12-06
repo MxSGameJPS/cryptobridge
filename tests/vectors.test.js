@@ -4,7 +4,7 @@ import { createPrivateKey, createPublicKey, webcrypto } from 'node:crypto';
 import { createBridge } from '../packages/bridge/index.js';
 
 // EN: RFC 8032 §7.1 public test keys; never use them outside tests.
-// ES: Claves públicas de prueba del RFC 8032 §7.1; no usarlas fuera de las pruebas.
+// ES: Claves de prueba publicadas en el RFC 8032 §7.1; no usarlas fuera de las pruebas.
 // PT: Chaves de teste publicadas no RFC 8032 §7.1; não usá-las fora dos testes.
 const vectors = [
   {
