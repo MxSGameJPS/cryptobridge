@@ -20,14 +20,14 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 
 | Module | Research preview |
 | --- | --- |
-| Scanner | Lexical indicators and selected static calls resolved through AST |
+| Scanner | Lexical indicators and selected ESM, CommonJS and Web Crypto calls |
 | Inventory | Selected declarations and resolved npm lockfile entries |
 | Policy | Versioned review classifications and explicit custom policies |
 | Migration | Manual migration guidance; approval required |
 | Providers | Runtime enumeration and experimental native cryptographic suites |
 | Bridge | Explicit suite allowlist and separate signature/KEM operations |
 | Laboratory | Local round trips with generated keys and basic timing |
-| CLI | JSON reports, policy checks and report comparison |
+| CLI | JSON reports, policy checks, report comparison and partial CycloneDX CBOM export |
 
 ## Getting started
 
@@ -53,7 +53,7 @@ The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-7
 
 The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
 
-Broader semantic analysis, complete transitive dependency graphs, CBOM, additional cryptographic adapters, known-answer tests, cross-provider interoperability and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+Broader semantic analysis, complete transitive dependency graphs, CBOM schema validation, additional cryptographic adapters, known-answer tests, cross-provider interoperability and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
 
 ## Community and responsible research
 
@@ -61,7 +61,7 @@ Researchers, developers and security professionals are invited to examine the de
 
 ## Project status
 
-**Experimental research preview. Not independently audited or production ready.** Automated tests are present, but their execution results have not yet been independently confirmed in this documentation. The npm package is not published. Apache-2.0 is the proposed license, not an effective grant; public repository visibility alone does not confer open-source licensing rights.
+**Experimental research preview. Not independently audited or production ready.** Automated tests run on GitHub Actions for Node.js 22 and 24. Consult the workflow results for the revision under review. The npm package is not published. Apache-2.0 is the proposed license, not an effective grant; public repository visibility alone does not confer open-source licensing rights.
 
 ## Português
 
