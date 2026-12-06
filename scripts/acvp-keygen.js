@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import { createPrivateKey, createPublicKey, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const revision = '975de31eb83d87039ec88934fdc47d8c312b892d';
 const directory = process.argv[2];
-if (!directory) throw new Error('Supply the directory containing the pinned NIST ACVP fixtures');
+const referenceDirectory = process.argv[3];
+if (!directory || !referenceDirectory) throw new Error('Supply the NIST fixture and isolated reference package directories');
+const load = name => import(pathToFileURL(join(resolve(referenceDirectory), name)).href);
+const { ml_dsa65 } = await load('ml-dsa.js');
+const { ml_kem768 } = await load('ml-kem.js');
 
 function hex(value, length) {
   assert.equal(typeof value, 'string');
@@ -35,19 +40,23 @@ for (const suite of [
   for (const vector of tests) {
     const seed = suite.id === 'ml-dsa-65' ? hex(vector.seed, 32)
       : Buffer.concat([hex(vector.d, 32), hex(vector.z, 32)]);
-    let expanded;
+    let reference, nativeSeed;
     try {
       const privateKey = createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: suite.id });
       const publicKey = createPublicKey(privateKey).export({ format: 'raw-public' });
       assert.ok(publicKey.equals(hex(vector.pk ?? vector.ek, suite.publicBytes)), 'Public key mismatch, tcId ' + vector.tcId);
-      expanded = privateKey.export({ format: 'raw-private' });
-      assert.ok(expanded.equals(hex(vector.sk ?? vector.dk, suite.privateBytes)), 'Private key mismatch, tcId ' + vector.tcId);
+      nativeSeed = privateKey.export({ format: 'raw-seed' });
+      assert.ok(nativeSeed.equals(seed), 'Native seed mismatch, tcId ' + vector.tcId);
+      reference = (suite.id === 'ml-dsa-65' ? ml_dsa65 : ml_kem768).keygen(seed);
+      assert.ok(Buffer.from(reference.publicKey).equals(publicKey), 'Reference public key mismatch, tcId ' + vector.tcId);
+      assert.ok(Buffer.from(reference.secretKey).equals(hex(vector.sk ?? vector.dk, suite.privateBytes)), 'Reference expanded private key mismatch, tcId ' + vector.tcId);
       passed++;
     } finally {
       seed.fill(0);
-      expanded?.fill(0);
+      nativeSeed?.fill(0);
+      reference?.secretKey.fill(0);
     }
   }
-  results.push({ suite: suite.id, cases: tests.length, passed, fixture: suite.name, sha256 });
+  results.push({ suite: suite.id, cases: tests.length, passed, nativeChecks: ['public-key', 'seed-roundtrip'], referenceChecks: ['public-key', 'expanded-private-key'], fixture: suite.name, sha256 });
 }
 console.log(JSON.stringify({ source: 'usnistgov/ACVP-Server', revision, runtime: process.version, openssl: process.versions.openssl, results }, null, 2));
