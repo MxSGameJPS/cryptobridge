@@ -1,3 +1,3 @@
-# CryptoBridge
+# Project documentation
 
-See README.md for current scope and commands. Experimental research; no claim of novelty or production readiness. Licensing pending.
+See [README.md](README.md) and the [official HTML documentation](doc/index.html).
