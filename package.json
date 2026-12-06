@@ -27,10 +27,12 @@
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "packages/",
     "policies/",
     "doc/",
     "README.md",
     "SECURITY.md"
-  ]
+  ],
+  "types": "./index.d.ts"
 }
