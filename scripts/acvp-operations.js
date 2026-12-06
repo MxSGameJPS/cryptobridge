@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { createPublicKey, createHash } from 'node:crypto';
+import { createPrivateKey, createPublicKey, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { createBridge } from '../packages/bridge/index.js';
 
-const bridge = createBridge({ allowedSuites: ['ml-dsa-65'] });
+const bridge = createBridge({ allowedSuites: ['ml-dsa-65', 'ml-kem-768'] });
 const [directory, referenceDirectory] = process.argv.slice(2);
 if (!directory || !referenceDirectory) throw new Error('Supply fixture and reference package directories');
 const load = name => import(pathToFileURL(join(resolve(referenceDirectory), name)).href);
@@ -74,17 +74,24 @@ for (const vector of encap) {
 }
 for (const vector of decap) {
   const secret = hex(vector.dk, 2400);
-  let result;
+  const ciphertext = hex(vector.c, 1088);
+  const expected = hex(vector.k, 32);
+  let result, native;
   try {
-    result = ml_kem768.decapsulate(hex(vector.c, 1088), secret);
-    assert.ok(Buffer.from(result).equals(hex(vector.k, 32)), 'Reference decapsulation tcId ' + vector.tcId);
+    result = ml_kem768.decapsulate(ciphertext, secret);
+    assert.ok(expected.equals(result), 'Reference decapsulation tcId ' + vector.tcId);
+    const key = createPrivateKey({ key: secret, format: 'raw-private', asymmetricKeyType: 'ml-kem-768' });
+    native = bridge.decapsulate('ml-kem-768', key, ciphertext);
+    assert.ok(expected.equals(native), 'Native decapsulation tcId ' + vector.tcId);
   } finally {
     secret.fill(0);
+    expected.fill(0);
     result?.fill(0);
+    native?.fill(0);
   }
 }
 
 console.log(JSON.stringify({ runtime: process.version, openssl: process.versions.openssl, results: [
   { suite: 'ml-dsa-65', operation: 'pure external signature verification', backends: ['node-crypto', 'noble'], cases: signatures.length, accepted, rejected, sha256: dsa.sha256 },
-  { suite: 'ml-kem-768', operation: 'deterministic encapsulation and decapsulation', backends: ['noble'], encapsulationCases: encap.length, decapsulationCases: decap.length, sha256: kem.sha256 }
+  { suite: 'ml-kem-768', operation: 'deterministic encapsulation and decapsulation', encapsulationBackends: ['noble'], decapsulationBackends: ['node-crypto', 'noble'], encapsulationCases: encap.length, decapsulationCases: decap.length, sha256: kem.sha256 }
 ]}, null, 2));
