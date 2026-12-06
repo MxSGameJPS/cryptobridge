@@ -14,10 +14,10 @@ jobs:
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
@@ -53,10 +53,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
       - name: Install reference implementation
@@ -66,6 +66,7 @@ jobs:
           dir="$RUNNER_TEMP/pq-reference"
           npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund --save-exact @noble/post-quantum@0.7.1
           npm ls --prefix "$dir" --all
+          cat "$dir/package-lock.json"
       - name: NIST ACVP key generation vectors
         shell: bash
         run: |
@@ -83,3 +84,42 @@ jobs:
           set -euo pipefail
           dir="$RUNNER_TEMP/pq-reference"
           node scripts/pq-interoperability.js "$dir/node_modules/@noble/post-quantum"
+  package-preview:
+    needs: [test, cbom-schema, pq-reference]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build and install preview package
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/package-preview"
+          consumer="$RUNNER_TEMP/package-consumer"
+          mkdir -p "$out" "$consumer"
+          npm pack --ignore-scripts --pack-destination "$out"
+          archive="$out/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
+          tar -tzf "$archive" > "$out/package-files.txt"
+          if grep -Ev '^package/(package\.json|index\.js|README\.md|SECURITY\.md|LICENSE([.][^/]+)?|packages/[^/]+/[^/]+\.js|policies/[^/]+\.json|doc/[^/]+\.(html|css))$' "$out/package-files.txt"; then
+            echo 'Unexpected files in distribution package'
+            exit 1
+          fi
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
+          cd "$consumer"
+          node --input-type=module -e "import {createBridge} from 'cryptobridge-research'; const bridge = createBridge({allowedSuites:['ed25519']}); const {privateKey,publicKey}=bridge.generate('ed25519'); const message=Buffer.from('package smoke test'); if(!bridge.verify('ed25519',publicKey,message,bridge.sign('ed25519',privateKey,message))) process.exit(1);"
+          ./node_modules/.bin/cryptobridge capabilities > "$out/capabilities.json"
+          cd "$out"
+          sha256sum ./*.tgz > SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > commit.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/package-preview/
+          if-no-files-found: error
+          retention-days: 14
