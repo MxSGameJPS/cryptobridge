@@ -1,0 +1,10 @@
+import type { Report } from './types.js';
+export interface EvidenceChange {
+  file: string; algorithm: string | null; library: string | null; method: string | null; purpose: string | null;
+  previous: number; current: number; change: number;
+}
+export interface ReportComparison {
+  warnings: string[]; lexicalChanges: EvidenceChange[]; operationChanges: EvidenceChange[]; note: string;
+}
+export function compareReports(before: Report, after: Report): ReportComparison;
+export function readReport(path: string): Promise<unknown>;
