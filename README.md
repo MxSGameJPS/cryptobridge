@@ -47,7 +47,7 @@ Replace the scan, plan or check target with your project directory. Use an expli
 
 ## Experimental provider
 
-The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; CI additionally runs NIST ACVP key-generation samples for ML-DSA-65 and ML-KEM-768 and a separate interoperability harness against Noble. Consult the individual workflow results; this is not ACVP certification. No application protocol, key storage or migration of existing keys is implemented.
+The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; CI additionally checks NIST ACVP key-generation samples for ML-DSA-65 and ML-KEM-768: native public keys and seed round trips, plus expanded private keys in Noble. A separate harness checks interoperability in both directions. Consult the individual workflow results; this is not ACVP certification. No application protocol, key storage or migration of existing keys is implemented.
 
 ## Vision
 
@@ -61,7 +61,7 @@ Researchers, developers and security professionals are invited to examine the de
 
 ## Project status
 
-**Experimental research preview. Not independently audited or production ready.** Automated tests run on GitHub Actions for Node.js 22 and 24. Consult the workflow results for the revision under review. The npm package is not published. Apache-2.0 is the proposed license, not an effective grant; public repository visibility alone does not confer open-source licensing rights.
+**Experimental research preview. Not independently audited or production ready.** Automated tests run on GitHub Actions for Node.js 22 and 24. Consult the workflow results for the revision under review. The npm package is not published. The main-branch pipeline is configured to build and smoke-test a preview archive, then retain it as a GitHub Actions artifact only after all required jobs pass. Apache-2.0 is the proposed license, not an effective grant; public repository visibility alone does not confer open-source licensing rights.
 
 ## Português
 
