@@ -24,7 +24,9 @@ const message = Buffer.from('runtime preview');
 const signature = bridge.sign('ed25519', privateKey, message);
 console.log(bridge.verify('ed25519', publicKey, message, signature));</code></pre>
     <p>Use Node.js 22 or newer for the classical suites. ML-DSA-65 and ML-KEM-768 require a compatible Node.js and OpenSSL build; Node.js 24 is the tested post-quantum target. The caller must explicitly authorize each suite. There is no automatic fallback, protocol implementation or key store.</p>
-    <h2>What is left out?</h2>
+    <h2>TypeScript consumers</h2>
+<p>The runtime archive includes declaration files for the bridge, native provider and capabilities. A strict NodeNext compilation fixture checks the installed archive, including invalid suite names, disallowed operations, byte arguments and ML-DSA context restrictions. Install Node type declarations in the consuming project's development environment when needed. The runtime itself does not install TypeScript or Node type declarations. Types help catch mistakes during development but do not replace runtime checks or validate key identity, protocol suitability or backend availability.</p>
+<h2>What is left out?</h2>
     <p>Discovery, policy analysis, migration worklists and research benchmarks remain in the full toolkit. This preview is intended for server-side experiments, not browser bundles or production security deployments. The absence of npm dependencies does not remove dependence on Node.js and its cryptographic implementation.</p>
     <h2 lang="pt-BR">Resumo</h2>
     <p lang="pt-BR">O pacote de execução usa o mesmo Bridge e provedor nativo da distribuição completa, sem instalar o analisador TypeScript. É experimental, não auditado e não publicado no NPM.</p>
