@@ -115,7 +115,7 @@ function importedConstant(declaration, file, lookup) {
   if (initializer) return { context, initializer, target };
 }
 
-function stringHelper(context, expression) {
+function arrowHelper(context, expression) {
   if (!ts.isIdentifier(expression)) return;
   const declarations = context.checker.getSymbolAtLocation(expression)?.declarations;
   if (declarations?.length !== 1) return;
@@ -149,7 +149,7 @@ function stringHelper(context, expression) {
 
 function helperValue(context, node, state, depth) {
   if (node.questionDotToken || node.arguments.some(ts.isSpreadElement)) return;
-  const helper = stringHelper(context, node.expression);
+  const helper = arrowHelper(context, node.expression);
   if (!helper || node.arguments.length !== helper.parameters.length ||
       state.activeHelpers.has(helper.initializer)) return;
   const values = [];
@@ -260,6 +260,57 @@ function argumentsFor(binding, args) {
   return { purpose: purpose[method], values: [value] };
 }
 
+function evidenceState() {
+  return { remaining: 128, sources: new Set(), bindings: new Map(), activeHelpers: new Set() };
+}
+
+function sourcePosition(context, node) {
+  const position = context.parsed.getLineAndCharacterOfPosition(node.getStart(context.parsed));
+  return { file: context.file, line: position.line + 1, column: position.character + 1 };
+}
+
+function wrapperOperation(context, node, state, trace = [], depth = 0) {
+  if (depth >= 8 || --state.remaining < 0 || node.questionDotToken ||
+      node.arguments.some(ts.isSpreadElement)) return;
+  const helper = arrowHelper(context, node.expression);
+  if (!helper || node.arguments.length !== helper.parameters.length ||
+      state.activeHelpers.has(helper.initializer)) return;
+  let body = helper.body;
+  while (ts.isParenthesizedExpression(body)) {
+    if (--state.remaining < 0) return;
+    body = body.expression;
+  }
+  if (!ts.isCallExpression(body) || body.questionDotToken || body.arguments.some(ts.isSpreadElement)) return;
+  const bindings = new Map();
+  for (const [index, parameter] of helper.parameters.entries()) {
+    const symbol = helper.context.checker.getSymbolAtLocation(parameter.name);
+    if (!symbol || bindings.has(symbol)) return;
+    bindings.set(symbol, constant(context, node.arguments[index], state));
+  }
+  const previous = state.bindings;
+  state.activeHelpers.add(helper.initializer);
+  state.bindings = bindings;
+  const nextTrace = [...trace, sourcePosition(helper.context, body)];
+  try {
+    const binding = callee(helper.context.checker, body.expression);
+    const operation = binding && argumentsFor(binding, body.arguments);
+    if (!operation) return wrapperOperation(helper.context, body, state, nextTrace, depth + 1);
+    return {
+      binding, purpose: operation.purpose, trace: nextTrace,
+      values: (operation.values.length ? operation.values : [undefined]).map(value => {
+        const raw = constant(helper.context, value, state);
+        return {
+          algorithm: typeof raw === 'string' ? algorithms.get(raw.toLowerCase()) ?? null : null,
+          ...(typeof raw === 'string' && state.sources.size ? { valueSources: [...state.sources].sort() } : {})
+        };
+      })
+    };
+  } finally {
+    state.bindings = previous;
+    state.activeHelpers.delete(helper.initializer);
+  }
+}
+
 function createContext(file, source, lookup) {
   const filename = 'input.' + (file.split('.').pop().toLowerCase());
   const parsed = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
@@ -311,7 +362,7 @@ export function analyzeSource(file, source, lookup) {
       if (operation) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
-          const state = { remaining: 128, sources: new Set(), bindings: new Map(), activeHelpers: new Set() };
+          const state = evidenceState();
           const raw = constant(context, value, state);
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
@@ -320,6 +371,18 @@ export function analyzeSource(file, source, lookup) {
             confidence: 'static-call',
             ...(typeof raw === 'string' && state.sources.size ? { valueSources: [...state.sources].sort() } : {})
           });
+        }
+      } else if (!binding) {
+        const wrapped = wrapperOperation(context, node, evidenceState());
+        if (wrapped) {
+          for (const value of wrapped.values) {
+            operations.push({
+              ...sourcePosition(context, node),
+              library: wrapped.binding.library, method: wrapped.binding.method,
+              purpose: wrapped.purpose, ...value,
+              confidence: 'static-call', wrapperTrace: wrapped.trace
+            });
+          }
         }
       }
     }
