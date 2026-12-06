@@ -1,0 +1,17 @@
+import type { Finding, Operation, Coverage } from '../scanner/index.js';
+import type { EvidenceStatus } from '../policy/index.js';
+import type { Inventory } from '../inventory/index.js';
+
+export interface Report {
+  schemaVersion: '1.1';
+  policyVersion: string;
+  policyBaseVersion?: string;
+  policySha256?: string | null;
+  findings: (Finding & { status?: EvidenceStatus })[];
+  operations: (Operation & { status?: EvidenceStatus })[];
+  coverage?: Coverage;
+  skipped?: string[];
+  semanticSkipped?: { file: string; reason: string }[];
+  inventory?: Inventory;
+  limitations?: string;
+}
