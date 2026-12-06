@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBridge } from '../packages/bridge/index.js';
-import { laboratory } from '../packages/laboratory/index.js';
+import { laboratory, summarize } from '../packages/laboratory/index.js';
 
 test('signature suite is explicit and keys cannot silently cross suites', () => {
   const bridge = createBridge({ allowedSuites: ['ed25519', 'ecdsa-p256-sha256'] });
@@ -30,5 +30,28 @@ test('native laboratory checks classical and supported post-quantum round trips'
     for (const id of ['ml-dsa-65', 'ml-kem-768']) {
       assert.equal(report.results.find(item => item.id === id).status, 'passed', id);
     }
+  }
+});
+
+test('laboratory summary reports median and nearest-rank percentile', () => {
+  assert.deepEqual(summarize([4, 1, 3, 2]), { count: 4, min: 1, median: 2.5, p95: 4, max: 4, mean: 2.5 });
+  assert.throws(() => summarize([]), /timing samples/);
+});
+
+test('ML-KEM altered ciphertext does not produce the original shared key', {
+  skip: Number(process.versions.node.split('.')[0]) !== 24
+}, () => {
+  const bridge = createBridge({ allowedSuites: ['ml-kem-768'] });
+  const pair = bridge.generate('ml-kem-768');
+  const { sharedKey, ciphertext } = bridge.encapsulate('ml-kem-768', pair.publicKey);
+  const altered = Buffer.from(ciphertext);
+  altered[0] ^= 1;
+  let received;
+  try {
+    received = bridge.decapsulate('ml-kem-768', pair.privateKey, altered);
+    assert.notDeepEqual(received, sharedKey);
+  } finally {
+    sharedKey.fill(0);
+    received?.fill(0);
   }
 });
