@@ -20,7 +20,7 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 
 | Module | Research preview |
 | --- | --- |
-| Scanner | Lexical indicators and selected ESM, CommonJS and Web Crypto calls |
+| Scanner | Lexical indicators, selected ESM, CommonJS and Web Crypto calls, and explicit local constant imports |
 | Inventory | Selected declarations, resolved npm lockfile entries and shortest dependency traces |
 | Policy | Versioned review classifications and explicit custom policies |
 | Migration | Manual migration guidance; approval required |
