@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent integration | CryptoBridge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><p class="brand">CryptoBridge <span>Proposed MCP integration</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="architecture.html">Architecture</a> <a href="roadmap.html">Roadmap</a></nav></header>
+  <main id="main">
+    <h1>CryptoBridge for AI coding agents</h1>
+    <p>Developers should be able to ask their coding agent to inspect cryptographic evidence, compare reports and prepare a migration plan without giving that agent a new cryptographic implementation or unrestricted filesystem access. The proposed Model Context Protocol (MCP) server is an optional adapter over the toolkit, not part of the lightweight Runtime.</p>
+    <h2>Proposed tools</h2>
+    <table><thead><tr><th>Tool</th><th>Responsibility</th></tr></thead><tbody>
+    <tr><td>scan_project</td><td>Inspect selected source files within an authorized workspace and return bounded findings and coverage.</td></tr>
+    <tr><td>check_policy</td><td>Evaluate explicit policy against discovery evidence.</td></tr>
+    <tr><td>compare_reports</td><td>Compare two authorized reports without treating count changes as proven regressions.</td></tr>
+    <tr><td>export_cbom</td><td>Return a partial CycloneDX JSON or XML inventory within output limits.</td></tr>
+    <tr><td>plan_migration</td><td>Return a reviewable migration worklist with assumptions, tests and rollback requirements.</td></tr>
+    <tr><td>get_capabilities</td><td>Describe supported languages, provider capabilities and limitations.</td></tr>
+    </tbody></table>
+    <p>Tool names and schemas are proposals. No server or client configuration has been released.</p>
+    <h2>Trust boundaries</h2>
+    <p>The first server should use local stdio with an explicitly configured workspace. Resolve canonical paths, reject escapes and symbolic-link traversal, enforce file, time and response budgets, and treat source text as untrusted data. Do not execute project code or accept arbitrary shell commands. Avoid returning credentials, private keys, shared secrets or source content by default. Reports may reveal sensitive architecture; users must decide what their agent and its provider receive.</p>
+    <p>Keep planning read-only. Do not let MCP tools automatically change cryptographic code, access key stores, approve migration or deploy software. Any future write operation needs explicit authorization, a reviewable diff and a separate threat-model review. Tool annotations do not enforce authorization.</p>
+    <h2>Development order</h2>
+    <p>Finish assisted migration and the JavaScript contracts first, then implement the local MCP adapter in phase one. Phase two starts with Python and extends the same tool contracts to supported language adapters. Consider remote Streamable HTTP only after authentication, tenant isolation, least privilege and resource limits are designed and tested. Phase three tests client compatibility and adversarial inputs before independent review and public release.</p>
+    <p>Candidate clients include Claude Code, Codex, Cursor and Google Antigravity. Consult each client's documentation and the <a href="https://modelcontextprotocol.io/">MCP specification</a> before implementation. Their supported transports and security controls can differ. No compatibility with these clients has been validated yet.</p>
+    <h2 lang="pt-BR">Resumo</h2>
+    <p lang="pt-BR">O MCP será uma camada opcional para agentes de IA, sem dependências adicionais no Runtime. A implementação local fica na fase JavaScript, após a migração assistida. A integração com Python e outros ambientes vem depois; validação com clientes reais e auditoria ficam antes do lançamento.</p>
+  </main>
+  <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
+</body>
+</html>
