@@ -6,6 +6,7 @@ import { inventory } from '../inventory/index.js';
 import { plan } from '../migration/index.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
+import { laboratory } from '../laboratory/index.js';
 
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
@@ -30,6 +31,11 @@ function scanArguments(args) {
 try {
   if (command === 'capabilities' && args.length === 0) {
     print(capabilities());
+  } else if (command === 'lab' && args.length <= 1) {
+    const report = laboratory(args.length ? Number(args[0]) : 5);
+    print(report);
+    if (report.results.some(item => item.status === 'failed')) process.exitCode = 1;
+    else if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
     print(difference);
@@ -64,7 +70,7 @@ try {
       process.exitCode = 1;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, lab [iterations], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
