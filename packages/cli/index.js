@@ -10,6 +10,7 @@ import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
 import { toCbom } from '../reports/cbom.js';
 import { laboratory } from '../laboratory/index.js';
+import { benchmark } from '../laboratory/benchmark.js';
 
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
@@ -39,6 +40,11 @@ try {
     print(report);
     if (report.results.some(item => item.status === 'failed')) process.exitCode = 1;
     else if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
+  } else if (command === 'benchmark' && args.length <= 4) {
+    const [iterations = 100, warmup = 20, rounds = 3, messageBytes = 1024] = args.map(Number);
+    const report = benchmark({ iterations, warmup, rounds, messageBytes });
+    print(report);
+    if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
   } else if (command === 'cbom' && args.length === 1) {
     const report = await readReport(args[0]);
     print(toCbom(report));
@@ -78,7 +84,7 @@ try {
       process.exitCode = 1;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json>, lab [iterations], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json>, lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
