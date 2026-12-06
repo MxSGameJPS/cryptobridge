@@ -1,0 +1,3 @@
+# Threat model
+
+Untrusted source trees may contain misleading identifiers, huge files or inaccessible paths. The scanner does not execute scanned code and skips symlinks. Run in an isolated environment with resource limits. Lexical matches are incomplete and can be manipulated. Reports expose filenames and line numbers; review before sharing. No automated key rotation or migration. Concurrent filesystem changes and resource exhaustion are not fully mitigated.
