@@ -189,9 +189,14 @@ function recordReferences(context) {
       return null;
     }
     if (ts.isIdentifier(node)) {
-      const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
-        ? context.checker.getShorthandAssignmentValueSymbol(node.parent)
-        : context.checker.getSymbolAtLocation(node);
+      let symbol;
+      if (ts.isExportSpecifier(node.parent) && (node.parent.propertyName ?? node.parent.name) === node) {
+        symbol = context.checker.getExportSpecifierLocalTargetSymbol(node.parent);
+      } else {
+        symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+          ? context.checker.getShorthandAssignmentValueSymbol(node.parent)
+          : context.checker.getSymbolAtLocation(node);
+      }
       if (symbol) {
         if (!references.has(symbol)) references.set(symbol, []);
         references.get(symbol).push(node);
