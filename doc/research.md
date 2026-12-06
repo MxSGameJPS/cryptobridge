@@ -1,0 +1,2 @@
+# Research questions
+Compare CryptoBridge against Open Quantum Safe (https://openquantumsafe.org/), NIST migration guidance (https://csrc.nist.gov/projects/post-quantum-cryptography), and CycloneDX CBOM (https://cyclonedx.org/). These are starting points, not a completed novelty review. Investigate existing inventory and migration tools before claiming differentiation. FIPS 203 is a KEM, not a signature algorithm; FIPS 204 and 205 are signatures. No direct universal replacement for P-256 exists.
