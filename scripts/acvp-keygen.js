@@ -5,6 +5,10 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const revision = '975de31eb83d87039ec88934fdc47d8c312b892d';
+const fixtureDigests = new Map([
+  ['ML-DSA-keyGen-FIPS204', 'e67ee6540d40e11506c3c4e3b1f79fc1cefcd49820db99fc61f87cc8ba463baf'],
+  ['ML-KEM-keyGen-FIPS203', 'd7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b']
+]);
 const directory = process.argv[2];
 const referenceDirectory = process.argv[3];
 if (!directory || !referenceDirectory) throw new Error('Supply the NIST fixture and isolated reference package directories');
@@ -21,13 +25,15 @@ function hex(value, length) {
 
 async function vectors(name, parameterSet) {
   const bytes = await readFile(join(directory, name + '.json'));
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  assert.equal(sha256, fixtureDigests.get(name), 'Fixture digest mismatch: ' + name);
   const json = JSON.parse(bytes);
   const data = Array.isArray(json) ? json.find(item => Array.isArray(item.testGroups)) : json;
   assert.ok(data?.testGroups);
   const tests = data.testGroups.filter(group => group.parameterSet === parameterSet && group.testType === 'AFT')
     .flatMap(group => group.tests);
   assert.ok(tests.length >= 25, 'Expected at least 25 known-answer cases for ' + parameterSet);
-  return { tests, sha256: createHash('sha256').update(bytes).digest('hex') };
+  return { tests, sha256 };
 }
 
 const results = [];
