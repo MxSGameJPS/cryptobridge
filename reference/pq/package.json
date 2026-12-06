@@ -1,0 +1,7 @@
+{
+  "name": "pq-reference",
+  "private": true,
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  }
+}
