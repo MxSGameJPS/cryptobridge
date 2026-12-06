@@ -182,6 +182,48 @@ jobs:
           (out / "size.json").write_text(json.dumps(result, indent=2) + "\n")
           print(json.dumps(result, indent=2))
           PY
+          cd "$GITHUB_WORKSPACE"
+          runtime="$RUNNER_TEMP/runtime-package"
+          runtime_consumer="$RUNNER_TEMP/runtime-consumer"
+          mkdir -p "$runtime_consumer"
+          node scripts/runtime-package.js "$runtime"
+          npm pack "$runtime" --ignore-scripts --json --pack-destination "$out" > "$out/runtime-pack.json"
+          runtime_archive="$out/$(node -p "require('$runtime/package.json').name + '-' + require('$runtime/package.json').version + '.tgz'")"
+          tar -tzf "$runtime_archive" > "$out/runtime-package-files.txt"
+          if grep -Ev '^package/(package\.json|index\.js|SECURITY\.md|packages/bridge/index\.js|packages/providers/(index|node)\.js|doc/(runtime\.html|styles\.css))
+          printf '%s\n' "$GITHUB_SHA" > commit.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/package-preview/
+          if-no-files-found: error
+          retention-days: 14
+ "$out/runtime-package-files.txt"; then
+            echo 'Unexpected files in runtime package'
+            exit 1
+          fi
+          npm install --prefix "$runtime_consumer" --offline --ignore-scripts --no-audit --no-fund "$runtime_archive"
+          cd "$runtime_consumer"
+          node --input-type=module -e "import {createBridge,nodeProvider,capabilities} from 'cryptobridge-runtime-research'; import {createBridge as focused} from 'cryptobridge-runtime-research/bridge'; if(focused!==createBridge || !capabilities().runtime) process.exit(1); for(const suite of nodeProvider.suites){const bridge=createBridge({allowedSuites:[suite.id]});const {privateKey,publicKey}=bridge.generate(suite.id);const msg=Buffer.from('runtime smoke test');if(suite.purpose==='signature'){const sig=bridge.sign(suite.id,privateKey,msg);if(!bridge.verify(suite.id,publicKey,msg,sig)||bridge.verify(suite.id,publicKey,Buffer.from('different'),sig))process.exit(1);}else{const {sharedKey,ciphertext}=bridge.encapsulate(suite.id,publicKey);let received;try{received=bridge.decapsulate(suite.id,privateKey,ciphertext);if(!sharedKey.equals(received))process.exit(1);}finally{sharedKey.fill(0);received?.fill(0);}}}"
+          python3 - "$out" "$runtime_consumer" <<'PY'
+          import json, pathlib, sys
+          out, consumer = map(pathlib.Path, sys.argv[1:])
+          pack = json.loads((out / "runtime-pack.json").read_text())[0]
+          modules = consumer / "node_modules"
+          packages = sorted(p.name for p in modules.iterdir() if p.is_dir() and not p.name.startswith("."))
+          if packages != ["cryptobridge-runtime-research"]:
+              raise SystemExit("Unexpected installed runtime dependencies: " + str(packages))
+          size = sum(p.stat().st_size for p in modules.rglob("*") if p.is_file() and not p.is_symlink())
+          result = {
+              "archiveBytes": pack["size"], "unpackedBytes": pack["unpackedSize"],
+              "packageFiles": pack["entryCount"], "installedNodeModulesBytes": size,
+              "installedDependencyCount": len(packages) - 1
+          }
+          (out / "runtime-size.json").write_text(json.dumps(result, indent=2) + "\n")
+          print("Runtime footprint:", json.dumps(result))
+          if pack["size"] > 20000 or pack["unpackedSize"] > 60000:
+              raise SystemExit("Runtime preview exceeded its initial size budget")
+          PY
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt
