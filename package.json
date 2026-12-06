@@ -14,7 +14,14 @@
   "dependencies": {
     "typescript": "5.8.3"
   },
-  "exports": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./bridge": "./packages/bridge/index.js",
+    "./providers/node": "./packages/providers/node.js",
+    "./discovery": "./packages/scanner/index.js",
+    "./laboratory": "./packages/laboratory/index.js",
+    "./benchmark": "./packages/laboratory/benchmark.js"
+  },
   "bin": {
     "cryptobridge": "./packages/cli/index.js"
   },
