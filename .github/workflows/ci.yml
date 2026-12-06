@@ -224,7 +224,7 @@ jobs:
           typed="$RUNNER_TEMP/typed-consumer"
           mkdir -p "$typed"
           npm install --prefix "$typed" --ignore-scripts --no-audit --no-fund "$archive" "$runtime_archive" typescript@5.8.3 @types/node@22.15.3
-          cp "$GITHUB_WORKSPACE/test/fixtures/runtime-types.mts" "$typed/runtime-types.mts"
+          cp "$GITHUB_WORKSPACE/test/fixtures/runtime-types.mts.txt" "$typed/runtime-types.mts"
           cd "$typed"
           ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck false --module NodeNext --moduleResolution NodeNext --target ES2022 runtime-types.mts
           cd "$out"
