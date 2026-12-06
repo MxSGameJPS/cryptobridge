@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createPrivateKey, createPublicKey, webcrypto } from 'node:crypto';
 import { createBridge } from '../packages/bridge/index.js';
 
-// RFC 8032, section 7.1. Public test material; never use these keys outside tests.
+// EN: RFC 8032 §7.1 public test keys; never use them outside tests.
+// ES: Claves públicas de prueba del RFC 8032 §7.1; no usarlas fuera de las pruebas.
+// PT: Chaves de teste publicadas no RFC 8032 §7.1; não usá-las fora dos testes.
 const vectors = [
   {
     seed: '9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60',
