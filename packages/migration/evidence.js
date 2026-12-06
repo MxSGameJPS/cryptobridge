@@ -1,0 +1,58 @@
+const actions = new Map([
+  ['signature', 'Confirm the signature format, verifier support, key distribution and protocol negotiation.'],
+  ['verification', 'Inventory accepted algorithms and existing signed data before changing verifier policy.'],
+  ['key-agreement', 'Review the complete key establishment protocol, authentication and key derivation.'],
+  ['key-derivation', 'Review input secrets, context separation and the complete derivation protocol.'],
+  ['key-generation', 'Identify consumers, key storage, rotation and required key formats.'],
+  ['key-import', 'Verify key provenance, permitted usage and format compatibility.'],
+  ['hash', 'Determine whether the digest protects security or serves a non-security purpose.'],
+  ['mac', 'Review the MAC construction, key lifecycle and protocol compatibility.'],
+  ['encryption', 'Review the protocol, authenticated encryption requirements and nonce handling.'],
+  ['decryption', 'Inventory existing ciphertext and retention requirements before changing readers.'],
+  ['signature-digest', 'Determine the signing key type and signature encoding; a digest alone does not identify the signature scheme.'],
+  ['verification-digest', 'Determine the verification key type and signature encoding.']
+]);
+
+export function migrationWorklist(report) {
+  const groups = new Map();
+  for (const operation of report.operations ?? []) {
+    const { file, library, method, purpose, algorithm, status } = operation;
+    const key = JSON.stringify([file, library, method, purpose, algorithm, status]);
+    if (!groups.has(key)) {
+      groups.set(key, {
+        file, library, method, purpose, algorithm, status,
+        priority: algorithm == null ? 'investigate'
+          : status === 'blocked' ? 'policy-review' : 'review',
+        action: actions.get(purpose) ?? 'Determine the actual cryptographic operation.',
+        locations: [],
+        approvalRequired: true
+      });
+    }
+    const item = groups.get(key);
+    item.locations.push({ line: operation.line, column: operation.column });
+  }
+
+  const operations = [...groups.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([, item]) => ({
+      ...item,
+      locations: item.locations.sort((a, b) => a.line - b.line || a.column - b.column)
+    }));
+  const staticFamilies = new Set(operations.map(item => item.algorithm));
+  const lexicalOnly = [...new Set((report.findings ?? []).map(item => item.algorithm))]
+    .filter(algorithm => !staticFamilies.has(algorithm)).sort();
+  const dependencies = (report.inventory?.resolved ?? []).map(item => ({
+    name: item.name,
+    location: item.location,
+    action: 'Review package usage, supported upgrade paths and protocol compatibility.'
+  }));
+  const incomplete = !report.coverage || report.coverage.truncated ||
+    !!report.skipped?.length || !!report.semanticSkipped?.length || !!report.inventory?.warnings?.length;
+
+  return {
+    operations,
+    lexicalOnly,
+    dependencies,
+    incomplete: Boolean(incomplete),
+    note: 'Review worklist only. No automatic replacements, key changes or production deployment. Priority reflects evidence and explicit policy, not vulnerability severity.'
+  };
+}
