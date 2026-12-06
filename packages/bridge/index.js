@@ -20,13 +20,13 @@ export function createBridge({ allowedSuites, provider = nodeProvider } = {}) {
       authorize(id);
       return provider.generate(id);
     },
-    sign(id, privateKey, message) {
+    sign(id, privateKey, message, context) {
       authorize(id, 'signature');
-      return provider.sign(id, privateKey, message);
+      return provider.sign(id, privateKey, message, context);
     },
-    verify(id, publicKey, message, signature) {
+    verify(id, publicKey, message, signature, context) {
       authorize(id, 'signature');
-      return provider.verify(id, publicKey, message, signature);
+      return provider.verify(id, publicKey, message, signature, context);
     },
     encapsulate(id, publicKey) {
       authorize(id, 'kem');
