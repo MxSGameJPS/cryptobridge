@@ -2,17 +2,49 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: node packages/cli/index.js scan .
+      - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
+      - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
+      - if: matrix.node == 24
+        run: node packages/cli/index.js lab 5
+  cbom-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Validate against CycloneDX 1.6.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/cyclonedx"
+          mkdir -p "$dir"
+          for name in bom-1.6.schema.json spdx.schema.json jsf-0.82.schema.json; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 30 "https://raw.githubusercontent.com/CycloneDX/specification/1.6.2/schema/$name" -o "$dir/$name"
+          done
+          node scripts/cbom-fixture.js > "$dir/fixture.json"
+          npm exec --yes --ignore-scripts --package=ajv-cli@5.0.0 -- ajv validate --spec=draft7 --strict=false --validate-formats=false -s "$dir/bom-1.6.schema.json" -r "$dir/spdx.schema.json" -r "$dir/jsf-0.82.schema.json" -d "$dir/fixture.json"
