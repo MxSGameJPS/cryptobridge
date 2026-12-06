@@ -23,7 +23,7 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 | Scanner | Lexical indicators, selected ESM, CommonJS and Web Crypto calls, and explicit local constant imports |
 | Inventory | Selected declarations, resolved npm lockfile entries and shortest dependency traces |
 | Policy | Versioned review classifications and explicit custom policies |
-| Migration | Manual migration guidance; approval required |
+| Migration | Evidence-based review worklists; approval required |
 | Providers | Runtime enumeration and experimental native cryptographic suites |
 | Bridge | Explicit suite allowlist and separate signature/KEM operations |
 | Laboratory | Local round trips, per-operation timing statistics and RFC 8032 tests |
