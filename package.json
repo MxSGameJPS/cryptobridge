@@ -10,5 +10,8 @@
     "test": "node --test",
     "scan": "node packages/cli/index.js"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "typescript": "5.8.3"
+  }
 }
