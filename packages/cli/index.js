@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { resolve } from 'node:path';
 import { scan } from '../scanner/index.js';
 import { evaluate, policy } from '../policy/index.js';
