@@ -1,4 +1,3 @@
-// These are lexical indicators, not proof that a cryptographic operation runs.
 export const rules = [
   { algorithm: 'P-256', pattern: /\b(?:P-256|prime256v1|secp256r1|ES256)\b/i },
   { algorithm: 'RSA', pattern: /\b(?:RSA|RS256|RS384|RS512|PS256|PS384|PS512)\b/i },
