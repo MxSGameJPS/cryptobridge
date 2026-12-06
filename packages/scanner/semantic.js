@@ -276,6 +276,39 @@ function stringLiteralValue(node) {
     node.text.length <= 128 ? node.text : undefined;
 }
 
+function directAssignment(context, statement, symbol) {
+  if (ts.isBlock(statement)) {
+    if (statement.statements.length !== 1) return;
+    statement = statement.statements[0];
+  }
+  if (!ts.isExpressionStatement(statement)) return;
+  const expression = statement.expression;
+  if (!ts.isBinaryExpression(expression) || !ts.isIdentifier(expression.left) ||
+      expression.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+      context.checker.getSymbolAtLocation(expression.left) !== symbol) return;
+  return expression;
+}
+
+function assignmentEffect(context, ref, block, symbol) {
+  const expression = ref.parent;
+  if (!ts.isBinaryExpression(expression) || expression.left !== ref ||
+      expression.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+      !ts.isExpressionStatement(expression.parent)) return;
+  const statement = expression.parent;
+  if (statement.parent === block) {
+    return { position: statement.getStart(), value: stringLiteralValue(expression.right) };
+  }
+  const branch = ts.isBlock(statement.parent) ? statement.parent : statement;
+  const conditional = branch.parent;
+  if (!ts.isIfStatement(conditional) || conditional.parent !== block || !conditional.elseStatement) return;
+  const first = directAssignment(context, conditional.thenStatement, symbol);
+  const second = directAssignment(context, conditional.elseStatement, symbol);
+  if (!first || !second || (expression !== first && expression !== second)) return;
+  const left = stringLiteralValue(first.right);
+  const right = stringLiteralValue(second.right);
+  return { position: conditional.getStart(), value: left === right ? left : undefined };
+}
+
 function straightLineValue(context, node, declaration, symbol, state) {
   if (!ts.isExternalModule(context.parsed) || !ts.isVariableDeclaration(declaration) ||
       !ts.isIdentifier(declaration.name) || !ts.isVariableDeclarationList(declaration.parent) ||
@@ -296,13 +329,12 @@ function straightLineValue(context, node, declaration, symbol, state) {
     if (ref === declaration.name) continue;
     const parent = ref.parent;
     if (ref.getStart() <= declaration.getStart()) return;
-    if (ts.isBinaryExpression(parent) && parent.left === ref &&
-        parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-        ts.isExpressionStatement(parent.parent) && parent.parent.parent === block) {
+    const effect = assignmentEffect(context, ref, block, symbol);
+    if (effect) {
       writes++;
-      if (parent.getStart() < node.getStart() && parent.getStart() > latest) {
-        latest = parent.getStart();
-        selected = stringLiteralValue(parent.right);
+      if (effect.position < node.getStart() && effect.position > latest) {
+        latest = effect.position;
+        selected = effect.value;
       }
       continue;
     }
