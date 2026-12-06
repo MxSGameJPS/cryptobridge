@@ -20,7 +20,7 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 
 | Module | Research preview |
 | --- | --- |
-| Scanner | Lexical indicators with file, line, column and coverage counts |
+| Scanner | Lexical indicators and selected static calls resolved through AST |
 | Inventory | Selected declarations and resolved npm lockfile entries |
 | Policy | Versioned review classifications |
 | Migration | Manual migration guidance; approval required |
@@ -32,6 +32,7 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 Requires Node.js 22 or newer. From the repository root:
 
 ```bash
+npm ci --ignore-scripts
 npm test
 npm run scan -- scan .
 npm run scan -- plan .
@@ -44,7 +45,7 @@ Replace the scan or plan target with your project directory. Reports are advisor
 
 The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
 
-Semantic analysis, complete transitive dependency graphs, CBOM, cryptographic adapters, benchmarks and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+Broader semantic analysis, complete transitive dependency graphs, CBOM, cryptographic adapters, benchmarks and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
 
 ## Community and responsible research
 
