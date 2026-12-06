@@ -216,6 +216,11 @@ jobs:
           if pack["size"] > 20000 or pack["unpackedSize"] > 60000:
               raise SystemExit("Runtime preview exceeded its initial size budget")
           PY
+          cd "$GITHUB_WORKSPACE"
+          node scripts/import-footprint.js "$consumer" "$runtime_consumer" 15 > "$out/import-footprint.json"
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; const report=JSON.parse(readFileSync(process.argv[1],'utf8')); for(const {id,summary} of report.results) console.log('Import footprint:',JSON.stringify({id,importMs:summary.importMs.median,processMs:summary.processMs.median,rssBytes:summary.rssBytes.median,heapUsedBytes:summary.heapUsedBytes.median}));" "$out/import-footprint.json"
+          cd "$runtime_consumer"
+          node -e "const {createBridge}=require('cryptobridge-runtime-research'); if(typeof createBridge!=='function')process.exit(1)"
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt
