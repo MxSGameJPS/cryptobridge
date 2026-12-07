@@ -3,7 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { join, relative } from 'node:path';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { analyzeSource, createSourceResolver } from './semantic.js';
-import { lexicalFindings, classifyFindings, fileRole } from './lexical.js';
+import { lexicalFindings, classifyFindings, escapedLiteralFindings, fileRole } from './lexical.js';
 import { standaloneScript } from './markup.js';
 
 const infrastructure = new Set(['node_modules', '.git']);
@@ -190,13 +190,26 @@ export async function scan(root, options = {}) {
         semanticSkipped.push({ file, reason: 'time-limit' });
         continue;
       }
+      const context = lookup(file);
+      if (lexicalByFile.has(file)) {
+        const raw = lexicalByFile.get(file);
+        classifyFindings(source, context?.parsed, raw, expired);
+        if (source.includes('\\u') || source.includes('\\x')) {
+          const escaped = escapedLiteralFindings(file, source, context?.parsed,
+            Math.min(maxEvidencePerFile - raw.length, maxEvidenceTotal - findings.length), fileRole(file), expired);
+          findings.push(...escaped.findings);
+          if (escaped.truncated) {
+            coverage.truncated = true;
+            if (!lexicalSkipped.some(item => item.file === file)) lexicalSkipped.push({ file, reason: escaped.reason });
+            if (escaped.reason === 'time-limit') timeLimit();
+          }
+        }
+      }
       if (operations.length >= maxEvidenceTotal) {
         coverage.truncated = true;
         semanticSkipped.push({ file, reason: 'operation-limit' });
         continue;
       }
-      const context = lookup(file);
-      if (lexicalByFile.has(file)) classifyFindings(source, context?.parsed, lexicalByFile.get(file), expired);
       const semantic = analyzeSource(file, source, lookup, Math.min(maxEvidencePerFile, maxEvidenceTotal - operations.length));
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
