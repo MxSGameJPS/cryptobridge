@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { readYarnModern } from '../packages/inventory/yarn-modern.js';
+import { modernTraces } from '../packages/inventory/yarn-modern-graph.js';
+import { inventory } from '../packages/inventory/index.js';
+
+const known = new Set(['jose', '@noble/hashes']);
+const header = '__metadata:\n  version: 8\n  cacheKey: 10\n\n';
+function entry(selectors, name, version, extra = '') {
+  return '"' + selectors + '":\n  version: ' + version + '\n  resolution: "' + name + '@npm:' + version + '"\n  languageName: node\n  linkType: hard\n' + extra + '\n';
+}
+const source = header +
+  entry('helper@npm:^1', 'helper', '1.0.0', '  dependencies:\n    jose: "npm:^5"\n    "@noble/hashes": "npm:^1"\n    remote: "https://private.invalid/secret"\n') +
+  entry('jose@npm:^5, jose@npm:~5.1', 'jose', '5.1.2', '  dependencies:\n    helper: "npm:^1"\n') +
+  entry('jose@npm:^4', 'jose', '4.0.0') +
+  entry('@noble/hashes@npm:^1', '@noble/hashes', '1.2.3');
+
+test('Modern traces resolve only literal npm selectors and preserve grouped records', () => {
+  const parsed = readYarnModern(source, known);
+  const graph = modernTraces(parsed, { dependencies: { helper: '^1' }, devDependencies: { jose: 'npm:^4' } }, known);
+  assert.equal(graph.format, 'modern-v8');
+  assert.equal(graph.status, 'partial');
+  assert.equal(graph.recordCount, 4);
+  assert.equal(graph.edgeCount, 5);
+  assert.equal(graph.unresolvedCount, 1);
+  assert.deepEqual(graph.traces.map(({ descriptor, path, reachable }) => [descriptor, path, reachable]), [
+    ['@noble/hashes@npm:^1', ['helper@npm:^1', '@noble/hashes@npm:^1'], true],
+    ['jose@npm:^4', ['jose@npm:^4'], true],
+    ['jose@npm:^5', ['helper@npm:^1', 'jose@npm:^5'], true]
+  ]);
+  assert.doesNotMatch(JSON.stringify(graph), /private\.invalid|secret|node_modules/);
+  const alias = modernTraces(parsed, { dependencies: { jose: '~5.1' } }, known);
+  assert.equal(alias.traces.find(item => item.descriptor === 'jose@npm:^5').reachable, true);
+});
+
+test('Modern graph excludes peer, conditional and ambiguous records without losing package evidence', () => {
+  for (const extra of [
+    '  peerDependencies:\n    peer: "npm:^1"\n',
+    '  conditions: os=linux\n',
+    '  dependencies:\n    jose: "npm:^5"\n    jose: "npm:^4"\n'
+  ]) {
+    const parsed = readYarnModern(source + entry('jose@npm:^6', 'jose', '6.0.0', extra), known);
+    const graph = modernTraces(parsed, { dependencies: { jose: '^6' } }, known);
+    assert.equal(graph.unsupportedCount, 1);
+    assert.ok(graph.traces.every(item => !item.reachable));
+    assert.ok(parsed.packages.some(item => item.version === '6.0.0'));
+  }
+  const parsed = readYarnModern(source, known);
+  assert.equal(modernTraces(parsed, { resolutions: { jose: '5.1.2' } }, known), undefined);
+  const unsupported = modernTraces(parsed, { dependencies: { jose: 'workspace:*' } }, known);
+  assert.ok(unsupported.traces.every(item => !item.reachable));
+  assert.equal(unsupported.unresolvedCount, 2);
+});
+
+test('Modern graph is reported separately from npm placement', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-modern-trace-'));
+  try {
+    await writeFile(join(root, 'package.json'), JSON.stringify({ dependencies: { helper: '^1' } }));
+    await writeFile(join(root, 'yarn.lock'), source);
+    const report = await inventory(root);
+    assert.equal(report.graph, null);
+    assert.deepEqual(report.resolved, []);
+    assert.equal(report.lockfileGraphs[0].format, 'modern-v8');
+    assert.equal(report.lockfilePackages.length, 3);
+    assert.equal(report.lockfiles[0].status, 'partial');
+    assert.ok(report.warnings.length);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
