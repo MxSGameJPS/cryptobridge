@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node }}
+      - name: Check CLI entry syntax
+        run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
       - if: matrix.node == 24
