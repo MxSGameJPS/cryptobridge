@@ -28,7 +28,12 @@ export interface Provider<S extends string, K extends string, Key, Bytes extends
 export type Bridge<S extends string, K extends string, Key, Bytes extends Uint8Array> =
   Readonly<Omit<Provider<S, K, Key, Bytes>, 'id' | 'suites'> & { provider: string }>;
 
-type NativeContext<S> = S extends 'ml-dsa-65' ? [context?: Uint8Array] : [context?: undefined];
+export type EcdsaOptions =
+  | { dsaEncoding: 'der'; lowS?: false }
+  | { dsaEncoding: 'ieee-p1363'; lowS?: boolean };
+
+type NativeContext<S> = S extends 'ml-dsa-65' ? [context?: Uint8Array]
+  : S extends 'ecdsa-p256-sha256' ? [options?: EcdsaOptions] : [context?: undefined];
 
 type SignArguments<S extends NativeSignatureSuite> = {
   [I in S]: [id: I, privateKey: KeyObject, message: Uint8Array, ...context: NativeContext<I>]
