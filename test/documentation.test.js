@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { dirname, resolve, relative, isAbsolute } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const doc = resolve(root, 'doc');
+const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const pages = (await readdir(doc)).filter(name => name.endsWith('.html')).sort();
+const source = new Map(await Promise.all(pages.map(async name => [name, await readFile(resolve(doc, name), 'utf8')])));
+
+function links(html) {
+  return [...html.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]);
+}
+
+test('documentation pages have semantic landmarks and shared navigation', () => {
+  assert.ok(pages.length >= 10);
+  for (const [name, html] of source) {
+    assert.match(html, /^\s*<!doctype html>/i, name);
+    assert.match(html, /<html\s+lang="en"/i, name);
+    assert.match(html, /<title>[^<]+<\/title>/i, name);
+    assert.match(html, /<main\b[^>]*\bid="main"/i, name);
+    assert.equal([...html.matchAll(/<h1\b/gi)].length, 1, name);
+    assert.match(html, /<footer\b/i, name);
+    assert.match(html, /lang="pt-BR"/i, name);
+    const nav = html.match(/<nav\s+aria-label="Documentation">([\s\S]*?)<\/nav>/i);
+    assert.ok(nav, name);
+    assert.deepEqual(links(nav[1]).sort(), pages, name);
+  }
+});
+
+test('documentation local links and fragment targets exist', async () => {
+  for (const [name, html] of source) {
+    for (const href of links(html)) {
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+      const [target, fragment] = href.split('#');
+      const path = resolve(dirname(resolve(doc, name)), decodeURIComponent(target || name));
+      const rel = relative(root, path);
+      assert.ok(rel !== '..' && !rel.startsWith('..' + (process.platform === 'win32' ? '\\' : '/')) && !isAbsolute(rel), name + ': ' + href);
+      assert.ok((await stat(path)).isFile(), name + ': ' + href);
+      if (fragment) {
+        const body = await readFile(path, 'utf8');
+        const ids = [...body.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]);
+        assert.ok(ids.includes(decodeURIComponent(fragment)), name + ': ' + href);
+      }
+    }
+  }
+});
+
+test('documentation home agrees with package version, license and release status', () => {
+  const home = source.get('index.html');
+  assert.ok(home.includes('v' + manifest.version));
+  assert.ok(home.includes(manifest.license));
+  assert.equal(manifest.private, true);
+  assert.match(home, /private and unpublished/i);
+  assert.doesNotMatch(home, /licensing is pending/i);
+});
