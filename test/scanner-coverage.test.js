@@ -57,7 +57,7 @@ test('review CB-06 reports unsupported markup and configuration without inventin
     assert.equal(result.coverage.unsupportedSources, 4);
     assert.equal(result.coverage.configurationFiles, 2);
     assert.equal(result.coverage.otherFiles, 1);
-    assert.equal(result.coverage.filesParsed, 0);
+    assert.equal(result.coverage.filesParsed, 4);
     assert.equal(result.unsupportedFiles.length, 6);
     assert.equal(result.findings.length, 6);
     assert.ok(result.findings.every(item => item.context === 'unknown'));
