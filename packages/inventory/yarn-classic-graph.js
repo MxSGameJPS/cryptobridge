@@ -5,7 +5,7 @@ export function classicTraces(parsed, manifest, known) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
   if (manifest.resolutions !== undefined && (!manifest.resolutions || typeof manifest.resolutions !== 'object' ||
       Array.isArray(manifest.resolutions) || Object.keys(manifest.resolutions).length)) return undefined;
-  const records = parsed.entries.filter(item => !item.graphInvalid);
+  const records = parsed.entries.filter(item => !item.graphInvalid && item.selectors.every(key => key.length <= 320));
   const bySelector = new Map();
   for (const record of records) {
     record.id = [...record.selectors].sort()[0];
@@ -25,17 +25,21 @@ export function classicTraces(parsed, manifest, known) {
     }
     outgoing.set(from, [...targets].sort());
   }
-  const requests = [];
+  const requests = new Map();
+  let invalidSections = 0;
+  let rootRequests = 0;
   for (const section of rootSections) {
     if (!Object.hasOwn(manifest, section)) continue;
     const values = manifest[section];
-    if (!values || typeof values !== 'object' || Array.isArray(values)) { requests.push(null); continue; }
+    if (!values || typeof values !== 'object' || Array.isArray(values)) { invalidSections++; continue; }
     for (const [name, range] of Object.entries(values)) {
-      if (requests.length >= 100000) throw new Error('Yarn root request limit');
-      requests.push(typeof range === 'string' ? name + '@' + range : null);
+      if (++rootRequests > 100000) throw new Error('Yarn root request limit');
+      const key = typeof range === 'string' ? name + '@' + range : null;
+      if (requests.has(name) && requests.get(name) !== key) requests.set(name, null);
+      else requests.set(name, key);
     }
   }
-  connect('', requests);
+  connect('', [...requests.values(), ...Array(invalidSections).fill(null)]);
   for (const record of records) connect(record.id, record.dependencies);
   const previous = new Map([['', null]]);
   const queue = [''];
