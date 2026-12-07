@@ -73,10 +73,16 @@ jobs:
           dir="$RUNNER_TEMP/cyclonedx"
           mkdir -p "$dir"
           for name in bom-1.6.schema.json spdx.schema.json jsf-0.82.schema.json; do
-            curl --fail --silent --show-error --location --retry 2 --max-time 30 "https://raw.githubusercontent.com/CycloneDX/specification/1.6.2/schema/$name" -o "$dir/$name"
+            curl --fail --silent --show-error --location --retry 2 --max-time 30 "https://raw.githubusercontent.com/CycloneDX/specification/e833d732337dd33aceb45ff1991f896796f1e5e7/schema/$name" -o "$dir/$name"
           done
+          node scripts/verify-validation-inputs.js schema "$dir"
+          validator="$RUNNER_TEMP/schema-reference"
+          mkdir -p "$validator"
+          cp reference/schema/package*.json "$validator/"
+          npm ci --prefix "$validator" --ignore-scripts --no-audit --no-fund
+          npm ls --prefix "$validator" --all
           node scripts/cbom-fixture.js > "$dir/fixture.json"
-          npm exec --yes --ignore-scripts --package=ajv-cli@5.0.0 -- ajv validate --spec=draft7 --strict=false --validate-formats=false -s "$dir/bom-1.6.schema.json" -r "$dir/spdx.schema.json" -r "$dir/jsf-0.82.schema.json" -d "$dir/fixture.json"
+          node scripts/validate-cbom-schema.js "$dir" "$validator/node_modules/ajv/dist/ajv.js"
       - name: CycloneDX CLI JSON and XML interoperability
         shell: bash
         run: |
@@ -151,6 +157,39 @@ jobs:
           set -euo pipefail
           dir="$RUNNER_TEMP/pq-reference"
           node scripts/pq-interoperability.js "$dir/node_modules/@noble/post-quantum"
+  signature-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Wycheproof signature verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/wycheproof"
+          mkdir -p "$dir"
+          revision=c0cfeee0654850a5f407628a00381e6e685227cd
+          for name in ed25519_test.json ecdsa_secp256r1_sha256_test.json; do
+            curl --fail --silent --show-error --location --retry 2 --max-time 30 "https://raw.githubusercontent.com/C2SP/wycheproof/$revision/testvectors_v1/$name" -o "$dir/$name"
+          done
+          node scripts/verify-validation-inputs.js wycheproof "$dir"
+          node scripts/wycheproof-signatures.js "$dir" | tee "$dir/result.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-wycheproof-${{ matrix.node }}-${{ github.sha }}
+          path: ${{ runner.temp }}/wycheproof/result.json
+          if-no-files-found: warn
+          retention-days: 14
   filesystem-platform:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -169,7 +208,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js
   package-preview:
-    needs: [test, cbom-schema, pq-reference, filesystem-platform]
+    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
