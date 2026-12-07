@@ -261,9 +261,11 @@ function importedConstant(declaration, file, lookup) {
       /[\\?#]/.test(specifier.text)) return;
   const target = posix.normalize(posix.join(posix.dirname(file), specifier.text));
   if (target === '..' || target.startsWith('../') || posix.isAbsolute(target)) return;
+  const name = (declaration.propertyName ?? declaration.name).text;
+  if (lookup.exported) return lookup.exported(target, name);
   const context = lookup(target);
   if (!context) return;
-  const initializer = exportedConstant(context, (declaration.propertyName ?? declaration.name).text);
+  const initializer = exportedConstant(context, name);
   if (initializer) return { context, initializer, target };
 }
 
@@ -791,6 +793,9 @@ function constant(context, node, state, depth = 0) {
   const imported = importedConstant(declaration, file, lookup);
   if (imported) {
     state.sources.add(imported.target);
+    if (Object.hasOwn(imported, 'literal')) {
+      return depth < 16 && --state.remaining >= 0 ? imported.literal : undefined;
+    }
     return constant(imported.context, imported.initializer, state, depth + 1);
   }
 }
@@ -933,7 +938,7 @@ function sourcePosition(context, node) {
   return { file: context.file, line: position.line + 1, column: position.character + 1 };
 }
 
-function wrapperOperation(context, node, state, trace = [], depth = 0) {
+function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues = 2001) {
   if (depth >= 8 || --state.remaining < 0 || node.questionDotToken ||
       node.arguments.some(ts.isSpreadElement)) return;
   const helper = arrowHelper(context, node.expression);
@@ -958,10 +963,10 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
   try {
     const binding = callee(helper.context, body.expression);
     const operation = binding && argumentsFor(binding, body.arguments);
-    if (!operation) return wrapperOperation(helper.context, body, state, nextTrace, depth + 1);
+    if (!operation) return wrapperOperation(helper.context, body, state, nextTrace, depth + 1, maxValues);
     return {
       binding, purpose: operation.purpose, algorithmRole: operation.algorithmRole, trace: nextTrace,
-      values: (operation.values.length ? operation.values : [undefined]).map(value => {
+      values: (operation.values.length ? operation.values : [undefined]).slice(0, maxValues).map(value => {
         const previousSources = state.sources;
         state.sources = new Set();
         let raw, sources;
@@ -1007,21 +1012,70 @@ function createContext(file, source, lookup) {
   return { file, parsed, checker: program.getTypeChecker(), lookup };
 }
 
-export function createSourceResolver(sources) {
+export function createSourceResolver(sources, expired = () => false) {
   const cache = new Map();
+  const literals = new Map();
+  const stats = { contextsBuilt: 0, contextHits: 0, literalHits: 0, literalEntries: 0, peakCachedContexts: 0 };
+  let cachedBytes = 0;
+
   function lookup(file) {
-    if (!sources.has(file)) return;
-    if (cache.has(file)) return cache.get(file);
-    const context = createContext(file, sources.get(file), lookup);
-    if (cache.size >= 16) cache.delete(cache.keys().next().value);
-    cache.set(file, context);
+    if (!sources.has(file) || expired()) return;
+    if (cache.has(file)) {
+      const entry = cache.get(file);
+      cache.delete(file);
+      cache.set(file, entry);
+      stats.contextHits++;
+      return entry.context;
+    }
+    const source = sources.get(file);
+    const bytes = Buffer.byteLength(source, 'utf8');
+    stats.contextsBuilt++;
+    const context = createContext(file, source, lookup);
+    while (cache.size >= 16 || cachedBytes + bytes > 4 * 1024 * 1024) {
+      const oldest = cache.keys().next().value;
+      if (oldest === undefined) break;
+      cachedBytes -= cache.get(oldest).bytes;
+      cache.delete(oldest);
+    }
+    if (bytes <= 4 * 1024 * 1024) {
+      cache.set(file, { context, bytes });
+      cachedBytes += bytes;
+      stats.peakCachedContexts = Math.max(stats.peakCachedContexts, cache.size);
+    }
     return context;
   }
+
+  lookup.exported = (target, name) => {
+    if (expired()) return;
+    const memo = literals.get(target);
+    if (memo?.has(name)) {
+      stats.literalHits++;
+      return { literal: memo.get(name), target };
+    }
+    const context = lookup(target);
+    if (!context) return;
+    const initializer = exportedConstant(context, name);
+    if (!initializer) return;
+    const literal = stringLiteralValue(initializer);
+    if (literal !== undefined && name.length <= 128) {
+      if (stats.literalEntries < 20000) {
+        const entries = memo ?? new Map();
+        if (!memo) literals.set(target, entries);
+        entries.set(name, literal);
+        stats.literalEntries++;
+      }
+      return { literal, target };
+    }
+    return { context, initializer, target };
+  };
+  lookup.expired = expired;
+  lookup.statistics = () => ({ ...stats });
   return lookup;
 }
 
 export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const context = lookup ? lookup(file) : createContext(file, source);
+  if (lookup?.expired?.()) return { operations: [], status: 'time-limit' };
   if (!context) return { operations: [], status: 'parse-error' };
   const { parsed, checker } = context;
   const operations = [];
@@ -1030,6 +1084,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   while (pending.length) {
     const node = pending.pop();
     if (++visited > 100000) return { operations, status: 'node-limit' };
+    if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
     if (ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);
       const operation = binding && argumentsFor(binding, node.arguments);
@@ -1037,6 +1092,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
           if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
+          if (lookup?.expired?.()) return { operations, status: 'time-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
           const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
@@ -1051,7 +1107,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           });
         }
       } else if (!binding) {
-        const wrapped = wrapperOperation(context, node, evidenceState());
+        const wrapped = wrapperOperation(context, node, evidenceState(), [], 0, maxOperations - operations.length + 1);
         if (wrapped) {
           for (const value of wrapped.values) {
             if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
@@ -1070,5 +1126,5 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     ts.forEachChild(node, child => { children.push(child); });
     pending.push(...children.reverse());
   }
-  return { operations, status: 'parsed' };
+  return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed' };
 }
