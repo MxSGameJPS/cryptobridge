@@ -21,7 +21,9 @@ function properties(items, indent) {
 export function toCbomXml(report, options = {}) {
   const bom = toCbom(report, options);
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-    '<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">', '  <metadata>', '    <tools>', '      <components>'];
+    '<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1"' + (bom.serialNumber ? ' serialNumber="' + escapeXml(bom.serialNumber) + '"' : '') + '>', '  <metadata>'];
+  if (bom.metadata.timestamp) lines.push('    <timestamp>' + escapeXml(bom.metadata.timestamp) + '</timestamp>');
+  lines.push('    <tools>', '      <components>');
   for (const tool of bom.metadata.tools.components) {
     lines.push('        <component type="application">', '          <name>' + escapeXml(tool.name) + '</name>',
       '          <version>' + escapeXml(tool.version) + '</version>', '        </component>');
