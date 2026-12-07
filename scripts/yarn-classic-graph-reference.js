@@ -22,6 +22,14 @@ const inputs = await Promise.all([
   fixture(webpackLock, '8ebb0a32df266a1a106167ea9b580940bf86b6f6', 8 * 1024 * 1024)
 ]);
 
+const digests = [
+  '549eae42b2e80f56784b7fb5ea1ec991ee1a91680845557e2e337e52a192a544',
+  '80653a1a393d3747fc6aefe19d3feafc2a9f8249ba843d25c26273020b721cd9',
+  '14bc89a13a95273936017342fdb638096696ea422dc9758ea9e83fdeee465fd8',
+  '9638735aba2bf74e83c71035e243ad2fd447c26fd3a063df8a253ef7380629bc'
+];
+assert.deepEqual(inputs.map(source => createHash('sha256').update(source).digest('hex')), digests);
+
 const prefix = ['node-libs-browser@^2.2.1', 'crypto-browserify@^3.11.0', 'browserify-sign@^4.0.0'];
 const expected = [
   { name: 'asn1.js', version: '4.10.1', path: [...prefix, 'parse-asn1@^5.0.0', 'asn1.js@^4.0.0'] },
