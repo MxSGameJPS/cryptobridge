@@ -124,3 +124,19 @@ test('review CB-02 blocks a configured legacy cipher or PBKDF2 digest', async ()
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('review CB-03 blocks explicit unsigned JWT configuration using the base policy', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-jwt-policy-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'test', statuses: {} }));
+    await writeFile(join(root, 'app.js'), "import jwt from 'jsonwebtoken'; jwt.verify(t, k, { algorithms: ['none', 'HS256'] });");
+    const result = run('check', root, '--policy', policy, '--strict');
+    assert.equal(result.code, 1, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.blockedOperations[0].algorithm, 'none');
+    assert.equal(report.blockedOperations[0].algorithmRole, 'allowlist');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
