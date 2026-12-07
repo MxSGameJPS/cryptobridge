@@ -17,8 +17,8 @@
 <tbody>
 <tr><td>Node.js 22 and 24</td><td>CI-tested on JavaScript and TypeScript fixtures</td><td>Classical operations; post-quantum suites require compatible Node/OpenSSL. Node 24 installed-package smoke test covers all four suites.</td></tr>
 <tr><td>Express, Fastify, NestJS, Koa, Hapi</td><td>Selected JS/TS source calls</td><td>Candidate for Node-based server integration; framework-specific tests pending</td></tr>
-<tr><td>Next.js, Nuxt, SvelteKit, Astro</td><td>Selected JS/TS source calls</td><td>Node server-side routes only, subject to framework configuration; integration tests pending</td></tr>
-<tr><td>React, Vue, Angular, Svelte</td><td>Selected JS/JSX/TS/TSX files and standalone script-only Vue/Svelte documents; mixed components and templates are not semantically parsed</td><td>No supported browser provider</td></tr>
+<tr><td>Next.js, Nuxt, SvelteKit, Astro</td><td>Selected JS/TS source calls; restricted Vue/Svelte/Astro embedded script coverage</td><td>Node server-side routes only, subject to framework configuration; integration tests pending</td></tr>
+<tr><td>React, Vue, Angular, Svelte</td><td>Selected JS/JSX/TS/TSX files and single scripts in a restricted Vue/Svelte component subset; template expressions are not semantically parsed</td><td>No supported browser provider</td></tr>
 <tr><td>React Native and Electron</td><td>Selected JS/TS source calls</td><td>No supported React Native runtime; Electron main process is a candidate subject to embedded Node version, untested</td></tr>
 <tr><td>Edge runtimes, Deno, Bun</td><td>Run the CLI in a separate Node environment on supported files</td><td>No verified runtime compatibility</td></tr>
 <tr><td>Python, Java, C#, Go, Rust, PHP, Ruby, C/C++, Kotlin, Swift, Dart</td><td>No language-specific semantic analysis</td><td>No native language binding; JSON/XML reports may be consumed independently or the CLI invoked as a separate Node process</td></tr>
