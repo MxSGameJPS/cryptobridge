@@ -86,3 +86,65 @@ test('jose attribution does not guess generic EdDSA, dynamic headers or unrelate
   ].join('\n'));
   assert.deepEqual(result.map(item => item.algorithm), [null, null, null, null, null]);
 });
+
+test('local single-use JOSE builders preserve literal protected header evidence', () => {
+  const result = analyze([
+    "import { SignJWT as Builder, CompactSign } from 'jose';",
+    "import * as j from 'jose';",
+    "const first = new Builder(p).setProtectedHeader({ alg: 'RS256' });",
+    "await first.sign(k);",
+    "const second = new j.SignJWT(p);",
+    "await second.setIssuedAt().setProtectedHeader({ alg: 'ES384' }).sign(k);",
+    "const third = new CompactSign(bytes).setProtectedHeader({ alg: 'HS512' });",
+    "const signed = await third.sign(k);",
+    "async function local() { const item = new Builder(p).setProtectedHeader({ alg: 'ES512' }); return item.sign(k); }"
+  ].join('\n'));
+  assert.deepEqual(result.map(item => [item.method, item.algorithm]), [
+    ['SignJWT.sign', 'RSA'], ['SignJWT.sign', 'P-384'],
+    ['CompactSign.sign', 'HMAC'], ['SignJWT.sign', 'P-521']
+  ]);
+  assert.ok(result.every(item => item.purpose === 'signature' && item.library === 'jose'));
+});
+
+test('local JOSE builders do not infer headers from earlier mutable or ambiguous values', () => {
+  const result = analyze([
+    "import { SignJWT } from 'jose';",
+    "const header = { alg: 'HS256' };",
+    "const a = new SignJWT(p).setProtectedHeader(header);",
+    "header.alg = 'RS256';",
+    "await a.sign(k);",
+    "const b = new SignJWT(p).setProtectedHeader({ alg: 'HS256', ...options });",
+    "await b.sign(k);",
+    "const c = new SignJWT(p).setProtectedHeader({ alg: 'RS256', alg: 'HS256' });",
+    "await c.sign(k);",
+    "const d = new SignJWT(p);",
+    "await d.sign(k);",
+    "const e = new SignJWT(p).setProtectedHeader({ alg: 'EdDSA' });",
+    "await e.sign(k);"
+  ].join('\n'));
+  assert.deepEqual(result.map(item => item.algorithm), [null, null, null, null, null]);
+});
+
+test('local JOSE builder attribution declines escapes, extra uses, captures and shadowing', () => {
+  const result = analyze([
+    "import { SignJWT } from 'jose';",
+    "const a = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "escape(a); await a.sign(k);",
+    "const b = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "b.sign = other; await b.sign(k);",
+    "const c = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "const alias = c; await alias.sign(k);",
+    "const d = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "const capture = () => d.sign(k);",
+    "const e = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "while (condition) await e.sign(k);",
+    "export const f = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "await f.sign(k);",
+    "let g = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "await g.sign(k);",
+    "const h = new SignJWT(p).setProtectedHeader({ alg: 'RS256' });",
+    "await h.setProtectedHeader({ alg: 'HS256' }).sign(k);",
+    "function shadow(SignJWT) { const x = new SignJWT(p).setProtectedHeader({ alg: 'RS256' }); return x.sign(k); }"
+  ].join('\n'));
+  assert.deepEqual(result, []);
+});
