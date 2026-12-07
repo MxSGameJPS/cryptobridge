@@ -153,9 +153,13 @@ function helperValue(context, node, state, depth) {
   if (!helper || node.arguments.length !== helper.parameters.length ||
       state.activeHelpers.has(helper.initializer)) return;
   const values = [];
+  let varying = false;
   for (const argument of node.arguments) {
     const resolved = argumentValue(context, argument, state, depth + 1);
-    if (typeof resolved.value !== 'string') return;
+    if (typeof resolved.value !== 'string') {
+      if (!resolved.value?.alternatives || varying) return;
+      varying = true;
+    }
     values.push(resolved);
   }
   const bindings = new Map();
@@ -714,9 +718,11 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
         } finally {
           state.sources = previousSources;
         }
+        const evidence = algorithmEvidence(raw);
         return {
-          ...algorithmEvidence(raw),
-          ...(typeof raw === 'string' && sources.length ? { valueSources: sources.sort() } : {})
+          ...evidence,
+          ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && sources.length
+            ? { valueSources: sources.sort() } : {})
         };
       })
     };
@@ -779,12 +785,14 @@ export function analyzeSource(file, source, lookup) {
         for (const value of operation.values.length ? operation.values : [undefined]) {
           const state = evidenceState();
           const raw = operationValue(context, value, state);
+          const evidence = algorithmEvidence(raw);
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
-            ...algorithmEvidence(raw),
+            ...evidence,
             confidence: 'static-call',
-            ...(typeof raw === 'string' && state.sources.size ? { valueSources: [...state.sources].sort() } : {})
+            ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
+              ? { valueSources: [...state.sources].sort() } : {})
           });
         }
       } else if (!binding) {
