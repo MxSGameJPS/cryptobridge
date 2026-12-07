@@ -1255,6 +1255,21 @@ export function createSourceResolver(sources, expired = () => false) {
   return lookup;
 }
 
+function literalUnreachableBranch(node) {
+  if (!ts.isIfStatement(node)) return;
+  let condition = node.expression;
+  for (let depth = 0; ts.isParenthesizedExpression(condition); depth++) {
+    if (depth >= 8) return;
+    condition = condition.expression;
+  }
+  const branch = condition.kind === ts.SyntaxKind.FalseKeyword ? node.thenStatement :
+    condition.kind === ts.SyntaxKind.TrueKeyword ? node.elseStatement : undefined;
+  if (!branch) return;
+  if (ts.isExpressionStatement(branch)) return branch;
+  if (ts.isBlock(branch) && branch.statements.length <= 128 &&
+      branch.statements.every(ts.isExpressionStatement)) return branch;
+}
+
 export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const context = lookup ? lookup(file) : createContext(file, source);
   if (lookup?.expired?.()) return { operations: [], status: 'time-limit' };
@@ -1307,7 +1322,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
       }
     }
     const children = [];
-    ts.forEachChild(node, child => { children.push(child); });
+    const unreachable = literalUnreachableBranch(node);
+    ts.forEachChild(node, child => { if (child !== unreachable) children.push(child); });
     pending.push(...children.reverse());
   }
   return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed' };
