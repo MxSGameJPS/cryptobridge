@@ -251,23 +251,42 @@ function exportedConstant(context, name) {
   return declaration.initializer;
 }
 
-function importedConstant(declaration, file, lookup) {
-  if (!lookup || !ts.isImportSpecifier(declaration) || declaration.isTypeOnly ||
-      declaration.parent.parent.isTypeOnly) return;
-  const statement = ts.findAncestor(declaration, ts.isImportDeclaration);
-  const specifier = statement?.moduleSpecifier;
+function relativeSourceTarget(file, specifier) {
   if (!specifier || !ts.isStringLiteral(specifier) ||
       !/^\.\.?\//.test(specifier.text) ||
       !/\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/i.test(specifier.text) ||
       /[\\?#]/.test(specifier.text)) return;
   const target = posix.normalize(posix.join(posix.dirname(file), specifier.text));
   if (target === '..' || target.startsWith('../') || posix.isAbsolute(target)) return;
+  return target;
+}
+
+function importedConstant(declaration, file, lookup) {
+  if (!lookup || !ts.isImportSpecifier(declaration) || declaration.isTypeOnly ||
+      declaration.parent.parent.isTypeOnly) return;
+  const statement = ts.findAncestor(declaration, ts.isImportDeclaration);
+  const target = relativeSourceTarget(file, statement?.moduleSpecifier);
+  if (!target) return;
   const name = (declaration.propertyName ?? declaration.name).text;
   if (lookup.exported) return lookup.exported(target, name);
   const context = lookup(target);
   if (!context) return;
   const initializer = exportedConstant(context, name);
   if (initializer) return { context, initializer, target };
+}
+
+function namedReexport(context, name) {
+  const matches = [];
+  for (const statement of context.parsed.statements) {
+    if (!ts.isExportDeclaration(statement) || statement.isTypeOnly ||
+        !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
+    for (const item of statement.exportClause.elements) {
+      if (item.isTypeOnly || item.name.text !== name) continue;
+      matches.push({ target: relativeSourceTarget(context.file, statement.moduleSpecifier),
+        name: (item.propertyName ?? item.name).text });
+    }
+  }
+  return matches.length === 1 && matches[0].target ? matches[0] : undefined;
 }
 
 function arrowHelper(context, expression) {
@@ -840,6 +859,7 @@ function constant(context, node, state, depth = 0) {
   const imported = importedConstant(declaration, file, lookup);
   if (imported) {
     state.sources.add(imported.target);
+    for (const source of imported.sources ?? []) state.sources.add(source);
     if (Object.hasOwn(imported, 'literal')) {
       return depth < 16 && --state.remaining >= 0 ? imported.literal : undefined;
     }
@@ -1105,8 +1125,10 @@ export function createSourceResolver(sources, expired = () => false) {
     return context;
   }
 
-  lookup.exported = (target, name) => {
-    if (expired()) return;
+  lookup.exported = (target, name, trail = new Set()) => {
+    const id = JSON.stringify([target, name]);
+    if (expired() || trail.size >= 8 || trail.has(id)) return;
+    trail.add(id);
     const memo = literals.get(target);
     if (memo?.has(name)) {
       stats.literalHits++;
@@ -1115,7 +1137,13 @@ export function createSourceResolver(sources, expired = () => false) {
     const context = lookup(target);
     if (!context) return;
     const initializer = exportedConstant(context, name);
-    if (!initializer) return;
+    if (!initializer) {
+      const forwarded = namedReexport(context, name);
+      if (!forwarded) return;
+      const resolved = lookup.exported(forwarded.target, forwarded.name, trail);
+      if (!resolved || !Object.hasOwn(resolved, 'literal')) return;
+      return { ...resolved, sources: [target, ...(resolved.sources ?? [])] };
+    }
     const literal = stringLiteralValue(initializer);
     if (literal !== undefined && name.length <= 128) {
       if (stats.literalEntries < 20000) {
