@@ -214,6 +214,9 @@ function singleUseBuilder(context, node) {
   const scope = declaration.parent.parent.parent;
   if (!ts.isSourceFile(scope) && !ts.isBlock(scope)) return;
   if (ts.findAncestor(node, item => ts.isFunctionLike(item) || ts.isBlock(item) || ts.isSourceFile(item)) !== scope) return;
+  const statement = ts.findAncestor(node, ts.isStatement);
+  if (!statement || statement.parent !== scope ||
+      !(ts.isExpressionStatement(statement) || ts.isReturnStatement(statement) || ts.isVariableStatement(statement))) return;
   const references = recordReferences(context)?.get(symbol);
   if (references?.length !== 2 || !references.includes(declaration.name) || !references.includes(node)) return;
   return declaration.initializer;
