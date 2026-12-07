@@ -3,7 +3,8 @@ import { lstat, opendir } from 'node:fs/promises';
 import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
-import { yarnClassicPackages } from './yarn-classic.js';
+import { readYarnClassic } from './yarn-classic.js';
+import { classicTraces } from './yarn-classic-graph.js';
 import { yarnModernPackages } from './yarn-modern.js';
 import { pnpmV9Packages } from './pnpm-v9.js';
 import { bunTextPackages } from './bun-text.js';
@@ -108,8 +109,8 @@ export async function inventory(root) {
     await lstat(join(root, 'yarn.lock'));
     try {
       const source = await readSource(join(root, 'yarn.lock'), 8 * 1024 * 1024, scope);
-      const classic = yarnClassicPackages(source, known);
-      const packages = classic ?? yarnModernPackages(source, known);
+      const classic = readYarnClassic(source, known);
+      const packages = classic?.packages ?? yarnModernPackages(source, known);
       if (packages === undefined) {
         result.lockfiles.push({ file: 'yarn.lock', status: 'unsupported' });
         result.warnings.push('Unsupported dependency lockfile: yarn.lock');
@@ -117,6 +118,17 @@ export async function inventory(root) {
         result.lockfilePackages = packages;
         result.lockfiles.push({ file: 'yarn.lock', status: 'partial' });
         result.warnings.push((classic === undefined ? 'Yarn Modern v8' : 'Yarn Classic') + ' lockfile package evidence only; dependency graph unavailable');
+        if (classic) {
+          try {
+            const graph = classicTraces(classic, manifest, known);
+            if (graph) {
+              result.lockfileGraphs = [graph];
+              result.warnings[result.warnings.length - 1] = 'Yarn Classic lockfile evidence and selector traces only; installed dependency graph unavailable';
+            }
+          } catch {
+            result.warnings.push('Yarn Classic selector graph could not be constructed within supported limits');
+          }
+        }
       }
     } catch {
       result.lockfiles.push({ file: 'yarn.lock', status: 'unreadable' });
