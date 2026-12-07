@@ -8,11 +8,12 @@ export interface ClassicLockfileGraph {
   traces: { name: string; version: string; descriptor: string; path: string[]; reachable: boolean }[];
 }
 export type ModernLockfileGraph = Omit<ClassicLockfileGraph, 'format'> & { format: 'modern-v8' };
+export type PnpmLockfileGraph = Omit<ClassicLockfileGraph, 'file' | 'format'> & { file: 'pnpm-lock.yaml'; format: 'pnpm-v9' };
 export interface Inventory {
   dependencies: DeclaredDependency[];
   resolved: ResolvedDependency[];
   lockfilePackages?: LockfilePackage[];
-  lockfileGraphs?: (ClassicLockfileGraph | ModernLockfileGraph)[];
+  lockfileGraphs?: (ClassicLockfileGraph | ModernLockfileGraph | PnpmLockfileGraph)[];
   warnings: string[];
   workspaces: string[];
   lockfiles: { file: string; status: 'parsed' | 'partial' | 'unsupported' | 'unreadable' | 'superseded' }[];
