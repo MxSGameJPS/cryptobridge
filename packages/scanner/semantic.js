@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { posix } from 'node:path';
 
-const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose']);
+const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 const joseAlgorithms = new Map([
   ['none', 'none'], ['HS256', 'HMAC'], ['HS384', 'HMAC'], ['HS512', 'HMAC'],
   ['ES256', 'P-256'], ['ES384', 'P-384'], ['ES512', 'P-521'],
@@ -107,6 +107,7 @@ function memberBinding(binding, name) {
   if (cryptoBinding(binding) && !binding.method && name === 'webcrypto') return { library: 'webcrypto-root' };
   if ((cryptoBinding(binding) && !binding.method || binding.library === 'webcrypto-root') &&
       name === 'subtle') return { library: 'webcrypto' };
+  if (binding.library === 'node-forge' && ['pki', 'pki.rsa'].includes(binding.method)) return { ...binding, method: binding.method + '.' + name };
   if (!binding.method && binding.library !== 'webcrypto-root') return { ...binding, method: name };
 }
 
@@ -287,12 +288,19 @@ function arrowHelper(context, expression) {
       declaration.getStart() < expression.getStart()) {
     initializer = declaration.initializer;
   }
-  if (!initializer || !ts.isArrowFunction(initializer) ||
+  if (!initializer && ts.isFunctionDeclaration(declaration) && declaration.parent === context.parsed &&
+      !declaration.modifiers?.length && !declaration.asteriskToken && declaration.body &&
+      ts.isExternalModule(context.parsed)) {
+    const refs = recordReferences(context)?.get(context.checker.getSymbolAtLocation(expression));
+    if (refs?.length === 2 && refs.includes(declaration.name) && refs.includes(expression)) initializer = declaration;
+  }
+  if (!initializer || (!ts.isArrowFunction(initializer) && !ts.isFunctionDeclaration(initializer)) ||
       initializer.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword) ||
       initializer.parameters.length > 8 ||
       initializer.parameters.some(parameter => !ts.isIdentifier(parameter.name) ||
         parameter.initializer || parameter.dotDotDotToken)) return;
   let body = initializer.body;
+  if (!body) return;
   if (ts.isBlock(body)) {
     if (body.statements.length !== 1 || !ts.isReturnStatement(body.statements[0])) return;
     body = body.statements[0].expression;
@@ -758,8 +766,20 @@ function constant(context, node, state, depth = 0) {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     return node.text.length <= 128 ? node.text : undefined;
   }
-  if (ts.isParenthesizedExpression(node)) return constant(context, node.expression, state, depth + 1);
-  if (ts.isCallExpression(node)) return helperValue(context, node, state, depth);
+  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) return constant(context, node.expression, state, depth + 1);
+  if (ts.isCallExpression(node)) {
+    const member = memberAccess(node.expression);
+    if (!node.questionDotToken && member?.name === 'join' && ts.isArrayLiteralExpression(member.receiver) &&
+        member.receiver.elements.length <= 16 && node.arguments.length === 1 &&
+        ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text.length <= 16 &&
+        member.receiver.elements.every(ts.isStringLiteral)) {
+      const elements = member.receiver.elements;
+      state.remaining -= elements.length;
+      const joined = elements.map(element => element.text).join(node.arguments[0].text);
+      return state.remaining >= 0 && joined.length <= 128 ? joined : undefined;
+    }
+    return helperValue(context, node, state, depth);
+  }
   if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
     return recordProperty(context, node.expression, node.name.text, state, depth + 1);
   }
@@ -798,6 +818,19 @@ function constant(context, node, state, depth = 0) {
       (declaration.parent.flags & ts.NodeFlags.Const) &&
       declaration.getStart() < node.getStart()) {
     return constant(context, declaration.initializer, state, depth + 1);
+  }
+  if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
+      !(declaration.parent.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let)) &&
+      ts.isExternalModule(context.parsed) && ts.isVariableStatement(declaration.parent.parent) &&
+      declaration.parent.parent.parent === context.parsed && !declaration.parent.parent.modifiers?.length &&
+      declaration.getStart() < node.getStart()) {
+    const refs = recordReferences(context)?.get(symbol);
+    if (refs?.length === 2 && refs.includes(declaration.name) && refs.includes(node) &&
+        ts.isCallExpression(node.parent) && node.parent.arguments.includes(node) &&
+        ts.isExpressionStatement(node.parent.parent) && node.parent.parent.parent === context.parsed) {
+      return stringLiteralValue(declaration.initializer);
+    }
+    return;
   }
   if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
       (declaration.parent.flags & ts.NodeFlags.Let)) {
@@ -861,6 +894,18 @@ function operationArguments(binding, args) {
     if (['importSPKI', 'importPKCS8', 'importX509', 'generateKeyPair', 'generateSecret'].includes(method)) {
       return { purpose: method.startsWith('import') ? 'key-import' : 'key-generation', values: [args[method.startsWith('import') ? 1 : 0]] };
     }
+    return;
+  }
+  if (library === 'crypto-js') {
+    const hashes = new Map([['MD5','MD5'], ['SHA1','SHA-1'], ['SHA224','SHA-224'], ['SHA256','SHA-256'], ['SHA384','SHA-384'], ['SHA512','SHA-512']]);
+    if (hashes.has(method)) return { purpose: 'hash', values: [{ fixed: hashes.get(method) }] };
+    const mac = /^Hmac(MD5|SHA1|SHA224|SHA256|SHA384|SHA512)$/.exec(method);
+    if (mac) return { purpose: 'mac', values: [{ fixed: 'HMAC' }, { fixed: hashes.get(mac[1]) }] };
+    if (method === 'PBKDF2') return { purpose: 'key-derivation', values: [{ fixed: 'PBKDF2' }] };
+    return;
+  }
+  if (library === 'node-forge') {
+    if (method === 'pki.rsa.generateKeyPair') return { purpose: 'key-generation', values: [{ fixed: 'RSA' }] };
     return;
   }
   if (!cryptoBinding(binding)) return;
