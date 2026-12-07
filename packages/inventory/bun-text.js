@@ -53,7 +53,7 @@ function parseJsonc(source) {
       throw new Error('Invalid Bun lockfile value');
     }
   }
-  return root;
+  return { root, parsed };
 }
 
 function field(object, name) {
@@ -61,11 +61,11 @@ function field(object, name) {
 }
 
 export function bunTextPackages(source, known) {
-  const root = parseJsonc(source);
+  const { root, parsed } = parseJsonc(source);
   if (!ts.isObjectLiteralExpression(root)) return undefined;
   const version = field(root, 'lockfileVersion');
   const mapping = field(root, 'packages');
-  if (!version || !ts.isNumericLiteral(version) || version.getText() !== '1' ||
+  if (!version || !ts.isNumericLiteral(version) || version.getText(parsed) !== '1' ||
       !mapping || !ts.isObjectLiteralExpression(mapping)) return undefined;
   if (mapping.properties.length > 20000) throw new Error('Bun lockfile package limit');
   const packages = new Map();
