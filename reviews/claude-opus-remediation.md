@@ -21,8 +21,8 @@ No feature expansion beyond remediation until all findings have a documented dis
 | CB-11 | Low | Partial — CI pending | AES and PQ name-derived parameter sets, known curves/modes, purpose/role-aware grouping and references, exporter/scanner/policy provenance, opt-in relative occurrences and document identity. Unresolved evidence grouped by purpose without fake assets. Expanded independent XML projection and schema fixture; remaining broader parameter inference (including RSA key lengths), target component identity when known and original probe revalidation. |
 | CB-12 | Low | Partial — CI pending | All 14 additional named packages from the review included; catalog expanded to 38 exact indicators. Literal and single-level workspace patterns, bounded manifest reads, declared local npm lockfile links and membership traces implemented; unsafe locations and symlinks rejected in ordinary traversal. Yarn/pnpm/Bun/shrinkwrap lockfiles detected and reported as unsupported. Remaining: parsers for other lockfile formats, broader workspace syntax, independent npm-generated fixture validation and original probe revalidation. |
 | CB-13 | Low | Partial — CI pending | Canonical analysis root identity and ancestor verification; compare file identity, size and timestamps before/after reading, retain O_NOFOLLOW where available; reject missing stable identity. CLI G-11 uses fixed stages and allowlisted error codes rather than raw paths or JSON input. Regression tests and required Windows/macOS matrix added. Remaining: validate actual platform results, quantify overhead, original G-11 probe, and residual concurrent filesystem/hard-link/reparse risks requiring isolation. |
-| CB-14 | Low | Partial — CI pending | Evidence ceilings and strict gate regressions added; remaining depth/entry/source-byte/symlink tests, adversarial corpus, fuzzing, Wycheproof and additional independent vectors. |
-| CB-15 | Informational | Open | Pin schema digests and lock validation tool dependency tree; verify CI provenance. |
+| CB-14 | Low | Partial — CI pending | Added seeded 360-case semantic corpus, file/depth/snapshot limits and simultaneous possible/definite block regression; added pinned 694-vector Wycheproof signature verification harness. Prior symlink tests passed platform CI. Remaining: entry ceiling, broader signal/noise corpus and original probes, coverage-guided fuzzing, ML-DSA sigGen KATs and additional PQ operation sets. |
+| CB-15 | Informational | Implemented — CI pending | CycloneDX schema revision and SHA-256 pinned; dynamic ajv-cli replaced by isolated Ajv 8.20.0 lockfile with registry integrity for all five packages, independent Docker validator retained. Verify actual CI installation and reference hashes before closure. |
 | CB-16 | Informational | Implemented — CI pending | Maintainer authorized Apache-2.0 including commercial use. LICENSE and NOTICE applied to both packages; verify archive contents, metadata and third-party provenance before closure. No npm publication. |
 
 ## First remediation batch
@@ -93,6 +93,13 @@ The review branch must pass CI before integration. After integration, main must 
 - CI #525 (47820924389) passed CB-12 branch validation; integrated `a06b1006` into main. Main CI #526 (47821297903) reported success; confirm package-preview job separately.
 - Canonical filesystem scope and bounded identity checks: `e0167075`, `e108dce6`, `35cd045e`; sanitized diagnostics: `94dd8231`, `d72c6329`; regression fixtures: `79ba753a`; platform matrix: `da4bed23`.
 - New matrix covers focused filesystem, scanner, inventory and CLI tests on Windows and macOS (Node 22/24) and is required for main package preview. It is not full cryptographic platform validation. Portable stat/realpath checks are not atomic no-follow traversal; isolation and a stable snapshot remain necessary against a hostile concurrent writer.
+
+## Twelfth remediation batch (CB-14/15)
+
+- CI #539 (47821910160) passed all eight validation jobs including Windows/macOS Node 22/24; integrated CB-13 at `e62059e4` into main. Main packaging requires verification.
+- Isolated Ajv lockfile: `3f697c0a`, `ad2d0b59`. Source lock: open-feature/flagd-schemas revision 5d7e45770bf8f57fde3adcc1c10fd255bb3997be, blob 843aab591048ea39fc09a6402bb582a0789d7dcb. Reference revision and SHA-256 manifest: `a31fd0e3`.
+- Validation scripts: `9fb1b4e7`, `e97c23d1`, `0dc260b5`; workflow `bf6b8a4f`; adversarial and gate regressions `93787090`, `c7650172`. The 694 Wycheproof cases are dataset counts, not yet observed passes. Acceptable cases are reported separately, not counted as mandatory successes.
+- No new production dependencies or publication. Remaining work includes original review revalidation, additional PQ operations, coverage-guided fuzzing and the entry-limit regression.
 
 ## Validation update
 
