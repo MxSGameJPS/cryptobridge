@@ -12,7 +12,7 @@ const sourceExtension = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/i;
 const markupExtension = /\.(?:vue|svelte|astro|html|htm)$/i;
 const configurationExtension = /\.(?:json|yaml|yml)$/i;
 const maxFileBytes = 1024 * 1024;
-const maxEntries = 50000;
+const defaultMaxEntries = 50000;
 const maxDepth = 64;
 const maxSourceBytes = 32 * 1024 * 1024;
 const maxEvidencePerFile = 2000;
@@ -31,6 +31,10 @@ function exclusions(options) {
 
 export async function scan(root, options = {}) {
   const explicit = exclusions(options);
+  const maxEntries = options.maxEntries ?? defaultMaxEntries;
+  if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > defaultMaxEntries) {
+    throw new Error('Expected maxEntries between 1 and 50000');
+  }
   const duration = options.maxDurationMs ?? 30000;
   if (!Number.isSafeInteger(duration) || duration < 1 || duration > 120000) {
     throw new Error('Expected maxDurationMs between 1 and 120000');
@@ -55,7 +59,7 @@ export async function scan(root, options = {}) {
   const coverage = {
     filesRead: 0, filesParsed: 0, entriesVisited: 0, excludedDirectories: 0,
     symbolicLinks: 0, truncated: false, unsupportedSources: 0,
-    configurationFiles: 0, otherFiles: 0, timeLimitReached: false
+    configurationFiles: 0, otherFiles: 0, timeLimitReached: false, entryLimitReached: false
   };
   const display = path => relative(root, path).split('\\').join('/');
   let stopped = false;
@@ -89,6 +93,8 @@ export async function scan(root, options = {}) {
       if (timeLimit()) { skipped.push(display(dir) || '.'); break; }
       if (coverage.entriesVisited >= maxEntries) {
         coverage.truncated = true;
+        coverage.entryLimitReached = true;
+        skipped.push(display(dir) || '.');
         stopped = true;
         break;
       }
