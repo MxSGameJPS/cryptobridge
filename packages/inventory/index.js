@@ -1,11 +1,17 @@
 import { join } from 'node:path';
+import { lstat, opendir } from 'node:fs/promises';
+import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
 import { readSource } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
   '@noble/curves', '@noble/post-quantum', '@noble/hashes',
-  'libsodium-wrappers', 'bcrypt', 'argon2'
+  'libsodium-wrappers', 'bcrypt', 'argon2', 'tweetnacl', 'node-rsa', 'openpgp',
+  'bcryptjs', 'jwt-simple', 'sjcl', 'ssh2', 'node-jose', 'scrypt-js', 'js-sha256',
+  'md5', 'sha1', '@peculiar/webcrypto', 'asn1.js', 'libsodium-wrappers-sumo',
+  'sodium-native', 'hash.js', 'js-sha3', 'js-sha512', '@peculiar/asn1-schema',
+  'pkijs', 'jwa', 'jws', 'paseto', 'otplib', 'speakeasy', 'webcrypto-core'
 ]);
 
 function safeRange(value) {
@@ -13,26 +19,103 @@ function safeRange(value) {
     ? value : '[non-semver specification omitted]';
 }
 
-export async function inventory(root) {
-  const result = { dependencies: [], resolved: [], warnings: [], graph: null };
-  try {
-    const manifest = JSON.parse(await readSource(join(root, 'package.json'), 1024 * 1024));
-    for (const section of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
-      for (const [name, range] of Object.entries(manifest[section] ?? {})) {
-        if (known.has(name)) result.dependencies.push({ name, range: safeRange(range), section, status: 'review-usage' });
+const sections = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
+
+function declarations(result, manifest, workspace) {
+  for (const section of sections) {
+    const values = manifest[section];
+    if (!values || typeof values !== 'object' || Array.isArray(values)) continue;
+    for (const [name, range] of Object.entries(values)) {
+      if (known.has(name)) result.dependencies.push({
+        name, range: safeRange(range), section, status: 'review-usage',
+        ...(workspace ? { workspace } : {})
+      });
+    }
+  }
+}
+
+async function safeDirectory(root, location) {
+  let current = root;
+  for (const part of location.split('/')) {
+    current = join(current, part);
+    const entry = await lstat(current);
+    if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Unsupported workspace directory');
+  }
+  return current;
+}
+
+async function workspaceManifests(root, manifest, result) {
+  const { patterns, unsupported } = workspacePatterns(manifest.workspaces);
+  if (unsupported) result.warnings.push('Unsupported workspace patterns');
+  const locations = new Set();
+  let visited = 0;
+  let limited = false;
+  for (const { base, wildcard } of patterns) {
+    if (limited) break;
+    try {
+      const dir = await safeDirectory(root, base);
+      if (!wildcard) locations.add(base);
+      else {
+        for await (const entry of await opendir(dir)) {
+          if (++visited > 20000 || locations.size >= 1024) { limited = true; break; }
+          if (entry.isDirectory() && !entry.isSymbolicLink() && safeLocation(entry.name) &&
+              !['node_modules', '.git'].includes(entry.name)) locations.add(base + '/' + entry.name);
+          else if (entry.isSymbolicLink()) result.warnings.push('Workspace symbolic link skipped');
+        }
+      }
+    } catch {
+      result.warnings.push('Workspace directory could not be read safely');
+    }
+  }
+  if (limited) result.warnings.push('Workspace discovery limit reached');
+  for (const location of [...locations].sort()) {
+    try {
+      const dir = await safeDirectory(root, location);
+      const value = JSON.parse(await readSource(join(dir, 'package.json'), 1024 * 1024));
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid manifest');
+      result.workspaces.push(location);
+      declarations(result, value, location);
+    } catch (error) {
+      if (error.code !== 'ENOENT' || patterns.some(p => !p.wildcard && p.base === location)) {
+        result.warnings.push('Workspace manifest could not be read or parsed');
       }
     }
+  }
+}
+
+export async function inventory(root) {
+  const result = { dependencies: [], resolved: [], warnings: [], graph: null, workspaces: [], lockfiles: [] };
+  let manifest;
+  const entry = await lstat(root);
+  if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Expected a directory');
+  try {
+    manifest = JSON.parse(await readSource(join(root, 'package.json'), 1024 * 1024));
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error('Invalid manifest');
+    declarations(result, manifest);
+    await workspaceManifests(root, manifest, result);
   } catch (error) {
     result.warnings.push(error.code === 'ENOENT' ? 'No root package.json' : 'Root package.json could not be read or parsed');
   }
 
+  for (const file of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'npm-shrinkwrap.json']) {
+    try {
+      await lstat(join(root, file));
+      result.lockfiles.push({ file, status: 'unsupported' });
+      result.warnings.push('Unsupported dependency lockfile: ' + file);
+    } catch (error) {
+      if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: ' + file);
+    }
+  }
   try {
     const lock = JSON.parse(await readSource(join(root, 'package-lock.json'), 8 * 1024 * 1024));
-    if (![2, 3].includes(lock.lockfileVersion) || !lock.packages || typeof lock.packages !== 'object') {
+    if (![2, 3].includes(lock?.lockfileVersion) || !lock.packages || typeof lock.packages !== 'object' || Array.isArray(lock.packages) || Object.keys(lock.packages).length > 20000) {
+      result.lockfiles.push({ file: 'package-lock.json', status: 'unsupported' });
       result.warnings.push('Unsupported npm lockfile format');
       return result;
     }
+    result.lockfiles.push({ file: 'package-lock.json', status: 'parsed' });
     for (const [location, metadata] of Object.entries(lock.packages)) {
+      if (!safeLocation(location)) continue;
       const index = location.lastIndexOf('node_modules/');
       if (index === -1) continue;
       const name = location.slice(index + 'node_modules/'.length);
@@ -48,6 +131,8 @@ export async function inventory(root) {
     if (Object.hasOwn(lock.packages, '')) {
       try {
         const graph = dependencyGraph(lock);
+        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, workspacePatterns(lock.packages[''].workspaces).patterns));
+        if (JSON.stringify(lockedWorkspaces.sort()) !== JSON.stringify(result.workspaces)) result.warnings.push('Workspace manifests and npm lockfile entries differ');
         result.graph = {
           packageCount: graph.nodes.length,
           edgeCount: graph.edges.length,
@@ -66,8 +151,12 @@ export async function inventory(root) {
       result.warnings.push('Lockfile root package entry missing; dependency graph unavailable');
     }
   } catch (error) {
-    if (error.code !== 'ENOENT') result.warnings.push('npm lockfile could not be read or parsed');
+    if (error.code !== 'ENOENT') {
+      result.lockfiles.push({ file: 'package-lock.json', status: 'unreadable' });
+      result.warnings.push('npm lockfile could not be read or parsed');
+    } else if (result.workspaces.length) result.warnings.push('Workspace dependency graph requires a supported npm lockfile');
   }
 
+  result.warnings = [...new Set(result.warnings)];
   return result;
 }
