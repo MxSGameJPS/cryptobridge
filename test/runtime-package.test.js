@@ -12,6 +12,11 @@ test('runtime preview contains shared implementation and no package dependencies
   try {
     const manifest = await buildRuntimePackage(target);
     assert.equal(manifest.private, true);
+    assert.equal(manifest.license, 'Apache-2.0');
+    assert.equal(manifest.author, 'Saulo Pavanello');
+    for (const file of ['LICENSE', 'NOTICE']) {
+      assert.deepEqual(await readFile(join(target, file)), await readFile(new URL('../' + file, import.meta.url)));
+    }
     assert.equal(manifest.dependencies, undefined);
     assert.equal(manifest.optionalDependencies, undefined);
     assert.equal(manifest.peerDependencies, undefined);
