@@ -1,3 +1,4 @@
+import type { FileRole, LexicalContext } from '../scanner/index.js';
 import type { Report } from '../reports/types.js';
 import type { EvidenceStatus, PossibleAlgorithmStatus } from '../policy/index.js';
 export interface OperationReview {
@@ -11,6 +12,7 @@ export interface OperationReview {
 }
 export interface MigrationWorklist {
   operations: OperationReview[]; lexicalOnly: string[];
+  lexicalContexts: { algorithm: string; context: LexicalContext; fileRole: FileRole | 'unknown'; count: number }[];
   dependencies: { name: string; location: string; action: string }[];
   incomplete: boolean; note: string;
 }
