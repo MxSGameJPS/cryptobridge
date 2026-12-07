@@ -23,6 +23,13 @@ export function evaluate(findings, activePolicy = policy) {
   return findings.map(finding => ({
     ...finding,
     status: Object.hasOwn(activePolicy.statuses, finding.algorithm)
-      ? activePolicy.statuses[finding.algorithm] : 'unknown'
+      ? activePolicy.statuses[finding.algorithm] : 'unknown',
+    ...(finding.algorithm === null && Array.isArray(finding.possibleAlgorithms) ? {
+      possibleAlgorithmStatuses: finding.possibleAlgorithms.map(algorithm => ({
+        algorithm,
+        status: Object.hasOwn(activePolicy.statuses, algorithm)
+          ? activePolicy.statuses[algorithm] : 'unknown'
+      }))
+    } : {})
   }));
 }
