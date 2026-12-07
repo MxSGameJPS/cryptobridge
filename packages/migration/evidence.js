@@ -48,17 +48,31 @@ export function migrationWorklist(report) {
   const staticFamilies = new Set(operations.map(item => item.algorithm));
   const lexicalOnly = [...new Set((report.findings ?? []).map(item => item.algorithm))]
     .filter(algorithm => !staticFamilies.has(algorithm)).sort();
+  const lexicalGroups = new Map();
+  for (const finding of report.findings ?? []) {
+    if (!lexicalOnly.includes(finding.algorithm)) continue;
+    const context = finding.context ?? 'unknown';
+    const fileRole = finding.fileRole ?? 'unknown';
+    const key = JSON.stringify([finding.algorithm, context, fileRole]);
+    const group = lexicalGroups.get(key) ?? { algorithm: finding.algorithm, context, fileRole, count: 0 };
+    group.count++;
+    lexicalGroups.set(key, group);
+  }
+  const lexicalContexts = [...lexicalGroups.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([, item]) => item);
   const dependencies = (report.inventory?.resolved ?? []).map(item => ({
     name: item.name,
     location: item.location,
     action: 'Review package usage, supported upgrade paths and protocol compatibility.'
   }));
   const incomplete = !report.coverage || report.coverage.truncated ||
-    !!report.skipped?.length || !!report.semanticSkipped?.length || !!report.inventory?.warnings?.length;
+    !!report.skipped?.length || !!report.semanticSkipped?.length || !!report.inventory?.warnings?.length ||
+    !!report.unsupportedFiles?.length || !!report.scopeExclusions?.some(item => item.reason !== 'infrastructure');
 
   return {
     operations,
     lexicalOnly,
+    lexicalContexts,
     dependencies,
     incomplete: Boolean(incomplete),
     note: 'Review worklist only. No automatic replacements, key changes or production deployment. Priority reflects evidence and explicit policy, not vulnerability severity.'
