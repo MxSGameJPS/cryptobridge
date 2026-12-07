@@ -5,6 +5,7 @@
 ![Status](https://img.shields.io/badge/status-research%20preview-orange)
 ![Version](https://img.shields.io/badge/version-0.1.0-blue)
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-green)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 [Documentation](doc/index.html) · [Architecture](doc/architecture.html) · [Research](doc/research.html) · [Roadmap](doc/roadmap.html) · [Security](doc/security.html)
 
@@ -60,11 +61,11 @@ Broader semantic analysis, broader dependency resolution, external CBOM interope
 
 ## Community and responsible research
 
-Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). External code contributions should wait until licensing is finalized.
+Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). Contributions must comply with Apache-2.0 and preserve third-party notices. Contributors should disclose relevant AI assistance and confirm their authority to submit changes.
 
 ## Project status
 
-**Experimental research preview. Not independently audited or production ready.** Automated tests run on GitHub Actions for Node.js 22 and 24. Consult the workflow results for the revision under review. The npm package is not published. The main-branch pipeline builds and smoke-tests a preview archive, then retain it as a GitHub Actions artifact only after all required jobs pass. Apache-2.0 is the proposed license, not an effective grant; public repository visibility alone does not confer open-source licensing rights.
+**Experimental research preview. Not independently audited or production ready.** Automated tests run on GitHub Actions for Node.js 22 and 24. Consult the workflow results for the revision under review. The npm package is not published. The main-branch pipeline builds and smoke-tests a preview archive, then retain it as a GitHub Actions artifact only after all required jobs pass. The project is licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE) for attribution. npm publication remains disabled by private package manifests. The first JavaScript release is planned after Phase 1 acceptance and explicit maintainer authorization, before Phase 2 starts with Python. Licensing is not a security certification.
 
 ## Português
 
@@ -75,7 +76,7 @@ A versão atual é experimental. A proposta de longo prazo inclui descoberta sem
 ## Founder and maintainer / Idealizador e mantenedor
 
 **Saulo Pavanello**  
-**Software Engineer / Engenheiro de Software**  
+**Software Engineering student / Estudante de Engenharia de Software**  
 [GitHub — MxSGameJPS](https://github.com/MxSGameJPS)
 
 *Build software prepared for cryptographic change.*
