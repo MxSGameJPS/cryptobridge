@@ -4,6 +4,7 @@ import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
 import { yarnClassicPackages } from './yarn-classic.js';
+import { pnpmV9Packages } from './pnpm-v9.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
@@ -120,7 +121,26 @@ export async function inventory(root) {
   } catch (error) {
     if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: yarn.lock');
   }
-  for (const file of ['pnpm-lock.yaml', 'bun.lock', 'bun.lockb']) {
+  try {
+    await lstat(join(root, 'pnpm-lock.yaml'));
+    try {
+      const packages = pnpmV9Packages(await readSource(join(root, 'pnpm-lock.yaml'), 8 * 1024 * 1024, scope), known);
+      if (packages === undefined) {
+        result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'unsupported' });
+        result.warnings.push('Unsupported dependency lockfile: pnpm-lock.yaml');
+      } else {
+        result.lockfilePackages = [...(result.lockfilePackages ?? []), ...packages];
+        result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'partial' });
+        result.warnings.push('pnpm v9 lockfile package-key evidence only; dependency graph unavailable');
+      }
+    } catch {
+      result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'unreadable' });
+      result.warnings.push('pnpm lockfile could not be read or parsed within supported limits');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: pnpm-lock.yaml');
+  }
+  for (const file of ['bun.lock', 'bun.lockb']) {
     try {
       await lstat(join(root, file));
       result.lockfiles.push({ file, status: 'unsupported' });
