@@ -298,3 +298,9 @@ CI #975 passed eleven jobs including preview packaging; #976 and #977 each passe
 
 CI #978 and #979 were still running when this descendant was prepared. The bounded object binding recognizer accepts both distinct key roles in one declaration, with each attributed identifier independently subject to the existing single-use and scope checks. Defaults, rest, duplicate roles and unknown properties remain excluded. Added signature and KEM regressions. Combined CI remains required.
 
+
+
+## CB-02 local pair destructuring
+
+CI #978 passed eleven jobs including packaging; #979 passed ten validation jobs. Integrated `5ddf0b7` without force. CI #980 was running. The next revision recognizes destructuring from a single-use local constant generated pair, retaining existing scope and reference restrictions. Mutable, escaped and chained pairs remain unresolved. Added positive and negative regressions; combined validation remains required.
+

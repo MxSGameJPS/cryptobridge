@@ -117,3 +117,5 @@ A single-member const object destructuring directly initialized by supported lit
 Bounded generated-key attribution extends to ML-DSA-44, ML-DSA-65 and ML-DSA-87 for explicit null-digest Node signing and verification, preserving parameter sets. The existing key-role and ownership restrictions apply. This is static source evidence, not proof of execution or key validity. CI #975, #976 and #977 validated the preceding revisions; this extension awaits its own CI.
 
 The bounded generated-key recognizer now accepts a destructuring declaration containing both distinct public and private key members. Each attributed identifier must independently satisfy the existing scope and single-use checks. Duplicate roles, defaults, rest and unknown properties remain excluded. This supersedes the earlier single-member restriction; combined CI is pending.
+
+Generated-key destructuring also follows a bounded single-use local constant pair initialized by a supported literal synchronous generation call. Mutable, escaped and chained pair references remain unresolved. CI #978 and #979 validated preceding revisions; the new extension requires combined validation.

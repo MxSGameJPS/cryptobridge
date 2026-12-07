@@ -151,3 +151,22 @@ test('paired destructuring rejects ambiguous patterns and shared target keys', (
     "const { privateKey, publicKey } = generate('ed25519'); sign(null, message, publicKey);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('destructuring a bounded local generated pair retains key evidence', () => {
+  assert.equal(calls("const pair = generate('ed25519'); const { privateKey, publicKey } = pair; sign(null, message, privateKey); verify(null, message, publicKey, signature);", 'sign')[0].algorithm, 'Ed25519');
+  const operation = calls("const pair = generate('ml-dsa-65'); const { publicKey: key } = pair; verify(null, message, key, signature);", 'verify')[0];
+  assert.equal(operation.algorithm, 'ML-DSA');
+  assert.equal(operation.parameters.parameterSetIdentifier, '65');
+  assert.equal(calls("const pair = generate('ml-kem-768'); const { publicKey } = pair; encapsulate(publicKey);", 'encapsulate')[0].algorithm, 'ML-KEM');
+});
+
+test('destructuring does not resolve escaped or mutable generated pairs', () => {
+  for (const source of [
+    "let pair = generate('ed25519'); const { privateKey } = pair; sign(null, message, privateKey);",
+    "const pair = generate('ed25519'); escape(pair); const { privateKey } = pair; sign(null, message, privateKey);",
+    "const pair = generate('ed25519'); pair.privateKey = other; const { privateKey } = pair; sign(null, message, privateKey);",
+    "export const pair = generate('ed25519'); const { privateKey } = pair; sign(null, message, privateKey);",
+    "const pair = generate('ed25519'); const alias = pair; const { privateKey } = alias; sign(null, message, privateKey);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});

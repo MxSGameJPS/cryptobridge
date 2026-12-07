@@ -1090,6 +1090,7 @@ function generatedKeyType(context, key, role) {
     generation = ts.isIdentifier(member.receiver)
       ? singleUseBuilder(context, member.receiver) : member.receiver;
   }
+  if (generation && ts.isIdentifier(generation)) generation = singleUseBuilder(context, generation);
   if (!generation || !ts.isCallExpression(generation) || generation.questionDotToken ||
       generation.arguments.length !== 1) return;
   const binding = directBinding(context, generation.expression);
