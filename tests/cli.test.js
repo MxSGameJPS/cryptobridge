@@ -206,3 +206,31 @@ test('review CB-14 definite policy block dominates a possible blocked candidate'
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('entry-budget exhaustion cannot produce a successful policy gate', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-entry-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    const source = join(root, 'a.js');
+    await writeFile(source, "require('crypto').createHash('sha256');");
+    await writeFile(join(root, 'z.js'), "require('crypto').createHash('md5');");
+    const check = (...flags) => run('check', root, '--policy', policy, ...flags);
+    for (const mode of ['--strict', '--investigative']) {
+      const result = check(mode, '--max-entries', '1');
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.coverage.entryLimitReached, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+      assert.equal(report.check.incomplete, true);
+    }
+    await writeFile(source, "require('crypto').createHash('md5');");
+    const blocked = check('--max-entries', '1');
+    assert.equal(blocked.code, 1, blocked.stderr);
+    assert.equal(JSON.parse(blocked.stdout).check.incomplete, true);
+    for (const value of ['0', '50001', '1.5', '-1']) assert.equal(check('--max-entries', value).code, 3);
+    assert.equal(check('--max-entries', '1', '--max-entries', '2').code, 3);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
