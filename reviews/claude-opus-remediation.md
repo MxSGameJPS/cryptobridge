@@ -247,6 +247,10 @@ CI #576 (47825561654) passed all ten validation jobs and was integrated to main 
 
 - CI #924 (47873444319) failed six validation jobs, including Node 22/24 and Windows/macOS filesystem-platform jobs. Node 24 reported 203 passed, 19 failed, 222 total. The CLI integration placed an import before the shebang, preventing the executable from parsing. The defective revision `4340bd02` was not integrated. `2accb59b` restores the shebang to the first line. `90d46055` adds a preliminary `node --check` step and `f4cc55d6` tests both first-line placement and syntax. No test expectations relaxed. Research and roadmap updated. Corrected revision requires full CI before integration. Extensionless resolution deferred until the gate is stable. No publication or Phase 2 work.
 
+## CB-04 / CB-07 integrated correlation diagnostic
+
+- CI #930 (47875679042) passed eight of ten validation jobs, including all four Windows/macOS jobs; Node 24 reported 222 passed and one failed out of 223. The interpreter directive regression passed. The remaining integration test expected two unmatched lexical indicators and observed three, without individual evidence in the failure output. Root cause remains unconfirmed. An isolated local reproduction of the lexical classification using TypeScript 5.8.3 classified the two a.mjs MD5 occurrences as string and comment respectively; it was not a full checkout test. `b617e4db`, `de95a712` add explicit synthetic fixture assertions of scanner and CLI operation locations, lexical contexts and correlation results, with projected diagnostic output on mismatch. The original expectation of two unmatched indicators is unchanged. No policy or production-code changes in this diagnostic batch. Do not integrate until full CI passes; extensionless resolution remains deferred. No npm publication or Phase 2 work.
+
 ## Validation update
 
 CI #366 (47730487406) completed the Node 22/24, CBOM schema and PQ reference jobs successfully. Packaging was skipped because the branch is not main. The subsequent license changes require their own validation. No finding is considered independently revalidated yet.
