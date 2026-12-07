@@ -1,7 +1,7 @@
 const rootSections = ['dependencies', 'devDependencies', 'optionalDependencies'];
 const scope = 'root manifest and exact Yarn Classic selector matches; not installed paths, peer resolution, workspace membership or verified semver satisfaction';
 
-export function selectorTraces(parsed, manifest, known, { format, scope, rootSelector }) {
+export function selectorTraces(parsed, manifest, known, { file = 'yarn.lock', format, scope, rootSelector }) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
   if (manifest.resolutions !== undefined && (!manifest.resolutions || typeof manifest.resolutions !== 'object' ||
       Array.isArray(manifest.resolutions) || Object.keys(manifest.resolutions).length)) return undefined;
@@ -64,7 +64,7 @@ export function selectorTraces(parsed, manifest, known, { format, scope, rootSel
     traces.push({ name: record.name, version: record.version, descriptor: record.id, path, reachable: path.length > 0 });
   }
   return {
-    file: 'yarn.lock', format, scope, status: 'partial',
+    file, format, scope, status: 'partial',
     recordCount: records.length, edgeCount, unresolvedCount,
     unsupportedCount: parsed.unsupportedRecords + parsed.entries.length - records.length,
     traces
