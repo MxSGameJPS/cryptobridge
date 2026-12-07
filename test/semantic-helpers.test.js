@@ -72,3 +72,57 @@ test('bounds recursive imports and rejects unsupported paths', () => {
   });
   assert.deepEqual(operations.map(item => item.algorithm), [null, null]);
 });
+
+test('propagates one conditional argument through local and imported string helpers', () => {
+  const operations = analyze([
+    "import { createHash } from 'node:crypto';",
+    "import { digestName } from './config.js';",
+    "const format = suffix => digestName(suffix);",
+    "let suffix; if (flag) suffix = '256'; else suffix = '512';",
+    "const saved = suffix;",
+    "createHash(format(saved));"
+  ].join('\n'), {
+    'config.js': "import { prefix } from './prefix.js'; export const digestName = suffix => prefix + suffix;",
+    'prefix.js': "export const prefix = 'sha';"
+  });
+  assert.equal(operations.length, 1);
+  assert.equal(operations[0].algorithm, null);
+  assert.deepEqual(operations[0].possibleAlgorithms, ['SHA-256', 'SHA-512']);
+  assert.equal(operations[0].possibleAlgorithmsIncomplete, false);
+  assert.deepEqual(operations[0].valueSources, ['config.js', 'prefix.js']);
+});
+
+test('preserves partial candidates returned by a simple helper', () => {
+  const operations = analyze([
+    "import { createHash } from 'node:crypto';",
+    "const digest = (prefix, suffix) => prefix + suffix;",
+    "let suffix; if (flag) suffix = '256'; else suffix = process.env.SUFFIX;",
+    "const saved = suffix;",
+    "createHash(digest('sha', saved));"
+  ].join('\n'));
+  assert.equal(operations[0].algorithm, null);
+  assert.deepEqual(operations[0].possibleAlgorithms, ['SHA-256']);
+  assert.equal(operations[0].possibleAlgorithmsIncomplete, true);
+});
+
+test('rejects multiple varying arguments, recursion and unsupported helper forms', () => {
+  const operations = analyze([
+    "import { createHash } from 'node:crypto';",
+    "const digest = (prefix, suffix) => prefix + suffix;",
+    "const recursive = x => recursive(x);",
+    "const asyncName = async x => 'sha' + x;",
+    "const effect = x => { console.log(x); return 'sha' + x; };",
+    "const defaults = (x = '256') => 'sha' + x;",
+    "let prefix; if (flag) prefix = 'sha'; else prefix = 'md';",
+    "let suffix; if (flag) suffix = '256'; else suffix = '5';",
+    "const a = prefix; const b = suffix;",
+    "createHash(digest(a, b));",
+    "createHash(recursive(b));",
+    "createHash(asyncName(b));",
+    "createHash(effect(b));",
+    "createHash(defaults(b));",
+    "createHash(digest?.('sha', b));"
+  ].join('\n'));
+  assert.equal(operations.length, 6);
+  assert.ok(operations.every(item => item.algorithm === null && !item.possibleAlgorithms));
+});
