@@ -100,6 +100,7 @@ export function escapedLiteralFindings(file, source, parsed, limit, role, expire
     if ((visited & 255) === 0 && expired()) return { findings, truncated: true, reason: 'time-limit' };
     const node = pending.pop();
     if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+        !ts.isTaggedTemplateExpression(node.parent) && !ts.isJsxAttribute(node.parent) &&
         node.text.length > 0 && node.text.length <= 128) {
       const start = node.getStart(parsed);
       if (node.end - start <= 1024) {
