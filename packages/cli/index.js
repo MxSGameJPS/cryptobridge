@@ -18,6 +18,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
 
 function scanArguments(args) {
   let root = '.';
@@ -148,10 +149,11 @@ try {
       process.exitCode = 2;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error(usage);
   }
 } catch (error) {
   const code = ['ENOENT', 'EACCES', 'EPERM', 'ENOTDIR', 'EISDIR', 'ELOOP', 'EBUSY', 'EMFILE', 'ENFILE', 'EINVAL'].includes(error?.code) ? error.code : null;
   console.error('CryptoBridge: ' + stage + ' failed' + (code ? ' (' + code + ')' : '') + '.');
+  if (stage === 'arguments or operation') console.error(usage);
   process.exitCode = command === 'check' ? 3 : 2;
 }
