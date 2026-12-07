@@ -72,7 +72,8 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/yarnpkg/berry/a9edb7777f04ba16f51503ef6775325b353b67cc/yarn.lock" -o "$RUNNER_TEMP/yarn-modern-reference.lock"
-          node scripts/yarn-modern-reference.js "$RUNNER_TEMP/yarn-modern-reference.lock" | tee "$RUNNER_TEMP/yarn-modern-reference.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/yarnpkg/berry/a9edb7777f04ba16f51503ef6775325b353b67cc/package.json" -o "$RUNNER_TEMP/yarn-modern-reference-manifest.json"
+          node scripts/yarn-modern-reference.js "$RUNNER_TEMP/yarn-modern-reference.lock" "$RUNNER_TEMP/yarn-modern-reference-manifest.json" | tee "$RUNNER_TEMP/yarn-modern-reference.json"
       - if: matrix.node == 24
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
