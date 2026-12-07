@@ -1,7 +1,7 @@
 const rootSections = ['dependencies', 'devDependencies', 'optionalDependencies'];
 const scope = 'root manifest and exact Yarn Classic selector matches; not installed paths, peer resolution, workspace membership or verified semver satisfaction';
 
-export function classicTraces(parsed, manifest, known) {
+export function selectorTraces(parsed, manifest, known, { format, scope, rootSelector }) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
   if (manifest.resolutions !== undefined && (!manifest.resolutions || typeof manifest.resolutions !== 'object' ||
       Array.isArray(manifest.resolutions) || Object.keys(manifest.resolutions).length)) return undefined;
@@ -34,7 +34,7 @@ export function classicTraces(parsed, manifest, known) {
     if (!values || typeof values !== 'object' || Array.isArray(values)) { invalidSections++; continue; }
     for (const [name, range] of Object.entries(values)) {
       if (++rootRequests > 100000) throw new Error('Yarn root request limit');
-      const key = typeof range === 'string' ? name + '@' + range : null;
+      const key = typeof range === 'string' ? rootSelector(name, range) : null;
       if (requests.has(name) && requests.get(name) !== key) requests.set(name, null);
       else requests.set(name, key);
     }
@@ -64,9 +64,15 @@ export function classicTraces(parsed, manifest, known) {
     traces.push({ name: record.name, version: record.version, descriptor: record.id, path, reachable: path.length > 0 });
   }
   return {
-    file: 'yarn.lock', format: 'classic-v1', scope, status: 'partial',
+    file: 'yarn.lock', format, scope, status: 'partial',
     recordCount: records.length, edgeCount, unresolvedCount,
     unsupportedCount: parsed.unsupportedRecords + parsed.entries.length - records.length,
     traces
   };
+}
+
+export function classicTraces(parsed, manifest, known) {
+  return selectorTraces(parsed, manifest, known, {
+    format: 'classic-v1', scope, rootSelector: (name, range) => name + '@' + range
+  });
 }
