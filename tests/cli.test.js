@@ -140,3 +140,23 @@ test('review CB-03 blocks explicit unsigned JWT configuration using the base pol
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('review CB-06 makes unreviewed source formats inconclusive at the policy gate', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-scope-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'test', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'app.vue'), "<script>require('crypto').createHash('md5');</script>");
+    const result = run('check', root, '--policy', policy);
+    assert.equal(result.code, 2, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.check.incomplete, true);
+    assert.equal(report.check.scopeLimited, true);
+    assert.equal(report.coverage.unsupportedSources, 1);
+    const scoped = run('check', root, '--policy', policy, '--exclude', 'app.vue');
+    assert.equal(scoped.code, 0, scoped.stderr);
+    assert.equal(JSON.parse(scoped.stdout).check.scopeLimited, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
