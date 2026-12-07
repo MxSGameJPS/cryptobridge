@@ -49,6 +49,10 @@ Replace the scan, plan or check target with your project directory. Use an expli
 
 For the benchmark, use Node.js 24 with post-quantum support. Its raw samples and process metrics follow the [benchmark protocol](doc/research.html); the CI smoke workload is not a performance baseline.
 
+## CBOM evidence
+
+CycloneDX 1.6 exports distinguish known algorithm parameters, purposes and verification allowlists. Source locations are private by default (`--include-locations` opts in), and optional `--document-metadata` adds a UUID and export timestamp. Unknown operations are summarized separately. The default export remains deterministic; family-only references from earlier previews have changed.
+
 ## Contextual policy
 
 Base policy 0.6.0 blocks MD5 and SHA-1 in recognized signature and verification contexts, and unsigned JOSE configuration. Generic hashes remain reviewable. Advisory family risk is separate from action. JSON policies can declare custom families explicitly and set contextual rules; an explicit family status replaces its inherited contextual rules, then custom rules take precedence. Policy extensions do not add scanner recognition.
