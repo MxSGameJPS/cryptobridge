@@ -288,7 +288,7 @@ function recordDeclaration(context, symbol) {
   return declaration;
 }
 
-function directFieldAssignment(context, statement, binding, name) {
+function directFieldAssignment(context, statement, bindings, name) {
   if (ts.isBlock(statement)) {
     if (statement.statements.length !== 1) return;
     statement = statement.statements[0];
@@ -300,12 +300,12 @@ function directFieldAssignment(context, statement, binding, name) {
   const access = expression.left;
   if (!ts.isPropertyAccessExpression(access) && !ts.isElementAccessExpression(access)) return;
   if (!ts.isIdentifier(access.expression) ||
-      context.checker.getSymbolAtLocation(access.expression) !== binding ||
+      !bindings.has(context.checker.getSymbolAtLocation(access.expression)) ||
       recordAccess(access.expression)?.name !== name) return;
   return expression;
 }
 
-function fieldAssignmentEffect(context, member, block, binding) {
+function fieldAssignmentEffect(context, member, block, bindings) {
   const { access, name } = member;
   const expression = access.parent;
   if (!ts.isBinaryExpression(expression) || expression.left !== access ||
@@ -318,8 +318,8 @@ function fieldAssignmentEffect(context, member, block, binding) {
   const branch = ts.isBlock(statement.parent) ? statement.parent : statement;
   const conditional = branch.parent;
   if (!ts.isIfStatement(conditional) || conditional.parent !== block || !conditional.elseStatement) return;
-  const first = directFieldAssignment(context, conditional.thenStatement, binding, name);
-  const second = directFieldAssignment(context, conditional.elseStatement, binding, name);
+  const first = directFieldAssignment(context, conditional.thenStatement, bindings, name);
+  const second = directFieldAssignment(context, conditional.elseStatement, bindings, name);
   if (!first || !second || (expression !== first && expression !== second)) return;
   const left = stringLiteralValue(first.right);
   const right = stringLiteralValue(second.right);
@@ -368,7 +368,7 @@ function orderedRecordValue(context, node, name, state) {
   let referenceCount = 0;
   let selected = fields.get(name);
   let latest = declaration.getStart();
-  let writes = 0;
+  const writes = [];
   for (let i = 0; i < queue.length; i++) {
     const binding = queue[i];
     const declared = recordDeclaration(context, binding);
@@ -393,14 +393,11 @@ function orderedRecordValue(context, node, name, state) {
       if (!member || !fields.has(member.name)) return;
       const { access } = member;
       const use = access.parent;
-      const effect = fieldAssignmentEffect(context, member, block, binding);
-      if (effect) {
-        writes++;
+      if (ts.isBinaryExpression(use) && use.left === access &&
+          use.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+          ts.isExpressionStatement(use.parent)) {
         if (ref === node) return;
-        if (member.name === name && effect.position < node.getStart() && effect.position > latest) {
-          latest = effect.position;
-          selected = effect.value;
-        }
+        writes.push(member);
         continue;
       }
       if (ts.isCallExpression(use) && use.arguments.includes(access) &&
@@ -414,7 +411,17 @@ function orderedRecordValue(context, node, name, state) {
       return;
     }
   }
-  return writes && visited.has(symbol) ? selected : undefined;
+  if (!writes.length || !visited.has(symbol)) return;
+  for (const member of writes) {
+    if (--state.remaining < 0) return;
+    const effect = fieldAssignmentEffect(context, member, block, visited);
+    if (!effect) return;
+    if (member.name === name && effect.position < node.getStart() && effect.position > latest) {
+      latest = effect.position;
+      selected = effect.value;
+    }
+  }
+  return selected;
 }
 
 function recordProperty(context, object, name, state, depth = 0) {
