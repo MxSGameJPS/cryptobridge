@@ -39,7 +39,7 @@ test('review residual FN-28/29 recognizes explicit third-party import binding', 
   }
 });
 
-test('review residual FN-34 analyzes standalone scripts with original source positions', async () => {
+test('review residual FN-34 analyzes standalone and supported passive components with original source positions', async () => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-markup-'));
   try {
     const code = "import { createHash } from 'node:crypto';\ncreateHash('md5');";
@@ -50,14 +50,15 @@ test('review residual FN-34 analyzes standalone scripts with original source pos
       ['d.html', '<script>\n' + code + '\n</script>'],
       ['e.vue', '<!-- <script>\n' + code + '\n</script> -->'],
       ['f.vue', '<template>example</template><script>\n' + code + '\n</script>'],
-      ['g.html', '<script type="application/json">\n' + code + '\n</script>']
+      ['g.html', '<script type="application/json">\n' + code + '\n</script>'],
+      ['h.vue', '<template><p>{{ value }}</p></template><script>\n' + code + '\n</script>']
     ]) await writeFile(join(root, name), source);
     const report = await scan(root);
     assert.deepEqual(report.operations.map(item => [item.file, item.line, item.algorithm]), [
-      ['a.vue', 3, 'MD5'], ['b.svelte', 3, 'MD5'], ['c.astro', 3, 'MD5'], ['d.html', 3, 'MD5']
+      ['a.vue', 3, 'MD5'], ['b.svelte', 3, 'MD5'], ['c.astro', 3, 'MD5'], ['d.html', 3, 'MD5'], ['f.vue', 3, 'MD5']
     ]);
-    assert.equal(report.coverage.unsupportedSources, 7);
-    assert.equal(report.coverage.filesParsed, 4);
+    assert.equal(report.coverage.unsupportedSources, 8);
+    assert.equal(report.coverage.filesParsed, 5);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
