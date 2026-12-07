@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import manifest from '../../package.json' with { type: 'json' };
 
 const primitives = new Map([
   ['MD5', 'hash'], ['SHA-1', 'hash'], ['SHA-256', 'hash'],
@@ -13,21 +14,66 @@ const primitives = new Map([
   ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash']
 ]);
 
-export function toCbom(report) {
+const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
+  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'encryption', 'decryption', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
+const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1']]);
+
+function parameters(operation) {
+  const name = operation.algorithm;
+  const value = operation.parameters?.parameterSetIdentifier;
+  const result = {};
+  if (typeof value === 'string' &&
+      (/^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB)$/.test(name) && ['128', '192', '256'].includes(value) ||
+        name === 'ML-KEM' && ['512', '768', '1024'].includes(value) ||
+        name === 'ML-DSA' && ['44', '65', '87'].includes(value))) {
+    result.parameterSetIdentifier = value;
+  }
+  if (curves.has(name)) result.curve = curves.get(name);
+  const mode = /^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB)$/.exec(name)?.[1];
+  if (mode) result.mode = mode.toLowerCase();
+  return result;
+}
+
+function occurrences(operations) {
+  const result = [];
+  const seen = new Set();
+  for (const operation of operations) {
+    const file = operation.file;
+    if (!file || file.length > 1024 || /[\\:\x00-\x1f]/.test(file) ||
+        file.split('/').some(part => !part || part === '.' || part === '..')) continue;
+    const location = file;
+    const line = Number.isSafeInteger(operation.line) && operation.line > 0 ? operation.line : undefined;
+    const key = JSON.stringify([location, line]);
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push({ location, ...(line !== undefined ? { line } : {}) });
+    }
+  }
+  return result.sort((a,b) => a.location < b.location ? -1 : a.location > b.location ? 1 : (a.line ?? 0) - (b.line ?? 0));
+}
+
+export function toCbom(report, options = {}) {
   if (report?.schemaVersion !== '1.1' || !Array.isArray(report.operations)) {
     throw new Error('Expected a CryptoBridge 1.1 report');
+  }
+  if (options.includeLocations !== undefined && typeof options.includeLocations !== 'boolean') {
+    throw new Error('Expected includeLocations to be boolean');
   }
   const groups = new Map();
   let unresolved = 0;
   let unsigned = 0;
+  const unresolvedPurposes = new Map();
   const possibleCounts = new Map();
   let partiallyKnown = 0;
   for (const operation of report.operations) {
     if (operation?.confidence !== 'static-call' || typeof operation.file !== 'string') {
       throw new Error('Invalid operation evidence');
     }
+    const purpose = purposes.has(operation.purpose) ? operation.purpose : 'unknown';
     if (typeof operation.algorithm !== 'string' || !operation.algorithm) {
       unresolved++;
+      unresolvedPurposes.set(purpose, (unresolvedPurposes.get(purpose) ?? 0) + 1);
       if (operation.algorithm === null && Array.isArray(operation.possibleAlgorithms)) {
         for (const family of new Set(operation.possibleAlgorithms)) {
           if (typeof family !== 'string' || !family.length || family.length > 128) {
@@ -44,39 +90,57 @@ export function toCbom(report) {
       unsigned++;
       continue;
     }
-    const group = groups.get(name) ?? [];
-    group.push(operation);
-    groups.set(name, group);
+    const known = parameters(operation);
+    const role = operation.algorithmRole === 'allowlist' ? 'allowlist' : 'operation';
+    const key = JSON.stringify([name, known, purpose, role]);
+    const group = groups.get(key) ?? { name, known, purpose, role, operations: [] };
+    group.operations.push(operation);
+    groups.set(key, group);
   }
-  const components = [...groups.keys()].sort().map(name => {
-    const operations = groups.get(name);
+  const components = [...groups.keys()].sort().map(key => {
+    const { name, known, purpose, role, operations } = groups.get(key);
     const properties = [
       { name: 'cryptobridge:evidence-kind', value: 'static-call' },
-      { name: 'cryptobridge:identity-resolution', value: 'algorithm-family' },
-      { name: 'cryptobridge:occurrence-count', value: String(operations.length) }
+      { name: 'cryptobridge:identity-resolution', value: 'algorithm-family-and-known-context' },
+      { name: 'cryptobridge:occurrence-count', value: String(operations.length) },
+      ...(purpose !== 'unknown' ? [{ name: 'cryptobridge:purpose', value: purpose }] : [])
     ];
-    const allowlistCount = operations.filter(item => item.algorithmRole === 'allowlist').length;
-    if (allowlistCount) properties.push({ name: 'cryptobridge:allowlist-count', value: String(allowlistCount) });
-    const primitive = primitives.get(name);
+    if (role === 'allowlist') properties.push({ name: 'cryptobridge:allowlist-count', value: String(operations.length) });
+    let primitive = primitives.get(name);
+    if (name === 'RSA' || curves.has(name)) {
+      if (['signature', 'verification'].includes(purpose)) primitive = 'signature';
+      else if (curves.has(name) && purpose === 'key-agreement') primitive = 'key-agree';
+      else if (name === 'RSA' && ['encryption', 'decryption'].includes(purpose)) primitive = 'pke';
+    }
+    const algorithmProperties = { ...(primitive ? { primitive } : {}), ...known };
+    const locations = options.includeLocations ? occurrences(operations) : [];
     return {
       type: 'cryptographic-asset',
-      'bom-ref': 'crypto:' + createHash('sha256').update(name).digest('hex'),
+      'bom-ref': 'crypto:' + createHash('sha256').update(key).digest('hex'),
       name,
       cryptoProperties: {
         assetType: 'algorithm',
-        ...(primitive ? { algorithmProperties: { primitive } } : {})
+        ...(Object.keys(algorithmProperties).length ? { algorithmProperties } : {})
       },
-      properties
+      properties,
+      ...(locations.length ? { evidence: { occurrences: locations } } : {})
     };
   });
   return {
     bomFormat: 'CycloneDX',
     specVersion: '1.6',
     version: 1,
+    metadata: { tools: { components: [{ type: 'application', name: 'CryptoBridge', version: manifest.version }] } },
     components,
     properties: [
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
+      ...(unresolvedPurposes.size ? [{ name: 'cryptobridge:unresolved-by-purpose', value: JSON.stringify(Object.fromEntries([...unresolvedPurposes].sort())) }] : []),
+      ...(Array.isArray(report.findings) ? [{ name: 'cryptobridge:lexical-findings', value: String(report.findings.length) }] : []),
+      ...(typeof report.policyVersion === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(report.policyVersion)
+        ? [{ name: 'cryptobridge:policy-version', value: report.policyVersion }] : []),
+      ...(typeof report.policySha256 === 'string' && /^[a-f0-9]{64}$/.test(report.policySha256)
+        ? [{ name: 'cryptobridge:policy-sha256', value: report.policySha256 }] : []),
       ...(unsigned ? [{ name: 'cryptobridge:unsigned-jose-evidence', value: String(unsigned) }] : []),
       ...(possibleCounts.size ? [
         { name: 'cryptobridge:possible-algorithm-counts', value: JSON.stringify(Object.fromEntries([...possibleCounts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) },
