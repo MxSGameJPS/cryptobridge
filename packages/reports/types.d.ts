@@ -1,5 +1,5 @@
 import type { Finding, Operation, Coverage, ScopeExclusion, UnsupportedFile } from '../scanner/index.js';
-import type { EvidenceStatus, PossibleAlgorithmStatus } from '../policy/index.js';
+import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk } from '../policy/index.js';
 import type { Inventory } from '../inventory/index.js';
 
 export interface Report {
@@ -7,8 +7,8 @@ export interface Report {
   policyVersion: string;
   policyBaseVersion?: string;
   policySha256?: string | null;
-  findings: (Finding & { status?: EvidenceStatus })[];
-  operations: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
+  findings: (Finding & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string })[];
+  operations: (Operation & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
   coverage?: Coverage;
   scopeExclusions?: ScopeExclusion[];
   unsupportedFiles?: UnsupportedFile[];
