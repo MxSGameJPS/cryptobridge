@@ -17,6 +17,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
+let stage = 'arguments or operation';
 
 function scanArguments(args) {
   let root = '.';
@@ -61,19 +62,23 @@ try {
     print(report);
     if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
   } else if (command === 'cbom' && (args.length >= 1 && args.length <= 4 && args.slice(1).every(flag => ['--xml', '--include-locations', '--document-metadata'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
+    stage = 'report input';
     const report = await readReport(args[0]);
+    stage = 'CBOM export';
     const options = { includeLocations: args.includes('--include-locations'),
       ...(args.includes('--document-metadata') ? { serialNumber: 'urn:uuid:' + randomUUID(), timestamp: new Date().toISOString() } : {}) };
     if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
     else print(toCbom(report, options));
     if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
+    stage = 'report comparison';
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
     print(difference);
     if (difference.warnings.length) process.exitCode = 2;
   } else if (['scan', 'plan', 'check'].includes(command)) {
     const { root, policyPath, strict, options } = scanArguments(args);
     if (command === 'check' && !policyPath) throw new Error('check requires an explicit --policy file');
+    stage = 'policy input';
     const active = policyPath ? await loadPolicy(policyPath) : policy;
     if (policyPath) {
       const policyRelative = relative(root, resolve(policyPath)).split('\\').join('/');
@@ -82,8 +87,11 @@ try {
         options.exclude.push(policyRelative);
       }
     }
+    stage = 'source analysis';
     const result = await scan(root, options);
+    stage = 'dependency inventory';
     const dependencies = await inventory(root);
+    stage = 'report generation';
     const operations = evaluate(result.operations, active);
     const blocked = blockedOperations(operations);
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
@@ -143,6 +151,7 @@ try {
     throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
-  console.error(error.message);
+  const code = ['ENOENT', 'EACCES', 'EPERM', 'ENOTDIR', 'EISDIR', 'ELOOP', 'EBUSY', 'EMFILE', 'ENFILE', 'EINVAL'].includes(error?.code) ? error.code : null;
+  console.error('CryptoBridge: ' + stage + ' failed' + (code ? ' (' + code + ')' : '') + '.');
   process.exitCode = command === 'check' ? 3 : 2;
 }
