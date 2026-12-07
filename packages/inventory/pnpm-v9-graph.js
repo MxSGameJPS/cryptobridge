@@ -11,10 +11,11 @@ function scalar(text) {
   return /^[a-zA-Z0-9@._/*^~<>=|+\-]+$/.test(value) ? value : undefined;
 }
 
-function mapping(line, indent) {
+function mapping(line, indent, opaque = false) {
   const match = new RegExp('^ {' + indent + '}([^ ].*?):(?: +(.+))?$').exec(line);
   if (!match) return undefined;
-  const key = scalar(match[1]);
+  const raw = match[1];
+  const key = scalar(raw) ?? (opaque && /^[a-zA-Z0-9@./_+()%-]+$/.test(raw) ? raw : undefined);
   return key === undefined ? undefined : { key, value: match[2] };
 }
 
@@ -70,6 +71,7 @@ function rootImporter(lines, manifest) {
       const record = importer.get(section + ':' + name);
       const target = record && typeof specifier === 'string' && record.specifier === specifier ?
         exact(name, record.version) : null;
+      if (typeof specifier !== 'string') continue;
       const id = name + '@' + specifier;
       if (targets.has(id) && targets.get(id) !== target) targets.set(id, null);
       else targets.set(id, target);
@@ -109,7 +111,7 @@ export function pnpmTraces(source, manifest, known) {
     let record;
     for (const line of data.lines) {
       if (/^  \S/.test(line)) {
-        const field = mapping(line, 2);
+        const field = mapping(line, 2, true);
         if (!field || records.has(field.key) ||
             (field.value !== undefined && field.value !== '{}')) return undefined;
         if (records.size >= 20000) throw new Error('pnpm graph record limit');
