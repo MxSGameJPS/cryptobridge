@@ -148,6 +148,9 @@ export async function scan(root, options = {}) {
           if (supported) {
             sources.set(file, source);
             lexicalByFile.set(file, lexical.findings);
+          } else if (kind === 'source-format') {
+            const embedded = standaloneScript(file, source);
+            if (embedded !== undefined) sources.set(file, embedded);
           }
         } catch {
           skipped.push(file);
