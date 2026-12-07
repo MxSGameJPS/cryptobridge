@@ -35,7 +35,14 @@ digest('sha256');</code></pre>
 const config = { hash: 'sha256' };
 const settings = config;
 createHash(settings.hash);</code></pre>
-<p>For supported Web Crypto calls, a local options object such as <code>const options = { name: 'SHA-256' };</code> can also supply the algorithm. A const binding does not freeze an object. Repeated reads are supported in modules for literal-string records when all uses are recognized algorithm-property reads or const string extractions. Writes, exports, escapes and other uses leave the record unresolved. Single-use alias chains remain supported. Imported objects, getters and computed keys are not supported. This deliberately trades coverage for fewer unjustified conclusions.</p>
+<p>For supported Web Crypto calls, a local options object such as <code>const options = { name: 'SHA-256' };</code> can also supply the algorithm. A const binding does not freeze an object. Repeated reads are supported in modules for literal-string records when all uses are recognized algorithm-property reads or const string extractions. For direct reads of existing string fields, simple writes in the same lexical block can now be resolved in source order. Exports, escapes, aliases of mutated records, conditional writes and unsupported uses remain unresolved. Single-use alias chains remain supported. Imported objects, getters and computed keys are not supported. This deliberately trades coverage for fewer unjustified conclusions.</p>
+<h2>Tracking changes to configuration fields</h2>
+<pre><code>import { createHash } from 'node:crypto';
+const config = { name: 'sha256' };
+createHash(config.name);
+config.name = 'sha512';
+createHash(config.name);</code></pre>
+<p>The two calls resolve separately. A nonliteral assignment makes the field unknown until another literal assignment. The object must be local to an ES module, contain only unique literal-string fields initially, and be used only in recognized direct reads, direct writes to existing literal keys, or const snapshots in the same block. Passing the whole mutated object as options, mutating through an alias, deleting properties or writing inside a branch is not supported.</p>
 <h2>Tracking a changing algorithm name</h2>
 <pre><code>import { createHash } from 'node:crypto';
 let algorithm = 'sha256';
