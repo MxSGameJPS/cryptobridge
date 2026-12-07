@@ -11,6 +11,7 @@ export interface Report {
   operations: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
   coverage?: Coverage;
   skipped?: string[];
+  lexicalSkipped?: { file: string; reason: string }[];
   semanticSkipped?: { file: string; reason: string }[];
   inventory?: Inventory;
   limitations?: string;
