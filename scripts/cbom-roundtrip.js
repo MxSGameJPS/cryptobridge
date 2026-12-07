@@ -16,10 +16,11 @@ export function cbomProjection(bom) {
     ref: component['bom-ref'],
     name: component.name,
     cryptoProperties: component.cryptoProperties,
+    ...(component.evidence ? { evidence: component.evidence } : {}),
     properties: sortedProperties(component.properties)
   })).sort((a, b) => a.ref.localeCompare(b.ref));
   assert.equal(new Set(components.map(component => component.ref)).size, components.length);
-  return { version: bom.version, components, properties: sortedProperties(bom.properties) };
+  return { version: bom.version, serialNumber: bom.serialNumber, metadata: bom.metadata, components, properties: sortedProperties(bom.properties) };
 }
 
 export function assertCbomRoundtrip(original, converted) {
