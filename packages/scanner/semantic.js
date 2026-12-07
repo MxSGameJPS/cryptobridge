@@ -271,20 +271,45 @@ function localRecord(context, node, state, depth = 0) {
   if (record && stableRecord(context, declaration, record, references)) return record;
 }
 
-function orderedRecordValue(context, node, name, state) {
-  if (!node || !ts.isIdentifier(node) || !ts.isExternalModule(context.parsed)) return;
-  const symbol = context.checker.getSymbolAtLocation(node);
-  const declarations = symbol?.declarations;
-  if (declarations?.length !== 1) return;
-  const declaration = declarations[0];
-  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
+function recordDeclaration(context, symbol) {
+  const declarations = symbol?.declarations ?? [];
+  const variables = declarations.filter(ts.isVariableDeclaration);
+  if (variables.length !== 1) return;
+  const declaration = variables[0];
+  if (declarations.some(item => item !== declaration &&
+      (!ts.isIdentifier(item) || !recordAccess(item) ||
+        context.checker.getSymbolAtLocation(item) !== symbol))) return;
+  if (!ts.isIdentifier(declaration.name) ||
       !ts.isVariableDeclarationList(declaration.parent) ||
       !(declaration.parent.flags & ts.NodeFlags.Const) ||
       declaration.parent.declarations.length !== 1 ||
-      !ts.isVariableStatement(declaration.parent.parent)) return;
-  const statement = declaration.parent.parent;
-  const block = statement.parent;
-  if (statement.modifiers?.length || (!ts.isSourceFile(block) && !ts.isBlock(block))) return;
+      !ts.isVariableStatement(declaration.parent.parent) ||
+      declaration.parent.parent.modifiers?.length) return;
+  return declaration;
+}
+
+function orderedRecordValue(context, node, name, state) {
+  if (!node || !ts.isIdentifier(node) || !ts.isExternalModule(context.parsed) ||
+      recordAccess(node)?.name !== name) return;
+  const symbol = context.checker.getSymbolAtLocation(node);
+  let declaration = recordDeclaration(context, symbol);
+  if (!declaration || declaration.getStart() >= node.getStart()) return;
+  const block = declaration.parent.parent.parent;
+  if (!ts.isSourceFile(block) && !ts.isBlock(block)) return;
+  const aliases = new Set();
+  let current = symbol;
+  while (true) {
+    if (--state.remaining < 0 || aliases.size >= 8 || aliases.has(current)) return;
+    aliases.add(current);
+    const initializer = declaration.initializer;
+    if (!initializer) return;
+    if (!ts.isIdentifier(initializer)) break;
+    current = context.checker.getSymbolAtLocation(initializer);
+    const parent = recordDeclaration(context, current);
+    if (!parent || parent.parent.parent.parent !== block ||
+        parent.getStart() >= declaration.getStart()) return;
+    declaration = parent;
+  }
   const record = declaration.initializer;
   if (!record || !ts.isObjectLiteralExpression(record) || record.properties.length > 64) return;
   const fields = new Map();
@@ -297,42 +322,62 @@ function orderedRecordValue(context, node, name, state) {
     if (value === undefined) return;
     fields.set(item.name.text, value);
   }
-  if (!fields.has(name) || recordAccess(node)?.name !== name) return;
-  const refs = recordReferences(context)?.get(symbol);
-  if (!refs || refs.length > 64 || !refs.includes(node)) return;
+  if (!fields.has(name)) return;
+  const references = recordReferences(context);
+  if (!references) return;
+  const queue = [current];
+  const visited = new Set(queue);
+  let referenceCount = 0;
   let selected = fields.get(name);
   let latest = declaration.getStart();
   let writes = 0;
-  for (const ref of refs) {
-    if (--state.remaining < 0) return;
-    if (ref === declaration.name) continue;
-    if (ref.getStart() <= declaration.getStart()) return;
-    const member = recordAccess(ref);
-    if (!member || !fields.has(member.name)) return;
-    const { access } = member;
-    const parent = access.parent;
-    if (ts.isBinaryExpression(parent) && parent.left === access &&
-        parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-        ts.isExpressionStatement(parent.parent) && parent.parent.parent === block) {
-      writes++;
-      if (ref === node) return;
-      if (member.name === name && parent.getStart() < node.getStart() && parent.getStart() > latest) {
-        latest = parent.getStart();
-        selected = stringLiteralValue(parent.right);
+  for (let i = 0; i < queue.length; i++) {
+    const binding = queue[i];
+    const declared = recordDeclaration(context, binding);
+    const refs = references.get(binding);
+    if (!declared || !refs?.includes(declared.name)) return;
+    if (binding === symbol && !refs.includes(node)) return;
+    for (const ref of refs) {
+      if (++referenceCount > 64 || --state.remaining < 0) return;
+      if (ref === declared.name) continue;
+      if (ref.getStart() <= declared.getStart()) return;
+      const parent = ref.parent;
+      if (ts.isVariableDeclaration(parent) && parent.initializer === ref &&
+          ts.isIdentifier(parent.name)) {
+        const alias = context.checker.getSymbolAtLocation(parent.name);
+        if (recordDeclaration(context, alias) !== parent ||
+            parent.parent.parent.parent !== block || visited.has(alias) || queue.length >= 8) return;
+        visited.add(alias);
+        queue.push(alias);
+        continue;
       }
-      continue;
+      const member = recordAccess(ref);
+      if (!member || !fields.has(member.name)) return;
+      const { access } = member;
+      const use = access.parent;
+      if (ts.isBinaryExpression(use) && use.left === access &&
+          use.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+          ts.isExpressionStatement(use.parent) && use.parent.parent === block) {
+        writes++;
+        if (ref === node) return;
+        if (member.name === name && use.getStart() < node.getStart() && use.getStart() > latest) {
+          latest = use.getStart();
+          selected = stringLiteralValue(use.right);
+        }
+        continue;
+      }
+      if (ts.isCallExpression(use) && use.arguments.includes(access) &&
+          !use.questionDotToken && !use.arguments.some(ts.isSpreadElement) &&
+          ts.isExpressionStatement(use.parent) && use.parent.parent === block &&
+          readOnlyReference(context, ref, record)) continue;
+      if (ts.isVariableDeclaration(use) && use.initializer === access &&
+          ts.isIdentifier(use.name) && ts.isVariableDeclarationList(use.parent) &&
+          (use.parent.flags & ts.NodeFlags.Const) &&
+          ts.isVariableStatement(use.parent.parent) && use.parent.parent.parent === block) continue;
+      return;
     }
-    if (ts.isCallExpression(parent) && parent.arguments.includes(access) &&
-        !parent.questionDotToken && !parent.arguments.some(ts.isSpreadElement) &&
-        ts.isExpressionStatement(parent.parent) && parent.parent.parent === block &&
-        readOnlyReference(context, ref, record)) continue;
-    if (ts.isVariableDeclaration(parent) && parent.initializer === access &&
-        ts.isIdentifier(parent.name) && ts.isVariableDeclarationList(parent.parent) &&
-        (parent.parent.flags & ts.NodeFlags.Const) &&
-        ts.isVariableStatement(parent.parent.parent) && parent.parent.parent.parent === block) continue;
-    return;
   }
-  return writes ? selected : undefined;
+  return writes && visited.has(symbol) ? selected : undefined;
 }
 
 function recordProperty(context, object, name, state, depth = 0) {
