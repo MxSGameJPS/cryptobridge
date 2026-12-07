@@ -131,3 +131,25 @@ test('review CB-12 skips symbolic workspace directories rather than reading outs
     await rm(outside, { recursive: true, force: true });
   }
 });
+
+test('npm shrinkwrap takes precedence over package-lock and is not silently bypassed on failure', async () => {
+  const packages = { '': { dependencies: { jose: '1' } }, 'node_modules/jose': { version: '1.0.0' } };
+  await fixture({
+    'package.json': { dependencies: { jose: '1' } },
+    'npm-shrinkwrap.json': { lockfileVersion: 3, packages },
+    'package-lock.json': { lockfileVersion: 3, packages: { '': {} } }
+  }, async root => {
+    const result = await inventory(root);
+    assert.deepEqual(result.lockfiles, [
+      { file: 'package-lock.json', status: 'superseded' },
+      { file: 'npm-shrinkwrap.json', status: 'parsed' }
+    ]);
+    assert.equal(result.resolved[0].name, 'jose');
+    assert.deepEqual(result.warnings, []);
+    await writeFile(join(root, 'npm-shrinkwrap.json'), 'invalid JSON');
+    const invalid = await inventory(root);
+    assert.equal(invalid.resolved.length, 0);
+    assert.equal(invalid.lockfiles[1].status, 'unreadable');
+    assert.ok(invalid.warnings.length);
+  });
+});
