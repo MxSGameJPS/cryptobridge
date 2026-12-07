@@ -116,7 +116,7 @@ export async function inventory(root) {
     result.lockfiles.push({ file: 'package-lock.json', status: 'parsed' });
     for (const [location, metadata] of Object.entries(lock.packages)) {
       if (!safeLocation(location)) continue;
-      const index = location.lastIndexOf('node_modules/');
+      const index = ('/' + location).lastIndexOf('/node_modules/');
       if (index === -1) continue;
       const name = location.slice(index + 'node_modules/'.length);
       if (!known.has(name) || metadata?.link) continue;
