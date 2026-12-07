@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { migrationWorklist } from '../packages/migration/evidence.js';
 
 test('migration separates call evidence, unresolved values and lexical-only families', () => {
-  const item = { file: 'auth.js', library: 'jsonwebtoken', method: 'sign', purpose: 'signature', algorithm: 'P-256', status: 'blocked' };
+  const item = { file: 'auth.js', library: 'jsonwebtoken', method: 'sign', purpose: 'signature', algorithm: 'P-256', confidence: 'static-call', status: 'blocked' };
   const result = migrationWorklist({
     operations: [{ ...item, line: 9, column: 1 }, { ...item, line: 3, column: 1 },
       { ...item, algorithm: null, status: 'unknown', line: 12, column: 1 }],
-    findings: [{ algorithm: 'P-256' }, { algorithm: 'MD5' }],
+    findings: [{ file: 'auth.js', line: 3, column: 5, algorithm: 'P-256' }, { algorithm: 'MD5' }],
     inventory: { resolved: [{ name: 'jose', location: 'node_modules/jose' }], warnings: [] },
     coverage: { truncated: false },
     skipped: [], semanticSkipped: []
