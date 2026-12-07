@@ -93,3 +93,19 @@ test('strict checks distinguish uncertainty from a confirmed policy violation', 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('review G-03 blocks inline CommonJS hashes under an explicit policy', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-inline-require-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'test', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'app.cjs'), "require('crypto').createHash('md5');");
+    for (const flags of [[], ['--strict']]) {
+      const result = run('check', root, '--policy', policy, ...flags);
+      assert.equal(result.code, 1, result.stderr);
+      assert.equal(JSON.parse(result.stdout).blockedOperations.length, 1);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
