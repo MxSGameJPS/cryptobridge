@@ -173,7 +173,7 @@ export async function scan(root, options = {}) {
         continue;
       }
       const context = lookup(file);
-      classifyFindings(source, context?.parsed, lexicalByFile.get(file), expired);
+      if (lexicalByFile.has(file)) classifyFindings(source, context?.parsed, lexicalByFile.get(file), expired);
       const semantic = analyzeSource(file, source, lookup, Math.min(maxEvidencePerFile, maxEvidenceTotal - operations.length));
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
