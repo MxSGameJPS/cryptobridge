@@ -318,7 +318,8 @@ function namedReexport(context, name) {
         !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
     for (const item of statement.exportClause.elements) {
       if (item.isTypeOnly || item.name.text !== name) continue;
-      matches.push({ target: relativeSourceTarget(context.file, statement.moduleSpecifier),
+      const target = relativeSourceTarget(context.file, statement.moduleSpecifier);
+      matches.push({ target: target && (context.lookup?.typescriptTarget?.(context.file, target) ?? target),
         name: (item.propertyName ?? item.name).text });
     }
   }
