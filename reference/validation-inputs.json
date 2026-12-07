@@ -1,0 +1,37 @@
+[
+  {
+    "repo": "CycloneDX/specification",
+    "revision": "e833d732337dd33aceb45ff1991f896796f1e5e7",
+    "path": "schema/bom-1.6.schema.json",
+    "sha256": "18f57f7482593bad9f21b4feed09084640cbeff419d62ad5090c5ceccca5b37d",
+    "blob": "b6c096a999d6ee9e408a9c3ae6c6227d6981c9ba"
+  },
+  {
+    "repo": "CycloneDX/specification",
+    "revision": "e833d732337dd33aceb45ff1991f896796f1e5e7",
+    "path": "schema/spdx.schema.json",
+    "sha256": "c41917196639055e9f9670811bac23ef777732144f3ff5a2f39686f61580dbe6",
+    "blob": "3406c45c026bdf2ba000d8e42d008a807587b226"
+  },
+  {
+    "repo": "CycloneDX/specification",
+    "revision": "e833d732337dd33aceb45ff1991f896796f1e5e7",
+    "path": "schema/jsf-0.82.schema.json",
+    "sha256": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae",
+    "blob": "f46bfb1e52731ad1280123ff3e2bd29bd18d4bc2"
+  },
+  {
+    "repo": "C2SP/wycheproof",
+    "revision": "c0cfeee0654850a5f407628a00381e6e685227cd",
+    "path": "testvectors_v1/ed25519_test.json",
+    "sha256": "ea80ffebac085e21cb9d3e903e7fa2b448d96702da5b31f061d0b83b430b74b3",
+    "blob": "3f991dd56496129e3a99b6b486408ef8f3df6945"
+  },
+  {
+    "repo": "C2SP/wycheproof",
+    "revision": "c0cfeee0654850a5f407628a00381e6e685227cd",
+    "path": "testvectors_v1/ecdsa_secp256r1_sha256_test.json",
+    "sha256": "182db4f3e230f6f9fa9f800d2a614dede30284b8e8438bbfe1171905402e9332",
+    "blob": "19c951dbd3b6e33ed5e28d9bbbeea30e5f0350d3"
+  }
+]
