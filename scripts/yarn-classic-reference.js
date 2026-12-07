@@ -30,7 +30,9 @@ try {
   assert.deepEqual(result.lockfilePackages.map(({ name, version }) => [name, version]), expected);
   assert.deepEqual(result.resolved, []);
   assert.equal(result.graph, null);
-  assert.ok(result.warnings.includes('Yarn Classic lockfile package evidence only; dependency graph unavailable'));
+  assert.ok(result.warnings.includes('Yarn Classic lockfile evidence and selector traces only; installed dependency graph unavailable'));
+  assert.equal(result.lockfileGraphs[0].status, 'partial');
+  assert.ok(result.lockfileGraphs[0].traces.every(item => !item.reachable));
   const report = JSON.stringify(result);
   assert.doesNotMatch(report, /https?:\/\/|sha512-/);
   console.log(JSON.stringify({
