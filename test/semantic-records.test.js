@@ -276,10 +276,10 @@ test('does not guess a field when a branch supplies a dynamic value', () => {
   ]), [null, 'SHA-384']);
 });
 
-test('rejects branch shapes beyond the bounded same-binding join', () => {
+test('rejects branch shapes beyond the bounded shared-record join', () => {
   for (const conditional of [
     "if (flag) config.name = 'sha512';",
-    "if (flag) config.name = 'sha512'; else alias.name = 'sha512';",
+    "if (flag) config.name = 'sha512'; else other.name = 'sha512';",
     "if (flag) config.name = 'sha512'; else config.other = 'sha512';",
     "if (flag) { config.name = 'sha512'; log(); } else config.name = 'sha512';",
     "if (flag) config.name = 'sha512'; else if (other) config.name = 'sha512';",
@@ -291,10 +291,47 @@ test('rejects branch shapes beyond the bounded same-binding join', () => {
       "import { createHash } from 'node:crypto';",
       "const config = { name: 'sha256', other: 'sha1' };",
       "const alias = config;",
+      "const other = { name: 'sha256' };",
       conditional,
       "createHash(config.name);"
     ]);
     assert.ok(result.length > 0, conditional);
     assert.ok(result.every(value => value === null), conditional);
+  }
+});
+
+test('joins writes through different aliases of the same validated record', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha1', other: 'sha384' };",
+    "const left = config;",
+    "const right = config;",
+    "const snapshot = right.name;",
+    "if (flag) left.name = 'sha256'; else right['name'] = 'sha256';",
+    "createHash(config.name);",
+    "createHash(right.name);",
+    "createHash(left.other);",
+    "createHash(snapshot);",
+    "if (flag) config.name = 'md5'; else left.name = 'sha512';",
+    "createHash(right.name);",
+    "right.name = 'sha384';",
+    "createHash(config.name);"
+  ]), ['SHA-256', 'SHA-256', 'SHA-384', 'SHA-1', null, 'SHA-384']);
+});
+
+test('rejects joins involving unrelated, mutable, late or escaping bindings', () => {
+  for (const [setup, branch, after] of [
+    ["const alias = { name: 'sha256' };", "if (flag) config.name = 'sha512'; else alias.name = 'sha512';", ""],
+    ["let alias = config;", "if (flag) config.name = 'sha512'; else alias.name = 'sha512';", ""],
+    ["", "if (flag) config.name = 'sha512'; else alias.name = 'sha512';", "const alias = config;"],
+    ["const alias = config;", "if (flag) config.name = 'sha512'; else alias.name = 'sha512';", "unknown(alias);"],
+    ["const alias = config;", "if (flag) config.name = 'sha512'; else alias.name = 'sha512';", "export { alias };"],
+    ["const alias = config;", "if (flag) config.name = 'sha512'; else alias.other = 'sha512';", ""]
+  ]) {
+    assert.deepEqual(analyze([
+      "import { createHash } from 'node:crypto';",
+      "const config = { name: 'sha256', other: 'sha384' };",
+      setup, branch, after, "createHash(config.name);"
+    ]), [null], branch + ' ' + setup + ' ' + after);
   }
 });
