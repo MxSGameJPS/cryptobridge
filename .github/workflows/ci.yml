@@ -342,6 +342,9 @@ jobs:
           npm pack "$runtime" --ignore-scripts --json --pack-destination "$out" > "$out/runtime-pack.json"
           runtime_archive="$out/$(node -p "require('$runtime/package.json').name + '-' + require('$runtime/package.json').version + '.tgz'")"
           tar -tzf "$runtime_archive" > "$out/runtime-package-files.txt"
+          for preview in "$archive" "$runtime_archive"; do
+            tar -xOf "$preview" package/package.json | node --input-type=module -e "import {readFileSync} from 'node:fs'; const manifest=JSON.parse(readFileSync(0,'utf8')); if(manifest.private!==true || manifest.publishConfig!==undefined) throw new Error('Preview must remain private and have no publication configuration');"
+          done
           for file in LICENSE NOTICE; do
             tar -xOf "$archive" "package/$file" | cmp - "$GITHUB_WORKSPACE/$file"
             tar -xOf "$runtime_archive" "package/$file" | cmp - "$GITHUB_WORKSPACE/$file"
