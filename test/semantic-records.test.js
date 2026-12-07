@@ -37,7 +37,7 @@ test('resolves JWT options and string property inputs to wrappers', () => {
   ]), ['P-256', null, 'SHA-256']);
 });
 
-test('does not infer algorithms from mutable, exported or escaping records', () => {
+test('resolves direct writes but rejects mutable bindings, exports and escaping records', () => {
   assert.deepEqual(analyze([
     "import { createHash } from 'node:crypto';",
     "let mutable = { name: 'sha256' };",
@@ -54,7 +54,7 @@ test('does not infer algorithms from mutable, exported or escaping records', () 
     "const alias = aliased;",
     "alias.name = 'md5';",
     "createHash(aliased.name);"
-  ]), Array(5).fill(null));
+  ]), [null, 'MD5', null, null, null]);
 });
 
 test('rejects unsupported object shapes and external objects', () => {
@@ -93,7 +93,7 @@ test('resolves multiple literal property reads and single-use alias chains', () 
 
 test('rejects multi-use records with writes, escapes or unrecognized reads', () => {
   for (const statement of [
-    "config.name = 'md5';", "delete config.name;", "config.name++;",
+    "delete config.name;", "config.name++;",
     "Object.assign(config, other);", "unknown(config);",
     "config.name();", "const copy = config;", "export { config };",
     "const key = 'name'; unknown(config[key]);"
@@ -120,4 +120,62 @@ test('rejects reused records containing nonliteral fields or duplicate keys', ()
       "createHash(config.name);"
     ]), [null, null]);
   }
+});
+
+test('tracks direct field writes, literal bracket keys and constant snapshots', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha256', other: 'sha1' };",
+    "createHash(config.name);",
+    "config['name'] = 'sha512';",
+    "const previous = config.name;",
+    "config.other = 'md5';",
+    "createHash(config.name);",
+    "createHash(config.other);",
+    "config.name = process.env.HASH;",
+    "createHash(config.name);",
+    "config.name = 'sha384';",
+    "createHash(config.name);",
+    "createHash(previous);"
+  ]), ['SHA-256', 'SHA-512', 'MD5', null, 'SHA-384', 'SHA-512']);
+});
+
+test('tracks local field writes inside a single function block', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "function run() {",
+    "  const config = { name: 'sha256' };",
+    "  config.name = 'sha512';",
+    "  createHash(config.name);",
+    "}"
+  ]), ['SHA-512']);
+});
+
+test('rejects ambiguous writes, aliases, captures and full-object escapes', () => {
+  for (const extra of [
+    "if (flag) config.name = 'md5';",
+    "const alias = config; alias.name = 'md5';",
+    "const key = 'name'; config[key] = 'md5';",
+    "function change() { config.name = 'md5'; }",
+    "config.extra = 'sha1';",
+    "unknown(config);",
+    "export { config };",
+    "eval(source);"
+  ]) {
+    assert.deepEqual(analyze([
+      "import { createHash } from 'node:crypto';",
+      "const config = { name: 'sha256' };",
+      "config.name = 'sha512';",
+      extra,
+      "createHash(config.name);"
+    ]), [null], extra);
+  }
+});
+
+test('does not use the ordered field resolver for whole-object options', () => {
+  assert.deepEqual(analyze([
+    "const options = { name: 'SHA-256' };",
+    "options.name = 'SHA-512';",
+    "crypto.subtle.digest(options, data);"
+  ]), [null]);
 });
