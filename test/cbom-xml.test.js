@@ -20,5 +20,7 @@ test('XML CBOM preserves known primitives without fabricated optional fields', (
 test('XML CBOM escapes special characters and rejects invalid XML characters', () => {
   assert.match(toCbomXml(report(['A<&"\'\n'])), /A&lt;&amp;&quot;&apos;&#10;/);
   assert.throws(() => toCbomXml(report(['A\u0000'])), /Invalid XML/);
-  assert.doesNotMatch(toCbomXml(report([null])), /<components>/);
+  const empty = toCbomXml(report([null]));
+  assert.match(empty, /<tools>[\s\S]*<name>CryptoBridge<\/name>/);
+  assert.doesNotMatch(empty, /<component type="cryptographic-asset"/);
 });
