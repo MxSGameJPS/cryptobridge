@@ -56,3 +56,18 @@ test('documentation home agrees with package version, license and release status
   assert.match(home, /private and unpublished/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
+
+test('Phase 2 authorization is explicit and separate from release and continuation', async () => {
+  const roadmap = source.get('roadmap.html');
+  const home = source.get('index.html');
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  assert.match(roadmap, /id="phase-one-acceptance"/);
+  assert.match(roadmap, /explicit authorization to begin Phase 2 from Saulo Pavanello/);
+  assert.match(roadmap, /general instruction to continue does not constitute that authorization/);
+  assert.match(roadmap, /autorização expressa de Saulo Pavanello para iniciar a Fase 2/);
+  assert.match(home, /Starting Phase 2 requires separate explicit maintainer authorization/);
+  assert.match(readme, /Phase 2 requires separate explicit authorization from Saulo Pavanello/);
+  assert.match(agents, /general instruction to continue is not Phase 2 authorization/);
+  assert.match(agents, /Authorization to publish npm is also a separate explicit decision/);
+});
