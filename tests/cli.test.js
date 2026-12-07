@@ -160,3 +160,22 @@ test('review CB-06 makes unreviewed source formats inconclusive at the policy ga
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('review CB-10 base policy blocks weak signatures without treating generic checksums as signatures', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-context-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    const file = join(root, 'app.js');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: {} }));
+    await writeFile(file, "import {createHash} from 'node:crypto'; createHash('md5');");
+    assert.equal(run('check', root, '--policy', policy).code, 0);
+    await writeFile(file, "import {createSign} from 'node:crypto'; createSign('sha1');");
+    const blocked = run('check', root, '--policy', policy);
+    assert.equal(blocked.code, 1, blocked.stderr);
+    assert.equal(JSON.parse(blocked.stdout).blockedOperations[0].policyContext, 'signature-digest');
+    await writeFile(policy, JSON.stringify({ version: 'fixture-override', statuses: { 'SHA-1': 'review' } }));
+    assert.equal(run('check', root, '--policy', policy).code, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
