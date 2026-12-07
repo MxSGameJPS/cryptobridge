@@ -7,7 +7,7 @@ function unquote(value) {
   return /^"[^"\\]*"$/.test(text) ? text.slice(1, -1) : null;
 }
 
-export function yarnClassicPackages(source, known) {
+export function readYarnClassic(source, known) {
   if (Buffer.byteLength(source, 'utf8') > 8 * 1024 * 1024) throw new Error('Yarn lockfile byte limit');
   const lines = source.split(/\r?\n/);
   if (lines.length > 200000) throw new Error('Yarn lockfile line limit');
@@ -16,10 +16,15 @@ export function yarnClassicPackages(source, known) {
   let records = 0;
   const selectors = new Set();
   const packages = new Map();
+  const entries = [];
+  let unsupportedRecords = 0;
+  let dependencyCount = 0;
 
   function finish() {
     if (!record) return;
-    if (!record.invalid && record.name && record.version && known.has(record.name)) {
+    if (record.invalid || !record.name || !record.version) { unsupportedRecords++; return; }
+    entries.push(record);
+    if (known.has(record.name)) {
       const key = record.name + '@' + record.version;
       packages.set(key, { name: record.name, version: record.version, file: 'yarn.lock', status: 'review-usage' });
     }
@@ -35,7 +40,7 @@ export function yarnClassicPackages(source, known) {
     if (!/^\s/.test(line)) {
       finish();
       if (!line.endsWith(':') || ++records > 20000) throw new Error('Unsupported Yarn record structure');
-      record = { invalid: false, versionSeen: false, section: false };
+      record = { invalid: false, versionSeen: false, section: false, selectors: [], dependencies: [], dependencyKeys: new Set(), graphInvalid: false };
       const keys = line.slice(0, -1).split(',');
       if (keys.length > 128) throw new Error('Yarn selector limit');
       for (const raw of keys) {
@@ -46,6 +51,7 @@ export function yarnClassicPackages(source, known) {
         if (name.split('/').some(part => part === '.' || part === '..' || part === '@.' || part === '@..')) record.invalid = true;
         if (selectors.has(key)) throw new Error('Duplicate Yarn selector');
         selectors.add(key);
+        record.selectors.push(key);
         if (selectors.size > 100000) throw new Error('Yarn selector limit');
         if (record.name && record.name !== name) record.invalid = true;
         record.name = name;
@@ -60,18 +66,33 @@ export function yarnClassicPackages(source, known) {
       record.versionSeen = true;
       record.section = false;
     } else if (/^  (?:dependencies|optionalDependencies):[ \t]*$/.test(line)) {
-      record.section = true;
+      record.section = line.trim().slice(0, -1);
     } else if (/^  (?:resolved|integrity) /.test(line)) {
       record.section = false;
     } else if (!record.section || !/^    \S/.test(line)) {
       record.invalid = true;
+    } else {
+      if (++dependencyCount > 100000) throw new Error('Yarn dependency limit');
+      const match = /^    ("[^"\\]*"|[^\s"]+) +("[^"\\]*"|[^\s"]+)[ \t]*$/.exec(line);
+      const name = match && unquote(match[1]);
+      const range = match && unquote(match[2]);
+      const key = name && range ? name + '@' + range : null;
+      const identity = record.section + ':' + name;
+      if (name && record.dependencyKeys.has(identity)) record.graphInvalid = true;
+      if (name) record.dependencyKeys.add(identity);
+      record.dependencies.push(key && descriptor.test(key) ? key : null);
     }
   }
   finish();
   if (!recognized) return undefined;
-  return [...packages.values()].sort((a, b) => {
+  const evidence = [...packages.values()].sort((a, b) => {
     const left = a.name + '@' + a.version;
     const right = b.name + '@' + b.version;
     return left < right ? -1 : left > right ? 1 : 0;
   });
+  return { packages: evidence, entries, unsupportedRecords };
+}
+
+export function yarnClassicPackages(source, known) {
+  return readYarnClassic(source, known)?.packages;
 }
