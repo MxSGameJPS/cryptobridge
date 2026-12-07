@@ -1,5 +1,5 @@
-import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 #!/usr/bin/env node
+import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import manifest from '../../package.json' with { type: 'json' };
