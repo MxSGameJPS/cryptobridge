@@ -18,13 +18,14 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
 
 function scanArguments(args) {
   let root = '.';
   let policyPath;
   let rootProvided = false;
-  let strict = false;
+  let strict = command === 'check';
+  let modeProvided = false;
   const exclude = [];
   let includeTests;
   let maxDurationMs;
@@ -37,8 +38,9 @@ function scanArguments(args) {
       includeTests = args[i] === '--include-tests';
     } else if (args[i] === '--max-duration-ms' && maxDurationMs === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
       maxDurationMs = Number(args[++i]);
-    } else if (args[i] === '--strict' && command === 'check' && !strict) {
-      strict = true;
+    } else if (['--strict', '--investigative'].includes(args[i]) && command === 'check' && !modeProvided) {
+      strict = args[i] === '--strict';
+      modeProvided = true;
     } else if (!rootProvided && !args[i].startsWith('--')) {
       root = args[i];
       rootProvided = true;
