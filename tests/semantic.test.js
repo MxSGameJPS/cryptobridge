@@ -81,3 +81,60 @@ test('recognizes global Web Crypto without confusing shadowed objects', () => {
   ].join('\n'));
   assert.deepEqual(result.operations.map(op => op.algorithm), ['SHA-256', 'AES-GCM']);
 });
+
+test('review CB-01 recognizes idiomatic crypto receivers', () => {
+  for (const source of [
+    "require('crypto').createHash('md5');",
+    "import * as crypto from 'node:crypto'; const c = crypto; c.createHash('md5');",
+    "import crypto from 'node:crypto'; crypto['createHash']('md5');",
+    "import crypto from 'node:crypto'; const { createHash } = crypto; createHash('md5');",
+    "const c = await import('node:crypto'); c.createHash('md5');",
+    "(await import('node:crypto')).createHash('md5');",
+    "const { createHash: digest } = await import('node:crypto'); digest('md5');"
+  ]) {
+    const result = analyzeSource('app.mjs', source);
+    assert.equal(result.status, 'parsed', source);
+    assert.deepEqual(result.operations.map(item => item.algorithm), ['MD5'], source);
+  }
+});
+
+test('review CB-01 recognizes imported and global Web Crypto receivers', () => {
+  for (const source of [
+    "import { webcrypto } from 'node:crypto'; await webcrypto.subtle.digest('SHA-1', data);",
+    "import { subtle } from 'node:crypto'; await subtle.digest('SHA-1', data);",
+    "window.crypto.subtle.digest('SHA-1', data);",
+    "self['crypto']['subtle']['digest']('SHA-1', data);",
+    "const s = crypto.subtle; s.digest('SHA-1', data);",
+    "import * as c from 'node:crypto'; c.webcrypto.subtle.digest('SHA-1', data);"
+  ]) {
+    const result = analyzeSource('app.mjs', source);
+    assert.equal(result.status, 'parsed', source);
+    assert.deepEqual(result.operations.map(item => item.algorithm), ['SHA-1'], source);
+    assert.equal(result.operations[0].library, 'webcrypto', source);
+  }
+});
+
+test('review CB-01 refuses unsafe receiver aliases and unrelated objects', () => {
+  for (const source of [
+    "function require(name) { return {}; } require('crypto').createHash('md5');",
+    "function f(window) { window.crypto.subtle.digest('SHA-1', data); }",
+    "import * as crypto from 'node:crypto'; let c = crypto; c.createHash('md5');",
+    "import crypto from 'node:crypto'; const c = crypto; c.createHash = fake; c.createHash('md5');",
+    "import crypto from 'node:crypto'; const c = crypto; crypto.createHash = fake; c.createHash('md5');",
+    "import crypto from 'node:crypto'; const c = crypto; unknown(c); c.createHash('md5');",
+    "import crypto from 'node:crypto'; const c = crypto; export { c }; c.createHash('md5');",
+    "import crypto from 'node:crypto'; crypto[method]('md5');",
+    "const c = await import(moduleName); c.createHash('md5');",
+    "const c = { createHash() {} }; c.createHash('md5');"
+  ]) {
+    const result = analyzeSource('app.mjs', source);
+    assert.equal(result.status, 'parsed', source);
+    assert.deepEqual(result.operations, [], source);
+  }
+});
+
+test('spread arguments do not supply a definite positional algorithm', () => {
+  const result = analyzeSource('app.mjs', "import { createHash } from 'node:crypto'; createHash(...args, 'md5');");
+  assert.equal(result.operations.length, 1);
+  assert.equal(result.operations[0].algorithm, null);
+});
