@@ -1,5 +1,5 @@
 export const policy = Object.freeze({
-  version: '0.4.0',
+  version: '0.5.0',
   statuses: Object.freeze({
     'P-256': 'review',
     RSA: 'review',
@@ -16,6 +16,7 @@ export const policy = Object.freeze({
     'AES-GCM': 'verify-context',
     'AES-CBC': 'review',
     HMAC: 'verify-context',
+    none: 'blocked',
     'P-384': 'review', 'P-521': 'review', DSA: 'review', DH: 'review',
     DES: 'review', '3DES': 'review', RC4: 'review', Blowfish: 'review',
     'AES-ECB': 'review', 'AES-CTR': 'verify-context', 'AES-CCM': 'verify-context',
