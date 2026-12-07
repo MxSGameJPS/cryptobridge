@@ -4,6 +4,7 @@ import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
 import { yarnClassicPackages } from './yarn-classic.js';
+import { yarnModernPackages } from './yarn-modern.js';
 import { pnpmV9Packages } from './pnpm-v9.js';
 
 const known = new Set([
@@ -105,14 +106,16 @@ export async function inventory(root) {
   try {
     await lstat(join(root, 'yarn.lock'));
     try {
-      const packages = yarnClassicPackages(await readSource(join(root, 'yarn.lock'), 8 * 1024 * 1024, scope), known);
+      const source = await readSource(join(root, 'yarn.lock'), 8 * 1024 * 1024, scope);
+      const classic = yarnClassicPackages(source, known);
+      const packages = classic ?? yarnModernPackages(source, known);
       if (packages === undefined) {
         result.lockfiles.push({ file: 'yarn.lock', status: 'unsupported' });
         result.warnings.push('Unsupported dependency lockfile: yarn.lock');
       } else {
         result.lockfilePackages = packages;
         result.lockfiles.push({ file: 'yarn.lock', status: 'partial' });
-        result.warnings.push('Yarn Classic lockfile package evidence only; dependency graph unavailable');
+        result.warnings.push((classic === undefined ? 'Yarn Modern v8' : 'Yarn Classic') + ' lockfile package evidence only; dependency graph unavailable');
       }
     } catch {
       result.lockfiles.push({ file: 'yarn.lock', status: 'unreadable' });
