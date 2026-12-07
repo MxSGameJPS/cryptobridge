@@ -49,6 +49,10 @@ Replace the scan, plan or check target with your project directory. Use an expli
 
 For the benchmark, use Node.js 24 with post-quantum support. Its raw samples and process metrics follow the [benchmark protocol](doc/research.html); the CI smoke workload is not a performance baseline.
 
+## Contextual policy
+
+Base policy 0.6.0 blocks MD5 and SHA-1 in recognized signature and verification contexts, and unsigned JOSE configuration. Generic hashes remain reviewable. Advisory family risk is separate from action. JSON policies can declare custom families explicitly and set contextual rules; an explicit family status replaces its inherited contextual rules, then custom rules take precedence. Policy extensions do not add scanner recognition.
+
 ## Experimental provider
 
 ECDSA defaults to DER. Explicit `ieee-p1363` encoding is supported, with opt-in `lowS: true` for canonical signatures in that encoding. Bridge validates custom provider contracts and basic outputs without certifying provider trust. Native keys are exportable; key lifecycle and protocol authentication remain caller responsibilities.
