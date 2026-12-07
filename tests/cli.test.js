@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+
+test('CLI executable preserves its first-line interpreter directive', async () => {
+  const source = await readFile(cli, 'utf8');
+  assert.match(source, /^#!\/usr\/bin\/env node\r?\n/);
+  const result = spawnSync(process.execPath, ['--check', cli], { encoding: 'utf8', timeout: 30000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
 
 function run(...args) {
   const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 30000 });
