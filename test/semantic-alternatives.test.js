@@ -120,3 +120,56 @@ test('check requests review for possible blocked algorithms and preserves defini
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('propagates one varying snapshot through concatenation and template literals', () => {
+  const result = operations([
+    "let suffix; if (flag) suffix = '256'; else suffix = '512';",
+    "const saved = suffix;",
+    "createHash('sha' + saved);",
+    "createHash(`SHA-${saved}`);",
+    "const prefix = 'sha'; createHash(prefix + saved);",
+    "suffix = '384'; createHash('sha' + saved);"
+  ].join('\n'));
+  assert.deepEqual(result.map(evidence), Array.from({ length: 4 }, () =>
+    [null, ['SHA-256', 'SHA-512'], false]));
+});
+
+test('propagates varying prefixes and preserves partial alternatives', () => {
+  const result = operations([
+    "let prefix; if (flag) prefix = 'sha'; else prefix = process.env.PREFIX;",
+    "const saved = prefix;",
+    "createHash(saved + '256');",
+    "createHash(`${saved}512`);"
+  ].join('\n'));
+  assert.deepEqual(result.map(evidence), [
+    [null, ['SHA-256'], true],
+    [null, ['SHA-512'], true]
+  ]);
+});
+
+test('does not invent a cross product of two varying values', () => {
+  const result = operations([
+    "let prefix; if (flag) prefix = 'sha'; else prefix = 'md';",
+    "let suffix; if (flag) suffix = '256'; else suffix = '5';",
+    "const a = prefix; const b = suffix;",
+    "createHash(a + b);",
+    "createHash(`${a}${b}`);"
+  ].join('\n'));
+  assert.deepEqual(result.map(evidence), Array.from({ length: 2 }, () =>
+    [null, undefined, undefined]));
+});
+
+test('preserves string length and uncertainty limits in compositions', () => {
+  const result = operations([
+    "let suffix; if (flag) suffix = '256'; else suffix = '" + 'x'.repeat(128) + "';",
+    "const saved = suffix;",
+    "createHash('sha' + saved);",
+    "createHash('sha' + '384');",
+    "createHash('" + 'x'.repeat(129) + "' + saved);"
+  ].join('\n'));
+  assert.deepEqual(result.map(evidence), [
+    [null, ['SHA-256'], true],
+    ['SHA-384', undefined, undefined],
+    [null, undefined, undefined]
+  ]);
+});
