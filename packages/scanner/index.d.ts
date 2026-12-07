@@ -8,6 +8,7 @@ export interface Operation extends SourceLocation {
   library: string;
   method: string;
   purpose: string;
+  algorithmRole?: 'allowlist';
   valueSources?: string[];
   wrapperTrace?: SourceLocation[];
 }
