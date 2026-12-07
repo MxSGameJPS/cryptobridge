@@ -18,19 +18,37 @@ function properties(items, indent) {
   ];
 }
 
-export function toCbomXml(report) {
-  const bom = toCbom(report);
-  const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">'];
+export function toCbomXml(report, options = {}) {
+  const bom = toCbom(report, options);
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">', '  <metadata>', '    <tools>', '      <components>'];
+  for (const tool of bom.metadata.tools.components) {
+    lines.push('        <component type="application">', '          <name>' + escapeXml(tool.name) + '</name>',
+      '          <version>' + escapeXml(tool.version) + '</version>', '        </component>');
+  }
+  lines.push('      </components>', '    </tools>', '  </metadata>');
   if (bom.components.length) {
     lines.push('  <components>');
     for (const component of bom.components) {
       lines.push('    <component type="cryptographic-asset" bom-ref="' + escapeXml(component['bom-ref']) + '">',
-        '      <name>' + escapeXml(component.name) + '</name>',
-        ...properties(component.properties, '      '),
-        '      <cryptoProperties>', '        <assetType>algorithm</assetType>');
-      const primitive = component.cryptoProperties.algorithmProperties?.primitive;
-      if (primitive) {
-        lines.push('        <algorithmProperties>', '          <primitive>' + escapeXml(primitive) + '</primitive>', '        </algorithmProperties>');
+        '      <name>' + escapeXml(component.name) + '</name>', ...properties(component.properties, '      '));
+      if (component.evidence) {
+        lines.push('      <evidence>', '        <occurrences>');
+        for (const occurrence of component.evidence.occurrences) {
+          lines.push('          <occurrence>', '            <location>' + escapeXml(occurrence.location) + '</location>');
+          if (occurrence.line !== undefined) lines.push('            <line>' + occurrence.line + '</line>');
+          lines.push('          </occurrence>');
+        }
+        lines.push('        </occurrences>', '      </evidence>');
+      }
+      lines.push('      <cryptoProperties>', '        <assetType>algorithm</assetType>');
+      const algorithm = component.cryptoProperties.algorithmProperties;
+      if (algorithm) {
+        lines.push('        <algorithmProperties>');
+        for (const key of ['primitive', 'parameterSetIdentifier', 'curve', 'mode']) {
+          if (algorithm[key] !== undefined) lines.push('          <' + key + '>' + escapeXml(algorithm[key]) + '</' + key + '>');
+        }
+        lines.push('        </algorithmProperties>');
       }
       lines.push('      </cryptoProperties>', '    </component>');
     }
