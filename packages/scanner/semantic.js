@@ -1005,6 +1005,25 @@ function plainOptions(record) {
   return true;
 }
 
+function rsaGenerationParameters(binding, args, algorithm) {
+  if (algorithm !== 'RSA' || args.some(ts.isSpreadElement)) return;
+  let options;
+  if (cryptoBinding(binding) && ['generateKeyPair', 'generateKeyPairSync'].includes(binding.method)) {
+    if (!args[0] || !ts.isStringLiteral(args[0]) || !['rsa', 'rsa-pss'].includes(args[0].text)) return;
+    options = args[1];
+  } else if (binding.library === 'webcrypto' && binding.method === 'generateKey') {
+    options = args[0];
+    if (!plainOptions(options)) return;
+    const name = property(options, 'name');
+    if (!name || !ts.isStringLiteral(name) || !['RSA-OAEP', 'RSA-PSS', 'RSASSA-PKCS1-v1_5'].includes(name.text)) return;
+  } else return;
+  if (!plainOptions(options)) return;
+  const size = property(options, 'modulusLength');
+  if (!size || !ts.isNumericLiteral(size)) return;
+  const bits = Number(size.text);
+  if (Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits };
+}
+
 function jwtSigningAlgorithm(context, options, state) {
   if (!options) return 'HS256';
   const record = localRecord(context, options, state);
@@ -1223,6 +1242,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           const state = evidenceState();
           const raw = operationValue(context, value, state);
           const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
+          const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm);
+          if (parameters) evidence.parameters = { ...evidence.parameters, ...parameters };
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
