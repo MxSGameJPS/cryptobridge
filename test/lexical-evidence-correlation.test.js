@@ -65,12 +65,14 @@ test('Guardian and migration preserve a same-line comment and an unrelated file 
     assert.deepEqual(operationProjection(direct), expectedOperations, 'direct scanner operations');
     assert.deepEqual(findingProjection(direct), expectedFindings, 'direct scanner lexical locations and contexts');
     assert.equal(unmatchedLexicalFindings(direct.findings, direct.operations).length, 2, 'direct scanner correlation');
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'lexical-correlation-test', statuses: {} }));
     let check;
     try {
-      await run(process.execPath, [cli, 'check', root]);
+      await run(process.execPath, [cli, 'check', root, '--policy', policy]);
       assert.fail('expected an inconclusive check');
     } catch (error) {
-      assert.equal(error.code, 2);
+      assert.equal(error.code, 2, error.stderr || error.message);
       check = JSON.parse(error.stdout);
     }
     assert.deepEqual(operationProjection(check), expectedOperations, 'Guardian operations');
@@ -80,10 +82,13 @@ test('Guardian and migration preserve a same-line comment and an unrelated file 
       findings: findingProjection(check), operations: operationProjection(check), check: check.check
     }));
     assert.equal(check.check.outcome, 'inconclusive');
-    const plan = JSON.parse((await run(process.execPath, [cli, 'plan', root])).stdout);
+    assert.equal(check.policyVersion, 'lexical-correlation-test');
+    assert.equal(check.blockedOperations.length, 0);
+    const plan = JSON.parse((await run(process.execPath, [cli, 'plan', root, '--policy', policy])).stdout);
     assert.equal(plan.worklist.lexicalContexts.reduce((count, item) => count + item.count, 0), 2);
     assert.deepEqual(plan.worklist.lexicalOnly, ['MD5']);
     assert.deepEqual(plan.findings, check.findings);
+    assert.equal(plan.policySha256, check.policySha256);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
