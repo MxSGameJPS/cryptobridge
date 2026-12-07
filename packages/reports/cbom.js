@@ -19,6 +19,7 @@ export function toCbom(report) {
   }
   const groups = new Map();
   let unresolved = 0;
+  let unsigned = 0;
   const possibleCounts = new Map();
   let partiallyKnown = 0;
   for (const operation of report.operations) {
@@ -39,6 +40,10 @@ export function toCbom(report) {
       continue;
     }
     const name = operation.algorithm;
+    if (name === 'none') {
+      unsigned++;
+      continue;
+    }
     const group = groups.get(name) ?? [];
     group.push(operation);
     groups.set(name, group);
@@ -70,6 +75,7 @@ export function toCbom(report) {
     properties: [
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
+      ...(unsigned ? [{ name: 'cryptobridge:unsigned-jose-evidence', value: String(unsigned) }] : []),
       ...(possibleCounts.size ? [
         { name: 'cryptobridge:possible-algorithm-counts', value: JSON.stringify(Object.fromEntries([...possibleCounts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) },
         { name: 'cryptobridge:partial-alternative-operations', value: String(partiallyKnown) }
