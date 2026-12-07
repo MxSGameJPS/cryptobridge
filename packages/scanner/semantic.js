@@ -257,7 +257,7 @@ function importedConstant(declaration, file, lookup) {
   const specifier = statement?.moduleSpecifier;
   if (!specifier || !ts.isStringLiteral(specifier) ||
       !/^\.\.?\//.test(specifier.text) ||
-      !/\.(?:js|jsx|mjs|cjs|ts|tsx)$/.test(specifier.text) ||
+      !/\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/i.test(specifier.text) ||
       /[\\?#]/.test(specifier.text)) return;
   const target = posix.normalize(posix.join(posix.dirname(file), specifier.text));
   if (target === '..' || target.startsWith('../') || posix.isAbsolute(target)) return;
