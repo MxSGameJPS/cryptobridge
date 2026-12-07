@@ -89,3 +89,17 @@ const worklistCandidate: string | undefined = review.operations[0]?.possibleAlgo
 const changedCandidate: string | undefined = compareReports(report, report).operationChanges[0]?.possibleAlgorithms?.[0];
 // @ts-expect-error
 evaluate([{ algorithm: null, possibleAlgorithms: [42] }]);
+
+const ec = createBridge({ allowedSuites: ['ecdsa-p256-sha256'] });
+const ecPair = ec.generate('ecdsa-p256-sha256');
+const ecOptions: import('cryptobridge-runtime-research').EcdsaOptions = { dsaEncoding: 'ieee-p1363', lowS: true };
+const ecSig = ec.sign('ecdsa-p256-sha256', ecPair.privateKey, message, ecOptions);
+ec.verify('ecdsa-p256-sha256', ecPair.publicKey, message, ecSig, ecOptions);
+// @ts-expect-error
+ec.sign('ecdsa-p256-sha256', ecPair.privateKey, message, { dsaEncoding: 'der', lowS: true });
+// @ts-expect-error
+ec.sign('ecdsa-p256-sha256', ecPair.privateKey, message, message);
+// @ts-expect-error
+bridge.sign('ed25519', pair.privateKey, message, ecOptions);
+// @ts-expect-error
+pq.sign('ml-dsa-65', pqPair.privateKey, message, ecOptions);
