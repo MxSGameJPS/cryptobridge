@@ -2,10 +2,16 @@ import type { DependencyKind, DependencyTrace } from './graph.js';
 export interface DeclaredDependency { name: string; range: string; section: DependencyKind; status: 'review-usage'; workspace?: string }
 export interface ResolvedDependency { name: string; version: string; location: string; status: 'review-usage' }
 export interface LockfilePackage { name: string; version: string; file: 'yarn.lock' | 'pnpm-lock.yaml' | 'bun.lock'; status: 'review-usage' }
+export interface ClassicLockfileGraph {
+  file: 'yarn.lock'; format: 'classic-v1'; scope: string; status: 'partial';
+  recordCount: number; edgeCount: number; unresolvedCount: number; unsupportedCount: number;
+  traces: { name: string; version: string; descriptor: string; path: string[]; reachable: boolean }[];
+}
 export interface Inventory {
   dependencies: DeclaredDependency[];
   resolved: ResolvedDependency[];
   lockfilePackages?: LockfilePackage[];
+  lockfileGraphs?: ClassicLockfileGraph[];
   warnings: string[];
   workspaces: string[];
   lockfiles: { file: string; status: 'parsed' | 'partial' | 'unsupported' | 'unreadable' | 'superseded' }[];
