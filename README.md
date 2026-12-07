@@ -63,6 +63,8 @@ Broader semantic analysis, broader dependency resolution, external CBOM interope
 
 JavaScript and TypeScript source extensions include `.mts` and `.cts`. Nested source directories named `dist` or `coverage` are scanned; exclusions are listed by relative path. Markup and configuration formats have lexical-only coverage, and unreviewed source formats make `check` inconclusive. Use `--exclude relative/path` or `--no-include-tests` for a deliberate, reported scope reduction. Lexical occurrences are counted and classified by context and file role; they do not prove cryptographic execution.
 
+Discovery also uses a cooperative, configurable time budget (`--max-duration-ms`, default 30000). Run `node scripts/discovery-resources.js` from a checkout for fresh-process resource measurements and deterministic cache/evidence assertions. External process isolation is still necessary for hard memory and time limits.
+
 ## Community and responsible research
 
 Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). Contributions must comply with Apache-2.0 and preserve third-party notices. Contributors should disclose relevant AI assistance and confirm their authority to submit changes.
