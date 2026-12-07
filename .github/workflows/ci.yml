@@ -64,6 +64,20 @@ jobs:
           path: ${{ runner.temp }}/yarn-modern-reference.json
           if-no-files-found: error
           retention-days: 14
+      - if: matrix.node == 24
+        name: Bun text v1 reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/bun.lock" -o "$RUNNER_TEMP/bun-text-reference.lock"
+          node scripts/bun-text-reference.js "$RUNNER_TEMP/bun-text-reference.lock" | tee "$RUNNER_TEMP/bun-text-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-text-reference.json
+          if-no-files-found: error
+          retention-days: 14
       - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
