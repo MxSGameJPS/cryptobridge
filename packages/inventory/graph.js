@@ -52,7 +52,8 @@ export function dependencyGraph(lock) {
     if (!metadata?.link || !safeLocation(location) || !location.startsWith('node_modules/') ||
         !workspaces.has(metadata.resolved)) continue;
     const name = location.slice('node_modules/'.length);
-    if (packageName.test(name) && packages[metadata.resolved].name === name) links.set(location, metadata.resolved);
+    const targetName = packages[metadata.resolved].name ?? metadata.resolved.split('/').at(-1);
+    if (packageName.test(name) && targetName === name) links.set(location, metadata.resolved);
   }
   const nodes = [];
   const edges = [];
