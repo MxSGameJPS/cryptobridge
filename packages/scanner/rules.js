@@ -8,6 +8,8 @@ export const rules = [
   { algorithm: 'SLH-DSA', pattern: /\bSLH-DSA(?:-[a-z0-9-]+)?\b/i },
   { algorithm: 'SHA-1', pattern: /\bSHA-?1\b/i },
   { algorithm: 'MD5', pattern: /\bMD5\b/i },
+  { algorithm: 'HMAC', pattern: /\b(?:HMAC|HS256|HS384|HS512)\b/i },
+  { algorithm: 'none', pattern: /(?:\b(?:alg|algorithm)\b['"]?\s*:\s*['"]none['"])/ },
   { algorithm: 'P-384', pattern: /\b(?:P-384|secp384r1|ES384)\b/i },
   { algorithm: 'P-521', pattern: /\b(?:P-521|secp521r1|ES512)\b/i },
   { algorithm: '3DES', pattern: /\b(?:3DES|DES3|DES-EDE(?:3)?(?:-(?:CBC|ECB|CFB|OFB))?)\b/i },
