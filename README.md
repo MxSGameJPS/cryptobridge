@@ -76,7 +76,7 @@ Source reads verify canonical scope, directory identity and file metadata before
 
 JavaScript and TypeScript source extensions include `.mts` and `.cts`. Nested source directories named `dist` or `coverage` are scanned; exclusions are listed by relative path. Markup and configuration formats have lexical-only coverage, and unreviewed source formats make `check` inconclusive. Use `--exclude relative/path` or `--no-include-tests` for a deliberate, reported scope reduction. Lexical occurrences are counted and classified by context and file role; they do not prove cryptographic execution.
 
-Discovery also uses a cooperative, configurable time budget (`--max-duration-ms`, default 30000). Run `node scripts/discovery-resources.js` from a checkout for fresh-process resource measurements and deterministic cache/evidence assertions. External process isolation is still necessary for hard memory and time limits.
+Discovery also uses a cooperative, configurable time budget (`--max-duration-ms`, default 30000). Run `node scripts/discovery-resources.js` from a checkout for fresh-process resource measurements and deterministic cache/evidence assertions. The traversal entry ceiling defaults to 50,000 and can be lowered with `--max-entries` or `maxEntries` in the library API. Exhaustion is reported explicitly and does not pass the policy gate. External process isolation is still necessary for hard memory and time limits.
 
 ## Adversarial validation
 
