@@ -68,10 +68,17 @@ async function workspaceManifests(root, manifest, result) {
     }
   }
   if (limited) result.warnings.push('Workspace discovery limit reached');
+  let manifestBytes = 0;
   for (const location of [...locations].sort()) {
     try {
       const dir = await safeDirectory(root, location);
-      const value = JSON.parse(await readSource(join(dir, 'package.json'), 1024 * 1024));
+      const source = await readSource(join(dir, 'package.json'), 1024 * 1024);
+      manifestBytes += Buffer.byteLength(source, 'utf8');
+      if (manifestBytes > 16 * 1024 * 1024) {
+        result.warnings.push('Workspace manifest byte limit reached');
+        break;
+      }
+      const value = JSON.parse(source);
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid manifest');
       result.workspaces.push(location);
       declarations(result, value, location);
@@ -128,7 +135,7 @@ export async function inventory(root) {
       });
     }
     result.resolved.sort((a, b) => a.location < b.location ? -1 : a.location > b.location ? 1 : 0);
-    if (Object.hasOwn(lock.packages, '')) {
+    if (Object.hasOwn(lock.packages, '') && lock.packages[''] && typeof lock.packages[''] === 'object') {
       try {
         const graph = dependencyGraph(lock);
         const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, workspacePatterns(lock.packages[''].workspaces).patterns));
