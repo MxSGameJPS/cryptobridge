@@ -9,7 +9,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 | ID | Original severity | Status | Acceptance criteria / remaining work |
 |---|---|---|---|
 | CB-01 | High | Implemented — CI pending | All nine original receiver patterns (FN-01–05, FN-16–19) have regression fixtures; G-03 gate regression added. Bounded const alias resolution rejects mutation/escape/shadowing; dynamic keys and module expressions remain unsupported. Re-run original probes and inspect residual attribution limitations before closure. |
-| CB-02 | High | Open | Expand Node crypto operation signatures and algorithm families, distinguish 3DES from DES, retain unknown key-dependent algorithms; inventory own runtime without claiming dynamic values. |
+| CB-02 | High | Partial — CI pending | Selected Node cipher, KDF, signing, verification, DH and KEM calls now recognized; distinct DES/3DES, AES modes, curves and legacy families added to policy and CBOM. FN-06–15 and G-09 regression fixtures added. Remaining: context-safe key-dependent inference, own-runtime inventory, complete lexical catalog, parameter evidence and original probe revalidation. |
 | CB-03 | High | Open | JWT none, HS and EC identifiers; explicit/default and verification semantics; jose and relevant library adapters; no invented algorithm. |
 | CB-04 | Medium-high | Partial — CI pending | Strict check reports unresolved operations and unmatched lexical evidence as inconclusive; default investigative mode retained. Unsupported operations and omitted source formats still require CB-01/02/03/06. |
 | CB-05 | Medium | Implemented — CI pending | Definite blocked evidence dominates incomplete coverage in check; structured outcome; check execution/configuration errors return 3; absent root manifest does not mask the source gate. Test compatibility; keep inventory notice visible. |
@@ -38,6 +38,13 @@ The review branch must pass CI before integration. After integration, main must 
 - Receiver recognition: `94484b6e`; bounded alias checks: `39dd7186`.
 - Receiver and spread regression tests: `8983c5be`; CLI G-03: `b4093678`.
 - CI #378 completed successfully for the first remediation/licensing branch; package preview is main-only. CI #382 Node 22 passed the receiver regressions; final revision requires fresh CI and original probe revalidation.
+
+## Third remediation batch (CB-02)
+
+- Native operations and family mapping: `1b4f0f23`, `33edab14`.
+- Policy families, lexical rules and CBOM: `5d4331a2`, `5a1b4aa0`, `caaa606b`.
+- API regressions: `b7ea9b06`; CLI cipher/KDF regressions: `8e8c279d`.
+- CI #387 passed CB-01, CI #388 passed all five main jobs including package preview and license files. The new branch descends from the reviewed CB-01 revision. Revalidate original adversarial probes before closure.
 
 ## Validation update
 
