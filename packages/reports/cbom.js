@@ -60,6 +60,10 @@ export function toCbom(report, options = {}) {
   if (options.includeLocations !== undefined && typeof options.includeLocations !== 'boolean') {
     throw new Error('Expected includeLocations to be boolean');
   }
+  const timestamp = options.timestamp;
+  const serialNumber = options.serialNumber;
+  if (timestamp !== undefined && (typeof timestamp !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(timestamp) || !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString() !== timestamp)) throw new Error('Invalid CBOM timestamp');
+  if (serialNumber !== undefined && (typeof serialNumber !== 'string' || !/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(serialNumber))) throw new Error('Invalid CBOM serial number');
   const groups = new Map();
   let unresolved = 0;
   let unsigned = 0;
@@ -130,13 +134,15 @@ export function toCbom(report, options = {}) {
     bomFormat: 'CycloneDX',
     specVersion: '1.6',
     version: 1,
-    metadata: { tools: { components: [{ type: 'application', name: 'CryptoBridge', version: manifest.version }] } },
+    ...(serialNumber ? { serialNumber } : {}),
+    metadata: { ...(timestamp ? { timestamp } : {}), tools: { components: [{ type: 'application', name: 'CryptoBridge', version: manifest.version }] } },
     components,
     properties: [
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
       ...(unresolvedPurposes.size ? [{ name: 'cryptobridge:unresolved-by-purpose', value: JSON.stringify(Object.fromEntries([...unresolvedPurposes].sort())) }] : []),
       ...(Array.isArray(report.findings) ? [{ name: 'cryptobridge:lexical-findings', value: String(report.findings.length) }] : []),
+      ...(typeof report.scannerVersion === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(report.scannerVersion) ? [{ name: 'cryptobridge:scanner-version', value: report.scannerVersion }] : []),
       ...(typeof report.policyVersion === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(report.policyVersion)
         ? [{ name: 'cryptobridge:policy-version', value: report.policyVersion }] : []),
       ...(typeof report.policySha256 === 'string' && /^[a-f0-9]{64}$/.test(report.policySha256)
