@@ -11,6 +11,8 @@ const source = await readFile(fixture);
 assert.ok(source.length <= 8 * 1024 * 1024);
 const blob = createHash('sha1').update('blob ' + source.length + '\0').update(source).digest('hex');
 assert.equal(blob, 'f432c813e6ac9973a923528b0411682a006884be');
+const sha256 = createHash('sha256').update(source).digest('hex');
+assert.equal(sha256, '80653a1a393d3747fc6aefe19d3feafc2a9f8249ba843d25c26273020b721cd9');
 
 const expected = [
   ['asn1.js', '4.10.1'],
@@ -35,7 +37,7 @@ try {
     repository: 'yarnpkg/yarn',
     revision: '740c38c3a962c30ddb344a919bbfb7065620714b',
     gitBlob: blob,
-    sha256: createHash('sha256').update(source).digest('hex'),
+    sha256,
     bytes: source.length,
     expected,
     observed: result.lockfilePackages.map(({ name, version }) => [name, version]),
