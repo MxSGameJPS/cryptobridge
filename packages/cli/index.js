@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { resolve } from 'node:path';
+import { resolve, relative, isAbsolute } from 'node:path';
 import { scan } from '../scanner/index.js';
 import { evaluate, policy } from '../policy/index.js';
 import { loadPolicy, blockedOperations } from '../policy/custom.js';
@@ -68,6 +68,13 @@ try {
     const { root, policyPath, strict, options } = scanArguments(args);
     if (command === 'check' && !policyPath) throw new Error('check requires an explicit --policy file');
     const active = policyPath ? await loadPolicy(policyPath) : policy;
+    if (policyPath) {
+      const policyRelative = relative(root, resolve(policyPath)).split('\\').join('/');
+      if (policyRelative && policyRelative !== '..' && !policyRelative.startsWith('../') &&
+          !isAbsolute(policyRelative) && !options.exclude.includes(policyRelative)) {
+        options.exclude.push(policyRelative);
+      }
+    }
     const result = await scan(root, options);
     const dependencies = await inventory(root);
     const operations = evaluate(result.operations, active);
