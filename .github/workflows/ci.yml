@@ -27,6 +27,16 @@ jobs:
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
       - run: node packages/cli/index.js plan . > "$RUNNER_TEMP/cryptobridge-plan.json"
       - if: matrix.node == 24
+        name: Discovery resource regressions
+        run: node scripts/discovery-resources.js | tee "$RUNNER_TEMP/cryptobridge-discovery-resources.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-discovery-resources-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-discovery-resources.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
         run: node packages/cli/index.js lab 5
       - if: matrix.node == 24
         run: node packages/cli/index.js benchmark 20 5 3 1024 > "$RUNNER_TEMP/cryptobridge-benchmark.json"
