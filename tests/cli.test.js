@@ -109,3 +109,18 @@ test('review G-03 blocks inline CommonJS hashes under an explicit policy', async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('review CB-02 blocks a configured legacy cipher or PBKDF2 digest', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-native-policy-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'test', statuses: { '3DES': 'blocked', MD5: 'blocked' } }));
+    await writeFile(join(root, 'app.js'), "const c = require('crypto'); c.createCipheriv('des-ede3-cbc', k, iv); c.pbkdf2Sync(p,s,1,16,'md5');");
+    const result = run('check', root, '--policy', policy, '--strict');
+    assert.equal(result.code, 1, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout).blockedOperations.map(x => x.algorithm), ['3DES', 'MD5']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
