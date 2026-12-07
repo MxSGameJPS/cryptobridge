@@ -43,7 +43,7 @@ assert.ok(adapted.includes(gateMarker));
 const temporary = '.revalidation-' + process.pid + '.mjs';
 try {
   for (const [mode, script] of [
-    ['investigative', adapted],
+    ['investigative', adapted.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--investigative']")],
     ['strict', adapted.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--strict']")]
   ]) {
     await writeFile(join(dir, temporary), script, { flag: 'wx' });
