@@ -1,3 +1,5 @@
+import { unmatchedLexicalFindings } from '../scanner/evidence.js';
+
 const actions = new Map([
   ['signature', 'Confirm the signature format, verifier support, key distribution and protocol negotiation.'],
   ['verification', 'Inventory accepted algorithms and existing signed data before changing verifier policy.'],
@@ -47,12 +49,10 @@ export function migrationWorklist(report) {
       ...item,
       locations: item.locations.sort((a, b) => a.line - b.line || a.column - b.column)
     }));
-  const staticFamilies = new Set(operations.map(item => item.algorithm));
-  const lexicalOnly = [...new Set((report.findings ?? []).map(item => item.algorithm))]
-    .filter(algorithm => !staticFamilies.has(algorithm)).sort();
+  const unmatched = unmatchedLexicalFindings(report.findings ?? [], report.operations ?? []);
+  const lexicalOnly = [...new Set(unmatched.map(item => item.algorithm))].sort();
   const lexicalGroups = new Map();
-  for (const finding of report.findings ?? []) {
-    if (!lexicalOnly.includes(finding.algorithm)) continue;
+  for (const finding of unmatched) {
     const context = finding.context ?? 'unknown';
     const fileRole = finding.fileRole ?? 'unknown';
     const key = JSON.stringify([finding.algorithm, context, fileRole]);
