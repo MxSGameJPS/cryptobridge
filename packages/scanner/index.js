@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { analyzeSource, createSourceResolver } from './semantic.js';
 import { lexicalFindings, classifyFindings, fileRole } from './lexical.js';
+import { standaloneScript } from './markup.js';
 
 const infrastructure = new Set(['node_modules', '.git']);
 const generated = new Set(['.next', 'dist', 'coverage']);
