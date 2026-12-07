@@ -257,3 +257,30 @@ test('an incomplete directory listing cannot pass either policy mode', async () 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('partial Yarn lockfile evidence cannot clear a policy gate', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-yarn-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), JSON.stringify({ dependencies: { jose: '^5.0.0' } }));
+    await writeFile(join(root, 'yarn.lock'), '# yarn lockfile v1\n\njose@^5.0.0:\n  version "5.1.2"\n');
+    const source = join(root, 'app.js');
+    await writeFile(source, "require('crypto').createHash('sha256');");
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode);
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+      assert.equal(report.inventory.lockfilePackages[0].name, 'jose');
+      assert.equal(report.inventory.graph, null);
+    }
+    await writeFile(source, "require('crypto').createHash('md5');");
+    const blocked = run('check', root, '--policy', policy);
+    assert.equal(blocked.code, 1, blocked.stderr);
+    assert.equal(JSON.parse(blocked.stdout).check.incomplete, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
