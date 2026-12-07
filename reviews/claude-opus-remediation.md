@@ -292,3 +292,9 @@ CI #975 and #976 were in progress when this descendant was prepared. The scanner
 
 CI #975 passed eleven jobs including preview packaging; #976 and #977 each passed ten validation jobs. Integrated `9875a4e` without force. The new revision extends bounded null-digest sign/verify attribution to ML-DSA-44, 65 and 87, retaining parameter sets and existing ownership restrictions. Positive and negative regressions cover inline, alias and destructured keys, wrong roles and cross-family calls. This is static evidence, not native operation validation. Fresh CI and packaging for the integrated revision remain required.
 
+
+
+## CB-02 paired key destructuring
+
+CI #978 and #979 were still running when this descendant was prepared. The bounded object binding recognizer accepts both distinct key roles in one declaration, with each attributed identifier independently subject to the existing single-use and scope checks. Defaults, rest, duplicate roles and unknown properties remain excluded. Added signature and KEM regressions. Combined CI remains required.
+

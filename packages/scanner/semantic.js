@@ -1051,7 +1051,16 @@ function destructuredKeyGeneration(context, key, role) {
   if (!ts.isBindingElement(element) || !ts.isObjectBindingPattern(element.parent) ||
       element.dotDotDotToken || element.initializer || !ts.isIdentifier(element.name)) return;
   const pattern = element.parent;
-  if (pattern.elements.length !== 1) return;
+  if (pattern.elements.length < 1 || pattern.elements.length > 2) return;
+  const roles = new Set();
+  for (const item of pattern.elements) {
+    if (!ts.isBindingElement(item) || item.dotDotDotToken || item.initializer ||
+        !ts.isIdentifier(item.name)) return;
+    const propertyName = item.propertyName ?? item.name;
+    if ((!ts.isIdentifier(propertyName) && !ts.isStringLiteral(propertyName)) ||
+        !['privateKey', 'publicKey'].includes(propertyName.text) || roles.has(propertyName.text)) return;
+    roles.add(propertyName.text);
+  }
   const name = element.propertyName ?? element.name;
   if ((!ts.isIdentifier(name) && !ts.isStringLiteral(name)) || name.text !== role) return;
   const declaration = pattern.parent;

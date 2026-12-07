@@ -88,7 +88,6 @@ test('destructured keys with unsupported binding patterns remain unresolved', ()
     "let { privateKey } = generate('ed25519'); sign(null, message, privateKey);",
     "const { publicKey: key } = generate('ed25519'); sign(null, message, key);",
     "const { privateKey = fallback } = generate('ed25519'); sign(null, message, privateKey);",
-    "const { privateKey, publicKey } = generate('ed25519'); sign(null, message, privateKey);",
     "const { privateKey, ...rest } = generate('ed25519'); sign(null, message, privateKey);",
     "const { [name]: key } = generate('ed25519'); sign(null, message, key);",
     "const { privateKey } = generate('ed25519'); escape(privateKey); sign(null, message, privateKey);",
@@ -123,4 +122,32 @@ test('ML-DSA attribution does not cross key roles or operation families', () => 
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
   assert.equal(calls("encapsulate(generate('ml-dsa-65').publicKey);", 'encapsulate')[0].algorithm, null);
   assert.equal(calls("sign('sha256', message, generate('ml-dsa-44').privateKey);", 'sign')[0].algorithm, 'SHA-256');
+});
+
+
+test('paired destructuring attributes each independently bounded key role', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const source = "const { privateKey: sk, publicKey: pk } = generate('" + type + "'); sign(null, message, sk); verify(null, message, pk, signature);";
+    const expected = type === 'ed25519' ? 'Ed25519' : 'ML-DSA';
+    assert.equal(calls(source, 'sign')[0].algorithm, expected);
+    assert.equal(calls(source, 'verify')[0].algorithm, expected);
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "const { privateKey, publicKey } = generate('ml-kem-" + size + "'); encapsulate(publicKey); decapsulate(privateKey, ciphertext);";
+    for (const method of ['encapsulate', 'decapsulate']) {
+      const operation = calls(source, method)[0];
+      assert.equal(operation.algorithm, 'ML-KEM');
+      assert.equal(operation.parameters.parameterSetIdentifier, size);
+    }
+  }
+});
+
+test('paired destructuring rejects ambiguous patterns and shared target keys', () => {
+  for (const source of [
+    "const { privateKey, publicKey = fallback } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { privateKey, privateKey: other } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { privateKey, extra } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { privateKey, publicKey } = generate('ed25519'); escape(privateKey); sign(null, message, privateKey);",
+    "const { privateKey, publicKey } = generate('ed25519'); sign(null, message, publicKey);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
