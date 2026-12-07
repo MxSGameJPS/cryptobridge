@@ -37,7 +37,7 @@ test('resolves JWT options and string property inputs to wrappers', () => {
   ]), ['P-256', null, 'SHA-256']);
 });
 
-test('resolves direct writes but rejects mutable bindings, exports and escaping records', () => {
+test('resolves direct and alias writes but rejects mutable bindings, exports and escaping records', () => {
   assert.deepEqual(analyze([
     "import { createHash } from 'node:crypto';",
     "let mutable = { name: 'sha256' };",
@@ -54,7 +54,7 @@ test('resolves direct writes but rejects mutable bindings, exports and escaping 
     "const alias = aliased;",
     "alias.name = 'md5';",
     "createHash(aliased.name);"
-  ]), [null, 'MD5', null, null, null]);
+  ]), [null, 'MD5', null, null, 'MD5']);
 });
 
 test('rejects unsupported object shapes and external objects', () => {
@@ -154,7 +154,7 @@ test('tracks local field writes inside a single function block', () => {
 test('rejects ambiguous writes, aliases, captures and full-object escapes', () => {
   for (const extra of [
     "if (flag) config.name = 'md5';",
-    "const alias = config; alias.name = 'md5';",
+    "let alias = config; alias.name = 'md5';",
     "const key = 'name'; config[key] = 'md5';",
     "function change() { config.name = 'md5'; }",
     "config.extra = 'sha1';",
@@ -178,4 +178,59 @@ test('does not use the ordered field resolver for whole-object options', () => {
     "options.name = 'SHA-512';",
     "crypto.subtle.digest(options, data);"
   ]), [null]);
+});
+
+test('tracks writes through several const aliases in source order', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha256', other: 'sha1' };",
+    "const alias = config;",
+    "const second = alias;",
+    "const sibling = config;",
+    "createHash(second.name);",
+    "alias.name = 'sha512';",
+    "const snapshot = sibling.name;",
+    "createHash(config.name);",
+    "second['name'] = 'md5';",
+    "createHash(sibling.name);",
+    "createHash(snapshot);",
+    "createHash(alias.other);"
+  ]), ['SHA-256', 'SHA-512', 'MD5', 'SHA-512', 'SHA-1']);
+});
+
+test('rejects writes or escapes through any alias in the group', () => {
+  for (const extra of [
+    "unknown(alias);",
+    "export { alias as settings };",
+    "if (flag) alias.name = 'md5';",
+    "alias.name += '512';",
+    "delete alias.name;",
+    "function mutate() { alias.name = 'md5'; }",
+    "let other = alias;",
+    "Object.assign(alias, source);",
+    "alias[dynamic] = 'md5';"
+  ]) {
+    assert.deepEqual(analyze([
+      "import { createHash } from 'node:crypto';",
+      "const config = { name: 'sha256' };",
+      "const alias = config;",
+      "alias.name = 'sha512';",
+      extra,
+      "createHash(config.name);",
+      "createHash(alias.name);"
+    ]), [null, null], extra);
+  }
+});
+
+test('rejects alias groups exceeding the supported binding limit', () => {
+  const aliases = Array.from({ length: 8 }, (_, i) =>
+    'const a' + i + ' = ' + (i ? 'a' + (i - 1) : 'config') + ';');
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha256' };",
+    ...aliases,
+    "a7.name = 'sha512';",
+    "createHash(config.name);",
+    "createHash(a7.name);"
+  ]), [null, null]);
 });
