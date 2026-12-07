@@ -11,6 +11,8 @@ const source = await readFile(fixture);
 assert.ok(source.length <= 8 * 1024 * 1024);
 const blob = createHash('sha1').update('blob ' + source.length + '\0').update(source).digest('hex');
 assert.equal(blob, '7211622b9add7ca45a9963927d8c18e8aa0726cb');
+const sha256 = createHash('sha256').update(source).digest('hex');
+assert.equal(sha256, '5a448f5a8f428fa77acdc83d7bd56ef23576a36342283842076b0a5a8b9e2901');
 
 const expected = [
   ['bcryptjs', '2.4.3'],
@@ -36,7 +38,7 @@ try {
     repository: 'pnpm/pnpm',
     revision: '789e7235ce2a7e528abdfe1e42afd643a3714d16',
     gitBlob: blob,
-    sha256: createHash('sha256').update(source).digest('hex'),
+    sha256,
     bytes: source.length,
     expected,
     observed,
