@@ -18,6 +18,9 @@ if (!manifestPath || !lockPath) throw new Error('Supply the pinned Unstorage man
 const manifest = await fixture(manifestPath, '288a81454a21663d57f180bd17a51558beac1679', 1024 * 1024);
 const lock = await fixture(lockPath, '314d9969f4863d3b746f90ab463f12fdf9641643', 8 * 1024 * 1024);
 
+assert.equal(manifest.sha256, 'bbc8817633820157c976e934d451d3c916ec4678cbf3f34c64f64cde35124091');
+assert.equal(lock.sha256, 'a99d79db9dc238e86207521a0ffcbf243cf3b703ec18475b38164dc95caa7029');
+
 const expectedPackages = [
   ['crypto-js', '4.2.0'], ['jsonwebtoken', '9.0.2'], ['jwa', '1.4.1'],
   ['jwa', '2.0.0'], ['jws', '3.2.2'], ['jws', '4.0.0'], ['node-forge', '1.3.1']
