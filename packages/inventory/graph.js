@@ -1,3 +1,5 @@
+import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
+
 const sections = ['dependencies', 'optionalDependencies', 'devDependencies', 'peerDependencies'];
 const own = (object, key) => Object.hasOwn(object, key);
 const packageName = /^(?:@[a-zA-Z0-9._-]+\/)?[a-zA-Z0-9._-]+$/;
@@ -22,14 +24,14 @@ function resolveDependency(packages, location, name, peer) {
   let parent = location;
   if (peer && parent) {
     const index = parent.lastIndexOf('node_modules/');
-    parent = index === -1 ? '' : parent.slice(0, index).replace(/\/$/, '');
+    parent = index === -1 ? parent.split('/').slice(0, -1).join('/') : parent.slice(0, index).replace(/\/$/, '');
   }
   while (true) {
     const candidate = (parent ? parent + '/' : '') + 'node_modules/' + name;
     if (own(packages, candidate)) return candidate;
     if (!parent) return null;
     const index = parent.lastIndexOf('node_modules/');
-    parent = index === -1 ? '' : parent.slice(0, index).replace(/\/$/, '');
+    parent = index === -1 ? parent.split('/').slice(0, -1).join('/') : parent.slice(0, index).replace(/\/$/, '');
   }
 }
 
@@ -41,10 +43,26 @@ export function dependencyGraph(lock) {
   const packages = lock.packages;
   const locations = Object.keys(packages).sort();
   if (locations.length > 20000) throw new Error('Dependency graph exceeds package limit');
+  const { patterns, unsupported: unsupportedPatterns } = workspacePatterns(packages['']?.workspaces);
+  const workspaces = new Set(locations.filter(location => matchesWorkspace(location, patterns) &&
+    packages[location] && typeof packages[location] === 'object' && !Array.isArray(packages[location]) && !packages[location].link));
+  const links = new Map();
+  for (const location of locations) {
+    const metadata = packages[location];
+    if (!metadata?.link || !safeLocation(location) || !location.startsWith('node_modules/') ||
+        !workspaces.has(metadata.resolved)) continue;
+    const name = location.slice('node_modules/'.length);
+    if (packageName.test(name) && packages[metadata.resolved].name === name) links.set(location, metadata.resolved);
+  }
   const nodes = [];
   const edges = [];
   const unresolved = [];
   const unsupported = [];
+  if (unsupportedPatterns) unsupported.push('[unsupported workspace patterns]');
+  for (const location of workspaces) {
+    if (edges.length >= 100000) throw new Error('Dependency graph exceeds edge limit');
+    edges.push({ from: '', to: location, name: packageName.test(packages[location].name ?? '') ? packages[location].name : location, kind: 'workspaces' });
+  }
 
   for (const location of locations) {
     const metadata = packages[location];
@@ -52,18 +70,21 @@ export function dependencyGraph(lock) {
       unsupported.push(location);
       continue;
     }
-    if (location && (!location.startsWith('node_modules/') || metadata.link ||
-        location.split('/').some(part => !part || part === '.' || part === '..'))) {
-      unsupported.push(location);
+    if (links.has(location)) continue;
+    const installed = location.startsWith('node_modules/') ||
+      [...workspaces].some(workspace => location.startsWith(workspace + '/node_modules/'));
+    if (location && (!safeLocation(location) || (!installed && !workspaces.has(location)) || metadata.link)) {
+      unsupported.push(safeLocation(location) ? location : '[unsafe package location]');
       continue;
     }
     nodes.push(location);
-    for (const [name, kinds] of dependencyNames(metadata, location === '')) {
+    for (const [name, kinds] of dependencyNames(metadata, location === '' || workspaces.has(location))) {
       for (const kind of kinds) {
         if (edges.length + unresolved.length >= 100000) throw new Error('Dependency graph exceeds edge limit');
         const target = resolveDependency(packages, location, name, kind === 'peerDependencies');
-        if (target !== null && packages[target] && !packages[target].link) {
-          edges.push({ from: location, to: target, name, kind });
+        const resolved = links.get(target) ?? target;
+        if (resolved !== null && packages[resolved] && !packages[resolved].link) {
+          edges.push({ from: location, to: resolved, name, kind });
         } else {
           unresolved.push({ from: location, name, kind });
         }
@@ -78,7 +99,7 @@ export function dependencyGraph(lock) {
   });
   return {
     nodes, edges: validEdges, unresolved, unsupported,
-    scope: 'npm lockfile placement only; workspace links, aliases and runtime resolution are not verified'
+    scope: 'npm lockfile placement and declared literal/single-level workspaces; external links, aliases and runtime resolution are not verified'
   };
 }
 
