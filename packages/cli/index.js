@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import manifest from '../../package.json' with { type: 'json' };
@@ -108,10 +109,7 @@ try {
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
     const unresolved = operations.filter(item => item.algorithm === null || item.status === 'unknown');
-    const knownSites = new Set(operations.filter(item => item.algorithm !== null)
-      .map(item => JSON.stringify([item.file, item.line, item.algorithm])));
-    const lexicalOnly = result.findings.filter(item =>
-      !knownSites.has(JSON.stringify([item.file, item.line, item.algorithm])));
+    const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
     const unreviewedScope = result.unsupportedFiles.some(item => item.kind === 'source-format') ||
       result.scopeExclusions.some(item => ['generated-directory', 'symbolic-link'].includes(item.reason));
     const scopeLimited = Boolean(result.scopeExclusions.length || result.unsupportedFiles.length);
