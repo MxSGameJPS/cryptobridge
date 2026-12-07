@@ -41,7 +41,7 @@ npm run scan -- plan .
 npm run scan -- capabilities
 npm run scan -- lab 5
 node packages/cli/index.js benchmark 100 20 3 1024 > benchmark.json
-npm run scan -- check . --policy policies/example.json
+npm run scan -- check . --policy policies/example.json --strict
 ```
 
 Replace the scan, plan or check target with your project directory. Use an explicit policy for check; example.json is illustrative, not a universal security policy. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
