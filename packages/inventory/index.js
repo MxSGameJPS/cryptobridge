@@ -5,7 +5,8 @@ import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
 import { readYarnClassic } from './yarn-classic.js';
 import { classicTraces } from './yarn-classic-graph.js';
-import { yarnModernPackages } from './yarn-modern.js';
+import { readYarnModern } from './yarn-modern.js';
+import { modernTraces } from './yarn-modern-graph.js';
 import { pnpmV9Packages } from './pnpm-v9.js';
 import { bunTextPackages } from './bun-text.js';
 
@@ -110,7 +111,8 @@ export async function inventory(root) {
     try {
       const source = await readSource(join(root, 'yarn.lock'), 8 * 1024 * 1024, scope);
       const classic = readYarnClassic(source, known);
-      const packages = classic?.packages ?? yarnModernPackages(source, known);
+      const modern = classic === undefined ? readYarnModern(source, known) : undefined;
+      const packages = classic?.packages ?? modern?.packages;
       if (packages === undefined) {
         result.lockfiles.push({ file: 'yarn.lock', status: 'unsupported' });
         result.warnings.push('Unsupported dependency lockfile: yarn.lock');
@@ -118,15 +120,15 @@ export async function inventory(root) {
         result.lockfilePackages = packages;
         result.lockfiles.push({ file: 'yarn.lock', status: 'partial' });
         result.warnings.push((classic === undefined ? 'Yarn Modern v8' : 'Yarn Classic') + ' lockfile package evidence only; dependency graph unavailable');
-        if (classic) {
+        if (classic || modern) {
           try {
-            const graph = classicTraces(classic, manifest, known);
+            const graph = classic ? classicTraces(classic, manifest, known) : modernTraces(modern, manifest, known);
             if (graph) {
               result.lockfileGraphs = [graph];
-              result.warnings[result.warnings.length - 1] = 'Yarn Classic lockfile evidence and selector traces only; installed dependency graph unavailable';
+              result.warnings[result.warnings.length - 1] = (classic ? 'Yarn Classic' : 'Yarn Modern v8') + ' lockfile evidence and selector traces only; installed dependency graph unavailable';
             }
           } catch {
-            result.warnings.push('Yarn Classic selector graph could not be constructed within supported limits');
+            result.warnings.push((classic ? 'Yarn Classic' : 'Yarn Modern v8') + ' selector graph could not be constructed within supported limits');
           }
         }
       }
