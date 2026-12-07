@@ -11,7 +11,9 @@ operations.push(
   { file: 'src/a.js', line: 3, algorithm: 'AES-GCM', confidence: 'static-call', purpose: 'encryption', parameters: { parameterSetIdentifier: '256' } },
   { file: 'src/b.js', line: 4, algorithm: 'RSA', confidence: 'static-call', purpose: 'signature' },
   { file: 'src/b.js', line: 5, algorithm: 'RSA', confidence: 'static-call', purpose: 'encryption' },
-  { file: 'src/b.js', line: 6, algorithm: 'P-256', confidence: 'static-call', purpose: 'key-agreement' }
+  { file: 'src/b.js', line: 6, algorithm: 'P-256', confidence: 'static-call', purpose: 'key-agreement' },
+  { file: 'src/b.js', line: 7, algorithm: 'RSA', confidence: 'static-call', purpose: 'key-generation', parameters: { modulusLength: 2048 } },
+  { file: 'src/b.js', line: 8, algorithm: 'RSA', confidence: 'static-call', purpose: 'key-generation', parameters: { modulusLength: 3072 } }
 );
 const options = { includeLocations: true, serialNumber: 'urn:uuid:01343282-efec-4e9b-8dd4-8febf3484f31', timestamp: '2026-01-01T00:00:00.000Z' };
 const report = {
