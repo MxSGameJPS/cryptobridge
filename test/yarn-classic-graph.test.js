@@ -85,3 +85,28 @@ test('Classic graph integration preserves partial package evidence and npm graph
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Classic trace depth limit preserves package evidence without reporting an incomplete path', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-classic-depth-'));
+  try {
+    const records = Array.from({ length: 128 }, (_, i) => {
+      const name = 'helper-' + i;
+      const next = i === 127 ? 'jose' : 'helper-' + (i + 1);
+      return name + '@^1:\n  version "1.0.0"\n  dependencies:\n    ' + next + ' "^1"';
+    });
+    records.push('jose@^1:\n  version "1.0.0"');
+    await writeFile(join(root, 'package.json'), JSON.stringify({ dependencies: { 'helper-0': '^1' } }));
+    await writeFile(join(root, 'yarn.lock'), header + records.join('\n\n'));
+    const limited = await inventory(root);
+    assert.equal(limited.lockfileGraphs, undefined);
+    assert.deepEqual(limited.lockfilePackages.map(({ name, version }) => [name, version]), [['jose', '1.0.0']]);
+    assert.equal(limited.lockfiles[0].status, 'partial');
+    assert.ok(limited.warnings.includes('Yarn Classic selector graph could not be constructed within supported limits'));
+    await writeFile(join(root, 'package.json'), JSON.stringify({ dependencies: { 'helper-1': '^1' } }));
+    const exact = await inventory(root);
+    assert.equal(exact.lockfileGraphs[0].traces[0].path.length, 128);
+    assert.equal(exact.lockfileGraphs[0].traces[0].reachable, true);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
