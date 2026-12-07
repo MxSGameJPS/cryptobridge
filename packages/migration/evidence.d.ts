@@ -16,6 +16,7 @@ export interface MigrationWorklist {
   operations: OperationReview[]; lexicalOnly: string[];
   lexicalContexts: { algorithm: string; context: LexicalContext; fileRole: FileRole | 'unknown'; count: number }[];
   dependencies: { name: string; location: string; action: string }[];
+  lockfilePackages?: { name: string; version: string; file: 'yarn.lock'; action: string }[];
   incomplete: boolean; note: string;
 }
 export function migrationWorklist(report: Partial<Report>): MigrationWorklist;
