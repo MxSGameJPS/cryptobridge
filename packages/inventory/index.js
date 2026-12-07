@@ -100,7 +100,7 @@ export async function inventory(root) {
     result.warnings.push(error.code === 'ENOENT' ? 'No root package.json' : 'Root package.json could not be read or parsed');
   }
 
-  for (const file of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'npm-shrinkwrap.json']) {
+  for (const file of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb']) {
     try {
       await lstat(join(root, file));
       result.lockfiles.push({ file, status: 'unsupported' });
@@ -109,14 +109,30 @@ export async function inventory(root) {
       if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: ' + file);
     }
   }
+  let lockfile = 'package-lock.json';
   try {
-    const lock = JSON.parse(await readSource(join(root, 'package-lock.json'), 8 * 1024 * 1024, scope));
+    await lstat(join(root, 'npm-shrinkwrap.json'));
+    lockfile = 'npm-shrinkwrap.json';
+    try {
+      await lstat(join(root, 'package-lock.json'));
+      result.lockfiles.push({ file: 'package-lock.json', status: 'superseded' });
+    } catch (error) {
+      if (error.code !== 'ENOENT') result.warnings.push('Secondary npm lockfile presence could not be verified');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      result.warnings.push('npm shrinkwrap presence could not be verified');
+      return result;
+    }
+  }
+  try {
+    const lock = JSON.parse(await readSource(join(root, lockfile), 8 * 1024 * 1024, scope));
     if (![2, 3].includes(lock?.lockfileVersion) || !lock.packages || typeof lock.packages !== 'object' || Array.isArray(lock.packages) || Object.keys(lock.packages).length > 20000) {
-      result.lockfiles.push({ file: 'package-lock.json', status: 'unsupported' });
+      result.lockfiles.push({ file: lockfile, status: 'unsupported' });
       result.warnings.push('Unsupported npm lockfile format');
       return result;
     }
-    result.lockfiles.push({ file: 'package-lock.json', status: 'parsed' });
+    result.lockfiles.push({ file: lockfile, status: 'parsed' });
     for (const [location, metadata] of Object.entries(lock.packages)) {
       if (!safeLocation(location)) continue;
       const index = ('/' + location).lastIndexOf('/node_modules/');
@@ -155,7 +171,7 @@ export async function inventory(root) {
     }
   } catch (error) {
     if (error.code !== 'ENOENT') {
-      result.lockfiles.push({ file: 'package-lock.json', status: 'unreadable' });
+      result.lockfiles.push({ file: lockfile, status: 'unreadable' });
       result.warnings.push('npm lockfile could not be read or parsed');
     } else if (result.workspaces.length) result.warnings.push('Workspace dependency graph requires a supported npm lockfile');
   }
