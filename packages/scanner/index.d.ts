@@ -16,7 +16,7 @@ export interface Operation extends SourceLocation {
   method: string;
   purpose: string;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier: string };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number };
   valueSources?: string[];
   wrapperTrace?: SourceLocation[];
 }
