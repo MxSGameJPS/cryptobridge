@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { lstat, opendir } from 'node:fs/promises';
 import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
-import { readSource } from '../core/read-source.js';
+import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
 
 const known = new Set([
@@ -34,17 +34,13 @@ function declarations(result, manifest, workspace) {
   }
 }
 
-async function safeDirectory(root, location) {
-  let current = root;
-  for (const part of location.split('/')) {
-    current = join(current, part);
-    const entry = await lstat(current);
-    if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Unsupported workspace directory');
-  }
-  return current;
+async function safeDirectory(scope, location) {
+  const path = join(scope.path, location);
+  await verifyDirectory(scope, path);
+  return path;
 }
 
-async function workspaceManifests(root, manifest, result) {
+async function workspaceManifests(scope, manifest, result) {
   const { patterns, unsupported } = workspacePatterns(manifest.workspaces);
   if (unsupported) result.warnings.push('Unsupported workspace patterns');
   const locations = new Set();
@@ -53,7 +49,7 @@ async function workspaceManifests(root, manifest, result) {
   for (const { base, wildcard } of patterns) {
     if (limited) break;
     try {
-      const dir = await safeDirectory(root, base);
+      const dir = await safeDirectory(scope, base);
       if (!wildcard) locations.add(base);
       else {
         for await (const entry of await opendir(dir)) {
@@ -71,8 +67,8 @@ async function workspaceManifests(root, manifest, result) {
   let manifestBytes = 0;
   for (const location of [...locations].sort()) {
     try {
-      const dir = await safeDirectory(root, location);
-      const source = await readSource(join(dir, 'package.json'), 1024 * 1024);
+      const dir = await safeDirectory(scope, location);
+      const source = await readSource(join(dir, 'package.json'), 1024 * 1024, scope);
       manifestBytes += Buffer.byteLength(source, 'utf8');
       if (manifestBytes > 16 * 1024 * 1024) {
         result.warnings.push('Workspace manifest byte limit reached');
@@ -93,13 +89,13 @@ async function workspaceManifests(root, manifest, result) {
 export async function inventory(root) {
   const result = { dependencies: [], resolved: [], warnings: [], graph: null, workspaces: [], lockfiles: [] };
   let manifest;
-  const entry = await lstat(root);
-  if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Expected a directory');
+  const scope = await openScope(root);
+  root = scope.path;
   try {
-    manifest = JSON.parse(await readSource(join(root, 'package.json'), 1024 * 1024));
+    manifest = JSON.parse(await readSource(join(root, 'package.json'), 1024 * 1024, scope));
     if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) throw new Error('Invalid manifest');
     declarations(result, manifest);
-    await workspaceManifests(root, manifest, result);
+    await workspaceManifests(scope, manifest, result);
   } catch (error) {
     result.warnings.push(error.code === 'ENOENT' ? 'No root package.json' : 'Root package.json could not be read or parsed');
   }
@@ -114,7 +110,7 @@ export async function inventory(root) {
     }
   }
   try {
-    const lock = JSON.parse(await readSource(join(root, 'package-lock.json'), 8 * 1024 * 1024));
+    const lock = JSON.parse(await readSource(join(root, 'package-lock.json'), 8 * 1024 * 1024, scope));
     if (![2, 3].includes(lock?.lockfileVersion) || !lock.packages || typeof lock.packages !== 'object' || Array.isArray(lock.packages) || Object.keys(lock.packages).length > 20000) {
       result.lockfiles.push({ file: 'package-lock.json', status: 'unsupported' });
       result.warnings.push('Unsupported npm lockfile format');
