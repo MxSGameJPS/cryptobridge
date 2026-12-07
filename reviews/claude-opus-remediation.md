@@ -286,3 +286,9 @@ CI #974 passed ten validation jobs and `87ad49f` was integrated without force. M
 
 CI #975 and #976 were in progress when this descendant was prepared. The scanner now recognizes one non-exported const object binding directly initialized by a supported literal synchronous key generation call. The bound identifier must have one use in the same lexical block. Defaults, rest, computed names, multiple members, captures and escapes remain unresolved. Added positive and negative regressions. Combined CI is required before integration; no new probe verdicts or publication claimed.
 
+
+
+## CB-02 / CB-11 ML-DSA operation attribution
+
+CI #975 passed eleven jobs including preview packaging; #976 and #977 each passed ten validation jobs. Integrated `9875a4e` without force. The new revision extends bounded null-digest sign/verify attribution to ML-DSA-44, 65 and 87, retaining parameter sets and existing ownership restrictions. Positive and negative regressions cover inline, alias and destructured keys, wrong roles and cross-family calls. This is static evidence, not native operation validation. Fresh CI and packaging for the integrated revision remain required.
+

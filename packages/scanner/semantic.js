@@ -1086,7 +1086,7 @@ function generatedKeyType(context, key, role) {
   const binding = directBinding(context, generation.expression);
   if (!cryptoBinding(binding) || binding.method !== 'generateKeyPairSync') return;
   const type = generation.arguments[0];
-  if (ts.isStringLiteral(type) && ['ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024'].includes(type.text)) return type.text;
+  if (ts.isStringLiteral(type) && ['ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'].includes(type.text)) return type.text;
 }
 
 function generatedKeyEvidence(context, binding, call) {
@@ -1095,9 +1095,8 @@ function generatedKeyEvidence(context, binding, call) {
   if (['sign', 'verify'].includes(binding.method)) {
     const signing = binding.method === 'sign';
     if (args.length !== (signing ? 3 : 4) || args[0].kind !== ts.SyntaxKind.NullKeyword) return;
-    if (generatedKeyType(context, args[2], signing ? 'privateKey' : 'publicKey') === 'ed25519') {
-      return algorithmEvidence('ed25519');
-    }
+    const type = generatedKeyType(context, args[2], signing ? 'privateKey' : 'publicKey');
+    if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return algorithmEvidence(type);
   }
   if (['encapsulate', 'decapsulate'].includes(binding.method)) {
     const encapsulating = binding.method === 'encapsulate';

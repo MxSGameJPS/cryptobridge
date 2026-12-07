@@ -113,3 +113,5 @@ Selected Ed25519 and ML-KEM operations now retain algorithm evidence from bounde
 Selected generated-key operations also support one single-use local const key alias; ambiguous ownership and key roles remain unresolved.
 
 A single-member const object destructuring directly initialized by supported literal synchronous key generation can also retain the key role and algorithm. Renamed bindings are supported; defaults, rest, computed names, multiple members and shared or captured bindings remain unresolved. This extension awaits combined CI validation.
+
+Bounded generated-key attribution extends to ML-DSA-44, ML-DSA-65 and ML-DSA-87 for explicit null-digest Node signing and verification, preserving parameter sets. The existing key-role and ownership restrictions apply. This is static source evidence, not proof of execution or key validity. CI #975, #976 and #977 validated the preceding revisions; this extension awaits its own CI.

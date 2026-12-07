@@ -97,3 +97,30 @@ test('destructured keys with unsupported binding patterns remain unresolved', ()
     "const { privateKey } = externalPair; sign(null, message, privateKey);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('generated ML-DSA signing and verification retain parameter sets', () => {
+  for (const size of ['44', '65', '87']) {
+    const type = 'ml-dsa-' + size;
+    for (const [method, source] of [
+      ['sign', "sign(null, message, generate('" + type + "').privateKey);"],
+      ['verify', "const { publicKey: key } = generate('" + type + "'); verify(null, message, key, signature);"],
+      ['sign', "const key = generate('" + type + "').privateKey; sign(null, message, key);"]
+    ]) {
+      const operation = calls(source, method)[0];
+      assert.equal(operation.algorithm, 'ML-DSA');
+      assert.equal(operation.parameters.parameterSetIdentifier, size);
+    }
+  }
+});
+
+test('ML-DSA attribution does not cross key roles or operation families', () => {
+  for (const source of [
+    "sign(null, message, generate('ml-dsa-44').publicKey);",
+    "sign(null, message, generate('ml-kem-768').privateKey);",
+    "sign(null, message, generate('ml-dsa-65', options).privateKey);",
+    "const key = generate('ml-dsa-87').privateKey; escape(key); sign(null, message, key);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+  assert.equal(calls("encapsulate(generate('ml-dsa-65').publicKey);", 'encapsulate')[0].algorithm, null);
+  assert.equal(calls("sign('sha256', message, generate('ml-dsa-44').privateKey);", 'sign')[0].algorithm, 'SHA-256');
+});
