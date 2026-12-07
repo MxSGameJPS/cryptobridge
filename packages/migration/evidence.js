@@ -17,10 +17,18 @@ export function migrationWorklist(report) {
   const groups = new Map();
   for (const operation of report.operations ?? []) {
     const { file, library, method, purpose, algorithm, status } = operation;
-    const key = JSON.stringify([file, library, method, purpose, algorithm, status]);
+    const candidates = algorithm === null && operation.possibleAlgorithms?.length
+      ? {
+          possibleAlgorithms: operation.possibleAlgorithms,
+          possibleAlgorithmsIncomplete: operation.possibleAlgorithmsIncomplete === true,
+          ...(operation.possibleAlgorithmStatuses ? {
+            possibleAlgorithmStatuses: operation.possibleAlgorithmStatuses
+          } : {})
+        } : {};
+    const key = JSON.stringify([file, library, method, purpose, algorithm, status, candidates]);
     if (!groups.has(key)) {
       groups.set(key, {
-        file, library, method, purpose, algorithm, status,
+        file, library, method, purpose, algorithm, status, ...candidates,
         priority: algorithm == null ? 'investigate'
           : status === 'blocked' ? 'policy-review' : 'review',
         action: actions.get(purpose) ?? 'Determine the actual cryptographic operation.',
