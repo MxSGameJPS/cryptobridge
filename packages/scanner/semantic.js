@@ -323,7 +323,7 @@ function fieldAssignmentEffect(context, member, block, bindings) {
   if (!first || !second || (expression !== first && expression !== second)) return;
   const left = stringLiteralValue(first.right);
   const right = stringLiteralValue(second.right);
-  return { position: conditional.getStart(), value: left === right ? left : undefined };
+  return { position: conditional.getStart(), value: joinedStrings(left, right) };
 }
 
 function orderedRecordValue(context, node, name, state) {
@@ -431,6 +431,26 @@ function recordProperty(context, object, name, state, depth = 0) {
   return orderedRecordValue(context, object, name, state);
 }
 
+function joinedStrings(left, right) {
+  if (left === right) return left;
+  return { alternatives: [left, right] };
+}
+
+function algorithmEvidence(raw) {
+  if (typeof raw === 'string') return { algorithm: algorithms.get(raw.toLowerCase()) ?? null };
+  if (!raw?.alternatives) return { algorithm: null };
+  const families = raw.alternatives.map(value =>
+    typeof value === 'string' ? algorithms.get(value.toLowerCase()) : undefined);
+  const possibleAlgorithms = [...new Set(families.filter(Boolean))].sort();
+  return {
+    algorithm: null,
+    ...(possibleAlgorithms.length ? {
+      possibleAlgorithms,
+      possibleAlgorithmsIncomplete: families.some(value => value === undefined)
+    } : {})
+  };
+}
+
 function stringLiteralValue(node) {
   return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
     node.text.length <= 128 ? node.text : undefined;
@@ -466,7 +486,7 @@ function assignmentEffect(context, ref, block, symbol) {
   if (!first || !second || (expression !== first && expression !== second)) return;
   const left = stringLiteralValue(first.right);
   const right = stringLiteralValue(second.right);
-  return { position: conditional.getStart(), value: left === right ? left : undefined };
+  return { position: conditional.getStart(), value: joinedStrings(left, right) };
 }
 
 function straightLineValue(context, node, declaration, symbol, state) {
@@ -614,7 +634,7 @@ function argumentsFor(binding, args) {
 function operationValue(context, value, state) {
   if (value && Object.hasOwn(value, 'field')) {
     const raw = value.allowString ? constant(context, value.argument, state) : undefined;
-    return typeof raw === 'string' ? raw : recordProperty(context, value.argument, value.field, state);
+    return raw !== undefined ? raw : recordProperty(context, value.argument, value.field, state);
   }
   return constant(context, value, state);
 }
@@ -677,7 +697,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
           state.sources = previousSources;
         }
         return {
-          algorithm: typeof raw === 'string' ? algorithms.get(raw.toLowerCase()) ?? null : null,
+          ...algorithmEvidence(raw),
           ...(typeof raw === 'string' && sources.length ? { valueSources: sources.sort() } : {})
         };
       })
@@ -744,7 +764,7 @@ export function analyzeSource(file, source, lookup) {
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
-            algorithm: typeof raw === 'string' ? algorithms.get(raw.toLowerCase()) ?? null : null,
+            ...algorithmEvidence(raw),
             confidence: 'static-call',
             ...(typeof raw === 'string' && state.sources.size ? { valueSources: [...state.sources].sort() } : {})
           });
