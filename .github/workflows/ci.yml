@@ -67,6 +67,21 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - if: matrix.node == 24
+        name: pnpm v9 positive graph reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/unjs/unstorage/94e0e10fad266fe373e996df5385a26e0662d5cf/package.json" -o "$RUNNER_TEMP/unstorage-manifest.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/unjs/unstorage/94e0e10fad266fe373e996df5385a26e0662d5cf/pnpm-lock.yaml" -o "$RUNNER_TEMP/unstorage-pnpm.lock"
+          node scripts/pnpm-v9-graph-reference.js "$RUNNER_TEMP/unstorage-manifest.json" "$RUNNER_TEMP/unstorage-pnpm.lock" | tee "$RUNNER_TEMP/pnpm-v9-graph-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-pnpm-graph-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/pnpm-v9-graph-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
         name: Yarn Modern v8 reference lockfile
         shell: bash
         run: |
