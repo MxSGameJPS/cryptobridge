@@ -14,5 +14,15 @@ export interface Report {
   lexicalSkipped?: { file: string; reason: string }[];
   semanticSkipped?: { file: string; reason: string }[];
   inventory?: Inventory;
+  blockedOperations?: (Operation & { status: 'blocked' })[];
+  possibleBlockedOperations?: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
+  check?: {
+    mode: 'strict' | 'investigative';
+    incomplete: boolean;
+    unresolvedOperations: number;
+    lexicalOnlyFindings: number;
+    lexicalOnlyFamilies: string[];
+    outcome: 'blocked' | 'inconclusive' | 'no-violation-detected';
+  };
   limitations?: string;
 }
