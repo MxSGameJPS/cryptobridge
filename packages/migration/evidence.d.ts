@@ -1,8 +1,11 @@
 import type { Report } from '../reports/types.js';
-import type { EvidenceStatus } from '../policy/index.js';
+import type { EvidenceStatus, PossibleAlgorithmStatus } from '../policy/index.js';
 export interface OperationReview {
   file: string; library: string; method: string; purpose: string; algorithm: string | null;
   status: EvidenceStatus | undefined;
+  possibleAlgorithms?: string[];
+  possibleAlgorithmsIncomplete?: boolean;
+  possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
   priority: 'investigate' | 'policy-review' | 'review';
   action: string; locations: { line: number; column: number }[]; approvalRequired: true;
 }
