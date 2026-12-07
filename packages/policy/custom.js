@@ -21,18 +21,26 @@ export async function loadPolicy(path) {
   const source = await readSource(path, 64 * 1024);
   const input = JSON.parse(source);
   if (!input || Array.isArray(input) || typeof input !== 'object' ||
-      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules'].includes(key)) ||
+      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families'].includes(key)) ||
       typeof input.version !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(input.version) ||
       !input.statuses || Array.isArray(input.statuses) || typeof input.statuses !== 'object') {
     throw new Error('Invalid policy document');
   }
   if (Object.keys(input.statuses).length > 256 ||
+      (input.families !== undefined && (!Array.isArray(input.families) || input.families.length > 128)) ||
       (input.risks !== undefined && (!record(input.risks) || Object.keys(input.risks).length > 256)) ||
       (input.rules !== undefined && (!Array.isArray(input.rules) || input.rules.length > 256))) {
     throw new Error('Invalid policy limits or fields');
   }
+  const declared = new Set();
+  for (const algorithm of input.families ?? []) {
+    if (!family(algorithm) || Object.hasOwn(policy.statuses, algorithm) || declared.has(algorithm) ||
+        !Object.hasOwn(input.statuses, algorithm)) throw new Error('Invalid custom family declaration');
+    declared.add(algorithm);
+  }
   for (const [algorithm, status] of Object.entries(input.statuses)) {
-    if (!family(algorithm) || !allowed.has(status)) throw new Error('Invalid algorithm family or policy status');
+    if (!family(algorithm) || (!Object.hasOwn(policy.statuses, algorithm) && !declared.has(algorithm)) ||
+        !allowed.has(status)) throw new Error('Unknown algorithm family or invalid policy status');
   }
   const statuses = Object.freeze({ ...policy.statuses, ...input.statuses });
   for (const [algorithm, risk] of Object.entries(input.risks ?? {})) {
