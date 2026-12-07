@@ -22,6 +22,20 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: npm test
+      - if: matrix.node == 24
+        name: Yarn Classic reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/yarnpkg/yarn/740c38c3a962c30ddb344a919bbfb7065620714b/yarn.lock" -o "$RUNNER_TEMP/yarn-classic-reference.lock"
+          node scripts/yarn-classic-reference.js "$RUNNER_TEMP/yarn-classic-reference.lock" | tee "$RUNNER_TEMP/yarn-classic-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-yarn-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/yarn-classic-reference.json
+          if-no-files-found: error
+          retention-days: 14
       - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
