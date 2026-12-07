@@ -1,9 +1,11 @@
 import type { FileRole, LexicalContext } from '../scanner/index.js';
 import type { Report } from '../reports/types.js';
-import type { EvidenceStatus, PossibleAlgorithmStatus } from '../policy/index.js';
+import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk } from '../policy/index.js';
 export interface OperationReview {
   file: string; library: string; method: string; purpose: string; algorithm: string | null;
   status: EvidenceStatus | undefined;
+  risk?: FamilyRisk;
+  policyContext?: string;
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
