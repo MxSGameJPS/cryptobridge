@@ -151,8 +151,25 @@ jobs:
           set -euo pipefail
           dir="$RUNNER_TEMP/pq-reference"
           node scripts/pq-interoperability.js "$dir/node_modules/@noble/post-quantum"
+  filesystem-platform:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js
   package-preview:
-    needs: [test, cbom-schema, pq-reference]
+    needs: [test, cbom-schema, pq-reference, filesystem-platform]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
