@@ -767,7 +767,7 @@ export function createSourceResolver(sources) {
   return lookup;
 }
 
-export function analyzeSource(file, source, lookup) {
+export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const context = lookup ? lookup(file) : createContext(file, source);
   if (!context) return { operations: [], status: 'parse-error' };
   const { parsed, checker } = context;
@@ -783,6 +783,7 @@ export function analyzeSource(file, source, lookup) {
       if (operation) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
+          if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
           const evidence = algorithmEvidence(raw);
@@ -799,6 +800,7 @@ export function analyzeSource(file, source, lookup) {
         const wrapped = wrapperOperation(context, node, evidenceState());
         if (wrapped) {
           for (const value of wrapped.values) {
+            if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
             operations.push({
               ...sourcePosition(context, node),
               library: wrapped.binding.library, method: wrapped.binding.method,
