@@ -47,7 +47,7 @@ test('Yarn Modern evidence is partial and separate from installation graph', asy
     assert.equal(result.graph, null);
     assert.deepEqual(result.resolved, []);
     assert.equal(result.lockfilePackages.length, 2);
-    assert.ok(result.warnings.includes('Yarn Modern v8 lockfile package evidence only; dependency graph unavailable'));
+    assert.ok(result.warnings.includes('Yarn Modern v8 lockfile evidence and selector traces only; installed dependency graph unavailable'));
     const plan = migrationWorklist({ inventory: result, coverage: { truncated: false } });
     assert.equal(plan.incomplete, true);
     assert.equal(plan.lockfilePackages.length, 2);
