@@ -10,7 +10,13 @@ function counts(report, section) {
         fields.some(key => item[key] != null && typeof item[key] !== 'string')) {
       throw new Error('Invalid report evidence');
     }
-    const key = JSON.stringify(fields.map(field => item[field] ?? null));
+    const candidates = item.algorithm === null && Array.isArray(item.possibleAlgorithms)
+      ? [...new Set(item.possibleAlgorithms)].sort() : [];
+    if (candidates.some(family => typeof family !== 'string' || !family.length || family.length > 128)) {
+      throw new Error('Invalid possible algorithm evidence');
+    }
+    const key = JSON.stringify([...fields.map(field => item[field] ?? null),
+      candidates, candidates.length > 0 && item.possibleAlgorithmsIncomplete === true]);
     map.set(key, (map.get(key) ?? 0) + 1);
   }
   return map;
@@ -24,7 +30,12 @@ function compareSection(before, after, section) {
     const previous = oldCounts.get(key) ?? 0;
     const current = newCounts.get(key) ?? 0;
     if (previous === current) continue;
-    const evidence = Object.fromEntries(fields.map((name, index) => [name, JSON.parse(key)[index]]));
+    const parsed = JSON.parse(key);
+    const evidence = Object.fromEntries(fields.map((name, index) => [name, parsed[index]]));
+    if (parsed[fields.length].length) {
+      evidence.possibleAlgorithms = parsed[fields.length];
+      evidence.possibleAlgorithmsIncomplete = parsed[fields.length + 1];
+    }
     changes.push({ ...evidence, previous, current, change: current - previous });
   }
   return changes;
