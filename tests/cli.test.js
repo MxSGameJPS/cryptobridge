@@ -146,7 +146,7 @@ test('review CB-06 makes unreviewed source formats inconclusive at the policy ga
   try {
     const policy = join(root, 'policy.json');
     await writeFile(policy, JSON.stringify({ version: 'test', statuses: { MD5: 'blocked' } }));
-    await writeFile(join(root, 'app.vue'), "<script>require('crypto').createHash('md5');</script>");
+    await writeFile(join(root, 'app.vue'), "<template>example</template><script>require('crypto').createHash('md5');</script>");
     const result = run('check', root, '--policy', policy);
     assert.equal(result.code, 2, result.stderr);
     const report = JSON.parse(result.stdout);
@@ -156,6 +156,11 @@ test('review CB-06 makes unreviewed source formats inconclusive at the policy ga
     const scoped = run('check', root, '--policy', policy, '--exclude', 'app.vue');
     assert.equal(scoped.code, 0, scoped.stderr);
     assert.equal(JSON.parse(scoped.stdout).check.scopeLimited, true);
+    await writeFile(join(root, 'app.vue'), "<script>require('crypto').createHash('md5');</script>");
+    const definite = run('check', root, '--policy', policy);
+    assert.equal(definite.code, 1, definite.stderr);
+    assert.equal(JSON.parse(definite.stdout).check.incomplete, true);
+    assert.equal(JSON.parse(definite.stdout).blockedOperations[0].algorithm, 'MD5');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
