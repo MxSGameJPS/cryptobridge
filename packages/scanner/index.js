@@ -1,7 +1,7 @@
-import { lstat, readdir } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { join, relative } from 'node:path';
-import { readSource } from '../core/read-source.js';
+import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { analyzeSource, createSourceResolver } from './semantic.js';
 import { lexicalFindings, classifyFindings, fileRole } from './lexical.js';
 
@@ -39,8 +39,8 @@ export async function scan(root, options = {}) {
   if (options.includeTests !== undefined && typeof options.includeTests !== 'boolean') {
     throw new Error('Expected includeTests to be boolean');
   }
-  const entry = await lstat(root);
-  if (!entry.isDirectory() || entry.isSymbolicLink()) throw new Error('Expected a directory');
+  const scope = await openScope(root);
+  root = scope.path;
   const findings = [];
   const skipped = [];
   const operations = [];
@@ -75,7 +75,9 @@ export async function scan(root, options = {}) {
     }
     let entries;
     try {
+      await verifyDirectory(scope, dir);
       entries = await readdir(dir, { withFileTypes: true });
+      await verifyDirectory(scope, dir);
     } catch {
       skipped.push(display(dir) || '.');
       return;
@@ -124,7 +126,7 @@ export async function scan(root, options = {}) {
           else coverage.configurationFiles++;
         }
         try {
-          const source = await readSource(path, maxFileBytes);
+          const source = await readSource(path, maxFileBytes, scope);
           if (timeLimit()) { skipped.push(file); break; }
           const bytes = Buffer.byteLength(source, 'utf8');
           if (sourceBytes + bytes > maxSourceBytes) {
