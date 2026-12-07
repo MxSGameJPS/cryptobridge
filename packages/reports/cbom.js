@@ -55,6 +55,8 @@ export function toCbom(report) {
       { name: 'cryptobridge:identity-resolution', value: 'algorithm-family' },
       { name: 'cryptobridge:occurrence-count', value: String(operations.length) }
     ];
+    const allowlistCount = operations.filter(item => item.algorithmRole === 'allowlist').length;
+    if (allowlistCount) properties.push({ name: 'cryptobridge:allowlist-count', value: String(allowlistCount) });
     const primitive = primitives.get(name);
     return {
       type: 'cryptographic-asset',
