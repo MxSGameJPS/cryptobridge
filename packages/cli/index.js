@@ -20,9 +20,12 @@ function scanArguments(args) {
   let root = '.';
   let policyPath;
   let rootProvided = false;
+  let strict = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
       policyPath = args[++i];
+    } else if (args[i] === '--strict' && command === 'check' && !strict) {
+      strict = true;
     } else if (!rootProvided && !args[i].startsWith('--')) {
       root = args[i];
       rootProvided = true;
@@ -30,7 +33,7 @@ function scanArguments(args) {
       throw new Error('Unexpected scan argument');
     }
   }
-  return { root: resolve(root), policyPath };
+  return { root: resolve(root), policyPath, strict };
 }
 
 try {
@@ -56,7 +59,7 @@ try {
     print(difference);
     if (difference.warnings.length) process.exitCode = 2;
   } else if (['scan', 'plan', 'check'].includes(command)) {
-    const { root, policyPath } = scanArguments(args);
+    const { root, policyPath, strict } = scanArguments(args);
     if (command === 'check' && !policyPath) throw new Error('check requires an explicit --policy file');
     const active = policyPath ? await loadPolicy(policyPath) : policy;
     const result = await scan(root);
@@ -65,6 +68,14 @@ try {
     const blocked = blockedOperations(operations);
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
+    const unresolved = operations.filter(item => item.algorithm === null || item.status === 'unknown');
+    const knownSites = new Set(operations.filter(item => item.algorithm !== null)
+      .map(item => JSON.stringify([item.file, item.line, item.algorithm])));
+    const lexicalOnly = result.findings.filter(item =>
+      !knownSites.has(JSON.stringify([item.file, item.line, item.algorithm])));
+    const incomplete = Boolean(result.skipped.length || result.semanticSkipped.length ||
+      result.coverage.truncated || dependencies.warnings.some(warning =>
+        command !== 'check' || warning !== 'No root package.json'));
     const report = {
       schemaVersion: '1.1',
       policyVersion: active.version,
@@ -74,25 +85,37 @@ try {
       operations,
       semanticSkipped: result.semanticSkipped,
       skipped: result.skipped,
+      lexicalSkipped: result.lexicalSkipped,
       coverage: result.coverage,
       inventory: dependencies,
       ...(command === 'plan' ? { migration: plan([...result.findings, ...result.operations.filter(item => item.algorithm !== null)]) } : {}),
-      ...(command === 'check' ? { blockedOperations: blocked, possibleBlockedOperations: possibleBlocked } : {}),
+      ...(command === 'check' ? {
+        blockedOperations: blocked,
+        possibleBlockedOperations: possibleBlocked,
+        check: {
+          mode: strict ? 'strict' : 'investigative',
+          incomplete,
+          unresolvedOperations: unresolved.length,
+          lexicalOnlyFindings: lexicalOnly.length,
+          lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
+          outcome: blocked.length ? 'blocked'
+            : incomplete || possibleBlocked.length || (strict && (unresolved.length || lexicalOnly.length))
+              ? 'inconclusive' : 'no-violation-detected'
+        }
+      } : {}),
       limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
     };
     if (command === 'plan') report.worklist = migrationWorklist(report);
     print(report);
-    if (result.skipped.length || result.semanticSkipped.length || result.coverage.truncated || dependencies.warnings.length) {
-      process.exitCode = 2;
-    } else if (command === 'check' && blocked.length) {
+    if (command === 'check' && blocked.length) {
       process.exitCode = 1;
-    } else if (command === 'check' && possibleBlocked.length) {
+    } else if (incomplete || (command === 'check' && report.check.outcome === 'inconclusive')) {
       process.exitCode = 2;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
-  process.exitCode = 2;
+  process.exitCode = command === 'check' ? 3 : 2;
 }
