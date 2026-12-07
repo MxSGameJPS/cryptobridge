@@ -13,12 +13,23 @@ export function toCbom(report) {
   }
   const groups = new Map();
   let unresolved = 0;
+  const possibleCounts = new Map();
+  let partiallyKnown = 0;
   for (const operation of report.operations) {
     if (operation?.confidence !== 'static-call' || typeof operation.file !== 'string') {
       throw new Error('Invalid operation evidence');
     }
     if (typeof operation.algorithm !== 'string' || !operation.algorithm) {
       unresolved++;
+      if (operation.algorithm === null && Array.isArray(operation.possibleAlgorithms)) {
+        for (const family of new Set(operation.possibleAlgorithms)) {
+          if (typeof family !== 'string' || !family.length || family.length > 128) {
+            throw new Error('Invalid possible algorithm evidence');
+          }
+          possibleCounts.set(family, (possibleCounts.get(family) ?? 0) + 1);
+        }
+        if (operation.possibleAlgorithmsIncomplete === true) partiallyKnown++;
+      }
       continue;
     }
     const name = operation.algorithm;
@@ -53,6 +64,10 @@ export function toCbom(report) {
     properties: [
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
+      ...(possibleCounts.size ? [
+        { name: 'cryptobridge:possible-algorithm-counts', value: JSON.stringify(Object.fromEntries([...possibleCounts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) },
+        { name: 'cryptobridge:partial-alternative-operations', value: String(partiallyKnown) }
+      ] : []),
       { name: 'cryptobridge:coverage', value: report.coverage &&
         report.coverage.truncated === false &&
         Array.isArray(report.skipped) && !report.skipped.length &&
