@@ -119,6 +119,12 @@ CI #576 (47825561654) passed all ten validation jobs and was integrated to main 
 - OK-15/16/23 corrections and tests: `b39590fb`, `d3057bbd`, `c0d6c84a`. Extensionless resolution OK-24 remains unsupported without explicit configuration evidence. npm shrinkwrap support: `f3bb0b8b`, `2b30a0a2`, `65eb732a`. Isolated subprocess limits and test: `7398d227`, `1e84b60d`. Pending CI for this branch.
 - Remaining scope: mixed framework components and template semantics, additional lockfile formats, hard RSS limit via OS isolation, complex key-dependent inference/self-inventory, broader JOSE patterns, full fuzzing and third-party provenance review. No claim that all findings are closed or that every independent-review criterion is satisfied.
 
+## Reconciliation and entry-budget gate
+
+- CI #595 (47826715359) passed all ten validation jobs on the earlier entry-budget branch; packaging was skipped as expected. Main had advanced independently to `64c6e1e`, so the entry-budget changes were reapplied on a fresh branch instead of replacing main.
+- Main CI #601 (47827082919) passed all eleven jobs including packaging: Node 24 163/163, Node 22 161 passed and two skipped. Historical Discovery scores: 61 PASS, 3 PARTIAL, 7 FAIL. OK-15/16/23 now pass; unresolved extensionless imports (OK-24), escaped lexical spelling (OK-20) and historical DES/3DES scoring (FN-06) remain partial. No change to original probes.
+- Reconciled scanner budget, types and tests: `1022bfa0`, `62be307b`, `b045af0d`. CLI `--max-entries` and gate regressions: `75b4b545`, `6fe3a504`. Documentation: `76745820`, `2a42ce56`, `5767984c`. Lower-only ceiling (1–50,000); incomplete coverage returns 2 in either check mode, unless retained definite blocked evidence returns 1. Invalid flags return 3 in check. Branch CI must verify the combined revision. Directory listing allocation is not yet bounded by this processing ceiling.
+
 ## Validation update
 
 CI #366 (47730487406) completed the Node 22/24, CBOM schema and PQ reference jobs successfully. Packaging was skipped because the branch is not main. The subsequent license changes require their own validation. No finding is considered independently revalidated yet.
