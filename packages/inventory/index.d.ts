@@ -1,7 +1,7 @@
 import type { DependencyKind, DependencyTrace } from './graph.js';
 export interface DeclaredDependency { name: string; range: string; section: DependencyKind; status: 'review-usage'; workspace?: string }
 export interface ResolvedDependency { name: string; version: string; location: string; status: 'review-usage' }
-export interface LockfilePackage { name: string; version: string; file: 'yarn.lock'; status: 'review-usage' }
+export interface LockfilePackage { name: string; version: string; file: 'yarn.lock' | 'pnpm-lock.yaml'; status: 'review-usage' }
 export interface Inventory {
   dependencies: DeclaredDependency[];
   resolved: ResolvedDependency[];
