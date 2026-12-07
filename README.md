@@ -72,6 +72,8 @@ Broader semantic analysis, broader dependency resolution, external CBOM interope
 
 ## Discovery scope
 
+Source reads verify canonical scope, directory identity and file metadata before and after bounded reads. CLI errors omit raw exception messages and absolute input paths. This mitigates filesystem races but is not a sandbox; use stable isolated snapshots for untrusted projects. Focused filesystem tests are configured on Windows and macOS in addition to Linux.
+
 JavaScript and TypeScript source extensions include `.mts` and `.cts`. Nested source directories named `dist` or `coverage` are scanned; exclusions are listed by relative path. Markup and configuration formats have lexical-only coverage, and unreviewed source formats make `check` inconclusive. Use `--exclude relative/path` or `--no-include-tests` for a deliberate, reported scope reduction. Lexical occurrences are counted and classified by context and file role; they do not prove cryptographic execution.
 
 Discovery also uses a cooperative, configurable time budget (`--max-duration-ms`, default 30000). Run `node scripts/discovery-resources.js` from a checkout for fresh-process resource measurements and deterministic cache/evidence assertions. External process isolation is still necessary for hard memory and time limits.
