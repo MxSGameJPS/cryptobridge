@@ -5,6 +5,7 @@ import type { Inventory } from '../inventory/index.js';
 export interface Report {
   schemaVersion: '1.1';
   policyVersion: string;
+  scannerVersion?: string;
   policyBaseVersion?: string;
   policySha256?: string | null;
   findings: (Finding & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string })[];
