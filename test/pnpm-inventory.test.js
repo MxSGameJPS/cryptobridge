@@ -48,7 +48,10 @@ test('pnpm v9 refuses ambiguous section boundaries and unsupported layouts', () 
     sample + '\n---\nlockfileVersion: 9.0',
     sample.replace('  jose@4.0.1: {}', '\t jose@4.0.1: {}'),
     sample.replace('  jose@4.0.1: {}', '   jose@4.0.1: {}'),
-    sample.replace('packages:', 'packages: {jose@5.1.2: {}}')
+    sample.replace('packages:', 'packages: {jose@5.1.2: {}}'),
+    sample.replace('packages:', 'packages: {}'),
+    sample.replace('  jose@4.0.1: {}', '  jose@4.0.1: {}\n    resolution: {integrity: invalid}'),
+    sample.replace('settings:', 'settings: true')
   ]) assert.equal(pnpmV9Packages(source, known), undefined, source);
   assert.throws(() => pnpmV9Packages(sample.replace('  jose@4.0.1: {}', '  jose@5.1.2: {}'), known), /Duplicate/);
   assert.throws(() => pnpmV9Packages(sample + '\n' + 'x'.repeat(8193), known), /limit/);
