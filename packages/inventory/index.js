@@ -3,6 +3,7 @@ import { lstat, opendir } from 'node:fs/promises';
 import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
+import { yarnClassicPackages } from './yarn-classic.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
@@ -100,7 +101,26 @@ export async function inventory(root) {
     result.warnings.push(error.code === 'ENOENT' ? 'No root package.json' : 'Root package.json could not be read or parsed');
   }
 
-  for (const file of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb']) {
+  try {
+    await lstat(join(root, 'yarn.lock'));
+    try {
+      const packages = yarnClassicPackages(await readSource(join(root, 'yarn.lock'), 8 * 1024 * 1024, scope), known);
+      if (packages === undefined) {
+        result.lockfiles.push({ file: 'yarn.lock', status: 'unsupported' });
+        result.warnings.push('Unsupported dependency lockfile: yarn.lock');
+      } else {
+        result.lockfilePackages = packages;
+        result.lockfiles.push({ file: 'yarn.lock', status: 'partial' });
+        result.warnings.push('Yarn Classic lockfile package evidence only; dependency graph unavailable');
+      }
+    } catch {
+      result.lockfiles.push({ file: 'yarn.lock', status: 'unreadable' });
+      result.warnings.push('Yarn lockfile could not be read or parsed within supported limits');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: yarn.lock');
+  }
+  for (const file of ['pnpm-lock.yaml', 'bun.lock', 'bun.lockb']) {
     try {
       await lstat(join(root, file));
       result.lockfiles.push({ file, status: 'unsupported' });
