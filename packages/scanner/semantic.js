@@ -805,7 +805,7 @@ function property(object, name) {
 
 function argumentsFor(binding, args) {
   const operation = operationArguments(binding, args);
-  if (operation && args.some(ts.isSpreadElement)) return { purpose: operation.purpose, values: [undefined] };
+  if (operation && args.some(ts.isSpreadElement)) return { ...operation, values: [undefined] };
   return operation;
 }
 
@@ -825,7 +825,7 @@ function operationArguments(binding, args) {
     if (method === 'sign') return { purpose: 'signature', values: [{ jwtOptions: true, argument: args[2] }] };
     if (method === 'verify') {
       const value = property(args[2], 'algorithms');
-      return { purpose: 'verification', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
+      return { purpose: 'verification', algorithmRole: 'allowlist', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
     }
     return;
   }
@@ -835,7 +835,7 @@ function operationArguments(binding, args) {
     }
     if (['jwtVerify', 'compactVerify', 'flattenedVerify', 'generalVerify'].includes(method)) {
       const value = property(args[2], 'algorithms');
-      return { purpose: 'verification', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
+      return { purpose: 'verification', algorithmRole: 'allowlist', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
     }
     if (method === 'importJWK') {
       return { purpose: 'key-import', values: [args[1] ?? { argument: args[0], field: 'alg' }] };
@@ -960,7 +960,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
     const operation = binding && argumentsFor(binding, body.arguments);
     if (!operation) return wrapperOperation(helper.context, body, state, nextTrace, depth + 1);
     return {
-      binding, purpose: operation.purpose, trace: nextTrace,
+      binding, purpose: operation.purpose, algorithmRole: operation.algorithmRole, trace: nextTrace,
       values: (operation.values.length ? operation.values : [undefined]).map(value => {
         const previousSources = state.sources;
         state.sources = new Set();
@@ -1043,6 +1043,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
+            ...(operation.algorithmRole ? { algorithmRole: operation.algorithmRole } : {}),
             ...evidence,
             confidence: 'static-call',
             ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
@@ -1058,6 +1059,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
               ...sourcePosition(context, node),
               library: wrapped.binding.library, method: wrapped.binding.method,
               purpose: wrapped.purpose, ...value,
+              ...(wrapped.algorithmRole ? { algorithmRole: wrapped.algorithmRole } : {}),
               confidence: 'static-call', wrapperTrace: wrapped.trace
             });
           }
