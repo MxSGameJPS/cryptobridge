@@ -58,10 +58,11 @@ try {
     const report = benchmark({ iterations, warmup, rounds, messageBytes });
     print(report);
     if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
-  } else if (command === 'cbom' && (args.length === 1 || (args.length === 2 && args[1] === '--xml'))) {
+  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 3 && args.slice(1).every(flag => ['--xml', '--include-locations'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
     const report = await readReport(args[0]);
-    if (args[1] === '--xml') process.stdout.write(toCbomXml(report));
-    else print(toCbom(report));
+    const options = { includeLocations: args.includes('--include-locations') };
+    if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
+    else print(toCbom(report, options));
     if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
@@ -135,7 +136,7 @@ try {
       process.exitCode = 2;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
