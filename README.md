@@ -111,3 +111,5 @@ A versão atual é experimental. A proposta de longo prazo inclui descoberta sem
 Selected Ed25519 and ML-KEM operations now retain algorithm evidence from bounded literal synchronous key generation. Other key sources remain unresolved. Branch CI #972 passed; combined validation remains pending.
 
 Selected generated-key operations also support one single-use local const key alias; ambiguous ownership and key roles remain unresolved.
+
+A single-member const object destructuring directly initialized by supported literal synchronous key generation can also retain the key role and algorithm. Renamed bindings are supported; defaults, rest, computed names, multiple members and shared or captured bindings remain unresolved. This extension awaits combined CI validation.

@@ -280,3 +280,9 @@ CI #972 (47943246363) passed all ten validation jobs for `5bbaf2c`. Packaging wa
 
 CI #974 passed ten validation jobs and `87ad49f` was integrated without force. Main packaging remains to be checked. The next revision supports one local single-use const alias of a generated key member, using the existing scope and reference checks. Positive and adversarial tests cover role mismatch, escape, export, capture and alias chains. New CI is required; no revised original probe score is claimed.
 
+
+
+## CB-02 single-member key destructuring
+
+CI #975 and #976 were in progress when this descendant was prepared. The scanner now recognizes one non-exported const object binding directly initialized by a supported literal synchronous key generation call. The bound identifier must have one use in the same lexical block. Defaults, rest, computed names, multiple members, captures and escapes remain unresolved. Added positive and negative regressions. Combined CI is required before integration; no new probe verdicts or publication claimed.
+

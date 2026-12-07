@@ -1042,16 +1042,45 @@ function plainOptions(record) {
   return true;
 }
 
+function destructuredKeyGeneration(context, key, role) {
+  if (!ts.isIdentifier(key) || !ts.isExternalModule(context.parsed)) return;
+  const symbol = context.checker.getSymbolAtLocation(key);
+  const declarations = symbol?.declarations;
+  if (declarations?.length !== 1) return;
+  const element = declarations[0];
+  if (!ts.isBindingElement(element) || !ts.isObjectBindingPattern(element.parent) ||
+      element.dotDotDotToken || element.initializer || !ts.isIdentifier(element.name)) return;
+  const pattern = element.parent;
+  if (pattern.elements.length !== 1) return;
+  const name = element.propertyName ?? element.name;
+  if ((!ts.isIdentifier(name) && !ts.isStringLiteral(name)) || name.text !== role) return;
+  const declaration = pattern.parent;
+  if (!constVariable(declaration) || declaration.parent.declarations.length !== 1 ||
+      !declaration.initializer || declaration.getStart() >= key.getStart()) return;
+  const scope = declaration.parent.parent.parent;
+  if (!ts.isSourceFile(scope) && !ts.isBlock(scope)) return;
+  if (ts.findAncestor(key, item => ts.isFunctionLike(item) || ts.isBlock(item) || ts.isSourceFile(item)) !== scope) return;
+  const statement = ts.findAncestor(key, ts.isStatement);
+  if (!statement || statement.parent !== scope ||
+      !(ts.isExpressionStatement(statement) || ts.isReturnStatement(statement) || ts.isVariableStatement(statement))) return;
+  const references = recordReferences(context)?.get(symbol);
+  if (references?.length !== 2 || !references.includes(element.name) || !references.includes(key)) return;
+  return declaration.initializer;
+}
+
 function generatedKeyType(context, key, role) {
   if (!key) return;
-  if (ts.isIdentifier(key)) {
-    key = singleUseBuilder(context, key);
-    if (!key) return;
+  let generation = destructuredKeyGeneration(context, key, role);
+  if (!generation) {
+    if (ts.isIdentifier(key)) {
+      key = singleUseBuilder(context, key);
+      if (!key) return;
+    }
+    const member = memberAccess(key);
+    if (!member || member.name !== role) return;
+    generation = ts.isIdentifier(member.receiver)
+      ? singleUseBuilder(context, member.receiver) : member.receiver;
   }
-  const member = memberAccess(key);
-  if (!member || member.name !== role) return;
-  const generation = ts.isIdentifier(member.receiver)
-    ? singleUseBuilder(context, member.receiver) : member.receiver;
   if (!generation || !ts.isCallExpression(generation) || generation.questionDotToken ||
       generation.arguments.length !== 1) return;
   const binding = directBinding(context, generation.expression);

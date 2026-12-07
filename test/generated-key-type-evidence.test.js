@@ -72,3 +72,28 @@ test('key aliases with ambiguous ownership or roles remain unresolved', () => {
     "const pair = generate('ed25519'); const key = pair.privateKey; escape(pair); sign(null, message, key);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('single-member const destructuring preserves generated key roles', () => {
+  assert.equal(calls("const { privateKey } = generate('ed25519'); sign(null, message, privateKey);", 'sign')[0].algorithm, 'Ed25519');
+  assert.equal(calls("const { publicKey: key } = generate('ed25519'); verify(null, message, key, signature);", 'verify')[0].algorithm, 'Ed25519');
+  const operation = calls("const { publicKey: key } = generate('ml-kem-1024'); encapsulate(key);", 'encapsulate')[0];
+  assert.equal(operation.algorithm, 'ML-KEM');
+  assert.equal(operation.parameters.parameterSetIdentifier, '1024');
+  assert.equal(calls("const { privateKey: key } = generate('ml-kem-512'); decapsulate(key, ciphertext);", 'decapsulate')[0].algorithm, 'ML-KEM');
+});
+
+test('destructured keys with unsupported binding patterns remain unresolved', () => {
+  for (const source of [
+    "let { privateKey } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { publicKey: key } = generate('ed25519'); sign(null, message, key);",
+    "const { privateKey = fallback } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { privateKey, publicKey } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { privateKey, ...rest } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { [name]: key } = generate('ed25519'); sign(null, message, key);",
+    "const { privateKey } = generate('ed25519'); escape(privateKey); sign(null, message, privateKey);",
+    "export const { privateKey } = generate('ed25519'); sign(null, message, privateKey);",
+    "const { privateKey } = generate('ed25519'); function f() { sign(null, message, privateKey); }",
+    "const { privateKey } = externalPair; sign(null, message, privateKey);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});
