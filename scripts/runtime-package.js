@@ -12,7 +12,9 @@ const files = [
   'packages/providers/index.d.ts',
   'doc/runtime.html',
   'doc/styles.css',
-  'SECURITY.md'
+  'SECURITY.md',
+  'LICENSE',
+  'NOTICE'
 ];
 
 export async function buildRuntimePackage(destination) {
@@ -24,6 +26,8 @@ export async function buildRuntimePackage(destination) {
     type: 'module',
     engines: full.engines,
     license: full.license,
+    author: full.author,
+    repository: full.repository,
     exports: {
       '.': './index.js',
       './bridge': './packages/bridge/index.js',
