@@ -40,7 +40,7 @@ export function readYarnClassic(source, known) {
     if (!/^\s/.test(line)) {
       finish();
       if (!line.endsWith(':') || ++records > 20000) throw new Error('Unsupported Yarn record structure');
-      record = { invalid: false, versionSeen: false, section: false, selectors: [], dependencies: [], dependencyKeys: new Set(), graphInvalid: false };
+      record = { invalid: false, versionSeen: false, section: false, selectors: [], dependencies: [], dependencyKeys: new Map(), dependencySections: new Set(), graphInvalid: false };
       const keys = line.slice(0, -1).split(',');
       if (keys.length > 128) throw new Error('Yarn selector limit');
       for (const raw of keys) {
@@ -67,6 +67,8 @@ export function readYarnClassic(source, known) {
       record.section = false;
     } else if (/^  (?:dependencies|optionalDependencies):[ \t]*$/.test(line)) {
       record.section = line.trim().slice(0, -1);
+      if (record.dependencySections.has(record.section)) record.graphInvalid = true;
+      record.dependencySections.add(record.section);
     } else if (/^  (?:resolved|integrity) /.test(line)) {
       record.section = false;
     } else if (!record.section || !/^    \S/.test(line)) {
@@ -79,7 +81,8 @@ export function readYarnClassic(source, known) {
       const key = name && range ? name + '@' + range : null;
       const identity = record.section + ':' + name;
       if (name && record.dependencyKeys.has(identity)) record.graphInvalid = true;
-      if (name) record.dependencyKeys.add(identity);
+      if (name && record.dependencyKeys.has(name) && record.dependencyKeys.get(name) !== key) record.graphInvalid = true;
+      if (name) { record.dependencyKeys.set(identity, key); record.dependencyKeys.set(name, key); }
       record.dependencies.push(key && descriptor.test(key) ? key : null);
     }
   }
