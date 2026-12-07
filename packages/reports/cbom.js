@@ -87,7 +87,9 @@ export function toCbom(report) {
         Array.isArray(report.skipped) && !report.skipped.length &&
         Array.isArray(report.semanticSkipped) && !report.semanticSkipped.length &&
         Array.isArray(report.inventory?.warnings) && !report.inventory.warnings.length
-        ? 'no reported read or parse errors' : 'incomplete or unknown' }
+        ? report.unsupportedFiles?.length || report.scopeExclusions?.some(item => item.reason !== 'infrastructure')
+          ? 'partial: excluded or unsupported sources' : 'no reported read or parse errors'
+        : 'incomplete or unknown' }
     ]
   };
 }
