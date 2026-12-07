@@ -642,7 +642,20 @@ function familyOf(raw, binding) {
 }
 
 function algorithmEvidence(raw, binding) {
-  if (typeof raw === 'string') return { algorithm: familyOf(raw, binding) ?? null };
+  if (typeof raw === 'string') {
+    const algorithm = familyOf(raw, binding) ?? null;
+    if (!algorithm) return { algorithm };
+    const name = raw.toLowerCase();
+    const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
+    const pq = /^ml-(kem|dsa)-(512|768|1024|44|65|87)$/.exec(name);
+    const parameters = {};
+    if (aes && algorithm === 'AES-' + aes[2].toUpperCase()) parameters.parameterSetIdentifier = aes[1];
+    if (pq && algorithm === 'ML-' + pq[1].toUpperCase() &&
+        (pq[1] === 'kem' ? ['512', '768', '1024'] : ['44', '65', '87']).includes(pq[2])) {
+      parameters.parameterSetIdentifier = pq[2];
+    }
+    return { algorithm, ...(Object.keys(parameters).length ? { parameters } : {}) };
+  }
   if (!raw?.alternatives) return { algorithm: null };
   const families = raw.alternatives.map(value =>
     familyOf(value, binding));
