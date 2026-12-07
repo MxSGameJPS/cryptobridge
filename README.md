@@ -22,7 +22,7 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 | Module | Research preview |
 | --- | --- |
 | Scanner | Lexical indicators, selected ESM, CommonJS (including inline require), literal awaited imports, bounded receiver aliases and Web Crypto calls, and explicit local constant imports, bounded helpers, wrappers, configuration reads and limited string-assignment flow including simple if/else joins and direct local configuration field writes through bounded const alias groups and simple conditional joins across validated aliases and explicit possible-algorithm evidence with bounded string composition and helper propagation; selected Node cipher, KDF, signature, key-agreement and KEM calls with distinct legacy cipher families; JWT signing defaults, explicit unsigned configuration and selected jose signing/import/verification calls |
-| Inventory | Selected declarations, resolved npm lockfile entries and shortest dependency traces |
+| Inventory | 38 named package indicators, root/workspace declarations, supported npm lockfile links and shortest dependency traces; unsupported lockfiles reported |
 | Policy | Versioned review classifications and explicit custom policies |
 | Migration | Evidence-based review worklists; approval required |
 | Providers | Runtime enumeration and experimental native cryptographic suites |
