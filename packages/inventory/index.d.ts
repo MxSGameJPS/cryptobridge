@@ -6,7 +6,7 @@ export interface Inventory {
   resolved: ResolvedDependency[];
   warnings: string[];
   workspaces: string[];
-  lockfiles: { file: string; status: 'parsed' | 'unsupported' | 'unreadable' }[];
+  lockfiles: { file: string; status: 'parsed' | 'unsupported' | 'unreadable' | 'superseded' }[];
   graph: null | { packageCount: number; edgeCount: number; unresolvedCount: number; unsupportedCount: number; traces: DependencyTrace[]; scope: string };
 }
 export function inventory(root: string): Promise<Inventory>;
