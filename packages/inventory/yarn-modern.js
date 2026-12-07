@@ -7,7 +7,7 @@ function scalar(value) {
   return /^[^"'\\\s]+$/.test(text) ? text : undefined;
 }
 
-export function yarnModernPackages(source, known) {
+export function readYarnModern(source, known) {
   if (Buffer.byteLength(source, 'utf8') > 8 * 1024 * 1024) throw new Error('Yarn modern byte limit');
   const lines = source.split(/\r?\n/);
   if (lines.length > 200000) throw new Error('Yarn modern line limit');
@@ -18,12 +18,20 @@ export function yarnModernPackages(source, known) {
   const keys = new Set();
   const selectors = new Set();
   const packages = new Map();
+  const entries = [];
+  let unsupportedRecords = 0;
+  let requests = 0;
+  let cacheKeySeen = false;
 
   function finish() {
-    if (!record || record.invalid || !known.has(record.name)) return;
+    if (!record) return;
+    if (record.invalid || !record.name) { unsupportedRecords++; return; }
     const { version, resolution, languageName, linkType } = record.fields;
     if (!version || version.length > 100 || !versionPattern.test(version) ||
-        resolution !== record.name + '@npm:' + version || languageName !== 'node' || linkType !== 'hard') return;
+        resolution !== record.name + '@npm:' + version || languageName !== 'node' || linkType !== 'hard') { unsupportedRecords++; return; }
+    record.version = version;
+    entries.push(record);
+    if (!known.has(record.name)) return;
     packages.set(record.name + '@' + version, { name: record.name, version, file: 'yarn.lock', status: 'review-usage' });
   }
 
@@ -46,7 +54,7 @@ export function yarnModernPackages(source, known) {
       if (!key) return undefined;
       if (keys.has(key)) throw new Error('Duplicate Yarn modern record');
       keys.add(key);
-      record = { fields: Object.create(null), invalid: false, nested: false };
+      record = { fields: Object.create(null), invalid: false, nested: false, selectors: [], dependencies: [], dependencyNames: new Set(), graphInvalid: false };
       const descriptors = key.split(', ');
       if (descriptors.length > 128) throw new Error('Yarn modern selector limit');
       for (const descriptor of descriptors) {
@@ -55,6 +63,7 @@ export function yarnModernPackages(source, known) {
         if (selectors.size > 100000) throw new Error('Yarn modern selector limit');
         const match = selector.exec(descriptor);
         if (!match) { record.invalid = true; continue; }
+        record.selectors.push(descriptor);
         if (record.name && record.name !== match[1]) record.invalid = true;
         record.name = match[1];
       }
@@ -65,7 +74,8 @@ export function yarnModernPackages(source, known) {
       if (/^  version: /.test(line)) {
         if (format !== undefined) return undefined;
         format = scalar(line.slice(11));
-      } else if (!/^  cacheKey: \S+$/.test(line)) return undefined;
+      } else if (/^  cacheKey: \S+$/.test(line) && !cacheKeySeen) cacheKeySeen = true;
+      else return undefined;
       continue;
     }
     const field = /^  ([A-Za-z][A-Za-z0-9]*):(?: +(.+))?$/.exec(line);
@@ -73,17 +83,34 @@ export function yarnModernPackages(source, known) {
       const [, name, value] = field;
       if (Object.hasOwn(record.fields, name)) record.invalid = true;
       record.fields[name] = value === undefined ? null : scalar(value);
-      record.nested = value === undefined && ['dependencies', 'peerDependencies', 'dependenciesMeta', 'peerDependenciesMeta', 'bin'].includes(name);
+      record.nested = value === undefined && ['dependencies', 'peerDependencies', 'dependenciesMeta', 'peerDependenciesMeta', 'bin'].includes(name) ? name : false;
+      if (name === 'dependencies' && value !== undefined && value !== '{}') record.graphInvalid = true;
+      if (name === 'conditions' || name === 'peerDependencies' || name === 'peerDependenciesMeta') record.graphInvalid = true;
       if (!['version', 'resolution', 'languageName', 'linkType', 'checksum', 'conditions', 'dependencies', 'peerDependencies', 'dependenciesMeta', 'peerDependenciesMeta', 'bin'].includes(name)) record.invalid = true;
     } else if (!record.nested || !/^ {4,}\S/.test(line)) {
       record.invalid = true;
+    } else if (record.nested === 'dependencies') {
+      if (++requests > 100000) throw new Error('Yarn modern dependency limit');
+      const match = /^    ("[^"\\]*"|'[^']*'|[a-z0-9._-]+): +(.+)$/.exec(line);
+      const name = match && scalar(match[1]);
+      const range = match && scalar(match[2]);
+      if (!name || record.dependencyNames.has(name)) record.graphInvalid = true;
+      if (name) record.dependencyNames.add(name);
+      const key = name && range ? name + '@' + range : null;
+      record.dependencies.push(key && selector.test(key) ? key : null);
     }
   }
   finish();
   if (!metadata || format !== '8') return undefined;
-  return [...packages.values()].sort((a, b) => {
+  const evidence = [...packages.values()].sort((a, b) => {
     const left = a.name + '@' + a.version;
     const right = b.name + '@' + b.version;
     return left < right ? -1 : left > right ? 1 : 0;
   });
+  return { packages: evidence, entries, unsupportedRecords };
 }
+
+export function yarnModernPackages(source, known) {
+  return readYarnModern(source, known)?.packages;
+}
+
