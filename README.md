@@ -84,6 +84,8 @@ CI includes seeded semantic regressions, scanner boundary tests and pinned Wyche
 
 The original Claude Discovery and CLI/Bridge probes can be revalidated with `node scripts/revalidate-claude.js ./review-output`; CI records their results, including explicitly adapted strict mode and provider rejection handling. Selected crypto-js/node-forge calls and standalone embedded scripts are supported with incomplete framework coverage.
 
+Guardian `check` now defaults to strict uncertainty handling. Use `--investigative` explicitly for the previous behavior. The checkout-only `scripts/isolated-check.js` adds subprocess time/output limits and a V8 heap ceiling (not a hard total memory limit). Named literal re-exports, restricted enums, unambiguous TypeScript extension substitution and npm shrinkwrap v2/v3 are supported within documented limits.
+
 ## Community and responsible research
 
 Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). Contributions must comply with Apache-2.0 and preserve third-party notices. Contributors should disclose relevant AI assistance and confirm their authority to submit changes.
