@@ -13,8 +13,8 @@ No feature expansion beyond remediation until all findings have a documented dis
 | CB-03 | High | Partial — CI pending | FN-23–27 regression fixtures added; case-sensitive JOSE IDs, HS256 default with proved absence of overrides, header precedence, allowlist role, selected jose signing chains/imports/verification. Base policy 0.5.0 blocks none; CBOM counts it as unsigned evidence, not an asset. Remaining: builder variables, broader JOSE APIs and relevant library coverage, original probe revalidation. |
 | CB-04 | Medium-high | Partial — CI pending | Strict check reports unresolved operations and unmatched lexical evidence as inconclusive; default investigative mode retained. Unsupported operations and omitted source formats still require CB-01/02/03/06. |
 | CB-05 | Medium | Implemented — CI pending | Definite blocked evidence dominates incomplete coverage in check; structured outcome; check execution/configuration errors return 3; absent root manifest does not mask the source gate. Test compatibility; keep inventory notice visible. |
-| CB-06 | Medium | Open | Include .mts/.cts, record excluded paths and unsupported source formats; avoid silent nested directory exclusion; explicit coverage semantics and framework fixtures. |
-| CB-07 | Medium | Open | Count occurrences within bounds; classify comments, strings, declarations and test sources without conflating lexical evidence with operation certainty. |
+| CB-06 | Medium | Partial — CI pending | .mts/.cts and explicit relative imports supported; nested dist/coverage scanned; relative exclusion paths and unsupported formats recorded. Markup/configuration receive lexical-only evidence, unreviewed source formats make check inconclusive, and CBOM reflects scope limitations. Explicit exclusions/test filtering supported. Remaining: semantic framework/configuration adapters and original probe revalidation. |
+| CB-07 | Medium | Partial — CI pending | All matching occurrences per line counted within existing ceilings; checksum aliases and additional lexical families recognized. AST-range context and heuristic source roles reported, lexical-only worklist grouped by context/role. Remaining: assess classification precision, escaped literals, signal/noise and original probe revalidation. |
 | CB-08 | Medium | Partial — CI pending | 2,000 findings/operations per file, 10,000 per scan independently; mark truncated evidence. Re-run flood and cross-import probes; address cache churn, output/resource/time budgets and isolation. |
 | CB-09 | Medium | Open | Establish ECDSA encoding and malleability contract; trusted provider validation; key lifecycle documentation and interoperable negative tests. Do not assume provider freezing proves trust or change KEM implicit rejection. |
 | CB-10 | Low-medium | Open | Expand policy families and context-aware risk semantics; retain explicit overrides and avoid universal blocking without context. |
@@ -51,6 +51,12 @@ The review branch must pass CI before integration. After integration, main must 
 - JWT/JOSE semantic coverage: `ebfe3674`; policy 0.5.0: `7fe275b1`; lexical evidence: `84740423`; CBOM: `1cd01245`, `e14b197b`; migration guidance: `f0b03f18`.
 - Allowlist role: `15a25081`, `52fbb453`; regressions: `f0e79cc5`, `57ea340a`.
 - CI #402 (47732586599) passed all five main jobs for CB-02. This branch requires CI and original probe revalidation; no finding is closed solely by implementation.
+
+## Fifth remediation batch (CB-06/07)
+
+- Lexical context and occurrence counting: `7b0b9e0c`; scope discovery: `12e9710c`; explicit .mts/.cts imports: `06a278bc`; lexical catalog: `c84433e8`.
+- Scope contracts and gate: `2a87b708`, `4cad619f`, `2c2c6eb5`, `866824ab`; CBOM: `f75ec27e`; migration grouping: `73c36627`, `936aa2d1`.
+- Regression fixtures: `5e0ddfc6`, `a8c7abea`. CI #418 (47733371853) passed all five main jobs for CB-03. New branch requires validation and original probe revalidation.
 
 ## Validation update
 
