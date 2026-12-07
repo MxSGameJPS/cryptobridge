@@ -1,0 +1,86 @@
+import ts from 'typescript';
+import { rules } from './rules.js';
+
+export function fileRole(file, kind) {
+  if (kind === 'configuration') return 'configuration';
+  if (kind === 'source-format') return 'markup';
+  if (/\.d\.(?:ts|mts|cts)$/i.test(file)) return 'declaration';
+  if (/(?:^|\/)(?:test|tests|__tests__|fixtures|__fixtures__)(?:\/|$)/i.test(file) ||
+      /\.(?:test|spec)\.(?:[cm]?js|jsx|[cm]?ts|tsx)$/i.test(file)) return 'test';
+  return 'source';
+}
+
+export function lexicalFindings(file, source, limit, role) {
+  const patterns = rules.map(({ algorithm, pattern }) => ({
+    algorithm, pattern: new RegExp(pattern.source, pattern.flags + 'g')
+  }));
+  const findings = [];
+  let line = 0;
+  let offset = 0;
+  for (const text of source.split('\n')) {
+    line++;
+    for (const { algorithm, pattern } of patterns) {
+      pattern.lastIndex = 0;
+      let match;
+      while ((match = pattern.exec(text))) {
+        if (findings.length >= limit) return { findings, truncated: true };
+        findings.push({
+          file, line, column: match.index + 1, algorithm, confidence: 'lexical',
+          context: 'unknown', fileRole: role, offset: offset + match.index
+        });
+      }
+    }
+    offset += text.length + 1;
+  }
+  return { findings, truncated: false };
+}
+
+export function classifyFindings(source, parsed, findings) {
+  if (!parsed || !findings.length) return;
+  findings.sort((a, b) => a.offset - b.offset);
+  function mark(start, end, kind) {
+    if (start >= end) return;
+    let low = 0;
+    let high = findings.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (findings[mid].offset < start) low = mid + 1;
+      else high = mid;
+    }
+    for (let i = low; i < findings.length && findings[i].offset < end; i++) {
+      if (kind === 'comment' || findings[i].context === 'unknown') findings[i].context = kind;
+    }
+  }
+
+  const pending = [parsed];
+  const leading = new Set();
+  const trailing = new Set();
+  let visited = 0;
+  while (pending.length) {
+    if (++visited > 100000) return;
+    const node = pending.pop();
+    if (!leading.has(node.pos)) {
+      leading.add(node.pos);
+      for (const range of ts.getLeadingCommentRanges(source, node.pos) ?? []) {
+        mark(range.pos, range.end, 'comment');
+      }
+    }
+    if (!trailing.has(node.end)) {
+      trailing.add(node.end);
+      for (const range of ts.getTrailingCommentRanges(source, node.end) ?? []) {
+        mark(range.pos, range.end, 'comment');
+      }
+    }
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ||
+        ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) ||
+        ts.isJsxText(node)) {
+      mark(node.getStart(parsed), node.end, 'string');
+    } else if (ts.isIdentifier(node)) {
+      mark(node.getStart(parsed), node.end, 'identifier');
+    }
+    ts.forEachChild(node, child => { pending.push(child); });
+  }
+  for (const finding of findings) {
+    if (finding.context === 'unknown') finding.context = 'code';
+  }
+}
