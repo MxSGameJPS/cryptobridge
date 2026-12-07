@@ -2,6 +2,8 @@ export interface SourceLocation { file: string; line: number; column: number }
 export interface Finding extends SourceLocation { algorithm: string; confidence: 'lexical' }
 export interface Operation extends SourceLocation {
   algorithm: string | null;
+  possibleAlgorithms?: string[];
+  possibleAlgorithmsIncomplete?: boolean;
   confidence: 'static-call';
   library: string;
   method: string;
