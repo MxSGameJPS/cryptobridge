@@ -17,7 +17,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 | CB-07 | Medium | Partial — CI pending | All matching occurrences per line counted within existing ceilings; checksum aliases and additional lexical families recognized. AST-range context and heuristic source roles reported, lexical-only worklist grouped by context/role. Remaining: assess classification precision, escaped literals, signal/noise and original probe revalidation. |
 | CB-08 | Medium | Partial — regression verified | CI #453 passed resource assertions and original P-01–08 probes. P-04 669 ms/345 MiB, P-05 406 ms/277 MiB, P-08 1754 ms/483 MiB with operation-limit (partial); synthetic flood 126.7 ms/139780 KiB peak RSS, 10000 findings, 1226210 JSON bytes. Different OS and runner from original review; no controlled speedup claim. Remaining: externally enforced process/output limits and residual complex import cases. |
 | CB-09 | Medium | Partial — CI pending | Explicit DER/P1363 and opt-in P1363 low-S signing/verification implemented; same-signature high-S regression, Node/Web Crypto interoperability and provider contract/output/dispatch checks added. Key exportability and lifecycle limits documented. Custom providers remain trusted code; hybrid protocols, versioned artifacts, non-extractable key storage and rotation remain roadmap work rather than an unreviewed protocol change. KEM rejection unchanged. |
-| CB-10 | Low-medium | Open | Expand policy families and context-aware risk semantics; retain explicit overrides and avoid universal blocking without context. |
+| CB-10 | Low-medium | Implemented — CI pending | Base 0.6.0 separates advisory family risk and action; blocks weak signature/verification digests and unsigned JOSE, not all generic hashes. Explicit custom families with validated names and contextual rules, deterministic override precedence and candidate uncertainty preserved. G-12/G-13 semantics covered by regression tests. Scanner recognition remains separate; original probe revalidation pending. |
 | CB-11 | Low | Open | Enrich CBOM with provenance and known parameters only, validate JSON/XML independently; distinguish family grouping from full operation identity and avoid invented properties. |
 | CB-12 | Low | Open | Expand package coverage, npm workspace graph; assess other package managers against scope and tests. |
 | CB-13 | Low | Open | Test platform filesystem behavior, reduce absolute path exposure; document residual race limitations rather than assert elimination without proof. |
@@ -69,6 +69,12 @@ The review branch must pass CI before integration. After integration, main must 
 - CI #453 (47814285227): Node 24 129/129, Node 22 127 passed and 2 skipped; CBOM/PQ passed. All original performance probes ran. Integrated `641022a9` after successful branch CI.
 - Native ECDSA contract: `2cd264a1`; provider checks: `5f28bc36`; native types and strict fixture: `6e9e1df1`, `4add0a69`; regression tests: `d31c8b4a`.
 - B-06 original probe intentionally uses an incomplete custom provider and now rejects at construction; the original script assumes success and cannot be interpreted as an unchanged pass/fail suite. Keep original evidence intact. New regressions test the same-signature high-S twin, supported explicit encoding and malformed contracts. A structurally conforming malicious provider remains capable of lying; no trust certification is claimed.
+
+## Eighth remediation batch (CB-10)
+
+- CI #464 (47816787192): Node 24 133/133, Node 22 131 passed and 2 skipped; CBOM/PQ passed. Integrated CB-09 at `2c037030` after branch CI; main packaging requires verification.
+- Base policy 0.6.0: `80f7a73b`; contextual custom policy: `1d970efd`, `e935544c`; type contracts and migration: `f931e82f`, `2b76cfa7`, `c7cffcd8`, `8894781b`.
+- Regression tests: `d9b577ce`, `ce2767a0`. Explicit family declarations preserve typo rejection. Custom configuration can override inherited rules; no security-purpose inference from generic hashes, no CVSS claim, no scanner extension from policy declarations.
 
 ## Validation update
 
