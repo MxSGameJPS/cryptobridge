@@ -37,6 +37,22 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - if: matrix.node == 24
+        name: Yarn Classic graph references
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/yarnpkg/yarn/740c38c3a962c30ddb344a919bbfb7065620714b/package.json" -o "$RUNNER_TEMP/yarn-classic-reference-manifest.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/webpack/webpack/444e59f8a427f94f0064cae6765e5a3c4b78596d/package.json" -o "$RUNNER_TEMP/webpack-reference-manifest.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/webpack/webpack/444e59f8a427f94f0064cae6765e5a3c4b78596d/yarn.lock" -o "$RUNNER_TEMP/webpack-reference.lock"
+          node scripts/yarn-classic-graph-reference.js "$RUNNER_TEMP/yarn-classic-reference-manifest.json" "$RUNNER_TEMP/yarn-classic-reference.lock" "$RUNNER_TEMP/webpack-reference-manifest.json" "$RUNNER_TEMP/webpack-reference.lock" | tee "$RUNNER_TEMP/cryptobridge-classic-graph-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-classic-graph-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-classic-graph-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
         name: pnpm v9 reference lockfile
         shell: bash
         run: |
