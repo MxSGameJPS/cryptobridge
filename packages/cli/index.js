@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { resolve, relative, isAbsolute } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import manifest from '../../package.json' with { type: 'json' };
 import { scan } from '../scanner/index.js';
 import { evaluate, policy } from '../policy/index.js';
 import { loadPolicy, blockedOperations } from '../policy/custom.js';
@@ -58,9 +60,10 @@ try {
     const report = benchmark({ iterations, warmup, rounds, messageBytes });
     print(report);
     if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
-  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 3 && args.slice(1).every(flag => ['--xml', '--include-locations'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
+  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 4 && args.slice(1).every(flag => ['--xml', '--include-locations', '--document-metadata'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
     const report = await readReport(args[0]);
-    const options = { includeLocations: args.includes('--include-locations') };
+    const options = { includeLocations: args.includes('--include-locations'),
+      ...(args.includes('--document-metadata') ? { serialNumber: 'urn:uuid:' + randomUUID(), timestamp: new Date().toISOString() } : {}) };
     if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
     else print(toCbom(report, options));
     if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
@@ -98,6 +101,7 @@ try {
         command !== 'check' || warning !== 'No root package.json'));
     const report = {
       schemaVersion: '1.1',
+      scannerVersion: manifest.version,
       policyVersion: active.version,
       policyBaseVersion: active.baseVersion ?? active.version,
       policySha256: active.sha256 ?? null,
@@ -136,7 +140,7 @@ try {
       process.exitCode = 2;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
