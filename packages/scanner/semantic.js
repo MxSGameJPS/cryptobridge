@@ -1049,7 +1049,8 @@ function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues
 }
 
 function createContext(file, source, lookup) {
-  const filename = 'input.' + (file.split('.').pop().toLowerCase());
+  const extension = file.split('.').pop().toLowerCase();
+  const filename = 'input.' + (['vue', 'svelte', 'astro', 'html', 'htm'].includes(extension) ? 'ts' : extension);
   const parsed = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   if (parsed.parseDiagnostics.length) return null;
 
