@@ -10,7 +10,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 |---|---|---|---|
 | CB-01 | High | Implemented — CI pending | All nine original receiver patterns (FN-01–05, FN-16–19) have regression fixtures; G-03 gate regression added. Bounded const alias resolution rejects mutation/escape/shadowing; dynamic keys and module expressions remain unsupported. Re-run original probes and inspect residual attribution limitations before closure. |
 | CB-02 | High | Partial — CI pending | Selected Node cipher, KDF, signing, verification, DH and KEM calls now recognized; distinct DES/3DES, AES modes, curves and legacy families added to policy and CBOM. FN-06–15 and G-09 regression fixtures added. Remaining: context-safe key-dependent inference, own-runtime inventory, complete lexical catalog, parameter evidence and original probe revalidation. |
-| CB-03 | High | Open | JWT none, HS and EC identifiers; explicit/default and verification semantics; jose and relevant library adapters; no invented algorithm. |
+| CB-03 | High | Partial — CI pending | FN-23–27 regression fixtures added; case-sensitive JOSE IDs, HS256 default with proved absence of overrides, header precedence, allowlist role, selected jose signing chains/imports/verification. Base policy 0.5.0 blocks none; CBOM counts it as unsigned evidence, not an asset. Remaining: builder variables, broader JOSE APIs and relevant library coverage, original probe revalidation. |
 | CB-04 | Medium-high | Partial — CI pending | Strict check reports unresolved operations and unmatched lexical evidence as inconclusive; default investigative mode retained. Unsupported operations and omitted source formats still require CB-01/02/03/06. |
 | CB-05 | Medium | Implemented — CI pending | Definite blocked evidence dominates incomplete coverage in check; structured outcome; check execution/configuration errors return 3; absent root manifest does not mask the source gate. Test compatibility; keep inventory notice visible. |
 | CB-06 | Medium | Open | Include .mts/.cts, record excluded paths and unsupported source formats; avoid silent nested directory exclusion; explicit coverage semantics and framework fixtures. |
@@ -45,6 +45,12 @@ The review branch must pass CI before integration. After integration, main must 
 - Policy families, lexical rules and CBOM: `5d4331a2`, `5a1b4aa0`, `caaa606b`.
 - API regressions: `b7ea9b06`; CLI cipher/KDF regressions: `8e8c279d`.
 - CI #387 passed CB-01, CI #388 passed all five main jobs including package preview and license files. The new branch descends from the reviewed CB-01 revision. Revalidate original adversarial probes before closure.
+
+## Fourth remediation batch (CB-03)
+
+- JWT/JOSE semantic coverage: `ebfe3674`; policy 0.5.0: `7fe275b1`; lexical evidence: `84740423`; CBOM: `1cd01245`, `e14b197b`; migration guidance: `f0b03f18`.
+- Allowlist role: `15a25081`, `52fbb453`; regressions: `f0e79cc5`, `57ea340a`.
+- CI #402 (47732586599) passed all five main jobs for CB-02. This branch requires CI and original probe revalidation; no finding is closed solely by implementation.
 
 ## Validation update
 
