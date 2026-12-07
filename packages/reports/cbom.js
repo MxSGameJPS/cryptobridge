@@ -4,7 +4,13 @@ const primitives = new Map([
   ['MD5', 'hash'], ['SHA-1', 'hash'], ['SHA-256', 'hash'],
   ['SHA-384', 'hash'], ['SHA-512', 'hash'], ['Ed25519', 'signature'],
   ['X25519', 'key-agree'], ['ML-KEM', 'kem'], ['ML-DSA', 'signature'],
-  ['SLH-DSA', 'signature'], ['HMAC', 'mac'], ['AES-GCM', 'ae'], ['AES-CBC', 'block-cipher']
+  ['SLH-DSA', 'signature'], ['HMAC', 'mac'], ['AES-GCM', 'ae'], ['AES-CBC', 'block-cipher'],
+  ['DES', 'block-cipher'], ['3DES', 'block-cipher'], ['Blowfish', 'block-cipher'],
+  ['RC4', 'stream-cipher'], ['ChaCha20', 'stream-cipher'], ['ChaCha20-Poly1305', 'ae'],
+  ['AES-ECB', 'block-cipher'], ['AES-CTR', 'block-cipher'], ['AES-CCM', 'ae'],
+  ['AES-CFB', 'block-cipher'], ['AES-OFB', 'block-cipher'],
+  ['DSA', 'signature'], ['DH', 'key-agree'], ['PBKDF2', 'kdf'], ['HKDF', 'kdf'], ['scrypt', 'kdf'],
+  ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash']
 ]);
 
 export function toCbom(report) {
