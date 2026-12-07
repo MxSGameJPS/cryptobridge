@@ -1,0 +1,53 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeSource } from '../packages/scanner/semantic.js';
+
+const prefix = "import { generateKeyPairSync as generate, sign, verify, encapsulate, decapsulate } from 'node:crypto';\n";
+
+function calls(source, method) {
+  const result = analyzeSource('fixture.mjs', prefix + source);
+  assert.equal(result.status, 'parsed');
+  return result.operations.filter(item => item.method === method);
+}
+
+test('direct generated Ed25519 keys resolve explicit null-digest signing and verification', () => {
+  assert.equal(calls("sign(null, message, generate('ed25519').privateKey);", 'sign')[0].algorithm, 'Ed25519');
+  assert.equal(calls("verify(null, message, generate('ed25519')['publicKey'], signature);", 'verify')[0].algorithm, 'Ed25519');
+  const local = calls("const pair = generate('ed25519'); sign(null, message, pair.privateKey);", 'sign');
+  assert.equal(local[0].algorithm, 'Ed25519');
+  assert.equal(local[0].purpose, 'signature');
+});
+
+test('direct generated ML-KEM keys retain parameter set in matching KEM operations', () => {
+  for (const size of ['512', '768', '1024']) {
+    const type = 'ml-kem-' + size;
+    for (const [method, source] of [
+      ['encapsulate', "encapsulate(generate('" + type + "').publicKey);"],
+      ['decapsulate', "const pair = generate('" + type + "'); decapsulate(pair.privateKey, ciphertext);"]
+    ]) {
+      const operation = calls(source, method)[0];
+      assert.equal(operation.algorithm, 'ML-KEM');
+      assert.equal(operation.parameters.parameterSetIdentifier, size);
+    }
+  }
+});
+
+test('generated key inference rejects unsupported roles, escapes, options and unknown sources', () => {
+  for (const source of [
+    "sign(null, message, generate('ed25519').publicKey);",
+    "sign(null, message, generate('rsa').privateKey);",
+    "sign(null, message, generate(kind).privateKey);",
+    "sign(null, message, generate('ed25519', opts).privateKey);",
+    "sign(null, message, externalKey);",
+    "sign(null, message, ...keys);",
+    "const pair = generate('ed25519'); escape(pair); sign(null, message, pair.privateKey);",
+    "const pair = generate('ed25519'); pair.privateKey = other; sign(null, message, pair.privateKey);",
+    "let pair = generate('ed25519'); sign(null, message, pair.privateKey);",
+    "export const pair = generate('ed25519'); sign(null, message, pair.privateKey);",
+    "function local(generate) { sign(null, message, generate('ed25519').privateKey); }"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+  assert.equal(calls("sign('sha256', message, generate('ed25519').privateKey);", 'sign')[0].algorithm, 'SHA-256');
+  assert.equal(calls("encapsulate(generate('ml-kem-768').privateKey);", 'encapsulate')[0].algorithm, null);
+  assert.equal(calls("decapsulate(generate('ml-kem-768').publicKey, ciphertext);", 'decapsulate')[0].algorithm, null);
+  assert.equal(calls("encapsulate(generate('ed25519').publicKey);", 'encapsulate')[0].algorithm, null);
+});
