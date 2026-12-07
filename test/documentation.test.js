@@ -71,3 +71,23 @@ test('Phase 2 authorization is explicit and separate from release and continuati
   assert.match(agents, /general instruction to continue is not Phase 2 authorization/);
   assert.match(agents, /Authorization to publish npm is also a separate explicit decision/);
 });
+
+test('npm publication requires prior release-specific approval and private previews', async () => {
+  const roadmap = source.get('roadmap.html');
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  assert.equal(manifest.private, true);
+  assert.equal(manifest.publishConfig, undefined);
+  assert.match(roadmap, /id="npm-publication-approval"/);
+  assert.match(roadmap, /Before every npm publication, explicitly request approval from Saulo Pavanello/);
+  assert.match(roadmap, /Antes de cada publicação no NPM, solicitar autorização expressa de Saulo Pavanello/);
+  assert.match(agents, /Before every npm publication/);
+  assert.match(agents, /Wait for his affirmative decision covering that specific release/);
+  assert.match(readme, /Before every npm publication, explicitly request Saulo Pavanello's approval/);
+  const workflowDir = resolve(root, '.github', 'workflows');
+  for (const name of await readdir(workflowDir)) {
+    if (!/\.ya?ml$/i.test(name)) continue;
+    const workflow = await readFile(resolve(workflowDir, name), 'utf8');
+    assert.doesNotMatch(workflow, /\b(?:npm|pnpm|bun)\s+publish\b|\byarn\s+(?:npm\s+)?publish\b|\b(?:NODE_AUTH_TOKEN|NPM_TOKEN)\b|\bid-token:\s*write\b|\bpackages:\s*write\b/i, name);
+  }
+});
