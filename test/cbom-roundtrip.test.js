@@ -20,7 +20,7 @@ test('CBOM round-trip comparison ignores ordering but retains evidence', () => {
   converted.properties.reverse();
   for (const component of converted.components) component.properties.reverse();
   assert.deepEqual(assertCbomRoundtrip(original, converted), {
-    components: 2, componentProperties: 6, documentProperties: 3
+    components: 2, componentProperties: 6, documentProperties: 4
   });
 });
 
