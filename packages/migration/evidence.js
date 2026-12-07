@@ -16,7 +16,7 @@ const actions = new Map([
 export function migrationWorklist(report) {
   const groups = new Map();
   for (const operation of report.operations ?? []) {
-    const { file, library, method, purpose, algorithm, status } = operation;
+    const { file, library, method, purpose, algorithm, status, risk, policyContext } = operation;
     const candidates = algorithm === null && operation.possibleAlgorithms?.length
       ? {
           possibleAlgorithms: operation.possibleAlgorithms,
@@ -25,10 +25,12 @@ export function migrationWorklist(report) {
             possibleAlgorithmStatuses: operation.possibleAlgorithmStatuses
           } : {})
         } : {};
-    const key = JSON.stringify([file, library, method, purpose, algorithm, status, candidates]);
+    const key = JSON.stringify([file, library, method, purpose, algorithm, status, risk, policyContext, candidates]);
     if (!groups.has(key)) {
       groups.set(key, {
         file, library, method, purpose, algorithm, status, ...candidates,
+        ...(risk ? { risk } : {}),
+        ...(policyContext ? { policyContext } : {}),
         priority: algorithm == null ? 'investigate'
           : status === 'blocked' ? 'policy-review' : 'review',
         action: actions.get(purpose) ?? 'Determine the actual cryptographic operation.',
