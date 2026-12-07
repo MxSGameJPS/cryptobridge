@@ -23,5 +23,5 @@ test('ambiguous algorithm families are not assigned a guessed primitive', () => 
   const bom = toCbom({ schemaVersion: '1.1', operations: [
     { file: 'keys.js', algorithm: 'P-256', confidence: 'static-call' }
   ] });
-  assert.equal(bom.components[0].cryptoProperties.algorithmProperties, undefined);
+  assert.deepEqual(bom.components[0].cryptoProperties.algorithmProperties, { curve: 'secp256r1' });
 });
