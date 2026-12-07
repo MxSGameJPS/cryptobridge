@@ -109,6 +109,14 @@ The review branch must pass CI before integration. After integration, main must 
 - Expanded ACVP operations: `49ce18bf`, `ac91a82e`; pinned sigGen vector blob c090942249958e2071d56bf458b19e31256ded3e, SHA-256 72dcaf5f69853ca267ccd16af9cb40949786aca0fcfbf05d1ebeba132b93af22. 195 selected cases across all parameter sets, including 45 deterministic Noble sigGen cases verified by Node; 50 overlap existing tests. CI must confirm execution. CI #571 failed a legacy gate assertion because a standalone script now yields definite blocked evidence; `62ecfd64` retains the unsupported mixed markup test and adds a definitive-block assertion.
 - Do not reinterpret retained lexical evidence as false operation attribution, or map 3DES to DES merely to satisfy a historical expectation. Standalone script coverage remains partial. Remaining gaps must be judged against observed probe results, not assumed fixed.
 
+## Closure revalidation — CI #577
+
+- Main revision `f12a720aed21cc568e7ad77fe28afdb376b7d8cb`, [CI #577](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/47825860870): all eleven jobs succeeded, including preview packaging; Node 24: 158/158; Node 22: 156 passed, two skipped, zero failed. CI #578 was cancelled.
+- Expanded ACVP operation harness succeeded: 45 deterministic Noble sigGen cases with native verification, 45 sigVer cases on both backends, 75 deterministic Noble encapsulations, 30 decapsulations on both. Key generation passed 150 selected cases across the six parameter sets. Not additional Bridge suites or certification.
+- Original Discovery verdicts: 58 PASS, 6 PARTIAL, 7 FAIL (71 total). FN-06/FN-36 reflect the DES versus 3DES distinction; FP-01/02/04 retain lexical evidence, FP-05 retains test-source evidence by default; FP-03 needs reachability review. OK-15/16/23/24 require additional bounded resolution; OK-20 has resolved semantic evidence but no lexical match; OK-28 retains lexical evidence on parse failure. Original expectations remain unchanged.
+- All eight original resource probes executed. Strict G-05 returns 2, while investigative mode returns 0 by design. G-12 remains an original expectation requiring separate review; do not conflate DES with 3DES. B-06 rejects incomplete providers in the adapted harness.
+- CB-08/14 follow-up: `ffd3930e`, `013d9f29`, `2c427b72`, `8c2da30a` expose a lower-only traversal entry budget, explicit exhaustion evidence and a boundary regression. Branch CI must confirm execution; directory enumeration remains outside the hard memory bound.
+
 ## Validation update
 
 CI #366 (47730487406) completed the Node 22/24, CBOM schema and PQ reference jobs successfully. Packaging was skipped because the branch is not main. The subsequent license changes require their own validation. No finding is considered independently revalidated yet.
