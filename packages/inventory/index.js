@@ -9,7 +9,8 @@ import { readYarnModern } from './yarn-modern.js';
 import { modernTraces } from './yarn-modern-graph.js';
 import { pnpmV9Packages } from './pnpm-v9.js';
 import { pnpmTraces } from './pnpm-v9-graph.js';
-import { bunTextPackages } from './bun-text.js';
+import { readBunText } from './bun-text.js';
+import { bunTraces } from './bun-text-graph.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
@@ -172,7 +173,8 @@ export async function inventory(root) {
   try {
     await lstat(join(root, 'bun.lock'));
     try {
-      const packages = bunTextPackages(await readSource(join(root, 'bun.lock'), 8 * 1024 * 1024, scope), known);
+      const parsed = readBunText(await readSource(join(root, 'bun.lock'), 8 * 1024 * 1024, scope), known);
+      const packages = parsed?.packages;
       if (packages === undefined) {
         result.lockfiles.push({ file: 'bun.lock', status: 'unsupported' });
         result.warnings.push('Unsupported dependency lockfile: bun.lock');
@@ -180,6 +182,15 @@ export async function inventory(root) {
         result.lockfilePackages = [...(result.lockfilePackages ?? []), ...packages];
         result.lockfiles.push({ file: 'bun.lock', status: 'partial' });
         result.warnings.push('Bun text v1 lockfile package evidence only; dependency graph unavailable');
+        try {
+          const graph = bunTraces(parsed, manifest, known);
+          if (graph) {
+            result.lockfileGraphs = [...(result.lockfileGraphs ?? []), graph];
+            result.warnings[result.warnings.length - 1] = 'Bun text v1 lockfile evidence and flat exact-version traces only; installed dependency graph unavailable';
+          }
+        } catch {
+          result.warnings.push('Bun text v1 graph could not be constructed within supported limits');
+        }
       }
     } catch {
       result.lockfiles.push({ file: 'bun.lock', status: 'unreadable' });
