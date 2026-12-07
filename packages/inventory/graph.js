@@ -68,7 +68,7 @@ export function dependencyGraph(lock) {
   for (const location of locations) {
     const metadata = packages[location];
     if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
-      unsupported.push(location);
+      unsupported.push(!location || safeLocation(location) ? location : '[unsafe package location]');
       continue;
     }
     if (links.has(location)) continue;
