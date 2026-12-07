@@ -25,7 +25,7 @@ function requireModule(checker, expression) {
   if (!expression || !ts.isCallExpression(expression) ||
       !ts.isIdentifier(expression.expression) || expression.expression.text !== 'require' ||
       checker.getSymbolAtLocation(expression.expression)?.declarations?.length ||
-      expression.arguments.length !== 1) return;
+      expression.questionDotToken || expression.arguments.length !== 1) return;
   const name = expression.arguments[0];
   if (ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
 }
@@ -61,24 +61,65 @@ function importBinding(checker, identifier) {
   }
 }
 
-function globalCrypto(checker, expression) {
-  if (ts.isIdentifier(expression) && expression.text === 'crypto' &&
-      !checker.getSymbolAtLocation(expression)?.declarations?.length) return true;
-  return ts.isPropertyAccessExpression(expression) && expression.name.text === 'crypto' &&
-    ts.isIdentifier(expression.expression) && expression.expression.text === 'globalThis' &&
-    !checker.getSymbolAtLocation(expression.expression)?.declarations?.length;
+function memberAccess(expression) {
+  if (ts.isPropertyAccessExpression(expression) && !expression.questionDotToken) {
+    return { receiver: expression.expression, name: expression.name.text };
+  }
+  if (ts.isElementAccessExpression(expression) && !expression.questionDotToken &&
+      ts.isStringLiteral(expression.argumentExpression)) {
+    return { receiver: expression.expression, name: expression.argumentExpression.text };
+  }
+}
+
+function unbound(checker, expression, names) {
+  return ts.isIdentifier(expression) && names.includes(expression.text) &&
+    !checker.getSymbolAtLocation(expression)?.declarations?.length;
+}
+
+function cryptoBinding(binding) {
+  return binding?.library === 'crypto' || binding?.library === 'node:crypto';
+}
+
+function dynamicModule(expression) {
+  if (!ts.isAwaitExpression(expression) || !ts.isCallExpression(expression.expression)) return;
+  const call = expression.expression;
+  if (call.expression.kind !== ts.SyntaxKind.ImportKeyword || call.arguments.length !== 1) return;
+  const name = call.arguments[0];
+  if (ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
+}
+
+function memberBinding(binding, name) {
+  if (!binding || ['__proto__', 'prototype', 'constructor'].includes(name)) return;
+  if (cryptoBinding(binding) && !binding.method && name === 'webcrypto') return { library: 'webcrypto-root' };
+  if ((cryptoBinding(binding) && !binding.method || binding.library === 'webcrypto-root') &&
+      name === 'subtle') return { library: 'webcrypto' };
+  if (!binding.method && binding.library !== 'webcrypto-root') return { ...binding, method: name };
+}
+
+function normalizeBinding(binding) {
+  if (cryptoBinding(binding) && binding.method === 'webcrypto') return { library: 'webcrypto-root' };
+  if (cryptoBinding(binding) && binding.method === 'subtle') return { library: 'webcrypto' };
+  return binding;
+}
+
+function directBinding(checker, expression, depth = 0) {
+  if (!expression || depth >= 8) return;
+  if (ts.isParenthesizedExpression(expression)) return directBinding(checker, expression.expression, depth + 1);
+  const library = requireModule(checker, expression) ?? dynamicModule(expression);
+  if (library) return { library };
+  if (unbound(checker, expression, ['crypto'])) return { library: 'webcrypto-root' };
+  if (ts.isIdentifier(expression)) return normalizeBinding(importBinding(checker, expression));
+  const member = memberAccess(expression);
+  if (!member) return;
+  if (member.name === 'crypto' && unbound(checker, member.receiver, ['globalThis', 'window', 'self'])) {
+    return { library: 'webcrypto-root' };
+  }
+  return memberBinding(directBinding(checker, member.receiver, depth + 1), member.name);
 }
 
 function callee(checker, expression) {
-  if (ts.isPropertyAccessExpression(expression) && ts.isPropertyAccessExpression(expression.expression) &&
-      expression.expression.name.text === 'subtle' && globalCrypto(checker, expression.expression.expression)) {
-    return { library: 'webcrypto', method: expression.name.text };
-  }
-  if (ts.isIdentifier(expression)) return importBinding(checker, expression);
-  if (ts.isPropertyAccessExpression(expression) && ts.isIdentifier(expression.expression)) {
-    const binding = importBinding(checker, expression.expression);
-    if (binding && !binding.method) return { ...binding, method: expression.name.text };
-  }
+  const binding = directBinding(checker, expression);
+  if (binding?.method) return binding;
 }
 
 function exportedConstant(context, name) {
@@ -622,6 +663,12 @@ function property(object, name) {
 }
 
 function argumentsFor(binding, args) {
+  const operation = operationArguments(binding, args);
+  if (operation && args.some(ts.isSpreadElement)) return { purpose: operation.purpose, values: [undefined] };
+  return operation;
+}
+
+function operationArguments(binding, args) {
   const { library, method } = binding;
   if (library === 'webcrypto') {
     const positions = { digest: ['hash', 0], generateKey: ['key-generation', 0],
