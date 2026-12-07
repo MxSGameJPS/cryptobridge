@@ -1,7 +1,14 @@
 import ts from 'typescript';
 import { posix } from 'node:path';
 
-const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken']);
+const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose']);
+const joseAlgorithms = new Map([
+  ['none', 'none'], ['HS256', 'HMAC'], ['HS384', 'HMAC'], ['HS512', 'HMAC'],
+  ['ES256', 'P-256'], ['ES384', 'P-384'], ['ES512', 'P-521'],
+  ['RS256', 'RSA'], ['RS384', 'RSA'], ['RS512', 'RSA'],
+  ['PS256', 'RSA'], ['PS384', 'RSA'], ['PS512', 'RSA'],
+  ['Ed25519', 'Ed25519']
+]);
 const algorithms = new Map([
   ['es256', 'P-256'], ['p-256', 'P-256'], ['prime256v1', 'P-256'], ['secp256r1', 'P-256'],
   ['rsa', 'RSA'], ['rsa-pss', 'RSA'], ['rs256', 'RSA'], ['rs384', 'RSA'], ['rs512', 'RSA'],
@@ -195,9 +202,35 @@ function directBinding(context, expression, depth = 0, checked = false) {
   return memberBinding(directBinding(context, member.receiver, depth + 1, checked), member.name);
 }
 
+function joseSigningBinding(context, expression) {
+  const sign = memberAccess(expression);
+  if (sign?.name !== 'sign') return;
+  let receiver = sign.receiver;
+  let header;
+  let headerSeen = false;
+  let steps = 0;
+  while (ts.isCallExpression(receiver) && !receiver.questionDotToken &&
+      !receiver.arguments.some(ts.isSpreadElement) && ++steps <= 8) {
+    const member = memberAccess(receiver.expression);
+    if (!member) return;
+    if (member.name === 'setProtectedHeader') {
+      if (headerSeen || receiver.arguments.length !== 1) return;
+      headerSeen = true;
+      header = receiver.arguments[0];
+    } else if (!['setIssuer', 'setSubject', 'setAudience', 'setIssuedAt',
+      'setExpirationTime', 'setNotBefore', 'setJti'].includes(member.name)) return;
+    receiver = member.receiver;
+  }
+  if (!ts.isNewExpression(receiver) || receiver.arguments?.some(ts.isSpreadElement)) return;
+  const constructor = directBinding(context, receiver.expression);
+  if (constructor?.library !== 'jose' || !['SignJWT', 'CompactSign'].includes(constructor.method)) return;
+  return { library: 'jose', method: constructor.method + '.sign', header };
+}
+
 function callee(context, expression) {
   const binding = directBinding(context, expression);
   if (binding?.method) return binding;
+  return joseSigningBinding(context, expression);
 }
 
 function exportedConstant(context, name) {
@@ -578,6 +611,9 @@ function concatenateStrings(left, right, state) {
 
 function familyOf(raw, binding) {
   if (typeof raw !== 'string') return;
+  if (binding?.library === 'jsonwebtoken' || binding?.library === 'jose') {
+    return joseAlgorithms.get(raw);
+  }
   const name = raw.toLowerCase();
   let family = algorithms.get(name);
   if (!family) {
@@ -786,10 +822,26 @@ function operationArguments(binding, args) {
     return { purpose, values: [{ argument, field: 'name', allowString: true }] };
   }
   if (library === 'jsonwebtoken') {
-    if (method === 'sign') return { purpose: 'signature', values: [{ argument: args[2], field: 'algorithm' }] };
+    if (method === 'sign') return { purpose: 'signature', values: [{ jwtOptions: true, argument: args[2] }] };
     if (method === 'verify') {
       const value = property(args[2], 'algorithms');
       return { purpose: 'verification', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
+    }
+    return;
+  }
+  if (library === 'jose') {
+    if (['SignJWT.sign', 'CompactSign.sign'].includes(method)) {
+      return { purpose: 'signature', values: [{ argument: binding.header, field: 'alg' }] };
+    }
+    if (['jwtVerify', 'compactVerify', 'flattenedVerify', 'generalVerify'].includes(method)) {
+      const value = property(args[2], 'algorithms');
+      return { purpose: 'verification', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
+    }
+    if (method === 'importJWK') {
+      return { purpose: 'key-import', values: [args[1] ?? { argument: args[0], field: 'alg' }] };
+    }
+    if (['importSPKI', 'importPKCS8', 'importX509', 'generateKeyPair', 'generateSecret'].includes(method)) {
+      return { purpose: method.startsWith('import') ? 'key-import' : 'key-generation', values: [args[method.startsWith('import') ? 1 : 0]] };
     }
     return;
   }
@@ -825,7 +877,35 @@ function operationArguments(binding, args) {
   return { purpose, values };
 }
 
+function plainOptions(record) {
+  if (!record || !ts.isObjectLiteralExpression(record) || record.properties.length > 64) return false;
+  const names = new Set();
+  for (const item of record.properties) {
+    if ((!ts.isPropertyAssignment(item) && !ts.isShorthandPropertyAssignment(item)) ||
+        (!ts.isIdentifier(item.name) && !ts.isStringLiteral(item.name)) ||
+        ['__proto__', 'constructor', 'prototype'].includes(item.name.text) ||
+        names.has(item.name.text)) return false;
+    names.add(item.name.text);
+  }
+  return true;
+}
+
+function jwtSigningAlgorithm(context, options, state) {
+  if (!options) return 'HS256';
+  const record = localRecord(context, options, state);
+  if (!plainOptions(record)) return;
+  const header = property(record, 'header');
+  if (header) {
+    if (!plainOptions(header)) return;
+    const override = property(header, 'alg');
+    if (override) return constant(context, override, state);
+  }
+  const algorithm = property(record, 'algorithm');
+  return algorithm ? constant(context, algorithm, state) : 'HS256';
+}
+
 function operationValue(context, value, state) {
+  if (value?.jwtOptions) return jwtSigningAlgorithm(context, value.argument, state);
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
   if (value && Object.hasOwn(value, 'field')) {
     const raw = value.allowString ? constant(context, value.argument, state) : undefined;
