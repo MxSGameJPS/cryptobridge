@@ -268,3 +268,9 @@ CI #366 (47730487406) completed the Node 22/24, CBOM schema and PQ reference job
 ## License decision
 
 On 2026-12-06 the maintainer explicitly authorized Apache-2.0, including commercial use. LICENSE and NOTICE preserve the standard legal text and project attribution. The first npm publication is planned at the end of Phase 1 after acceptance and explicit authorization; the manifests remain private. Phase 2 begins with Python. Licensing and publication are separate decisions. Third-party provenance review and final archive validation remain necessary.
+
+
+## CB-02 generated-key integration
+
+CI #972 (47943246363) passed all ten validation jobs for `5bbaf2c`. Packaging was skipped. The scanner and test blobs are carried unchanged onto `239c9ea`; documentation preserves the combined revision's existing text. Fresh combined CI and main packaging are required. No new probe verdicts, release or Phase 2 work are claimed.
+

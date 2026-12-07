@@ -107,3 +107,5 @@ A versão atual é experimental. A proposta de longo prazo inclui descoberta sem
 [GitHub — MxSGameJPS](https://github.com/MxSGameJPS)
 
 *Build software prepared for cryptographic change.*
+
+Selected Ed25519 and ML-KEM operations now retain algorithm evidence from bounded literal synchronous key generation. Other key sources remain unresolved. Branch CI #972 passed; combined validation remains pending.

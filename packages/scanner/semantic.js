@@ -1042,6 +1042,38 @@ function plainOptions(record) {
   return true;
 }
 
+function generatedKeyType(context, key, role) {
+  if (!key) return;
+  let member = memberAccess(key);
+  if (!member || member.name !== role) return;
+  const generation = ts.isIdentifier(member.receiver)
+    ? singleUseBuilder(context, member.receiver) : member.receiver;
+  if (!generation || !ts.isCallExpression(generation) || generation.questionDotToken ||
+      generation.arguments.length !== 1) return;
+  const binding = directBinding(context, generation.expression);
+  if (!cryptoBinding(binding) || binding.method !== 'generateKeyPairSync') return;
+  const type = generation.arguments[0];
+  if (ts.isStringLiteral(type) && ['ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024'].includes(type.text)) return type.text;
+}
+
+function generatedKeyEvidence(context, binding, call) {
+  if (!cryptoBinding(binding) || call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
+  const args = call.arguments;
+  if (['sign', 'verify'].includes(binding.method)) {
+    const signing = binding.method === 'sign';
+    if (args.length !== (signing ? 3 : 4) || args[0].kind !== ts.SyntaxKind.NullKeyword) return;
+    if (generatedKeyType(context, args[2], signing ? 'privateKey' : 'publicKey') === 'ed25519') {
+      return algorithmEvidence('ed25519');
+    }
+  }
+  if (['encapsulate', 'decapsulate'].includes(binding.method)) {
+    const encapsulating = binding.method === 'encapsulate';
+    if (args.length !== (encapsulating ? 1 : 2)) return;
+    const type = generatedKeyType(context, args[0], encapsulating ? 'publicKey' : 'privateKey');
+    if (type?.startsWith('ml-kem-')) return algorithmEvidence(type);
+  }
+}
+
 function rsaGenerationParameters(binding, args, algorithm) {
   if (algorithm !== 'RSA' || args.some(ts.isSpreadElement)) return;
   let options;
@@ -1294,6 +1326,10 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           const state = evidenceState();
           const raw = operationValue(context, value, state);
           const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
+          if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
+            const keyEvidence = generatedKeyEvidence(context, binding, node);
+            if (keyEvidence) Object.assign(evidence, keyEvidence);
+          }
           const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm);
           if (parameters) evidence.parameters = { ...evidence.parameters, ...parameters };
           operations.push({
