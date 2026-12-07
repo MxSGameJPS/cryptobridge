@@ -179,3 +179,20 @@ test('review CB-10 base policy blocks weak signatures without treating generic c
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('review CB-14 definite policy block dominates a possible blocked candidate', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-mixed-evidence-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'app.js'), "import { createHash } from 'node:crypto'; let name = 'sha256'; if (flag) { name = 'md5'; } else { name = 'sha256'; } createHash(name); createHash('md5');");
+    const result = run('check', root, '--policy', policy, '--strict');
+    assert.equal(result.code, 1, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.check.outcome, 'blocked');
+    assert.equal(report.blockedOperations.length, 1);
+    assert.equal(report.possibleBlockedOperations.length, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
