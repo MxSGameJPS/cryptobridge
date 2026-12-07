@@ -234,3 +234,26 @@ test('entry-budget exhaustion cannot produce a successful policy gate', async ()
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('an incomplete directory listing cannot pass either policy mode', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-enumeration-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'a.js'), "require('crypto').createHash('md5');");
+    const check = (...flags) => run('check', root, '--policy', policy, ...flags);
+    for (const mode of ['--strict', '--investigative']) {
+      const result = check(mode, '--max-enumerated-entries', '1');
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.coverage.enumerationLimitReached, true);
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+    }
+    assert.equal(check('--max-enumerated-entries', '2').code, 1);
+    for (const value of ['0', '50001', '1.5', '-1']) assert.equal(check('--max-enumerated-entries', value).code, 3);
+    assert.equal(check('--max-enumerated-entries', '1', '--max-enumerated-entries', '2').code, 3);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
