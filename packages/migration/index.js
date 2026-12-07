@@ -1,4 +1,5 @@
 const guidance = new Map([
+  ['none', 'Investigate unsigned JOSE token configuration and trust boundaries before any reviewed migration.'],
   ['P-256', 'Identify signing or key agreement usage before considering protocol-specific alternatives.'],
   ['RSA', 'Identify signing, encryption or key transport usage and evaluate protocol-specific alternatives.'],
   ['Ed25519', 'Review signature interoperability and post-quantum requirements.'],
