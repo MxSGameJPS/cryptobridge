@@ -1,5 +1,5 @@
 import type { Finding, Operation, Coverage } from '../scanner/index.js';
-import type { EvidenceStatus } from '../policy/index.js';
+import type { EvidenceStatus, PossibleAlgorithmStatus } from '../policy/index.js';
 import type { Inventory } from '../inventory/index.js';
 
 export interface Report {
@@ -8,7 +8,7 @@ export interface Report {
   policyBaseVersion?: string;
   policySha256?: string | null;
   findings: (Finding & { status?: EvidenceStatus })[];
-  operations: (Operation & { status?: EvidenceStatus })[];
+  operations: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
   coverage?: Coverage;
   skipped?: string[];
   semanticSkipped?: { file: string; reason: string }[];
