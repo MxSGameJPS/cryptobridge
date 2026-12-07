@@ -48,3 +48,30 @@ test('review OK-23 resolves unique TypeScript extension substitutions without gu
   assert.equal(analyze('app.ts', code, { ...files, 'config.tsx': "export const name = 'sha256';" }).algorithm, null);
   assert.equal(analyze('app.mjs', code.replace('./config.js', './config'), { 'config.js': files['config.ts'] }).algorithm, null);
 });
+
+test('named TypeScript reexports use the same bounded extension substitution as imports', () => {
+  const code = "import { createHash } from 'node:crypto'; import { name } from './barrel.js'; createHash(name);";
+  const files = {
+    'barrel.ts': "export { digest as name } from './middle.js';",
+    'middle.ts': "export { algorithm as digest } from './config.js';",
+    'config.ts': "export const algorithm = 'md5';"
+  };
+  const resolved = analyze('app.ts', code, files);
+  assert.equal(resolved.algorithm, 'MD5');
+  assert.deepEqual(resolved.valueSources, ['barrel.ts', 'config.ts', 'middle.ts']);
+  assert.equal(analyze('app.ts', code, {
+    ...files, 'config.tsx': "export const algorithm = 'sha256';"
+  }).algorithm, null);
+  assert.equal(analyze('app.ts', code, {
+    ...files, 'middle.ts': "export { algorithm as digest } from './config';"
+  }).algorithm, null);
+  assert.equal(analyze('app.ts', code, {
+    ...files, 'middle.ts': "export { algorithm as digest } from '../config.js';"
+  }).algorithm, null);
+  assert.equal(analyze('app.ts', code, {
+    ...files, 'middle.ts': "export { name as digest } from './barrel.js';"
+  }).algorithm, null);
+  assert.equal(analyze('app.ts', code, {
+    ...files, 'config.js': "export const algorithm = 'sha256';"
+  }).algorithm, 'SHA-256');
+});
