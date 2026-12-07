@@ -596,6 +596,9 @@ function familyOf(raw, binding) {
     if (['createCipheriv', 'createDecipheriv', 'createCipher', 'createDecipher'].includes(method)) {
       return /^(?:AES-|DES$|3DES$|RC4$|Blowfish$|ChaCha20)/.test(family ?? '') ? family : undefined;
     }
+    if (['generateKeyPair', 'generateKeyPairSync', 'createECDH'].includes(method)) {
+      return /^(?:P-(?:256|384|521)|RSA|Ed25519|X25519|DSA|DH|ML-KEM|ML-DSA|SLH-DSA)$/.test(family ?? '') ? family : undefined;
+    }
   }
   return family;
 }
