@@ -284,3 +284,27 @@ test('partial Yarn lockfile evidence cannot clear a policy gate', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('partial pnpm package evidence cannot clear a policy gate', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-pnpm-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\npackages:\n  jose@5.1.2: {}\nsnapshots:\n  jose@5.1.2: {}\n");
+    const source = join(root, 'app.js');
+    await writeFile(source, "require('crypto').createHash('sha256');");
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode);
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.check.outcome, 'inconclusive');
+      assert.equal(report.inventory.lockfilePackages[0].file, 'pnpm-lock.yaml');
+      assert.equal(report.inventory.graph, null);
+    }
+    await writeFile(source, "require('crypto').createHash('md5');");
+    assert.equal(run('check', root, '--policy', policy).code, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
