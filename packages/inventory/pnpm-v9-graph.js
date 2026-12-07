@@ -2,6 +2,8 @@ import { selectorTraces } from './yarn-classic-graph.js';
 
 const namePattern = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/;
 const versionPattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const rangePattern = /^[0-9v.*^~<>=| +\-]{1,100}$/;
+const excludedMetadata = new Set(['peerDependencies', 'peerDependenciesMeta', 'cpu', 'os', 'libc', 'engines', 'conditions']);
 const rootKinds = ['dependencies', 'devDependencies', 'optionalDependencies'];
 const scope = 'root manifest matched to pnpm root importer and plain snapshot keys; not installed paths, peer contexts, workspace membership or verified semver satisfaction';
 
@@ -69,7 +71,7 @@ function rootImporter(lines, manifest) {
     if (!declared || typeof declared !== 'object' || Array.isArray(declared)) return undefined;
     for (const [name, specifier] of Object.entries(declared)) {
       const record = importer.get(section + ':' + name);
-      const target = record && typeof specifier === 'string' && record.specifier === specifier ?
+      const target = record && typeof specifier === 'string' && rangePattern.test(specifier) && record.specifier === specifier ?
         exact(name, record.version) : null;
       if (typeof specifier !== 'string') continue;
       const id = name + '@' + specifier;
@@ -138,7 +140,11 @@ export function pnpmTraces(source, manifest, known) {
     const identity = packageIdentity(key);
     const metadata = packages.get(key);
     if (!identity || !metadata || key.length > 320 ||
-        metadata.lines.some(line => /^    (?:peerDependencies|peerDependenciesMeta|cpu|os|libc|engines|conditions):/.test(line))) {
+        metadata.lines.some(line => {
+          if (!/^    \S/.test(line)) return false;
+          const field = mapping(line, 4);
+          return !field || excludedMetadata.has(field.key);
+        })) {
       unsupportedRecords++;
       continue;
     }
