@@ -30,6 +30,7 @@ try {
   assert.deepEqual(observed, expected);
   assert.deepEqual(result.resolved, []);
   assert.equal(result.graph, null);
+  assert.equal(result.lockfileGraphs, undefined);
   assert.ok(result.warnings.includes('Bun text v1 lockfile package evidence only; dependency graph unavailable'));
   assert.doesNotMatch(JSON.stringify(result), /https?:\/\/|sha512-/);
   console.log(JSON.stringify({
@@ -40,6 +41,7 @@ try {
     bytes: source.length,
     expected,
     observed,
+    graphDeclined: true,
     coverage: 'partial'
   }, null, 2));
 } finally {
