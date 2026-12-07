@@ -71,8 +71,9 @@ export function dependencyGraph(lock) {
       continue;
     }
     if (links.has(location)) continue;
+    const nested = location.indexOf('/node_modules/');
     const installed = location.startsWith('node_modules/') ||
-      [...workspaces].some(workspace => location.startsWith(workspace + '/node_modules/'));
+      (nested > 0 && workspaces.has(location.slice(0, nested)));
     if (location && (!safeLocation(location) || (!installed && !workspaces.has(location)) || metadata.link)) {
       unsupported.push(safeLocation(location) ? location : '[unsafe package location]');
       continue;
