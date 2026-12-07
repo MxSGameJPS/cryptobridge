@@ -10,7 +10,7 @@ export function fileRole(file, kind) {
   return 'source';
 }
 
-export function lexicalFindings(file, source, limit, role) {
+export function lexicalFindings(file, source, limit, role, expired = () => false) {
   const patterns = rules.map(({ algorithm, pattern }) => ({
     algorithm, pattern: new RegExp(pattern.source, pattern.flags + 'g')
   }));
@@ -19,6 +19,7 @@ export function lexicalFindings(file, source, limit, role) {
   let offset = 0;
   for (const text of source.split('\n')) {
     line++;
+    if ((line & 127) === 0 && expired()) return { findings, truncated: true, reason: 'time-limit' };
     for (const { algorithm, pattern } of patterns) {
       pattern.lastIndex = 0;
       let match;
@@ -35,7 +36,7 @@ export function lexicalFindings(file, source, limit, role) {
   return { findings, truncated: false };
 }
 
-export function classifyFindings(source, parsed, findings) {
+export function classifyFindings(source, parsed, findings, expired = () => false) {
   if (!parsed || !findings.length) return;
   findings.sort((a, b) => a.offset - b.offset);
   function mark(start, end, kind) {
@@ -57,7 +58,7 @@ export function classifyFindings(source, parsed, findings) {
   const trailing = new Set();
   let visited = 0;
   while (pending.length) {
-    if (++visited > 100000) return;
+    if (++visited > 100000 || ((visited & 255) === 0 && expired())) return;
     const node = pending.pop();
     if (!leading.has(node.pos)) {
       leading.add(node.pos);
