@@ -13,7 +13,7 @@
     <h1>Using CryptoBridge without the scanner</h1>
     <p>If you only need the native cryptographic bridge in a Node.js application, there is no reason to install a source-code parser. The runtime preview contains the same bridge and native provider as the full toolkit, with no npm dependencies. It is built from the shared sources rather than maintained as a separate copy.</p>
     <h2>Install a local preview</h2>
-    <p>Download the runtime archive and its checksum from a successful preview workflow. Verify the checksum and revision before installing it in an isolated test project. The archive is private, experimental and not published to npm.</p>
+    <p>Download the runtime archive and its checksum from a successful preview workflow. Verify the checksum and revision before installing it in an isolated test project. The archive is licensed under Apache-2.0 and contains LICENSE and NOTICE. Its manifest remains private; it is experimental and not published to npm.</p>
     <pre><code>npm install --ignore-scripts ./cryptobridge-runtime-research-0.1.0.tgz</code></pre>
     <h2>Try a signature</h2>
     <pre><code>import { createBridge } from 'cryptobridge-runtime-research';
