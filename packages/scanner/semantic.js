@@ -268,7 +268,7 @@ function importedConstant(declaration, file, lookup) {
   const target = relativeSourceTarget(file, statement?.moduleSpecifier);
   if (!target) return;
   const name = (declaration.propertyName ?? declaration.name).text;
-  if (lookup.exported) return lookup.exported(target, name);
+  if (lookup.exported) return lookup.exported(lookup.typescriptTarget?.(file, target) ?? target, name);
   const context = lookup(target);
   if (!context) return;
   const initializer = exportedConstant(context, name);
@@ -609,11 +609,42 @@ function orderedRecordValue(context, node, name, state) {
   return selected;
 }
 
+function literalEnumMember(context, object, name, state) {
+  if (!object || !ts.isIdentifier(object) || !ts.isExternalModule(context.parsed)) return;
+  const symbol = context.checker.getSymbolAtLocation(object);
+  const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+  if (!declaration || !ts.isEnumDeclaration(declaration) || declaration.parent !== context.parsed ||
+      declaration.modifiers?.length || declaration.getStart() >= object.getStart() ||
+      declaration.members.length > 64) return;
+  const refs = recordReferences(context)?.get(symbol);
+  if (!refs || refs.length !== 2 || !refs.includes(declaration.name) || !refs.includes(object)) return;
+  const access = recordAccess(object);
+  if (access?.name !== name) return;
+  const call = access.access.parent;
+  if (!ts.isCallExpression(call) || !call.arguments.includes(access.access) ||
+      call.questionDotToken || call.arguments.some(ts.isSpreadElement) ||
+      !ts.isExpressionStatement(call.parent) || call.parent.parent !== context.parsed) return;
+  const binding = callee(context, call.expression);
+  const operation = binding && argumentsFor(binding, call.arguments);
+  if (!operation?.values.some(value => value === access.access)) return;
+  const names = new Set();
+  let selected;
+  for (const member of declaration.members) {
+    if (--state.remaining < 0 || (!ts.isIdentifier(member.name) && !ts.isStringLiteral(member.name)) ||
+        names.has(member.name.text) || ['__proto__', 'prototype', 'constructor'].includes(member.name.text)) return;
+    names.add(member.name.text);
+    const value = stringLiteralValue(member.initializer);
+    if (value === undefined) return;
+    if (member.name.text === name) selected = value;
+  }
+  return selected;
+}
+
 function recordProperty(context, object, name, state, depth = 0) {
   if (name === '__proto__' || name === 'constructor' || name === 'prototype') return;
   const record = localRecord(context, object, state, depth);
   if (record) return constant(context, property(record, name), state, depth + 1);
-  return orderedRecordValue(context, object, name, state);
+  return literalEnumMember(context, object, name, state) ?? orderedRecordValue(context, object, name, state);
 }
 
 function joinedStrings(left, right) {
@@ -1125,6 +1156,14 @@ export function createSourceResolver(sources, expired = () => false) {
     return context;
   }
 
+  lookup.typescriptTarget = (file, target) => {
+    if (!/\.(?:ts|tsx|mts|cts)$/i.test(file) || sources.has(target)) return target;
+    const extensions = /\.js$/i.test(target) ? ['.ts', '.tsx'] :
+      /\.mjs$/i.test(target) ? ['.mts'] : /\.cjs$/i.test(target) ? ['.cts'] : [];
+    const candidates = extensions.map(extension => target.replace(/\.[^.]+$/, extension))
+      .filter(candidate => sources.has(candidate));
+    return candidates.length === 1 ? candidates[0] : target;
+  };
   lookup.exported = (target, name, trail = new Set()) => {
     const id = JSON.stringify([target, name]);
     if (expired() || trail.size >= 8 || trail.has(id)) return;
