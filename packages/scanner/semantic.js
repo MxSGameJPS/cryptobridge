@@ -12,7 +12,14 @@ const algorithms = new Map([
   ['md5', 'MD5'], ['sha1', 'SHA-1'], ['sha-1', 'SHA-1'],
   ['sha256', 'SHA-256'], ['sha-256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha-384', 'SHA-384'], ['sha512', 'SHA-512'], ['sha-512', 'SHA-512'],
   ['ml-kem-512', 'ML-KEM'], ['ml-kem-768', 'ML-KEM'], ['ml-kem-1024', 'ML-KEM'],
-  ['ml-dsa-44', 'ML-DSA'], ['ml-dsa-65', 'ML-DSA'], ['ml-dsa-87', 'ML-DSA']
+  ['ml-dsa-44', 'ML-DSA'], ['ml-dsa-65', 'ML-DSA'], ['ml-dsa-87', 'ML-DSA'],
+  ['p-384', 'P-384'], ['secp384r1', 'P-384'], ['p-521', 'P-521'], ['secp521r1', 'P-521'],
+  ['dsa', 'DSA'], ['dh', 'DH'], ['des', 'DES'], ['des3', '3DES'], ['rc4', 'RC4'], ['rc4-40', 'RC4'],
+  ['bf', 'Blowfish'], ['blowfish', 'Blowfish'], ['chacha20', 'ChaCha20'], ['chacha20-poly1305', 'ChaCha20-Poly1305'],
+  ['aes-ecb', 'AES-ECB'], ['aes-ctr', 'AES-CTR'], ['aes-ccm', 'AES-CCM'], ['aes-kw', 'AES-KW'],
+  ['pbkdf2', 'PBKDF2'], ['hkdf', 'HKDF'], ['scrypt', 'scrypt'],
+  ['sha224', 'SHA-224'], ['sha-224', 'SHA-224'], ['sha3-256', 'SHA3-256'], ['sha3-512', 'SHA3-512'],
+  ['rsa-sha1', 'SHA-1'], ['rsa-sha256', 'SHA-256'], ['rsa-sha384', 'SHA-384'], ['rsa-sha512', 'SHA-512']
 ]);
 
 function moduleName(node) {
@@ -569,11 +576,35 @@ function concatenateStrings(left, right, state) {
   return joinedStrings(alternatives[0], alternatives[1]);
 }
 
-function algorithmEvidence(raw) {
-  if (typeof raw === 'string') return { algorithm: algorithms.get(raw.toLowerCase()) ?? null };
+function familyOf(raw, binding) {
+  if (typeof raw !== 'string') return;
+  const name = raw.toLowerCase();
+  let family = algorithms.get(name);
+  if (!family) {
+    const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
+    if (aes) family = 'AES-' + aes[2].toUpperCase();
+    else if (/^des-ede(?:3)?(?:-(?:cbc|ecb|cfb|ofb))?$/.test(name)) family = '3DES';
+    else if (/^des-(?:cbc|ecb|cfb|ofb)$/.test(name)) family = 'DES';
+    else if (/^bf-(?:cbc|ecb|cfb|ofb)$/.test(name)) family = 'Blowfish';
+  }
+  if (cryptoBinding(binding)) {
+    const method = binding.method;
+    const digest = /^(?:MD5|SHA-\d+|SHA3-\d+)$/.test(family ?? '');
+    if (['createHash', 'hash', 'createHmac', 'pbkdf2', 'pbkdf2Sync', 'hkdf', 'hkdfSync', 'createSign', 'createVerify', 'sign', 'verify'].includes(method)) {
+      return digest ? family : undefined;
+    }
+    if (['createCipheriv', 'createDecipheriv', 'createCipher', 'createDecipher'].includes(method)) {
+      return /^(?:AES-|DES$|3DES$|RC4$|Blowfish$|ChaCha20)/.test(family ?? '') ? family : undefined;
+    }
+  }
+  return family;
+}
+
+function algorithmEvidence(raw, binding) {
+  if (typeof raw === 'string') return { algorithm: familyOf(raw, binding) ?? null };
   if (!raw?.alternatives) return { algorithm: null };
   const families = raw.alternatives.map(value =>
-    typeof value === 'string' ? algorithms.get(value.toLowerCase()) : undefined);
+    familyOf(value, binding));
   const possibleAlgorithms = [...new Set(families.filter(Boolean))].sort();
   return {
     algorithm: null,
@@ -759,19 +790,40 @@ function operationArguments(binding, args) {
     }
     return;
   }
-  const purpose = {
-    createHash: 'hash', createHmac: 'mac', createECDH: 'key-agreement',
-    generateKeyPair: 'key-generation', generateKeyPairSync: 'key-generation',
-    createSign: 'signature-digest', createVerify: 'verification-digest'
+  if (!cryptoBinding(binding)) return;
+  const positions = {
+    createHash: ['hash', 0], hash: ['hash', 0], createHmac: ['mac', 0],
+    createECDH: ['key-agreement', 0],
+    generateKeyPair: ['key-generation', 0], generateKeyPairSync: ['key-generation', 0],
+    createSign: ['signature-digest', 0], createVerify: ['verification-digest', 0],
+    sign: ['signature', 0], verify: ['verification', 0],
+    createCipheriv: ['encryption', 0], createDecipheriv: ['decryption', 0],
+    createCipher: ['encryption', 0], createDecipher: ['decryption', 0],
+    pbkdf2: ['key-derivation', 4], pbkdf2Sync: ['key-derivation', 4],
+    hkdf: ['key-derivation', 0], hkdfSync: ['key-derivation', 0],
+    scrypt: ['key-derivation', null], scryptSync: ['key-derivation', null],
+    publicEncrypt: ['encryption', null], privateDecrypt: ['decryption', null],
+    privateEncrypt: ['private-key-operation', null], publicDecrypt: ['public-key-operation', null],
+    createDiffieHellman: ['key-agreement', null], createDiffieHellmanGroup: ['key-agreement', null],
+    getDiffieHellman: ['key-agreement', null], diffieHellman: ['key-agreement', null],
+    encapsulate: ['encapsulation', null], decapsulate: ['decapsulation', null]
   };
-  if (!Object.hasOwn(purpose, method)) return;
-  let value = args[0];
+  if (!Object.hasOwn(positions, method)) return;
+  const [purpose, index] = positions[method];
+  let value = index === null ? undefined : args[index];
   if ((method === 'generateKeyPair' || method === 'generateKeyPairSync') &&
       value && ts.isStringLiteral(value) && value.text === 'ec') value = { argument: args[1], field: 'namedCurve' };
-  return { purpose: purpose[method], values: [value] };
+  const values = [value];
+  if (['pbkdf2', 'pbkdf2Sync', 'hkdf', 'hkdfSync'].includes(method)) {
+    values.unshift({ fixed: method.startsWith('pbkdf2') ? 'PBKDF2' : 'HKDF' });
+  } else if (['scrypt', 'scryptSync'].includes(method)) {
+    values[0] = { fixed: 'scrypt' };
+  }
+  return { purpose, values };
 }
 
 function operationValue(context, value, state) {
+  if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
   if (value && Object.hasOwn(value, 'field')) {
     const raw = value.allowString ? constant(context, value.argument, state) : undefined;
     return raw !== undefined ? raw : recordProperty(context, value.argument, value.field, state);
@@ -836,7 +888,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0) {
         } finally {
           state.sources = previousSources;
         }
-        const evidence = algorithmEvidence(raw);
+        const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
         return {
           ...evidence,
           ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && sources.length
@@ -904,7 +956,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
-          const evidence = algorithmEvidence(raw);
+          const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,
