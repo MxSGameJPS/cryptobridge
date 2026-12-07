@@ -76,6 +76,12 @@ export function migrationWorklist(report) {
     lexicalOnly,
     lexicalContexts,
     dependencies,
+    ...(report.inventory?.lockfilePackages ? {
+      lockfilePackages: report.inventory.lockfilePackages.map(item => ({
+        name: item.name, version: item.version, file: item.file,
+        action: 'Review lockfile evidence and confirm the actual dependency path before migration.'
+      }))
+    } : {}),
     incomplete: Boolean(incomplete),
     note: 'Review worklist only. No automatic replacements, key changes or production deployment. Priority reflects evidence and explicit policy, not vulnerability severity.'
   };
