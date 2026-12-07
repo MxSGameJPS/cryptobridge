@@ -1,4 +1,4 @@
-import type { Finding, Operation, Coverage } from '../scanner/index.js';
+import type { Finding, Operation, Coverage, ScopeExclusion, UnsupportedFile } from '../scanner/index.js';
 import type { EvidenceStatus, PossibleAlgorithmStatus } from '../policy/index.js';
 import type { Inventory } from '../inventory/index.js';
 
@@ -10,6 +10,8 @@ export interface Report {
   findings: (Finding & { status?: EvidenceStatus })[];
   operations: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
   coverage?: Coverage;
+  scopeExclusions?: ScopeExclusion[];
+  unsupportedFiles?: UnsupportedFile[];
   skipped?: string[];
   lexicalSkipped?: { file: string; reason: string }[];
   semanticSkipped?: { file: string; reason: string }[];
@@ -19,6 +21,7 @@ export interface Report {
   check?: {
     mode: 'strict' | 'investigative';
     incomplete: boolean;
+    scopeLimited?: boolean;
     unresolvedOperations: number;
     lexicalOnlyFindings: number;
     lexicalOnlyFamilies: string[];
