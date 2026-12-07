@@ -1,0 +1,38 @@
+# Claude review remediation — Phase 1
+
+Baseline: `0c7e200d078e40b771cfe391a1d1371a4993b523`.
+Original assessment and probes: [claude-opus.md](claude-opus.md), [evidence](claude-opus-evidence/).
+Review import: `b2a1ae0f62e37419f64790b822c4ed80e89ccb2c`.
+
+No feature expansion beyond remediation until all findings have a documented disposition and relevant regression evidence. Preserve the original report unchanged. A disposition may be a correction, a documented design decision backed by evidence, or a residual risk requiring owner acceptance. No claim of independent audit or complete security.
+
+| ID | Original severity | Status | Acceptance criteria / remaining work |
+|---|---|---|---|
+| CB-01 | High | Open | Reproduce and cover inline require, literal member access, safe aliases, dynamic imports and Web Crypto receiver variants; negative shadowing and mutation tests. |
+| CB-02 | High | Open | Expand Node crypto operation signatures and algorithm families, distinguish 3DES from DES, retain unknown key-dependent algorithms; inventory own runtime without claiming dynamic values. |
+| CB-03 | High | Open | JWT none, HS and EC identifiers; explicit/default and verification semantics; jose and relevant library adapters; no invented algorithm. |
+| CB-04 | Medium-high | Partial — CI pending | Strict check reports unresolved operations and unmatched lexical evidence as inconclusive; default investigative mode retained. Unsupported operations and omitted source formats still require CB-01/02/03/06. |
+| CB-05 | Medium | Implemented — CI pending | Definite blocked evidence dominates incomplete coverage in check; structured outcome; check execution/configuration errors return 3; absent root manifest does not mask the source gate. Test compatibility; keep inventory notice visible. |
+| CB-06 | Medium | Open | Include .mts/.cts, record excluded paths and unsupported source formats; avoid silent nested directory exclusion; explicit coverage semantics and framework fixtures. |
+| CB-07 | Medium | Open | Count occurrences within bounds; classify comments, strings, declarations and test sources without conflating lexical evidence with operation certainty. |
+| CB-08 | Medium | Partial — CI pending | 2,000 findings/operations per file, 10,000 per scan independently; mark truncated evidence. Re-run flood and cross-import probes; address cache churn, output/resource/time budgets and isolation. |
+| CB-09 | Medium | Open | Establish ECDSA encoding and malleability contract; trusted provider validation; key lifecycle documentation and interoperable negative tests. Do not assume provider freezing proves trust or change KEM implicit rejection. |
+| CB-10 | Low-medium | Open | Expand policy families and context-aware risk semantics; retain explicit overrides and avoid universal blocking without context. |
+| CB-11 | Low | Open | Enrich CBOM with provenance and known parameters only, validate JSON/XML independently; distinguish family grouping from full operation identity and avoid invented properties. |
+| CB-12 | Low | Open | Expand package coverage, npm workspace graph; assess other package managers against scope and tests. |
+| CB-13 | Low | Open | Test platform filesystem behavior, reduce absolute path exposure; document residual race limitations rather than assert elimination without proof. |
+| CB-14 | Low | Partial — CI pending | Evidence ceilings and strict gate regressions added; remaining depth/entry/source-byte/symlink tests, adversarial corpus, fuzzing, Wycheproof and additional independent vectors. |
+| CB-15 | Informational | Open | Pin schema digests and lock validation tool dependency tree; verify CI provenance. |
+| CB-16 | Informational | Owner decision required | Select recognized license with explicit owner consent to its grants, check third-party provenance, apply LICENSE and attribution consistently to source and runtime archives; no npm publication. |
+
+## First remediation batch
+
+- Scanner limits: `f53a1781`, `a8b18653`, `9daeef7a`, `b731ed41`; regression tests `7383aa7d`.
+- Gate behavior: `56cf00c5`; regressions `b42d08b4`; public report types `2985ca21`.
+- Documentation: `924896f0`, `89368c9a`, `3c55c154`, `4d778b15`.
+
+The review branch must pass CI before integration. After integration, main must pass packaging and strict type checks. Re-run original probes against a pinned revision and record actual outcomes; do not count an implemented change as independently revalidated.
+
+## License decision
+
+Apache-2.0 is the existing proposal, not an effective grant. It permits commercial use. A noncommercial restriction would not meet the Open Source Definition. Owner confirmation is required before changing the legal grant. Keep the packages private for publication until explicitly authorized; license and publication are separate decisions.
