@@ -18,7 +18,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 | CB-08 | Medium | Partial — regression verified | CI #453 passed resource assertions and original P-01–08 probes. P-04 669 ms/345 MiB, P-05 406 ms/277 MiB, P-08 1754 ms/483 MiB with operation-limit (partial); synthetic flood 126.7 ms/139780 KiB peak RSS, 10000 findings, 1226210 JSON bytes. Different OS and runner from original review; no controlled speedup claim. Remaining: externally enforced process/output limits and residual complex import cases. |
 | CB-09 | Medium | Partial — CI pending | Explicit DER/P1363 and opt-in P1363 low-S signing/verification implemented; same-signature high-S regression, Node/Web Crypto interoperability and provider contract/output/dispatch checks added. Key exportability and lifecycle limits documented. Custom providers remain trusted code; hybrid protocols, versioned artifacts, non-extractable key storage and rotation remain roadmap work rather than an unreviewed protocol change. KEM rejection unchanged. |
 | CB-10 | Low-medium | Implemented — CI pending | Base 0.6.0 separates advisory family risk and action; blocks weak signature/verification digests and unsigned JOSE, not all generic hashes. Explicit custom families with validated names and contextual rules, deterministic override precedence and candidate uncertainty preserved. G-12/G-13 semantics covered by regression tests. Scanner recognition remains separate; original probe revalidation pending. |
-| CB-11 | Low | Open | Enrich CBOM with provenance and known parameters only, validate JSON/XML independently; distinguish family grouping from full operation identity and avoid invented properties. |
+| CB-11 | Low | Partial — CI pending | AES and PQ name-derived parameter sets, known curves/modes, purpose/role-aware grouping and references, exporter/scanner/policy provenance, opt-in relative occurrences and document identity. Unresolved evidence grouped by purpose without fake assets. Expanded independent XML projection and schema fixture; remaining broader parameter inference (including RSA key lengths), target component identity when known and original probe revalidation. |
 | CB-12 | Low | Open | Expand package coverage, npm workspace graph; assess other package managers against scope and tests. |
 | CB-13 | Low | Open | Test platform filesystem behavior, reduce absolute path exposure; document residual race limitations rather than assert elimination without proof. |
 | CB-14 | Low | Partial — CI pending | Evidence ceilings and strict gate regressions added; remaining depth/entry/source-byte/symlink tests, adversarial corpus, fuzzing, Wycheproof and additional independent vectors. |
@@ -75,6 +75,12 @@ The review branch must pass CI before integration. After integration, main must 
 - CI #464 (47816787192): Node 24 133/133, Node 22 131 passed and 2 skipped; CBOM/PQ passed. Integrated CB-09 at `2c037030` after branch CI; main packaging requires verification.
 - Base policy 0.6.0: `80f7a73b`; contextual custom policy: `1d970efd`, `e935544c`; type contracts and migration: `f931e82f`, `2b76cfa7`, `c7cffcd8`, `8894781b`.
 - Regression tests: `d9b577ce`, `ce2767a0`. Explicit family declarations preserve typo rejection. Custom configuration can override inherited rules; no security-purpose inference from generic hashes, no CVSS claim, no scanner extension from policy declarations.
+
+## Ninth remediation batch (CB-11)
+
+- CI #480 (47817889758) passed CB-10 branch validation; integrated `fc154f02` into main. Main packaging must be verified separately.
+- Discovery parameter evidence `54d4e296`; enriched JSON/XML export `f17cfe4f`, `ddfed347`, `a1d36bda`, `9923fd23`; contracts and CLI updated; independent XML readback and enriched fixture `b964f278`, `f961b219`, `ef6b4511`; new regressions `f52aa13a`.
+- Default exports remain deterministic and omit paths. UUID/timestamp are opt-in; target component identity and unknown parameters are not invented. New references distinguish family, known parameters, purpose and role, not individual key instances. Original report remains untouched.
 
 ## Validation update
 
