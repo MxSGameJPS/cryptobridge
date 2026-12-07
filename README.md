@@ -20,7 +20,7 @@ Its purpose is not to invent cryptographic primitives or claim that any particul
 
 | Module | Research preview |
 | --- | --- |
-| Scanner | Lexical indicators, selected ESM, CommonJS and Web Crypto calls, and explicit local constant imports, bounded helpers, wrappers, configuration reads and limited string-assignment flow including simple if/else joins and direct local configuration field writes through bounded const alias groups and simple conditional joins across validated aliases |
+| Scanner | Lexical indicators, selected ESM, CommonJS and Web Crypto calls, and explicit local constant imports, bounded helpers, wrappers, configuration reads and limited string-assignment flow including simple if/else joins and direct local configuration field writes through bounded const alias groups and simple conditional joins across validated aliases and explicit possible-algorithm evidence |
 | Inventory | Selected declarations, resolved npm lockfile entries and shortest dependency traces |
 | Policy | Versioned review classifications and explicit custom policies |
 | Migration | Evidence-based review worklists; approval required |
