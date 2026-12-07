@@ -1,5 +1,12 @@
 export interface SourceLocation { file: string; line: number; column: number }
-export interface Finding extends SourceLocation { algorithm: string; confidence: 'lexical' }
+export type LexicalContext = 'comment' | 'string' | 'identifier' | 'code' | 'unknown';
+export type FileRole = 'source' | 'test' | 'declaration' | 'markup' | 'configuration';
+export interface ScopeExclusion { path: string; reason: 'symbolic-link' | 'explicit' | 'infrastructure' | 'generated-directory' | 'test-source' }
+export interface UnsupportedFile { file: string; extension: string; kind: 'source-format' | 'configuration' }
+export interface ScanOptions { exclude?: string[]; includeTests?: boolean }
+export interface Finding extends SourceLocation {
+  algorithm: string; confidence: 'lexical'; context?: LexicalContext; fileRole?: FileRole;
+}
 export interface Operation extends SourceLocation {
   algorithm: string | null;
   possibleAlgorithms?: string[];
@@ -15,6 +22,7 @@ export interface Operation extends SourceLocation {
 export interface Coverage {
   filesRead: number; filesParsed: number; entriesVisited: number;
   excludedDirectories: number; symbolicLinks: number; truncated: boolean; sourceBytes: number;
+  unsupportedSources?: number; configurationFiles?: number; otherFiles?: number;
 }
 export interface ScanResult {
   findings: Finding[];
@@ -23,5 +31,7 @@ export interface ScanResult {
   lexicalSkipped: { file: string; reason: string }[];
   semanticSkipped: { file: string; reason: string }[];
   coverage: Coverage;
+  scopeExclusions: ScopeExclusion[];
+  unsupportedFiles: UnsupportedFile[];
 }
-export function scan(root: string): Promise<ScanResult>;
+export function scan(root: string, options?: ScanOptions): Promise<ScanResult>;
