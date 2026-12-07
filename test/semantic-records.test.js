@@ -234,3 +234,67 @@ test('rejects alias groups exceeding the supported binding limit', () => {
     "createHash(a7.name);"
   ]), [null, null]);
 });
+
+test('joins identical field assignments and preserves earlier snapshots', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha1', other: 'md5' };",
+    "const settings = config;",
+    "const snapshot = settings.name;",
+    "createHash(config.name);",
+    "if (flag) { settings.name = 'sha256'; } else settings['name'] = 'sha256';",
+    "createHash(config.name);",
+    "createHash(settings.name);",
+    "createHash(snapshot);",
+    "createHash(settings.other);"
+  ]), ['SHA-1', 'SHA-256', 'SHA-256', 'SHA-1', 'MD5']);
+});
+
+test('divergent field assignments stay unknown until overwritten', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha256', other: 'sha384' };",
+    "const alias = config;",
+    "if (flag) config.name = 'md5'; else config.name = 'sha512';",
+    "createHash(alias.name);",
+    "createHash(alias.other);",
+    "const snapshot = config.name;",
+    "alias.name = 'sha256';",
+    "createHash(config.name);",
+    "createHash(snapshot);"
+  ]), [null, 'SHA-384', 'SHA-256', null]);
+});
+
+test('does not guess a field when a branch supplies a dynamic value', () => {
+  assert.deepEqual(analyze([
+    "import { createHash } from 'node:crypto';",
+    "const config = { name: 'sha256' };",
+    "if (flag) config.name = 'sha512'; else config.name = process.env.HASH;",
+    "createHash(config.name);",
+    "config.name = 'sha384';",
+    "createHash(config.name);"
+  ]), [null, 'SHA-384']);
+});
+
+test('rejects branch shapes beyond the bounded same-binding join', () => {
+  for (const conditional of [
+    "if (flag) config.name = 'sha512';",
+    "if (flag) config.name = 'sha512'; else alias.name = 'sha512';",
+    "if (flag) config.name = 'sha512'; else config.other = 'sha512';",
+    "if (flag) { config.name = 'sha512'; log(); } else config.name = 'sha512';",
+    "if (flag) config.name = 'sha512'; else if (other) config.name = 'sha512';",
+    "if (config.name) config.name = 'sha512'; else config.name = 'sha512';",
+    "if (flag) config.name = 'sha512'; else config.name += '512';",
+    "if (flag) { config.name = 'sha512'; createHash(config.name); } else config.name = 'sha512';"
+  ]) {
+    const result = analyze([
+      "import { createHash } from 'node:crypto';",
+      "const config = { name: 'sha256', other: 'sha1' };",
+      "const alias = config;",
+      conditional,
+      "createHash(config.name);"
+    ]);
+    assert.ok(result.length > 0, conditional);
+    assert.ok(result.every(value => value === null), conditional);
+  }
+});
