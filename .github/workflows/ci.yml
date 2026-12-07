@@ -50,6 +50,20 @@ jobs:
           path: ${{ runner.temp }}/pnpm-v9-reference.json
           if-no-files-found: error
           retention-days: 14
+      - if: matrix.node == 24
+        name: Yarn Modern v8 reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/yarnpkg/berry/a9edb7777f04ba16f51503ef6775325b353b67cc/yarn.lock" -o "$RUNNER_TEMP/yarn-modern-reference.lock"
+          node scripts/yarn-modern-reference.js "$RUNNER_TEMP/yarn-modern-reference.lock" | tee "$RUNNER_TEMP/yarn-modern-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-yarn-modern-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/yarn-modern-reference.json
+          if-no-files-found: error
+          retention-days: 14
       - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
