@@ -21,9 +21,15 @@ function scanArguments(args) {
   let policyPath;
   let rootProvided = false;
   let strict = false;
+  const exclude = [];
+  let includeTests;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
       policyPath = args[++i];
+    } else if (args[i] === '--exclude' && args[i + 1] && !args[i + 1].startsWith('--')) {
+      exclude.push(args[++i]);
+    } else if (['--include-tests', '--no-include-tests'].includes(args[i]) && includeTests === undefined) {
+      includeTests = args[i] === '--include-tests';
     } else if (args[i] === '--strict' && command === 'check' && !strict) {
       strict = true;
     } else if (!rootProvided && !args[i].startsWith('--')) {
@@ -33,7 +39,7 @@ function scanArguments(args) {
       throw new Error('Unexpected scan argument');
     }
   }
-  return { root: resolve(root), policyPath, strict };
+  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests } };
 }
 
 try {
@@ -59,10 +65,10 @@ try {
     print(difference);
     if (difference.warnings.length) process.exitCode = 2;
   } else if (['scan', 'plan', 'check'].includes(command)) {
-    const { root, policyPath, strict } = scanArguments(args);
+    const { root, policyPath, strict, options } = scanArguments(args);
     if (command === 'check' && !policyPath) throw new Error('check requires an explicit --policy file');
     const active = policyPath ? await loadPolicy(policyPath) : policy;
-    const result = await scan(root);
+    const result = await scan(root, options);
     const dependencies = await inventory(root);
     const operations = evaluate(result.operations, active);
     const blocked = blockedOperations(operations);
@@ -73,7 +79,10 @@ try {
       .map(item => JSON.stringify([item.file, item.line, item.algorithm])));
     const lexicalOnly = result.findings.filter(item =>
       !knownSites.has(JSON.stringify([item.file, item.line, item.algorithm])));
-    const incomplete = Boolean(result.skipped.length || result.semanticSkipped.length ||
+    const unreviewedScope = result.unsupportedFiles.some(item => item.kind === 'source-format') ||
+      result.scopeExclusions.some(item => ['generated-directory', 'symbolic-link'].includes(item.reason));
+    const scopeLimited = Boolean(result.scopeExclusions.length || result.unsupportedFiles.length);
+    const incomplete = Boolean((command === 'check' && unreviewedScope) || result.skipped.length || result.semanticSkipped.length ||
       result.coverage.truncated || dependencies.warnings.some(warning =>
         command !== 'check' || warning !== 'No root package.json'));
     const report = {
@@ -87,6 +96,8 @@ try {
       skipped: result.skipped,
       lexicalSkipped: result.lexicalSkipped,
       coverage: result.coverage,
+      scopeExclusions: result.scopeExclusions,
+      unsupportedFiles: result.unsupportedFiles,
       inventory: dependencies,
       ...(command === 'plan' ? { migration: plan([...result.findings, ...result.operations.filter(item => item.algorithm !== null)]) } : {}),
       ...(command === 'check' ? {
@@ -95,6 +106,7 @@ try {
         check: {
           mode: strict ? 'strict' : 'investigative',
           incomplete,
+          scopeLimited,
           unresolvedOperations: unresolved.length,
           lexicalOnlyFindings: lexicalOnly.length,
           lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
@@ -113,7 +125,7 @@ try {
       process.exitCode = 2;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
