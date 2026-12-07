@@ -7,6 +7,13 @@ export interface Policy {
   readonly sha256?: string;
 }
 export const policy: Policy;
-export function evaluate<T extends { algorithm: string | null }>(
+export interface PossibleAlgorithmStatus {
+  algorithm: string;
+  status: EvidenceStatus;
+}
+export function evaluate<T extends { algorithm: string | null; possibleAlgorithms?: readonly string[] }>(
   findings: readonly T[], activePolicy?: Policy
-): (Omit<T, 'status'> & { status: EvidenceStatus })[];
+): (Omit<T, 'status' | 'possibleAlgorithmStatuses'> & {
+  status: EvidenceStatus;
+  possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
+})[];
