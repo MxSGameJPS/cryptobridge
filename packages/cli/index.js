@@ -23,6 +23,7 @@ function scanArguments(args) {
   let strict = false;
   const exclude = [];
   let includeTests;
+  let maxDurationMs;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
       policyPath = args[++i];
@@ -30,6 +31,8 @@ function scanArguments(args) {
       exclude.push(args[++i]);
     } else if (['--include-tests', '--no-include-tests'].includes(args[i]) && includeTests === undefined) {
       includeTests = args[i] === '--include-tests';
+    } else if (args[i] === '--max-duration-ms' && maxDurationMs === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
+      maxDurationMs = Number(args[++i]);
     } else if (args[i] === '--strict' && command === 'check' && !strict) {
       strict = true;
     } else if (!rootProvided && !args[i].startsWith('--')) {
@@ -39,7 +42,7 @@ function scanArguments(args) {
       throw new Error('Unexpected scan argument');
     }
   }
-  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests } };
+  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs } };
 }
 
 try {
@@ -132,7 +135,7 @@ try {
       process.exitCode = 2;
     }
   } else {
-    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
+    throw new Error('Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
   }
 } catch (error) {
   console.error(error.message);
