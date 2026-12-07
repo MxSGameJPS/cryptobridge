@@ -94,3 +94,25 @@ test('reports only source values contributing to the resolved algorithm', () => 
   assert.deepEqual(operations[0].valueSources, ['algorithm.js']);
   assert.deepEqual(operations[0].wrapperTrace.map(item => item.file), ['helpers.js']);
 });
+
+test('preserves conditional candidates through imported wrappers and contributing sources', () => {
+  const operations = analyze([
+    "import { hash } from './helpers.js';",
+    "import { prefix } from './prefix.js';",
+    "import { unrelated } from './other.js';",
+    "let suffix; if (flag) suffix = '256'; else suffix = '512';",
+    "const saved = suffix;",
+    "hash(prefix + saved, unrelated);"
+  ].join('\n'), {
+    'helpers.js': "import { digest } from './crypto.js'; export const hash = (name, bytes) => digest(name, bytes);",
+    'crypto.js': "import { createHash } from 'node:crypto'; export const digest = (name, bytes) => createHash(name);",
+    'prefix.js': "export const prefix = 'sha';",
+    'other.js': "export const unrelated = 'payload';"
+  });
+  assert.equal(operations.length, 1);
+  assert.equal(operations[0].algorithm, null);
+  assert.deepEqual(operations[0].possibleAlgorithms, ['SHA-256', 'SHA-512']);
+  assert.equal(operations[0].possibleAlgorithmsIncomplete, false);
+  assert.deepEqual(operations[0].valueSources, ['prefix.js']);
+  assert.deepEqual(operations[0].wrapperTrace.map(item => item.file), ['helpers.js', 'crypto.js']);
+});
