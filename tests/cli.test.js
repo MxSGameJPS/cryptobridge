@@ -23,7 +23,9 @@ test('CLI distinguishes policy violations, incomplete scans and lexical evidence
     const source = join(root, 'auth.js');
     await writeFile(source, "const example = 'MD5';");
     const lexical = run('check', root, '--policy', policy);
-    assert.equal(lexical.code, 0);
+    assert.equal(lexical.code, 2);
+    assert.equal(JSON.parse(lexical.stdout).check.mode, 'strict');
+    assert.equal(run('check', root, '--policy', policy, '--investigative').code, 0);
     assert.equal(JSON.parse(lexical.stdout).blockedOperations.length, 0);
     await writeFile(source, "import { createHash } from 'node:crypto'; createHash('md5');");
     const blocked = run('check', root, '--policy', policy);
@@ -73,7 +75,9 @@ test('strict checks distinguish uncertainty from a confirmed policy violation', 
     await writeFile(source, "import { createHash } from 'node:crypto'; createHash('sha256');");
     assert.equal(check('--strict').code, 0);
     await writeFile(source, "import { createHash } from 'node:crypto'; createHash(process.env.HASH);");
-    assert.equal(check().code, 0);
+    assert.equal(check().code, 2);
+    assert.equal(check('--investigative').code, 0);
+    assert.equal(JSON.parse(check('--investigative').stdout).check.mode, 'investigative');
     const unknown = check('--strict');
     assert.equal(unknown.code, 2);
     assert.equal(JSON.parse(unknown.stdout).check.unresolvedOperations, 1);
@@ -88,6 +92,7 @@ test('strict checks distinguish uncertainty from a confirmed policy violation', 
     assert.equal(blocked.code, 1);
     assert.equal(JSON.parse(blocked.stdout).check.incomplete, true);
     assert.equal(check('--strict', '--strict').code, 3);
+    assert.equal(check('--strict', '--investigative').code, 3);
     assert.equal(run('scan', root, '--strict').code, 2);
   } finally {
     await rm(root, { recursive: true, force: true });
