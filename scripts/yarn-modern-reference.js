@@ -11,6 +11,8 @@ const source = await readFile(fixture);
 assert.ok(source.length <= 8 * 1024 * 1024);
 const blob = createHash('sha1').update('blob ' + source.length + '\0').update(source).digest('hex');
 assert.equal(blob, '6f1407ecf2cd139307aa48d626aa3459511ed432');
+const sha256 = createHash('sha256').update(source).digest('hex');
+assert.equal(sha256, '38ed16896134c2ae127528285776e10d3c12421988096065bcae677ddc048141');
 
 const expected = [
   ['md5', '2.3.0'],
@@ -33,7 +35,7 @@ try {
     repository: 'yarnpkg/berry',
     revision: 'a9edb7777f04ba16f51503ef6775325b353b67cc',
     gitBlob: blob,
-    sha256: createHash('sha256').update(source).digest('hex'),
+    sha256,
     bytes: source.length,
     expected,
     observed,
