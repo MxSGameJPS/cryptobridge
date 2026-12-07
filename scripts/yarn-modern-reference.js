@@ -18,6 +18,7 @@ const upstreamManifest = await readFile(manifestFixture);
 assert.ok(upstreamManifest.length <= 1024 * 1024);
 const manifestBlob = createHash('sha1').update('blob ' + upstreamManifest.length + '\0').update(upstreamManifest).digest('hex');
 assert.equal(manifestBlob, '83f8f7e419a7909c466279865a46ed43d461dbe3');
+assert.equal(createHash('sha256').update(upstreamManifest).digest('hex'), '860d52d2c9cfa5fa1d43d646664421eeacf63fa8da2f2d83fdbb5889be899f09');
 assert.ok(Object.keys(JSON.parse(upstreamManifest).resolutions).length > 0);
 
 const expected = [
