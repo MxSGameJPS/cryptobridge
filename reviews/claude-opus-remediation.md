@@ -201,7 +201,7 @@ CI #576 (47825561654) passed all ten validation jobs and was integrated to main 
 ## Explicit Phase 1 acceptance and transition control
 
 - The maintainer explicitly required development to remain in Phase 1 until he specifically authorizes Phase 2. Completion, a successful CI, release approval, publication or generic continuation instructions do not authorize the next phase. Recorded in the agent instructions, roadmap, documentation home and README; a documentation regression checks consistency of the rule. The acceptance gate requires individual dispositions for all 16 original findings, relevant reproducible evidence, completion of the documented JavaScript scope and explicit reporting of residual risks. This is a governance rule and documentation consistency check, not an automatic security audit or a technical prohibition on all possible code changes.
-- CI #816 was pending when the gate branch was prepared. This branch descends from `2a76d2f3`; no integration or success is inferred. No Phase 2 or npm publication action taken.
+- CI #816 was pending when the gate branch was prepared. This branch descends from `2a76d2f3`; no integration or success is inferred. No Phase 2 or npm publication action taken. Further pnpm review identified two conservative tracing gaps: a matching non-range importer specifier could create a root edge, and simply quoted peer metadata could bypass exclusion. Restricted roots to supported numeric-range syntax and inspect metadata field names after scalar normalization (`996c02cd`); regression `26002cbf` covers unsupported protocols and quoted peer declarations. Architecture, security and research updated. These changes await CI validation.
 
 ## Validation update
 
