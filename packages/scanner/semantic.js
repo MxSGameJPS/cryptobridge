@@ -436,6 +436,23 @@ function joinedStrings(left, right) {
   return { alternatives: [left, right] };
 }
 
+function concatenateStrings(left, right, state) {
+  if (typeof left === 'string' && typeof right === 'string') {
+    return left.length + right.length <= 128 ? left + right : undefined;
+  }
+  const prefix = typeof left === 'string';
+  const known = prefix ? left : right;
+  const varying = prefix ? right : left;
+  if (typeof known !== 'string' || !varying?.alternatives) return;
+  const alternatives = [];
+  for (const value of varying.alternatives) {
+    if (--state.remaining < 0) return;
+    alternatives.push(typeof value === 'string' && value.length + known.length <= 128
+      ? (prefix ? known + value : value + known) : undefined);
+  }
+  return joinedStrings(alternatives[0], alternatives[1]);
+}
+
 function algorithmEvidence(raw) {
   if (typeof raw === 'string') return { algorithm: algorithms.get(raw.toLowerCase()) ?? null };
   if (!raw?.alternatives) return { algorithm: null };
@@ -552,16 +569,17 @@ function constant(context, node, state, depth = 0) {
     let result = node.head.text;
     for (const span of node.templateSpans) {
       const value = constant(context, span.expression, state, depth + 1);
-      if (typeof value !== 'string') return;
-      result += value + span.literal.text;
-      if (result.length > 128) return;
+      result = concatenateStrings(result, value, state);
+      if (result === undefined) return;
+      result = concatenateStrings(result, span.literal.text, state);
+      if (result === undefined) return;
     }
     return result;
   }
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
     const left = constant(context, node.left, state, depth + 1);
     const right = constant(context, node.right, state, depth + 1);
-    if (typeof left === 'string' && typeof right === 'string' && left.length + right.length <= 128) return left + right;
+    return concatenateStrings(left, right, state);
   }
   if (!ts.isIdentifier(node)) return;
   const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
