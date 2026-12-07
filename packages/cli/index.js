@@ -18,7 +18,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
 
 function scanArguments(args) {
   let root = '.';
@@ -29,6 +29,7 @@ function scanArguments(args) {
   const exclude = [];
   let includeTests;
   let maxDurationMs;
+  let maxEntries;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
       policyPath = args[++i];
@@ -38,6 +39,9 @@ function scanArguments(args) {
       includeTests = args[i] === '--include-tests';
     } else if (args[i] === '--max-duration-ms' && maxDurationMs === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
       maxDurationMs = Number(args[++i]);
+    } else if (args[i] === '--max-entries' && maxEntries === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
+      maxEntries = Number(args[++i]);
+      if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > 50000) throw new Error('Invalid entry budget');
     } else if (['--strict', '--investigative'].includes(args[i]) && command === 'check' && !modeProvided) {
       strict = args[i] === '--strict';
       modeProvided = true;
@@ -48,7 +52,7 @@ function scanArguments(args) {
       throw new Error('Unexpected scan argument');
     }
   }
-  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs } };
+  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs, maxEntries } };
 }
 
 try {
