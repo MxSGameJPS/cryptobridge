@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scan } from '../packages/scanner/index.js';
@@ -56,6 +56,38 @@ test('reports the entry ceiling only when an entry is omitted and retains prior 
     assert.deepEqual(complete.operations.map(item => item.algorithm), ['MD5', 'SHA-1']);
     for (const maxEntries of [0, -1, 1.5, 50001, NaN, '2']) {
       await assert.rejects(scan(root, { maxEntries }), /maxEntries/);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('bounds directory enumeration and never sorts an incomplete listing', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-enumeration-limit-'));
+  try {
+    await mkdir(join(root, 'z'));
+    await writeFile(join(root, 'a.js'), "require('node:crypto').createHash('md5');");
+    await writeFile(join(root, 'z', 'a.js'), "require('node:crypto').createHash('sha1');");
+    await writeFile(join(root, 'z', 'b.js'), "require('node:crypto').createHash('sha256');");
+    const partial = await scan(root, { maxEnumeratedEntries: 3 });
+    assert.equal(partial.coverage.entriesEnumerated, 3);
+    assert.equal(partial.coverage.entriesVisited, 2);
+    assert.equal(partial.coverage.enumerationLimitReached, true);
+    assert.equal(partial.coverage.truncated, true);
+    assert.deepEqual(partial.skipped, ['z']);
+    assert.deepEqual(partial.operations.map(item => item.algorithm), ['MD5']);
+    const rootPartial = await scan(root, { maxEnumeratedEntries: 1 });
+    assert.equal(rootPartial.coverage.entriesEnumerated, 1);
+    assert.equal(rootPartial.coverage.entriesVisited, 0);
+    assert.deepEqual(rootPartial.skipped, ['.']);
+    assert.deepEqual(rootPartial.operations, []);
+    const exact = await scan(root, { maxEnumeratedEntries: 4 });
+    assert.equal(exact.coverage.entriesEnumerated, 4);
+    assert.equal(exact.coverage.enumerationLimitReached, false);
+    assert.equal(exact.coverage.truncated, false);
+    assert.deepEqual(exact.operations.map(item => item.algorithm), ['MD5', 'SHA-1', 'SHA-256']);
+    for (const maxEnumeratedEntries of [0, -1, 1.5, 50001, NaN, '2']) {
+      await assert.rejects(scan(root, { maxEnumeratedEntries }), /maxEnumeratedEntries/);
     }
   } finally {
     await rm(root, { recursive: true, force: true });
