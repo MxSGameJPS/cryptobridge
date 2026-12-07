@@ -1,5 +1,5 @@
 export const policy = Object.freeze({
-  version: '0.5.0',
+  version: '0.6.0',
   statuses: Object.freeze({
     'P-256': 'review',
     RSA: 'review',
@@ -24,19 +24,41 @@ export const policy = Object.freeze({
     ChaCha20: 'review', 'ChaCha20-Poly1305': 'verify-context',
     PBKDF2: 'verify-context', HKDF: 'verify-context', scrypt: 'verify-context',
     'SHA-224': 'verify-context', 'SHA3-256': 'verify-context', 'SHA3-512': 'verify-context'
-  })
+  }),
+  risks: Object.freeze({
+    MD5: 'high', 'SHA-1': 'high', none: 'high', DES: 'high', '3DES': 'high',
+    RC4: 'high', 'AES-ECB': 'high', Blowfish: 'elevated', DSA: 'elevated',
+    'AES-CBC': 'context-dependent', RSA: 'context-dependent',
+    Ed25519: 'context-dependent', 'P-256': 'context-dependent',
+    'ML-KEM': 'context-dependent', 'ML-DSA': 'context-dependent'
+  }),
+  rules: Object.freeze(['MD5', 'SHA-1'].flatMap(algorithm =>
+    ['signature', 'signature-digest', 'verification', 'verification-digest'].map(purpose =>
+      Object.freeze({ algorithm, purpose, status: 'blocked' }))))
 });
+
+function assessment(algorithm, finding, activePolicy) {
+  const status = Object.hasOwn(activePolicy.statuses, algorithm)
+    ? activePolicy.statuses[algorithm] : 'unknown';
+  const rule = finding.confidence === 'static-call' && activePolicy.rules?.find(item =>
+    item.algorithm === algorithm && item.purpose === finding.purpose);
+  const risk = activePolicy.risks && Object.hasOwn(activePolicy.risks, algorithm)
+    ? activePolicy.risks[algorithm] : undefined;
+  return {
+    status: rule ? rule.status : status,
+    ...(risk ? { risk } : {}),
+    ...(rule ? { policyContext: rule.purpose } : {})
+  };
+}
 
 export function evaluate(findings, activePolicy = policy) {
   return findings.map(finding => ({
     ...finding,
-    status: Object.hasOwn(activePolicy.statuses, finding.algorithm)
-      ? activePolicy.statuses[finding.algorithm] : 'unknown',
+    ...assessment(finding.algorithm, finding, activePolicy),
     ...(finding.algorithm === null && Array.isArray(finding.possibleAlgorithms) ? {
       possibleAlgorithmStatuses: finding.possibleAlgorithms.map(algorithm => ({
         algorithm,
-        status: Object.hasOwn(activePolicy.statuses, algorithm)
-          ? activePolicy.statuses[algorithm] : 'unknown'
+        ...assessment(algorithm, finding, activePolicy)
       }))
     } : {})
   }));
