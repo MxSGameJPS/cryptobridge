@@ -15,7 +15,14 @@ export const policy = Object.freeze({
     'SHA-512': 'verify-context',
     'AES-GCM': 'verify-context',
     'AES-CBC': 'review',
-    HMAC: 'verify-context'
+    HMAC: 'verify-context',
+    'P-384': 'review', 'P-521': 'review', DSA: 'review', DH: 'review',
+    DES: 'review', '3DES': 'review', RC4: 'review', Blowfish: 'review',
+    'AES-ECB': 'review', 'AES-CTR': 'verify-context', 'AES-CCM': 'verify-context',
+    'AES-CFB': 'review', 'AES-OFB': 'review', 'AES-KW': 'verify-context',
+    ChaCha20: 'review', 'ChaCha20-Poly1305': 'verify-context',
+    PBKDF2: 'verify-context', HKDF: 'verify-context', scrypt: 'verify-context',
+    'SHA-224': 'verify-context', 'SHA3-256': 'verify-context', 'SHA3-512': 'verify-context'
   })
 });
 
