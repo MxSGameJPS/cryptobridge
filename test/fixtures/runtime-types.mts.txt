@@ -80,3 +80,12 @@ scan(123);
 evaluate([{ algorithm: 123 }]);
 // @ts-expect-error
 toCbom({ schemaVersion: '2.0', operations: [] });
+
+const candidateFamily: string | undefined = operations[0]?.possibleAlgorithms?.[0];
+const candidateIncomplete: boolean | undefined = operations[0]?.possibleAlgorithmsIncomplete;
+const candidateStatus: import('cryptobridge-research').EvidenceStatus | undefined =
+  operations[0]?.possibleAlgorithmStatuses?.[0]?.status;
+const worklistCandidate: string | undefined = review.operations[0]?.possibleAlgorithms?.[0];
+const changedCandidate: string | undefined = compareReports(report, report).operationChanges[0]?.possibleAlgorithms?.[0];
+// @ts-expect-error
+evaluate([{ algorithm: null, possibleAlgorithms: [42] }]);
