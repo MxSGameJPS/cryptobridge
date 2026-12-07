@@ -19,6 +19,7 @@ export interface ScanResult {
   findings: Finding[];
   operations: Operation[];
   skipped: string[];
+  lexicalSkipped: { file: string; reason: string }[];
   semanticSkipped: { file: string; reason: string }[];
   coverage: Coverage;
 }
