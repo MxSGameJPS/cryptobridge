@@ -3,27 +3,67 @@ import { readSource } from '../core/read-source.js';
 import { policy } from './index.js';
 
 const allowed = new Set(['review', 'verify-context', 'blocked']);
+const risks = new Set(['high', 'elevated', 'context-dependent', 'unknown']);
+const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
+  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'encryption', 'decryption', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
+
+function record(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function family(name) {
+  return typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name) &&
+    !['constructor', 'prototype', '__proto__'].includes(name);
+}
 
 export async function loadPolicy(path) {
   const source = await readSource(path, 64 * 1024);
   const input = JSON.parse(source);
   if (!input || Array.isArray(input) || typeof input !== 'object' ||
-      !Object.keys(input).every(key => ['version', 'statuses'].includes(key)) ||
+      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules'].includes(key)) ||
       typeof input.version !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(input.version) ||
       !input.statuses || Array.isArray(input.statuses) || typeof input.statuses !== 'object') {
     throw new Error('Invalid policy document');
   }
+  if (Object.keys(input.statuses).length > 256 ||
+      (input.risks !== undefined && (!record(input.risks) || Object.keys(input.risks).length > 256)) ||
+      (input.rules !== undefined && (!Array.isArray(input.rules) || input.rules.length > 256))) {
+    throw new Error('Invalid policy limits or fields');
+  }
   for (const [algorithm, status] of Object.entries(input.statuses)) {
-    if (!Object.hasOwn(policy.statuses, algorithm) || !allowed.has(status)) {
-      throw new Error('Unknown algorithm family or invalid policy status');
+    if (!family(algorithm) || !allowed.has(status)) throw new Error('Invalid algorithm family or policy status');
+  }
+  const statuses = Object.freeze({ ...policy.statuses, ...input.statuses });
+  for (const [algorithm, risk] of Object.entries(input.risks ?? {})) {
+    if (!family(algorithm) || !Object.hasOwn(statuses, algorithm) || !risks.has(risk)) {
+      throw new Error('Invalid policy risk');
     }
   }
-  return {
+
+  const rules = new Map(policy.rules
+    .filter(rule => !Object.hasOwn(input.statuses, rule.algorithm))
+    .map(rule => [JSON.stringify([rule.algorithm, rule.purpose]), rule]));
+  const seen = new Set();
+  for (const rule of input.rules ?? []) {
+    if (!record(rule) || Object.keys(rule).length !== 3 ||
+        !family(rule.algorithm) || !Object.hasOwn(statuses, rule.algorithm) ||
+        !purposes.has(rule.purpose) || !allowed.has(rule.status)) {
+      throw new Error('Invalid contextual policy rule');
+    }
+    const key = JSON.stringify([rule.algorithm, rule.purpose]);
+    if (seen.has(key)) throw new Error('Duplicate contextual policy rule');
+    seen.add(key);
+    rules.set(key, Object.freeze({ algorithm: rule.algorithm, purpose: rule.purpose, status: rule.status }));
+  }
+  return Object.freeze({
     version: input.version,
     baseVersion: policy.version,
     sha256: createHash('sha256').update(source).digest('hex'),
-    statuses: Object.freeze({ ...policy.statuses, ...input.statuses })
-  };
+    statuses,
+    risks: Object.freeze({ ...policy.risks, ...input.risks }),
+    rules: Object.freeze([...rules.values()])
+  });
 }
 
 export function blockedOperations(operations) {
