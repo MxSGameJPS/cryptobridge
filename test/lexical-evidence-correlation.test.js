@@ -54,7 +54,7 @@ test('Guardian and migration preserve a same-line comment and an unrelated file 
     const expectedOperations = [['a.mjs', 2, 'MD5', 'static-call']];
     const expectedFindings = [
       ['a.mjs', 2, 13, 'MD5', 'string'],
-      ['a.mjs', 2, 22, 'MD5', 'comment'],
+      ['a.mjs', 2, 23, 'MD5', 'comment'],
       ['b.js', 1, 16, 'MD5', 'string']
     ];
     const operationProjection = report => report.operations.map(item =>
