@@ -6,6 +6,7 @@ import { dependencyGraph, traceDependencies } from './graph.js';
 import { yarnClassicPackages } from './yarn-classic.js';
 import { yarnModernPackages } from './yarn-modern.js';
 import { pnpmV9Packages } from './pnpm-v9.js';
+import { bunTextPackages } from './bun-text.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
@@ -143,7 +144,26 @@ export async function inventory(root) {
   } catch (error) {
     if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: pnpm-lock.yaml');
   }
-  for (const file of ['bun.lock', 'bun.lockb']) {
+  try {
+    await lstat(join(root, 'bun.lock'));
+    try {
+      const packages = bunTextPackages(await readSource(join(root, 'bun.lock'), 8 * 1024 * 1024, scope), known);
+      if (packages === undefined) {
+        result.lockfiles.push({ file: 'bun.lock', status: 'unsupported' });
+        result.warnings.push('Unsupported dependency lockfile: bun.lock');
+      } else {
+        result.lockfilePackages = [...(result.lockfilePackages ?? []), ...packages];
+        result.lockfiles.push({ file: 'bun.lock', status: 'partial' });
+        result.warnings.push('Bun text v1 lockfile package evidence only; dependency graph unavailable');
+      }
+    } catch {
+      result.lockfiles.push({ file: 'bun.lock', status: 'unreadable' });
+      result.warnings.push('Bun lockfile could not be read or parsed within supported limits');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: bun.lock');
+  }
+  for (const file of ['bun.lockb']) {
     try {
       await lstat(join(root, file));
       result.lockfiles.push({ file, status: 'unsupported' });
