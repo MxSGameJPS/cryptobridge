@@ -7,7 +7,7 @@ import { yarnClassicPackages } from './yarn-classic.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
-  '@noble/curves', '@noble/post-quantum', '@noble/hashes',
+  '@noble/curves', '@noble/post-quantum', '@noble/hashes', '@noble/ciphers',
   'libsodium-wrappers', 'bcrypt', 'argon2', 'tweetnacl', 'node-rsa', 'openpgp',
   'bcryptjs', 'jwt-simple', 'sjcl', 'ssh2', 'node-jose', 'scrypt-js', 'js-sha256',
   'md5', 'sha1', '@peculiar/webcrypto', 'asn1.js', 'libsodium-wrappers-sumo',
