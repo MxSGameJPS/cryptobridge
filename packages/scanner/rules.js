@@ -7,5 +7,16 @@ export const rules = [
   { algorithm: 'ML-DSA', pattern: /\bML-DSA(?:-\d+)?\b/i },
   { algorithm: 'SLH-DSA', pattern: /\bSLH-DSA(?:-[a-z0-9-]+)?\b/i },
   { algorithm: 'SHA-1', pattern: /\bSHA-?1\b/i },
-  { algorithm: 'MD5', pattern: /\bMD5\b/i }
+  { algorithm: 'MD5', pattern: /\bMD5\b/i },
+  { algorithm: 'P-384', pattern: /\b(?:P-384|secp384r1|ES384)\b/i },
+  { algorithm: 'P-521', pattern: /\b(?:P-521|secp521r1|ES512)\b/i },
+  { algorithm: '3DES', pattern: /\b(?:3DES|DES3|DES-EDE(?:3)?(?:-(?:CBC|ECB|CFB|OFB))?)\b/i },
+  { algorithm: 'DES', pattern: /\bDES(?!-EDE|3)\b/i },
+  { algorithm: 'RC4', pattern: /\bRC4(?:-40)?\b/i },
+  { algorithm: 'Blowfish', pattern: /\b(?:Blowfish|BF-(?:CBC|ECB|CFB|OFB))\b/i },
+  { algorithm: 'AES-ECB', pattern: /\bAES-(?:(?:128|192|256)-)?ECB\b/i },
+  { algorithm: 'AES-GCM', pattern: /\bAES-(?:(?:128|192|256)-)?GCM\b/i },
+  { algorithm: 'AES-CBC', pattern: /\bAES-(?:(?:128|192|256)-)?CBC\b/i },
+  { algorithm: 'ChaCha20-Poly1305', pattern: /\bChaCha20-Poly1305\b/i },
+  { algorithm: 'ChaCha20', pattern: /\bChaCha20(?!-Poly1305)\b/i }
 ];
