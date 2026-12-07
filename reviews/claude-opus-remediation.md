@@ -8,7 +8,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 
 | ID | Original severity | Status | Acceptance criteria / remaining work |
 |---|---|---|---|
-| CB-01 | High | Open | Reproduce and cover inline require, literal member access, safe aliases, dynamic imports and Web Crypto receiver variants; negative shadowing and mutation tests. |
+| CB-01 | High | Implemented — CI pending | All nine original receiver patterns (FN-01–05, FN-16–19) have regression fixtures; G-03 gate regression added. Bounded const alias resolution rejects mutation/escape/shadowing; dynamic keys and module expressions remain unsupported. Re-run original probes and inspect residual attribution limitations before closure. |
 | CB-02 | High | Open | Expand Node crypto operation signatures and algorithm families, distinguish 3DES from DES, retain unknown key-dependent algorithms; inventory own runtime without claiming dynamic values. |
 | CB-03 | High | Open | JWT none, HS and EC identifiers; explicit/default and verification semantics; jose and relevant library adapters; no invented algorithm. |
 | CB-04 | Medium-high | Partial — CI pending | Strict check reports unresolved operations and unmatched lexical evidence as inconclusive; default investigative mode retained. Unsupported operations and omitted source formats still require CB-01/02/03/06. |
@@ -32,6 +32,12 @@ No feature expansion beyond remediation until all findings have a documented dis
 - Documentation: `924896f0`, `89368c9a`, `3c55c154`, `4d778b15`.
 
 The review branch must pass CI before integration. After integration, main must pass packaging and strict type checks. Re-run original probes against a pinned revision and record actual outcomes; do not count an implemented change as independently revalidated.
+
+## Second remediation batch (CB-01)
+
+- Receiver recognition: `94484b6e`; bounded alias checks: `39dd7186`.
+- Receiver and spread regression tests: `8983c5be`; CLI G-03: `b4093678`.
+- CI #378 completed successfully for the first remediation/licensing branch; package preview is main-only. CI #382 Node 22 passed the receiver regressions; final revision requires fresh CI and original probe revalidation.
 
 ## Validation update
 
