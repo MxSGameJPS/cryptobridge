@@ -274,3 +274,9 @@ On 2026-12-06 the maintainer explicitly authorized Apache-2.0, including commerc
 
 CI #972 (47943246363) passed all ten validation jobs for `5bbaf2c`. Packaging was skipped. The scanner and test blobs are carried unchanged onto `239c9ea`; documentation preserves the combined revision's existing text. Fresh combined CI and main packaging are required. No new probe verdicts, release or Phase 2 work are claimed.
 
+
+
+## CB-02 single-use key aliases
+
+CI #974 passed ten validation jobs and `87ad49f` was integrated without force. Main packaging remains to be checked. The next revision supports one local single-use const alias of a generated key member, using the existing scope and reference checks. Positive and adversarial tests cover role mismatch, escape, export, capture and alias chains. New CI is required; no revised original probe score is claimed.
+

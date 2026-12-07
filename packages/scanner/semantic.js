@@ -1044,7 +1044,11 @@ function plainOptions(record) {
 
 function generatedKeyType(context, key, role) {
   if (!key) return;
-  let member = memberAccess(key);
+  if (ts.isIdentifier(key)) {
+    key = singleUseBuilder(context, key);
+    if (!key) return;
+  }
+  const member = memberAccess(key);
   if (!member || member.name !== role) return;
   const generation = ts.isIdentifier(member.receiver)
     ? singleUseBuilder(context, member.receiver) : member.receiver;

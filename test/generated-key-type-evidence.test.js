@@ -51,3 +51,24 @@ test('generated key inference rejects unsupported roles, escapes, options and un
   assert.equal(calls("decapsulate(generate('ml-kem-768').publicKey, ciphertext);", 'decapsulate')[0].algorithm, null);
   assert.equal(calls("encapsulate(generate('ed25519').publicKey);", 'encapsulate')[0].algorithm, null);
 });
+
+
+test('single-use local key aliases preserve generated key roles', () => {
+  assert.equal(calls("const key = generate('ed25519').privateKey; sign(null, message, key);", 'sign')[0].algorithm, 'Ed25519');
+  assert.equal(calls("const pair = generate('ed25519'); const key = pair.publicKey; verify(null, message, key, signature);", 'verify')[0].algorithm, 'Ed25519');
+  const operation = calls("const key = generate('ml-kem-768').publicKey; encapsulate(key);", 'encapsulate')[0];
+  assert.equal(operation.algorithm, 'ML-KEM');
+  assert.equal(operation.parameters.parameterSetIdentifier, '768');
+});
+
+test('key aliases with ambiguous ownership or roles remain unresolved', () => {
+  for (const source of [
+    "let key = generate('ed25519').privateKey; sign(null, message, key);",
+    "const key = generate('ed25519').publicKey; sign(null, message, key);",
+    "const key = generate('ed25519').privateKey; escape(key); sign(null, message, key);",
+    "export const key = generate('ed25519').privateKey; sign(null, message, key);",
+    "const key = generate('ed25519').privateKey; function f() { sign(null, message, key); }",
+    "const first = generate('ed25519').privateKey; const key = first; sign(null, message, key);",
+    "const pair = generate('ed25519'); const key = pair.privateKey; escape(pair); sign(null, message, key);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});

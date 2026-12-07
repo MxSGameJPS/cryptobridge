@@ -109,3 +109,5 @@ A versão atual é experimental. A proposta de longo prazo inclui descoberta sem
 *Build software prepared for cryptographic change.*
 
 Selected Ed25519 and ML-KEM operations now retain algorithm evidence from bounded literal synchronous key generation. Other key sources remain unresolved. Branch CI #972 passed; combined validation remains pending.
+
+Selected generated-key operations also support one single-use local const key alias; ambiguous ownership and key roles remain unresolved.
