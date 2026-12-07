@@ -24,6 +24,37 @@ function requireBytes(value) {
   if (!Buffer.isBuffer(value) && !(value instanceof Uint8Array)) throw new TypeError('Expected byte data');
 }
 
+const p256Order = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+const p256HalfOrder = p256Order >> 1n;
+
+function ecdsaOptions(options) {
+  if (options === undefined) return { dsaEncoding: 'der', lowS: false };
+  if (!options || Object.getPrototypeOf(options) !== Object.prototype ||
+      Object.keys(options).some(key => !['dsaEncoding', 'lowS'].includes(key)) ||
+      !['der', 'ieee-p1363'].includes(options.dsaEncoding) ||
+      (options.lowS !== undefined && typeof options.lowS !== 'boolean')) {
+    throw new TypeError('Expected explicit ECDSA encoding options');
+  }
+  if (options.lowS && options.dsaEncoding !== 'ieee-p1363') {
+    throw new Error('Low-S mode requires IEEE-P1363 encoding');
+  }
+  return { dsaEncoding: options.dsaEncoding, lowS: options.lowS === true };
+}
+
+function signatureScalar(signature) {
+  if (signature.byteLength !== 64) return;
+  return BigInt('0x' + Buffer.from(signature.subarray(32)).toString('hex'));
+}
+
+function normalizeLowS(signature) {
+  const s = signatureScalar(signature);
+  if (s === undefined || s <= 0n || s >= p256Order) throw new Error('Invalid native P-256 signature');
+  if (s > p256HalfOrder) {
+    Buffer.from((p256Order - s).toString(16).padStart(64, '0'), 'hex').copy(signature, 32);
+  }
+  return signature;
+}
+
 function signatureKey(suite, key, context) {
   if (context === undefined) return key;
   if (suite.type !== 'ml-dsa-65') throw new Error('Context is not supported by this suite');
@@ -46,6 +77,11 @@ export const nodeProvider = Object.freeze({
     const suite = getSuite(id, 'signature');
     requireKey(privateKey, suite, 'private');
     requireBytes(message);
+    if (suite.type === 'ec') {
+      const { dsaEncoding, lowS } = ecdsaOptions(context);
+      const signature = crypto.sign(suite.digest, message, { key: privateKey, dsaEncoding });
+      return lowS ? normalizeLowS(signature) : signature;
+    }
     return crypto.sign(suite.digest, message, signatureKey(suite, privateKey, context));
   },
   verify(id, publicKey, message, signature, context) {
@@ -53,6 +89,15 @@ export const nodeProvider = Object.freeze({
     requireKey(publicKey, suite, 'public');
     requireBytes(message);
     requireBytes(signature);
+    if (suite.type === 'ec') {
+      const { dsaEncoding, lowS } = ecdsaOptions(context);
+      if (dsaEncoding === 'ieee-p1363' && signature.byteLength !== 64) return false;
+      if (lowS) {
+        const s = signatureScalar(signature);
+        if (s <= 0n || s > p256HalfOrder) return false;
+      }
+      return crypto.verify(suite.digest, message, { key: publicKey, dsaEncoding }, signature);
+    }
     return crypto.verify(suite.digest, message, signatureKey(suite, publicKey, context), signature);
   },
   encapsulate(id, publicKey) {
