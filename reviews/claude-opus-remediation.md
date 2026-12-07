@@ -23,7 +23,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 | CB-13 | Low | Open | Test platform filesystem behavior, reduce absolute path exposure; document residual race limitations rather than assert elimination without proof. |
 | CB-14 | Low | Partial — CI pending | Evidence ceilings and strict gate regressions added; remaining depth/entry/source-byte/symlink tests, adversarial corpus, fuzzing, Wycheproof and additional independent vectors. |
 | CB-15 | Informational | Open | Pin schema digests and lock validation tool dependency tree; verify CI provenance. |
-| CB-16 | Informational | Owner decision required | Select recognized license with explicit owner consent to its grants, check third-party provenance, apply LICENSE and attribution consistently to source and runtime archives; no npm publication. |
+| CB-16 | Informational | Implemented — CI pending | Maintainer authorized Apache-2.0 including commercial use. LICENSE and NOTICE applied to both packages; verify archive contents, metadata and third-party provenance before closure. No npm publication. |
 
 ## First remediation batch
 
@@ -33,6 +33,10 @@ No feature expansion beyond remediation until all findings have a documented dis
 
 The review branch must pass CI before integration. After integration, main must pass packaging and strict type checks. Re-run original probes against a pinned revision and record actual outcomes; do not count an implemented change as independently revalidated.
 
+## Validation update
+
+CI #366 (47730487406) completed the Node 22/24, CBOM schema and PQ reference jobs successfully. Packaging was skipped because the branch is not main. The subsequent license changes require their own validation. No finding is considered independently revalidated yet.
+
 ## License decision
 
-Apache-2.0 is the existing proposal, not an effective grant. It permits commercial use. A noncommercial restriction would not meet the Open Source Definition. Owner confirmation is required before changing the legal grant. Keep the packages private for publication until explicitly authorized; license and publication are separate decisions.
+On 2026-12-06 the maintainer explicitly authorized Apache-2.0, including commercial use. LICENSE and NOTICE preserve the standard legal text and project attribution. The first npm publication is planned at the end of Phase 1 after acceptance and explicit authorization; the manifests remain private. Phase 2 begins with Python. Licensing and publication are separate decisions. Third-party provenance review and final archive validation remain necessary.
