@@ -15,7 +15,7 @@ No feature expansion beyond remediation until all findings have a documented dis
 | CB-05 | Medium | Implemented — CI pending | Definite blocked evidence dominates incomplete coverage in check; structured outcome; check execution/configuration errors return 3; absent root manifest does not mask the source gate. Test compatibility; keep inventory notice visible. |
 | CB-06 | Medium | Partial — CI pending | .mts/.cts and explicit relative imports supported; nested dist/coverage scanned; relative exclusion paths and unsupported formats recorded. Markup/configuration receive lexical-only evidence, unreviewed source formats make check inconclusive, and CBOM reflects scope limitations. Explicit exclusions/test filtering supported. Remaining: semantic framework/configuration adapters and original probe revalidation. |
 | CB-07 | Medium | Partial — CI pending | All matching occurrences per line counted within existing ceilings; checksum aliases and additional lexical families recognized. AST-range context and heuristic source roles reported, lexical-only worklist grouped by context/role. Remaining: assess classification precision, escaped literals, signal/noise and original probe revalidation. |
-| CB-08 | Medium | Partial — CI pending | 2,000 findings/operations per file, 10,000 per scan independently; mark truncated evidence. Re-run flood and cross-import probes; address cache churn, output/resource/time budgets and isolation. |
+| CB-08 | Medium | Partial — CI pending | Evidence ceilings retained. Direct literal export memoization, LRU AST cache with source-byte budget, cooperative scan deadline, resolver counters and fresh-process cross-import/flood regression harness added. Remaining: validate measured results, original heavy probe, externally enforced process/output limits and residual complex import cases. |
 | CB-09 | Medium | Open | Establish ECDSA encoding and malleability contract; trusted provider validation; key lifecycle documentation and interoperable negative tests. Do not assume provider freezing proves trust or change KEM implicit rejection. |
 | CB-10 | Low-medium | Open | Expand policy families and context-aware risk semantics; retain explicit overrides and avoid universal blocking without context. |
 | CB-11 | Low | Open | Enrich CBOM with provenance and known parameters only, validate JSON/XML independently; distinguish family grouping from full operation identity and avoid invented properties. |
@@ -57,6 +57,12 @@ The review branch must pass CI before integration. After integration, main must 
 - Lexical context and occurrence counting: `7b0b9e0c`; scope discovery: `12e9710c`; explicit .mts/.cts imports: `06a278bc`; lexical catalog: `c84433e8`.
 - Scope contracts and gate: `2a87b708`, `4cad619f`, `2c2c6eb5`, `866824ab`; CBOM: `f75ec27e`; migration grouping: `73c36627`, `936aa2d1`.
 - Regression fixtures: `5e0ddfc6`, `a8c7abea`. CI #418 (47733371853) passed all five main jobs for CB-03. New branch requires validation and original probe revalidation.
+
+## Sixth remediation batch (CB-08)
+
+- CI #437 (47812918564) passed CB-06/07: Node 24 125/125, Node 22 123 passed and 2 skipped; CBOM and PQ reference passed. Integrated to main at `26d4a604`.
+- Literal memoization and bounded AST cache: `5d7cff60`; cooperative deadline: `404192ae`, `671b2392`; contracts/CLI: `610e7078`, `24904fdb`.
+- Resource regression tests: `8a63043b`; fresh-process measurement harness: `5d9d331f`. CI runs the harness on Node 24 and retains measurements. The new synthetic flood and import fixtures are comparable in shape, not identical to the Claude environment or proof of a measured speedup against that baseline. Original probes remain unchanged.
 
 ## Validation update
 
