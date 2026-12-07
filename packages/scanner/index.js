@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { opendir } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { join, relative } from 'node:path';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
@@ -35,6 +35,10 @@ export async function scan(root, options = {}) {
   if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > defaultMaxEntries) {
     throw new Error('Expected maxEntries between 1 and 50000');
   }
+  const maxEnumeratedEntries = options.maxEnumeratedEntries ?? defaultMaxEntries;
+  if (!Number.isSafeInteger(maxEnumeratedEntries) || maxEnumeratedEntries < 1 || maxEnumeratedEntries > defaultMaxEntries) {
+    throw new Error('Expected maxEnumeratedEntries between 1 and 50000');
+  }
   const duration = options.maxDurationMs ?? 30000;
   if (!Number.isSafeInteger(duration) || duration < 1 || duration > 120000) {
     throw new Error('Expected maxDurationMs between 1 and 120000');
@@ -59,7 +63,8 @@ export async function scan(root, options = {}) {
   const coverage = {
     filesRead: 0, filesParsed: 0, entriesVisited: 0, excludedDirectories: 0,
     symbolicLinks: 0, truncated: false, unsupportedSources: 0,
-    configurationFiles: 0, otherFiles: 0, timeLimitReached: false, entryLimitReached: false
+    configurationFiles: 0, otherFiles: 0, timeLimitReached: false, entryLimitReached: false,
+    entriesEnumerated: 0, enumerationLimitReached: false
   };
   const display = path => relative(root, path).split('\\').join('/');
   let stopped = false;
@@ -78,10 +83,22 @@ export async function scan(root, options = {}) {
       coverage.truncated = true;
       return;
     }
-    let entries;
+    const entries = [];
     try {
       await verifyDirectory(scope, dir);
-      entries = await readdir(dir, { withFileTypes: true });
+      const handle = await opendir(dir, { bufferSize: 64 });
+      for await (const entry of handle) {
+        if (timeLimit()) { skipped.push(display(dir) || '.'); return; }
+        if (coverage.entriesEnumerated >= maxEnumeratedEntries) {
+          coverage.truncated = true;
+          coverage.enumerationLimitReached = true;
+          skipped.push(display(dir) || '.');
+          stopped = true;
+          return;
+        }
+        coverage.entriesEnumerated++;
+        entries.push(entry);
+      }
       await verifyDirectory(scope, dir);
     } catch {
       skipped.push(display(dir) || '.');
