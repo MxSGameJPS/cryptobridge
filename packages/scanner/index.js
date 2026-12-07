@@ -10,6 +10,8 @@ const maxFileBytes = 1024 * 1024;
 const maxEntries = 50000;
 const maxDepth = 64;
 const maxSourceBytes = 32 * 1024 * 1024;
+const maxEvidencePerFile = 2000;
+const maxEvidenceTotal = 10000;
 
 export async function scan(root) {
   const entry = await lstat(root);
@@ -20,6 +22,7 @@ export async function scan(root) {
   const sources = new Map();
   let sourceBytes = 0;
   const semanticSkipped = [];
+  const lexicalSkipped = [];
   const coverage = { filesRead: 0, filesParsed: 0, entriesVisited: 0, excludedDirectories: 0, symbolicLinks: 0, truncated: false };
   const display = path => relative(root, path).split('\\').join('/');
   let stopped = false;
@@ -66,10 +69,17 @@ export async function scan(root) {
           sourceBytes += bytes;
           sources.set(display(path), source);
           coverage.filesRead++;
-          for (const [index, line] of source.split(/\r?\n/).entries()) {
+          let fileFindings = 0;
+          lexical: for (const [index, line] of source.split(/\r?\n/).entries()) {
             for (const rule of rules) {
               const match = rule.pattern.exec(line);
               if (!match) continue;
+              if (fileFindings >= maxEvidencePerFile || findings.length >= maxEvidenceTotal) {
+                coverage.truncated = true;
+                lexicalSkipped.push({ file: display(path), reason: 'finding-limit' });
+                break lexical;
+              }
+              fileFindings++;
               findings.push({
                 file: display(path),
                 line: index + 1,
@@ -90,7 +100,13 @@ export async function scan(root) {
   const lookup = createSourceResolver(sources);
   for (const [file, source] of sources) {
     try {
-      const semantic = analyzeSource(file, source, lookup);
+      if (operations.length >= maxEvidenceTotal) {
+        coverage.truncated = true;
+        semanticSkipped.push({ file, reason: 'operation-limit' });
+        continue;
+      }
+      const semantic = analyzeSource(file, source, lookup, Math.min(maxEvidencePerFile, maxEvidenceTotal - operations.length));
+      if (semantic.status === 'operation-limit') coverage.truncated = true;
       for (const operation of semantic.operations) operations.push(operation);
       if (semantic.status === 'parsed') coverage.filesParsed++;
       else semanticSkipped.push({ file, reason: semantic.status });
@@ -99,5 +115,5 @@ export async function scan(root) {
     }
   }
   coverage.sourceBytes = sourceBytes;
-  return { findings, operations, skipped, semanticSkipped, coverage };
+  return { findings, operations, skipped, semanticSkipped, lexicalSkipped, coverage };
 }
