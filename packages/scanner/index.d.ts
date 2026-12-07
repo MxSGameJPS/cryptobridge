@@ -3,7 +3,7 @@ export type LexicalContext = 'comment' | 'string' | 'identifier' | 'code' | 'unk
 export type FileRole = 'source' | 'test' | 'declaration' | 'markup' | 'configuration';
 export interface ScopeExclusion { path: string; reason: 'symbolic-link' | 'explicit' | 'infrastructure' | 'generated-directory' | 'test-source' }
 export interface UnsupportedFile { file: string; extension: string; kind: 'source-format' | 'configuration' }
-export interface ScanOptions { exclude?: string[]; includeTests?: boolean; maxDurationMs?: number }
+export interface ScanOptions { exclude?: string[]; includeTests?: boolean; maxDurationMs?: number; maxEntries?: number }
 export interface Finding extends SourceLocation {
   algorithm: string; confidence: 'lexical'; context?: LexicalContext; fileRole?: FileRole;
 }
@@ -25,6 +25,7 @@ export interface Coverage {
   excludedDirectories: number; symbolicLinks: number; truncated: boolean; sourceBytes: number;
   unsupportedSources?: number; configurationFiles?: number; otherFiles?: number;
   timeLimitReached?: boolean;
+  entryLimitReached?: boolean;
   resolver?: { contextsBuilt: number; contextHits: number; literalHits: number; literalEntries: number; peakCachedContexts: number };
 }
 export interface ScanResult {
