@@ -7,11 +7,12 @@ export interface ClassicLockfileGraph {
   recordCount: number; edgeCount: number; unresolvedCount: number; unsupportedCount: number;
   traces: { name: string; version: string; descriptor: string; path: string[]; reachable: boolean }[];
 }
+export type ModernLockfileGraph = Omit<ClassicLockfileGraph, 'format'> & { format: 'modern-v8' };
 export interface Inventory {
   dependencies: DeclaredDependency[];
   resolved: ResolvedDependency[];
   lockfilePackages?: LockfilePackage[];
-  lockfileGraphs?: ClassicLockfileGraph[];
+  lockfileGraphs?: (ClassicLockfileGraph | ModernLockfileGraph)[];
   warnings: string[];
   workspaces: string[];
   lockfiles: { file: string; status: 'parsed' | 'partial' | 'unsupported' | 'unreadable' | 'superseded' }[];
