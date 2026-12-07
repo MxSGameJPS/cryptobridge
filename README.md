@@ -51,6 +51,9 @@ For the benchmark, use Node.js 24 with post-quantum support. Its raw samples and
 
 ## Experimental provider
 
+ECDSA defaults to DER. Explicit `ieee-p1363` encoding is supported, with opt-in `lowS: true` for canonical signatures in that encoding. Bridge validates custom provider contracts and basic outputs without certifying provider trust. Native keys are exportable; key lifecycle and protocol authentication remain caller responsibilities.
+
+
 The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; CI additionally checks pinned NIST ACVP key-generation samples across all six ML-DSA and ML-KEM parameter sets, comparing public keys on both backends, expanded private keys on Noble and native seed round trips. These additional parameter sets are laboratory-only. A separate harness checks interoperability in both directions. The operation harness tests pure external ML-DSA-65 verification and ML-KEM-768 decapsulation on both backends, with deterministic encapsulation on Noble only. The reference harness requires Node.js 24.15 or newer in the Node 24 series, subject to build support. Consult the individual workflow results; this is not ACVP certification. No application protocol, key storage or migration of existing keys is implemented.
 
 ## Vision
