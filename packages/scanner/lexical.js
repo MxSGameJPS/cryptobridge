@@ -85,3 +85,39 @@ export function classifyFindings(source, parsed, findings, expired = () => false
     if (finding.context === 'unknown') finding.context = 'code';
   }
 }
+
+const literalRules = rules.filter(rule => rule.algorithm !== 'none').map(({ algorithm, pattern }) => ({
+  algorithm, exact: new RegExp('^(?:' + pattern.source + ')$', pattern.flags), raw: pattern
+}));
+
+export function escapedLiteralFindings(file, source, parsed, limit, role, expired = () => false) {
+  const findings = [];
+  if (!parsed) return { findings, truncated: false };
+  const pending = [parsed];
+  let visited = 0;
+  while (pending.length) {
+    if (++visited > 100000) return { findings, truncated: true, reason: 'node-limit' };
+    if ((visited & 255) === 0 && expired()) return { findings, truncated: true, reason: 'time-limit' };
+    const node = pending.pop();
+    if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+        node.text.length > 0 && node.text.length <= 128) {
+      const start = node.getStart(parsed);
+      if (node.end - start <= 1024) {
+        const raw = source.slice(start + 1, node.end - 1);
+        if (/\\(?:u|x)/.test(raw) && raw !== node.text) {
+          for (const { algorithm, exact, raw: pattern } of literalRules) {
+            if (!exact.test(node.text) || pattern.test(raw)) continue;
+            if (findings.length >= limit) return { findings, truncated: true, reason: 'finding-limit' };
+            const pos = parsed.getLineAndCharacterOfPosition(start + 1);
+            findings.push({ file, line: pos.line + 1, column: pos.character + 1, algorithm,
+              confidence: 'lexical', context: 'string', fileRole: role, offset: start + 1 });
+          }
+        }
+      }
+    }
+    const children = [];
+    ts.forEachChild(node, child => { children.push(child); });
+    for (let i = children.length - 1; i >= 0; i--) pending.push(children[i]);
+  }
+  return { findings, truncated: false };
+}
