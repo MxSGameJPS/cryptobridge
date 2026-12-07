@@ -72,7 +72,9 @@ test('pnpm traces require matching importer specifiers and plain snapshot identi
 
 test('pnpm graph declines overrides and ambiguous importer fields and excludes ambiguous snapshots', () => {
   assert.equal(pnpmTraces(source, { ...manifest, pnpm: { overrides: {} } }, known), undefined);
-  assert.equal(pnpmTraces(source + '\noverrides: {}', manifest, known), undefined);
+  for (const key of ['overrides', 'patchedDependencies', 'packageExtensionsChecksum', 'pnpmfileChecksum']) {
+    assert.equal(pnpmTraces(source + '\n' + key + ': {}', manifest, known), undefined);
+  }
   assert.equal(pnpmTraces(source.replace('specifier: ^1', 'specifier: ^1\n        specifier: ^2'), manifest, known), undefined);
   const duplicate = pnpmTraces(source.replace('      jose: 5.1.2', '      jose: 5.1.2\n      jose: 4.0.0'), manifest, known);
   assert.equal(duplicate.unsupportedCount, 2);
