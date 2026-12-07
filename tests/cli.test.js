@@ -31,9 +31,10 @@ test('CLI distinguishes policy violations, incomplete scans and lexical evidence
     assert.equal(JSON.parse(blocked.stdout).blockedOperations.length, 1);
     await writeFile(join(root, 'broken.js'), 'const x = ;');
     const incomplete = run('check', root, '--policy', policy);
-    assert.equal(incomplete.code, 2);
+    assert.equal(incomplete.code, 1);
+    assert.equal(JSON.parse(incomplete.stdout).check.incomplete, true);
     assert.equal(JSON.parse(incomplete.stdout).semanticSkipped.length, 1);
-    assert.equal(run('check', root).code, 2);
+    assert.equal(run('check', root).code, 3);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -57,6 +58,37 @@ test('CLI produces usable scan, plan, CBOM and diff reports', async () => {
     const diff = run('diff', report, report);
     assert.equal(diff.code, 0);
     assert.deepEqual(JSON.parse(diff.stdout).operationChanges, []);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('strict checks distinguish uncertainty from a confirmed policy violation', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-strict-'));
+  try {
+    const policy = join(root, 'policy.json');
+    const source = join(root, 'app.js');
+    await writeFile(policy, JSON.stringify({ version: 'test', statuses: { MD5: 'blocked' } }));
+    const check = (...flags) => run('check', root, '--policy', policy, ...flags);
+    await writeFile(source, "import { createHash } from 'node:crypto'; createHash('sha256');");
+    assert.equal(check('--strict').code, 0);
+    await writeFile(source, "import { createHash } from 'node:crypto'; createHash(process.env.HASH);");
+    assert.equal(check().code, 0);
+    const unknown = check('--strict');
+    assert.equal(unknown.code, 2);
+    assert.equal(JSON.parse(unknown.stdout).check.unresolvedOperations, 1);
+    await writeFile(source, "const name = 'MD5';");
+    const lexical = check('--strict');
+    assert.equal(lexical.code, 2);
+    assert.deepEqual(JSON.parse(lexical.stdout).check.lexicalOnlyFamilies, ['MD5']);
+    await writeFile(source, "import { createHash } from 'node:crypto'; createHash('md5');");
+    assert.equal(check('--strict').code, 1);
+    await writeFile(join(root, 'broken.js'), 'const x = ;');
+    const blocked = check('--strict');
+    assert.equal(blocked.code, 1);
+    assert.equal(JSON.parse(blocked.stdout).check.incomplete, true);
+    assert.equal(check('--strict', '--strict').code, 3);
+    assert.equal(run('scan', root, '--strict').code, 2);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
