@@ -101,6 +101,13 @@ The review branch must pass CI before integration. After integration, main must 
 - Validation scripts: `9fb1b4e7`, `e97c23d1`, `0dc260b5`; workflow `bf6b8a4f`; adversarial and gate regressions `93787090`, `c7650172`. The 694 Wycheproof cases are dataset counts, not yet observed passes. Acceptable cases are reported separately, not counted as mandatory successes.
 - No new production dependencies or publication. Remaining work includes original review revalidation, additional PQ operations, coverage-guided fuzzing and the entry-limit regression.
 
+## Closure pass — original review revalidation
+
+- Main CI #555 (47823541409) passed all eleven jobs, including packaging; 155 tests on Node 24, 153 passed and two skipped on Node 22. Both Wycheproof matrices passed mandatory expectations; all three CycloneDX schema digests verified and locked Ajv accepted the positive and rejected the negative fixture.
+- Additional explicit crypto-js/node-forge calls, restricted var/function/literal-join handling and type assertion unwrapping: `b10de701`, `a5922885`. Standalone markup subset: `d19c66c1`, `a57015f6`, `05dd2b22`, `f72880ac`, `383f8f7`, `e05ea3d7`. Regressions: `9f2d046d`.
+- Original probe revalidation harness `c49943fd`, workflow `d26ff60c`: preserves original verdicts and records an explicit adaptation for B-06 so B-07–09 execute; both investigative and strict CLI modes are reported. Original P-01–08 remain in CI.
+- Do not reinterpret retained lexical evidence as false operation attribution, or map 3DES to DES merely to satisfy a historical expectation. Standalone script coverage remains partial. Remaining gaps must be judged against observed probe results, not assumed fixed.
+
 ## Validation update
 
 CI #366 (47730487406) completed the Node 22/24, CBOM schema and PQ reference jobs successfully. Packaging was skipped because the branch is not main. The subsequent license changes require their own validation. No finding is considered independently revalidated yet.
