@@ -10,7 +10,8 @@ export function pnpmV9Packages(source, known) {
   const packages = new Map();
   let section;
   let records = 0;
-  let recordSeen = false;
+  let sectionBlock = false;
+  let recordBlock = false;
   for (const line of lines) {
     if (line.length > 8192) throw new Error('pnpm lockfile line length limit');
     if (/^\s*$/.test(line) || /^ *#/.test(line)) continue;
@@ -23,20 +24,21 @@ export function pnpmV9Packages(source, known) {
       const value = (match[2] ?? '').trim();
       if (section === 'lockfileVersion' && !/^(?:9\.0|'9\.0'|"9\.0")$/.test(value)) return undefined;
       if (section === 'packages' && value !== '' && value !== '{}') return undefined;
-      if (section === 'packages' && value === '{}') section = undefined;
+      sectionBlock = value === '';
       if (/^[>|&*!]/.test(value) || /^['"]/.test(value) && !/^(?:'[^']*'|"[^"\\]*")$/.test(value)) return undefined;
-      recordSeen = false;
+      recordBlock = false;
       continue;
     }
+    if (!sectionBlock) return undefined;
     if (section !== 'packages') continue;
     if (!/^  \S/.test(line)) {
-      if (!recordSeen || !/^ {4,}\S/.test(line)) return undefined;
+      if (!recordBlock || !/^ {4,}\S/.test(line)) return undefined;
       continue;
     }
     if (++records > 20000) throw new Error('pnpm package record limit');
     const record = /^  (.+):(?:[ \t]+\{\})?[ \t]*$/.exec(line);
     if (!record) return undefined;
-    recordSeen = true;
+    recordBlock = !/\{\}[ \t]*$/.test(line);
     let key = record[1];
     if (/^'[^']*'$/.test(key) || /^"[^"\\]*"$/.test(key)) key = key.slice(1, -1);
     if (keys.has(key)) throw new Error('Duplicate pnpm package key');
