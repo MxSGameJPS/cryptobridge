@@ -288,6 +288,44 @@ function recordDeclaration(context, symbol) {
   return declaration;
 }
 
+function directFieldAssignment(context, statement, binding, name) {
+  if (ts.isBlock(statement)) {
+    if (statement.statements.length !== 1) return;
+    statement = statement.statements[0];
+  }
+  if (!ts.isExpressionStatement(statement)) return;
+  const expression = statement.expression;
+  if (!ts.isBinaryExpression(expression) ||
+      expression.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return;
+  const access = expression.left;
+  if (!ts.isPropertyAccessExpression(access) && !ts.isElementAccessExpression(access)) return;
+  if (!ts.isIdentifier(access.expression) ||
+      context.checker.getSymbolAtLocation(access.expression) !== binding ||
+      recordAccess(access.expression)?.name !== name) return;
+  return expression;
+}
+
+function fieldAssignmentEffect(context, member, block, binding) {
+  const { access, name } = member;
+  const expression = access.parent;
+  if (!ts.isBinaryExpression(expression) || expression.left !== access ||
+      expression.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+      !ts.isExpressionStatement(expression.parent)) return;
+  const statement = expression.parent;
+  if (statement.parent === block) {
+    return { position: statement.getStart(), value: stringLiteralValue(expression.right) };
+  }
+  const branch = ts.isBlock(statement.parent) ? statement.parent : statement;
+  const conditional = branch.parent;
+  if (!ts.isIfStatement(conditional) || conditional.parent !== block || !conditional.elseStatement) return;
+  const first = directFieldAssignment(context, conditional.thenStatement, binding, name);
+  const second = directFieldAssignment(context, conditional.elseStatement, binding, name);
+  if (!first || !second || (expression !== first && expression !== second)) return;
+  const left = stringLiteralValue(first.right);
+  const right = stringLiteralValue(second.right);
+  return { position: conditional.getStart(), value: left === right ? left : undefined };
+}
+
 function orderedRecordValue(context, node, name, state) {
   if (!node || !ts.isIdentifier(node) || !ts.isExternalModule(context.parsed) ||
       recordAccess(node)?.name !== name) return;
@@ -355,14 +393,13 @@ function orderedRecordValue(context, node, name, state) {
       if (!member || !fields.has(member.name)) return;
       const { access } = member;
       const use = access.parent;
-      if (ts.isBinaryExpression(use) && use.left === access &&
-          use.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-          ts.isExpressionStatement(use.parent) && use.parent.parent === block) {
+      const effect = fieldAssignmentEffect(context, member, block, binding);
+      if (effect) {
         writes++;
         if (ref === node) return;
-        if (member.name === name && use.getStart() < node.getStart() && use.getStart() > latest) {
-          latest = use.getStart();
-          selected = stringLiteralValue(use.right);
+        if (member.name === name && effect.position < node.getStart() && effect.position > latest) {
+          latest = effect.position;
+          selected = effect.value;
         }
         continue;
       }
