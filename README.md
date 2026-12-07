@@ -82,6 +82,8 @@ Discovery also uses a cooperative, configurable time budget (`--max-duration-ms`
 
 CI includes seeded semantic regressions, scanner boundary tests and pinned Wycheproof Ed25519 and P-256/SHA-256 DER verification vectors. CycloneDX schema inputs are pinned by revision and SHA-256; Ajv and its transitive dependencies are isolated in `reference/schema` with a committed lockfile. Independent CycloneDX CLI and XML readback checks remain required. These are research tests, not certification.
 
+The original Claude Discovery and CLI/Bridge probes can be revalidated with `node scripts/revalidate-claude.js ./review-output`; CI records their results, including explicitly adapted strict mode and provider rejection handling. Selected crypto-js/node-forge calls and standalone embedded scripts are supported with incomplete framework coverage.
+
 ## Community and responsible research
 
 Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). Contributions must comply with Apache-2.0 and preserve third-party notices. Contributors should disclose relevant AI assistance and confirm their authority to submit changes.
