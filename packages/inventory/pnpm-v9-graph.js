@@ -83,7 +83,8 @@ function rootImporter(lines, manifest) {
 export function pnpmTraces(source, manifest, known) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest) ||
       Buffer.byteLength(source, 'utf8') > 8 * 1024 * 1024) return undefined;
-  if (manifest.overrides !== undefined || manifest.pnpm?.overrides !== undefined) return undefined;
+  if (manifest.overrides !== undefined || manifest.pnpm?.overrides !== undefined ||
+      manifest.pnpm?.patchedDependencies !== undefined || manifest.pnpm?.packageExtensions !== undefined) return undefined;
   const lines = source.split(/\r?\n/);
   if (lines.length > 200000) throw new Error('pnpm graph line limit');
   const sections = new Map();
@@ -103,7 +104,7 @@ export function pnpmTraces(source, manifest, known) {
     }
   }
   if (scalar(sections.get('lockfileVersion')?.value ?? '') !== '9.0' ||
-      sections.has('overrides') || sections.has('patchedDependencies')) return undefined;
+      ['overrides', 'patchedDependencies', 'packageExtensionsChecksum', 'pnpmfileChecksum'].some(key => sections.has(key))) return undefined;
   const split = name => {
     const data = sections.get(name);
     if (!data || (data.value !== undefined && data.value !== '{}')) return undefined;
