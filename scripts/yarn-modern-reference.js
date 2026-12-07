@@ -29,7 +29,9 @@ try {
   assert.deepEqual(observed, expected);
   assert.deepEqual(result.resolved, []);
   assert.equal(result.graph, null);
-  assert.ok(result.warnings.includes('Yarn Modern v8 lockfile package evidence only; dependency graph unavailable'));
+  assert.ok(result.warnings.includes('Yarn Modern v8 lockfile evidence and selector traces only; installed dependency graph unavailable'));
+  assert.equal(result.lockfileGraphs[0].format, 'modern-v8');
+  assert.ok(result.lockfileGraphs[0].traces.every(item => !item.reachable));
   assert.doesNotMatch(JSON.stringify(result), /https?:\/\/|sha512-/);
   console.log(JSON.stringify({
     repository: 'yarnpkg/berry',
