@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { scan } from '../packages/scanner/index.js';
+import { unmatchedLexicalFindings } from '../packages/scanner/evidence.js';
+import { migrationWorklist } from '../packages/migration/evidence.js';
+
+const operation = { file: 'a.js', line: 2, column: 1, algorithm: 'MD5', confidence: 'static-call' };
+const finding = { ...operation, confidence: 'lexical', context: 'string', fileRole: 'source' };
+
+test('lexical correlation requires a matching file, line and definite static family', () => {
+  const others = [
+    { ...finding, file: 'b.js' },
+    { ...finding, line: 3 },
+    { ...finding, context: 'comment' },
+    { ...finding, fileRole: 'declaration' },
+    { ...finding, line: undefined },
+    { algorithm: 'MD5' },
+    { ...finding, algorithm: 'SHA-1' }
+  ];
+  assert.deepEqual(unmatchedLexicalFindings([finding, ...others], [operation]), others);
+  for (const candidate of [
+    { ...operation, algorithm: null, possibleAlgorithms: ['MD5'] },
+    { ...operation, confidence: 'lexical' },
+    { ...operation, line: undefined }
+  ]) assert.deepEqual(unmatchedLexicalFindings([finding], [candidate]), [finding]);
+});
+
+test('migration retains independent lexical contexts for already observed families', () => {
+  const result = migrationWorklist({
+    operations: [{ ...operation, purpose: 'hash', library: 'node:crypto', method: 'createHash' }],
+    findings: [finding, { ...finding, file: 'ui.js' }, { ...finding, context: 'comment' },
+      { ...finding, file: 'test/a.js', fileRole: 'test' }]
+  });
+  assert.deepEqual(result.lexicalOnly, ['MD5']);
+  assert.equal(result.lexicalContexts.reduce((count, item) => count + item.count, 0), 3);
+  assert.ok(result.lexicalContexts.some(item => item.context === 'comment' && item.count === 1));
+  assert.ok(result.lexicalContexts.some(item => item.fileRole === 'test' && item.count === 1));
+});
+
+test('Guardian and migration preserve a same-line comment and an unrelated file indicator', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-lexical-sites-'));
+  const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  const run = promisify(execFile);
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), "import { createHash } from 'node:crypto';\ncreateHash('md5'); // MD5\n");
+    await writeFile(join(root, 'b.js'), "const label = 'MD5';");
+    const expectedOperations = [['a.mjs', 2, 'MD5', 'static-call']];
+    const expectedFindings = [
+      ['a.mjs', 2, 13, 'MD5', 'string'],
+      ['a.mjs', 2, 23, 'MD5', 'comment'],
+      ['b.js', 1, 16, 'MD5', 'string']
+    ];
+    const operationProjection = report => report.operations.map(item =>
+      [item.file, item.line, item.algorithm, item.confidence]);
+    const findingProjection = report => report.findings.map(item =>
+      [item.file, item.line, item.column, item.algorithm, item.context]);
+    const direct = await scan(root);
+    assert.deepEqual(operationProjection(direct), expectedOperations, 'direct scanner operations');
+    assert.deepEqual(findingProjection(direct), expectedFindings, 'direct scanner lexical locations and contexts');
+    assert.equal(unmatchedLexicalFindings(direct.findings, direct.operations).length, 2, 'direct scanner correlation');
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'lexical-correlation-test', statuses: {} }));
+    let check;
+    try {
+      await run(process.execPath, [cli, 'check', root, '--policy', policy]);
+      assert.fail('expected an inconclusive check');
+    } catch (error) {
+      assert.equal(error.code, 2, error.stderr || error.message);
+      check = JSON.parse(error.stdout);
+    }
+    assert.deepEqual(operationProjection(check), expectedOperations, 'Guardian operations');
+    assert.deepEqual(findingProjection(check), expectedFindings, 'Guardian lexical locations and contexts');
+    assert.equal(unmatchedLexicalFindings(check.findings, check.operations).length, 2, 'Guardian report correlation');
+    assert.equal(check.check.lexicalOnlyFindings, 2, JSON.stringify({
+      findings: findingProjection(check), operations: operationProjection(check), check: check.check
+    }));
+    assert.equal(check.check.outcome, 'inconclusive');
+    assert.equal(check.policyVersion, 'lexical-correlation-test');
+    assert.equal(check.blockedOperations.length, 0);
+    const plan = JSON.parse((await run(process.execPath, [cli, 'plan', root, '--policy', policy])).stdout);
+    assert.equal(plan.worklist.lexicalContexts.reduce((count, item) => count + item.count, 0), 2);
+    assert.deepEqual(plan.worklist.lexicalOnly, ['MD5']);
+    assert.deepEqual(plan.findings, check.findings);
+    assert.equal(plan.policySha256, check.policySha256);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
