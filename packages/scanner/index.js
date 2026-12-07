@@ -1,4 +1,5 @@
 import { lstat, readdir } from 'node:fs/promises';
+import { performance } from 'node:perf_hooks';
 import { join, relative } from 'node:path';
 import { readSource } from '../core/read-source.js';
 import { analyzeSource, createSourceResolver } from './semantic.js';
@@ -29,6 +30,12 @@ function exclusions(options) {
 
 export async function scan(root, options = {}) {
   const explicit = exclusions(options);
+  const duration = options.maxDurationMs ?? 30000;
+  if (!Number.isSafeInteger(duration) || duration < 1 || duration > 120000) {
+    throw new Error('Expected maxDurationMs between 1 and 120000');
+  }
+  const deadline = performance.now() + duration;
+  const expired = () => performance.now() >= deadline;
   if (options.includeTests !== undefined && typeof options.includeTests !== 'boolean') {
     throw new Error('Expected includeTests to be boolean');
   }
@@ -47,12 +54,20 @@ export async function scan(root, options = {}) {
   const coverage = {
     filesRead: 0, filesParsed: 0, entriesVisited: 0, excludedDirectories: 0,
     symbolicLinks: 0, truncated: false, unsupportedSources: 0,
-    configurationFiles: 0, otherFiles: 0
+    configurationFiles: 0, otherFiles: 0, timeLimitReached: false
   };
   const display = path => relative(root, path).split('\\').join('/');
   let stopped = false;
+  function timeLimit() {
+    if (!expired()) return false;
+    coverage.timeLimitReached = true;
+    coverage.truncated = true;
+    stopped = true;
+    return true;
+  }
 
   async function walk(dir, depth) {
+    if (timeLimit()) { skipped.push(display(dir) || '.'); return; }
     if (depth > maxDepth) {
       skipped.push(display(dir));
       coverage.truncated = true;
@@ -68,6 +83,7 @@ export async function scan(root, options = {}) {
     entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     for (const entry of entries) {
       if (stopped) break;
+      if (timeLimit()) { skipped.push(display(dir) || '.'); break; }
       if (coverage.entriesVisited >= maxEntries) {
         coverage.truncated = true;
         stopped = true;
@@ -109,6 +125,7 @@ export async function scan(root, options = {}) {
         }
         try {
           const source = await readSource(path, maxFileBytes);
+          if (timeLimit()) { skipped.push(file); break; }
           const bytes = Buffer.byteLength(source, 'utf8');
           if (sourceBytes + bytes > maxSourceBytes) {
             coverage.truncated = true;
@@ -118,10 +135,11 @@ export async function scan(root, options = {}) {
           }
           sourceBytes += bytes;
           coverage.filesRead++;
-          const lexical = lexicalFindings(file, source, Math.min(maxEvidencePerFile, maxEvidenceTotal - findings.length), role);
+          const lexical = lexicalFindings(file, source, Math.min(maxEvidencePerFile, maxEvidenceTotal - findings.length), role, expired);
           if (lexical.truncated) {
             coverage.truncated = true;
-            lexicalSkipped.push({ file, reason: 'finding-limit' });
+            lexicalSkipped.push({ file, reason: lexical.reason ?? 'finding-limit' });
+            if (lexical.reason === 'time-limit') timeLimit();
           }
           for (const finding of lexical.findings) findings.push(finding);
           if (supported) {
@@ -136,18 +154,23 @@ export async function scan(root, options = {}) {
   }
 
   await walk(root, 0);
-  const lookup = createSourceResolver(sources);
+  const lookup = createSourceResolver(sources, expired);
   for (const [file, source] of sources) {
     try {
+      if (timeLimit()) {
+        semanticSkipped.push({ file, reason: 'time-limit' });
+        continue;
+      }
       if (operations.length >= maxEvidenceTotal) {
         coverage.truncated = true;
         semanticSkipped.push({ file, reason: 'operation-limit' });
         continue;
       }
       const context = lookup(file);
-      classifyFindings(source, context?.parsed, lexicalByFile.get(file));
+      classifyFindings(source, context?.parsed, lexicalByFile.get(file), expired);
       const semantic = analyzeSource(file, source, lookup, Math.min(maxEvidencePerFile, maxEvidenceTotal - operations.length));
       if (semantic.status === 'operation-limit') coverage.truncated = true;
+      if (semantic.status === 'time-limit') timeLimit();
       for (const operation of semantic.operations) operations.push(operation);
       if (semantic.status === 'parsed') coverage.filesParsed++;
       else semanticSkipped.push({ file, reason: semantic.status });
@@ -156,6 +179,8 @@ export async function scan(root, options = {}) {
     }
   }
   for (const finding of findings) delete finding.offset;
+  timeLimit();
   coverage.sourceBytes = sourceBytes;
+  coverage.resolver = lookup.statistics();
   return { findings, operations, skipped, semanticSkipped, lexicalSkipped, coverage, scopeExclusions, unsupportedFiles };
 }
