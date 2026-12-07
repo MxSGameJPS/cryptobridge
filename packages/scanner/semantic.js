@@ -203,21 +203,54 @@ function directBinding(context, expression, depth = 0, checked = false) {
   return memberBinding(directBinding(context, member.receiver, depth + 1, checked), member.name);
 }
 
+function singleUseBuilder(context, node) {
+  if (!ts.isIdentifier(node) || !ts.isExternalModule(context.parsed)) return;
+  const symbol = context.checker.getSymbolAtLocation(node);
+  const declarations = symbol?.declarations;
+  if (declarations?.length !== 1) return;
+  const declaration = declarations[0];
+  if (!constVariable(declaration) || declaration.parent.declarations.length !== 1 ||
+      !declaration.initializer || declaration.getStart() >= node.getStart()) return;
+  const scope = declaration.parent.parent.parent;
+  if (!ts.isSourceFile(scope) && !ts.isBlock(scope)) return;
+  if (ts.findAncestor(node, item => ts.isFunctionLike(item) || ts.isBlock(item) || ts.isSourceFile(item)) !== scope) return;
+  const references = recordReferences(context)?.get(symbol);
+  if (references?.length !== 2 || !references.includes(declaration.name) || !references.includes(node)) return;
+  return declaration.initializer;
+}
+
 function joseSigningBinding(context, expression) {
   const sign = memberAccess(expression);
   if (sign?.name !== 'sign') return;
   let receiver = sign.receiver;
   let header;
   let headerSeen = false;
+  let earlier = false;
   let steps = 0;
-  while (ts.isCallExpression(receiver) && !receiver.questionDotToken &&
-      !receiver.arguments.some(ts.isSpreadElement) && ++steps <= 8) {
+  while (++steps <= 8) {
+    if (ts.isParenthesizedExpression(receiver)) {
+      receiver = receiver.expression;
+      continue;
+    }
+    if (ts.isIdentifier(receiver) && !earlier) {
+      const initializer = singleUseBuilder(context, receiver);
+      if (!initializer) return;
+      earlier = true;
+      receiver = initializer;
+      continue;
+    }
+    if (!ts.isCallExpression(receiver)) break;
+    if (receiver.questionDotToken || receiver.arguments.some(ts.isSpreadElement)) return;
     const member = memberAccess(receiver.expression);
     if (!member) return;
     if (member.name === 'setProtectedHeader') {
       if (headerSeen || receiver.arguments.length !== 1) return;
       headerSeen = true;
       header = receiver.arguments[0];
+      if (earlier) {
+        const alg = plainOptions(header) && property(header, 'alg');
+        if (!alg || !ts.isStringLiteral(alg)) header = undefined;
+      }
     } else if (!['setIssuer', 'setSubject', 'setAudience', 'setIssuedAt',
       'setExpirationTime', 'setNotBefore', 'setJti'].includes(member.name)) return;
     receiver = member.receiver;
