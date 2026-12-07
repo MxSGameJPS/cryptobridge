@@ -12,6 +12,7 @@ assert.ok(source.length <= 8 * 1024 * 1024);
 const blob = createHash('sha1').update('blob ' + source.length + '\0').update(source).digest('hex');
 assert.equal(blob, 'be4ab107ae9e4cdd7a4ca6cc6d0c79f6d6c0d3e0');
 const sha256 = createHash('sha256').update(source).digest('hex');
+assert.equal(sha256, '5c23e1735e8d5cd76ae7cc94f1ea0e9b58cefe690eeee3ee9306fa27f6a49030');
 
 const expected = [
   ['jsonwebtoken', '9.0.2'],
