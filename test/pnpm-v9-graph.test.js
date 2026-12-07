@@ -103,3 +103,15 @@ test('pnpm inventory keeps snapshot evidence apart from installed placement and 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('pnpm root protocols and quoted peer metadata do not create definite traces', () => {
+  for (const specifier of ['workspace:*', 'catalog:', 'npm:other@1.0.0', 'file:../helper', 'latest']) {
+    const graph = pnpmTraces(source.replace('specifier: ^1', 'specifier: "' + specifier + '"'),
+      { dependencies: { helper: specifier } }, known);
+    assert.ok(graph.traces.every(trace => !trace.reachable), specifier);
+  }
+  const peer = pnpmTraces(source.replace('  helper@1.0.0: {}',
+    '  helper@1.0.0:\n    "peerDependencies":\n      jose: ^5'), manifest, known);
+  assert.equal(peer.traces.find(item => item.descriptor === 'jose@5.1.2').reachable, false);
+  assert.equal(peer.unsupportedCount, 2);
+});
