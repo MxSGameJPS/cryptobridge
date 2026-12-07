@@ -63,6 +63,8 @@ try {
     const dependencies = await inventory(root);
     const operations = evaluate(result.operations, active);
     const blocked = blockedOperations(operations);
+    const possibleBlocked = operations.filter(item => item.algorithm === null &&
+      item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
     const report = {
       schemaVersion: '1.1',
       policyVersion: active.version,
@@ -75,7 +77,7 @@ try {
       coverage: result.coverage,
       inventory: dependencies,
       ...(command === 'plan' ? { migration: plan([...result.findings, ...result.operations.filter(item => item.algorithm !== null)]) } : {}),
-      ...(command === 'check' ? { blockedOperations: blocked } : {}),
+      ...(command === 'check' ? { blockedOperations: blocked, possibleBlockedOperations: possibleBlocked } : {}),
       limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
     };
     if (command === 'plan') report.worklist = migrationWorklist(report);
@@ -84,6 +86,8 @@ try {
       process.exitCode = 2;
     } else if (command === 'check' && blocked.length) {
       process.exitCode = 1;
+    } else if (command === 'check' && possibleBlocked.length) {
+      process.exitCode = 2;
     }
   } else {
     throw new Error('Usage: scan|plan|check [directory] [--policy file], diff <before.json> <after.json>, cbom <report.json> [--xml], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities');
