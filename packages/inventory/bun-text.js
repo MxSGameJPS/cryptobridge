@@ -60,7 +60,7 @@ function field(object, name) {
   return object.properties.find(item => item.name.text === name)?.initializer;
 }
 
-export function bunTextPackages(source, known) {
+export function readBunText(source, known) {
   const { root, parsed } = parseJsonc(source);
   if (!ts.isObjectLiteralExpression(root)) return undefined;
   const version = field(root, 'lockfileVersion');
@@ -69,22 +69,31 @@ export function bunTextPackages(source, known) {
       !mapping || !ts.isObjectLiteralExpression(mapping)) return undefined;
   if (mapping.properties.length > 20000) throw new Error('Bun lockfile package limit');
   const packages = new Map();
+  const records = new Map();
   for (const property of mapping.properties) {
     const key = property.name.text;
     const tuple = property.initializer;
+    records.set(key, null);
     if (!safeLocation(key) || !ts.isArrayLiteralExpression(tuple) || tuple.elements.length !== 4) continue;
     const [resolution, registry, info, integrity] = tuple.elements;
     if (!ts.isStringLiteral(resolution) || !ts.isStringLiteral(registry) ||
         !ts.isObjectLiteralExpression(info) || !ts.isStringLiteral(integrity)) continue;
     const match = locator.exec(resolution.text);
-    if (!match || match[2].length > 100 || !known.has(match[1])) continue;
+    if (!match || match[2].length > 100) continue;
     const [name, exact] = [match[1], match[2]];
     if (key !== name && !key.endsWith('/' + name)) continue;
+    records.set(key, { name, version: exact, info });
+    if (!known.has(name)) continue;
     packages.set(name + '@' + exact, { name, version: exact, file: 'bun.lock', status: 'review-usage' });
   }
-  return [...packages.values()].sort((a, b) => {
+  const evidence = [...packages.values()].sort((a, b) => {
     const left = a.name + '@' + a.version;
     const right = b.name + '@' + b.version;
     return left < right ? -1 : left > right ? 1 : 0;
   });
+  return { root, records, packages: evidence };
+}
+
+export function bunTextPackages(source, known) {
+  return readBunText(source, known)?.packages;
 }
