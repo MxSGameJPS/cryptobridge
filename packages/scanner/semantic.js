@@ -921,7 +921,7 @@ function constant(context, node, state, depth = 0) {
         ts.isCallExpression(node.parent)) {
       const binding = callee(context, node.parent.expression);
       if (cryptoBinding(binding) && binding.method === 'createHash') {
-        return closedDependencyLiteral(context, node, recordReferences(context));
+        return classArgumentValue(closedDependencyLiteral, context, node, state, recordReferences(context));
       }
     }
     if (ts.isPropertyAccessExpression(node.expression) &&

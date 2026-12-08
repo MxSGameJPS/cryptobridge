@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { classReferences, closedInstances, localClass, returnExpression } from './class-value.js';
-import { constructorAssignments, thisField } from './class-constructor.js';
+import { constructorAssignments, constructorDigestField, thisField } from './class-constructor.js';
+import { argumentEvidence } from './class-arguments.js';
 
 function providerCall(node) {
   if (!ts.isCallExpression(node) || node.questionDotToken || node.typeArguments?.length ||
@@ -39,14 +40,7 @@ function consumerConstructor(context, declaration, method, field) {
   if (constructorAssignments(context, constructor, fields)?.get(field) === 0) return constructor;
 }
 
-function providerValue(context, instance, name) {
-  if (!ts.isNewExpression(instance) || !ts.isIdentifier(instance.expression) ||
-      instance.typeArguments?.length || instance.arguments?.length !== 0) return;
-  const declarations = context.checker.getSymbolAtLocation(instance.expression)?.declarations;
-  if (declarations?.length !== 1) return;
-  const declaration = declarations[0];
-  if (!localClass(context, declaration) || declaration.heritageClauses?.length ||
-      declaration.end > instance.getStart()) return;
+function literalProviderValue(declaration, name) {
   const names = new Set();
   let value;
   for (const method of declaration.members) {
@@ -57,10 +51,38 @@ function providerValue(context, instance, name) {
     names.add(method.name.text);
     if (method.name.text === name) value = expression.text;
   }
-  if (value !== undefined) return { declaration, value };
+  if (value !== undefined) return { value, sources: [] };
 }
 
-export function closedDependencyLiteral(context, node, references) {
+function configuredProviderValue(context, declaration, instance, name, references, resolveString) {
+  const readers = declaration.members.filter(member => ts.isMethodDeclaration(member) &&
+    ts.isIdentifier(member.name) && member.name.text === name);
+  if (readers.length !== 1) return;
+  const reader = readers[0];
+  const expression = returnExpression(reader);
+  if (!thisField(expression)) return;
+  const selected = constructorDigestField(context, declaration, reader, expression, references);
+  if (!selected || instance.arguments.length !== selected.arity) return;
+  const resolved = argumentEvidence([instance.arguments], selected.index, resolveString);
+  if (typeof resolved?.value === 'string') return resolved;
+}
+
+function providerValue(context, instance, name, references, resolveString) {
+  if (!ts.isNewExpression(instance) || !ts.isIdentifier(instance.expression) ||
+      instance.typeArguments?.length || !instance.arguments ||
+      instance.arguments.some(ts.isSpreadElement)) return;
+  const declarations = context.checker.getSymbolAtLocation(instance.expression)?.declarations;
+  if (declarations?.length !== 1) return;
+  const declaration = declarations[0];
+  if (!localClass(context, declaration) || declaration.heritageClauses?.length ||
+      declaration.end > instance.getStart()) return;
+  const resolved = instance.arguments.length === 0
+    ? literalProviderValue(declaration, name)
+    : configuredProviderValue(context, declaration, instance, name, references, resolveString);
+  if (resolved) return { declaration, ...resolved };
+}
+
+export function closedDependencyLiteral(context, node, references, resolveString) {
   if (!references || !ts.isExternalModule(context.parsed)) return;
   const target = providerCall(node);
   if (!target) return;
@@ -75,19 +97,21 @@ export function closedDependencyLiteral(context, node, references) {
   const instances = closedInstances(context, declaration, method, references, 1);
   if (!instances) return;
   const values = new Set();
+  const sources = new Set();
   const uses = new Map();
   for (const instance of instances) {
     const provider = instance.arguments[0];
-    const resolved = providerValue(context, provider, target.name);
+    const resolved = providerValue(context, provider, target.name, references, resolveString);
     if (!resolved || resolved.declaration === declaration) return;
     if (!uses.has(resolved.declaration)) uses.set(resolved.declaration, new Set());
     uses.get(resolved.declaration).add(provider.expression);
     values.add(resolved.value);
+    for (const source of resolved.sources) sources.add(source);
     if (values.size > 2) return;
   }
   for (const [provider, allowed] of uses) {
     const refs = classReferences(context, provider, references);
     if (!refs || refs.length !== allowed.size || !refs.every(ref => allowed.has(ref))) return;
   }
-  return values.size === 1 ? [...values][0] : { alternatives: [...values] };
+  return { value: values.size === 1 ? [...values][0] : { alternatives: [...values] }, sources };
 }

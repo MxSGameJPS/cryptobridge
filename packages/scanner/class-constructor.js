@@ -81,7 +81,7 @@ function selectedField(chain, argument) {
   }
 }
 
-function constructorDigestField(context, declaration, method, argument, references) {
+export function constructorDigestField(context, declaration, method, argument, references) {
   const ancestors = closedAncestors(context, declaration, references);
   if (!ancestors) return;
   const chain = [declaration, ...ancestors];
