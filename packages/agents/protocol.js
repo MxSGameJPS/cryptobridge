@@ -56,7 +56,7 @@ function noArgs(params) {
 export function createReportProtocol(executor) {
   let state = 'new';
   const ids = new Set();
-  return async function dispatch(message) {
+  return async function dispatch(message, signal) {
     if (!object(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
         !allowedKeys(message, ['jsonrpc', 'id', 'method', 'params'])) return rpcError(null, -32600);
     const request = Object.hasOwn(message, 'id');
@@ -68,6 +68,7 @@ export function createReportProtocol(executor) {
     }
     if (ids.has(id) || ids.size >= 256) return rpcError(id, -32600);
     ids.add(id);
+    if (signal?.aborted && method === 'tools/call' && params?.name === 'plan_migration') return undefined;
     if (method === 'ping') return noArgs(params) ? success(id, {}) : rpcError(id, -32602);
     if (method === 'initialize') {
       if (state !== 'new') return rpcError(id, -32600);
@@ -83,7 +84,7 @@ export function createReportProtocol(executor) {
     if (method === 'tools/list') return noArgs(params) ? success(id, { tools }) : rpcError(id, -32602);
     if (method !== 'tools/call') return rpcError(id, -32601);
     if (!allowedKeys(params, ['name', 'arguments', '_meta']) || typeof params.name !== 'string') return rpcError(id, -32602);
-    const args = params.arguments ?? {};
+    const args = params.arguments === undefined ? {} : params.arguments;
     if (params.name === 'get_capabilities') {
       if (!allowedKeys(args, [])) return rpcError(id, -32602);
       return textResult(id, { transport: 'stdio', protocolVersions: versions, reportSummaries: true,
@@ -92,9 +93,11 @@ export function createReportProtocol(executor) {
     if (params.name !== 'plan_migration' || !allowedKeys(args, ['reportId']) ||
         typeof args.reportId !== 'string' || !reportId.test(args.reportId)) return rpcError(id, -32602);
     try {
-      const summary = await executor.readReviewSummary(args.reportId);
+      const summary = await executor.readReviewSummary(args.reportId, signal);
+      if (signal?.aborted) return undefined;
       return textResult(id, summary, summary.status !== 'available');
     } catch {
+      if (signal?.aborted) return undefined;
       return rpcError(id, -32603);
     }
   };

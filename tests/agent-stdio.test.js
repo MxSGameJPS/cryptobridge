@@ -5,7 +5,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Readable, Writable } from 'node:stream';
+import { Readable, Writable, PassThrough } from 'node:stream';
 import { createReportProtocol } from '../packages/agents/protocol.js';
 import { serveReportProtocol } from '../packages/agents/framing.js';
 import { prepareMigrationReview } from '../packages/migration/snapshot.js';
@@ -115,4 +115,89 @@ test('startup and transport failures return sanitized stderr and no nonprotocol 
   assert.equal(oversized.status, 1);
   assert.equal(oversized.stdout, '');
   assert.equal(oversized.stderr.includes(root), false);
+});
+
+const cancelled = (id, reason = 'cancel') => ({
+  jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: id, reason }
+});
+
+function captureOutput() {
+  const messages = [];
+  const output = new Writable({ write(chunk, encoding, cb) { messages.push(JSON.parse(chunk.toString())); cb(); } });
+  return { output, messages };
+}
+
+test('cancellation reaches active report execution without cancelling initialization', async () => {
+  let started;
+  const startedPromise = new Promise(resolve => { started = resolve; });
+  let observed = false;
+  const dispatch = createReportProtocol({ readReviewSummary(id, signal) {
+    started();
+    return new Promise(resolve => {
+      signal.addEventListener('abort', () => {
+        observed = true;
+        resolve({ status: 'unavailable' });
+      }, { once: true });
+    });
+  } });
+  const input = new PassThrough();
+  const { output, messages } = captureOutput();
+  const serving = serveReportProtocol(input, output, dispatch, { sessionTimeoutMs: 10000 });
+  input.write(lines([init(), cancelled(1), ready, call(2, 'plan_migration', { reportId: 'r' })]));
+  await startedPromise;
+  input.end(lines([cancelled(999), cancelled(2, 'PRIVATE REASON'), rpc(3, 'ping')]));
+  await serving;
+  assert.equal(observed, true);
+  assert.deepEqual(messages.map(m => m.id), [1, 3]);
+  assert.equal(JSON.stringify(messages).includes('PRIVATE REASON'), false);
+});
+
+test('queued report cancellation suppresses the response and does not run the worker', async () => {
+  let calls = 0;
+  const dispatch = createReportProtocol({ readReviewSummary() { calls++; } });
+  const { output, messages } = captureOutput();
+  await serveReportProtocol(Readable.from([Buffer.from(lines([init(), ready,
+    call(2, 'plan_migration', { reportId: 'r' }), cancelled(2), rpc(3, 'ping')]))]), output, dispatch);
+  assert.equal(calls, 0);
+  assert.deepEqual(messages.map(m => m.id), [1, 3]);
+});
+
+test('idle deadline is not reset by incomplete input and session deadline aborts active work', async () => {
+  const input = new PassThrough();
+  const { output } = captureOutput();
+  const idle = serveReportProtocol(input, output, createReportProtocol({}), { idleTimeoutMs: 30, sessionTimeoutMs: 5000 });
+  input.write('{"jsonrpc":');
+  await assert.rejects(idle, /Idle deadline/);
+  const ongoing = new PassThrough();
+  let aborted = false;
+  const dispatch = createReportProtocol({ readReviewSummary(id, signal) {
+    return new Promise(resolve => signal.addEventListener('abort', () => {
+      aborted = true;
+      resolve({ status: 'unavailable' });
+    }, { once: true }));
+  } });
+  const running = serveReportProtocol(ongoing, captureOutput().output, dispatch,
+    { idleTimeoutMs: 1000, sessionTimeoutMs: 100 });
+  ongoing.write(lines([init(), ready, call(2, 'plan_migration', { reportId: 'r' })]));
+  await assert.rejects(running, /Session deadline/);
+  assert.equal(aborted, true);
+});
+
+test('bounded queue rejects pipelined overload and invalid deadline values', async () => {
+  const { output } = captureOutput();
+  const input = Readable.from([Buffer.from(lines(Array.from({ length: 20 }, (_, id) => rpc(id, 'ping'))))]);
+  await assert.rejects(serveReportProtocol(input, output, createReportProtocol({})), /Queue limit/);
+  for (const options of [{ idleTimeoutMs: 0 }, { sessionTimeoutMs: 3600001 }, { idleTimeoutMs: '5' }]) {
+    await assert.rejects(serveReportProtocol(Readable.from([]), captureOutput().output, createReportProtocol({}), options), TypeError);
+  }
+});
+
+test('session deadline interrupts a stalled output write', async () => {
+  const input = new PassThrough();
+  const output = new Writable({ write() {} });
+  const running = serveReportProtocol(input, output, createReportProtocol({}),
+    { idleTimeoutMs: 1000, sessionTimeoutMs: 50 });
+  input.write(lines([init()]));
+  await assert.rejects(running, /Session deadline/);
+  assert.equal(output.destroyed, true);
 });

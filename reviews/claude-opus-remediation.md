@@ -684,3 +684,8 @@ CI #1136 passed thirteen validation jobs and package preview, retaining 11,888 a
 ## Independent MCP SDK reference checkpoint (CB-14)
 
 CI #1138 had twelve successful jobs with Firefox pending; CI #1139 had eleven successful jobs, with Firefox and macOS Node 24 pending. Node 24 passed 433/433, Node 22 passed 430 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. Added the official SDK 1.25.3 isolated client reference and mandatory preview gate. Its transitive dependency lock is captured as an artifact but is not yet committed. Local npm registry resolution failed with EAI_AGAIN; fresh CI is required. This is not validation with final coding-agent clients or an independent security audit. No original finding disposition is closed by this addition.
+
+
+## MCP transport lifecycle checkpoint (CB-14)
+
+CI #1139 passed thirteen required validation jobs and the initial MCP revision 2be96595 was integrated without force. CI #1141's official SDK 1.25.3 job passed all nine checks on Node v24.22.3; Firefox remained pending. Artifact 16192239212 from run 48115920545 was downloaded and its ZIP SHA-256 verified against the job log. Lock SHA-256 fdbccafbc03a063bf9ea93ff86bf03d87a249002c6b2bbbe2a58f4592f37eea7; 94 resolved packages have integrity fields and npm registry URLs. This is structural review, not a security audit; lock incorporation is pending. CI #1140 cancelled Firefox during apt installation. The transport adds cancellation of active or queued migration requests, a sixteen-frame queue, idle and overall deadlines, and abortable worker termination. Six new tests await CI. No broader client compatibility or finding closure is implied.

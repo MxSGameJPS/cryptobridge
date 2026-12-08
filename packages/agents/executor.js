@@ -18,7 +18,8 @@ function decode(message) {
   }
 }
 
-export function runReportWorker(entry, data, timeoutMs) {
+export function runReportWorker(entry, data, timeoutMs, signal) {
+  if (signal?.aborted) return Promise.resolve(unavailable());
   const deadline = performance.now() + timeoutMs;
   return new Promise(resolve => {
     let worker;
@@ -41,10 +42,14 @@ export function runReportWorker(entry, data, timeoutMs) {
     let expired = false;
     let messages = 0;
     let failed = false;
-    const timer = setTimeout(() => {
+    const terminate = () => {
+      if (expired) return;
       expired = true;
       worker.terminate().catch(() => {});
-    }, Math.max(0, deadline - performance.now()));
+    };
+    const timer = setTimeout(terminate, Math.max(0, deadline - performance.now()));
+    signal?.addEventListener('abort', terminate, { once: true });
+    if (signal?.aborted) terminate();
     worker.on('message', message => {
       messages++;
       result = messages === 1 ? decode(message) : unavailable();
@@ -53,6 +58,7 @@ export function runReportWorker(entry, data, timeoutMs) {
     worker.on('error', () => { failed = true; });
     worker.once('exit', code => {
       clearTimeout(timer);
+      signal?.removeEventListener('abort', terminate);
       resolve(code === 0 && !expired && !failed && messages === 1 &&
         performance.now() <= deadline ? result : unavailable());
     });
@@ -69,11 +75,12 @@ export async function createReportExecutor(root, options) {
   const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
   let active = false;
   return Object.freeze({
-    async readReviewSummary(id) {
-      if (active || typeof id !== 'string' || !idPattern.test(id) || !paths.has(id)) return unavailable();
+    async readReviewSummary(id, signal) {
+      if (signal !== undefined && !(signal instanceof AbortSignal)) return unavailable();
+      if (active || signal?.aborted || typeof id !== 'string' || !idPattern.test(id) || !paths.has(id)) return unavailable();
       active = true;
       try {
-        return await runReportWorker(workerEntry, { scope, path: paths.get(id) }, timeoutMs);
+        return await runReportWorker(workerEntry, { scope, path: paths.get(id) }, timeoutMs, signal);
       } finally {
         active = false;
       }

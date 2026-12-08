@@ -78,5 +78,9 @@ createHash(algorithm);</code></pre>
 <h2>Local MCP research preview</h2>
 <p>From an authorized checkout, use <code>node packages/agents/stdio.js --workspace /absolute/reports --report review-1=plan.json</code> as the local client command and arguments. The directory must exist, and report IDs and paths are registered at launch. An optional --timeout-ms sets the report executor deadline. The server currently supports only get_capabilities and plan_migration, which returns a minimized summary of a registered saved plan. The pinned protocol subset uses UTF-8 newline-delimited JSON-RPC and handshake revisions 2025-11-25 and 2025-06-18. This is an unpublished research preview; no real client compatibility has been established.</p>
 <p lang="pt-BR">O primeiro servidor MCP local pode ser iniciado pelo checkout autorizado. As ferramentas consultam capacidades e resumos de relatórios registrados; não alteram arquivos.</p>
+
+<h2>Configuring a local session</h2>
+<p>The local server accepts optional <code>--idle-timeout-ms</code> and <code>--session-timeout-ms</code> arguments, defaulting to 60,000 and 600,000 milliseconds. The executor's existing --timeout-ms remains independent. A client may cancel a migration request using the protocol notification; unknown IDs have no effect and cancellation never grants execution permission. Excessive pipelining closes the session.</p>
+<p lang="pt-BR">Os parâmetros de inatividade e duração total são independentes do prazo individual do executor.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

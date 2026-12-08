@@ -82,5 +82,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>MCP reference separation</h2>
 <p>A dedicated CI job installs the fixed SDK client in a temporary directory and executes the reference script against the actual local subprocess. The preview package depends on the reference job; neither the reference client nor its dependency tree is part of the shipped toolkit or focused Runtime.</p>
 <p lang="pt-BR">A referência do MCP é uma etapa separada do CI e não altera o pacote de produção.</p>
+
+<h2>Bounded transport lifecycle</h2>
+<p>The stdio reader continues ingesting bounded frames while one serial dispatcher is active. A queue of sixteen frames allows cancellation notifications to reach active or queued report requests without concurrent report workers. Per-request AbortControllers are passed to the executor; a session AbortController interrupts stalled writes. The executor retains the worker slot until exit. No Runtime or production dependency change is introduced.</p>
+<p lang="pt-BR">O leitor processa notificações de cancelamento mesmo durante uma consulta, sem ampliar a concorrência de workers.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

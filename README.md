@@ -286,3 +286,6 @@ The initial local MCP research preview is available from a checkout: `node packa
 
 
 An isolated official MCP SDK 1.25.3 reference job checks the actual stdio subprocess and becomes mandatory for preview packaging. The SDK version is fixed; the first resolved dependency lock is retained as a CI artifact for subsequent review, not yet a committed transitive lock. At preparation time CI #1139 recorded 433 Node 24 passes and 430 Node 22 passes with three skips; Firefox and macOS Node 24 remained pending. The official SDK reference itself awaits CI. See [agent integration](doc/agents.html).
+
+
+CI #1141's isolated official MCP SDK 1.25.3 job passed all nine checks on Node v24.22.3. The reference lock was downloaded and structurally checked; it is not yet committed. The stdio adapter now adds cancellation of registered migration requests, a sixteen-frame pending queue, 60-second default idle deadline and ten-minute default session deadline. Six new tests require fresh CI. No coding-agent client compatibility or OS sandbox is claimed. See [agent integration](doc/agents.html) and [security](doc/security.html).

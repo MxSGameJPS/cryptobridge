@@ -35,3 +35,4 @@ export type * from './packages/migration/summary.js';
 export { createReportWorkspace } from './packages/agents/workspace.js';
 export type * from './packages/agents/workspace.js';
 export { createReportExecutor } from './packages/agents/executor.js';
+export type * from './packages/agents/executor.js';

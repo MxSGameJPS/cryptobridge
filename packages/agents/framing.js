@@ -4,6 +4,7 @@ import { rpcError } from './protocol.js';
 const frameLimit = 16 * 1024;
 const responseLimit = 16 * 1024;
 const sessionLimit = 256;
+const queueLimit = 16;
 
 function parseFrame(bytes) {
   try {
@@ -13,32 +14,150 @@ function parseFrame(bytes) {
   }
 }
 
-async function writeResponse(output, response) {
-  if (response === undefined) return;
-  const line = JSON.stringify(response) + '\n';
-  if (Buffer.byteLength(line, 'utf8') > responseLimit) throw new Error('Response limit');
-  await new Promise((resolve, reject) => output.write(line, error => error ? reject(error) : resolve()));
+function cancellationId(message) {
+  if (!message || message.jsonrpc !== '2.0' || message.method !== 'notifications/cancelled' ||
+      Object.hasOwn(message, 'id') || !message.params || Array.isArray(message.params) ||
+      typeof message.params !== 'object' ||
+      !Object.keys(message).every(key => ['jsonrpc', 'method', 'params'].includes(key)) ||
+      !Object.keys(message.params).every(key => ['requestId', 'reason', '_meta'].includes(key))) return undefined;
+  const { requestId, reason } = message.params;
+  if (reason !== undefined && typeof reason !== 'string') return undefined;
+  if (Number.isSafeInteger(requestId) || typeof requestId === 'string' && requestId.length > 0 &&
+      requestId.length <= 128 && !/[\x00-\x1f\x7f]/.test(requestId)) return requestId;
+  return undefined;
 }
 
-export async function serveReportProtocol(input, output, dispatch) {
+function cancellable(job, id) {
+  return job?.value?.jsonrpc === '2.0' && job.value.id === id &&
+    job.value.method === 'tools/call' && job.value.params?.name === 'plan_migration';
+}
+
+function duration(value, maximum) {
+  if (!Number.isSafeInteger(value) || value < 1 || value > maximum) throw new TypeError('Invalid transport deadline');
+  return value;
+}
+
+async function writeResponse(output, response, signal) {
+  if (response === undefined || signal.aborted) return;
+  const line = JSON.stringify(response) + '\n';
+  if (Buffer.byteLength(line, 'utf8') > responseLimit) throw new Error('Response limit');
+  await new Promise((resolve, reject) => {
+    const abort = () => reject(new Error('Transport stopped'));
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      output.write(line, error => {
+        signal.removeEventListener('abort', abort);
+        if (error) reject(error);
+        else resolve();
+      });
+    } catch (error) {
+      signal.removeEventListener('abort', abort);
+      reject(error);
+    }
+  });
+}
+
+export async function serveReportProtocol(input, output, dispatch, options = {}) {
+  const idleTimeoutMs = duration(options.idleTimeoutMs ?? 60000, 300000);
+  const sessionTimeoutMs = duration(options.sessionTimeoutMs ?? 600000, 3600000);
+  const session = new AbortController();
   let pending = Buffer.alloc(0);
   let frames = 0;
-  for await (const raw of input) {
-    const chunk = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
-    let start = 0;
-    while (start < chunk.length) {
-      const newline = chunk.indexOf(10, start);
-      const end = newline < 0 ? chunk.length : newline;
-      const length = end - start;
-      if (pending.length + length > frameLimit) throw new Error('Frame limit');
-      pending = Buffer.concat([pending, chunk.subarray(start, end)]);
-      if (newline < 0) break;
-      if (++frames > sessionLimit) throw new Error('Session limit');
-      const parsed = parseFrame(pending);
-      pending = Buffer.alloc(0);
-      await writeResponse(output, parsed.error ?? await dispatch(parsed.value));
-      start = newline + 1;
+  const queue = [];
+  let active;
+  let processing;
+  let failure;
+  let idleTimer;
+  let writing = false;
+  let ended = false;
+
+  function stop(error) {
+    if (failure) return;
+    failure = error;
+    session.abort();
+    active?.controller.abort();
+    queue.length = 0;
+    clearTimeout(idleTimer);
+    input.destroy();
+    if (writing) output.destroy();
+  }
+
+  function idle() {
+    clearTimeout(idleTimer);
+    if (!ended && !failure && !active && queue.length === 0) {
+      idleTimer = setTimeout(() => stop(new Error('Idle deadline')), idleTimeoutMs);
     }
   }
-  if (pending.length) throw new Error('Incomplete frame');
+
+  async function drain() {
+    while (!failure && queue.length) {
+      active = queue.shift();
+      const response = active.error ?? await dispatch(active.value, active.controller.signal);
+      if (!failure && !active.controller.signal.aborted) {
+        writing = true;
+        try { await writeResponse(output, response, session.signal); }
+        finally { writing = false; }
+      }
+      active = undefined;
+    }
+  }
+
+  function schedule() {
+    clearTimeout(idleTimer);
+    if (!processing && !failure && queue.length) {
+      processing = drain().catch(stop).finally(() => {
+        processing = undefined;
+        if (!failure && queue.length) schedule();
+        else idle();
+      });
+    }
+  }
+
+  function enqueue(parsed) {
+    const id = cancellationId(parsed.value);
+    if (id !== undefined) {
+      const job = cancellable(active, id) ? active : queue.find(item => cancellable(item, id));
+      job?.controller.abort();
+      idle();
+      return;
+    }
+    if (queue.length >= queueLimit) throw new Error('Queue limit');
+    queue.push({ ...parsed, controller: new AbortController() });
+    schedule();
+  }
+
+  const totalTimer = setTimeout(() => stop(new Error('Session deadline')), sessionTimeoutMs);
+  output.on('error', stop);
+  idle();
+  try {
+    for await (const raw of input) {
+      if (failure) break;
+      const chunk = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+      let start = 0;
+      while (start < chunk.length && !failure) {
+        const newline = chunk.indexOf(10, start);
+        const end = newline < 0 ? chunk.length : newline;
+        const length = end - start;
+        if (pending.length + length > frameLimit) throw new Error('Frame limit');
+        pending = Buffer.concat([pending, chunk.subarray(start, end)]);
+        if (newline < 0) break;
+        if (++frames > sessionLimit) throw new Error('Session limit');
+        const parsed = parseFrame(pending);
+        pending = Buffer.alloc(0);
+        enqueue(parsed);
+        start = newline + 1;
+      }
+    }
+    ended = true;
+    clearTimeout(idleTimer);
+    if (pending.length && !failure) stop(new Error('Incomplete frame'));
+  } catch (error) {
+    stop(error);
+  } finally {
+    while (processing) await processing;
+    clearTimeout(totalTimer);
+    clearTimeout(idleTimer);
+    output.removeListener('error', stop);
+  }
+  if (failure) throw failure;
 }

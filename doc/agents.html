@@ -66,6 +66,10 @@
 <h2>Independent client reference</h2>
 <p>The CI reference uses the official <a href="https://github.com/modelcontextprotocol/typescript-sdk/tree/v1.25.3">MCP TypeScript SDK 1.25.3</a> to start the actual stdio subprocess. It checks initialization, tool discovery, capabilities, authorized summaries, sanitized unavailable responses, path rejection, unknown tools, ping after errors and close. The reference installs outside the production package. The exact SDK version is fixed; transitive resolution is recorded in a CI lockfile artifact and is not yet committed, so fresh installations may differ. The new reference job is required before package preview. Results are pending. This does not validate Codex, Claude Code, Cursor or Antigravity.</p>
 <p lang="pt-BR">O cliente de referência usa o SDK oficial fixado em 1.25.3. A instalação fica isolada e a resolução transitiva será registrada no CI. A compatibilidade com clientes finais ainda não foi validada.</p>
+
+<h2>Cancellation and session budgets</h2>
+<p>The local stdio adapter accepts <code>notifications/cancelled</code> for active or queued plan_migration requests, aborting the fixed worker and suppressing a response when cancellation arrives before writing starts. Initialization is not cancellable. Unknown and malformed cancellation notifications do not expand authority; reasons are not logged. Normal requests remain sequential with at most sixteen queued frames plus the active frame; excess input closes the session. The idle deadline defaults to 60 seconds and the total session deadline to ten minutes. Operator flags --idle-timeout-ms (1 to 300,000) and --session-timeout-ms (1 to 3,600,000) adjust these bounds. These are cooperative process deadlines, not operating-system isolation. See the <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation">MCP cancellation requirements</a>.</p>
+<p lang="pt-BR">O servidor aceita cancelamento das consultas de migração, mantém execução sequencial e limita a fila, a inatividade e a duração da sessão.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>

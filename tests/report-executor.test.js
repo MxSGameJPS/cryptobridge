@@ -87,3 +87,15 @@ test('deadline failure releases the executor only after the worker exits', async
   assert.deepEqual(await executor.readReviewSummary('review-1'), unavailable);
   assert.deepEqual(await executor.readReviewSummary('review-1'), unavailable);
 });
+
+test('external cancellation stops a running worker and accepts a fresh request', async t => {
+  const entry = new URL('../reference/agents/stalled-worker.js', import.meta.url);
+  const controller = new AbortController();
+  const pending = runReportWorker(entry, {}, 10000, controller.signal);
+  controller.abort();
+  assert.deepEqual(await pending, unavailable);
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, options());
+  assert.deepEqual(await executor.readReviewSummary('review-1', controller.signal), unavailable);
+  assert.equal((await executor.readReviewSummary('review-1')).status, 'available');
+});
