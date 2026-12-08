@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { analyzeSource } from '../packages/scanner/semantic.js';
+import { analyzeSource, createSourceResolver } from '../packages/scanner/semantic.js';
 import { toCbom } from '../packages/reports/cbom.js';
 import { migrationWorklist } from '../packages/migration/evidence.js';
 
@@ -284,5 +284,82 @@ test('constructor parameter budget admits eight fields and rejects nine', () => 
     const result = operations(source);
     assert.equal(result.length,1);
     assert.equal(result[0].algorithm,count===8?'SHA-384':null);
+  }
+});
+
+
+test('constructor string flow resolves ordered module constants and bounded aliases', () => {
+  const cases = [
+    "const ALG='sha384';"+constructed+"new Item(ALG).run();",
+    constructed+"const ALG='sha384';const ALIAS=ALG;new Item(ALIAS).run();",
+    "export const ALG='sha384';"+constructed+"new Item(ALG).run();",
+    "const LABEL='service';const ALG='sha384';"+multiConstructor+"new Item(LABEL,ALG).run();",
+    "const A='sha384';const B=A;"+constructed+"const i=new Item(B);i.run();i.run();"
+  ];
+  for (const source of cases) {
+    const result = operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,'SHA-384',source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
+  for (const count of [8,9]) {
+    const aliases = Array.from({length:count},(_,i)=>'const a'+i+'='+(i?'a'+(i-1):"'sha384'")+';').join('');
+    const result = operations(aliases+constructed+'new Item(a'+(count-1)+').run();');
+    assert.equal(result[0].algorithm,count===8?'SHA-384':null);
+  }
+});
+
+test('constructor imports preserve literal provenance through aliases and named reexports', () => {
+  const files = new Map([
+    ['config.js',"export const DIGEST='sha384';export const OTHER='md5';"],
+    ['bridge.js',"export { DIGEST as SELECTED } from './config.js';"],
+    ['a.mjs',prefix+"import { SELECTED as ALG } from './bridge.js';const alias=ALG;"+
+      constructed+"new Item(alias).run();"]
+  ]);
+  const result = analyzeSource('a.mjs',files.get('a.mjs'),createSourceResolver(files)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,'SHA-384');
+  assert.deepEqual(result[0].valueSources,['bridge.js','config.js']);
+  files.set('a.mjs',prefix+"import { DIGEST, OTHER } from './config.js';"+constructed+
+    "new Item(DIGEST).run();new Item(OTHER).run();");
+  const candidates = analyzeSource('a.mjs',files.get('a.mjs'),createSourceResolver(files)).operations[0];
+  assert.equal(candidates.algorithm,null);
+  assert.deepEqual(candidates.possibleAlgorithms,['MD5','SHA-384']);
+  assert.deepEqual(candidates.valueSources,['config.js']);
+  files.set('config.js',"export const DIGEST='sha512';export const OTHER='md5';");
+  const refreshed = analyzeSource('a.mjs',files.get('a.mjs'),createSourceResolver(files)).operations[0];
+  assert.deepEqual(refreshed.possibleAlgorithms,['MD5','SHA-512']);
+});
+
+test('constructor constants decline mutable, late, computed and unsupported import values', () => {
+  for (const source of [
+    "let ALG='sha384';"+constructed+"new Item(ALG).run();",
+    "var ALG='sha384';"+constructed+"new Item(ALG).run();",
+    constructed+"new Item(ALG).run();const ALG='sha384';",
+    "const ALG=OTHER;const OTHER='sha384';"+constructed+"new Item(ALG).run();",
+    "const ALG='sha'+'384';"+constructed+"new Item(ALG).run();",
+    "const ALG=choose();"+constructed+"new Item(ALG).run();",
+    "const ALG={name:'sha384'};"+constructed+"new Item(ALG.name).run();",
+    "const ALG='sha384';"+constructed+"new Item(ALG).run();new Item(dynamic).run();",
+    "const ALG='sha384';"+constructed+"eval(code);new Item(ALG).run();"
+  ]) {
+    const result = operations(source)[0];
+    assert.equal(result.algorithm,null,source);
+    assert.equal(result.possibleAlgorithms,undefined,source);
+    assert.equal(result.valueSources,undefined,source);
+  }
+  for (const [specifier, config] of [
+    ['./config.js',"export let ALG='sha384';"],
+    ['./config.js',"export const ALG='sha'+'384';"],
+    ['./config.js',"export const ALG=choose();"],
+    ['./config',"export const ALG='sha384';"],
+    ['./missing.js',"export const ALG='sha384';"],
+    ['../config.js',"export const ALG='sha384';"]
+  ]) {
+    const source=prefix+"import { ALG } from "+JSON.stringify(specifier)+";"+constructed+"new Item(ALG).run();";
+    const files=new Map([['a.mjs',source],['config.js',config]]);
+    const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations[0];
+    assert.equal(result.algorithm,null,specifier+config);
+    assert.equal(result.valueSources,undefined);
   }
 });

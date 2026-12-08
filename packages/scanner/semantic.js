@@ -860,6 +860,42 @@ function straightLineValue(context, node, declaration, symbol, state) {
   return writes ? selected : undefined;
 }
 
+function constructorString(context, node, state) {
+  let current = node;
+  for (let depth = 0; depth <= 8; depth++) {
+    const literal = stringLiteralValue(current);
+    if (literal !== undefined) return { value: literal, sources: [] };
+    if (!current || !ts.isIdentifier(current) || depth === 8 || --state.remaining < 0) return;
+    const declarations = context.checker.getSymbolAtLocation(current)?.declarations;
+    if (declarations?.length !== 1) return;
+    const declaration = declarations[0];
+    if (ts.isVariableDeclaration(declaration) && ts.isIdentifier(declaration.name) &&
+        ts.isVariableDeclarationList(declaration.parent) &&
+        (declaration.parent.flags & ts.NodeFlags.Const) &&
+        ts.isVariableStatement(declaration.parent.parent) &&
+        declaration.parent.parent.parent === context.parsed &&
+        declaration.parent.parent.end <= current.getStart()) {
+      current = declaration.initializer;
+      continue;
+    }
+    const imported = importedConstant(declaration, context.file, context.lookup);
+    if (!imported) return;
+    const value = Object.hasOwn(imported, 'literal') ? imported.literal : stringLiteralValue(imported.initializer);
+    if (typeof value === 'string' && value.length <= 128) {
+      return { value, sources: [imported.target, ...(imported.sources ?? [])] };
+    }
+    return;
+  }
+}
+
+function constructorValue(context, node, state, references) {
+  const resolved = closedConstructorLiteral(context, node, references,
+    argument => constructorString(context, argument, state));
+  if (!resolved) return;
+  for (const source of resolved.sources) state.sources.add(source);
+  return resolved.value;
+}
+
 function constant(context, node, state, depth = 0) {
   if (!node || depth > 16 || --state.remaining < 0) return;
   const { checker, file, lookup } = context;
@@ -874,7 +910,7 @@ function constant(context, node, state, depth = 0) {
       const binding = callee(context, node.parent.expression);
       if (cryptoBinding(binding) && binding.method === 'createHash') {
         const references = recordReferences(context);
-        return closedClassLiteral(context, node, references) ?? closedConstructorLiteral(context, node, references);
+        return closedClassLiteral(context, node, references) ?? constructorValue(context, node, state, references);
       }
     }
     const member = memberAccess(node.expression);
@@ -894,7 +930,7 @@ function constant(context, node, state, depth = 0) {
     if (node.expression.kind === ts.SyntaxKind.ThisKeyword && ts.isCallExpression(node.parent)) {
       const binding = callee(context, node.parent.expression);
       if (cryptoBinding(binding) && binding.method === 'createHash') {
-        return closedConstructorLiteral(context, node, recordReferences(context));
+        return constructorValue(context, node, state, recordReferences(context));
       }
     }
     return recordProperty(context, node.expression, node.name.text, state, depth + 1);

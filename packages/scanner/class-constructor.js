@@ -87,7 +87,7 @@ function constructorDigestField(context, declaration, method, argument) {
   if (assignments) return { arity: constructor.parameters.length, index: assignments.get(field) };
 }
 
-export function closedConstructorLiteral(context, node, references) {
+export function closedConstructorLiteral(context, node, references, resolveString) {
   if (!references || !ts.isExternalModule(context.parsed)) return;
   const hash = node.parent;
   if (!ts.isCallExpression(hash) || hash.questionDotToken || hash.arguments.length !== 1 ||
@@ -101,13 +101,17 @@ export function closedConstructorLiteral(context, node, references) {
   const instances = closedInstances(context, declaration, method, references, selected.arity);
   if (!instances) return;
   const values = new Set();
+  const sources = new Set();
   for (const instance of instances) {
-    if (!instance.arguments.every(primitiveArgument)) return;
-    const argument = instance.arguments[selected.index];
-    if (!(ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) ||
-        argument.text.length > 128) return;
-    values.add(argument.text);
-    if (values.size > 2) return;
+    for (const [index, argument] of instance.arguments.entries()) {
+      if (index !== selected.index && primitiveArgument(argument)) continue;
+      const resolved = resolveString(argument);
+      if (!resolved) return;
+      if (index !== selected.index) continue;
+      values.add(resolved.value);
+      for (const source of resolved.sources) sources.add(source);
+      if (values.size > 2) return;
+    }
   }
-  return values.size === 1 ? [...values][0] : { alternatives: [...values] };
+  return { value: values.size === 1 ? [...values][0] : { alternatives: [...values] }, sources };
 }
