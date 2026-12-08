@@ -352,3 +352,57 @@ test('Guardian worker response binds policy identity and rejects inconsistent or
   assert.deepEqual(await run(blocked, operator), blocked);
   assert.deepEqual(await run(blocked), unavailable);
 });
+
+test('migration worker response rejects inconsistent evidence, unknown reasons and unauthorized metadata', async t => {
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, options());
+  const valid = await executor.readReviewSummary('review-1');
+  assert.equal(valid.status, 'available');
+  const run = value => runReportWorker(responseWorker(value), { operation: 'review' }, 10000);
+  assert.deepEqual(await run(valid), valid);
+  for (const mutate of [
+    value => { value.reviewerId = 'private-reviewer'; },
+    value => { value.operations.byPurpose.path = 1; },
+    value => { value.decisionStatus = 'approved'; },
+    value => { value.reasons.push('private-source.js'); },
+    value => { value.reasons = ['scope-limited', 'scope-limited']; },
+    value => { value.reasons = ['no-operation-evidence']; },
+    value => { value.reviewState = 'approved'; },
+    value => { value.operations.occurrences = 0; },
+    value => { value.operations.reviewGroups = 0; },
+    value => { value.operations.byPurpose.signature = 2; },
+    value => { value.operations.byReason['explicit-policy-block'] = 1; },
+    value => { value.lexical.occurrences = 1; },
+    value => { value.dependencies.usageUnconfirmedEntries = 1; },
+    value => { value.dependencies.lockfileEntries = 1; },
+    value => { value.operations.occurrences = 1048577; },
+    value => { value.executionAuthorized = true; }
+  ]) {
+    const forged = structuredClone(valid);
+    mutate(forged);
+    assert.deepEqual(await run(forged), unavailable);
+  }
+});
+
+test('migration worker response preserves legitimate investigation and decision statuses', async t => {
+  const { root } = await fixture(t);
+  const report = JSON.parse(plan());
+  report.operations[0].algorithm = null;
+  report.operations[0].status = 'unknown';
+  report.coverage.truncated = true;
+  report.findings = [{ file: 'private-source.js', line: 2, column: 1,
+    algorithm: 'SHA-1', confidence: 'lexical' }];
+  const { worklist, snapshot } = prepareMigrationReview(report);
+  await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, worklist, reviewSnapshot: snapshot }));
+  const executor = await createReportExecutor(root, options());
+  const result = await executor.readReviewSummary('review-1');
+  assert.equal(result.status, 'available');
+  assert.equal(result.reviewState, 'investigation-required');
+  assert.equal(result.operations.investigationGroups, 1);
+  assert.equal(result.lexical.occurrences, 1);
+  assert.equal(result.coverage.analysisIncomplete, true);
+  for (const decisionStatus of ['not-provided', 'current', 'stale', 'invalid']) {
+    const response = { ...result, decisionStatus };
+    assert.deepEqual(await runReportWorker(responseWorker(response), { operation: 'review' }, 10000), response);
+  }
+});

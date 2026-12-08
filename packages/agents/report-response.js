@@ -58,3 +58,65 @@ export function validatePolicyResponse(value, activePolicy = policy) {
     value.outcome !== (counts.blocked > 0 ? 'blocked' : 'inconclusive')) return unavailable();
   return value;
 }
+
+const reviewReasons = ['analysis-incomplete', 'scope-limited', 'lexical-only-evidence',
+  'operation-investigation-required', 'no-operation-evidence', 'missing-evidence-collections',
+  'missing-dependency-inventory', 'dependency-usage-unconfirmed', 'lockfile-path-review-required',
+  'missing-policy-version'];
+const operationReasons = ['unresolved-algorithm', 'incomplete-candidates', 'explicit-policy-block',
+  'policy-context-required', 'unknown-policy-assessment', 'possible-policy-block',
+  'allowlist-not-observed-use', 'unclassified-purpose'];
+const purposes = ['signature', 'encryption', 'keyEstablishment', 'keyManagement', 'keyDerivation', 'digest', 'other'];
+const migrationLimit = 1024 * 1024;
+const migrationCount = value => count(value, migrationLimit);
+const sum = values => values.reduce((total, value) => total + value, 0);
+
+function migrationCounts(value, keys) {
+  return exact(value, keys) && keys.every(key => migrationCount(value[key]));
+}
+
+export function validateMigrationResponse(value) {
+  if (!available(value, ['provenance', 'reviewState', 'decisionStatus', 'coverage', 'reasons',
+    'operations', 'lexical', 'dependencies']) ||
+    !['reported', 'incomplete'].includes(value.provenance) ||
+    !['not-provided', 'current', 'stale', 'invalid'].includes(value.decisionStatus) ||
+    !exact(value.coverage, ['analysisIncomplete', 'scopeLimited']) ||
+    !Object.values(value.coverage).every(bool) ||
+    !Array.isArray(value.reasons) || value.reasons.length > reviewReasons.length ||
+    !value.reasons.every((reason, index) => reviewReasons.includes(reason) &&
+      (index === 0 || reviewReasons.indexOf(reason) > reviewReasons.indexOf(value.reasons[index - 1]))) ||
+    value.reviewState !== (value.reasons.length ? 'investigation-required' : 'review-required')) return unavailable();
+
+  const { operations, lexical, dependencies } = value;
+  const operationCounts = ['groups', 'occurrences', 'investigationGroups', 'reviewGroups'];
+  if (!exact(operations, [...operationCounts, 'byPurpose', 'byReason']) ||
+    !operationCounts.every(key => migrationCount(operations[key])) ||
+    !migrationCounts(operations.byPurpose, purposes) ||
+    !migrationCounts(operations.byReason, operationReasons) ||
+    !migrationCounts(lexical, ['groups', 'occurrences']) ||
+    !migrationCounts(dependencies, ['entries', 'usageUnconfirmedEntries', 'lockfileEntries']) ||
+    operations.groups > operations.occurrences ||
+    (operations.groups === 0) !== (operations.occurrences === 0) ||
+    operations.investigationGroups + operations.reviewGroups !== operations.groups ||
+    sum(Object.values(operations.byPurpose)) !== operations.groups ||
+    Object.values(operations.byReason).some(n => n > operations.investigationGroups) ||
+    sum(Object.values(operations.byReason)) < operations.investigationGroups ||
+    lexical.groups > lexical.occurrences ||
+    (lexical.groups === 0) !== (lexical.occurrences === 0) ||
+    dependencies.usageUnconfirmedEntries > dependencies.entries) return unavailable();
+
+  const requiredReasons = {
+    'analysis-incomplete': value.coverage.analysisIncomplete,
+    'scope-limited': value.coverage.scopeLimited,
+    'lexical-only-evidence': lexical.groups > 0,
+    'operation-investigation-required': operations.investigationGroups > 0,
+    'no-operation-evidence': operations.groups === 0,
+    'missing-evidence-collections': false,
+    'dependency-usage-unconfirmed': dependencies.usageUnconfirmedEntries > 0
+  };
+  if (!Object.entries(requiredReasons).every(([reason, required]) =>
+    value.reasons.includes(reason) === required) ||
+    (dependencies.lockfileEntries > 0 && !value.reasons.includes('lockfile-path-review-required')) ||
+    (value.provenance === 'reported' && value.reasons.includes('missing-policy-version'))) return unavailable();
+  return value;
+}
