@@ -742,3 +742,8 @@ CI #1218 passed all fifteen required jobs and eight synthetic resource controls;
 
 
 CI #1231 passed thirteen required jobs but both official MCP SDK references failed when scanning returned unavailable. The reference jobs did not install the checkout's locked TypeScript parser dependency. Both now run root npm ci with lifecycle scripts disabled while keeping the SDK installations isolated. This addresses the observed setup gap; fresh CI must confirm the cause and correction. The SDK scan controls now exercise source-only sessions and reject report calls, adding one more check per mode (116 total planned checks). No original finding is closed by this correction.
+
+
+## Assisted local setup checkpoint (CB-13, CB-14)
+
+CI #1254 passed both official SDK references, 116 checks total, after the scanner dependency setup correction. Remaining CI jobs were still running at preparation time. The checkout-only setup guide and agent brief require operator review and explicit consent, a fixed approved revision, least-privilege local grants, verification and reversible configuration. Two documentation-linked tests require fresh CI. No installer, network service, actual client validation or original finding closure is claimed.
