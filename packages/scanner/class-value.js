@@ -31,22 +31,21 @@ function literalMethods(declaration, except) {
   return values;
 }
 
-function singleReference(context, declaration, references) {
+const maxInvocations = 32;
+const maxAncestors = 4;
+
+function classReferences(context, declaration, references) {
   const symbol = context.checker.getSymbolAtLocation(declaration.name);
   if (!symbol || symbol.declarations?.length !== 1 || symbol.declarations[0] !== declaration) return;
   const refs = references.get(symbol);
-  if (refs?.length !== 2 || !refs.includes(declaration.name)) return;
-  return refs.find(ref => ref !== declaration.name);
+  if (!refs || refs.length < 2 || refs.length > maxInvocations + 1 ||
+      !refs.includes(declaration.name)) return;
+  return refs.filter(ref => ref !== declaration.name);
 }
 
-function directInvocation(context, declaration, method, references) {
-  const ref = singleReference(context, declaration, references);
-  if (!ref || ref.getStart() <= declaration.end) return false;
-  const instance = ref.parent;
-  if (!ts.isNewExpression(instance) || instance.expression !== ref ||
-      instance.typeArguments?.length || instance.arguments?.length !== 0) return false;
-  const member = instance.parent;
-  if (!ts.isPropertyAccessExpression(member) || member.expression !== instance ||
+function directInvocation(context, receiver, method) {
+  const member = receiver.parent;
+  if (!ts.isPropertyAccessExpression(member) || member.expression !== receiver ||
       member.questionDotToken || member.name.text !== method.name.text) return false;
   const call = member.parent;
   return ts.isCallExpression(call) && call.expression === member && !call.questionDotToken &&
@@ -54,17 +53,63 @@ function directInvocation(context, declaration, method, references) {
     ts.isExpressionStatement(call.parent) && call.parent.parent === context.parsed;
 }
 
+function instanceInvocations(context, instance, method, references) {
+  if (directInvocation(context, instance, method)) return 1;
+  const variable = instance.parent;
+  if (!ts.isVariableDeclaration(variable) || variable.initializer !== instance ||
+      !ts.isIdentifier(variable.name) || !ts.isVariableDeclarationList(variable.parent) ||
+      !(variable.parent.flags & ts.NodeFlags.Const) ||
+      variable.parent.declarations.length !== 1 ||
+      !ts.isVariableStatement(variable.parent.parent) ||
+      variable.parent.parent.modifiers?.length ||
+      variable.parent.parent.parent !== context.parsed) return;
+  const symbol = context.checker.getSymbolAtLocation(variable.name);
+  if (!symbol || symbol.declarations?.length !== 1 || symbol.declarations[0] !== variable) return;
+  const refs = references.get(symbol);
+  if (!refs || refs.length < 2 || refs.length > maxInvocations + 1 ||
+      !refs.includes(variable.name)) return;
+  const uses = refs.filter(ref => ref !== variable.name);
+  if (!uses.every(ref => ref.getStart() >= variable.parent.parent.end &&
+      directInvocation(context, ref, method))) return;
+  return uses.length;
+}
+
+function closedInvocations(context, declaration, method, references) {
+  const refs = classReferences(context, declaration, references);
+  if (!refs) return false;
+  let count = 0;
+  for (const ref of refs) {
+    if (ref.getStart() < declaration.end) return false;
+    const instance = ref.parent;
+    if (!ts.isNewExpression(instance) || instance.expression !== ref ||
+        instance.typeArguments?.length || instance.arguments?.length !== 0) return false;
+    const invocations = instanceInvocations(context, instance, method, references);
+    if (!invocations || (count += invocations) > maxInvocations) return false;
+  }
+  return count > 0;
+}
+
 function baseMethods(context, declaration, references) {
-  const clauses = declaration.heritageClauses ?? [];
-  if (!clauses.length) return new Map();
-  if (clauses.length !== 1 || clauses[0].token !== ts.SyntaxKind.ExtendsKeyword ||
-      clauses[0].types.length !== 1) return;
-  const type = clauses[0].types[0];
-  if (!ts.isIdentifier(type.expression) || type.typeArguments?.length) return;
-  const base = context.checker.getSymbolAtLocation(type.expression)?.declarations?.[0];
-  if (!localClass(context, base) || base.heritageClauses?.length ||
-      base.end >= declaration.getStart() || singleReference(context, base, references) !== type.expression) return;
-  return literalMethods(base);
+  const values = new Map();
+  let current = declaration;
+  for (let depth = 0; ; depth++) {
+    const clauses = current.heritageClauses ?? [];
+    if (!clauses.length) return values;
+    if (depth >= maxAncestors || clauses.length !== 1 ||
+        clauses[0].token !== ts.SyntaxKind.ExtendsKeyword || clauses[0].types.length !== 1) return;
+    const type = clauses[0].types[0];
+    if (!ts.isIdentifier(type.expression) || type.typeArguments?.length) return;
+    const base = context.checker.getSymbolAtLocation(type.expression)?.declarations?.[0];
+    if (!localClass(context, base) || base.end > current.getStart()) return;
+    const refs = classReferences(context, base, references);
+    if (refs?.length !== 1 || refs[0] !== type.expression) return;
+    const methods = literalMethods(base);
+    if (!methods) return;
+    for (const [name, value] of methods) {
+      if (!values.has(name)) values.set(name, value);
+    }
+    current = base;
+  }
 }
 
 export function closedClassLiteral(context, node, references) {
@@ -78,7 +123,7 @@ export function closedClassLiteral(context, node, references) {
   const method = hash.parent.parent.parent;
   if (!ts.isMethodDeclaration(method) || returnExpression(method) !== hash) return;
   const declaration = method.parent;
-  if (!localClass(context, declaration) || !directInvocation(context, declaration, method, references)) return;
+  if (!localClass(context, declaration) || !closedInvocations(context, declaration, method, references)) return;
   const own = literalMethods(declaration, method);
   const base = baseMethods(context, declaration, references);
   if (!own || !base) return;

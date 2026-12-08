@@ -35,8 +35,8 @@ test('class dispatch remains unresolved for open or mutable receiver patterns', 
   for (const source of [
     'export ' + own + invoke,
     own + 'export {Item};' + invoke,
-    own + 'const instance = new Item(); instance.run();',
-    own + 'new Item().run(); new Item().run();',
+    own + 'const instance = new Item(); escape(instance); instance.run();',
+    own + 'new Item().run(); new Item().other();',
     own + 'Item.prototype.name = () => "md5";' + invoke,
     own + 'escape(Item);' + invoke,
     own + 'eval(source);' + invoke,
@@ -81,5 +81,74 @@ test('resolved class digest is retained by CBOM and Migration and blocked by Gua
     assert.equal(JSON.parse(child.stdout).blockedOperations[0].algorithm, 'MD5');
   } finally {
     await rm(root, {recursive:true,force:true});
+  }
+});
+
+
+test('closed class dispatch supports repeated direct calls and local const instances', () => {
+  for (const source of [
+    own + 'new Item().run(); new Item().run();',
+    own + 'const instance = new Item(); instance.run();',
+    own + 'const instance = new Item(); instance.run(); instance.run();',
+    own + 'const first = new Item(); const second = new Item(); first.run(); second.run();',
+    own + 'const instance = new Item(); new Item().run(); instance.run();',
+    own + 'new Item().run();'.repeat(32),
+    own + 'const instance = new Item();' + 'instance.run();'.repeat(32)
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, 'SHA-512', source);
+  }
+});
+
+test('closed class dispatch rejects escaped instances, unsupported uses and exhausted call budgets', () => {
+  for (const source of [
+    own + 'let instance = new Item(); instance.run();',
+    own + 'export const instance = new Item(); instance.run();',
+    own + 'const instance = new Item(); export {instance}; instance.run();',
+    own + 'const instance = new Item(); instance.name = () => "md5"; instance.run();',
+    own + 'const instance = new Item(); Object.setPrototypeOf(instance, other); instance.run();',
+    own + 'const instance = new Item(); const alias = instance; alias.run();',
+    own + 'const instance = new Item(); const fn = instance.run; fn();',
+    own + 'const instance = new Item(); if (condition) instance.run();',
+    own + 'const instance = new Item(); instance?.run();',
+    own + 'const instance = new Item(); instance.run.call(other);',
+    own + 'instance.run(); const instance = new Item();',
+    own + 'const instance = new Item(), other = new Item(); instance.run(); other.run();',
+    own + 'const instance = new Item(); instance.run(); instance.name();',
+    own + 'const instance = new Item(); function run(){ instance.run(); } run();',
+    own + 'new Item().run();'.repeat(33),
+    own + 'const instance = new Item();' + 'instance.run();'.repeat(33),
+    own + 'const first = new Item(); const second = new Item();' +
+      'first.run();'.repeat(16) + 'second.run();'.repeat(17),
+    own + 'const unused = new Item(); new Item().run();'
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, null, source);
+  }
+});
+
+test('closed inheritance walks up to four local ancestors with nearest override precedence', () => {
+  const leaf = 'class Item extends Middle { run(){return H(this.name())} }\n';
+  const chain = base + "class Middle extends Base { name(){return 'sha384'} }\n";
+  const four = base + 'class A extends Base {}\nclass B extends A {}\nclass Middle extends B {}\n';
+  const five = base + 'class A extends Base {}\nclass B extends A {}\nclass C extends B {}\nclass Middle extends C {}\n';
+  for (const [source, expected] of [
+    [chain + leaf + invoke, 'SHA-384'],
+    [chain + "class Item extends Middle { name(){return 'sha512'} run(){return H(this.name())} }\n" + invoke, 'SHA-512'],
+    [four + leaf + invoke, 'SHA-256'],
+    [four + leaf + 'const item = new Item(); item.run(); item.run();', 'SHA-256'],
+    [five + leaf + invoke, null],
+    [chain + leaf + 'escape(Middle);' + invoke, null],
+    [chain + leaf + 'class Other extends Middle {}' + invoke, null],
+    [chain + leaf + 'Base.prototype.name = () => "md5";' + invoke, null],
+    ['export ' + chain + leaf + invoke, null],
+    [base + 'class Middle extends Base { get name(){return ()=>"md5"} }\n' + leaf + invoke, null],
+    [base + 'class Middle extends Base { constructor(){super()} }\n' + leaf + invoke, null]
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, expected, source);
   }
 });
