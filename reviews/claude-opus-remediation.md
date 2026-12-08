@@ -747,3 +747,8 @@ CI #1231 passed thirteen required jobs but both official MCP SDK references fail
 ## Assisted local setup checkpoint (CB-13, CB-14)
 
 CI #1254 passed both official SDK references, 116 checks total, after the scanner dependency setup correction. Remaining CI jobs were still running at preparation time. The checkout-only setup guide and agent brief require operator review and explicit consent, a fixed approved revision, least-privilege local grants, verification and reversible configuration. Two documentation-linked tests require fresh CI. No installer, network service, actual client validation or original finding closure is claimed.
+
+
+## MCP source response boundary review (CB-13, CB-14)
+
+CI #1254 passed all fifteen required jobs and 116 official SDK checks. Revision bb5307e2 was integrated without force. The source worker response is now checked again in the parent executor. The validator requires the exact count-only schema, bounded integers, boolean coverage flags, consistent count relationships and the inconclusive outcome. Extra fields, missing fields and inconsistent coverage are reduced to fixed unavailable metadata. This is defense in depth against malformed worker output, not protection against arbitrary code execution or covert channels. Report response validators are unchanged and require separate review. Two additional regression tests require fresh CI. No original finding is closed by this checkpoint.
