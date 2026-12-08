@@ -10,3 +10,19 @@ export interface WebCryptoBridge<Allowed extends WebCryptoSuite = WebCryptoSuite
 export function createWebCryptoBridge<const Allowed extends WebCryptoSuite>(options: {
   allowedSuites: readonly [Allowed, ...Allowed[]];
 }): Readonly<WebCryptoBridge<Allowed>>;
+
+export type WebCryptoOperationStatus = 'available' | 'unavailable' | 'unknown';
+
+export interface WebCryptoCapabilities {
+  provider: 'web-crypto';
+  webCrypto: boolean;
+  secureContext: boolean | null;
+  probed: boolean;
+  suites: {
+    id: WebCryptoSuite;
+    purpose: 'signature';
+    operations: Record<'generate' | 'sign' | 'verify', WebCryptoOperationStatus>;
+  }[];
+}
+
+export function webCryptoCapabilities(options?: { probeSuites?: boolean }): Promise<WebCryptoCapabilities>;

@@ -42,5 +42,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Experimental asynchronous Web Crypto bridge</h2>
 <p>The separate <code>cryptobridge-research/bridge/webcrypto</code> entry point delegates signatures to the host SubtleCrypto API without importing Node crypto, Discovery or the synchronous bridge. Its explicit allowlist accepts Ed25519 and ECDSA P-256/SHA-256. Calls return promises; ECDSA signatures use 64-byte IEEE-P1363 rather than DER. No implicit algorithm or provider fallback is performed. The focused Node Runtime archive is unchanged. The initial implementation is signature-only and does not define a general asynchronous provider contract.</p>
 <p lang="pt-BR">A interface assíncrona experimental é separada do Bridge síncrono. Não altera o Runtime Node.js e não implementa primitivas criptográficas próprias.</p>
+
+<h2>Asynchronous capability reporting</h2>
+<p>The Web Crypto bridge and capability probes share the same internal bridge construction and captured SubtleCrypto reference. The passive report checks API presence only; the active report retains separate generate, sign and verify outcomes. The native Node bridge, synchronous API and focused Runtime archive are unchanged.</p>
+<p lang="pt-BR">O Bridge Web Crypto e a consulta de capacidades compartilham a construção interna, sem alterar o Bridge Node.js.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

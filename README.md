@@ -256,3 +256,6 @@ An experimental signature-only Web Crypto bridge is available at `cryptobridge-r
 
 
 A checkout-only Web Crypto browser matrix now runs Chromium, Firefox and WebKit using integrity-locked Playwright Core 1.56.1. It checks positive and negative signature operations and interoperability with Node crypto in both directions. WebKit Ed25519 generation may be explicitly unsupported; it is not counted as a signature pass. Fresh CI is required; a local Chromium attempt was blocked before navigation. The reference dependency is excluded from both distributed packages. See [browser compatibility](doc/compatibility.html) and [research protocol](doc/research.html).
+
+
+The Web Crypto entry point now provides `await webCryptoCapabilities()` for passive enumeration and `await webCryptoCapabilities({ probeSuites: true })` for explicit local signature probes. Operation states are available, unavailable or unknown; no fallback or allowlist modification occurs. Seven isolated Node 22 tests and strict local TypeScript compilation passed. Firefox 142.0.1 and WebKit 26.0 passed both suites in the preceding browser matrix; Chromium was still running at preparation time. The new revision requires both suites in the pinned matrix and records capability evidence. Full CI remains pending. See [compatibility](doc/compatibility.html) and [research](doc/research.html).

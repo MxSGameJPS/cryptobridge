@@ -9,5 +9,9 @@
 <h2>Browser reference isolation</h2>
 <p>The browser reference serves a fixed set of three resources on loopback, sets a restrictive content security policy, blocks requests to other origins, and generates only ephemeral synthetic signing keys. It exports public SPKI and signatures, never private keys. The browser runner is trusted test infrastructure, not an application sandbox or a guarantee of browser binary provenance. The isolated automation dependency is not part of the public package or Runtime.</p>
 <p lang="pt-BR">A validação usa chaves efêmeras e recursos de teste locais. Não serializa chaves privadas e não adiciona o automatizador aos pacotes distribuídos.</p>
+
+<h2>Limits of capability reports</h2>
+<p>The active Web Crypto capability sample generates ephemeral non-extractable private keys through the selected native backend and does not serialize key material. It checks one positive and one changed-message verification per suite. Missing APIs and explicit NotSupportedError are unavailable; unexpected errors and rejected verification samples remain unknown. Availability is not authorization, proof of backend integrity, certification, or evidence that every key, message, protocol and signature encoding will work. The probe uses a fixed small workload but depends on the host to settle native promises; do not run it automatically at import or on a hot request path.</p>
+<p lang="pt-BR">Os relatórios não substituem política de segurança nem validam a integridade do ambiente. A sondagem é explícita, limitada a uma amostra e não autoriza migração ou fallback.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

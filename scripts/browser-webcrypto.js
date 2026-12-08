@@ -53,11 +53,11 @@ try {
   const result = await page.evaluate(async fixtures => (await import('/checks.js')).checkBrowser(fixtures), fixtures);
   report.secureContext = result.secureContext;
   report.results = result.results;
+  report.inventory = result.inventory;
+  report.capabilities = result.capabilities;
   assert.equal(result.secureContext, true);
   assert.deepEqual(result.results.map(row => row.id), suites.map(([id]) => id));
   for (const row of result.results) {
-    if (engine === 'webkit' && row.id === 'ed25519' && row.status === 'unsupported' &&
-        row.operation === 'generate' && row.error === 'NotSupportedError') continue;
     assert.equal(row.status, 'passed', row.id + ' must be supported');
     const fixture = fixtures.find(item => item.id === row.id);
     const digest = suites.find(([id]) => id === row.id)[3];
@@ -68,6 +68,7 @@ try {
   }
   report.status = 'passed';
   console.log(JSON.stringify({ engine, browserVersion: report.browserVersion,
+    capabilities: report.capabilities,
     suites: report.results.map(({ id, status, browserToNodeVerified }) => ({ id, status, browserToNodeVerified })) }));
 } catch (error) {
   report.error = { name: error.name, message: error.message };

@@ -1,4 +1,4 @@
-import { createWebCryptoBridge } from 'cryptobridge-research/bridge/webcrypto';
+import { createWebCryptoBridge, webCryptoCapabilities, type WebCryptoOperationStatus } from 'cryptobridge-research/bridge/webcrypto';
 const bridge = createWebCryptoBridge({ allowedSuites: ['ed25519'] });
 const pair = await bridge.generate('ed25519');
 const signature: Uint8Array = await bridge.sign('ed25519', pair.privateKey, new Uint8Array());
@@ -13,3 +13,10 @@ await bridge.generate('ecdsa-p256-sha256');
 await bridge.sign('ed25519', pair.privateKey, 'not bytes');
 // @ts-expect-error
 createWebCryptoBridge({ allowedSuites: ['ml-kem-768'] });
+
+const capabilities = await webCryptoCapabilities({ probeSuites: true });
+const status: WebCryptoOperationStatus = capabilities.suites[0].operations.verify;
+const secure: boolean | null = capabilities.secureContext;
+void status; void secure;
+// @ts-expect-error
+webCryptoCapabilities({ probeSuites: 'yes' });

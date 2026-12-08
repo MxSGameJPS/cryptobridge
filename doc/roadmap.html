@@ -56,5 +56,9 @@
 <h2>Browser matrix acceptance</h2>
 <p>The real-engine reference jobs are now required for preview packaging. Playwright Core is isolated from both shipped packages and installed only for reference testing. Browser validation remains pending until CI completes. Review explicit unsupported outcomes before expanding the asynchronous provider surface. Assisted migration and local MCP remain later Phase 1 priorities.</p>
 <p lang="pt-BR">A matriz de navegadores passa a ser uma condição do empacotamento. O Runtime não recebe dependências adicionais. A migração assistida e o MCP local continuam na Fase 1.</p>
+
+<h2>Capability and migration boundary</h2>
+<p>The Web Crypto entry point now exposes passive enumeration and opt-in operation probes, independently of the synchronous Node Runtime. Validate the new capability contract in the pinned browser matrix before extending the provider API. Keep key lifecycle, protocol authentication, low-S, additional browser operations, assisted migration and local MCP as distinct Phase 1 work. The isolated browser automation dependency remains outside shipped packages.</p>
+<p lang="pt-BR">A identificação de capacidades é independente do Runtime. A validação em navegadores e a migração assistida permanecem prioridades da Fase 1.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

@@ -34,7 +34,10 @@ export function createWebCryptoBridge({ allowedSuites } = {}) {
   const permitted = new Set(allowedSuites);
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) throw new Error('Web Crypto is unavailable');
+  return buildBridge(permitted, subtle);
+}
 
+function buildBridge(permitted, subtle) {
   function authorize(id) {
     if (!permitted.has(id)) throw new Error('Suite not authorized for this operation');
     return suites.get(id);
@@ -68,4 +71,62 @@ export function createWebCryptoBridge({ allowedSuites } = {}) {
       return subtle.verify(signatureAlgorithm(suite), publicKey, sig, data);
     }
   });
+}
+
+function initialStatus(subtle, method) {
+  return typeof subtle?.[method] === 'function' ? 'unknown' : 'unavailable';
+}
+
+function failureStatus(error) {
+  return error?.name === 'NotSupportedError' ? 'unavailable' : 'unknown';
+}
+
+async function probeSignature(subtle, id, operations) {
+  if (operations.generate === 'unavailable') return;
+  const bridge = buildBridge(new Set([id]), subtle);
+  let pair;
+  try {
+    pair = await bridge.generate(id);
+    operations.generate = 'available';
+  } catch (error) {
+    operations.generate = failureStatus(error);
+    return;
+  }
+  if (operations.sign === 'unavailable') return;
+  const message = new Uint8Array([67, 66, 1]);
+  let signature;
+  try {
+    signature = await bridge.sign(id, pair.privateKey, message);
+    operations.sign = 'available';
+  } catch (error) {
+    operations.sign = failureStatus(error);
+    return;
+  }
+  if (operations.verify === 'unavailable') return;
+  try {
+    const changed = new Uint8Array([67, 66, 2]);
+    if (await bridge.verify(id, pair.publicKey, message, signature) === true &&
+        await bridge.verify(id, pair.publicKey, changed, signature) === false) {
+      operations.verify = 'available';
+    }
+  } catch (error) {
+    operations.verify = failureStatus(error);
+  }
+}
+
+export async function webCryptoCapabilities({ probeSuites = false } = {}) {
+  if (typeof probeSuites !== 'boolean') throw new TypeError('Expected a boolean probeSuites option');
+  const subtle = globalThis.crypto?.subtle;
+  const secureContext = typeof globalThis.isSecureContext === 'boolean' ? globalThis.isSecureContext : null;
+  const results = [];
+  for (const id of suites.keys()) {
+    const operations = {
+      generate: initialStatus(subtle, 'generateKey'),
+      sign: initialStatus(subtle, 'sign'),
+      verify: initialStatus(subtle, 'verify')
+    };
+    if (probeSuites && subtle) await probeSignature(subtle, id, operations);
+    results.push({ id, purpose: 'signature', operations });
+  }
+  return { provider: 'web-crypto', webCrypto: !!subtle, secureContext, probed: probeSuites, suites: results };
 }

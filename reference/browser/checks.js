@@ -1,4 +1,4 @@
-import { createWebCryptoBridge } from './webcrypto.js';
+import { createWebCryptoBridge, webCryptoCapabilities } from './webcrypto.js';
 
 function check(condition, label) {
   if (!condition) throw new Error(label);
@@ -17,6 +17,12 @@ export async function checkBrowser(fixtures) {
   for (const allowedSuites of [undefined, [], Array(1), ['ed25519', 'ed25519'], ['ml-kem-768']]) {
     await rejects(() => createWebCryptoBridge({ allowedSuites }), 'Error', 'allowlist');
   }
+  const inventory = await webCryptoCapabilities();
+  check(inventory.webCrypto && inventory.secureContext === true && !inventory.probed, 'Passive capabilities');
+  check(inventory.suites.length === fixtures.length && inventory.suites.every(row =>
+    Object.values(row.operations).every(status => status === 'unknown')), 'No inferred algorithm availability');
+  const capabilities = await webCryptoCapabilities({ probeSuites: true });
+  check(capabilities.probed && capabilities.secureContext === true, 'Active capabilities');
   const results = [];
   for (const fixture of fixtures) {
     const { id, algorithm } = fixture;
@@ -56,5 +62,15 @@ export async function checkBrowser(fixtures) {
     const spki = await crypto.subtle.exportKey('spki', publicKey);
     results.push({ id, status: 'passed', spki: [...new Uint8Array(spki)], signature: [...signature] });
   }
-  return { secureContext: globalThis.isSecureContext, results };
+  for (const row of results) {
+    const observed = capabilities.suites.find(item => item.id === row.id)?.operations;
+    check(!!observed, 'Missing capability evidence');
+    if (row.status === 'passed') {
+      check(Object.values(observed).every(status => status === 'available'), 'Active capability mismatch');
+    } else {
+      check(observed.generate === 'unavailable' && observed.sign === 'unknown' &&
+        observed.verify === 'unknown', 'Unsupported capability mismatch');
+    }
+  }
+  return { secureContext: globalThis.isSecureContext, results, inventory, capabilities };
 }
