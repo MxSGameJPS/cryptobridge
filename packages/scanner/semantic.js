@@ -1411,7 +1411,11 @@ function literalPublicKeyType(context, options) {
   if (literal.length > 16384) return;
   const cache = context.publicSpkiTypes ??= new Map();
   if (cache.has(key)) return cache.get(key);
-  if (cache.size >= 64) return;
+  if (cache.size >= 64) {
+    context.lookup?.notePublicSpkiLimit?.();
+    return;
+  }
+  if (context.lookup?.reservePublicSpkiAttempt && !context.lookup.reservePublicSpkiAttempt()) return;
   const type = publicSpkiType(literal, encoding);
   cache.set(key, type);
   return type;
@@ -1555,7 +1559,8 @@ function createContext(file, source, lookup) {
 export function createSourceResolver(sources, expired = () => false) {
   const cache = new Map();
   const literals = new Map();
-  const stats = { contextsBuilt: 0, contextHits: 0, literalHits: 0, literalEntries: 0, peakCachedContexts: 0 };
+  const stats = { contextsBuilt: 0, contextHits: 0, literalHits: 0, literalEntries: 0, peakCachedContexts: 0,
+    publicSpkiAttempts: 0, publicSpkiContextLimitHits: 0, publicSpkiScanLimitHits: 0 };
   let cachedBytes = 0;
 
   function lookup(file) {
@@ -1632,6 +1637,15 @@ export function createSourceResolver(sources, expired = () => false) {
       return { literal, target };
     }
     return { context, initializer, target };
+  };
+  lookup.notePublicSpkiLimit = () => { stats.publicSpkiContextLimitHits++; };
+  lookup.reservePublicSpkiAttempt = () => {
+    if (stats.publicSpkiAttempts >= 4096) {
+      stats.publicSpkiScanLimitHits++;
+      return false;
+    }
+    stats.publicSpkiAttempts++;
+    return true;
   };
   lookup.expired = expired;
   lookup.statistics = () => ({ ...stats });

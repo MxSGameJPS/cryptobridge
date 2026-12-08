@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSource } from '../packages/scanner/semantic.js';
+import { analyzeSource, createSourceResolver } from '../packages/scanner/semantic.js';
 import { evaluate } from '../packages/policy/index.js';
 import { toCbom } from '../packages/reports/cbom.js';
 import { toCbomXml } from '../packages/reports/cbom-xml.js';
@@ -258,4 +258,34 @@ test('public SPKI type evidence does not infer PQ type from unrelated bytes on a
   const [operation] = operations(source);
   assert.equal(operation.algorithm, null);
   assert.equal(operation.parameters, undefined);
+});
+
+
+test('public SPKI scan budget survives source context eviction without dropping operations', () => {
+  const { publicKey } = generateKeyPairSync('ed25519');
+  const pem = JSON.stringify(publicKey.export({ format: 'pem', type: 'spki' }));
+  const source = "import { createPublicKey } from 'node:crypto';\n" +
+    ("createPublicKey(" + pem + ");\n").repeat(65);
+  const files = new Map(Array.from({ length: 65 }, (_, index) => ['key' + index + '.mjs', source]));
+  const lookup = createSourceResolver(files);
+  let resolved = 0;
+  for (const [file, content] of files) {
+    const result = analyzeSource(file, content, lookup);
+    assert.equal(result.status, 'parsed');
+    assert.equal(result.operations.length, 65);
+    resolved += result.operations.filter(item => item.algorithm === 'Ed25519').length;
+  }
+  assert.equal(resolved, 4096);
+  assert.equal(lookup.statistics().publicSpkiAttempts, 4096);
+  assert.equal(lookup.statistics().publicSpkiContextLimitHits, 64);
+  assert.equal(lookup.statistics().publicSpkiScanLimitHits, 65);
+  assert.ok(lookup.statistics().peakCachedContexts <= 16);
+  const revisited = analyzeSource('key0.mjs', source, lookup);
+  assert.equal(revisited.operations.length, 65);
+  assert.ok(revisited.operations.every(item => item.algorithm === null));
+  assert.equal(lookup.statistics().publicSpkiAttempts, 4096);
+  assert.equal(lookup.statistics().publicSpkiScanLimitHits, 130);
+  const fresh = createSourceResolver(new Map([['key0.mjs', source]]));
+  assert.equal(analyzeSource('key0.mjs', source, fresh).operations.filter(item => item.algorithm === 'Ed25519').length, 64);
+  assert.equal(fresh.statistics().publicSpkiAttempts, 64);
 });

@@ -478,3 +478,9 @@ CI #1034 passed eleven jobs including packaging; #1035 passed ten validation job
 
 CI #1036 passed eleven jobs including packaging; #1037 passed ten validation jobs. Integrated `aad0cf9` without force. Added three reproducible full-scanner workloads to the existing discovery-resources script: opaque, valid literal and malformed literal public-key imports. Each uses 24 source files with 72 operations per file, checking operation completeness, the 64-attempt context budget, expected unresolved evidence and report size. The existing isolated child-process measurement records elapsed time, peak RSS and report size. No new latency threshold or performance result is claimed before measurement. Private key parsing remains deferred pending separate threat-model review. Fresh CI required.
 
+
+
+## CB-08 scan-wide public SPKI budget
+
+CI #1038 passed eleven jobs including packaging; #1039 passed ten validation jobs. Integrated `a1fedc7` without force. On the Node v24.22.3 Linux x64 lane, 1,728 operations in each of the opaque, literal and malformed SPKI workloads took 99.92, 156.16 and 107.68 ms respectively, with peak RSS of 137308, 135204 and 136424 KiB. Valid literals resolved 1,536 operations; the other workloads resolved none. These are single CI observations, not isolated parser timing or dedicated-host benchmarks. Added a scan-wide budget of 4,096 literal parsing attempts, independent of the existing 64-entry context limit and cache eviction. Resolver statistics expose attempts and both limit-hit counts; denied operations remain inventoried as unknown, not silently discarded. Added a cross-context exhaustion regression and benchmark assertions. Private key content parsing remains deferred. Fresh CI required.
+
