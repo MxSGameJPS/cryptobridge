@@ -1,0 +1,121 @@
+import { isDeepStrictEqual } from 'node:util';
+import { toCbom } from '../reports/cbom.js';
+import { policy } from '../policy/index.js';
+import { unavailable } from './workspace.js';
+
+const limit = 4096;
+const prefix = 'cryptobridge:';
+const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
+  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation',
+  'decapsulation', 'private-key-operation', 'public-key-operation', 'unknown']);
+const exact = (value, keys) => value !== null && typeof value === 'object' &&
+  !Array.isArray(value) && Object.keys(value).length === keys.length &&
+  keys.every(key => Object.hasOwn(value, key));
+const integer = value => Number.isSafeInteger(value) && value >= 0 && value <= limit;
+const decimal = value => typeof value === 'string' && /^(0|[1-9][0-9]{0,4})$/.test(value) &&
+  Number(value) <= limit;
+const knownFamily = value => typeof value === 'string' && Object.hasOwn(policy.statuses, value);
+const metadata = toCbom({ schemaVersion: '1.1', operations: [] }).metadata;
+
+function properties(items, allowed) {
+  if (!Array.isArray(items) || items.length > allowed.length) throw new Error('Invalid properties');
+  const result = new Map();
+  for (const item of items) {
+    if (!exact(item, ['name', 'value']) || typeof item.name !== 'string' ||
+        !item.name.startsWith(prefix) || typeof item.value !== 'string') throw new Error('Invalid property');
+    const key = item.name.slice(prefix.length);
+    if (!allowed.includes(key) || result.has(key)) throw new Error('Unexpected property');
+    result.set(key, item.value);
+  }
+  return result;
+}
+
+function countProperty(map, name, optional = false) {
+  if (optional && !map.has(name)) return 0;
+  const value = map.get(name);
+  if (!decimal(value)) throw new Error('Invalid count');
+  return Number(value);
+}
+
+function countMap(text, allowed, max) {
+  const value = JSON.parse(text);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid count map');
+  const entries = Object.entries(value);
+  if (!entries.length || !entries.every(([key, n]) => allowed(key) && integer(n) && n > 0 && n <= max) ||
+      JSON.stringify(Object.fromEntries(entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) !== text) {
+    throw new Error('Invalid count map');
+  }
+  return entries.reduce((sum, [, n]) => sum + n, 0);
+}
+
+function componentCount(component) {
+  if (!exact(component, ['type', 'bom-ref', 'name', 'cryptoProperties', 'properties']) ||
+      !knownFamily(component.name) || component.name === 'none') throw new Error('Invalid component');
+  const props = properties(component.properties, ['evidence-kind', 'identity-resolution',
+    'occurrence-count', 'purpose', 'rsa-modulus-length-bits', 'jwe-suite', 'jose-algorithm', 'allowlist-count']);
+  const n = countProperty(props, 'occurrence-count');
+  if (n === 0) throw new Error('Empty component');
+  const operation = {
+    file: 'redacted', confidence: 'static-call', algorithm: component.name,
+    purpose: props.get('purpose') ?? 'unknown', library: 'jose',
+    algorithmRole: props.has('allowlist-count') ? 'allowlist' : 'operation',
+    parameters: {
+      parameterSetIdentifier: component.cryptoProperties?.algorithmProperties?.parameterSetIdentifier,
+      modulusLength: Number(props.get('rsa-modulus-length-bits')),
+      jweSuite: props.get('jwe-suite'), joseAlgorithm: props.get('jose-algorithm')
+    }
+  };
+  const expected = toCbom({ schemaVersion: '1.1', operations: [operation] }).components[0];
+  for (const property of expected.properties) {
+    if ([prefix + 'occurrence-count', prefix + 'allowlist-count'].includes(property.name)) property.value = String(n);
+  }
+  if (!isDeepStrictEqual(component, expected)) throw new Error('Noncanonical component');
+  return n;
+}
+
+export function validateCbomResponse(value) {
+  try {
+    if (!exact(value, ['schemaVersion', 'status', 'format', 'cbom', 'reportAuthenticityVerified',
+      'sourceRevalidated', 'approvalRequired', 'executionAuthorized']) ||
+      value.schemaVersion !== '1.0' || value.status !== 'available' ||
+      value.format !== 'cyclonedx-json' || value.reportAuthenticityVerified !== false ||
+      value.sourceRevalidated !== false || value.approvalRequired !== true ||
+      value.executionAuthorized !== false) return unavailable();
+    const { cbom } = value;
+    if (!exact(cbom, ['bomFormat', 'specVersion', 'version', 'metadata', 'components', 'properties']) ||
+        cbom.bomFormat !== 'CycloneDX' || cbom.specVersion !== '1.6' || cbom.version !== 1 ||
+        !isDeepStrictEqual(cbom.metadata, metadata) || !Array.isArray(cbom.components) ||
+        cbom.components.length > limit) return unavailable();
+    const refs = new Set();
+    let known = 0;
+    for (const component of cbom.components) {
+      known += componentCount(component);
+      if (refs.has(component['bom-ref']) || known > limit) return unavailable();
+      refs.add(component['bom-ref']);
+    }
+    const props = properties(cbom.properties, ['scope', 'unresolved-operations', 'unresolved-by-purpose',
+      'lexical-findings', 'unsigned-jose-evidence', 'possible-algorithm-counts',
+      'partial-alternative-operations', 'analysis-limit', 'coverage']);
+    if (props.get('scope') !== 'partial static discovery; not a complete cryptographic inventory' ||
+        !['partial: excluded or unsupported sources', 'no reported read or parse errors',
+          'incomplete or unknown'].includes(props.get('coverage')) ||
+        (props.has('analysis-limit') && (props.get('analysis-limit') !== 'public-spki' ||
+          props.get('coverage') !== 'incomplete or unknown'))) return unavailable();
+    const unresolved = countProperty(props, 'unresolved-operations');
+    const lexical = countProperty(props, 'lexical-findings');
+    const unsigned = countProperty(props, 'unsigned-jose-evidence', true);
+    if (known + unresolved + lexical + unsigned > limit ||
+        (props.has('unsigned-jose-evidence') && unsigned === 0) ||
+        props.has('unresolved-by-purpose') !== (unresolved > 0) ||
+        (unresolved > 0 && countMap(props.get('unresolved-by-purpose'), key => purposes.has(key), unresolved) !== unresolved) ||
+        props.has('possible-algorithm-counts') !== props.has('partial-alternative-operations')) return unavailable();
+    if (props.has('possible-algorithm-counts')) {
+      countMap(props.get('possible-algorithm-counts'), knownFamily, unresolved);
+      if (countProperty(props, 'partial-alternative-operations') > unresolved) return unavailable();
+    }
+    return value;
+  } catch {
+    return unavailable();
+  }
+}

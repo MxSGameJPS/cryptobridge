@@ -406,3 +406,58 @@ test('migration worker response preserves legitimate investigation and decision 
     assert.deepEqual(await runReportWorker(responseWorker(response), { operation: 'review' }, 10000), response);
   }
 });
+
+test('CBOM worker response rejects unauthorized nested metadata and invalid canonical identities', async t => {
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, { ...options(), cbomReportIds: ['review-1'] });
+  const valid = await executor.exportReportCbom('review-1');
+  assert.equal(valid.status, 'available');
+  const run = value => runReportWorker(responseWorker(value), { operation: 'cbom' }, 10000);
+  assert.deepEqual(await run(valid), valid);
+  for (const mutate of [
+    value => { value.path = 'private-source.js'; },
+    value => { value.cbom.serialNumber = 'urn:uuid:00000000-0000-0000-0000-000000000000'; },
+    value => { value.cbom.metadata.timestamp = '2026-01-01T00:00:00.000Z'; },
+    value => { value.cbom.metadata.tools.components[0].version = 'private-version'; },
+    value => { value.cbom.components[0].evidence = { occurrences: [{ location: 'private-source.js' }] }; },
+    value => { value.cbom.components[0]['bom-ref'] = 'crypto:' + 'a'.repeat(64); },
+    value => { value.cbom.components[0].name = 'private-algorithm'; },
+    value => { value.cbom.components[0].cryptoProperties.algorithmProperties.primitive = 'hash'; },
+    value => { value.cbom.components[0].properties[2].value = '0'; },
+    value => { value.cbom.components[0].properties.push({ name: 'cryptobridge:purpose', value: 'signature' }); },
+    value => { value.cbom.components.push(structuredClone(value.cbom.components[0])); },
+    value => { value.cbom.properties.push({ name: 'cryptobridge:scanner-build', value: 'a'.repeat(64) }); },
+    value => { value.cbom.properties.find(p => p.name === 'cryptobridge:lexical-findings').value = '4096'; },
+    value => { value.cbom.properties.find(p => p.name === 'cryptobridge:unresolved-operations').value = '1'; },
+    value => { value.sourceRevalidated = true; }
+  ]) {
+    const forged = structuredClone(valid);
+    mutate(forged);
+    assert.deepEqual(await run(forged), unavailable);
+  }
+  assert.deepEqual(await runReportWorker(responseWorker(valid), { operation: 'unknown' }, 10000), unavailable);
+});
+
+test('CBOM parent validation retains canonical parameterized assets and unresolved evidence', async t => {
+  const { root } = await fixture(t);
+  const report = JSON.parse(plan());
+  const operation = (algorithm, purpose, parameters, extra = {}) => ({
+    file: 'private-source.js', confidence: 'static-call', algorithm, purpose, parameters, ...extra
+  });
+  const executor = await createReportExecutor(root, { ...options(), cbomReportIds: ['review-1'] });
+  for (const operations of [
+    [operation('RSA', 'key-generation', { modulusLength: 3072 })],
+    [operation('ML-KEM', 'encapsulation', { parameterSetIdentifier: '768' })],
+    [operation('P-256', 'verification', { joseAlgorithm: 'ES256' }, { library: 'jose', algorithmRole: 'allowlist' })],
+    [operation('AES-CBC', 'encryption', { parameterSetIdentifier: '128', jweSuite: 'A128CBC-HS256' }, { library: 'jose' })],
+    [operation(null, 'signature', undefined, { possibleAlgorithms: ['RSA', 'Ed25519'], possibleAlgorithmsIncomplete: true }),
+      operation('none', 'verification'), operation('SHA-256', 'hash')],
+    []
+  ]) {
+    await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, operations }));
+    const result = await executor.exportReportCbom('review-1');
+    assert.equal(result.status, 'available');
+    assert.equal(JSON.stringify(result).includes('private-source.js'), false);
+    assert.deepEqual(await runReportWorker(responseWorker(result), { operation: 'cbom' }, 10000), result);
+  }
+});
