@@ -719,3 +719,8 @@ CI #1172 passed all fifteen required jobs; revision cfcb7c6a was integrated with
 ## Minimized restricted source projection (CB-13, CB-14)
 
 The internal scan projection returns fixed aggregate counts and coverage indicators within 4 KiB, without raw evidence, paths or algorithm names. Six additional tests require fresh CI, including actual restricted scanner integration. The preceding registry CI was pending at preparation time. Counts remain potentially sensitive, the outcome is inconclusive, and no policy evaluation or authenticated source snapshot is claimed. Worker and transport integration remain open; no original finding is closed.
+
+
+## Registered source executor checkpoint (CB-13, CB-14)
+
+CI #1193 passed all fifteen required jobs; revision 4520023b was integrated without force. The internal executor prepares registered source scanning with a dedicated worker, shared active slot, original workspace and project identity checks, cancellation and separate provisional V8 limits. Six new regressions and strict type checks require fresh CI. No transport exposure, RSS guarantee, resource measurement or original finding closure is claimed. Real client validation and OS isolation remain open.
