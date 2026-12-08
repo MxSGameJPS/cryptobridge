@@ -127,6 +127,9 @@
 <h2>Internal project registration</h2>
 <p>Source analysis now has a separate internal registry for operator-selected projects. The registry accepts an absolute workspace and up to 32 explicit IDs mapped to relative child directories. An empty list grants no source access. It rejects overlapping registrations, ambiguous portable paths, symbolic links and duplicate directory identities. Directory identities are fixed at registration and checked again at lookup; failures return the same unavailable lookup. This registry is not connected to stdio or to the report executor. No project path, registration flag or scan_project tool is exposed to agents yet.</p>
 <p lang="pt-BR">O cadastro interno separa projetos de relatórios, exige diretórios filhos explícitos e verifica suas identidades. A ferramenta de análise ainda não está disponível no MCP.</p>
+<h2>Minimized source analysis response</h2>
+<p>The internal restricted scan projection returns only fixed fields, aggregate lexical and static-operation counts, unresolved and alternative-operation counts, and bounded coverage indicators. It does not return source, paths, algorithms, parameters, identifiers or free-text diagnostics. The outcome is always inconclusive, even when no evidence is found. No policy evaluation or authenticated snapshot is implied. Missing or malformed required fields and out-of-budget evidence return the fixed unavailable response. The compact JSON response is limited to 4 KiB. Counts can still disclose information about the authorized project. The projection is not yet wired to an executor or MCP.</p>
+<p lang="pt-BR">O resumo interno retorna contagens e indicadores de cobertura, sem evidências brutas. Um resultado vazio não prova ausência de criptografia ou segurança. A integração ao executor permanece pendente.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>
