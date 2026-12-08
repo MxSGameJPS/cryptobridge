@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -31,6 +31,9 @@ function payload(response) {
 try {
   await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, worklist, reviewSnapshot: snapshot }));
   await writeFile(join(root, 'after.json'), JSON.stringify({ ...report, operations: [] }));
+  await mkdir(join(root, 'project'));
+  await writeFile(join(root, 'project', 'scan-private-marker.ts'),
+    "import { createHash } from 'node:crypto'; createHash('sha256');");
   for (const [mode, era] of [[{ pin: '2026-07-28' }, 'modern'], ['auto', 'modern'], ['legacy', 'legacy']]) {
     const checks = [];
     const client = new Client({ name: 'cryptobridge-modern-reference', version: '1.0.0' },
@@ -66,8 +69,8 @@ try {
       checks.push('unregistered-summary');
       await assert.rejects(client.callTool({ name: 'plan_migration', arguments: { reportId: '../plan.json' } }));
       checks.push('reject-path');
-      await assert.rejects(client.callTool({ name: 'scan_project', arguments: {} }));
-      checks.push('reject-unimplemented-tool');
+      await assert.rejects(client.callTool({ name: 'scan_project', arguments: { projectId: 'source-1' } }));
+      checks.push('scan-disabled');
       const comparison = await client.callTool({ name: 'compare_reports',
         arguments: { beforeId: 'reference-1', afterId: 'reference-2' } });
       assert.notEqual(comparison.isError, true);
@@ -159,6 +162,46 @@ try {
       checks.push('cbom-reject-options');
     } finally {
       await cbomClient.close();
+    }
+    const scanClient = new Client({ name: 'cryptobridge-scan-reference', version: '1.0.0' },
+      { versionNegotiation: { mode, probe: { timeoutMs: 5000, maxRetries: 0 } } });
+    const scanTransport = new StdioClientTransport({ command: process.execPath,
+      args: [entry, '--workspace', root, '--report', 'reference-1=plan.json',
+        '--project', 'source-1=project'], stderr: 'pipe' });
+    try {
+      await scanClient.connect(scanTransport);
+      assert.deepEqual((await scanClient.listTools()).tools.map(tool => tool.name),
+        ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy', 'scan_project']);
+      const caps = payload(await scanClient.callTool({ name: 'get_capabilities', arguments: {} }));
+      assert.equal(caps.sourceScanning, true);
+      assert.equal(caps.cbomExport, false);
+      checks.push('scan-enabled');
+      const scanned = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'source-1' } });
+      const value = payload(scanned);
+      assert.notEqual(scanned.isError, true);
+      assert.equal(value.status, 'available');
+      assert.equal(value.counts.staticOperations, 1);
+      assert.equal(value.outcome, 'inconclusive');
+      assert.equal(value.executionAuthorized, false);
+      assert.equal(value.policyEvaluated, false);
+      for (const marker of [root, 'scan-private-marker', 'SHA-256']) {
+        assert.equal(JSON.stringify(scanned).includes(marker), false);
+      }
+      checks.push('scan-authorized');
+      const denied = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'reference-1' } });
+      const unknown = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'unknown' } });
+      assert.equal(denied.isError, true);
+      assert.equal(unknown.isError, true);
+      assert.deepEqual(payload(denied), payload(unknown));
+      assert.equal(payload(denied).status, 'unavailable');
+      checks.push('scan-denied');
+      await assert.rejects(scanClient.callTool({ name: 'scan_project', arguments: { projectId: '../project' } }));
+      checks.push('scan-reject-path');
+      await assert.rejects(scanClient.callTool({ name: 'scan_project',
+        arguments: { projectId: 'source-1', path: root } }));
+      checks.push('scan-reject-options');
+    } finally {
+      await scanClient.close();
     }
     results.push({ mode, era, checks });
   }
