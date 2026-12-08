@@ -20,9 +20,9 @@ export function unavailable() {
   return { schemaVersion: '1.0', status: 'unavailable', approvalRequired: true, executionAuthorized: false };
 }
 
-function registrations(options) {
+function registrations(options, allowEmpty) {
   if (!options || Object.keys(options).length !== 1 || !Object.hasOwn(options, 'reports') ||
-      !Array.isArray(options.reports) || !options.reports.length || options.reports.length > 32) {
+      !Array.isArray(options.reports) || (!allowEmpty && !options.reports.length) || options.reports.length > 32) {
     throw new TypeError('Invalid report workspace configuration');
   }
   const paths = new Map();
@@ -39,11 +39,11 @@ function registrations(options) {
   return paths;
 }
 
-export async function registerReportWorkspace(root, options) {
+export async function registerReportWorkspace(root, options, { allowEmpty = false } = {}) {
   if (typeof root !== 'string' || !isAbsolute(root) || resolve(root) === parse(resolve(root)).root) {
     throw new TypeError('Expected explicit absolute report workspace');
   }
-  const paths = registrations(options);
+  const paths = registrations(options, allowEmpty);
   let scope;
   try {
     scope = await openScope(root);
