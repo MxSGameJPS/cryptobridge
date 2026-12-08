@@ -101,3 +101,22 @@ test('source worker preserves skipped hard links without exposing paths', async 
   assert.equal(result.coverage.analysisIncomplete, true);
   assert.equal(JSON.stringify(result).includes('linked.js'), false);
 });
+
+
+test('source-only executor grants no report authority and rejects empty sessions', async t => {
+  const { root, config } = await fixture(t);
+  const executor = await createReportExecutor(root, { reports: [], projects: config.projects });
+  assert.equal(executor.reportAccessEnabled, false);
+  assert.equal(executor.projectScanEnabled, true);
+  assert.equal(executor.cbomExportEnabled, false);
+  assert.deepEqual(await executor.readReviewSummary('report-1'), unavailable);
+  assert.deepEqual(await executor.checkReportPolicy('report-1'), unavailable);
+  assert.deepEqual(await executor.compareReportSummaries('report-1', 'other'), unavailable);
+  assert.deepEqual(await executor.exportReportCbom('report-1'), unavailable);
+  assert.equal((await executor.scanProject('source-1')).status, 'available');
+  await assert.rejects(createReportExecutor(root, { reports: [] }), TypeError);
+  await assert.rejects(createReportExecutor(root, { reports: [], projects: config.projects,
+    cbomReportIds: ['report-1'] }), TypeError);
+  await assert.rejects(createReportExecutor(root, { reports: [], projects: config.projects,
+    policyPath: 'report.json' }), TypeError);
+});
