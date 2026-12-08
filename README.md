@@ -308,3 +308,5 @@ CI #1161 passed all fifteen validations (462 Node 24 passes, 459 Node 22 passes 
 An internal Guardian policy projection re-evaluates bounded registered report evidence using the built-in policy, without trusting embedded assessments. Non-blocked results remain inconclusive because source authenticity and coverage are not established. Five new tests require CI; custom policy selection and MCP exposure remain pending.
 
 CI #1163 passed all fifteen validations. The registered executor now prepares Guardian checks with a built-in or startup-selected workspace policy (relative JSON path, 64 KiB limit, fixed until restart). Five new executor and stdio startup regressions await CI. The MCP check_policy tool is not advertised yet.
+
+The experimental local MCP check_policy tool accepts a registered report ID and uses the startup-selected Guardian policy. No caller-selected policy, source verdict or execution authorization is provided. Two transport tests and four additional SDK checks per mode await CI. See [agent integration](doc/agents.html).

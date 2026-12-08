@@ -44,7 +44,7 @@ try {
   });
   const listed = await client.listTools();
   check('list-tools', () => {
-    assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports']);
+    assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy']);
     assert.ok(listed.tools.every(tool => tool.annotations.readOnlyHint === true));
   });
   const capabilities = await client.callTool({ name: 'get_capabilities', arguments: {} });
@@ -95,6 +95,26 @@ try {
   await assert.rejects(client.callTool({ name: 'compare_reports',
     arguments: { beforeId: 'reference-1', afterId: 'reference-1' } }));
   results.push('reject-identical-comparison-ids');
+  const checked = await client.callTool({ name: 'check_policy', arguments: { reportId: 'reference-1' } });
+  assert.notEqual(checked.isError, true);
+  assert.equal(payload(checked).status, 'available');
+  assert.equal(payload(checked).policySource, 'built-in');
+  assert.equal(payload(checked).outcome, 'inconclusive');
+  assert.equal(payload(checked).reportAuthenticityVerified, false);
+  assert.equal(payload(checked).sourceRevalidated, false);
+  assert.equal(payload(checked).executionAuthorized, false);
+  for (const marker of ['reference-private-source.js', 'Ed25519', root, snapshot.evidenceSha256]) {
+    assert.equal(JSON.stringify(checked).includes(marker), false);
+  }
+  results.push('registered-policy');
+  const missingPolicyReport = await client.callTool({ name: 'check_policy', arguments: { reportId: 'unregistered' } });
+  assert.equal(missingPolicyReport.isError, true);
+  assert.equal(payload(missingPolicyReport).status, 'unavailable');
+  results.push('unregistered-policy-report');
+  await assert.rejects(client.callTool({ name: 'check_policy', arguments: { reportId: '../plan.json' } }));
+  results.push('reject-policy-report-path');
+  await assert.rejects(client.callTool({ name: 'check_policy', arguments: { reportId: 'reference-1', policyPath: 'policy.json' } }));
+  results.push('reject-caller-policy-selection');
   await client.ping();
   results.push('ping-after-errors');
   await client.close();

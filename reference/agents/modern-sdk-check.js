@@ -44,7 +44,7 @@ try {
       assert.equal(client.getServerVersion().version, '0.1.0');
       checks.push('connect');
       const listed = await client.listTools();
-      assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports']);
+      assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy']);
       assert.ok(listed.tools.every(tool => tool.annotations.readOnlyHint === true));
       checks.push('list-tools');
       const caps = payload(await client.callTool({ name: 'get_capabilities', arguments: {} }));
@@ -90,7 +90,27 @@ try {
       await assert.rejects(client.callTool({ name: 'compare_reports',
         arguments: { beforeId: 'reference-1', afterId: 'reference-1' } }));
       checks.push('reject-identical-comparison-ids');
-      assert.equal((await client.listTools()).tools.length, 3);
+      const checked = await client.callTool({ name: 'check_policy', arguments: { reportId: 'reference-1' } });
+      assert.notEqual(checked.isError, true);
+      assert.equal(payload(checked).status, 'available');
+      assert.equal(payload(checked).policySource, 'built-in');
+      assert.equal(payload(checked).outcome, 'inconclusive');
+      assert.equal(payload(checked).reportAuthenticityVerified, false);
+      assert.equal(payload(checked).sourceRevalidated, false);
+      assert.equal(payload(checked).executionAuthorized, false);
+      for (const marker of ['reference-private-source.js', 'Ed25519', root, snapshot.evidenceSha256]) {
+        assert.equal(JSON.stringify(checked).includes(marker), false);
+      }
+      checks.push('registered-policy');
+      const missingPolicyReport = await client.callTool({ name: 'check_policy', arguments: { reportId: 'unregistered' } });
+      assert.equal(missingPolicyReport.isError, true);
+      assert.equal(payload(missingPolicyReport).status, 'unavailable');
+      checks.push('unregistered-policy-report');
+      await assert.rejects(client.callTool({ name: 'check_policy', arguments: { reportId: '../plan.json' } }));
+      checks.push('reject-policy-report-path');
+      await assert.rejects(client.callTool({ name: 'check_policy', arguments: { reportId: 'reference-1', policyPath: 'policy.json' } }));
+      checks.push('reject-caller-policy-selection');
+      assert.equal((await client.listTools()).tools.length, 4);
       checks.push('list-after-errors');
     } finally {
       await client.close();

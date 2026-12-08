@@ -38,7 +38,7 @@ function run(root, input, args = ['--workspace', root, '--report', 'review-1=pla
   return { ...result, messages: result.stdout.trim() ? result.stdout.trim().split('\n').map(line => JSON.parse(line)) : [] };
 }
 
-test('real stdio process negotiates and exposes exactly three read-only tools', async t => {
+test('real stdio process negotiates and exposes exactly four read-only tools', async t => {
   const root = await fixture(t);
   const result = run(root, lines([init(), ready, rpc(2, 'tools/list'), call(3, 'get_capabilities', {}),
     call(4, 'plan_migration', { reportId: 'review-1' }), rpc(5, 'ping')]));
@@ -46,7 +46,7 @@ test('real stdio process negotiates and exposes exactly three read-only tools', 
   assert.equal(result.stderr, '');
   assert.equal(result.messages.length, 5);
   assert.equal(result.messages[0].result.protocolVersion, '2025-11-25');
-  assert.deepEqual(result.messages[1].result.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports']);
+  assert.deepEqual(result.messages[1].result.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy']);
   assert.ok(result.messages[1].result.tools.every(tool => tool.annotations.readOnlyHint));
   assert.equal(decode(result.messages[2]).sourceScanning, false);
   assert.equal(decode(result.messages[3]).status, 'available');
@@ -61,7 +61,7 @@ test('legacy negotiation and lifecycle prevent pre-initialization tool execution
   assert.equal((await dispatch(init('2025-06-18'))).result.protocolVersion, '2025-06-18');
   assert.equal((await dispatch(rpc(2, 'tools/list'))).error.code, -32000);
   assert.equal(await dispatch(ready), undefined);
-  assert.equal((await dispatch(rpc(3, 'tools/list'))).result.tools.length, 3);
+  assert.equal((await dispatch(rpc(3, 'tools/list'))).result.tools.length, 4);
   assert.equal((await dispatch(rpc(4, 'initialize', init().params))).error.code, -32600);
   assert.equal((await dispatch(rpc(3, 'ping'))).error.code, -32600);
   const other = createReportProtocol({});
@@ -212,7 +212,7 @@ test('real stdio modern discovery and registered summaries retain privacy and le
     rpc(4, 'tools/list'), init( '2025-11-25')]));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.messages[0].result.resultType, 'complete');
-  assert.equal(result.messages[1].result.tools.length, 3);
+  assert.equal(result.messages[1].result.tools.length, 4);
   assert.equal(decode(result.messages[2]).status, 'available');
   assert.equal(decode(result.messages[2]).executionAuthorized, false);
   assert.equal(result.messages[3].error.code, -32602);
@@ -356,12 +356,79 @@ test('stdio operator policy configuration fails closed before exposing tools', a
   const args = ['--workspace', root, '--report', 'review-1=plan.json', '--policy', 'policy.json'];
   const valid = run(root, lines([init(), ready, rpc(2, 'tools/list')]), args);
   assert.equal(valid.status, 0, valid.stderr);
-  assert.equal(valid.messages[1].result.tools.length, 3);
+  assert.equal(valid.messages[1].result.tools.length, 4);
   for (const invalid of [args.concat('--policy', 'policy.json'),
     [...args.slice(0, -1), '../policy.json'], [...args.slice(0, -1), 'missing.json']]) {
     const result = run(root, lines([init()]), invalid);
     assert.equal(result.status, 1);
     assert.equal(result.stdout, '');
     assert.equal(result.stderr.includes(root), false);
+  }
+});
+
+test('Guardian checks use only startup-selected policies across all three revisions', async t => {
+  const root = await fixture(t);
+  await writeFile(join(root, 'policy.json'), JSON.stringify({ version: 'operator-1', statuses: { Ed25519: 'blocked' } }));
+  const args = ['--workspace', root, '--report', 'review-1=plan.json'];
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, arguments_) => modern
+      ? modernRequest(id, 'tools/call', { name: 'check_policy', arguments: arguments_ })
+      : call(id, 'check_policy', arguments_);
+    const start = modern ? [] : [init(version), ready];
+    const input = lines([...start, invoke(2, { reportId: 'review-1' }),
+      invoke(3, { reportId: 'unknown' }), invoke(4, { reportId: '../plan.json' }),
+      invoke(5, { reportId: 'review-1', policyPath: 'policy.json' }),
+      invoke(6, { reportId: 'review-1', policy: { statuses: {} } }),
+      invoke(7, {})]);
+    for (const custom of [false, true]) {
+      const result = run(root, input, custom ? [...args, '--policy', 'policy.json'] : args);
+      assert.equal(result.status, 0, result.stderr);
+      const responses = result.messages.slice(modern ? 0 : 1);
+      const summary = decode(responses[0]);
+      assert.equal(summary.status, 'available');
+      assert.equal(summary.policySource, custom ? 'operator' : 'built-in');
+      assert.equal(summary.outcome, custom ? 'blocked' : 'inconclusive');
+      assert.equal(summary.counts.blocked, custom ? 1 : 0);
+      assert.equal(summary.executionAuthorized, false);
+      assert.equal(summary.sourceRevalidated, false);
+      assert.equal(summary.reportAuthenticityVerified, false);
+      assert.equal(responses[0].result.isError, false);
+      assert.equal(responses[1].result.isError, true);
+      assert.equal(decode(responses[1]).status, 'unavailable');
+      assert.deepEqual(responses.slice(2).map(m => m.error.code), [-32602, -32602, -32602, -32602]);
+      for (const marker of [root, 'private-marker', 'Ed25519', 'policy.json']) assert.equal(result.stdout.includes(marker), false);
+    }
+  }
+});
+
+test('Guardian cancellation shares active and queued report cancellation across both eras', async () => {
+  for (const modern of [false, true]) {
+    let started;
+    const entered = new Promise(resolve => { started = resolve; });
+    let calls = 0;
+    let aborted = false;
+    const dispatch = createReportProtocol({ checkReportPolicy(id, signal) {
+      calls++;
+      started();
+      return new Promise(resolve => signal.addEventListener('abort', () => {
+        aborted = true;
+        resolve({ status: 'unavailable' });
+      }, { once: true }));
+    } });
+    const input = new PassThrough();
+    const { output, messages } = captureOutput();
+    const serving = serveReportProtocol(input, output, dispatch, { sessionTimeoutMs: 10000 });
+    const invoke = id => modern ? modernRequest(id, 'tools/call', {
+      name: 'check_policy', arguments: { reportId: 'r' }
+    }) : call(id, 'check_policy', { reportId: 'r' });
+    input.write(lines([...(modern ? [] : [init(), ready]), invoke(2)]));
+    await entered;
+    input.end(lines([invoke(3), cancelled(3), cancelled(2),
+      modern ? modernRequest(4, 'tools/list') : rpc(4, 'ping')]));
+    await serving;
+    assert.equal(calls, 1);
+    assert.equal(aborted, true);
+    assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
   }
 });

@@ -68,7 +68,7 @@ test('modern direct tool calls require fresh metadata and preserve report bounda
   } });
   const listed = await dispatch(rpc(1, 'tools/list'));
   assert.equal(listed.result.resultType, 'complete');
-  assert.deepEqual(listed.result.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports']);
+  assert.deepEqual(listed.result.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy']);
   assert.equal(listed.result.ttlMs, 0);
   assert.equal((await dispatch({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).error.code, -32602);
   assert.equal((await dispatch(rpc(3, 'tools/call', { name: 'plan_migration',
@@ -91,7 +91,7 @@ test('modern discovery is a probe and valid legacy initialization pins the legac
   await dispatch({ jsonrpc: '2.0', method: 'notifications/initialized' });
   assert.equal((await dispatch(rpc(3, 'tools/list'))).error.code, -32600);
   const result = await dispatch({ jsonrpc: '2.0', id: 4, method: 'tools/list' });
-  assert.equal(result.result.tools.length, 3);
+  assert.equal(result.result.tools.length, 4);
   assert.equal(Object.hasOwn(result.result, 'resultType'), false);
 });
 

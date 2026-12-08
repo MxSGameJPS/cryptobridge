@@ -16,6 +16,10 @@ const tools = [
     inputSchema: { type: 'object', properties: {
       beforeId: { type: 'string', pattern: reportId.source }, afterId: { type: 'string', pattern: reportId.source }
     }, required: ['beforeId', 'afterId'], additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: 'check_policy', description: 'Re-evaluate registered report evidence with the startup-selected Guardian policy. No source verdict or changes are authorized.',
+    inputSchema: { type: 'object', properties: { reportId: { type: 'string', pattern: reportId.source } },
+      required: ['reportId'], additionalProperties: false },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }
 ];
 
@@ -39,7 +43,7 @@ function validId(id) {
 
 export function isReportRequest(message) {
   return message?.method === 'tools/call' &&
-    ['plan_migration', 'compare_reports'].includes(message.params?.name);
+    ['plan_migration', 'compare_reports', 'check_policy'].includes(message.params?.name);
 }
 
 export function rpcError(id, code) {
@@ -121,13 +125,15 @@ export function createReportProtocol(executor) {
     const args = params.arguments === undefined ? {} : params.arguments;
     if (params.name === 'get_capabilities') {
       if (!allowedKeys(args, [])) return rpcError(id, -32602);
-      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true, reportComparison: true,
+      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true, reportComparison: true, reportPolicyChecks: true,
         sourceScanning: false, policyEditing: false, approvalRequired: true, executionAuthorized: false });
     }
     const validReportId = value => typeof value === 'string' && reportId.test(value);
     let execute;
     if (params.name === 'plan_migration' && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
       execute = () => executor.readReviewSummary(args.reportId, signal);
+    } else if (params.name === 'check_policy' && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
+      execute = () => executor.checkReportPolicy(args.reportId, signal);
     } else if (params.name === 'compare_reports' && allowedKeys(args, ['beforeId', 'afterId']) &&
         validReportId(args.beforeId) && validReportId(args.afterId) && args.beforeId !== args.afterId) {
       execute = () => executor.compareReportSummaries(args.beforeId, args.afterId, signal);
