@@ -370,3 +370,9 @@ CI #998 was partially cancelled (eight successful, three cancelled jobs); #999 p
 
 CI #1001 passed eleven jobs including packaging; #1002 passed ten validation jobs. Integrated `0c5c6d8` without force. The next revision combines direct and derived public-key evidence in conditional expressions and exhaustive local statement branches. A leaf can contain one recognized public-key derivation, with no conditional analysis inside its input. The conditional depth and exact-type consensus requirements remain. Wrapped local derivation initializers are also recognized. Added positive and adversarial regressions; fresh CI required.
 
+
+
+## CB-02 / CB-11 parameter-set continuity across report consumers
+
+CI #1003 passed eleven jobs including packaging; #1004 passed ten validation jobs. Integrated `b8adb59` without force. Review found that migration worklists grouped different ML-KEM and ML-DSA parameter sets together even when discovery and CBOM distinguished them. This revision retains allowlisted static parameter-set evidence in worklist items and separates groups by that evidence, without exporting arbitrary parameter values. Added cross-module regressions for policy evaluation, CBOM JSON/XML and migration, including unknown keys and invalid parameter values. Fresh CI required.
+

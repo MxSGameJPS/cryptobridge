@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeSource } from '../packages/scanner/semantic.js';
+import { evaluate } from '../packages/policy/index.js';
+import { blockedOperations } from '../packages/policy/custom.js';
+import { toCbom } from '../packages/reports/cbom.js';
+import { toCbomXml } from '../packages/reports/cbom-xml.js';
+import { migrationWorklist } from '../packages/migration/evidence.js';
+
+test('generated key parameter sets and uncertainty survive policy, CBOM and migration', () => {
+  const source = [
+    "import { generateKeyPairSync as generate, createPublicKey, verify, encapsulate } from 'node:crypto';",
+    "verify(null, message, flag ? generate('ml-dsa-44').publicKey : createPublicKey(generate('ml-dsa-44').privateKey), signature);",
+    "verify(null, message, generate('ml-dsa-65').publicKey, signature);",
+    "verify(null, message, generate('ml-dsa-65').publicKey, signature);",
+    "verify(null, message, flag ? generate('ml-dsa-65').publicKey : generate('ml-dsa-87').publicKey, signature);",
+    "encapsulate(generate('ml-kem-512').publicKey);",
+    "encapsulate(generate('ml-kem-768').publicKey);",
+    "encapsulate(externalKey);"
+  ].join('\n');
+  const result = analyzeSource('fixture.mjs', source);
+  assert.equal(result.status, 'parsed');
+  const operations = evaluate(result.operations.filter(item => ['verify', 'encapsulate'].includes(item.method)));
+  assert.deepEqual(operations.map(item => [item.algorithm, item.parameters?.parameterSetIdentifier, item.status]), [
+    ['ML-DSA', '44', 'verify-context'],
+    ['ML-DSA', '65', 'verify-context'],
+    ['ML-DSA', '65', 'verify-context'],
+    [null, undefined, 'unknown'],
+    ['ML-KEM', '512', 'verify-context'],
+    ['ML-KEM', '768', 'verify-context'],
+    [null, undefined, 'unknown']
+  ]);
+  assert.deepEqual(blockedOperations(operations), []);
+  const report = { schemaVersion: '1.1', operations, findings: [] };
+  const bom = toCbom(report);
+  assert.deepEqual(bom.components.map(item => item.name + ':' + item.cryptoProperties.algorithmProperties.parameterSetIdentifier).sort(),
+    ['ML-DSA:44', 'ML-DSA:65', 'ML-KEM:512', 'ML-KEM:768']);
+  assert.equal(new Set(bom.components.map(item => item['bom-ref'])).size, 4);
+  assert.equal(bom.properties.find(item => item.name === 'cryptobridge:unresolved-operations').value, '2');
+  const xml = toCbomXml(report);
+  for (const size of ['44', '65', '512', '768']) assert.ok(xml.includes('<parameterSetIdentifier>' + size + '</parameterSetIdentifier>'));
+  const work = migrationWorklist(report).operations;
+  assert.equal(work.length, 6);
+  assert.ok(work.every(item => item.approvalRequired === true));
+  assert.equal(work.filter(item => item.priority === 'investigate').length, 2);
+  assert.deepEqual(work.filter(item => item.parameters).map(item => item.algorithm + ':' + item.parameters.parameterSetIdentifier).sort(),
+    ['ML-DSA:44', 'ML-DSA:65', 'ML-KEM:512', 'ML-KEM:768']);
+  assert.equal(work.find(item => item.parameters?.parameterSetIdentifier === '65').locations.length, 2);
+});
+
+test('migration does not export unrecognized or non-static parameter evidence', () => {
+  const base = { file: 'fixture.mjs', line: 1, column: 1, library: 'node:crypto', method: 'verify', purpose: 'verification', algorithm: 'ML-DSA', status: 'verify-context', confidence: 'static-call' };
+  const operations = [
+    { ...base, parameters: { parameterSetIdentifier: 'private-input' } },
+    { ...base, parameters: { parameterSetIdentifier: 65 } },
+    { ...base, parameters: { parameterSetIdentifier: '768' } },
+    { ...base, confidence: 'lexical', parameters: { parameterSetIdentifier: '65' } },
+    { ...base, algorithm: null, parameters: { parameterSetIdentifier: '65' } }
+  ];
+  const work = migrationWorklist({ operations, findings: [] }).operations;
+  assert.ok(work.every(item => item.parameters === undefined));
+  assert.ok(!JSON.stringify(work).includes('private-input'));
+});
