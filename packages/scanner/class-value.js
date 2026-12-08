@@ -1,10 +1,10 @@
 import ts from 'typescript';
 
-export function returnExpression(method) {
+export function returnExpression(method, arity = 0) {
   if (!ts.isMethodDeclaration(method) || !ts.isIdentifier(method.name) ||
       ['constructor', 'prototype', '__proto__'].includes(method.name.text) ||
       method.modifiers?.length || method.asteriskToken || method.questionToken ||
-      method.typeParameters?.length || method.parameters.length ||
+      method.typeParameters?.length || method.parameters.length !== arity ||
       method.body?.statements.length !== 1 || !ts.isReturnStatement(method.body.statements[0])) return;
   return method.body.statements[0].expression;
 }
@@ -50,9 +50,10 @@ function directInvocation(context, receiver, method) {
   if (!ts.isPropertyAccessExpression(member) || member.expression !== receiver ||
       member.questionDotToken || member.name.text !== method.name.text) return false;
   const call = member.parent;
-  return ts.isCallExpression(call) && call.expression === member && !call.questionDotToken &&
-    !call.typeArguments?.length && call.arguments.length === 0 &&
-    ts.isExpressionStatement(call.parent) && call.parent.parent === context.parsed;
+  if (ts.isCallExpression(call) && call.expression === member && !call.questionDotToken &&
+      !call.typeArguments?.length && call.arguments.length === method.parameters.length &&
+      !call.arguments.some(ts.isSpreadElement) &&
+      ts.isExpressionStatement(call.parent) && call.parent.parent === context.parsed) return call;
 }
 
 function localConst(context, initializer) {
@@ -77,8 +78,11 @@ function bindingInvocations(context, variable, method, references, budget, depth
   for (const ref of refs) {
     if (ref === variable.name) continue;
     if (ref.getStart() < variable.parent.parent.end) return;
-    if (directInvocation(context, ref, method)) count++;
-    else {
+    const call = directInvocation(context, ref, method);
+    if (call) {
+      budget.calls?.push(call);
+      count++;
+    } else {
       const alias = localConst(context, ref);
       if (!alias || depth >= maxAliasDepth || --budget.aliases < 0) return;
       const invocations = bindingInvocations(context, alias, method, references, budget, depth + 1);
@@ -91,17 +95,21 @@ function bindingInvocations(context, variable, method, references, budget, depth
 }
 
 function instanceInvocations(context, instance, method, references, budget) {
-  if (directInvocation(context, instance, method)) return 1;
+  const call = directInvocation(context, instance, method);
+  if (call) {
+    budget.calls?.push(call);
+    return 1;
+  }
   const variable = localConst(context, instance);
   if (variable) return bindingInvocations(context, variable, method, references, budget);
 }
 
-export function closedInstances(context, declaration, method, references, arity = 0) {
+export function closedInstances(context, declaration, method, references, arity = 0, calls) {
   const refs = classReferences(context, declaration, references);
   if (!refs) return false;
   let count = 0;
   const instances = [];
-  const budget = { aliases: maxAliases };
+  const budget = { aliases: maxAliases, calls };
   for (const ref of refs) {
     if (ref.getStart() < declaration.end) return false;
     const instance = ref.parent;
@@ -112,6 +120,11 @@ export function closedInstances(context, declaration, method, references, arity 
     instances.push(instance);
   }
   return count > 0 ? instances : undefined;
+}
+
+export function closedCallSites(context, declaration, method, references) {
+  const calls = [];
+  if (closedInstances(context, declaration, method, references, 0, calls)) return calls;
 }
 
 export function closedAncestors(context, declaration, references) {

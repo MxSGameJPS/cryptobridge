@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
 import { closedClassLiteral } from './class-value.js';
 import { closedConstructorLiteral } from './class-constructor.js';
+import { closedMethodLiteral } from './class-method.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 
@@ -888,8 +889,8 @@ function constructorString(context, node, state) {
   }
 }
 
-function constructorValue(context, node, state, references) {
-  const resolved = closedConstructorLiteral(context, node, references,
+function classArgumentValue(resolver, context, node, state, references) {
+  const resolved = resolver(context, node, references,
     argument => constructorString(context, argument, state));
   if (!resolved) return;
   for (const source of resolved.sources) state.sources.add(source);
@@ -910,7 +911,7 @@ function constant(context, node, state, depth = 0) {
       const binding = callee(context, node.parent.expression);
       if (cryptoBinding(binding) && binding.method === 'createHash') {
         const references = recordReferences(context);
-        return closedClassLiteral(context, node, references) ?? constructorValue(context, node, state, references);
+        return closedClassLiteral(context, node, references) ?? classArgumentValue(closedConstructorLiteral, context, node, state, references);
       }
     }
     const member = memberAccess(node.expression);
@@ -930,7 +931,7 @@ function constant(context, node, state, depth = 0) {
     if (node.expression.kind === ts.SyntaxKind.ThisKeyword && ts.isCallExpression(node.parent)) {
       const binding = callee(context, node.parent.expression);
       if (cryptoBinding(binding) && binding.method === 'createHash') {
-        return constructorValue(context, node, state, recordReferences(context));
+        return classArgumentValue(closedConstructorLiteral, context, node, state, recordReferences(context));
       }
     }
     return recordProperty(context, node.expression, node.name.text, state, depth + 1);
@@ -965,6 +966,12 @@ function constant(context, node, state, depth = 0) {
   const declarations = symbol?.declarations;
   const declaration = declarations?.length === 1 ? declarations[0] : undefined;
   if (!declaration) return;
+  if (ts.isParameter(declaration) && ts.isMethodDeclaration(declaration.parent) && ts.isCallExpression(node.parent)) {
+    const binding = callee(context, node.parent.expression);
+    if (cryptoBinding(binding) && binding.method === 'createHash') {
+      return classArgumentValue(closedMethodLiteral, context, node, state, recordReferences(context));
+    }
+  }
   if (ts.isVariableDeclaration(declaration) &&
       ts.isVariableDeclarationList(declaration.parent) &&
       (declaration.parent.flags & ts.NodeFlags.Const) &&

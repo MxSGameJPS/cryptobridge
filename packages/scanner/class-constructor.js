@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { closedAncestors, closedInstances, localClass, returnExpression } from './class-value.js';
+import { argumentEvidence } from './class-arguments.js';
 
 function thisField(node) {
   if (node && ts.isPropertyAccessExpression(node) && !node.questionDotToken &&
@@ -60,13 +61,6 @@ function forwardedIndex(context, constructor, selected) {
     order.push(index);
   }
   return { arity: selected.arity, index: order[selected.index] };
-}
-
-function primitiveArgument(node) {
-  return (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-    ? node.text.length <= 128
-    : ts.isNumericLiteral(node) || node.kind === ts.SyntaxKind.TrueKeyword ||
-      node.kind === ts.SyntaxKind.FalseKeyword || node.kind === ts.SyntaxKind.NullKeyword;
 }
 
 function selectedField(chain, argument) {
@@ -144,18 +138,5 @@ export function closedConstructorLiteral(context, node, references, resolveStrin
   if (!selected) return;
   const instances = closedInstances(context, declaration, method, references, selected.arity);
   if (!instances) return;
-  const values = new Set();
-  const sources = new Set();
-  for (const instance of instances) {
-    for (const [index, argument] of instance.arguments.entries()) {
-      if (index !== selected.index && primitiveArgument(argument)) continue;
-      const resolved = resolveString(argument);
-      if (!resolved) return;
-      if (index !== selected.index) continue;
-      values.add(resolved.value);
-      for (const source of resolved.sources) sources.add(source);
-      if (values.size > 2) return;
-    }
-  }
-  return { value: values.size === 1 ? [...values][0] : { alternatives: [...values] }, sources };
+  return argumentEvidence(instances.map(instance => instance.arguments), selected.index, resolveString);
 }

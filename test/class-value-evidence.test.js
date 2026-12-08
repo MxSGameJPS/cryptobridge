@@ -527,3 +527,89 @@ test('closed alias analysis rejects all unsupported references and enforces tota
   assert.equal(operations(own+initial+branches)[0].algorithm,null);
   assert.equal(operations(own+initial+'const a=i;'+'a.run();'.repeat(33))[0].algorithm,null);
 });
+
+
+const parameterized = 'class Item { run(digest){return H(digest)} }\n';
+const multiMethod = 'class Item { run(label,digest,count){return H(digest)} }\n';
+
+test('closed method arguments resolve direct calls, local aliases and named parameter positions', () => {
+  for (const [source, expected] of [
+    [parameterized+"new Item().run('sha384');",'SHA-384'],
+    [parameterized+"const i=new Item();const a=i;a.run('sha512');",'SHA-512'],
+    [parameterized+"const i=new Item();i.run('sha384');i.run('sha384');",'SHA-384'],
+    ["const ALG='sha256';"+parameterized+"new Item().run(ALG);",'SHA-256'],
+    [multiMethod+"new Item().run('label','md5',42);",'MD5'],
+    [multiMethod+"new Item().run(null,'sha512',true);",'SHA-512'],
+    ["class Base {name(){return 'sha256'}} class Item extends Base {run(a){return H(a)}} "+
+      "new Item().run('sha384');",'SHA-384']
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,expected,source);
+    assert.equal(result[0].confidence,'static-call',source);
+  }
+  const typed="class Item {run(label:string,digest:string){return H(digest)}} "+
+    "const item=new Item();item.run('label','sha512');";
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,'SHA-512');
+  for (const count of [8,9]) {
+    const names=Array.from({length:count},(_,i)=>'p'+i);
+    const source='class Item {run('+names.join(',')+'){return H(p0)}} new Item().run('+
+      names.map((_,i)=>i?"0":"'sha384'").join(',')+');';
+    assert.equal(operations(source)[0].algorithm,count===8?'SHA-384':null);
+  }
+});
+
+test('method argument candidates retain imported provenance and reach migration review', () => {
+  const source=prefix+"import { A,B } from './config.js';"+parameterized+
+    "const i=new Item();const alias=i;alias.run(A);i.run(B);";
+  const files=new Map([['a.mjs',source],['config.js',"export const A='md5';export const B='sha384';"]]);
+  const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(result[0].valueSources,['config.js']);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+  const incomplete=operations(parameterized+"new Item().run('sha384');new Item().run('custom');")[0];
+  assert.equal(incomplete.algorithm,null);
+  assert.deepEqual(incomplete.possibleAlgorithms,['SHA-384']);
+  assert.equal(incomplete.possibleAlgorithmsIncomplete,true);
+});
+
+test('method argument resolution declines open receivers, dynamic arguments, writes and exceeded budgets', () => {
+  for (const source of [
+    'export '+parameterized+"new Item().run('sha384');",
+    parameterized+"new Item().run(dynamic);",
+    parameterized+"new Item().run('sha384');new Item().run(dynamic);",
+    parameterized+"new Item().run('sha256');new Item().run('sha384');new Item().run('sha512');",
+    parameterized+"new Item().run();",
+    parameterized+"new Item().run('sha384',1);",
+    parameterized+"new Item().run(...args);",
+    parameterized+"new Item(1).run('sha384');",
+    parameterized+"const i=new Item();escape(i);i.run('sha384');",
+    parameterized+"const i=new Item();const a=i;a.run('sha384');a.run=other;",
+    parameterized+"const i=new Item();i.run('sha384');i.run.call(other,'md5');",
+    parameterized+"const i=new Item();if(flag)i.run('sha384');",
+    parameterized+"new Item()?.run('sha384');",
+    parameterized+"new Item().run('sha384');".repeat(33),
+    parameterized+"const i=new Item();"+ "i.run('sha384');".repeat(33),
+    parameterized+"class Other extends Item{} new Other().run('sha384');",
+    parameterized+"Item.prototype.run=other;new Item().run('sha384');",
+    multiMethod+"new Item().run(getLabel(),'sha384',0);",
+    "class Item {run(a='sha384'){return H(a)}} new Item().run('sha384');",
+    "class Item {run(...a){return H(a)}} new Item().run('sha384');",
+    "class Item {run(a){a='md5';return H(a)}} new Item().run('sha384');",
+    "class Item {run(a){return H(a)} constructor(){escape(this)}} new Item().run('sha384');",
+    "class Item {run(a){return H(a)} field='md5'} new Item().run('sha384');",
+    "class Base { constructor(){escape(this)} } class Item extends Base {run(a){return H(a)}} new Item().run('sha384');",
+    "class Item {run(a){return H(a)} other(){return this}} new Item().run('sha384');",
+    parameterized+"eval(code);new Item().run('sha384');"
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
+  assert.equal(operations(parameterized+"new Item().run('sha384');".repeat(32))[0].algorithm,'SHA-384');
+});
