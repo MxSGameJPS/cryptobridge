@@ -74,5 +74,9 @@ createHash(algorithm);</code></pre>
 <h2>Bounded report execution</h2>
 <p>Use <code>createReportExecutor(absoluteRoot, { reports, timeoutMs: 5000 })</code> in place of the direct workspace reader when a worker deadline is needed. Each accepted request runs the fixed registered-report reader in a new Node worker thread. The executor accepts one active request per instance and does not queue requests. The timeout includes startup and worker completion; expiry requests termination and the active slot is not released until exit. Unknown IDs, overlap, timeouts, worker failures and invalid responses return fixed unavailable metadata. The allowed timeout range is 1 to 30,000 ms.</p>
 <p lang="pt-BR">O executor usa um worker por consulta, com prazo configurável e uma única solicitação ativa por instância. Falhas e excesso de concorrência retornam o estado indisponível.</p>
+
+<h2>Local MCP research preview</h2>
+<p>From an authorized checkout, use <code>node packages/agents/stdio.js --workspace /absolute/reports --report review-1=plan.json</code> as the local client command and arguments. The directory must exist, and report IDs and paths are registered at launch. An optional --timeout-ms sets the report executor deadline. The server currently supports only get_capabilities and plan_migration, which returns a minimized summary of a registered saved plan. The pinned protocol subset uses UTF-8 newline-delimited JSON-RPC and handshake revisions 2025-11-25 and 2025-06-18. This is an unpublished research preview; no real client compatibility has been established.</p>
+<p lang="pt-BR">O primeiro servidor MCP local pode ser iniciado pelo checkout autorizado. As ferramentas consultam capacidades e resumos de relatórios registrados; não alteram arquivos.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

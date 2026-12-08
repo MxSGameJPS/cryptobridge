@@ -92,5 +92,9 @@
 <h2>Report executor validation checkpoint</h2>
 <p>At preparation time CI #1137 had twelve successful validation jobs and Firefox remained in progress. Node 24 passed 420/420 tests, Node 22 passed 417 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. All four focused Windows/macOS filesystem jobs passed. CI #1136 remained in progress. Seven new executor tests cover fixed worker access, overlapping requests, retained root identity, invalid configuration, nonterminating workers, sanitized failure and response limits. The focused platform matrix includes these tests. Fresh CI is required; no total-memory or OS sandbox claim is made.</p>
 <p lang="pt-BR">O CI #1137 aprovou 420 testes no Node 24 e a matriz de sistemas de arquivos. Sete novos testes de execução em worker aguardam validação.</p>
+
+<h2>Local MCP validation checkpoint</h2>
+<p>CI #1136 completed all thirteen validation jobs and package preview, preserving the Runtime at 11,888 archive bytes, 35,674 unpacked bytes, fourteen files and zero installed dependencies. At preparation time CI #1138 had twelve successful validation jobs, with Firefox pending; Node 24 passed 427/427 tests, Node 22 passed 424 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. The new stdio adapter adds six tests including real subprocess exchange, lifecycle, unauthorized requests, invalid UTF-8, fragmented frames and resource limits. Fresh CI and independent client interoperability are required.</p>
+<p lang="pt-BR">O Runtime permanece inalterado. O executor passou nos testes Node e a nova interface stdio possui seis testes ainda pendentes de CI.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

@@ -74,5 +74,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Worker execution boundary</h2>
 <p>The report executor captures the same canonical root identity and registration map as the direct reader. A fixed internal worker receives only the selected registered path and captured scope. It runs with empty explicit environment and execArgv, V8 old-generation limit of 32 MiB, young-generation limit of 8 MiB and stack size of 4 MiB. The parent drains worker output, checks the 4 KiB compact JSON response limit and holds its active slot until worker exit. The direct workspace API remains compatible. The focused Runtime is unchanged.</p>
 <p lang="pt-BR">O executor reaproveita o registro e a identidade original do workspace. O worker usa limites V8 e o processo principal não libera a vaga antes do encerramento.</p>
+
+<h2>Local stdio protocol adapter</h2>
+<p>The local executable registers one report executor at startup. A protocol module implements the initial handshake-era subset and a framing module processes individual UTF-8 lines sequentially, awaiting each output write. The adapter adds no dependencies and is separate from the focused Runtime. The server exposes two static tools and no filesystem path parameters, resources, prompts or arbitrary execution. The original workspace and report APIs remain available separately.</p>
+<p lang="pt-BR">O adaptador local separa protocolo, enquadramento de mensagens e execução delimitada. Não integra o Runtime.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

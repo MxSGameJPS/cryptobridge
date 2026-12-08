@@ -318,7 +318,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
-      - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js tests/report-workspace.test.js tests/report-executor.test.js
+      - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js tests/report-workspace.test.js tests/report-executor.test.js tests/agent-stdio.test.js
   browser-webcrypto:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

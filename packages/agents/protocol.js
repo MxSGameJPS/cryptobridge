@@ -1,0 +1,101 @@
+import manifest from '../../package.json' with { type: 'json' };
+
+const versions = ['2025-11-25', '2025-06-18'];
+const reportId = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const tools = [
+  { name: 'get_capabilities', description: 'Describe this limited local report server.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: 'plan_migration', description: 'Read a minimized migration summary for an operator-registered report ID. No changes are authorized.',
+    inputSchema: { type: 'object', properties: { reportId: { type: 'string', pattern: reportId.source } },
+      required: ['reportId'], additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }
+];
+
+const errors = new Map([
+  [-32700, 'Parse error'], [-32600, 'Invalid request'], [-32601, 'Method not found'],
+  [-32602, 'Invalid params'], [-32603, 'Internal error'], [-32000, 'Server not initialized']
+]);
+
+function object(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function allowedKeys(value, keys) {
+  return object(value) && Object.keys(value).every(key => keys.includes(key));
+}
+
+function validId(id) {
+  return Number.isSafeInteger(id) || typeof id === 'string' && id.length > 0 &&
+    id.length <= 128 && !/[\x00-\x1f\x7f]/.test(id);
+}
+
+export function rpcError(id, code) {
+  return { jsonrpc: '2.0', id, error: { code, message: errors.get(code) } };
+}
+
+function success(id, result) {
+  return { jsonrpc: '2.0', id, result };
+}
+
+function textResult(id, value, isError = false) {
+  return success(id, { content: [{ type: 'text', text: JSON.stringify(value) }], isError });
+}
+
+function initParams(params) {
+  return object(params) && typeof params.protocolVersion === 'string' &&
+    params.protocolVersion.length <= 32 && object(params.capabilities) &&
+    object(params.clientInfo) && typeof params.clientInfo.name === 'string' &&
+    typeof params.clientInfo.version === 'string';
+}
+
+function noArgs(params) {
+  return params === undefined || allowedKeys(params, ['_meta']);
+}
+
+export function createReportProtocol(executor) {
+  let state = 'new';
+  const ids = new Set();
+  return async function dispatch(message) {
+    if (!object(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
+        !allowedKeys(message, ['jsonrpc', 'id', 'method', 'params'])) return rpcError(null, -32600);
+    const request = Object.hasOwn(message, 'id');
+    if (request && !validId(message.id)) return rpcError(null, -32600);
+    const { id, method, params } = message;
+    if (!request) {
+      if (method === 'notifications/initialized' && state === 'initializing' && noArgs(params)) state = 'ready';
+      return undefined;
+    }
+    if (ids.has(id) || ids.size >= 256) return rpcError(id, -32600);
+    ids.add(id);
+    if (method === 'ping') return noArgs(params) ? success(id, {}) : rpcError(id, -32602);
+    if (method === 'initialize') {
+      if (state !== 'new') return rpcError(id, -32600);
+      if (!initParams(params)) return rpcError(id, -32602);
+      state = 'initializing';
+      return success(id, {
+        protocolVersion: versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'cryptobridge-local', version: manifest.version }
+      });
+    }
+    if (state !== 'ready') return rpcError(id, -32000);
+    if (method === 'tools/list') return noArgs(params) ? success(id, { tools }) : rpcError(id, -32602);
+    if (method !== 'tools/call') return rpcError(id, -32601);
+    if (!allowedKeys(params, ['name', 'arguments', '_meta']) || typeof params.name !== 'string') return rpcError(id, -32602);
+    const args = params.arguments ?? {};
+    if (params.name === 'get_capabilities') {
+      if (!allowedKeys(args, [])) return rpcError(id, -32602);
+      return textResult(id, { transport: 'stdio', protocolVersions: versions, reportSummaries: true,
+        sourceScanning: false, policyEditing: false, approvalRequired: true, executionAuthorized: false });
+    }
+    if (params.name !== 'plan_migration' || !allowedKeys(args, ['reportId']) ||
+        typeof args.reportId !== 'string' || !reportId.test(args.reportId)) return rpcError(id, -32602);
+    try {
+      const summary = await executor.readReviewSummary(args.reportId);
+      return textResult(id, summary, summary.status !== 'available');
+    } catch {
+      return rpcError(id, -32603);
+    }
+  };
+}

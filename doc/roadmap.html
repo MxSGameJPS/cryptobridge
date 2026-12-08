@@ -88,5 +88,9 @@
 <h2>Bounded execution checkpoint</h2>
 <p>The report-only agent adapter now has a single-slot worker executor with bounded input, output and a requested termination deadline. Validate the new executor on Linux, Windows and macOS. The next step is the local stdio MCP protocol surface for registered report summaries, with bounded framing, initialization and lifecycle handling. General workspace scanning and remote MCP remain outside this initial surface.</p>
 <p lang="pt-BR">A execução delimitada prepara o transporte MCP local. A primeira interface continuará restrita a resumos de relatórios cadastrados.</p>
+
+<h2>Initial local MCP implementation</h2>
+<p>The first local stdio adapter is implemented for a narrow report-only handshake protocol subset. Validate its subprocess tests, installed preview and interoperability with an independent pinned client implementation before expanding the tool surface. The 2026-07-28 protocol revision, source scanning, policy checking, report comparison, CBOM export and real client configuration remain unvalidated or unimplemented at this boundary. Keep all work in Phase 1.</p>
+<p lang="pt-BR">O servidor local inicial existe, com duas ferramentas somente leitura. A validação independente e a ampliação controlada das ferramentas permanecem pendentes.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

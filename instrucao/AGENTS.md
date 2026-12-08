@@ -23,3 +23,8 @@ Before proposing Phase 1 acceptance, reconcile each of the 16 original Claude fi
 ## npm publication authorization
 
 Before every npm publication (including first releases, patches, prereleases, dist-tags and either package), ask Saulo Pavanello for explicit authorization identifying the package names, versions, target tags, exact revision, preview archive digests, verified CI results and remaining limitations. Wait for his affirmative decision covering that specific release; general continuation, Phase 1 acceptance, a passing CI or a previous release approval is not permission. Do not remove private flags, configure registry credentials or publication automation, or upload a package before that decision. Keep CI preview-only and retain private manifests in generated archives. If the intended package, version, tag or artifact changes, request approval again. Publication approval is not Phase 2 approval.
+
+
+## Conversation continuity
+
+At each development checkpoint, assess whether the accessible conversation is becoming too long to reliably preserve the project state. Do not invent an exact remaining context percentage. When a new conversation is advisable, provide a self-contained handover with the canonical repository, exact main and pending revisions, verified CI evidence, implemented scope, limitations, unresolved review dispositions, next priority and release/phase authorization boundaries. Continue from repository evidence rather than treating a new conversation as a new project.

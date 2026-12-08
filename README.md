@@ -280,3 +280,6 @@ The read-only createReportWorkspace API accepts an explicit absolute root and up
 
 
 The optional createReportExecutor API uses a fixed worker thread for registered report summaries, with one active request per instance, a 1–30,000 ms configurable termination deadline and V8 heap/stack settings. It is not an OS sandbox or total-memory ceiling. At preparation time CI #1137 had twelve successful jobs, including 420 Node 24 passes, 417 Node 22 passes with three skips and the four Windows/macOS filesystem jobs; Firefox remained pending. Seven new executor tests await CI. See [agent integration](doc/agents.html) and [security](doc/security.html).
+
+
+The initial local MCP research preview is available from a checkout: `node packages/agents/stdio.js --workspace /absolute/reports --report review-1=plan.json`. It exposes only get_capabilities and plan_migration (registered minimized summaries), using a bounded stdio JSON-RPC handshake subset for 2025-11-25 and 2025-06-18. No network listener, source scanning or approval is provided. Six new tests await CI; no independent MCP client compatibility is claimed. CI #1136 preserved the Runtime preview at 11,888 compressed bytes and zero installed dependencies. See [agent integration](doc/agents.html).

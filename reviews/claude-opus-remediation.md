@@ -674,3 +674,8 @@ CI #1135 passed all thirteen required validation jobs on the cumulative decision
 ## Bounded report execution checkpoint (CB-13, CB-14)
 
 CI #1137 had twelve successful validation jobs at preparation time, with Firefox pending; Node 24 passed 420/420, Node 22 passed 417 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. Four focused Windows/macOS filesystem jobs passed. CI #1136 remained in progress. The fixed report executor adds one active worker per instance, no queue, a termination deadline, V8 resource settings and a bounded response check, retaining the original scope identity. Seven tests await CI. Worker threads are not an operating-system sandbox or total-memory limit; transport and hostile concurrent filesystem isolation remain open. No original finding is closed by this change alone.
+
+
+## Initial local MCP transport checkpoint (CB-13, CB-14)
+
+CI #1136 passed thirteen validation jobs and package preview, retaining 11,888 archive bytes, 35,674 unpacked bytes, fourteen files and zero installed Runtime dependencies. CI #1138 had twelve successful jobs at preparation time, Firefox pending, Node 24 427/427 and Node 22 424 passes with three skips; Node 24 replayed both Claude CLI/Bridge modes 23/23. The initial local stdio adapter exposes only capabilities and registered minimized migration summaries, with bounded UTF-8 frames, sequential dispatch, fixed errors and handshake revisions 2025-11-25 and 2025-06-18. Six tests await CI. No independent client interoperability, modern protocol revision, OS sandbox, cancellation or wider tool coverage is claimed. No original finding is closed solely by this addition.
