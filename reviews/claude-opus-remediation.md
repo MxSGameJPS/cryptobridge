@@ -714,3 +714,8 @@ CI #1170 passed fifteen required jobs, 488/488 Node 24 tests, 485 Node 22 passes
 ## Restricted project registry checkpoint (CB-13, CB-14)
 
 CI #1172 passed all fifteen required jobs; revision cfcb7c6a was integrated without force. CI #1173 passed all sixteen jobs including main preview packaging. Separate internal project grants fix directory identity and reject invalid paths and overlapping registrations. Six regressions await fresh CI. No scanner execution or MCP exposure is added by this checkpoint, and no original finding is closed. Non-atomic filesystem checks, OS isolation, minimized output and real client validation remain open.
+
+
+## Minimized restricted source projection (CB-13, CB-14)
+
+The internal scan projection returns fixed aggregate counts and coverage indicators within 4 KiB, without raw evidence, paths or algorithm names. Six additional tests require fresh CI, including actual restricted scanner integration. The preceding registry CI was pending at preparation time. Counts remain potentially sensitive, the outcome is inconclusive, and no policy evaluation or authenticated source snapshot is claimed. Worker and transport integration remain open; no original finding is closed.
