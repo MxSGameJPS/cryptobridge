@@ -689,3 +689,8 @@ CI #1138 had twelve successful jobs with Firefox pending; CI #1139 had eleven su
 ## MCP transport lifecycle checkpoint (CB-14)
 
 CI #1139 passed thirteen required validation jobs and the initial MCP revision 2be96595 was integrated without force. CI #1141's official SDK 1.25.3 job passed all nine checks on Node v24.22.3; Firefox remained pending. Artifact 16192239212 from run 48115920545 was downloaded and its ZIP SHA-256 verified against the job log. Lock SHA-256 fdbccafbc03a063bf9ea93ff86bf03d87a249002c6b2bbbe2a58f4592f37eea7; 94 resolved packages have integrity fields and npm registry URLs. This is structural review, not a security audit; lock incorporation is pending. CI #1140 cancelled Firefox during apt installation. The transport adds cancellation of active or queued migration requests, a sixteen-frame queue, idle and overall deadlines, and abortable worker termination. Six new tests await CI. No broader client compatibility or finding closure is implied.
+
+
+## Locked SDK reference checkpoint (CB-14)
+
+CI #1144 passed fourteen required jobs, 439/439 Node 24 tests, 436 Node 22 passes with three skips, all four Windows/macOS filesystem jobs and 23/23 original Claude CLI/Bridge comparisons in each mode on Node 24. The official SDK passed nine checks. Integrated 8e943840 without force. Preserved the original artifact lock byte-for-byte as Git blob 519d108371a488a7a8884fce1dd9eabf1b92d394, SHA-256 fdbccafbc03a063bf9ea93ff86bf03d87a249002c6b2bbbe2a58f4592f37eea7. CI switches to npm ci, checks the reference manifest and lock digest, and retains the lock identity in reference results. Two new tests await fresh CI. Structural checks of 94 package entries do not establish dependency security or close any original finding.

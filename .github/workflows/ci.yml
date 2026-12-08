@@ -372,7 +372,10 @@ jobs:
           dir="$RUNNER_TEMP/mcp-reference"
           mkdir -p "$dir"
           cp reference/agents/sdk-package.json "$dir/package.json"
-          npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          cp reference/agents/sdk-package-lock.json "$dir/package-lock.json"
+          node --test tests/mcp-reference-lock.test.js
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          cmp reference/agents/sdk-package-lock.json "$dir/package-lock.json"
       - name: Verify official SDK interoperability
         run: node reference/agents/sdk-check.js "$RUNNER_TEMP/mcp-reference" "$RUNNER_TEMP/mcp-reference-result.json"
       - if: always()

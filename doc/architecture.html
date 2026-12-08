@@ -86,5 +86,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Bounded transport lifecycle</h2>
 <p>The stdio reader continues ingesting bounded frames while one serial dispatcher is active. A queue of sixteen frames allows cancellation notifications to reach active or queued report requests without concurrent report workers. Per-request AbortControllers are passed to the executor; a session AbortController interrupts stalled writes. The executor retains the worker slot until exit. No Runtime or production dependency change is introduced.</p>
 <p lang="pt-BR">O leitor processa notificações de cancelamento mesmo durante uma consulta, sem ampliar a concorrência de workers.</p>
+
+<h2>Reproducible SDK dependency resolution</h2>
+<p>The SDK reference remains outside the production package and focused Runtime. CI uses the checked-in reference lock and includes its digest and package count in successful interoperability evidence. The lock guard is a reference-only module with no public API changes.</p>
+<p lang="pt-BR">A verificação do lockfile fica restrita ao ambiente de testes e não altera a API pública.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

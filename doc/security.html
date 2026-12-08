@@ -53,5 +53,9 @@
 <h2>Session deadline boundaries</h2>
 <p>The transport holds up to sixteen queued normal frames in addition to one active frame. Cancellation is handled during active work, and a cancelled worker retains the executor slot until exit. The session deadline aborts input and active execution, and destroys a stalled output stream. Idle time is measured when no request is active or queued; incomplete bytes do not reset the idle deadline. The overall deadline applies from transport start, not process startup. Cancellation after a response write begins may race with delivery. Node timers and worker termination are not hard real-time guarantees; OS-level resource isolation and global limits across reconnections remain separate. The official SDK reference is test-only.</p>
 <p lang="pt-BR">Os limites de sessão e cancelamento são cooperativos. O sistema não garante tempo real rígido nem isolamento do processo no nível do sistema operacional.</p>
+
+<h2>Pinned reference dependency resolution</h2>
+<p>The test-only lock is checked against the preserved SHA-256 and the exact SDK manifest. npm ci validates package integrity using the lock, with lifecycle scripts disabled. The structural check requires 94 registry entries with SHA-512 integrity and rejects link entries and declared install scripts. It does not establish that dependencies are vulnerability-free, that their publishers are trustworthy or that the npm client and runner are immutable. Updating this reference requires a reviewed lock and digest change.</p>
+<p lang="pt-BR">A referência usa lockfile fixado e verificações de integridade. Isso não é auditoria de dependências nem garantia de ausência de vulnerabilidades.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

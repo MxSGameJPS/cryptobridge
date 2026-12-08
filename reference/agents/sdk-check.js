@@ -4,9 +4,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { prepareMigrationReview } from '../../packages/migration/snapshot.js';
+import { verifySdkLock } from './sdk-lock.js';
 
 const [prefix, output] = process.argv.slice(2);
 if (!prefix || !output) throw new Error('Expected reference installation and output path');
+const lock = verifySdkLock(await readFile(join(resolve(prefix), 'package-lock.json')),
+  JSON.parse(await readFile(join(resolve(prefix), 'package.json'), 'utf8')));
 const sdkRoot = join(resolve(prefix), 'node_modules', '@modelcontextprotocol', 'sdk');
 const manifest = JSON.parse(await readFile(join(sdkRoot, 'package.json'), 'utf8'));
 assert.equal(manifest.version, '1.25.3');
@@ -74,7 +77,8 @@ try {
   await client.close();
   results.push('close');
   const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
-    revision: process.env.GITHUB_SHA ?? null, checks: results, status: 'passed' };
+    revision: process.env.GITHUB_SHA ?? null, lockSha256: lock.sha256, referencePackageCount: lock.packageCount,
+    checks: results, status: 'passed' };
   await writeFile(output, JSON.stringify(evidence, null, 2) + '\n');
   console.log(JSON.stringify(evidence));
 } finally {

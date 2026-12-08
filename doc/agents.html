@@ -70,6 +70,10 @@
 <h2>Cancellation and session budgets</h2>
 <p>The local stdio adapter accepts <code>notifications/cancelled</code> for active or queued plan_migration requests, aborting the fixed worker and suppressing a response when cancellation arrives before writing starts. Initialization is not cancellable. Unknown and malformed cancellation notifications do not expand authority; reasons are not logged. Normal requests remain sequential with at most sixteen queued frames plus the active frame; excess input closes the session. The idle deadline defaults to 60 seconds and the total session deadline to ten minutes. Operator flags --idle-timeout-ms (1 to 300,000) and --session-timeout-ms (1 to 3,600,000) adjust these bounds. These are cooperative process deadlines, not operating-system isolation. See the <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation">MCP cancellation requirements</a>.</p>
 <p lang="pt-BR">O servidor aceita cancelamento das consultas de migração, mantém execução sequencial e limita a fila, a inatividade e a duração da sessão.</p>
+
+<h2>Locked official SDK reference</h2>
+<p>The reference lock is now preserved byte-for-byte as <code>reference/agents/sdk-package-lock.json</code>. CI verifies its SHA-256 and fixed SDK manifest before installation, uses npm ci with lifecycle scripts disabled, and checks that the installed reference lock remains identical. The reference result includes the lock digest and package count. This pins the resolution used by the test client, not the operating system or npm implementation. No SDK dependency is added to production.</p>
+<p lang="pt-BR">O lockfile da referência oficial foi incorporado sem alterações e o CI passa a usar npm ci. A validação dessa revisão ainda precisa ser concluída.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>
