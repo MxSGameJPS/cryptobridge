@@ -3,6 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { registerReportWorkspace, readOperatorPolicy, unavailable } from './workspace.js';
 
 import { validateScanSummary } from './scan-summary.js';
+import { validateComparisonResponse, validatePolicyResponse } from './report-response.js';
 import { registerProjectWorkspace } from './projects.js';
 import { verifyDirectory } from '../core/read-source.js';
 
@@ -27,7 +28,10 @@ function decode(message) {
 }
 
 export function runReportWorker(entry, data, timeoutMs, signal) {
-  return runWorker(entry, data, timeoutMs, signal, reportLimits);
+  const validate = data.operation === 'comparison' ? validateComparisonResponse :
+    data.operation === 'policy' ? value => validatePolicyResponse(value, data.activePolicy) :
+      value => value;
+  return runWorker(entry, data, timeoutMs, signal, reportLimits, validate);
 }
 
 function runWorker(entry, data, timeoutMs, signal, resourceLimits, validate = value => value) {

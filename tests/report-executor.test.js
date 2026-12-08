@@ -291,3 +291,64 @@ test('CBOM grants do not bypass report size, hard-link and workspace identity ch
   await writeFile(path, plan());
   assert.deepEqual(await executor.exportReportCbom('review-1'), unavailable);
 });
+
+function responseWorker(value) {
+  return new URL('data:text/javascript,' + encodeURIComponent(
+    "import { parentPort } from 'node:worker_threads'; parentPort.postMessage(" +
+    JSON.stringify(JSON.stringify(value)) + ");"));
+}
+
+test('comparison worker response rejects extra fields and inconsistent aggregate counts', async t => {
+  const { executor } = await comparisonFixture(t);
+  const valid = await executor.compareReportSummaries('review-1', 'after');
+  assert.equal(valid.status, 'available');
+  const run = value => runReportWorker(responseWorker(value), { operation: 'comparison' }, 10000);
+  assert.deepEqual(await run(valid), valid);
+  for (const mutate of [
+    value => { value.path = 'private-source.js'; },
+    value => { value.coverage.before.path = 'private-source.js'; },
+    value => { value.provenance.scanner = 'private-source.js'; },
+    value => { delete value.provenance.policy; },
+    value => { value.operations.changedGroups = 2; },
+    value => { value.operations.removedOccurrences = -1; },
+    value => { value.operations.removedOccurrences = 4096; value.lexical.removedOccurrences = 1; value.lexical.changedGroups = 1; },
+    value => { value.coverage.before.publicSpkiLimited = true; value.coverage.before.analysisIncomplete = false; },
+    value => { value.securityRegressionEstablished = true; }
+  ]) {
+    const forged = structuredClone(valid);
+    mutate(forged);
+    assert.deepEqual(await run(forged), unavailable);
+  }
+});
+
+test('Guardian worker response binds policy identity and rejects inconsistent or extra evidence', async t => {
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, options());
+  const valid = await executor.checkReportPolicy('review-1');
+  assert.equal(valid.status, 'available');
+  const run = (value, activePolicy) => runReportWorker(responseWorker(value),
+    { operation: 'policy', activePolicy }, 10000);
+  assert.deepEqual(await run(valid), valid);
+  for (const mutate of [
+    value => { value.path = 'private-source.js'; },
+    value => { value.counts.algorithm = 'Ed25519'; },
+    value => { delete value.reportedPolicyMatches; },
+    value => { value.policyVersion = 'unregistered'; },
+    value => { value.policySource = 'operator'; },
+    value => { value.outcome = 'blocked'; },
+    value => { value.counts.blocked = 2; },
+    value => { value.counts.possibleBlocked = 1; value.counts.unresolved = 0; },
+    value => { value.counts.lexicalOnly = 4096; },
+    value => { value.sourceRevalidated = true; }
+  ]) {
+    const forged = structuredClone(valid);
+    mutate(forged);
+    assert.deepEqual(await run(forged), unavailable);
+  }
+  const operator = { version: 'operator-1', sha256: 'a'.repeat(64) };
+  assert.deepEqual(await run(valid, operator), unavailable);
+  const blocked = { ...valid, policySource: 'operator', policyVersion: operator.version,
+    outcome: 'blocked', counts: { ...valid.counts, blocked: 1 } };
+  assert.deepEqual(await run(blocked, operator), blocked);
+  assert.deepEqual(await run(blocked), unavailable);
+});
