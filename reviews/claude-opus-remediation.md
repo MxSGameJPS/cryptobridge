@@ -382,3 +382,9 @@ CI #1003 passed eleven jobs including packaging; #1004 passed ten validation job
 
 CI #1005 passed eleven jobs including packaging; #1006 passed ten validation jobs. Integrated `831f84b` without force. Review found that report comparisons ignored parameter-only changes and migration retained only PQ sets. This revision shares a bounded static parameter projection across CBOM, migration and report comparison, retaining recognized AES sizes, ML-KEM and ML-DSA sets, and explicit RSA generation lengths. Invalid and non-static values remain omitted. Report comparison declarations include optional parameters; lexical comparisons and location-insensitive counting remain unchanged. Added integration and negative regressions; fresh CI required.
 
+
+
+## CB-11 allowlist role continuity
+
+CI #1007 passed eleven jobs including packaging; #1008 passed ten validation jobs. Integrated `22288e3` without force. Migration and report comparison previously omitted the algorithm allowlist role that CBOM already distinguishes. This revision retains the recognized static role, separates counts and worklist groups, and adds contextual migration guidance without claiming actual algorithm use. Updated comparison declarations and added positive and negative cross-consumer regressions. Fresh CI required.
+

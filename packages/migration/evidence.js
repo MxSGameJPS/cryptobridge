@@ -29,16 +29,21 @@ export function migrationWorklist(report) {
           } : {})
         } : {};
     const parameters = staticParameterEvidence(operation);
-    const key = JSON.stringify([file, library, method, purpose, algorithm, status, risk, policyContext, candidates, parameters]);
+    const algorithmRole = operation.confidence === 'static-call' && operation.algorithmRole === 'allowlist'
+      ? 'allowlist' : undefined;
+    const key = JSON.stringify([file, library, method, purpose, algorithm, status, risk, policyContext, candidates, parameters, algorithmRole]);
     if (!groups.has(key)) {
       groups.set(key, {
         file, library, method, purpose, algorithm, status, ...candidates,
         ...(parameters ? { parameters } : {}),
+        ...(algorithmRole ? { algorithmRole } : {}),
         ...(risk ? { risk } : {}),
         ...(policyContext ? { policyContext } : {}),
         priority: algorithm == null ? 'investigate'
           : status === 'blocked' ? 'policy-review' : 'review',
-        action: actions.get(purpose) ?? 'Determine the actual cryptographic operation.',
+        action: algorithmRole === 'allowlist'
+          ? 'Review accepted algorithms and protocol constraints; an allowlist is not evidence of the algorithm actually used.'
+          : actions.get(purpose) ?? 'Determine the actual cryptographic operation.',
         locations: [],
         approvalRequired: true
       });

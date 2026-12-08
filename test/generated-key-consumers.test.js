@@ -110,3 +110,37 @@ test('parameter evidence remains conservative across comparison and migration', 
   assert.equal(changes.find(item => item.current === 1).parameters.modulusLength, 2048);
   assert.equal(changes.find(item => item.current === 0).parameters, undefined);
 });
+
+
+test('report consumers distinguish allowed algorithms from operation evidence', () => {
+  const operation = { file: 'fixture.mjs', line: 1, column: 1, algorithm: 'Ed25519', library: 'jose', method: 'jwtVerify', purpose: 'verification', confidence: 'static-call', status: 'review' };
+  const allowed = { ...operation, algorithmRole: 'allowlist' };
+  const report = operations => ({ schemaVersion: '1.1', operations, findings: [] });
+  const combined = report([operation, allowed, { ...allowed, line: 3 }]);
+  const work = migrationWorklist(combined).operations;
+  assert.equal(work.length, 2);
+  const allowlist = work.find(item => item.algorithmRole === 'allowlist');
+  assert.equal(allowlist.locations.length, 2);
+  assert.match(allowlist.action, /not evidence of the algorithm actually used/);
+  assert.ok(work.every(item => item.approvalRequired));
+  const bom = toCbom(combined);
+  assert.equal(bom.components.length, 2);
+  assert.equal(new Set(bom.components.map(item => item['bom-ref'])).size, 2);
+  assert.equal(bom.components.find(item => item.properties.some(p => p.name === 'cryptobridge:allowlist-count')).properties.find(p => p.name === 'cryptobridge:allowlist-count').value, '2');
+  const changes = compareReports(report([operation]), report([allowed])).operationChanges;
+  assert.equal(changes.length, 2);
+  assert.equal(changes.find(item => item.current === 1).algorithmRole, 'allowlist');
+  assert.equal(changes.find(item => item.current === 0).algorithmRole, undefined);
+});
+
+test('non-static or unsupported roles do not become allowlist evidence', () => {
+  const operation = { file: 'fixture.mjs', line: 1, column: 1, algorithm: 'Ed25519', library: 'jose', method: 'jwtVerify', purpose: 'verification', confidence: 'static-call' };
+  const report = item => ({ schemaVersion: '1.1', operations: [item], findings: [] });
+  for (const item of [
+    { ...operation, algorithmRole: 'private-input' },
+    { ...operation, confidence: 'lexical', algorithmRole: 'allowlist' }
+  ]) {
+    assert.equal(migrationWorklist(report(item)).operations[0].algorithmRole, undefined);
+    assert.deepEqual(compareReports(report(operation), report(item)).operationChanges, []);
+  }
+});

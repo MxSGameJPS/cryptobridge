@@ -18,7 +18,8 @@ function counts(report, section) {
     }
     const key = JSON.stringify([...fields.map(field => item[field] ?? null),
       candidates, candidates.length > 0 && item.possibleAlgorithmsIncomplete === true,
-      section === 'operations' ? staticParameterEvidence(item) ?? null : null]);
+      section === 'operations' ? staticParameterEvidence(item) ?? null : null,
+      section === 'operations' && item.confidence === 'static-call' && item.algorithmRole === 'allowlist' ? 'allowlist' : null]);
     map.set(key, (map.get(key) ?? 0) + 1);
   }
   return map;
@@ -39,6 +40,7 @@ function compareSection(before, after, section) {
       evidence.possibleAlgorithmsIncomplete = parsed[fields.length + 1];
     }
     if (parsed[fields.length + 2]) evidence.parameters = parsed[fields.length + 2];
+    if (parsed[fields.length + 3]) evidence.algorithmRole = parsed[fields.length + 3];
     changes.push({ ...evidence, previous, current, change: current - previous });
   }
   return changes;
