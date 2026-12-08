@@ -2,6 +2,8 @@ import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { readSource } from '../core/read-source.js';
 
 const fields = ['file', 'algorithm', 'library', 'method', 'purpose'];
+const lexicalContexts = new Set(['comment', 'string', 'identifier', 'code', 'unknown']);
+const fileRoles = new Set(['source', 'test', 'declaration', 'markup', 'configuration']);
 
 function counts(report, section) {
   const map = new Map();
@@ -19,7 +21,9 @@ function counts(report, section) {
     const key = JSON.stringify([...fields.map(field => item[field] ?? null),
       candidates, candidates.length > 0 && item.possibleAlgorithmsIncomplete === true,
       section === 'operations' ? staticParameterEvidence(item) ?? null : null,
-      section === 'operations' && item.confidence === 'static-call' && item.algorithmRole === 'allowlist' ? 'allowlist' : null]);
+      section === 'operations' && item.confidence === 'static-call' && item.algorithmRole === 'allowlist' ? 'allowlist' : null,
+      section === 'findings' && lexicalContexts.has(item.context) ? item.context : null,
+      section === 'findings' && fileRoles.has(item.fileRole) ? item.fileRole : null]);
     map.set(key, (map.get(key) ?? 0) + 1);
   }
   return map;
@@ -41,6 +45,8 @@ function compareSection(before, after, section) {
     }
     if (parsed[fields.length + 2]) evidence.parameters = parsed[fields.length + 2];
     if (parsed[fields.length + 3]) evidence.algorithmRole = parsed[fields.length + 3];
+    if (parsed[fields.length + 4]) evidence.context = parsed[fields.length + 4];
+    if (parsed[fields.length + 5]) evidence.fileRole = parsed[fields.length + 5];
     changes.push({ ...evidence, previous, current, change: current - previous });
   }
   return changes;
@@ -53,9 +59,14 @@ export function compareReports(before, after) {
   const warnings = [];
   if (before.policyVersion !== after.policyVersion || before.policySha256 !== after.policySha256 ||
       before.policyBaseVersion !== after.policyBaseVersion) warnings.push('Policy differs between reports');
+  if (before.scannerVersion !== after.scannerVersion) warnings.push('Scanner version differs between reports');
   for (const [label, report] of [['before', before], ['after', after]]) {
     if (!report.coverage || report.coverage.truncated || report.skipped?.length ||
-        report.semanticSkipped?.length || report.inventory?.warnings?.length) warnings.push(label + ' report has incomplete or unknown coverage');
+        report.semanticSkipped?.length || report.lexicalSkipped?.length ||
+        report.inventory?.warnings?.length || report.unsupportedFiles?.length ||
+        report.scopeExclusions?.some(item => item.reason !== 'infrastructure')) {
+      warnings.push(label + ' report has incomplete or unknown coverage');
+    }
   }
   return {
     warnings,

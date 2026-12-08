@@ -388,3 +388,9 @@ CI #1005 passed eleven jobs including packaging; #1006 passed ten validation job
 
 CI #1007 passed eleven jobs including packaging; #1008 passed ten validation jobs. Integrated `22288e3` without force. Migration and report comparison previously omitted the algorithm allowlist role that CBOM already distinguishes. This revision retains the recognized static role, separates counts and worklist groups, and adds contextual migration guidance without claiming actual algorithm use. Updated comparison declarations and added positive and negative cross-consumer regressions. Fresh CI required.
 
+
+
+## CB-07 / CB-11 lexical comparison context and coverage
+
+CI #1009 passed eleven jobs including packaging; #1010 passed ten validation jobs. Integrated `09068af` without force. Report comparison now separates recognized lexical contexts and file roles, warns when scanner versions differ, and includes lexical skips, unsupported sources and non-infrastructure exclusions in coverage warnings. Unknown metadata is omitted rather than exported. Line moves remain ignored. Added positive and adversarial regressions; fresh CI required.
+

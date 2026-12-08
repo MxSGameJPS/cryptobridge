@@ -1,6 +1,9 @@
+import type { LexicalContext, FileRole } from '../scanner/index.js';
 import type { Report } from './types.js';
 export interface EvidenceChange {
   file: string; algorithm: string | null; library: string | null; method: string | null; purpose: string | null;
+  context?: LexicalContext;
+  fileRole?: FileRole;
   algorithmRole?: 'allowlist';
   parameters?: { parameterSetIdentifier?: string; modulusLength?: number };
   possibleAlgorithms?: string[];

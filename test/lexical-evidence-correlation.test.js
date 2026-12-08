@@ -1,3 +1,4 @@
+import { compareReports } from '../packages/reports/diff.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
@@ -92,4 +93,37 @@ test('Guardian and migration preserve a same-line comment and an unrelated file 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+
+test('report comparison distinguishes lexical contexts and source roles without counting line moves', () => {
+  const report = findings => ({ schemaVersion: '1.1', findings, operations: [] });
+  const before = report([finding, { ...finding, context: 'comment' }]);
+  const after = report([{ ...finding, line: 10 }, { ...finding, context: 'comment', fileRole: 'test' }]);
+  const changes = compareReports(before, after).lexicalChanges;
+  assert.equal(changes.length, 2);
+  assert.deepEqual(changes.map(item => [item.context, item.fileRole, item.change]).sort(), [
+    ['comment', 'source', -1], ['comment', 'test', 1]
+  ]);
+  assert.deepEqual(compareReports(report([finding]), report([{ ...finding, context: 'identifier' }])).lexicalChanges.map(item => item.context).sort(), ['identifier', 'string']);
+  const { context, fileRole, ...unknown } = finding;
+  const invalid = { ...unknown, context: 'private-input', fileRole: 'unrecognized-role' };
+  assert.deepEqual(compareReports(report([unknown]), report([invalid])).lexicalChanges, []);
+});
+
+test('report comparison warns about scanner changes and limitations even without changed counts', () => {
+  const base = { schemaVersion: '1.1', scannerVersion: 'fixture-1', coverage: { truncated: false }, operations: [], findings: [] };
+  assert.deepEqual(compareReports(base, { ...base, scopeExclusions: [{ reason: 'infrastructure' }] }).warnings, []);
+  for (const extra of [
+    { unsupportedFiles: [{ file: 'a.py' }] },
+    { scopeExclusions: [{ reason: 'explicit' }] },
+    { lexicalSkipped: [{ file: 'a.js' }] },
+    { semanticSkipped: [{ file: 'a.js' }] },
+    { coverage: { truncated: true } }
+  ]) {
+    const result = compareReports(base, { ...base, ...extra });
+    assert.deepEqual(result.warnings, ['after report has incomplete or unknown coverage']);
+    assert.deepEqual(result.operationChanges, []);
+  }
+  assert.deepEqual(compareReports(base, { ...base, scannerVersion: 'fixture-2' }).warnings, ['Scanner version differs between reports']);
 });
