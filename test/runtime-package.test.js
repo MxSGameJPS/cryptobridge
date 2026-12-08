@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildRuntimePackage } from '../scripts/runtime-package.js';
 
@@ -26,6 +26,10 @@ test('runtime preview contains shared implementation and no package dependencies
     assert.equal(manifest.peerDependencies, undefined);
     for (const file of ['packages/bridge/index.js', 'packages/providers/node.js', 'packages/providers/index.js']) {
       assert.deepEqual(await readFile(join(target, file)), await readFile(new URL('../' + file, import.meta.url)));
+    }
+    const html = await readFile(join(target, 'doc/runtime.html'), 'utf8');
+    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+      if (!href.startsWith('#') && !/^[a-z]+:/i.test(href)) await access(resolve(dirname(join(target, 'doc/runtime.html')), href));
     }
     const { createBridge } = await import(pathToFileURL(join(target, 'index.js')).href);
     const bridge = createBridge({ allowedSuites: ['ed25519'] });

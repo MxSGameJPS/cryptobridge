@@ -103,3 +103,5 @@ ec.sign('ecdsa-p256-sha256', ecPair.privateKey, message, message);
 bridge.sign('ed25519', pair.privateKey, message, ecOptions);
 // @ts-expect-error
 pq.sign('ml-dsa-65', pqPair.privateKey, message, ecOptions);
+
+const observedAvailability: import('cryptobridge-runtime-research').Availability | undefined = capabilities({ probeSuites: true }).suites[0]?.status;

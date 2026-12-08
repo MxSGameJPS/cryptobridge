@@ -40,7 +40,13 @@ export async function buildRuntimePackage(destination) {
   for (const file of files) {
     const target = join(destination, file);
     await mkdir(dirname(target), { recursive: true });
-    await copyFile(join(root, file), target);
+    if (file === 'doc/runtime.html') {
+      const source = await readFile(join(root, file), 'utf8');
+      const nav = /<nav aria-label="Documentation">[^]*?<\/nav>/;
+      if (!nav.test(source)) throw new Error('Missing Runtime documentation navigation');
+      await writeFile(target, source.replace(nav,
+        '<nav aria-label="Documentation"><a href="runtime.html">Runtime</a> <a href="../SECURITY.md">Security policy</a> <a href="https://github.com/MxSGameJPS/CryptoBridge/tree/main/doc">Full documentation (online)</a></nav>'));
+    } else await copyFile(join(root, file), target);
   }
   await writeFile(join(destination, 'index.js'), [
     "export { createBridge } from './packages/bridge/index.js';",
@@ -52,7 +58,7 @@ export async function buildRuntimePackage(destination) {
     "export * from './packages/bridge/index.js';",
     "export { nodeProvider } from './packages/providers/node.js';",
     "export { capabilities } from './packages/providers/index.js';",
-    "export type { Capabilities } from './packages/providers/index.js';",
+    "export type { Capabilities, Availability, SuiteCapability } from './packages/providers/index.js';",
     ''
   ].join('\n'));
   await writeFile(join(destination, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');

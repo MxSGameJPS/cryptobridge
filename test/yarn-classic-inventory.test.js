@@ -66,7 +66,13 @@ test('Yarn evidence stays separate from npm placement and keeps migration covera
     assert.ok(partial.warnings.length);
     const worklist = migrationWorklist({ inventory: partial, coverage: { truncated: false } });
     assert.equal(worklist.incomplete, true);
-    assert.equal(worklist.dependencies.length, 0);
+    assert.equal(worklist.dependencies.length, 1);
+    assert.deepEqual(worklist.dependencies[0], {
+      name: 'jose', range: '^5.0.0', section: 'dependencies', location: 'package.json',
+      source: 'manifest', usageDetected: false,
+      action: 'Confirm dependency placement, installed version and usage before planning changes.'
+    });
+    assert.ok(!Object.hasOwn(worklist.dependencies[0], 'version'));
     assert.equal(worklist.lockfilePackages.length, 3);
     await writeFile(join(root, 'package-lock.json'), JSON.stringify({
       lockfileVersion: 3, packages: { '': { dependencies: { jose: '^5.0.0' } }, 'node_modules/jose': { version: '5.1.2' } }
