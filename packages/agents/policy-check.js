@@ -29,10 +29,10 @@ function evidence(item) {
       ? { possibleAlgorithms: item.possibleAlgorithms } : {}) };
 }
 
-export function summarizePolicyCheck(report) {
+export function summarizePolicyCheck(report, activePolicy = policy) {
   try {
     if (!validReport(report)) return unavailable();
-    const operations = evaluate(report.operations.map(evidence), policy);
+    const operations = evaluate(report.operations.map(evidence), activePolicy);
     const blocked = blockedOperations(operations).length;
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked')).length;
@@ -44,10 +44,11 @@ export function summarizePolicyCheck(report) {
       !Array.isArray(report.semanticSkipped) || !Array.isArray(report.lexicalSkipped) ||
       !Array.isArray(report.inventory?.warnings);
     const result = {
-      schemaVersion: '1.0', status: 'available', policySource: 'built-in',
-      policyVersion: policy.version,
-      reportedPolicyMatches: report.policyVersion === policy.version &&
-        report.policyBaseVersion === policy.version && report.policySha256 === null,
+      schemaVersion: '1.0', status: 'available', policySource: activePolicy.sha256 ? 'operator' : 'built-in',
+      policyVersion: activePolicy.version,
+      reportedPolicyMatches: report.policyVersion === activePolicy.version &&
+        report.policyBaseVersion === (activePolicy.baseVersion ?? activePolicy.version) &&
+        report.policySha256 === (activePolicy.sha256 ?? null),
       outcome: blocked ? 'blocked' : 'inconclusive',
       counts: { operations: operations.length, blocked, possibleBlocked, unresolved, lexicalOnly },
       coverage: { analysisIncomplete: coverage.analysisIncomplete || coverageMetadataMissing,

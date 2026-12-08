@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { performance } from 'node:perf_hooks';
-import { registerReportWorkspace, unavailable } from './workspace.js';
+import { registerReportWorkspace, readOperatorPolicy, unavailable } from './workspace.js';
 
 const workerEntry = new URL('./worker.js', import.meta.url);
 const maxResponseBytes = 4096;
@@ -66,13 +66,15 @@ export function runReportWorker(entry, data, timeoutMs, signal) {
 }
 
 export async function createReportExecutor(root, options) {
-  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs'].includes(key)) ||
+  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs', 'policyPath'].includes(key)) ||
       !Object.hasOwn(options, 'reports')) throw new TypeError('Invalid report executor configuration');
   const timeoutMs = Object.hasOwn(options, 'timeoutMs') ? options.timeoutMs : 5000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
     throw new TypeError('Expected timeoutMs between 1 and 30000');
   }
   const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
+  const activePolicy = Object.hasOwn(options, 'policyPath')
+    ? await readOperatorPolicy(scope, paths, options.policyPath) : undefined;
   let active = false;
   const registered = id => typeof id === 'string' && idPattern.test(id) && paths.has(id);
   async function execute(data, signal) {
@@ -89,6 +91,10 @@ export async function createReportExecutor(root, options) {
     async readReviewSummary(id, signal) {
       if (!registered(id)) return unavailable();
       return execute({ operation: 'review', path: paths.get(id) }, signal);
+    },
+    async checkReportPolicy(id, signal) {
+      if (!registered(id)) return unavailable();
+      return execute({ operation: 'policy', path: paths.get(id), activePolicy }, signal);
     },
     async compareReportSummaries(beforeId, afterId, signal) {
       if (!registered(beforeId) || !registered(afterId) || beforeId === afterId) return unavailable();

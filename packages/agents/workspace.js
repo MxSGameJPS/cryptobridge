@@ -1,6 +1,7 @@
 import { isAbsolute, join, parse, resolve } from 'node:path';
 import { openScope, readSource } from '../core/read-source.js';
 import { summarizeMigrationReview } from '../migration/summary.js';
+import { parsePolicySource } from '../policy/custom.js';
 
 const maxReportBytes = 1024 * 1024;
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -51,6 +52,18 @@ export async function registerReportWorkspace(root, options) {
     throw new Error('Report workspace unavailable');
   }
   return { scope, paths };
+}
+
+export async function readOperatorPolicy(scope, paths, path) {
+  if (!reportPath(path) || [...paths.values()].some(value => value.toLowerCase() === path.toLowerCase())) {
+    throw new TypeError('Invalid operator policy registration');
+  }
+  try {
+    return parsePolicySource(await readSource(join(scope.path, ...path.split('/')), 64 * 1024, scope,
+      { rejectHardLinks: true }));
+  } catch {
+    throw new Error('Operator policy unavailable');
+  }
 }
 
 export async function readRegisteredReport(scope, path) {

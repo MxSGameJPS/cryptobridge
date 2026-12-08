@@ -18,7 +18,13 @@ function family(name) {
 }
 
 export async function loadPolicy(path) {
-  const source = await readSource(path, 64 * 1024);
+  return parsePolicySource(await readSource(path, 64 * 1024));
+}
+
+export function parsePolicySource(source) {
+  if (typeof source !== 'string' || Buffer.byteLength(source, 'utf8') > 64 * 1024) {
+    throw new Error('Invalid policy source');
+  }
   const input = JSON.parse(source);
   if (!input || Array.isArray(input) || typeof input !== 'object' ||
       !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families'].includes(key)) ||

@@ -349,3 +349,19 @@ test('comparison cancellation aborts an active request and suppresses queued exe
     assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
   }
 });
+
+test('stdio operator policy configuration fails closed before exposing tools', async t => {
+  const root = await fixture(t);
+  await writeFile(join(root, 'policy.json'), JSON.stringify({ version: 'operator', statuses: { Ed25519: 'blocked' } }));
+  const args = ['--workspace', root, '--report', 'review-1=plan.json', '--policy', 'policy.json'];
+  const valid = run(root, lines([init(), ready, rpc(2, 'tools/list')]), args);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(valid.messages[1].result.tools.length, 3);
+  for (const invalid of [args.concat('--policy', 'policy.json'),
+    [...args.slice(0, -1), '../policy.json'], [...args.slice(0, -1), 'missing.json']]) {
+    const result = run(root, lines([init()]), invalid);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr.includes(root), false);
+  }
+});

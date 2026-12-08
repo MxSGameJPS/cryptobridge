@@ -4,6 +4,7 @@ import { serveReportProtocol } from './framing.js';
 
 function configuration(args) {
   let root;
+  let policyPath;
   let timeoutMs;
   let idleTimeoutMs;
   let sessionTimeoutMs;
@@ -13,6 +14,7 @@ function configuration(args) {
     const value = args[++i];
     if (!value || value.startsWith('--')) throw new Error('Invalid configuration');
     if (flag === '--workspace' && root === undefined) root = value;
+    else if (flag === '--policy' && policyPath === undefined) policyPath = value;
     else if (flag === '--timeout-ms' && timeoutMs === undefined && /^\d+$/.test(value)) timeoutMs = Number(value);
     else if (flag === '--idle-timeout-ms' && idleTimeoutMs === undefined && /^\d+$/.test(value)) idleTimeoutMs = Number(value);
     else if (flag === '--session-timeout-ms' && sessionTimeoutMs === undefined && /^\d+$/.test(value)) sessionTimeoutMs = Number(value);
@@ -22,7 +24,8 @@ function configuration(args) {
       reports.push({ id: value.slice(0, separator), path: value.slice(separator + 1) });
     } else throw new Error('Invalid configuration');
   }
-  return { root, options: { reports, ...(timeoutMs === undefined ? {} : { timeoutMs }) },
+  return { root, options: { reports, ...(timeoutMs === undefined ? {} : { timeoutMs }),
+    ...(policyPath === undefined ? {} : { policyPath }) },
     transport: { idleTimeoutMs, sessionTimeoutMs } };
 }
 

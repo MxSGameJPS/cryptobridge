@@ -37,7 +37,7 @@ test('fixed worker reads registered reports and returns only minimized data', as
   assert.equal(result.executionAuthorized, false);
   assert.equal(JSON.stringify(result).includes('private-source.js'), false);
   assert.equal(Object.isFrozen(executor), true);
-  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'compareReportSummaries']);
+  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'checkReportPolicy', 'compareReportSummaries']);
   assert.deepEqual(await executor.readReviewSummary('../plan.json'), unavailable);
 });
 
@@ -159,4 +159,67 @@ test('comparison retains original root identity and its configured deadline', as
   await writeFile(join(root, 'plan.json'), plan());
   await writeFile(join(root, 'after.json'), plan());
   assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
+});
+
+test('registered policy evaluation uses built-in rules and never approves source', async t => {
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, options());
+  const result = await executor.checkReportPolicy('review-1');
+  assert.equal(result.status, 'available');
+  assert.equal(result.policySource, 'built-in');
+  assert.equal(result.outcome, 'inconclusive');
+  assert.equal(result.reportAuthenticityVerified, false);
+  assert.equal(result.sourceRevalidated, false);
+  assert.equal(result.executionAuthorized, false);
+  assert.equal(JSON.stringify(result).includes('private-source.js'), false);
+  assert.deepEqual(await executor.checkReportPolicy('../plan.json'), unavailable);
+  assert.deepEqual(await executor.checkReportPolicy('unknown'), unavailable);
+});
+
+test('operator policy is validated and pinned for the lifetime of the executor', async t => {
+  const { root } = await fixture(t);
+  const path = join(root, 'policy.json');
+  await writeFile(path, JSON.stringify({ version: 'operator-1', statuses: { Ed25519: 'blocked' } }));
+  const executor = await createReportExecutor(root, { ...options(), policyPath: 'policy.json' });
+  await writeFile(path, JSON.stringify({ version: 'operator-2', statuses: { Ed25519: 'review' } }));
+  const result = await executor.checkReportPolicy('review-1');
+  assert.equal(result.status, 'available');
+  assert.equal(result.policySource, 'operator');
+  assert.equal(result.policyVersion, 'operator-1');
+  assert.equal(result.reportedPolicyMatches, false);
+  assert.equal(result.outcome, 'blocked');
+  assert.equal(result.counts.blocked, 1);
+  assert.equal(JSON.stringify(result).includes('policy.json'), false);
+  const fresh = await createReportExecutor(root, { ...options(), policyPath: 'policy.json' });
+  assert.equal((await fresh.checkReportPolicy('review-1')).outcome, 'inconclusive');
+});
+
+test('operator policy rejects outside paths, report aliases, malformed and oversized files and hard links', async t => {
+  const { root, parent } = await fixture(t);
+  for (const policyPath of [null, '', '../outside.json', join(root, 'policy.json'), 'plan.json', 'PLAN.json']) {
+    await assert.rejects(createReportExecutor(root, { ...options(), policyPath }));
+  }
+  const path = join(root, 'policy.json');
+  for (const input of ['{', JSON.stringify({ version: 'bad', statuses: { Ed25519: 'approved' } }), ' '.repeat(65537)]) {
+    await writeFile(path, input);
+    await assert.rejects(createReportExecutor(root, { ...options(), policyPath: 'policy.json' }), /Operator policy unavailable/);
+  }
+  await rm(path);
+  const outside = join(parent, 'outside.json');
+  await writeFile(outside, JSON.stringify({ version: 'valid', statuses: {} }));
+  await link(outside, path);
+  await assert.rejects(createReportExecutor(root, { ...options(), policyPath: 'policy.json' }), /Operator policy unavailable/);
+});
+
+test('policy evaluation shares the worker slot and abort boundary', async t => {
+  const { executor } = await comparisonFixture(t);
+  const controller = new AbortController();
+  const pending = executor.checkReportPolicy('review-1', controller.signal);
+  assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
+  controller.abort();
+  assert.deepEqual(await pending, unavailable);
+  const review = executor.readReviewSummary('review-1');
+  assert.deepEqual(await executor.checkReportPolicy('review-1'), unavailable);
+  assert.equal((await review).status, 'available');
+  assert.equal((await executor.checkReportPolicy('review-1')).status, 'available');
 });

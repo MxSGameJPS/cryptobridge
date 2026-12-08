@@ -1,12 +1,14 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { readRegisteredReview, readRegisteredReport, unavailable } from './workspace.js';
 import { summarizeReportComparison } from './comparison.js';
+import { summarizePolicyCheck } from './policy-check.js';
 
 async function run() {
-  const { scope, operation, path, beforePath, afterPath } = workerData;
+  const { scope, operation, path, beforePath, afterPath, activePolicy } = workerData;
   if (operation === 'review') return readRegisteredReview(scope, path);
-  if (operation !== 'comparison') return unavailable();
   try {
+    if (operation === 'policy') return summarizePolicyCheck(await readRegisteredReport(scope, path), activePolicy);
+    if (operation !== 'comparison') return unavailable();
     const before = await readRegisteredReport(scope, beforePath);
     const after = await readRegisteredReport(scope, afterPath);
     return summarizeReportComparison(before, after);
