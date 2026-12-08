@@ -6,6 +6,8 @@ const actions = new Map([
   ['signature', 'Confirm the signature format, verifier support, key distribution and protocol negotiation.'],
   ['verification', 'Inventory accepted algorithms and existing signed data before changing verifier policy.'],
   ['key-agreement', 'Review the complete key establishment protocol, authentication and key derivation.'],
+  ['encapsulation', 'Review the recipient public key, parameter set, ciphertext format, authentication and shared-secret derivation.'],
+  ['decapsulation', 'Review private key custody, accepted ciphertext formats, failure handling and shared-secret derivation.'],
   ['key-derivation', 'Review input secrets, context separation and the complete derivation protocol.'],
   ['key-generation', 'Identify consumers, key storage, rotation and required key formats.'],
   ['key-import', 'Verify key provenance, permitted usage and format compatibility.'],

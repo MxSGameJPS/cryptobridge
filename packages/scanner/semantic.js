@@ -1295,6 +1295,17 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
   if (ts.isStringLiteral(type) && ['ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'].includes(type.text)) return type.text;
 }
 
+function declaredImportedKeyType(context, key, role) {
+  key = unwrapKeyExpression(key);
+  if (!key) return;
+  const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
+  if (!candidate || !ts.isCallExpression(candidate) || candidate.questionDotToken ||
+      candidate.arguments.length !== 1 || ts.isSpreadElement(candidate.arguments[0])) return;
+  const binding = directBinding(context, candidate.expression, 0, true);
+  if (!cryptoBinding(binding) || binding.method !== (role === 'privateKey' ? 'createPrivateKey' : 'createPublicKey')) return;
+  return nativeKeyImportType(binding, candidate.arguments[0])?.toLowerCase();
+}
+
 function generatedKeyEvidence(context, binding, call) {
   const sources = new Set();
   const evidenceFor = type => ({ ...algorithmEvidence(type), ...(sources.size ? { valueSources: [...sources].sort() } : {}) });
@@ -1323,13 +1334,17 @@ function generatedKeyEvidence(context, binding, call) {
         key = property.initializer;
       }
     }
-    const type = generatedKeyType(context, key, signing ? 'privateKey' : 'publicKey', true, 3, true, undefined, sources);
+    const role = signing ? 'privateKey' : 'publicKey';
+    const type = generatedKeyType(context, key, role, true, 3, true, undefined, sources) ??
+      declaredImportedKeyType(context, key, role);
     if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return evidenceFor(type);
   }
   if (['encapsulate', 'decapsulate'].includes(binding.method)) {
     const encapsulating = binding.method === 'encapsulate';
     if (args.length !== (encapsulating ? 1 : 2)) return;
-    const type = generatedKeyType(context, args[0], encapsulating ? 'publicKey' : 'privateKey', true, 3, true, undefined, sources);
+    const role = encapsulating ? 'publicKey' : 'privateKey';
+    const type = generatedKeyType(context, args[0], role, true, 3, true, undefined, sources) ??
+      declaredImportedKeyType(context, args[0], role);
     if (type?.startsWith('ml-kem-')) return evidenceFor(type);
   }
 }

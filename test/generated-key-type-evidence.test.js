@@ -805,3 +805,63 @@ test('key reexports preserve traversal limits and reject uncertain origin eviden
     assert.equal(operation.valueSources, undefined);
   }
 });
+
+
+test('direct and single-use imported key constructors propagate supported declarations to crypto consumers', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const privateFormat = type === 'ed25519' ? 'raw-private' : 'raw-seed';
+    const privateKey = "createPrivateKey({ key: bytes, format: '" + privateFormat + "', asymmetricKeyType: '" + type + "' })";
+    const publicKey = "createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: '" + type + "' })";
+    for (const [source, method] of [
+      ["sign(null, message, " + privateKey + ");", 'sign'],
+      ["const key = " + privateKey + "; sign(null, message, { key });", 'sign'],
+      ["verify(null, message, " + publicKey + ", signature);", 'verify'],
+      ["const key = " + publicKey + "; verify(null, message, { key }, signature);", 'verify']
+    ]) {
+      const operation = calls(source, method)[0];
+      assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA', source);
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+  for (const size of ['512', '768', '1024']) {
+    const publicKey = "createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: 'ml-kem-" + size + "' })";
+    const privateKey = "createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: 'ml-kem-" + size + "' })";
+    for (const [source, method] of [
+      ["encapsulate(" + publicKey + ");", 'encapsulate'],
+      ["const key = " + privateKey + "; decapsulate(key, ciphertext);", 'decapsulate']
+    ]) {
+      const operation = calls(source, method)[0];
+      assert.equal(operation.algorithm, 'ML-KEM');
+      assert.equal(operation.parameters.parameterSetIdentifier, size);
+    }
+  }
+  assert.equal(calls("sign(null, message, createPrivateKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x, d } }));", 'sign')[0].algorithm, 'Ed25519');
+  assert.equal(calls("verify(null, message, createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x } }), signature);", 'verify')[0].algorithm, 'Ed25519');
+});
+
+test('imported key declarations do not propagate through unsupported roles or mutable references', () => {
+  const privateKey = "createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' })";
+  const publicKey = "createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: 'ml-dsa-65' })";
+  for (const [source, method] of [
+    ["sign(null, message, " + publicKey + ");", 'sign'],
+    ["verify(null, message, " + privateKey + ", signature);", 'verify'],
+    ["encapsulate(" + publicKey + ");", 'encapsulate'],
+    ["decapsulate(" + privateKey + ", ciphertext);", 'decapsulate'],
+    ["let key = " + privateKey + "; sign(null, message, key);", 'sign'],
+    ["const key = " + privateKey + "; escape(key); sign(null, message, key);", 'sign'],
+    ["const key = " + privateKey + "; sign(null, message, key); sign(null, message, key);", 'sign'],
+    ["const options = { key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' }; sign(null, message, createPrivateKey(options));", 'sign'],
+    ["sign(null, message, createPrivateKey({ key: bytes, format: 'der', asymmetricKeyType: 'ml-dsa-65' }));", 'sign'],
+    ["sign(null, message, createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: dynamic }));", 'sign'],
+    ["sign(null, message, createPrivateKey?.({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' }));", 'sign'],
+    ["sign(null, message, createPrivateKey(...options));", 'sign'],
+    ["sign(null, message, flag ? " + privateKey + " : " + privateKey + ");", 'sign'],
+    ["function f(createPrivateKey) { sign(null, message, " + privateKey + "); }", 'sign'],
+    ["escape(createPrivateKey); sign(null, message, " + privateKey + ");", 'sign'],
+    ["verify(null, message, createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'X25519', x } }), signature);", 'verify'],
+    ["sign(null, message, createPrivateKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x } }));", 'sign']
+  ]) {
+    const operations = calls(source, method);
+    assert.ok(operations.length && operations.every(item => item.algorithm === null), source);
+  }
+});

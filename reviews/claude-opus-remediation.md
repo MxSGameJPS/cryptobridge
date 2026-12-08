@@ -448,3 +448,9 @@ CI #1024 passed ten validation jobs and `d20bc8a` was integrated without force. 
 
 CI #1026 passed eleven jobs including packaging; #1027 passed ten validation jobs. Integrated `905b183` without force. Native createPublicKey, createPrivateKey and createSecretKey calls now appear as key-import evidence, including unresolved calls. Explicit JWK metadata for supported RSA, EC and OKP types and selected raw-format type declarations are recognized without decoding or exporting key components. Raw format combinations follow Node.js 24 documentation (https://nodejs.org/download/release/v24.22.1/docs/api/crypto.html); recognition does not establish runtime version support or successful import. Opaque PEM/DER, dynamic options, invalid combinations and ambiguous declarations remain unknown. Added positive, negative and output privacy regressions. Fresh CI required.
 
+
+
+## CB-02 bounded imported-key consumer attribution
+
+CI #1028 passed eleven jobs including packaging; #1029 passed ten validation jobs. Integrated `01ae3b2` without force. Supported declared native import metadata now propagates to null-digest sign/verify and encapsulate/decapsulate through direct constructors or single-use local aliases. Constructor binding and key roles must match; opaque formats, mutable aliases, extra references and conditional imported-key composition remain unresolved. Migration adds purpose-specific KEM guidance. This is declared static evidence, not validation of key bytes or successful execution. Added 24 positive and 17 adversarial scenarios plus a cross-consumer privacy regression. Fresh CI required.
+

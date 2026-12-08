@@ -144,3 +144,25 @@ test('non-static or unsupported roles do not become allowlist evidence', () => {
     assert.deepEqual(compareReports(report(operation), report(item)).operationChanges, []);
   }
 });
+
+
+test('imported key declarations reach policy, CBOM and contextual migration guidance without material', () => {
+  const source = [
+    "import { createPublicKey, createPrivateKey, encapsulate, decapsulate } from 'node:crypto';",
+    "encapsulate(createPublicKey({ key: 'fixture-public-material', format: 'raw-public', asymmetricKeyType: 'ml-kem-768' }));",
+    "const key = createPrivateKey({ key: 'fixture-private-material', format: 'raw-seed', asymmetricKeyType: 'ml-kem-768' });",
+    "decapsulate(key, ciphertext);"
+  ].join('\n');
+  const result = analyzeSource('fixture.mjs', source);
+  assert.equal(result.status, 'parsed');
+  const report = { schemaVersion: '1.1', findings: [], operations: evaluate(result.operations) };
+  assert.equal(report.operations.length, 4);
+  assert.ok(report.operations.every(item => item.algorithm === 'ML-KEM' && item.parameters.parameterSetIdentifier === '768'));
+  const work = migrationWorklist(report).operations;
+  assert.match(work.find(item => item.purpose === 'encapsulation').action, /recipient public key/);
+  assert.match(work.find(item => item.purpose === 'decapsulation').action, /private key custody/);
+  assert.ok(work.every(item => item.approvalRequired));
+  for (const output of [report, work, toCbom(report), toCbomXml(report)]) {
+    assert.doesNotMatch(JSON.stringify(output), /fixture-(?:public|private)-material/);
+  }
+});
