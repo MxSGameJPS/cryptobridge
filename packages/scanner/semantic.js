@@ -1154,22 +1154,22 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
   if (conditionalDepth > 0) {
     const assignments = conditionalKeyAssignments(context, key);
     if (assignments) {
-      const first = generatedKeyType(context, assignments[0], role, false, 0);
+      const first = generatedKeyType(context, assignments[0], role, allowDerivation, 0);
       if (first && assignments.slice(1).every(value =>
-        generatedKeyType(context, value, role, false, 0) === first)) return first;
+        generatedKeyType(context, value, role, allowDerivation, 0) === first)) return first;
       return;
     }
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     if (candidate && ts.isConditionalExpression(candidate)) {
-      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, false, conditionalDepth - 1);
+      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, allowDerivation, conditionalDepth - 1);
       if (!whenTrue) return;
-      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, false, conditionalDepth - 1);
+      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, allowDerivation, conditionalDepth - 1);
       if (whenTrue === whenFalse) return whenTrue;
       return;
     }
   }
   if (allowDerivation && role === 'publicKey') {
-    const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
+    const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     if (candidate && ts.isCallExpression(candidate) && !candidate.questionDotToken &&
         candidate.arguments.length === 1 && !ts.isSpreadElement(candidate.arguments[0])) {
       const binding = directBinding(context, candidate.expression);

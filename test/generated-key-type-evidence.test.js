@@ -440,3 +440,41 @@ test('nested statement branches reject incomplete or conflicting leaf assignment
   const source = "let key; if (a) key = generate('ml-kem-768').publicKey; else if (b) key = generate('ml-kem-768').publicKey; else key = generate('ml-kem-1024').publicKey; encapsulate(key);";
   assert.equal(calls(source, 'encapsulate')[0].algorithm, null);
 });
+
+
+test('conditional public key alternatives compose direct and derived evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const direct = "generate('" + type + "').publicKey";
+    const derived = "createPublicKey(generate('" + type + "').privateKey)";
+    for (const source of [
+      "verify(null, message, flag ? " + direct + " : " + derived + ", signature);",
+      "let key; if (flag) key = " + direct + "; else key = " + derived + "; verify(null, message, key, signature);",
+      "const key = (flag ? " + derived + " : (other ? " + direct + " : " + derived + ")); verify(null, message, { key }, signature);"
+    ]) {
+      const operation = calls(source, 'verify')[0];
+      assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "encapsulate(flag ? generate('ml-kem-" + size + "').publicKey : createPublicKey(generate('ml-kem-" + size + "').privateKey));";
+    const operation = calls(source, 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  assert.equal(calls("const key = (createPublicKey(generate('ed25519').privateKey)); verify(null, message, key, signature);", 'verify')[0].algorithm, 'Ed25519');
+});
+
+test('conditional public key composition rejects unknown or incompatible derivations', () => {
+  const direct = "generate('ed25519').publicKey";
+  for (const alternative of [
+    "createPublicKey(externalKey)",
+    "createPublicKey(generate('ml-dsa-65').privateKey)",
+    "createPublicKey(generate('ed25519').publicKey)",
+    "createPublicKey(createPublicKey(generate('ed25519').privateKey))",
+    "createPublicKey(...keys)",
+    "createPublicKey(flag ? generate('ed25519').privateKey : generate('ed25519').privateKey)"
+  ]) assert.equal(calls("verify(null, message, flag ? " + direct + " : " + alternative + ", signature);", 'verify')[0].algorithm, null, alternative);
+  assert.equal(calls("sign(null, message, flag ? generate('ed25519').privateKey : createPublicKey(generate('ed25519').privateKey));", 'sign')[0].algorithm, null);
+  assert.equal(calls("encapsulate(flag ? generate('ml-kem-512').publicKey : createPublicKey(generate('ml-kem-768').privateKey));", 'encapsulate')[0].algorithm, null);
+});

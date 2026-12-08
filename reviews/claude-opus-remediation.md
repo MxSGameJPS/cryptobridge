@@ -364,3 +364,9 @@ CI #997 passed ten validation jobs; integrated `6d20f12` without force. CI #998 
 
 CI #998 was partially cancelled (eight successful, three cancelled jobs); #999 passed all eleven jobs including packaging and #1000 passed ten validation jobs. Integrated `283278b` without force. This extension follows exhaustive nested if/else and else-if statements to a maximum of three conditional levels and eight assignment leaves. Every leaf must assign the same binding exactly once and resolve the same exact key type and role. Reference counts are checked against the actual number of leaves. Missing branches, extra statements, references, divergent types and deeper trees remain unresolved. Fresh CI required.
 
+
+
+## CB-02 / CB-11 conditional public key composition
+
+CI #1001 passed eleven jobs including packaging; #1002 passed ten validation jobs. Integrated `0c5c6d8` without force. The next revision combines direct and derived public-key evidence in conditional expressions and exhaustive local statement branches. A leaf can contain one recognized public-key derivation, with no conditional analysis inside its input. The conditional depth and exact-type consensus requirements remain. Wrapped local derivation initializers are also recognized. Added positive and adversarial regressions; fresh CI required.
+
