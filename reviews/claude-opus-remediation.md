@@ -734,3 +734,8 @@ CI #1203 passed all sixteen jobs including main packaging; Runtime footprint rem
 ## Conditional source MCP checkpoint (CB-13, CB-14)
 
 CI #1209 passed all fifteen required jobs; Node 22 passed 508 tests with three skips and zero failures. Revision 7f7c2092 was integrated without force. Conditional stdio source scanning uses explicit startup project grants, an ID-only schema, shared cancellation and a minimized result. Three transport regressions and five additional SDK checks per mode require fresh CI, including the resource reference. No original finding is closed. Real client validation, OS isolation, non-atomic filesystem checks and assisted installation remain open.
+
+
+## Source-only authorization checkpoint (CB-13, CB-14)
+
+CI #1218 passed all fifteen required jobs and eight synthetic resource controls; revision dae9ac5b was integrated without force. Peak process RSS ranged from 131891200 to 170053632 bytes and elapsed time from 274.477696 to 514.633522 ms; provisional V8 budgets are retained. The new source-only session removes unnecessary report grants and hides and rejects report tools. Two tests require fresh CI. CI #1231 was in progress at preparation time. No original finding is closed; OS isolation and final client validation remain open.
