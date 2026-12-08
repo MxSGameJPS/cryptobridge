@@ -724,3 +724,8 @@ The internal scan projection returns fixed aggregate counts and coverage indicat
 ## Registered source executor checkpoint (CB-13, CB-14)
 
 CI #1193 passed all fifteen required jobs; revision 4520023b was integrated without force. The internal executor prepares registered source scanning with a dedicated worker, shared active slot, original workspace and project identity checks, cancellation and separate provisional V8 limits. Six new regressions and strict type checks require fresh CI. No transport exposure, RSS guarantee, resource measurement or original finding closure is claimed. Real client validation and OS isolation remain open.
+
+
+## Source worker resource reference (CB-13, CB-14)
+
+CI #1203 passed all sixteen jobs including main packaging; Runtime footprint remains unchanged. A checkout-only resource reference prepares four deterministic source fixtures, executes the actual registered scanner in fresh processes, checks bounded complete control results and records elapsed time and process peak RSS on Node 22 and 24. Measurements require CI; process peak RSS is not a worker-only measurement or hard limit. No original finding is closed by this checkpoint.
