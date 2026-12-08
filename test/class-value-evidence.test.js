@@ -108,7 +108,7 @@ test('closed class dispatch rejects escaped instances, unsupported uses and exha
     own + 'const instance = new Item(); export {instance}; instance.run();',
     own + 'const instance = new Item(); instance.name = () => "md5"; instance.run();',
     own + 'const instance = new Item(); Object.setPrototypeOf(instance, other); instance.run();',
-    own + 'const instance = new Item(); const alias = instance; alias.run();',
+    own + 'const instance = new Item(); const alias = instance; escape(alias); alias.run();',
     own + 'const instance = new Item(); const fn = instance.run; fn();',
     own + 'const instance = new Item(); if (condition) instance.run();',
     own + 'const instance = new Item(); instance?.run();',
@@ -447,4 +447,83 @@ test('inherited constructor inference declines open hierarchies, shadowing and n
     assert.equal(result[0].possibleAlgorithms,undefined,source);
     assert.equal(result[0].valueSources,undefined,source);
   }
+});
+
+
+test('closed instance aliases support ordered chains and branches without changing operation identity', () => {
+  for (const source of [
+    own + 'const i=new Item(); const a=i; a.run();',
+    own + 'const i=new Item(); const a=i; const b=a; b.run();',
+    own + 'const i=new Item(); const a=i; const b=i; a.run(); b.run(); i.run();',
+    own + 'const i=new Item(); const a=i; a.run(); const b=a; b.run();',
+    base + derived + 'const i=new Item(); const a=i; a.run();',
+    own + 'const i=new Item(); const j=new Item(); const a=i; const b=j; a.run(); b.run();'
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,'SHA-512',source);
+  }
+  const typed="class Item { name(){return 'sha512'} run(){return H(this.name())} } "+
+    "const i:Item=new Item();const alias:Item=i;alias.run();";
+  // EN: Type annotations reference the class, so this remains outside the closed subset.
+  // ES: Las anotaciones de tipo referencian la clase, por lo que quedan fuera del subconjunto cerrado.
+  // PT: As anotações de tipo referenciam a classe, portanto ficam fora do subconjunto fechado.
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,null);
+});
+
+test('instance aliases preserve inherited constructor alternatives and imported source attribution', () => {
+  const source=prefix+"import { A, B } from './config.js';"+
+    privateBase+"class Item extends Base {constructor(x){super(x)} "+inheritedReaderRun+"} "+
+    "const i=new Item(A);const a=i;const j=new Item(B);const b=j;const c=b;a.run();c.run();";
+  const files=new Map([['a.mjs',source],['config.js',"export const A='md5';export const B='sha384';"]]);
+  const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.deepEqual(result[0].valueSources,['config.js']);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+});
+
+test('closed alias analysis rejects all unsupported references and enforces total and depth budgets', () => {
+  const initial='const i=new Item();';
+  for (const suffix of [
+    'let a=i;a.run();',
+    'var a=i;a.run();',
+    'export const a=i;a.run();',
+    'const a=i;export {a};a.run();',
+    'const a=i;a.run();escape(a);',
+    'const a=i;a.name=()=> "md5";a.run();',
+    'const a=i;Object.setPrototypeOf(a,other);a.run();',
+    'const a=i;const b=a;escape(b);a.run();',
+    'const a=i;const b=a;a.run();',
+    'const a=i;const fn=a.run;fn();',
+    'const a=i;const obj={a};a.run();',
+    'const a=i;const arr=[a];a.run();',
+    'const a=i;const b=a||other;b.run();',
+    'const a=i;function f(){a.run()}f();',
+    'const a=i;if(flag)a.run();',
+    'const a=i;a?.run();',
+    'const a=i;a.run.call(other);',
+    'const a=i;a.run(1);',
+    'const a=i,b=a;b.run();',
+    'const a=i;a.run();i.name();',
+    'const a=i;const b=a;b.run();eval(code);',
+    'const a=i;a.run();a=other;'
+  ]) {
+    const result=operations(own+initial+suffix);
+    assert.equal(result.length,1,suffix);
+    assert.equal(result[0].algorithm,null,suffix);
+  }
+  for(const depth of [8,9]){
+    const chain=Array.from({length:depth},(_,n)=>'const a'+n+'='+(n?'a'+(n-1):'i')+';').join('');
+    const result=operations(own+initial+chain+'a'+(depth-1)+'.run();');
+    assert.equal(result[0].algorithm,depth===8?'SHA-512':null);
+  }
+  for(const count of [32,33]){
+    const branches=Array.from({length:count},(_,n)=>'const a'+n+'=i;a'+n+'.run();').join('');
+    assert.equal(operations(own+initial+branches)[0].algorithm,count===32?'SHA-512':null);
+  }
+  const branches=Array.from({length:17},(_,n)=>'const a'+n+'=i;const b'+n+'=a'+n+';b'+n+'.run();').join('');
+  assert.equal(operations(own+initial+branches)[0].algorithm,null);
+  assert.equal(operations(own+initial+'const a=i;'+'a.run();'.repeat(33))[0].algorithm,null);
 });

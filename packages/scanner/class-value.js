@@ -33,6 +33,8 @@ function literalMethods(declaration, except) {
 
 const maxInvocations = 32;
 const maxAncestors = 4;
+const maxAliasDepth = 8;
+const maxAliases = 32;
 
 function classReferences(context, declaration, references) {
   const symbol = context.checker.getSymbolAtLocation(declaration.name);
@@ -53,25 +55,45 @@ function directInvocation(context, receiver, method) {
     ts.isExpressionStatement(call.parent) && call.parent.parent === context.parsed;
 }
 
-function instanceInvocations(context, instance, method, references) {
-  if (directInvocation(context, instance, method)) return 1;
-  const variable = instance.parent;
-  if (!ts.isVariableDeclaration(variable) || variable.initializer !== instance ||
+function localConst(context, initializer) {
+  const variable = initializer.parent;
+  if (!ts.isVariableDeclaration(variable) || variable.initializer !== initializer ||
       !ts.isIdentifier(variable.name) || !ts.isVariableDeclarationList(variable.parent) ||
       !(variable.parent.flags & ts.NodeFlags.Const) ||
       variable.parent.declarations.length !== 1 ||
       !ts.isVariableStatement(variable.parent.parent) ||
       variable.parent.parent.modifiers?.length ||
       variable.parent.parent.parent !== context.parsed) return;
+  return variable;
+}
+
+function bindingInvocations(context, variable, method, references, budget, depth = 0) {
   const symbol = context.checker.getSymbolAtLocation(variable.name);
   if (!symbol || symbol.declarations?.length !== 1 || symbol.declarations[0] !== variable) return;
   const refs = references.get(symbol);
-  if (!refs || refs.length < 2 || refs.length > maxInvocations + 1 ||
+  if (!refs || refs.length < 2 || refs.length > maxInvocations + maxAliases + 1 ||
       !refs.includes(variable.name)) return;
-  const uses = refs.filter(ref => ref !== variable.name);
-  if (!uses.every(ref => ref.getStart() >= variable.parent.parent.end &&
-      directInvocation(context, ref, method))) return;
-  return uses.length;
+  let count = 0;
+  for (const ref of refs) {
+    if (ref === variable.name) continue;
+    if (ref.getStart() < variable.parent.parent.end) return;
+    if (directInvocation(context, ref, method)) count++;
+    else {
+      const alias = localConst(context, ref);
+      if (!alias || depth >= maxAliasDepth || --budget.aliases < 0) return;
+      const invocations = bindingInvocations(context, alias, method, references, budget, depth + 1);
+      if (!invocations) return;
+      count += invocations;
+    }
+    if (count > maxInvocations) return;
+  }
+  return count;
+}
+
+function instanceInvocations(context, instance, method, references, budget) {
+  if (directInvocation(context, instance, method)) return 1;
+  const variable = localConst(context, instance);
+  if (variable) return bindingInvocations(context, variable, method, references, budget);
 }
 
 export function closedInstances(context, declaration, method, references, arity = 0) {
@@ -79,12 +101,13 @@ export function closedInstances(context, declaration, method, references, arity 
   if (!refs) return false;
   let count = 0;
   const instances = [];
+  const budget = { aliases: maxAliases };
   for (const ref of refs) {
     if (ref.getStart() < declaration.end) return false;
     const instance = ref.parent;
     if (!ts.isNewExpression(instance) || instance.expression !== ref ||
         instance.typeArguments?.length || instance.arguments?.length !== arity) return;
-    const invocations = instanceInvocations(context, instance, method, references);
+    const invocations = instanceInvocations(context, instance, method, references, budget);
     if (!invocations || (count += invocations) > maxInvocations) return;
     instances.push(instance);
   }
