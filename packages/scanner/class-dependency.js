@@ -3,6 +3,7 @@ import { classReferences, closedInstances, localClass, returnExpression } from '
 import { constructorAssignments, constructorDigestField, thisField } from './class-constructor.js';
 import { argumentEvidence } from './class-arguments.js';
 import { closedProviderInstances } from './provider-references.js';
+import { addProviderReference, literalProviderValue } from './provider-hierarchy.js';
 
 function providerCall(node) {
   if (!ts.isCallExpression(node) || node.questionDotToken || node.typeArguments?.length ||
@@ -41,20 +42,6 @@ function consumerConstructor(context, declaration, method, field) {
   if (constructorAssignments(context, constructor, fields)?.get(field) === 0) return constructor;
 }
 
-function literalProviderValue(declaration, name) {
-  const names = new Set();
-  let value;
-  for (const method of declaration.members) {
-    const expression = returnExpression(method);
-    if (!expression || names.has(method.name.text) ||
-        (!(ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression))) ||
-        expression.text.length > 128) return;
-    names.add(method.name.text);
-    if (method.name.text === name) value = expression.text;
-  }
-  if (value !== undefined) return { value, sources: [] };
-}
-
 function configuredProviderValue(context, declaration, instance, name, references, resolveString) {
   const readers = declaration.members.filter(member => ts.isMethodDeclaration(member) &&
     ts.isIdentifier(member.name) && member.name.text === name);
@@ -68,17 +55,18 @@ function configuredProviderValue(context, declaration, instance, name, reference
   if (typeof resolved?.value === 'string') return resolved;
 }
 
-function providerValue(context, instance, name, references, resolveString) {
+function providerValue(context, instance, name, references, resolveString, uses) {
   if (!ts.isNewExpression(instance) || !ts.isIdentifier(instance.expression) ||
       instance.typeArguments?.length || !instance.arguments ||
       instance.arguments.some(ts.isSpreadElement)) return;
   const declarations = context.checker.getSymbolAtLocation(instance.expression)?.declarations;
   if (declarations?.length !== 1) return;
   const declaration = declarations[0];
-  if (!localClass(context, declaration) || declaration.heritageClauses?.length ||
-      declaration.end > instance.getStart()) return;
+  if (!localClass(context, declaration) || declaration.end > instance.getStart() ||
+      !addProviderReference(uses, declaration, instance.expression)) return;
+  if (instance.arguments.length && declaration.heritageClauses?.length) return;
   const resolved = instance.arguments.length === 0
-    ? literalProviderValue(declaration, name)
+    ? literalProviderValue(context, declaration, name, uses)
     : configuredProviderValue(context, declaration, instance, name, references, resolveString);
   if (resolved) return { declaration, ...resolved };
 }
@@ -103,10 +91,8 @@ export function closedDependencyLiteral(context, node, references, resolveString
   const sources = new Set();
   const uses = new Map();
   for (const provider of providers) {
-    const resolved = providerValue(context, provider, target.name, references, resolveString);
+    const resolved = providerValue(context, provider, target.name, references, resolveString, uses);
     if (!resolved || resolved.declaration === declaration) return;
-    if (!uses.has(resolved.declaration)) uses.set(resolved.declaration, new Set());
-    uses.get(resolved.declaration).add(provider.expression);
     values.add(resolved.value);
     for (const source of resolved.sources) sources.add(source);
     if (values.size > 2) return;

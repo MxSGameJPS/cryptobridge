@@ -184,3 +184,91 @@ test('shared provider inference declines any unverified use of a binding or alia
     assert.equal(operations(configured+consumer+source)[0].algorithm,null,source);
   }
 });
+
+
+test('closed provider hierarchies resolve inherited and overridden literal methods', () => {
+  for (const [source, expected] of [
+    [literalProvider+"class Child extends Provider{} "+consumer+'new Item(new Child()).run();','SHA-384'],
+    [literalProvider+"class Child extends Provider{name(){return 'sha512'}} "+consumer+'new Item(new Child()).run();','SHA-512'],
+    [literalProvider+"class Middle extends Provider{name(){return 'sha512'}} class Child extends Middle{} "+consumer+'new Item(new Child()).run();','SHA-512'],
+    ["class Base{} class Provider extends Base{name(){return 'sha384'}} "+consumer+'new Item(new Provider()).run();','SHA-384'],
+    [literalProvider+"class Child extends Provider{} "+consumer+'const p=new Child();const a=p;new Item(p).run();new Item(a).run();','SHA-384'],
+    [literalProvider+"class A extends Provider{} class B extends Provider{} "+consumer+'new Item(new A()).run();new Item(new B()).run();new Item(new Provider()).run();','SHA-384']
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,expected,source);
+    assert.equal(result[0].confidence,'static-call',source);
+  }
+  for(const depth of [4,5]){
+    const chain=Array.from({length:depth},(_,i)=>'class C'+i+' extends '+(i?'C'+(i-1):'Provider')+'{} ').join('');
+    const source=literalProvider+chain+consumer+'new Item(new C'+(depth-1)+'()).run();';
+    assert.equal(operations(source)[0].algorithm,depth===4?'SHA-384':null);
+  }
+});
+
+test('polymorphic provider branches retain actual candidates without counting overridden base values', () => {
+  const hierarchy="class Base{name(){return 'sha256'}} class Modern extends Base{name(){return 'sha384'}} "+
+    "class Legacy extends Base{name(){return 'md5'}} ";
+  const source=hierarchy+consumer+'const a=new Modern();const b=new Legacy();new Item(a).run();new Item(b).run();';
+  const result=operations(source);
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+  const mixed=operations(hierarchy+consumer+'new Item(new Modern()).run();new Item(new Legacy()).run();new Item(new Base()).run();')[0];
+  assert.equal(mixed.algorithm,null);
+  assert.equal(mixed.possibleAlgorithms,undefined);
+  const imported=prefix+"import { ALG } from './config.js';"+configured+
+    "class Base{name(){return 'sha256'}} class Legacy extends Base{name(){return 'md5'}} "+consumer+
+    "new Item(new Provider(ALG)).run();new Item(new Legacy()).run();";
+  const files=new Map([['a.mjs',imported],['config.js',"export const ALG='sha384';"]]);
+  const operation=analyzeSource('a.mjs',imported,createSourceResolver(files)).operations[0];
+  assert.deepEqual(operation.possibleAlgorithms,['MD5','SHA-384']);
+  assert.deepEqual(operation.valueSources,['config.js']);
+});
+
+test('provider hierarchy inference declines open branches, dynamic overrides and constructor effects', () => {
+  const child="class Child extends Provider{} ";
+  const invoke='new Item(new Child()).run();';
+  for(const source of [
+    'export '+literalProvider+child+consumer+invoke,
+    literalProvider+'export '+child+consumer+invoke,
+    literalProvider+child+consumer+invoke+'escape(Provider);',
+    literalProvider+child+consumer+invoke+'escape(Child);',
+    literalProvider+child+consumer+invoke+'new Provider();',
+    literalProvider+child+consumer+invoke+'class Other extends Provider{}',
+    literalProvider+child+consumer+invoke+'class Other extends Child{}',
+    literalProvider+child+consumer+invoke+'Provider.prototype.name=other;',
+    literalProvider+child+consumer+invoke+'Child.prototype.name=other;',
+    literalProvider+child+consumer+invoke+'const alias=Child;',
+    literalProvider+"class Child extends Provider{name(){return dynamic}} "+consumer+invoke,
+    literalProvider+"class Child extends Provider{name(){return super.name()}} "+consumer+invoke,
+    literalProvider+"class Child extends Provider{get name(){return ()=> 'md5'}} "+consumer+invoke,
+    literalProvider+"class Child extends Provider{name='md5'} "+consumer+invoke,
+    literalProvider+"class Child extends Provider{constructor(){super();escape(this)}} "+consumer+invoke,
+    "class Provider{constructor(){escape(this)} name(){return 'sha384'}} "+child+consumer+invoke,
+    "class Provider{name(){return dynamic}} class Child extends Provider{name(){return 'sha384'}} "+consumer+invoke,
+    "class Child extends factory(){name(){return 'sha384'}} "+consumer+invoke,
+    "class Provider{static name(){return 'sha384'}} "+child+consumer+invoke,
+    literalProvider+child+consumer+'new Item(new Child(1)).run();',
+    literalProvider+child+consumer+'const p=new Child();escape(p);new Item(p).run();',
+    literalProvider+child+consumer+'eval(code);'+invoke
+  ]){
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
+  for(const count of [32,33]){
+    const branches=Array.from({length:count},(_,i)=>'class C'+i+' extends Provider{} ').join('');
+    const invocations=Array.from({length:count},(_,i)=>'new Item(new C'+i+'()).run();').join('');
+    assert.equal(operations(literalProvider+branches+consumer+invocations)[0].algorithm,count===32?'SHA-384':null);
+  }
+  const wide=Array.from({length:13},(_,i)=>Array.from({length:5},(_,j)=>
+    'class C'+i+'_'+j+(j?' extends C'+i+'_'+(j-1):'')+' {name(){return "sha384"}} ').join('')).join('');
+  const calls=Array.from({length:13},(_,i)=>'new Item(new C'+i+'_4()).run();').join('');
+  assert.equal(operations(wide+consumer+calls)[0].algorithm,null);
+});

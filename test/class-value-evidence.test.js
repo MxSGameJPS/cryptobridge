@@ -801,7 +801,7 @@ test('injected provider resolution declines escapes, open classes and side effec
     provider+injected+'const i=new Item(new Provider());i.run=other;i.run();',
     provider+injected+'new Item(new Provider()).run();new Item(dynamic).run();',
     provider+injected+'new Item(new Provider()).run();'.repeat(33),
-    provider+injected+'class Child extends Provider{} new Item(new Child()).run();',
+    provider+injected+'class Child extends Provider{} escape(Child);new Item(new Child()).run();',
     "class Provider { constructor(){escape(this)} name(){return 'sha384'} } "+injected+'new Item(new Provider()).run();',
     "class Provider { name(){return dynamic} } "+injected+'new Item(new Provider()).run();',
     "class Provider { get name(){return ()=> 'sha384'} } "+injected+'new Item(new Provider()).run();',
