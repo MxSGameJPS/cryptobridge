@@ -222,3 +222,67 @@ test('constructor inference declines mutable fields, arbitrary code, dynamic arg
     assert.equal(result[0].possibleAlgorithms, undefined, source);
   }
 });
+
+
+const multiConstructor = "class Item { #algorithm; #label; constructor(label, algorithm){" +
+  "this.#algorithm=algorithm;this.#label=label} run(){return H(this.#algorithm)} }\n";
+
+test('constructor flow maps multiple parameters to declared fields by symbol rather than assignment order', () => {
+  for (const [source, expected] of [
+    [multiConstructor + "new Item('service','sha384').run();", 'SHA-384'],
+    [multiConstructor + "new Item(42,'sha512').run();", 'SHA-512'],
+    [multiConstructor + "new Item(true,'sha256').run();", 'SHA-256'],
+    [multiConstructor + "new Item(null,'md5').run();", 'MD5'],
+    [multiConstructor + "const a=new Item('a','sha384');const b=new Item('b','sha384');a.run();b.run();", 'SHA-384'],
+    ["class Item { algorithm; label; constructor(a,b){this.label=b;this.algorithm=a} " +
+      "name(){return this.algorithm} run(){return H(this.name())} } new Item('sha512','service').run();", 'SHA-512']
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, expected, source);
+  }
+  const typed = "class Item { #algorithm: string; count: number; constructor(n:number,a:string){" +
+    "this.count=n;this.#algorithm=a} run(){return H(this.#algorithm)} } new Item(5,'sha384').run();";
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,'SHA-384');
+  const candidates = operations(multiConstructor + "new Item('a','md5').run();new Item('b','sha384').run();");
+  assert.equal(candidates[0].algorithm, null);
+  assert.deepEqual(candidates[0].possibleAlgorithms, ['MD5','SHA-384']);
+});
+
+test('multi-parameter constructor rejects duplicate writes, unused parameters and side-effectful arguments', () => {
+  for (const source of [
+    multiConstructor + "new Item(dynamic,'sha384').run();",
+    multiConstructor + "new Item(getLabel(),'sha384').run();",
+    multiConstructor + "new Item('label',dynamic).run();",
+    multiConstructor + "new Item('label',42).run();",
+    multiConstructor + "new Item(...args,'sha384').run();",
+    multiConstructor + "new Item({},'sha384').run();",
+    multiConstructor + "new Item('label','sha384',true).run();",
+    multiConstructor + "new Item('sha384').run();",
+    multiConstructor + "const i=new Item('a','sha384');escape(i);i.run();",
+    "class Item { a;b; constructor(a,b){this.a=a;this.a=b} run(){return H(this.a)} } new Item('sha384','md5').run();",
+    "class Item { a;b; constructor(a,b){this.a=a;this.b=a} run(){return H(this.a)} } new Item('sha384','md5').run();",
+    "class Item { a;b; constructor(a,b){this.a=a;this.b=other} run(){return H(this.a)} } new Item('sha384','md5').run();",
+    "class Item { a;b; constructor(a,b){this.a=a;this.b=b;escape(this)} run(){return H(this.a)} } new Item('sha384','md5').run();",
+    "class Item { a;b='x'; constructor(a,b){this.a=a;this.b=b} run(){return H(this.a)} } new Item('sha384','md5').run();",
+    "class Item { a; constructor(a,b){this.a=a} run(){return H(this.a)} } new Item('sha384','md5').run();",
+    "class Item { a;b; constructor(a,b='x'){this.a=a;this.b=b} run(){return H(this.a)} } new Item('sha384','md5').run();"
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, null, source);
+    assert.equal(result[0].possibleAlgorithms, undefined, source);
+  }
+});
+
+test('constructor parameter budget admits eight fields and rejects nine', () => {
+  for (const count of [8,9]) {
+    const names = Array.from({length:count},(_,i)=>'p'+i);
+    const source = 'class Item {' + names.map(n=>'#'+n+';').join('') +
+      'constructor('+names.join(',')+'){'+names.map(n=>'this.#'+n+'='+n+';').join('')+
+      '} run(){return H(this.#p0)} } new Item('+names.map((_,i)=>i===0?"'sha384'":"0").join(',')+').run();';
+    const result = operations(source);
+    assert.equal(result.length,1);
+    assert.equal(result[0].algorithm,count===8?'SHA-384':null);
+  }
+});

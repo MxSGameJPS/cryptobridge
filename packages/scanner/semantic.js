@@ -2,7 +2,8 @@ import ts from 'typescript';
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
-import { closedClassLiteral, closedConstructorLiteral } from './class-value.js';
+import { closedClassLiteral } from './class-value.js';
+import { closedConstructorLiteral } from './class-constructor.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 
