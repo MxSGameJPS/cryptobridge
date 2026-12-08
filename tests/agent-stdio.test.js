@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -522,6 +522,103 @@ test('authorized CBOM requests support shared active and queued cancellation', a
     const invoke = id => modern ? modernRequest(id, 'tools/call', {
       name: 'export_cbom', arguments: { reportId: 'r' }
     }) : call(id, 'export_cbom', { reportId: 'r' });
+    input.write(lines([...(modern ? [] : [init(), ready]), invoke(2)]));
+    await entered;
+    input.end(lines([invoke(3), cancelled(3), cancelled(2),
+      modern ? modernRequest(4, 'tools/list') : rpc(4, 'ping')]));
+    await serving;
+    assert.equal(calls, 1);
+    assert.equal(aborted, true);
+    assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
+  }
+});
+
+
+test('source scanning is conditionally exposed in all protocol revisions with ID-only arguments', async t => {
+  const root = await fixture(t);
+  await mkdir(join(root, 'project'));
+  await writeFile(join(root, 'project', 'source-private-marker.ts'),
+    "import { createHash } from 'node:crypto'; createHash('sha256');");
+  const args = ['--workspace', root, '--report', 'review-1=plan.json'];
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, name, arguments_) => modern
+      ? modernRequest(id, 'tools/call', { name, arguments: arguments_ })
+      : call(id, name, arguments_);
+    const list = modern ? modernRequest(2, 'tools/list') : rpc(2, 'tools/list');
+    const input = lines([...(modern ? [] : [init(version), ready]), list,
+      invoke(3, 'get_capabilities', {}), invoke(4, 'scan_project', { projectId: 'p' }),
+      invoke(5, 'scan_project', { projectId: 'unknown' }),
+      invoke(6, 'scan_project', { projectId: 'review-1' }),
+      invoke(7, 'scan_project', { projectId: '../project' }),
+      invoke(8, 'scan_project', { projectId: 'p', path: root }),
+      invoke(9, 'scan_project', { projectId: 'p', timeoutMs: 30000 }),
+      invoke(10, 'scan_project', { reportId: 'review-1' })]);
+    for (const enabled of [false, true]) {
+      const result = run(root, input, enabled ? [...args, '--project', 'p=project'] : args);
+      assert.equal(result.status, 0, result.stderr);
+      const responses = result.messages.slice(modern ? 0 : 1);
+      assert.equal(responses[0].result.tools.length, enabled ? 5 : 4);
+      assert.equal(responses[0].result.tools.some(tool => tool.name === 'scan_project'), enabled);
+      assert.equal(decode(responses[1]).sourceScanning, enabled);
+      if (enabled) {
+        const summary = decode(responses[2]);
+        assert.equal(summary.status, 'available');
+        assert.equal(summary.outcome, 'inconclusive');
+        assert.equal(summary.counts.staticOperations, 1);
+        assert.equal(summary.executionAuthorized, false);
+        assert.equal(summary.policyEvaluated, false);
+        assert.equal(responses[2].result.isError, false);
+        assert.equal(responses[3].result.isError, true);
+        assert.equal(responses[4].result.isError, true);
+        assert.deepEqual(decode(responses[3]), decode(responses[4]));
+        assert.equal(decode(responses[3]).status, 'unavailable');
+        assert.deepEqual(responses.slice(5).map(m => m.error.code), Array(4).fill(-32602));
+      } else {
+        assert.deepEqual(responses.slice(2).map(m => m.error.code), Array(7).fill(-32602));
+      }
+      for (const marker of [root, 'source-private-marker', 'SHA-256']) {
+        assert.equal(result.stdout.includes(marker), false);
+      }
+    }
+  }
+});
+
+test('invalid project startup grants fail closed before any tool is advertised', async t => {
+  const root = await fixture(t);
+  await mkdir(join(root, 'project'));
+  const args = ['--workspace', root, '--report', 'review-1=plan.json'];
+  for (const flags of [['--project'], ['--project', 'p=../project'],
+    ['--project', 'p=missing'], ['--project', 'p=project', '--project', 'q=project'],
+    ['--project', 'p=project', '--scan-timeout-ms', '30001'],
+    ['--scan-timeout-ms', '1', '--scan-timeout-ms', '2']]) {
+    const result = run(root, lines([init()]), [...args, ...flags]);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr.includes(root), false);
+  }
+});
+
+test('source requests support active and queued cancellation in both protocol eras', async () => {
+  for (const modern of [false, true]) {
+    let started;
+    const entered = new Promise(resolve => { started = resolve; });
+    let calls = 0;
+    let aborted = false;
+    const dispatch = createReportProtocol({ projectScanEnabled: true, scanProject(id, signal) {
+      calls++;
+      started();
+      return new Promise(resolve => signal.addEventListener('abort', () => {
+        aborted = true;
+        resolve({ status: 'unavailable' });
+      }, { once: true }));
+    } });
+    const input = new PassThrough();
+    const { output, messages } = captureOutput();
+    const serving = serveReportProtocol(input, output, dispatch, { sessionTimeoutMs: 10000 });
+    const invoke = id => modern ? modernRequest(id, 'tools/call', {
+      name: 'scan_project', arguments: { projectId: 'p' }
+    }) : call(id, 'scan_project', { projectId: 'p' });
     input.write(lines([...(modern ? [] : [init(), ready]), invoke(2)]));
     await entered;
     input.end(lines([invoke(3), cancelled(3), cancelled(2),
