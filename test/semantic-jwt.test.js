@@ -237,3 +237,71 @@ test('JOSE verification options coexist with native ordered values', () => {
   assert.deepEqual(result.map(item => item.algorithm), ['SHA-256', 'SHA-512', 'MD5', 'MD5', 'RSA', 'HMAC']);
   assert.ok(result.slice(4).every(item => item.algorithmRole === 'allowlist'));
 });
+
+
+test('JWE builders distinguish key management from content encryption and retain AES sizes', () => {
+  const source = "import { CompactEncrypt, EncryptJWT, FlattenedEncrypt } from 'jose';\n";
+  for (const builder of ['CompactEncrypt', 'EncryptJWT', 'FlattenedEncrypt']) {
+    for (const [alg, enc, expected] of [
+      ['RSA-OAEP', 'A128GCM', [['RSA', undefined], ['AES-GCM', '128']]],
+      ['RSA-OAEP-256', 'A192GCM', [['RSA', undefined], ['AES-GCM', '192']]],
+      ['A256KW', 'A256GCM', [['AES-KW', '256'], ['AES-GCM', '256']]],
+      ['A128GCMKW', 'A256GCM', [['AES-GCM', '128'], ['AES-GCM', '256']]],
+      ['dir', 'A128GCM', [[null, undefined], ['AES-GCM', '128']]],
+      ['ECDH-ES', 'A128CBC-HS256', [[null, undefined], [null, undefined]]],
+      ['A128GCM', 'A128KW', [[null, undefined], [null, undefined]]],
+      ['rsa-oaep', 'a128gcm', [[null, undefined], [null, undefined]]]
+    ]) {
+      const header = JSON.stringify({ alg, enc });
+      for (const body of [
+        "await new " + builder + "(payload).setProtectedHeader(" + header + ").encrypt(key);",
+        "const item = new " + builder + "(payload).setProtectedHeader(" + header + "); await item.encrypt(key);"
+      ]) {
+        const result = analyze(source + body);
+        assert.deepEqual(result.map(item => [item.algorithm, item.parameters?.parameterSetIdentifier]), expected, body);
+        assert.deepEqual(result.map(item => item.purpose), ['key-management', 'encryption']);
+        assert.ok(result.every(item => item.algorithmRole === undefined));
+      }
+    }
+  }
+});
+
+test('JWE decrypt allowlists keep domains and purposes separate', () => {
+  const source = "import { compactDecrypt, flattenedDecrypt, generalDecrypt, jwtDecrypt } from 'jose';\n";
+  for (const method of ['compactDecrypt', 'flattenedDecrypt', 'generalDecrypt', 'jwtDecrypt']) {
+    const result = analyze(source + "const keys = ['A128KW', 'RSA-OAEP-256']; const options = { keyManagementAlgorithms: keys, contentEncryptionAlgorithms: ['A256GCM'] }; await " + method + "(token, key, options);");
+    assert.deepEqual(result.map(item => [item.algorithm, item.purpose, item.parameters?.parameterSetIdentifier]), [
+      ['AES-KW', 'key-management', '128'], ['RSA', 'key-management', undefined], ['AES-GCM', 'decryption', '256']
+    ]);
+    assert.ok(result.every(item => item.algorithmRole === 'allowlist'));
+    for (const body of [
+      method + "(token, key);",
+      method + "(token, key, { keyManagementAlgorithms: ['A128GCM'], contentEncryptionAlgorithms: ['A128KW'] });",
+      method + "(token, key, { ...options });",
+      method + "(...args);"
+    ]) {
+      const unknown = analyze(source + body);
+      assert.deepEqual(unknown.map(item => [item.algorithm, item.purpose]), [[null, 'key-management'], [null, 'decryption']]);
+      assert.ok(unknown.every(item => item.algorithmRole === 'allowlist'));
+    }
+  }
+});
+
+test('JWE attribution rejects ambiguous headers and preserves contextual CBOM assets', () => {
+  const source = "import { CompactEncrypt, EncryptJWT, FlattenedEncrypt, jwtDecrypt } from 'jose';\n";
+  for (const header of ["dynamic", "{ alg: 'A128KW', enc: 'A256GCM', ...extra }", "{ alg: 'A128KW', alg: 'RSA-OAEP', enc: 'A256GCM' }"]) {
+    const result = analyze(source + "new CompactEncrypt(payload).setProtectedHeader(" + header + ").encrypt(key);");
+    assert.deepEqual(result.map(item => item.algorithm), [null, null]);
+  }
+  assert.deepEqual(analyze(source + "function f(CompactEncrypt) { return new CompactEncrypt(payload).setProtectedHeader({ alg: 'A128KW', enc: 'A128GCM' }).encrypt(key); }"), []);
+  const result = analyze(source + [
+    "new EncryptJWT(payload).setIssuedAt().setProtectedHeader({ alg: 'A128GCMKW', enc: 'A128GCM' }).encrypt(key);",
+    "jwtDecrypt(token, key, { keyManagementAlgorithms: ['A128GCMKW'], contentEncryptionAlgorithms: ['A128GCM'] });"
+  ].join('\n'));
+  const report = { schemaVersion: '1.1', operations: evaluate(result) };
+  const bom = toCbom(report);
+  assert.equal(bom.components.length, 4);
+  assert.ok(bom.components.every(item => item.cryptoProperties.algorithmProperties.parameterSetIdentifier === '128'));
+  assert.equal(bom.components.filter(item => item.properties.some(p => p.name === 'cryptobridge:purpose' && p.value === 'key-management')).length, 2);
+  assert.match(toCbomXml(report), /key-management/);
+});

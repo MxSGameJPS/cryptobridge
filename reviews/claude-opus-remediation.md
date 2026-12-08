@@ -526,3 +526,9 @@ CI #1049 passed eleven jobs including packaging; #1050 passed ten validation job
 
 CI #1051 passed eleven jobs including packaging. CI #1052 passed four validation jobs and failed six test/platform jobs; Node 24 recorded 279 passes and 22 failures out of 301 tests. Three internal callers of argumentsFor still used the former two-argument signature after the JOSE extension. Corrected both parent-call sites and the enum call site to pass the analysis context. All six call sites now pass context explicitly. Added a combined ordered-value, repeated record read and JOSE allowlist regression. Existing failing assertions and original probes remain unchanged. The combined branch is not integrated until fresh CI succeeds.
 
+
+
+## CB-03 initial JWE algorithm-domain evidence
+
+CI #1053 passed ten validation jobs; Node 24 passed 302/302 tests and all eight historical residual checks. Integrated `6ead6de` without force. Initial JWE coverage recognizes protected-header CompactEncrypt, FlattenedEncrypt and EncryptJWT chains, and jwt/compact/flattened/general decrypt allowlists. The alg and enc domains are separate, with key-management purpose and existing encryption/decryption purposes. Exact RSA-OAEP variants, AES-KW/GCMKW and AES-GCM content names are mapped to families, with explicit AES sizes. Direct key use, compound CBC-HMAC/PBES2/ECDH, unknown algorithms and unprotected or multi-recipient header composition remain unresolved or unsupported. No token parsing or claim of actual negotiated algorithms. RFC 7518 sections 4.1 and 5.1: https://www.rfc-editor.org/rfc/rfc7518.html. Added scanner and CBOM regressions, custom policy purpose and Migration review guidance. Fresh CI required.
+

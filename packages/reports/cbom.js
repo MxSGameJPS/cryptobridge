@@ -18,7 +18,7 @@ const primitives = new Map([
 
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
-  'encryption', 'decryption', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
+  'encryption', 'decryption', 'key-management', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1']]);
 
 function parameters(operation) {
@@ -113,7 +113,7 @@ export function toCbom(report, options = {}) {
     if (name === 'RSA' || curves.has(name)) {
       if (['signature', 'verification'].includes(purpose)) primitive = 'signature';
       else if (curves.has(name) && purpose === 'key-agreement') primitive = 'key-agree';
-      else if (name === 'RSA' && ['encryption', 'decryption'].includes(purpose)) primitive = 'pke';
+      else if (name === 'RSA' && ['encryption', 'decryption', 'key-management'].includes(purpose)) primitive = 'pke';
     }
     const algorithmProperties = { ...(primitive ? { primitive } : {}), ...known };
     const locations = options.includeLocations ? occurrences(operations) : [];

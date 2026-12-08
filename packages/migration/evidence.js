@@ -11,6 +11,7 @@ const actions = new Map([
   ['key-derivation', 'Review input secrets, context separation and the complete derivation protocol.'],
   ['key-generation', 'Identify consumers, key storage, rotation and required key formats.'],
   ['key-import', 'Verify key provenance, permitted usage and format compatibility.'],
+  ['key-management', 'Review key establishment or wrapping, recipient compatibility, key lifecycle and the content encryption protocol.'],
   ['hash', 'Determine whether the digest protects security or serves a non-security purpose.'],
   ['mac', 'Review the MAC construction, key lifecycle and protocol compatibility.'],
   ['encryption', 'Review the protocol, authenticated encryption requirements and nonce handling.'],

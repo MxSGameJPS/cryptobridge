@@ -226,10 +226,10 @@ function singleUseBuilder(context, node) {
   return declaration.initializer;
 }
 
-function joseSigningBinding(context, expression) {
-  const sign = memberAccess(expression);
-  if (sign?.name !== 'sign') return;
-  let receiver = sign.receiver;
+function joseBuilderBinding(context, expression) {
+  const terminal = memberAccess(expression);
+  if (!['sign', 'encrypt'].includes(terminal?.name)) return;
+  let receiver = terminal.receiver;
   let header;
   let headerSeen = false;
   let earlier = false;
@@ -257,7 +257,9 @@ function joseSigningBinding(context, expression) {
       header = receiver.arguments[0];
       if (earlier) {
         const alg = plainOptions(header) && property(header, 'alg');
-        if (!alg || !ts.isStringLiteral(alg)) header = undefined;
+        const enc = terminal.name === 'encrypt' && plainOptions(header) && property(header, 'enc');
+        if (!alg || !ts.isStringLiteral(alg) ||
+            terminal.name === 'encrypt' && (!enc || !ts.isStringLiteral(enc))) header = undefined;
       }
     } else if (!['setIssuer', 'setSubject', 'setAudience', 'setIssuedAt',
       'setExpirationTime', 'setNotBefore', 'setJti'].includes(member.name)) return;
@@ -266,15 +268,17 @@ function joseSigningBinding(context, expression) {
   }
   if (!ts.isNewExpression(receiver) || receiver.arguments?.some(ts.isSpreadElement)) return;
   const constructor = directBinding(context, receiver.expression);
-  if (constructor?.library !== 'jose' || !['SignJWT', 'CompactSign', 'FlattenedSign'].includes(constructor.method) ||
-      claimSetter && constructor.method !== 'SignJWT') return;
-  return { library: 'jose', method: constructor.method + '.sign', header };
+  const supported = terminal.name === 'sign'
+    ? ['SignJWT', 'CompactSign', 'FlattenedSign'] : ['EncryptJWT', 'CompactEncrypt', 'FlattenedEncrypt'];
+  if (constructor?.library !== 'jose' || !supported.includes(constructor.method) ||
+      claimSetter && !['SignJWT', 'EncryptJWT'].includes(constructor.method)) return;
+  return { library: 'jose', method: constructor.method + '.' + terminal.name, header };
 }
 
 function callee(context, expression) {
   const binding = directBinding(context, expression);
   if (binding?.method) return binding;
-  return joseSigningBinding(context, expression);
+  return joseBuilderBinding(context, expression);
 }
 
 function exportedConstant(context, name) {
@@ -713,8 +717,15 @@ function concatenateStrings(left, right, state) {
   return joinedStrings(alternatives[0], alternatives[1]);
 }
 
-function familyOf(raw, binding) {
+function familyOf(raw, binding, jweKind) {
   if (typeof raw !== 'string') return;
+  if (jweKind === 'key') {
+    if (['RSA-OAEP', 'RSA-OAEP-256'].includes(raw)) return 'RSA';
+    if (/^A(?:128|192|256)KW$/.test(raw)) return 'AES-KW';
+    if (/^A(?:128|192|256)GCMKW$/.test(raw)) return 'AES-GCM';
+    return;
+  }
+  if (jweKind === 'content') return /^A(?:128|192|256)GCM$/.test(raw) ? 'AES-GCM' : undefined;
   if (binding?.library === 'jsonwebtoken' || binding?.library === 'jose') {
     return joseAlgorithms.get(raw);
   }
@@ -743,14 +754,16 @@ function familyOf(raw, binding) {
   return family;
 }
 
-function algorithmEvidence(raw, binding) {
+function algorithmEvidence(raw, binding, jweKind) {
   if (typeof raw === 'string') {
-    const algorithm = familyOf(raw, binding) ?? null;
+    const algorithm = familyOf(raw, binding, jweKind) ?? null;
     if (!algorithm) return { algorithm };
     const name = raw.toLowerCase();
     const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
     const pq = /^ml-(kem|dsa)-(512|768|1024|44|65|87)$/.exec(name);
     const parameters = {};
+    const jweSize = jweKind && /^A(128|192|256)(?:KW|GCM|GCMKW)$/.exec(raw);
+    if (jweSize && ['AES-KW', 'AES-GCM'].includes(algorithm)) parameters.parameterSetIdentifier = jweSize[1];
     if (aes && algorithm === 'AES-' + aes[2].toUpperCase()) parameters.parameterSetIdentifier = aes[1];
     if (pq && algorithm === 'ML-' + pq[1].toUpperCase() &&
         (pq[1] === 'kem' ? ['512', '768', '1024'] : ['44', '65', '87']).includes(pq[2])) {
@@ -760,7 +773,7 @@ function algorithmEvidence(raw, binding) {
   }
   if (!raw?.alternatives) return { algorithm: null };
   const families = raw.alternatives.map(value =>
-    familyOf(value, binding));
+    familyOf(value, binding, jweKind));
   const possibleAlgorithms = [...new Set(families.filter(Boolean))].sort();
   return {
     algorithm: null,
@@ -950,11 +963,11 @@ function property(object, name) {
   return ts.isShorthandPropertyAssignment(matches[0]) ? matches[0].name : matches[0].initializer;
 }
 
-function verificationAllowlist(context, argument) {
+function verificationAllowlist(context, argument, field = 'algorithms') {
   const options = unwrapKeyExpression(argument);
   const record = options && unwrapKeyExpression(ts.isIdentifier(options) ? singleUseBuilder(context, options) : options);
   if (!plainOptions(record)) return [undefined];
-  const propertyValue = unwrapKeyExpression(property(record, 'algorithms'));
+  const propertyValue = unwrapKeyExpression(property(record, field));
   const value = propertyValue && unwrapKeyExpression(ts.isIdentifier(propertyValue)
     ? singleUseBuilder(context, propertyValue) : propertyValue);
   return value && ts.isArrayLiteralExpression(value) && value.elements.length
@@ -963,7 +976,11 @@ function verificationAllowlist(context, argument) {
 
 function argumentsFor(context, binding, args) {
   const operation = operationArguments(context, binding, args);
-  if (operation && args.some(ts.isSpreadElement)) return { ...operation, values: [undefined] };
+  if (operation && args.some(ts.isSpreadElement)) {
+    return { ...operation, values: operation.values.some(value => value?.jweKind)
+      ? [...new Map(operation.values.map(value => [value.jweKind, { jweKind: value.jweKind, purpose: value.purpose }])).values()]
+      : [undefined] };
+  }
   return operation;
 }
 
@@ -987,6 +1004,21 @@ function operationArguments(context, binding, args) {
     return;
   }
   if (library === 'jose') {
+    if (['EncryptJWT.encrypt', 'CompactEncrypt.encrypt', 'FlattenedEncrypt.encrypt'].includes(method)) {
+      const header = plainOptions(binding.header) ? binding.header : undefined;
+      return { purpose: 'encryption', values: [
+        { jweKind: 'key', purpose: 'key-management', argument: property(header, 'alg') },
+        { jweKind: 'content', purpose: 'encryption', argument: property(header, 'enc') }
+      ] };
+    }
+    if (['jwtDecrypt', 'compactDecrypt', 'flattenedDecrypt', 'generalDecrypt'].includes(method)) {
+      return { purpose: 'decryption', algorithmRole: 'allowlist', values: [
+        ...verificationAllowlist(context, args[2], 'keyManagementAlgorithms').map(argument =>
+          ({ jweKind: 'key', purpose: 'key-management', argument })),
+        ...verificationAllowlist(context, args[2], 'contentEncryptionAlgorithms').map(argument =>
+          ({ jweKind: 'content', purpose: 'decryption', argument }))
+      ] };
+    }
     if (['SignJWT.sign', 'CompactSign.sign', 'FlattenedSign.sign'].includes(method)) {
       return { purpose: 'signature', values: [{ argument: binding.header, field: 'alg' }] };
     }
@@ -1466,6 +1498,7 @@ function nativeKeyImportType(context, binding, options) {
 }
 
 function operationValue(context, value, state) {
+  if (value?.jweKind) return constant(context, value.argument, state);
   if (value?.nativeKeyImport) return nativeKeyImportType(context, value.binding, value.argument);
   if (value?.jwtOptions) return jwtSigningAlgorithm(context, value.argument, state);
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
@@ -1533,7 +1566,8 @@ function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues
         } finally {
           state.sources = previousSources;
         }
-        const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
+        const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
+        if (value?.jweKind) evidence.purpose = value.purpose;
         return {
           ...evidence,
           ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && sources.length
@@ -1718,7 +1752,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           if (lookup?.expired?.()) return { operations, status: 'time-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
-          const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding);
+          const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
+          if (value?.jweKind) evidence.purpose = value.purpose;
           if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
             const keyEvidence = generatedKeyEvidence(context, binding, node);
             if (keyEvidence) Object.assign(evidence, keyEvidence);
