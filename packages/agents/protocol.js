@@ -49,6 +49,13 @@ function validId(id) {
     id.length <= 128 && !/[\x00-\x1f\x7f]/.test(id);
 }
 
+export function requestIdentity(message) {
+  if (!object(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
+      !allowedKeys(message, ['jsonrpc', 'id', 'method', 'params']) ||
+      !Object.hasOwn(message, 'id') || !validId(message.id)) return undefined;
+  return message.id;
+}
+
 export function isReportRequest(message) {
   return message?.method === 'tools/call' &&
     ['plan_migration', 'compare_reports', 'check_policy', 'export_cbom', 'scan_project'].includes(message.params?.name);

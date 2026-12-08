@@ -1,5 +1,5 @@
 import { TextDecoder } from 'node:util';
-import { rpcError, isReportRequest } from './protocol.js';
+import { rpcError, isReportRequest, requestIdentity } from './protocol.js';
 import { hasModernEnvelope, inspectModernParams } from './modern.js';
 
 const frameLimit = 16 * 1024;
@@ -31,7 +31,7 @@ function cancellationId(message) {
 }
 
 function cancellable(job, id, notification) {
-  return job?.value?.jsonrpc === '2.0' && job.value.id === id &&
+  return job?.cancellationEligible === true && job.value.id === id &&
     isReportRequest(job.value) &&
     (!hasModernEnvelope(notification.params) || inspectModernParams(job.value.params).status === 'valid');
 }
@@ -71,6 +71,7 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
   let pending = Buffer.alloc(0);
   let frames = 0;
   const queue = [];
+  const admittedIds = new Set();
   let active;
   let processing;
   let failure;
@@ -129,7 +130,10 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
       return;
     }
     if (queue.length >= queueLimit) throw new Error('Queue limit');
-    queue.push({ ...parsed, controller: new AbortController() });
+    const identity = requestIdentity(parsed.value);
+    const cancellationEligible = identity !== undefined && !admittedIds.has(identity);
+    if (cancellationEligible) admittedIds.add(identity);
+    queue.push({ ...parsed, cancellationEligible, controller: new AbortController() });
     schedule();
   }
 
@@ -137,6 +141,7 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
   const outputClosed = () => stop(new Error('Output closed'));
   output.on('error', stop);
   output.on('close', outputClosed);
+  output.on('finish', outputClosed);
   if (output.destroyed || output.closed || output.writableEnded) outputClosed();
   idle();
   try {
@@ -169,6 +174,7 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
     clearTimeout(idleTimer);
     output.removeListener('error', stop);
     output.removeListener('close', outputClosed);
+    output.removeListener('finish', outputClosed);
   }
   if (failure) throw failure;
 }

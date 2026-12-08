@@ -732,3 +732,61 @@ test('closed output interrupts a pending write and rejects a preclosed stream', 
   closed.destroy();
   await assert.rejects(serveReportProtocol(Readable.from([]), closed, createReportProtocol({})), /Output closed/);
 });
+
+test('cancellation cannot suppress duplicate ID errors or target a duplicate request', async () => {
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = id => modern
+      ? modernRequest(id, 'tools/call', { name: 'plan_migration', arguments: { reportId: 'r' } })
+      : call(id, 'plan_migration', { reportId: 'r' });
+    const list = id => modern ? modernRequest(id, 'tools/list') : rpc(id, 'tools/list');
+    const setup = modern ? [] : [init(version), ready];
+    let calls = 0;
+    const dispatch = createReportProtocol({ readReviewSummary() {
+      calls++;
+      return { status: 'available' };
+    } });
+    const { output, messages } = captureOutput();
+    await serveReportProtocol(Readable.from([Buffer.from(lines([
+      ...setup, list(10), invoke(10), cancelled(10),
+      invoke(11), invoke(11), cancelled(11),
+      invoke(12), list(13)
+    ]))]), output, dispatch);
+    const duplicates = messages.filter(message => message.error?.code === -32600);
+    assert.deepEqual(duplicates.map(message => message.id), [10, 11]);
+    assert.equal(calls, 1);
+    assert.equal(messages.some(message => message.id === 12 && message.result), true);
+    assert.equal(messages.some(message => message.id === 13 && message.result), true);
+  }
+});
+
+test('request identity remains type-sensitive and malformed envelopes do not reserve cancellation authority', async () => {
+  const { output, messages } = captureOutput();
+  let calls = 0;
+  const dispatch = createReportProtocol({ readReviewSummary() {
+    calls++;
+    return { status: 'available' };
+  } });
+  await serveReportProtocol(Readable.from([Buffer.from(lines([
+    init(), ready, { ...call(7, 'plan_migration', { reportId: 'r' }), unexpected: true },
+    call(7, 'plan_migration', { reportId: 'r' }), cancelled(7),
+    call('7', 'plan_migration', { reportId: 'r' }), rpc(8, 'ping')
+  ]))]), output, dispatch);
+  assert.equal(calls, 1);
+  assert.equal(messages.some(message => message.id === 7), false);
+  assert.equal(messages.some(message => message.id === '7' && message.result), true);
+  assert.equal(messages.some(message => message.id === null && message.error?.code === -32600), true);
+});
+
+test('finished output stops a session even when automatic stream destruction is disabled', async () => {
+  const input = new PassThrough();
+  const output = new Writable({ autoDestroy: false, write(chunk, encoding, cb) { cb(); } });
+  const serving = serveReportProtocol(input, output, createReportProtocol({}),
+    { idleTimeoutMs: 10000, sessionTimeoutMs: 15000 });
+  const rejected = assert.rejects(serving, /Output closed/);
+  output.end();
+  await rejected;
+  assert.equal(output.destroyed, false);
+  assert.equal(input.destroyed, true);
+  assert.equal(output.listenerCount('finish'), 0);
+});
