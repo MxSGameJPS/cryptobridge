@@ -253,3 +253,6 @@ The original Claude CLI and Bridge replay now compares 23 probe outcomes in each
 
 
 An experimental signature-only Web Crypto bridge is available at `cryptobridge-research/bridge/webcrypto`. It exposes asynchronous Ed25519 and ECDSA P-256/SHA-256 operations with explicit allowlists and non-extractable generated private keys. ECDSA uses IEEE-P1363; DER, low-S options, KEM and automatic fallback are not supported. Five isolated Node 22 tests passed, including bidirectional signature interoperability; browser-engine validation and the new CI are pending. The synchronous Node bridge and focused Runtime archive are unchanged. See [compatibility](doc/compatibility.html) and [security](doc/security.html).
+
+
+A checkout-only Web Crypto browser matrix now runs Chromium, Firefox and WebKit using integrity-locked Playwright Core 1.56.1. It checks positive and negative signature operations and interoperability with Node crypto in both directions. WebKit Ed25519 generation may be explicitly unsupported; it is not counted as a signature pass. Fresh CI is required; a local Chromium attempt was blocked before navigation. The reference dependency is excluded from both distributed packages. See [browser compatibility](doc/compatibility.html) and [research protocol](doc/research.html).

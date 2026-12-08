@@ -5,5 +5,9 @@
 <h2>Web Crypto key and signature boundaries</h2>
 <p>The experimental Web Crypto bridge requests non-extractable generated private keys and checks key role, algorithm, named curve and usage before native dispatch. Imported keys remain the caller's responsibility and may be extractable. Non-extractability is a Web Crypto API property, not hardware isolation, guaranteed zeroization or protection against malicious scripts that can invoke signing. The caller must authenticate public keys and use a secure context. ECDSA uses IEEE-P1363 and does not enforce low-S; explicit signature options are rejected. No KEM, fallback or protocol authentication is implemented.</p>
 <p lang="pt-BR">Chaves privadas geradas são não extraíveis pela API Web Crypto. Isso não garante isolamento físico, limpeza de memória ou proteção contra scripts maliciosos. A interface não oferece low-S nem KEM.</p>
+
+<h2>Browser reference isolation</h2>
+<p>The browser reference serves a fixed set of three resources on loopback, sets a restrictive content security policy, blocks requests to other origins, and generates only ephemeral synthetic signing keys. It exports public SPKI and signatures, never private keys. The browser runner is trusted test infrastructure, not an application sandbox or a guarantee of browser binary provenance. The isolated automation dependency is not part of the public package or Runtime.</p>
+<p lang="pt-BR">A validação usa chaves efêmeras e recursos de teste locais. Não serializa chaves privadas e não adiciona o automatizador aos pacotes distribuídos.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

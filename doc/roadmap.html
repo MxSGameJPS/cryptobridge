@@ -52,5 +52,9 @@
 <h2>Web Crypto implementation boundary</h2>
 <p>The first signature-only asynchronous bridge is implemented separately from the synchronous Node API. The next browser work is capability and real-engine validation, including negative and interoperability tests. Do not treat local Node Web Crypto tests as browser evidence. Key lifecycle, browser packaging, wider provider contracts, assisted migration and local MCP remain open. The Node runtime preview remains independent.</p>
 <p lang="pt-BR">O primeiro passo do suporte Web Crypto está implementado. A validação em motores de navegador, a gestão de chaves, a migração assistida e o MCP local continuam em aberto.</p>
+
+<h2>Browser matrix acceptance</h2>
+<p>The real-engine reference jobs are now required for preview packaging. Playwright Core is isolated from both shipped packages and installed only for reference testing. Browser validation remains pending until CI completes. Review explicit unsupported outcomes before expanding the asynchronous provider surface. Assisted migration and local MCP remain later Phase 1 priorities.</p>
+<p lang="pt-BR">A matriz de navegadores passa a ser uma condição do empacotamento. O Runtime não recebe dependências adicionais. A migração assistida e o MCP local continuam na Fase 1.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

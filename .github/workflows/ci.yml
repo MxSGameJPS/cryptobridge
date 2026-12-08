@@ -319,8 +319,40 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js
+  browser-webcrypto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install isolated browser reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/browser-reference"
+          mkdir -p "$dir"
+          cp reference/browser/package*.json "$dir/"
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"
+      - name: Verify real browser Web Crypto
+        run: node scripts/browser-webcrypto.js "${{ matrix.engine }}" "$RUNNER_TEMP/browser-reference/node_modules/playwright-core/index.mjs" "$RUNNER_TEMP/browser-webcrypto.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-browser-${{ matrix.engine }}-${{ github.sha }}
+          path: ${{ runner.temp }}/browser-webcrypto.json
+          if-no-files-found: warn
+          retention-days: 14
   package-preview:
-    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform]
+    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
