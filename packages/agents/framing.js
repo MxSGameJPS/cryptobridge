@@ -1,5 +1,5 @@
 import { TextDecoder } from 'node:util';
-import { rpcError } from './protocol.js';
+import { rpcError, isReportRequest } from './protocol.js';
 import { hasModernEnvelope, inspectModernParams } from './modern.js';
 
 const frameLimit = 16 * 1024;
@@ -32,7 +32,7 @@ function cancellationId(message) {
 
 function cancellable(job, id, notification) {
   return job?.value?.jsonrpc === '2.0' && job.value.id === id &&
-    job.value.method === 'tools/call' && job.value.params?.name === 'plan_migration' &&
+    isReportRequest(job.value) &&
     (!hasModernEnvelope(notification.params) || inspectModernParams(job.value.params).status === 'valid');
 }
 

@@ -11,6 +11,11 @@ const tools = [
   { name: 'plan_migration', description: 'Read a minimized migration summary for an operator-registered report ID. No changes are authorized.',
     inputSchema: { type: 'object', properties: { reportId: { type: 'string', pattern: reportId.source } },
       required: ['reportId'], additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: 'compare_reports', description: 'Compare two distinct operator-registered reports using minimized counts and provenance. No changes are authorized.',
+    inputSchema: { type: 'object', properties: {
+      beforeId: { type: 'string', pattern: reportId.source }, afterId: { type: 'string', pattern: reportId.source }
+    }, required: ['beforeId', 'afterId'], additionalProperties: false },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }
 ];
 
@@ -30,6 +35,11 @@ function allowedKeys(value, keys) {
 function validId(id) {
   return Number.isSafeInteger(id) || typeof id === 'string' && id.length > 0 &&
     id.length <= 128 && !/[\x00-\x1f\x7f]/.test(id);
+}
+
+export function isReportRequest(message) {
+  return message?.method === 'tools/call' &&
+    ['plan_migration', 'compare_reports'].includes(message.params?.name);
 }
 
 export function rpcError(id, code) {
@@ -71,7 +81,7 @@ export function createReportProtocol(executor) {
     }
     if (ids.has(id) || ids.size >= 256) return rpcError(id, -32600);
     ids.add(id);
-    if (signal?.aborted && method === 'tools/call' && params?.name === 'plan_migration') return undefined;
+    if (signal?.aborted && isReportRequest(message)) return undefined;
     const modernEnvelope = hasModernEnvelope(params);
     if (era === 'modern' || modernEnvelope || method === 'server/discover') {
       if (era === 'legacy') return rpcError(id, -32600);
@@ -111,13 +121,19 @@ export function createReportProtocol(executor) {
     const args = params.arguments === undefined ? {} : params.arguments;
     if (params.name === 'get_capabilities') {
       if (!allowedKeys(args, [])) return rpcError(id, -32602);
-      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true,
+      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true, reportComparison: true,
         sourceScanning: false, policyEditing: false, approvalRequired: true, executionAuthorized: false });
     }
-    if (params.name !== 'plan_migration' || !allowedKeys(args, ['reportId']) ||
-        typeof args.reportId !== 'string' || !reportId.test(args.reportId)) return rpcError(id, -32602);
+    const validReportId = value => typeof value === 'string' && reportId.test(value);
+    let execute;
+    if (params.name === 'plan_migration' && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
+      execute = () => executor.readReviewSummary(args.reportId, signal);
+    } else if (params.name === 'compare_reports' && allowedKeys(args, ['beforeId', 'afterId']) &&
+        validReportId(args.beforeId) && validReportId(args.afterId) && args.beforeId !== args.afterId) {
+      execute = () => executor.compareReportSummaries(args.beforeId, args.afterId, signal);
+    } else return rpcError(id, -32602);
     try {
-      const summary = await executor.readReviewSummary(args.reportId, signal);
+      const summary = await execute();
       if (signal?.aborted) return undefined;
       return textResult(id, summary, summary.status !== 'available');
     } catch {

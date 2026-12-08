@@ -30,12 +30,13 @@ function payload(response) {
 }
 try {
   await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, worklist, reviewSnapshot: snapshot }));
+  await writeFile(join(root, 'after.json'), JSON.stringify({ ...report, operations: [] }));
   for (const [mode, era] of [[{ pin: '2026-07-28' }, 'modern'], ['auto', 'modern'], ['legacy', 'legacy']]) {
     const checks = [];
     const client = new Client({ name: 'cryptobridge-modern-reference', version: '1.0.0' },
       { versionNegotiation: { mode, probe: { timeoutMs: 5000, maxRetries: 0 } } });
     const transport = new StdioClientTransport({ command: process.execPath,
-      args: [entry, '--workspace', root, '--report', 'reference-1=plan.json'], stderr: 'pipe' });
+      args: [entry, '--workspace', root, '--report', 'reference-1=plan.json', '--report', 'reference-2=after.json'], stderr: 'pipe' });
     try {
       await client.connect(transport);
       assert.equal(client.getProtocolEra(), era);
@@ -43,7 +44,7 @@ try {
       assert.equal(client.getServerVersion().version, '0.1.0');
       checks.push('connect');
       const listed = await client.listTools();
-      assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration']);
+      assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports']);
       assert.ok(listed.tools.every(tool => tool.annotations.readOnlyHint === true));
       checks.push('list-tools');
       const caps = payload(await client.callTool({ name: 'get_capabilities', arguments: {} }));
@@ -67,7 +68,29 @@ try {
       checks.push('reject-path');
       await assert.rejects(client.callTool({ name: 'scan_project', arguments: {} }));
       checks.push('reject-unimplemented-tool');
-      assert.equal((await client.listTools()).tools.length, 2);
+      const comparison = await client.callTool({ name: 'compare_reports',
+        arguments: { beforeId: 'reference-1', afterId: 'reference-2' } });
+      assert.notEqual(comparison.isError, true);
+      assert.equal(payload(comparison).status, 'available');
+      assert.deepEqual(payload(comparison).operations, { changedGroups: 1, addedOccurrences: 0, removedOccurrences: 1 });
+      assert.equal(payload(comparison).securityRegressionEstablished, false);
+      assert.equal(payload(comparison).executionAuthorized, false);
+      for (const marker of ['reference-private-source.js', 'Ed25519', root, snapshot.evidenceSha256]) {
+        assert.equal(JSON.stringify(comparison).includes(marker), false);
+      }
+      checks.push('registered-comparison');
+      const absent = await client.callTool({ name: 'compare_reports',
+        arguments: { beforeId: 'reference-1', afterId: 'unregistered' } });
+      assert.equal(absent.isError, true);
+      assert.equal(payload(absent).status, 'unavailable');
+      checks.push('unregistered-comparison');
+      await assert.rejects(client.callTool({ name: 'compare_reports',
+        arguments: { beforeId: '../plan.json', afterId: 'reference-2' } }));
+      checks.push('reject-comparison-path');
+      await assert.rejects(client.callTool({ name: 'compare_reports',
+        arguments: { beforeId: 'reference-1', afterId: 'reference-1' } }));
+      checks.push('reject-identical-comparison-ids');
+      assert.equal((await client.listTools()).tools.length, 3);
       checks.push('list-after-errors');
     } finally {
       await client.close();

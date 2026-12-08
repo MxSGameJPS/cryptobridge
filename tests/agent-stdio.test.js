@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +38,7 @@ function run(root, input, args = ['--workspace', root, '--report', 'review-1=pla
   return { ...result, messages: result.stdout.trim() ? result.stdout.trim().split('\n').map(line => JSON.parse(line)) : [] };
 }
 
-test('real stdio process negotiates and exposes exactly two read-only tools', async t => {
+test('real stdio process negotiates and exposes exactly three read-only tools', async t => {
   const root = await fixture(t);
   const result = run(root, lines([init(), ready, rpc(2, 'tools/list'), call(3, 'get_capabilities', {}),
     call(4, 'plan_migration', { reportId: 'review-1' }), rpc(5, 'ping')]));
@@ -46,7 +46,7 @@ test('real stdio process negotiates and exposes exactly two read-only tools', as
   assert.equal(result.stderr, '');
   assert.equal(result.messages.length, 5);
   assert.equal(result.messages[0].result.protocolVersion, '2025-11-25');
-  assert.deepEqual(result.messages[1].result.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration']);
+  assert.deepEqual(result.messages[1].result.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports']);
   assert.ok(result.messages[1].result.tools.every(tool => tool.annotations.readOnlyHint));
   assert.equal(decode(result.messages[2]).sourceScanning, false);
   assert.equal(decode(result.messages[3]).status, 'available');
@@ -61,7 +61,7 @@ test('legacy negotiation and lifecycle prevent pre-initialization tool execution
   assert.equal((await dispatch(init('2025-06-18'))).result.protocolVersion, '2025-06-18');
   assert.equal((await dispatch(rpc(2, 'tools/list'))).error.code, -32000);
   assert.equal(await dispatch(ready), undefined);
-  assert.equal((await dispatch(rpc(3, 'tools/list'))).result.tools.length, 2);
+  assert.equal((await dispatch(rpc(3, 'tools/list'))).result.tools.length, 3);
   assert.equal((await dispatch(rpc(4, 'initialize', init().params))).error.code, -32600);
   assert.equal((await dispatch(rpc(3, 'ping'))).error.code, -32600);
   const other = createReportProtocol({});
@@ -212,7 +212,7 @@ test('real stdio modern discovery and registered summaries retain privacy and le
     rpc(4, 'tools/list'), init( '2025-11-25')]));
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.messages[0].result.resultType, 'complete');
-  assert.equal(result.messages[1].result.tools.length, 2);
+  assert.equal(result.messages[1].result.tools.length, 3);
   assert.equal(decode(result.messages[2]).status, 'available');
   assert.equal(decode(result.messages[2]).executionAuthorized, false);
   assert.equal(result.messages[3].error.code, -32602);
@@ -281,4 +281,71 @@ test('explicit modern cancellation cannot cancel a legacy report request', async
     rpc(3, 'ping')]))]), output, dispatch);
   assert.equal(calls, 1);
   assert.deepEqual(messages.map(m => m.id), [1, 2, 3]);
+});
+
+test('real stdio compares registered pairs in all three revisions and rejects extra authority', async t => {
+  const root = await fixture(t);
+  const after = JSON.parse(await readFile(join(root, 'plan.json'), 'utf8'));
+  after.operations = [];
+  await writeFile(join(root, 'after.json'), JSON.stringify(after));
+  const args = ['--workspace', root, '--report', 'review-1=plan.json', '--report', 'after=after.json'];
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, arguments_) => modern
+      ? modernRequest(id, 'tools/call', { name: 'compare_reports', arguments: arguments_ })
+      : call(id, 'compare_reports', arguments_);
+    const start = modern ? [] : [init(version), ready];
+    const result = run(root, lines([...start,
+      invoke(2, { beforeId: 'review-1', afterId: 'after' }),
+      invoke(3, { beforeId: 'review-1', afterId: 'unknown' }),
+      invoke(4, { beforeId: '../plan.json', afterId: 'after' }),
+      invoke(5, { beforeId: 'review-1', afterId: 'review-1' }),
+      invoke(6, { beforeId: 'review-1', afterId: 'after', path: root }),
+      invoke(7, { beforeId: 'review-1' })]), args);
+    assert.equal(result.status, 0, result.stderr);
+    const responses = result.messages.slice(modern ? 0 : 1);
+    const summary = decode(responses[0]);
+    assert.equal(summary.status, 'available');
+    assert.deepEqual(summary.operations, { changedGroups: 1, addedOccurrences: 0, removedOccurrences: 1 });
+    assert.equal(summary.projectIdentityVerified, false);
+    assert.equal(summary.securityRegressionEstablished, false);
+    assert.equal(summary.executionAuthorized, false);
+    assert.equal(decode(responses[1]).status, 'unavailable');
+    assert.equal(responses[1].result.isError, true);
+    assert.deepEqual(responses.slice(2).map(m => m.error.code), [-32602, -32602, -32602, -32602]);
+    assert.equal(result.stdout.includes(root), false);
+    assert.equal(result.stdout.includes('private-marker'), false);
+    assert.equal(result.stdout.includes('Ed25519'), false);
+  }
+});
+
+test('comparison cancellation aborts an active request and suppresses queued execution', async () => {
+  for (const modern of [false, true]) {
+    let started;
+    const entered = new Promise(resolve => { started = resolve; });
+    let calls = 0;
+    let aborted = false;
+    const dispatch = createReportProtocol({ compareReportSummaries(before, after, signal) {
+      calls++;
+      started();
+      return new Promise(resolve => signal.addEventListener('abort', () => {
+        aborted = true;
+        resolve({ status: 'unavailable' });
+      }, { once: true }));
+    } });
+    const input = new PassThrough();
+    const { output, messages } = captureOutput();
+    const serving = serveReportProtocol(input, output, dispatch, { sessionTimeoutMs: 10000 });
+    const invoke = id => modern ? modernRequest(id, 'tools/call', {
+      name: 'compare_reports', arguments: { beforeId: 'a', afterId: 'b' }
+    }) : call(id, 'compare_reports', { beforeId: 'a', afterId: 'b' });
+    input.write(lines([...(modern ? [] : [init(), ready]), invoke(2)]));
+    await entered;
+    input.end(lines([invoke(3), cancelled(3), cancelled(2),
+      modern ? modernRequest(4, 'tools/list') : rpc(4, 'ping')]));
+    await serving;
+    assert.equal(calls, 1);
+    assert.equal(aborted, true);
+    assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
+  }
 });
