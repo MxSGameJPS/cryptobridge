@@ -54,8 +54,39 @@ export type ReportCbomExport = {
   sourceRevalidated: false;
 });
 
+export interface RegisteredProject {
+  id: string;
+  path: string;
+}
+export type ProjectScanSummary = {
+  schemaVersion: '1.0';
+  approvalRequired: true;
+  executionAuthorized: false;
+} & ({ status: 'unavailable' } | {
+  status: 'available';
+  outcome: 'inconclusive';
+  counts: {
+    lexicalIndicators: number;
+    staticOperations: number;
+    unresolvedOperations: number;
+    operationsWithAlternatives: number;
+    operationsWithIncompleteAlternatives: number;
+  };
+  coverage: {
+    filesRead: number; filesParsed: number; entriesVisited: number; entriesEnumerated: number;
+    skippedEntries: number; semanticSkips: number; lexicalSkips: number;
+    excludedEntries: number; unsupportedFiles: number; truncated: boolean;
+    timeLimitReached: boolean; entryLimitReached: boolean; enumerationLimitReached: boolean;
+    publicSpkiLimited: boolean; analysisIncomplete: boolean; scopeLimited: true;
+  };
+  policyEvaluated: false;
+  sourceSnapshotAuthenticated: false;
+});
+
 export interface ReportExecutor extends ReportWorkspace {
   readonly cbomExportEnabled: boolean;
+  readonly projectScanEnabled: boolean;
+  scanProject(id: string, signal?: AbortSignal): Promise<ProjectScanSummary>;
   exportReportCbom(id: string, signal?: AbortSignal): Promise<ReportCbomExport>;
   checkReportPolicy(id: string, signal?: AbortSignal): Promise<ReportPolicySummary>;
   readReviewSummary(id: string, signal?: AbortSignal): Promise<MigrationSummary>;
@@ -66,4 +97,6 @@ export function createReportExecutor(root: string, options: {
   timeoutMs?: number;
   policyPath?: string;
   cbomReportIds?: readonly string[];
+  projects?: readonly RegisteredProject[];
+  scanTimeoutMs?: number;
 }): Promise<Readonly<ReportExecutor>>;
