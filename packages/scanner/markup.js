@@ -4,9 +4,29 @@ const passiveTags = new Set([
   'small', 'b', 'i', 'pre', 'code', 'blockquote', 'br', 'hr'
 ]);
 const voidTags = new Set(['br', 'hr']);
+const passiveAttributes = new Set(['class', 'id', 'title', 'role', 'aria-label']);
 
 function mask(text) {
   return text.replace(/[^\r\n]/g, ' ');
+}
+
+function tagEnd(source, start, closing) {
+  const end = /\s*(\/?)>/y;
+  const attribute = /\s+([a-z][a-z0-9-]*)\s*=\s*(?:"([^"{}<>&]*)"|'([^'{}<>&]*)')/y;
+  const seen = new Set();
+  let cursor = start;
+  while (true) {
+    end.lastIndex = cursor;
+    const suffix = end.exec(source);
+    if (suffix) return { cursor: end.lastIndex, selfClosing: suffix[1] === '/' };
+    if (closing || seen.size >= 16) return;
+    attribute.lastIndex = cursor;
+    const match = attribute.exec(source);
+    if (!match || !passiveAttributes.has(match[1]) || seen.has(match[1]) ||
+        (match[2] ?? match[3]).length > 512) return;
+    seen.add(match[1]);
+    cursor = attribute.lastIndex;
+  }
 }
 
 function passiveMarkup(source) {
@@ -14,7 +34,7 @@ function passiveMarkup(source) {
   const stack = [];
   let cursor = 0;
   let tags = 0;
-  const tag = /<(\/?)([a-z][a-z0-9]*)(\s*\/?)>/gy;
+  const tag = /<(\/?)([a-z][a-z0-9]*)(?=[\s/>])/gy;
   while (cursor < source.length) {
     const start = source.indexOf('<', cursor);
     if (start === -1) return !stack.length && !source.slice(cursor).includes('>');
@@ -22,14 +42,16 @@ function passiveMarkup(source) {
     tag.lastIndex = start;
     const match = tag.exec(source);
     if (!match || !passiveTags.has(match[2])) return false;
-    const [, closing, name, suffix] = match;
+    const [, closing, name] = match;
+    const suffix = tagEnd(source, tag.lastIndex, Boolean(closing));
+    if (!suffix) return false;
     if (closing) {
-      if (suffix.includes('/') || voidTags.has(name) || stack.pop() !== name) return false;
+      if (suffix.selfClosing || voidTags.has(name) || stack.pop() !== name) return false;
     } else if (!voidTags.has(name)) {
-      if (suffix.includes('/') || stack.length >= 64) return false;
+      if (suffix.selfClosing || stack.length >= 64) return false;
       stack.push(name);
     }
-    cursor = tag.lastIndex;
+    cursor = suffix.cursor;
   }
   return stack.length === 0;
 }
@@ -52,7 +74,10 @@ export function standaloneScript(file, source) {
     return mask(opening[0]) + source.slice(opening[0].length, end.index) + mask(source.slice(end.index));
   }
   if (!/\.(?:vue|svelte|html|htm)$/i.test(file)) return;
-  const opening = /<script(?:\s+lang=["'](?:js|ts)["'])?(?:\s+setup)?\s*>/i.exec(source);
+  const openingPattern = /\.vue$/i.test(file)
+    ? /<script(?:(?:\s+lang=(?:"(?:js|ts)"|'(?:js|ts)'))?(?:\s+setup)?|\s+setup\s+lang=(?:"(?:js|ts)"|'(?:js|ts)'))\s*>/i
+    : /<script(?:\s+lang=(?:"(?:js|ts)"|'(?:js|ts)'))?\s*>/i;
+  const opening = openingPattern.exec(source);
   if (!opening) return;
   const start = opening.index + opening[0].length;
   const closing = /<\/script\s*>/gi;

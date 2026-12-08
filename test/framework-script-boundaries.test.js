@@ -65,3 +65,56 @@ test('Discovery retains source positions and incomplete framework coverage', asy
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('extracts scripts beside bounded static attributes and Vue setup-first syntax', () => {
+  for (const [file, source] of [
+    ['app.vue', '<template><main class="panel" id="app"><p title="Text" aria-label="Status">Ready</p><br class="space"></main></template>\r\n<script setup lang="ts">\r\n' + call + '\r\n</script>'],
+    ['app.vue', '<script setup lang=\'js\'>' + call + '</script><template><div role="group">Text</div></template>'],
+    ['app.svelte', '<script lang="ts">' + call + '</script><section class="panel"><p id="status">Ready</p></section>'],
+    ['app.astro', '---\n' + call + '\n---\n<main class="panel"><h1 title="Heading">Text</h1></main>']
+  ]) {
+    const extracted = standaloneScript(file, source);
+    assert.equal(extracted.length, source.length, file);
+    assert.equal(extracted.indexOf(call), source.indexOf(call), file);
+    assert.equal(extracted.trim(), call, file);
+    assert.deepEqual(extracted.match(/[\r\n]/g), source.match(/[\r\n]/g), file);
+  }
+});
+
+test('static attribute extraction declines directives, executable values and malformed boundaries', () => {
+  const script = '<script>' + call + '</script>';
+  for (const markup of [
+    '<div :class="value">Text</div>', '<div v-bind:class="value">Text</div>',
+    '<div @click="run()">Text</div>', '<div onclick="run()">Text</div>',
+    '<div class={value}>Text</div>', '<div class="{value}">Text</div>',
+    '<div class="a" class="b">Text</div>', '<div class=a>Text</div>',
+    '<div class="a"unknown="b">Text</div>', '<div class="a></div>',
+    '<div title="&quot;">Text</div>', '<div title="' + '<script>other()</script>' + '">Text</div>',
+    '<div title="' + 'x'.repeat(513) + '">Text</div>',
+    '<div style="color:red">Text</div>', '<div>Text</div class="x">',
+    '<div class="x"/>', '<custom-element class="x"></custom-element>'
+  ]) {
+    assert.equal(standaloneScript('app.vue', '<template>' + markup + '</template>' + script), undefined, markup);
+  }
+  for (const opening of ['<script setup setup>', '<script setup lang="ts" lang="js">', '<script setup lang="ts\'>', '<script setup src="./external.js">']) {
+    assert.equal(standaloneScript('app.vue', opening + call + '</script>'), undefined, opening);
+  }
+  assert.equal(standaloneScript('app.svelte', '<script setup>' + call + '</script>'), undefined);
+  assert.equal(standaloneScript('index.html', '<script setup>' + call + '</script>'), undefined);
+});
+
+test('static framework attribute evidence remains partial and keeps original locations', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-static-attrs-'));
+  try {
+    await writeFile(join(root, 'App.vue'), '<template><div class="panel">Text</div></template>\n<script setup lang="ts">\n' + call + '\n</script>');
+    await writeFile(join(root, 'Dynamic.vue'), '<template><div :class="value">Text</div></template>' + '<script>' + call + '</script>');
+    const report = await scan(root);
+    assert.equal(report.coverage.unsupportedSources, 2);
+    assert.equal(report.coverage.filesParsed, 1);
+    assert.deepEqual(report.operations.map(item => [item.file, item.line, item.column, item.algorithm]), [
+      ['App.vue', 3, 1, 'MD5']
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
