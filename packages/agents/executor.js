@@ -17,14 +17,15 @@ const maxResponseBytes = 4096;
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 
 function decode(message) {
-  if (typeof message !== 'string' || Buffer.byteLength(message, 'utf8') > maxResponseBytes) return unavailable();
+  if (typeof message !== 'string' || Buffer.byteLength(message, 'utf8') > maxResponseBytes) return undefined;
   try {
     const result = JSON.parse(message);
     if (result?.schemaVersion !== '1.0' || result.approvalRequired !== true ||
-        result.executionAuthorized !== false || !['available', 'unavailable'].includes(result.status)) return unavailable();
-    return result.status === 'available' ? result : unavailable();
+        result.executionAuthorized !== false || !['available', 'unavailable'].includes(result.status)) return undefined;
+    if (result.status === 'unavailable' && Object.keys(result).length !== 4) return undefined;
+    return result;
   } catch {
-    return unavailable();
+    return undefined;
   }
 }
 
@@ -33,11 +34,12 @@ export function runReportWorker(entry, data, timeoutMs, signal) {
     data.operation === 'policy' ? value => validatePolicyResponse(value, data.activePolicy) :
     data.operation === 'review' ? validateMigrationResponse :
     data.operation === 'cbom' ? validateCbomResponse :
-      () => unavailable();
+      undefined;
+  if (!validate) return Promise.resolve(unavailable());
   return runWorker(entry, data, timeoutMs, signal, reportLimits, validate);
 }
 
-function runWorker(entry, data, timeoutMs, signal, resourceLimits, validate = value => value) {
+function runWorker(entry, data, timeoutMs, signal, resourceLimits, validate) {
   if (signal?.aborted) return Promise.resolve(unavailable());
   const deadline = performance.now() + timeoutMs;
   return new Promise(resolve => {
@@ -58,27 +60,37 @@ function runWorker(entry, data, timeoutMs, signal, resourceLimits, validate = va
     worker.stdout.resume();
     worker.stderr.resume();
     let result = unavailable();
-    let expired = false;
+    let terminating = false;
     let messages = 0;
-    let failed = false;
     const terminate = () => {
-      if (expired) return;
-      expired = true;
+      if (terminating) return;
+      terminating = true;
+      result = unavailable();
       worker.terminate().catch(() => {});
     };
     const timer = setTimeout(terminate, Math.max(0, deadline - performance.now()));
     signal?.addEventListener('abort', terminate, { once: true });
     if (signal?.aborted) terminate();
     worker.on('message', message => {
-      messages++;
-      result = messages === 1 ? validate(decode(message)) : unavailable();
+      if (terminating) return;
+      if (++messages !== 1) return terminate();
+      try {
+        const decoded = decode(message);
+        if (!decoded) return terminate();
+        if (decoded.status === 'unavailable') return;
+        const validated = validate(decoded);
+        if (validated.status !== 'available') return terminate();
+        result = validated;
+      } catch {
+        terminate();
+      }
     });
-    worker.on('messageerror', () => { failed = true; });
-    worker.on('error', () => { failed = true; });
+    worker.on('messageerror', terminate);
+    worker.on('error', terminate);
     worker.once('exit', code => {
       clearTimeout(timer);
       signal?.removeEventListener('abort', terminate);
-      resolve(code === 0 && !expired && !failed && messages === 1 &&
+      resolve(code === 0 && !terminating && messages === 1 &&
         performance.now() <= deadline ? result : unavailable());
     });
   });

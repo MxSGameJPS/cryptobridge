@@ -71,13 +71,13 @@ test('executor validates operator configuration and rejects unregistered worker 
 
 test('nonterminating worker is stopped at its deadline', { timeout: 15000 }, async () => {
   const entry = new URL('../reference/agents/stalled-worker.js', import.meta.url);
-  assert.deepEqual(await runReportWorker(entry, {}, 100), unavailable);
+  assert.deepEqual(await runReportWorker(entry, { operation: 'review' }, 100), unavailable);
 });
 
 test('worker exceptions and oversized responses are reduced to fixed unavailable metadata', async () => {
   for (const name of ['failed-worker.js', 'oversized-worker.js']) {
     const entry = new URL('../reference/agents/' + name, import.meta.url);
-    assert.deepEqual(await runReportWorker(entry, {}, 10000), unavailable);
+    assert.deepEqual(await runReportWorker(entry, { operation: 'review' }, 10000), unavailable);
   }
 });
 
@@ -91,7 +91,7 @@ test('deadline failure releases the executor only after the worker exits', async
 test('external cancellation stops a running worker and accepts a fresh request', async t => {
   const entry = new URL('../reference/agents/stalled-worker.js', import.meta.url);
   const controller = new AbortController();
-  const pending = runReportWorker(entry, {}, 10000, controller.signal);
+  const pending = runReportWorker(entry, { operation: 'review' }, 10000, controller.signal);
   controller.abort();
   assert.deepEqual(await pending, unavailable);
   const { root } = await fixture(t);
@@ -460,4 +460,56 @@ test('CBOM parent validation retains canonical parameterized assets and unresolv
     assert.equal(JSON.stringify(result).includes('private-source.js'), false);
     assert.deepEqual(await runReportWorker(responseWorker(result), { operation: 'cbom' }, 10000), result);
   }
+});
+
+function lifecycleWorker(messages, exitCode = 0) {
+  const source = "import { parentPort, workerData } from 'node:worker_threads';" +
+    "for (const message of " + JSON.stringify(messages) + ") parentPort.postMessage(message);" +
+    "setTimeout(() => { Atomics.store(new Int32Array(workerData.marker), 0, 1); process.exitCode = " +
+    exitCode + "; parentPort.close(); }, 2000);";
+  return new URL('data:text/javascript,' + encodeURIComponent(source));
+}
+
+test('malformed or repeated worker messages terminate the worker before subsequent work', { timeout: 60000 }, async t => {
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, options());
+  const valid = await executor.readReviewSummary('review-1');
+  assert.equal(valid.status, 'available');
+  const encoded = JSON.stringify(valid);
+  for (const messages of [
+    ['{'], ['x'.repeat(4097)], [42],
+    [JSON.stringify({ ...unavailable, path: 'private-source.js' })],
+    [JSON.stringify({ ...valid, path: 'private-source.js' })],
+    [encoded, encoded], [JSON.stringify(unavailable), encoded]
+  ]) {
+    const marker = new SharedArrayBuffer(4);
+    assert.deepEqual(await runReportWorker(lifecycleWorker(messages),
+      { operation: 'review', marker }, 10000), unavailable);
+    assert.equal(Atomics.load(new Int32Array(marker), 0), 0);
+  }
+  assert.equal((await executor.readReviewSummary('review-1')).status, 'available');
+});
+
+test('worker result requires clean exit and validation exceptions stay within the executor', { timeout: 30000 }, async t => {
+  const { root } = await fixture(t);
+  const executor = await createReportExecutor(root, options());
+  const valid = await executor.readReviewSummary('review-1');
+  assert.equal(valid.status, 'available');
+  for (const [message, code, expected] of [
+    [JSON.stringify(unavailable), 0, unavailable],
+    [JSON.stringify(valid), 0, valid],
+    [JSON.stringify(valid), 1, unavailable]
+  ]) {
+    const marker = new SharedArrayBuffer(4);
+    assert.deepEqual(await runReportWorker(lifecycleWorker([message], code),
+      { operation: 'review', marker }, 10000), expected);
+    assert.equal(Atomics.load(new Int32Array(marker), 0), 1);
+  }
+  const policy = await executor.checkReportPolicy('review-1');
+  assert.equal(policy.status, 'available');
+  const marker = new SharedArrayBuffer(4);
+  assert.deepEqual(await runReportWorker(lifecycleWorker([JSON.stringify(policy)]),
+    { operation: 'policy', activePolicy: null, marker }, 10000), unavailable);
+  assert.equal(Atomics.load(new Int32Array(marker), 0), 0);
+  assert.equal((await executor.checkReportPolicy('review-1')).status, 'available');
 });
