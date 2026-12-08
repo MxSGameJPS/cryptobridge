@@ -296,3 +296,26 @@ test('TypeScript erased key wrappers retain source evidence without trusting ann
     "generate('ed25519').privateKey" + '!'.repeat(9)
   ]) assert.equal(operations("sign(null, message, " + expression + ");", 'sign')[0].algorithm, null);
 });
+
+
+test('wrapped signature options preserve bounded key evidence', () => {
+  for (const source of [
+    "sign(null, message, ({ key: generate('ed25519').privateKey }));",
+    "const options = ({ key: generate('ed25519').privateKey }); sign(null, message, options);",
+    "const key = generate('ed25519').privateKey; sign(null, message, ({ key }));"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, 'Ed25519');
+  const result = analyzeSource('fixture.ts', prefix + "verify(null, message, ({ key: generate('ml-dsa-65').publicKey } as unknown), signature);");
+  assert.equal(result.status, 'parsed');
+  const operation = result.operations.find(item => item.method === 'verify');
+  assert.equal(operation.algorithm, 'ML-DSA');
+  assert.equal(operation.parameters.parameterSetIdentifier, '65');
+});
+
+test('wrapped signature options retain ambiguity and depth restrictions', () => {
+  for (const source of [
+    "sign(null, message, ({ key: generate('ed25519').privateKey, ...options }));",
+    "const options = ({ key: generate('ed25519').privateKey }); escape(options); sign(null, message, options);",
+    "sign(null, message, ({ key: generate('ed25519').publicKey }));",
+    "sign(null, message, " + '('.repeat(9) + "{ key: generate('ed25519').privateKey }" + ')'.repeat(9) + ");"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});

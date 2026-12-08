@@ -129,3 +129,5 @@ Signature options now support the JavaScript shorthand form { key } when the und
 Generated-key attribution now treats up to eight nested parentheses around a key expression as transparent syntax, retaining the existing role and ownership checks. Deeper expressions remain unresolved. CI #987 and #988 validated the preceding revisions; the new extension awaits CI.
 
 Generated-key attribution now recognizes TypeScript type assertions, non-null assertions and satisfies expressions within the existing eight-wrapper budget. Only the underlying expression supplies algorithm evidence; annotations cannot establish key provenance. CI #989 and #990 validated the preceding revisions; this extension awaits CI.
+
+Signature options now reuse bounded expression normalization for the argument and single-use local initializer, covering parentheses and erased TypeScript wrappers around the options object. Existing property and ownership restrictions remain; the limit is eight wrappers per normalization. CI #991 and #992 validated preceding revisions; this extension awaits CI.

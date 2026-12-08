@@ -1081,7 +1081,7 @@ function destructuredKeyGeneration(context, key, role) {
   return declaration.initializer;
 }
 
-function generatedKeyType(context, key, role, allowDerivation = true) {
+function unwrapKeyExpression(key) {
   if (!key) return;
   let wrappers = 0;
   while (ts.isParenthesizedExpression(key) || ts.isAsExpression(key) ||
@@ -1090,6 +1090,12 @@ function generatedKeyType(context, key, role, allowDerivation = true) {
     if (++wrappers > 8) return;
     key = key.expression;
   }
+  return key;
+}
+
+function generatedKeyType(context, key, role, allowDerivation = true) {
+  key = unwrapKeyExpression(key);
+  if (!key) return;
   if (allowDerivation && role === 'publicKey') {
     const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
     if (candidate && ts.isCallExpression(candidate) && !candidate.questionDotToken &&
@@ -1126,8 +1132,9 @@ function generatedKeyEvidence(context, binding, call) {
   if (['sign', 'verify'].includes(binding.method)) {
     const signing = binding.method === 'sign';
     if (args.length !== (signing ? 3 : 4) || args[0].kind !== ts.SyntaxKind.NullKeyword) return;
-    let key = args[2];
-    const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
+    let key = unwrapKeyExpression(args[2]);
+    if (!key) return;
+    const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     if (candidate && ts.isObjectLiteralExpression(candidate)) {
       if (candidate.properties.length !== 1) return;
       const property = candidate.properties[0];

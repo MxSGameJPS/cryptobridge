@@ -334,3 +334,9 @@ CI #987 passed eleven jobs including packaging; #988 passed ten validation jobs.
 
 CI #989 passed eleven jobs including packaging; #990 passed ten validation jobs. Integrated `31131f8` without force. The next revision extends the existing eight-wrapper limit to TypeScript assertions, non-null expressions and satisfies expressions. Annotations do not supply algorithm evidence. Added positive and negative TypeScript regressions; fresh CI required.
 
+
+
+## CB-02 / CB-11 wrapped signature options
+
+CI #991 passed eleven jobs including packaging; #992 passed ten validation jobs. Integrated `22599f2` without force. The next revision shares bounded expression normalization with signature options, including single-use local option initializers. Existing property, ownership and role restrictions remain. Added positive and negative regressions; fresh CI required.
+
