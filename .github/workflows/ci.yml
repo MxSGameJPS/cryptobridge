@@ -24,6 +24,18 @@ jobs:
         run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Restricted source worker resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/scan-worker-resources.js | tee "$RUNNER_TEMP/cryptobridge-scan-worker-resources.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-scan-worker-resources-${{ matrix.node }}-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-scan-worker-resources.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Strict Web Crypto types without Node declarations
         shell: bash
         run: |
