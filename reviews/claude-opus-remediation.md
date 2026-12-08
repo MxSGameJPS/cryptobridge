@@ -310,3 +310,9 @@ CI #978 passed eleven jobs including packaging; #979 passed ten validation jobs.
 
 CI #980 and #982 passed ten jobs each; #981 passed eleven including packaging. Integrated `297f5dc` without force. The new revision follows one recognized Node createPublicKey call from a bounded generated private key, including a single-use result alias. Unknown imports, nested conversions and incompatible roles remain unresolved. Added positive and adversarial regressions; fresh CI required.
 
+
+
+## CB-02 / CB-11 signature key options
+
+CI #983 passed eleven jobs including packaging; #984 passed ten validation jobs. Integrated `0ec4bff` without force. The next revision recognizes an explicit single-property key options object in null-digest signature calls, directly or through a bounded local constant. Other properties, spreads, getters, computed names and escaped options remain unresolved. Added positive and adversarial regressions. Fresh CI required.
+

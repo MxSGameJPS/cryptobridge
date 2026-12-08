@@ -121,3 +121,5 @@ The bounded generated-key recognizer now accepts a destructuring declaration con
 Generated-key destructuring also follows a bounded single-use local constant pair initialized by a supported literal synchronous generation call. Mutable, escaped and chained pair references remain unresolved. CI #978 and #979 validated preceding revisions; the new extension requires combined validation.
 
 The scanner can follow one Node createPublicKey conversion from a supported, statically attributed generated private key to a public-key operation. A single-use local result alias is supported. External key material, createPrivateKey imports, nested conversions and incompatible roles remain unresolved. This is source attribution only; the new extension awaits CI.
+
+Null-digest signature attribution now accepts an explicit single-property key options object, directly or through a bounded local constant. Additional properties, computed names, getters, spreads and escaped objects remain unresolved. This covers source evidence rather than execution validity. CI #983 and #984 validated preceding revisions; the new extension awaits CI.

@@ -1115,7 +1115,17 @@ function generatedKeyEvidence(context, binding, call) {
   if (['sign', 'verify'].includes(binding.method)) {
     const signing = binding.method === 'sign';
     if (args.length !== (signing ? 3 : 4) || args[0].kind !== ts.SyntaxKind.NullKeyword) return;
-    const type = generatedKeyType(context, args[2], signing ? 'privateKey' : 'publicKey');
+    let key = args[2];
+    const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
+    if (candidate && ts.isObjectLiteralExpression(candidate)) {
+      if (candidate.properties.length !== 1) return;
+      const property = candidate.properties[0];
+      if (!ts.isPropertyAssignment(property) ||
+          (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name)) ||
+          property.name.text !== 'key') return;
+      key = property.initializer;
+    }
+    const type = generatedKeyType(context, key, signing ? 'privateKey' : 'publicKey');
     if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return algorithmEvidence(type);
   }
   if (['encapsulate', 'decapsulate'].includes(binding.method)) {

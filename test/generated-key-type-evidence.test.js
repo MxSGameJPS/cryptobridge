@@ -198,3 +198,28 @@ test('public key derivation rejects unknown sources and incompatible roles', () 
   ]) assert.equal(calls(source, 'verify')[0].algorithm, null, source);
   assert.equal(calls("sign(null, message, createPublicKey(generate('ed25519').privateKey));", 'sign')[0].algorithm, null);
 });
+
+
+test('single-property signature options retain generated key evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const expected = type === 'ed25519' ? 'Ed25519' : 'ML-DSA';
+    const signing = calls("sign(null, message, { key: generate('" + type + "').privateKey });", 'sign')[0];
+    const verifying = calls("const options = { key: generate('" + type + "').publicKey }; verify(null, message, options, signature);", 'verify')[0];
+    for (const operation of [signing, verifying]) {
+      assert.equal(operation.algorithm, expected);
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+});
+
+test('signature options with ambiguous properties or ownership remain unresolved', () => {
+  for (const source of [
+    "sign(null, message, { key: generate('ed25519').publicKey });",
+    "sign(null, message, { key: generate('ed25519').privateKey, ...options });",
+    "sign(null, message, { key: generate('ed25519').privateKey, padding: 1 });",
+    "sign(null, message, { ['key']: generate('ed25519').privateKey });",
+    "sign(null, message, { get key() { return generate('ed25519').privateKey; } });",
+    "const options = { key: generate('ed25519').privateKey }; escape(options); sign(null, message, options);",
+    "const options = { key: generate('ed25519').privateKey }; options.key = other; sign(null, message, options);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});
