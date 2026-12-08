@@ -442,3 +442,9 @@ CI #1022 passed eleven jobs including packaging. CI #1023 was still running at p
 
 CI #1024 passed ten validation jobs and `d20bc8a` was integrated without force. CI #1025 was still running at preparation. The key resolver now follows explicit named relative reexports of generated-key members, including renamed bindings and TypeScript extension mapping. The resolver uses distinct opt-in modes for literal, factory and key reexports; other consumers keep their previous behavior. Origin and consumer reference checks remain, and intermediary modules with unbounded reference analysis are rejected. Provenance includes the contributing module paths, within the existing eight-entry and cycle limits. Added nine positive and twelve adversarial scenarios. Fresh CI required.
 
+
+
+## CB-02 native key import declarations
+
+CI #1026 passed eleven jobs including packaging; #1027 passed ten validation jobs. Integrated `905b183` without force. Native createPublicKey, createPrivateKey and createSecretKey calls now appear as key-import evidence, including unresolved calls. Explicit JWK metadata for supported RSA, EC and OKP types and selected raw-format type declarations are recognized without decoding or exporting key components. Raw format combinations follow Node.js 24 documentation (https://nodejs.org/download/release/v24.22.1/docs/api/crypto.html); recognition does not establish runtime version support or successful import. Opaque PEM/DER, dynamic options, invalid combinations and ambiguous declarations remain unknown. Added positive, negative and output privacy regressions. Fresh CI required.
+

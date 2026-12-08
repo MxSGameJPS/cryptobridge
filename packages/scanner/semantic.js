@@ -1000,6 +1000,10 @@ function operationArguments(binding, args) {
     return;
   }
   if (!cryptoBinding(binding)) return;
+  if (['createPrivateKey', 'createPublicKey', 'createSecretKey'].includes(method)) {
+    return { purpose: 'key-import', values: [args.length === 1 && method !== 'createSecretKey'
+      ? { nativeKeyImport: true, binding, argument: args[0] } : undefined] };
+  }
   const positions = {
     createHash: ['hash', 0], hash: ['hash', 0], createHmac: ['mac', 0],
     createECDH: ['key-agreement', 0],
@@ -1296,6 +1300,10 @@ function generatedKeyEvidence(context, binding, call) {
   const evidenceFor = type => ({ ...algorithmEvidence(type), ...(sources.size ? { valueSources: [...sources].sort() } : {}) });
   if (!cryptoBinding(binding) || call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
   const args = call.arguments;
+  if (binding.method === 'createPublicKey' && args.length === 1) {
+    const type = generatedKeyType(context, args[0], 'privateKey', false, 0, false);
+    if (type) return evidenceFor(type);
+  }
   if (['sign', 'verify'].includes(binding.method)) {
     const signing = binding.method === 'sign';
     if (args.length !== (signing ? 3 : 4) || args[0].kind !== ts.SyntaxKind.NullKeyword) return;
@@ -1359,7 +1367,33 @@ function jwtSigningAlgorithm(context, options, state) {
   return algorithm ? constant(context, algorithm, state) : 'HS256';
 }
 
+function nativeKeyImportType(binding, options) {
+  options = unwrapKeyExpression(options);
+  if (!plainOptions(options)) return;
+  const key = property(options, 'key');
+  const format = stringLiteralValue(property(options, 'format'));
+  if (!key) return;
+  if (format === 'jwk') {
+    const jwk = unwrapKeyExpression(key);
+    if (!plainOptions(jwk)) return;
+    const kty = stringLiteralValue(property(jwk, 'kty'));
+    const curve = stringLiteralValue(property(jwk, 'crv'));
+    const has = name => property(jwk, name) !== undefined;
+    if (binding.method === 'createPrivateKey' && !has('d')) return;
+    if (kty === 'OKP' && has('x') && ['Ed25519', 'X25519'].includes(curve)) return curve;
+    if (kty === 'EC' && has('x') && has('y') && ['P-256', 'P-384', 'P-521'].includes(curve)) return curve;
+    if (kty === 'RSA' && has('n') && has('e') && !has('crv')) return 'rsa';
+    return;
+  }
+  const type = stringLiteralValue(property(options, 'asymmetricKeyType'));
+  const pq = ['ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024'].includes(type);
+  const classical = ['ed25519', 'x25519'].includes(type);
+  if (binding.method === 'createPublicKey' && format === 'raw-public' && (pq || classical)) return type;
+  if (binding.method === 'createPrivateKey' && (format === 'raw-seed' && pq || format === 'raw-private' && classical)) return type;
+}
+
 function operationValue(context, value, state) {
+  if (value?.nativeKeyImport) return nativeKeyImportType(value.binding, value.argument);
   if (value?.jwtOptions) return jwtSigningAlgorithm(context, value.argument, state);
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
   if (value && Object.hasOwn(value, 'field')) {

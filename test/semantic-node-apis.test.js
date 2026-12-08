@@ -73,3 +73,56 @@ test('does not assign unrelated families to a digest or cipher argument', () => 
   const result = operations("c.createHash('ed25519'); c.createCipheriv('sha256', k, iv); c.pbkdf2Sync(p,s,1,16,'pbkdf2');");
   assert.deepEqual(result.map(x => x.algorithm), [null, null, 'PBKDF2', null]);
 });
+
+import { migrationWorklist } from '../packages/migration/evidence.js';
+
+
+test('native key constructors inventory declared JWK and raw import metadata without exporting key material', () => {
+  const result = operations([
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: 'fixture-public-material' } });",
+    "c.createPrivateKey({ format: 'jwk', key: { kty: 'OKP', crv: 'X25519', x, d: 'fixture-private-material' } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x, y } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-384', x, y } });",
+    "c.createPrivateKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-521', x, y, d } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'RSA', n, e } });",
+    "c.createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: 'ed25519' });",
+    "c.createPrivateKey({ key: bytes, format: 'raw-private', asymmetricKeyType: 'x25519' });",
+    ...['ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024'].flatMap(type => [
+      "c.createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: '" + type + "' });",
+      "c.createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: '" + type + "' });"
+    ])
+  ].join('\n'));
+  assert.deepEqual(result.slice(0, 8).map(item => item.algorithm), ['Ed25519', 'X25519', 'P-256', 'P-384', 'P-521', 'RSA', 'Ed25519', 'X25519']);
+  assert.deepEqual(result.slice(8).map(item => item.parameters.parameterSetIdentifier), ['44','44','65','65','87','87','512','512','768','768','1024','1024']);
+  assert.ok(result.every(item => item.purpose === 'key-import' && item.confidence === 'static-call'));
+  const report = { schemaVersion: '1.1', operations: evaluate(result), findings: [] };
+  for (const output of [report, toCbom(report), migrationWorklist(report)]) {
+    assert.doesNotMatch(JSON.stringify(output), /fixture-(?:public|private)-material/);
+  }
+});
+
+test('native key import evidence leaves opaque formats and ambiguous metadata unknown', () => {
+  const result = operations([
+    "c.createPublicKey(pem);",
+    "c.createPrivateKey({ key: bytes, format: 'der', type: 'pkcs8' });",
+    "c.createSecretKey(secret);",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519' } });",
+    "c.createPrivateKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'EC', crv: 'Ed25519', x, y } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', crv: 'X25519', x } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', ...dynamic, x } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'RSA', n, e, crv: 'P-256' } });",
+    "c.createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: curve, x } });",
+    "c.createPublicKey({ key: bytes, format: 'der', asymmetricKeyType: 'ml-dsa-65' });",
+    "c.createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: 'ml-dsa-512' });",
+    "c.createPrivateKey({ key: bytes, format: 'raw-private', asymmetricKeyType: 'ml-dsa-65' });",
+    "c.createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ed25519' });",
+    "c.createPublicKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-kem-768' });",
+    "c.createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: type });",
+    "c.createPublicKey({ format: 'raw-public', asymmetricKeyType: 'ml-dsa-65' });",
+    "c.createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: 'ml-dsa-65', ...options });",
+    "c.createPublicKey(...options);"
+  ].join('\n'));
+  assert.equal(result.length, 19);
+  assert.ok(result.every(item => item.algorithm === null && item.purpose === 'key-import' && item.parameters === undefined));
+});
