@@ -60,5 +60,9 @@
 <h2>Capability and migration boundary</h2>
 <p>The Web Crypto entry point now exposes passive enumeration and opt-in operation probes, independently of the synchronous Node Runtime. Validate the new capability contract in the pinned browser matrix before extending the provider API. Keep key lifecycle, protocol authentication, low-S, additional browser operations, assisted migration and local MCP as distinct Phase 1 work. The isolated browser automation dependency remains outside shipped packages.</p>
 <p lang="pt-BR">A identificação de capacidades é independente do Runtime. A validação em navegadores e a migração assistida permanecem prioridades da Fase 1.</p>
+
+<h2>Public key interoperability checkpoint</h2>
+<p>Complete the required Chromium validation before integrating the browser work. Validate canonical public SPKI exchange across all pinned engines and Node versions. The Web Crypto interface does not import or export private keys, maintain a key store, rotate keys, establish trust or perform automatic migration. Those lifecycle and migration concerns remain separate work. The synchronous Node Runtime has not changed.</p>
+<p lang="pt-BR">A troca de chaves públicas é um passo delimitado. Rotação, armazenamento, confiança e migração continuam separados; a integração depende dos jobs obrigatórios.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

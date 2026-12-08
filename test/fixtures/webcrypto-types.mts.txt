@@ -20,3 +20,13 @@ const secure: boolean | null = capabilities.secureContext;
 void status; void secure;
 // @ts-expect-error
 webCryptoCapabilities({ probeSuites: 'yes' });
+
+const spki: Uint8Array = await bridge.exportPublicKey('ed25519', pair.publicKey);
+const publicKey: CryptoKey = await bridge.importPublicKey('ed25519', spki);
+await bridge.verify('ed25519', publicKey, new Uint8Array(), signature);
+// @ts-expect-error
+await bridge.importPublicKey('ecdsa-p256-sha256', spki);
+// @ts-expect-error
+await bridge.importPublicKey('ed25519', 'PEM text');
+// @ts-expect-error
+await bridge.exportPublicKey('ed25519', spki);

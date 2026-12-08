@@ -22,6 +22,18 @@ function bytes(value) {
   return new Uint8Array(value);
 }
 
+function publicKeyBytes(value) {
+  if (!(value instanceof Uint8Array)) throw new TypeError('Expected byte data');
+  if (value.byteLength === 0 || value.byteLength > 1024) throw new TypeError('Invalid SPKI size');
+  return bytes(value);
+}
+
+async function exportSpki(subtle, key, suite) {
+  requireKey(key, suite, 'public', 'verify');
+  if (key.extractable !== true) throw new TypeError('Public key is not extractable');
+  return publicKeyBytes(new Uint8Array(await subtle.exportKey('spki', key)));
+}
+
 function requireNoOptions(options) {
   if (options !== undefined) throw new TypeError('Signature options are not supported by this bridge');
 }
@@ -52,6 +64,20 @@ function buildBridge(permitted, subtle) {
       requireKey(pair.publicKey, suite, 'public', 'verify');
       if (pair.privateKey.extractable !== false) throw new Error('Expected a non-extractable private key');
       return pair;
+    },
+    async importPublicKey(id, spki) {
+      const suite = authorize(id);
+      const encoded = publicKeyBytes(spki);
+      const key = await subtle.importKey('spki', encoded, keyAlgorithm(suite), true, ['verify']);
+      const canonical = await exportSpki(subtle, key, suite);
+      if (encoded.length !== canonical.length || encoded.some((value, index) => value !== canonical[index])) {
+        throw new TypeError('Expected canonical SPKI encoding');
+      }
+      return key;
+    },
+    async exportPublicKey(id, publicKey) {
+      const suite = authorize(id);
+      return exportSpki(subtle, publicKey, suite);
     },
     async sign(id, privateKey, message, options) {
       const suite = authorize(id);

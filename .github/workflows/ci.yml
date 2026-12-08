@@ -341,7 +341,11 @@ jobs:
           mkdir -p "$dir"
           cp reference/browser/package*.json "$dir/"
           npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
-          node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"
+          if [[ "${{ matrix.engine }}" == "chromium" ]]; then
+            node "$dir/node_modules/playwright-core/cli.js" install --only-shell chromium
+          else
+            node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"
+          fi
       - name: Verify real browser Web Crypto
         run: node scripts/browser-webcrypto.js "${{ matrix.engine }}" "$RUNNER_TEMP/browser-reference/node_modules/playwright-core/index.mjs" "$RUNNER_TEMP/browser-webcrypto.json"
       - if: always()

@@ -46,5 +46,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Asynchronous capability reporting</h2>
 <p>The Web Crypto bridge and capability probes share the same internal bridge construction and captured SubtleCrypto reference. The passive report checks API presence only; the active report retains separate generate, sign and verify outcomes. The native Node bridge, synchronous API and focused Runtime archive are unchanged.</p>
 <p lang="pt-BR">O Bridge Web Crypto e a consulta de capacidades compartilham a construção interna, sem alterar o Bridge Node.js.</p>
+
+<h2>Public key exchange in the asynchronous bridge</h2>
+<p>Two methods on the Web Crypto bridge now expose native public SPKI exchange. Both use the existing allowlist and key validation helpers. Input bytes are copied before native dispatch and normalized encodings are rejected by comparing the native re-export. This adds no parser or dependency and leaves the Node Runtime unchanged.</p>
+<p lang="pt-BR">A troca de SPKI reutiliza o contrato de autorização do Bridge e não adiciona um analisador próprio ou dependência externa.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

@@ -13,5 +13,9 @@
 <h2>Limits of capability reports</h2>
 <p>The active Web Crypto capability sample generates ephemeral non-extractable private keys through the selected native backend and does not serialize key material. It checks one positive and one changed-message verification per suite. Missing APIs and explicit NotSupportedError are unavailable; unexpected errors and rejected verification samples remain unknown. Availability is not authorization, proof of backend integrity, certification, or evidence that every key, message, protocol and signature encoding will work. The probe uses a fixed small workload but depends on the host to settle native promises; do not run it automatically at import or on a hot request path.</p>
 <p lang="pt-BR">Os relatórios não substituem política de segurança nem validam a integridade do ambiente. A sondagem é explícita, limitada a uma amostra e não autoriza migração ou fallback.</p>
+
+<h2>Public key exchange trust boundary</h2>
+<p>The public exchange methods authorize the requested suite, enforce a 1,024-byte input limit before copying, and accept only native SPKI that re-exports byte-for-byte. Import requests verify-only usage and export checks public key role, suite, curve, usage and extractability. The host parser remains trusted. This is not a certificate validator, key authenticity check, revocation mechanism, or private-key transfer feature. Generated private keys remain non-extractable; callers must authenticate public keys through a trusted protocol or other reviewed mechanism. The capability report still probes only generation, signing and verification, not exchange.</p>
+<p lang="pt-BR">A importação e exportação são limitadas a chaves públicas. A representação canônica não prova a identidade do titular. A consulta de capacidades não testa a troca de chaves.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>
