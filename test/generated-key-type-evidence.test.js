@@ -371,3 +371,38 @@ test('nested conditional generated keys require unanimous bounded leaf evidence'
   ]) assert.equal(calls("sign(null, message, " + expression + ");", 'sign')[0].algorithm, null);
   assert.equal(calls("encapsulate(flag ? generate('ml-kem-768').publicKey : (other ? generate('ml-kem-768').publicKey : generate('ml-kem-1024').publicKey));", 'encapsulate')[0].algorithm, null);
 });
+
+
+test('adjacent exhaustive if else assignments preserve unanimous key evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const source = "let key; if (flag) { key = generate('" + type + "').privateKey; } else { key = generate('" + type + "').privateKey; } sign(null, message, key);";
+    const operation = calls(source, 'sign')[0];
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "let key; if (flag) key = generate('ml-kem-" + size + "').publicKey; else key = generate('ml-kem-" + size + "').publicKey; encapsulate(key);";
+    const operation = calls(source, 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  assert.equal(calls("function f() { let key; if (flag) key = generate('ed25519').publicKey; else key = generate('ed25519').publicKey; return verify(null, message, key, signature); }", 'verify')[0].algorithm, 'Ed25519');
+});
+
+test('if else key attribution rejects incomplete or ambiguous assignment flow', () => {
+  const leaf = "generate('ed25519').privateKey";
+  const branch = "if (flag) key = " + leaf + "; else key = " + leaf + ";";
+  for (const source of [
+    "let key; if (flag) key = " + leaf + "; sign(null, message, key);",
+    "let key; if (flag) key = " + leaf + "; else key = externalKey; sign(null, message, key);",
+    "let key; if (flag) key = " + leaf + "; else key = generate('ml-dsa-65').privateKey; sign(null, message, key);",
+    "let key; if (flag) key = " + leaf + "; else key = generate('ed25519').publicKey; sign(null, message, key);",
+    "let key; " + branch + " escape(key); sign(null, message, key);",
+    "let key; " + branch + " unrelated(); sign(null, message, key);",
+    "let key = externalKey; " + branch + " sign(null, message, key);",
+    "var key; " + branch + " sign(null, message, key);",
+    "let key; if (flag) { key = " + leaf + "; unrelated(); } else key = " + leaf + "; sign(null, message, key);",
+    "let key; " + branch + " function f() { sign(null, message, key); }",
+    "let key; if (key) key = " + leaf + "; else key = " + leaf + "; sign(null, message, key);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});

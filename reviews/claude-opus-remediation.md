@@ -352,3 +352,9 @@ CI #993 passed eleven jobs including packaging; #994 passed ten validation jobs.
 
 CI #995 and #996 were still running when this revision was prepared; main remains at the preceding validated revision. This extension supersedes the single-conditional restriction with a maximum of three conditional levels and eight terminal alternatives per key attribution. Every alternative must establish the same exact generated type and role. Unknown leaves, parameter disagreement, deeper trees and composition with derivation remain unresolved. Added boundary and adversarial regressions. Both revisions require successful CI before integration.
 
+
+
+## CB-02 / CB-11 exhaustive local if/else assignments
+
+CI #997 passed ten validation jobs; integrated `6d20f12` without force. CI #998 was running at preparation. This revision attributes a local uninitialized let binding only when an adjacent exhaustive if/else assigns it exactly once in each alternative and the immediately following statement consumes its sole remaining reference. Both assignments must resolve the same exact type and role. Additional statements, references, incomplete branches, nested assignment flow and derivation remain unresolved. Added positive and negative regressions; fresh CI required.
+

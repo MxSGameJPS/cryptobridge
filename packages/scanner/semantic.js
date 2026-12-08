@@ -1093,10 +1093,58 @@ function unwrapKeyExpression(key) {
   return key;
 }
 
+function conditionalKeyAssignments(context, key) {
+  if (!ts.isIdentifier(key) || !ts.isExternalModule(context.parsed)) return;
+  const symbol = ts.isShorthandPropertyAssignment(key.parent) && key.parent.name === key
+    ? context.checker.getShorthandAssignmentValueSymbol(key.parent)
+    : context.checker.getSymbolAtLocation(key);
+  if (symbol?.declarations?.length !== 1) return;
+  const declaration = symbol.declarations[0];
+  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
+      declaration.initializer || !ts.isVariableDeclarationList(declaration.parent) ||
+      !(declaration.parent.flags & ts.NodeFlags.Let) || declaration.parent.declarations.length !== 1) return;
+  const declarationStatement = declaration.parent.parent;
+  if (!ts.isVariableStatement(declarationStatement) || declarationStatement.modifiers?.length) return;
+  const scope = declarationStatement.parent;
+  if (!ts.isSourceFile(scope) && !ts.isBlock(scope)) return;
+  if (ts.findAncestor(key, item => ts.isFunctionLike(item) || ts.isBlock(item) || ts.isSourceFile(item)) !== scope) return;
+  const use = ts.findAncestor(key, ts.isStatement);
+  if (!use || use.parent !== scope ||
+      !(ts.isExpressionStatement(use) || ts.isReturnStatement(use) || ts.isVariableStatement(use))) return;
+  const index = scope.statements.indexOf(declarationStatement);
+  const branch = scope.statements[index + 1];
+  if (index < 0 || !branch || !ts.isIfStatement(branch) || !branch.elseStatement ||
+      scope.statements[index + 2] !== use) return;
+  const assignments = [];
+  const targets = [];
+  for (let statement of [branch.thenStatement, branch.elseStatement]) {
+    if (ts.isBlock(statement)) {
+      if (statement.statements.length !== 1) return;
+      statement = statement.statements[0];
+    }
+    if (!ts.isExpressionStatement(statement)) return;
+    const expression = statement.expression;
+    if (!ts.isBinaryExpression(expression) || expression.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+        !ts.isIdentifier(expression.left) || context.checker.getSymbolAtLocation(expression.left) !== symbol) return;
+    targets.push(expression.left);
+    assignments.push(expression.right);
+  }
+  const references = recordReferences(context)?.get(symbol);
+  if (references?.length !== 4 ||
+      ![declaration.name, key, ...targets].every(node => references.includes(node))) return;
+  return assignments;
+}
+
 function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3) {
   key = unwrapKeyExpression(key);
   if (!key) return;
   if (conditionalDepth > 0) {
+    const assignments = conditionalKeyAssignments(context, key);
+    if (assignments) {
+      const first = generatedKeyType(context, assignments[0], role, false, 0);
+      if (first && first === generatedKeyType(context, assignments[1], role, false, 0)) return first;
+      return;
+    }
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     if (candidate && ts.isConditionalExpression(candidate)) {
       const whenTrue = generatedKeyType(context, candidate.whenTrue, role, false, conditionalDepth - 1);
