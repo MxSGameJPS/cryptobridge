@@ -629,3 +629,45 @@ test('source requests support active and queued cancellation in both protocol er
     assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
   }
 });
+
+
+test('source-only stdio advertises only capabilities and scanning in every revision', async t => {
+  const root = await fixture(t);
+  await mkdir(join(root, 'project'));
+  await writeFile(join(root, 'project', 'source.ts'),
+    "import { createHash } from 'node:crypto'; createHash('sha256');");
+  const args = ['--workspace', root, '--project', 'p=project'];
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, name, arguments_) => modern
+      ? modernRequest(id, 'tools/call', { name, arguments: arguments_ })
+      : call(id, name, arguments_);
+    const list = modern ? modernRequest(2, 'tools/list') : rpc(2, 'tools/list');
+    const result = run(root, lines([...(modern ? [] : [init(version), ready]), list,
+      invoke(3, 'get_capabilities', {}), invoke(4, 'scan_project', { projectId: 'p' }),
+      invoke(5, 'plan_migration', { reportId: 'review-1' }),
+      invoke(6, 'compare_reports', { beforeId: 'review-1', afterId: 'other' }),
+      invoke(7, 'check_policy', { reportId: 'review-1' }),
+      invoke(8, 'export_cbom', { reportId: 'review-1' })]), args);
+    assert.equal(result.status, 0, result.stderr);
+    const responses = result.messages.slice(modern ? 0 : 1);
+    assert.deepEqual(responses[0].result.tools.map(tool => tool.name), ['get_capabilities', 'scan_project']);
+    const caps = decode(responses[1]);
+    for (const key of ['reportSummaries', 'reportComparison', 'reportPolicyChecks', 'cbomExport']) {
+      assert.equal(caps[key], false);
+    }
+    assert.equal(caps.sourceScanning, true);
+    assert.equal(decode(responses[2]).status, 'available');
+    assert.deepEqual(responses.slice(3).map(message => message.error.code), Array(4).fill(-32602));
+  }
+  for (const flags of [[], ['--allow-cbom', 'review-1'], ['--policy', 'plan.json']]) {
+    const invalid = run(root, lines([init()]), ['--workspace', root, ...flags]);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+  }
+  for (const flags of [['--allow-cbom', 'review-1'], ['--policy', 'plan.json']]) {
+    const invalid = run(root, lines([init()]), [...args, ...flags]);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+  }
+});
