@@ -1117,10 +1117,23 @@ function conditionalKeyAssignments(context, key) {
       scope.statements[index + 2] !== use) return;
   const assignments = [];
   const targets = [];
-  for (let statement of [branch.thenStatement, branch.elseStatement]) {
+  const pending = [
+    { statement: branch.elseStatement, depth: 1 },
+    { statement: branch.thenStatement, depth: 1 }
+  ];
+  while (pending.length) {
+    let { statement, depth } = pending.pop();
     if (ts.isBlock(statement)) {
       if (statement.statements.length !== 1) return;
       statement = statement.statements[0];
+    }
+    if (ts.isIfStatement(statement)) {
+      if (depth >= 3 || !statement.elseStatement) return;
+      pending.push(
+        { statement: statement.elseStatement, depth: depth + 1 },
+        { statement: statement.thenStatement, depth: depth + 1 }
+      );
+      continue;
     }
     if (!ts.isExpressionStatement(statement)) return;
     const expression = statement.expression;
@@ -1130,7 +1143,7 @@ function conditionalKeyAssignments(context, key) {
     assignments.push(expression.right);
   }
   const references = recordReferences(context)?.get(symbol);
-  if (references?.length !== 4 ||
+  if (references?.length !== targets.length + 2 ||
       ![declaration.name, key, ...targets].every(node => references.includes(node))) return;
   return assignments;
 }
@@ -1142,7 +1155,8 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
     const assignments = conditionalKeyAssignments(context, key);
     if (assignments) {
       const first = generatedKeyType(context, assignments[0], role, false, 0);
-      if (first && first === generatedKeyType(context, assignments[1], role, false, 0)) return first;
+      if (first && assignments.slice(1).every(value =>
+        generatedKeyType(context, value, role, false, 0) === first)) return first;
       return;
     }
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);

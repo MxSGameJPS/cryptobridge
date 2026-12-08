@@ -358,3 +358,9 @@ CI #995 and #996 were still running when this revision was prepared; main remain
 
 CI #997 passed ten validation jobs; integrated `6d20f12` without force. CI #998 was running at preparation. This revision attributes a local uninitialized let binding only when an adjacent exhaustive if/else assigns it exactly once in each alternative and the immediately following statement consumes its sole remaining reference. Both assignments must resolve the same exact type and role. Additional statements, references, incomplete branches, nested assignment flow and derivation remain unresolved. Added positive and negative regressions; fresh CI required.
 
+
+
+## CB-02 / CB-11 nested exhaustive statement branches
+
+CI #998 was partially cancelled (eight successful, three cancelled jobs); #999 passed all eleven jobs including packaging and #1000 passed ten validation jobs. Integrated `283278b` without force. This extension follows exhaustive nested if/else and else-if statements to a maximum of three conditional levels and eight assignment leaves. Every leaf must assign the same binding exactly once and resolve the same exact key type and role. Reference counts are checked against the actual number of leaves. Missing branches, extra statements, references, divergent types and deeper trees remain unresolved. Fresh CI required.
+

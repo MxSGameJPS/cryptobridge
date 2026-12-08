@@ -406,3 +406,37 @@ test('if else key attribution rejects incomplete or ambiguous assignment flow', 
     "let key; if (key) key = " + leaf + "; else key = " + leaf + "; sign(null, message, key);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('exhaustive nested statement branches retain unanimous generated key evidence', () => {
+  const assign = (type, role) => "key = generate('" + type + "')." + role + ";";
+  const tree = (leaf, depth) => depth === 0 ? leaf : "if (flag) { " + tree(leaf, depth - 1) + " } else { " + tree(leaf, depth - 1) + " }";
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const leaf = assign(type, 'privateKey');
+    const operation = calls("let key; " + tree(leaf, 3) + " sign(null, message, key);", 'sign')[0];
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+  }
+  for (const size of ['512', '768', '1024']) {
+    const leaf = assign('ml-kem-' + size, 'publicKey');
+    const operation = calls("let key; if (a) " + leaf + " else if (b) " + leaf + " else " + leaf + " encapsulate(key);", 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+});
+
+test('nested statement branches reject incomplete or conflicting leaf assignments', () => {
+  const leaf = "key = generate('ed25519').privateKey;";
+  const tree = (depth) => depth === 0 ? leaf : "if (flag) { " + tree(depth - 1) + " } else { " + tree(depth - 1) + " }";
+  for (const branch of [
+    tree(4),
+    "if (a) " + leaf + " else if (b) " + leaf,
+    "if (a) " + leaf + " else if (b) " + leaf + " else key = externalKey;",
+    "if (a) " + leaf + " else if (b) " + leaf + " else key = generate('ml-dsa-65').privateKey;",
+    "if (a) " + leaf + " else if (b) " + leaf + " else key = generate('ed25519').publicKey;",
+    "if (a) " + leaf + " else if (b) { " + leaf + " escape(key); } else " + leaf,
+    "if (a) " + leaf + " else if (key) " + leaf + " else " + leaf
+  ]) assert.equal(calls("let key; " + branch + " sign(null, message, key);", 'sign')[0].algorithm, null, branch);
+  const source = "let key; if (a) key = generate('ml-kem-768').publicKey; else if (b) key = generate('ml-kem-768').publicKey; else key = generate('ml-kem-1024').publicKey; encapsulate(key);";
+  assert.equal(calls(source, 'encapsulate')[0].algorithm, null);
+});
