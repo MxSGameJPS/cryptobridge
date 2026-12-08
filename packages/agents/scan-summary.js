@@ -65,3 +65,37 @@ export function summarizeRestrictedScan(scan) {
     return unavailable();
   }
 }
+
+const countKeys = ['lexicalIndicators', 'staticOperations', 'unresolvedOperations',
+  'operationsWithAlternatives', 'operationsWithIncompleteAlternatives'];
+const coverageCounts = ['filesRead', 'filesParsed', 'entriesVisited', 'entriesEnumerated'];
+const coverageLists = ['skippedEntries', 'semanticSkips', 'lexicalSkips', 'excludedEntries', 'unsupportedFiles'];
+const coverageFlags = ['truncated', 'timeLimitReached', 'entryLimitReached', 'enumerationLimitReached',
+  'publicSpkiLimited', 'analysisIncomplete', 'scopeLimited'];
+const exactKeys = (value, keys) => record(value) && Object.keys(value).length === keys.length &&
+  keys.every(key => Object.hasOwn(value, key));
+
+export function validateScanSummary(value) {
+  if (!exactKeys(value, ['schemaVersion', 'status', 'outcome', 'counts', 'coverage',
+    'policyEvaluated', 'sourceSnapshotAuthenticated', 'approvalRequired', 'executionAuthorized']) ||
+    value.schemaVersion !== '1.0' || value.status !== 'available' || value.outcome !== 'inconclusive' ||
+    value.policyEvaluated !== false || value.sourceSnapshotAuthenticated !== false ||
+    value.approvalRequired !== true || value.executionAuthorized !== false) return unavailable();
+  const { counts, coverage } = value;
+  if (!exactKeys(counts, countKeys) || !countKeys.every(key => count(counts[key], maxEvidence)) ||
+    counts.unresolvedOperations > counts.staticOperations ||
+    counts.operationsWithAlternatives > counts.staticOperations ||
+    counts.operationsWithIncompleteAlternatives > counts.staticOperations ||
+    !exactKeys(coverage, [...coverageCounts, ...coverageLists, ...coverageFlags]) ||
+    !coverageCounts.every(key => count(coverage[key])) ||
+    !coverageLists.every(key => count(coverage[key], maxEntries + 1)) ||
+    !coverageFlags.every(key => boolean(coverage[key])) || coverage.scopeLimited !== true ||
+    coverage.filesParsed > coverage.filesRead || coverage.filesRead > coverage.entriesVisited ||
+    coverage.entriesVisited > coverage.entriesEnumerated) return unavailable();
+  const incomplete = coverage.truncated || coverage.timeLimitReached || coverage.entryLimitReached ||
+    coverage.enumerationLimitReached || coverage.publicSpkiLimited ||
+    coverage.filesParsed !== coverage.filesRead || coverage.skippedEntries > 0 ||
+    coverage.semanticSkips > 0 || coverage.lexicalSkips > 0;
+  if (coverage.analysisIncomplete !== incomplete) return unavailable();
+  return value;
+}
