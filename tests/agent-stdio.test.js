@@ -842,3 +842,32 @@ test('cancellation does not bypass initialization or modern version validation',
   assert.deepEqual(messages.slice(1).map(m => m.error?.code), [-32000, -32022, -32602]);
   assert.equal(calls, 0);
 });
+
+test('bytewise framing preserves multibyte text and accepts the exact frame limit', async () => {
+  const id = 'ação-雪';
+  const message = Buffer.from(JSON.stringify(rpc(id, 'ping')));
+  const padded = Buffer.concat([message, Buffer.alloc(16 * 1024 - message.length, 32)]);
+  async function* fragments() {
+    for (let i = 0; i < padded.length; i++) yield padded.subarray(i, i + 1);
+    yield Buffer.from('\n' + lines([rpc(2, 'ping'), rpc(3, 'ping')]));
+  }
+  const { output, messages } = captureOutput();
+  await serveReportProtocol(Readable.from(fragments()), output, createReportProtocol({}));
+  assert.deepEqual(messages, [id, 2, 3].map(id => ({ jsonrpc: '2.0', id, result: {} })));
+});
+
+test('fragmented frame limits reject overflow and incomplete tails without reusing stale bytes', async () => {
+  const full = Buffer.alloc(16 * 1024, 32);
+  for (const [tail, error] of [[Buffer.from('x\n'), /Frame limit/], [Buffer.alloc(0), /Incomplete frame/]]) {
+    const { output, messages } = captureOutput();
+    const chunks = [Buffer.from(lines([rpc(1, 'ping')])), full.subarray(0, 8192),
+      full.subarray(8192), tail];
+    await assert.rejects(serveReportProtocol(Readable.from(chunks), output, createReportProtocol({})), error);
+    assert.ok(messages.every(message => message.id === 1));
+  }
+  const { output, messages } = captureOutput();
+  await serveReportProtocol(Readable.from([Buffer.from(lines([rpc('longer-identifier', 'ping')]) +
+    '\n' + lines([rpc(2, 'ping')]))]), output, createReportProtocol({}));
+  assert.deepEqual(messages.map(message => message.id), ['longer-identifier', null, 2]);
+  assert.equal(messages[1].error.code, -32700);
+});

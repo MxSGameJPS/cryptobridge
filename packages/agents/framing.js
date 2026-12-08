@@ -68,7 +68,8 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
   const idleTimeoutMs = duration(options.idleTimeoutMs ?? 60000, 300000);
   const sessionTimeoutMs = duration(options.sessionTimeoutMs ?? 600000, 3600000);
   const session = new AbortController();
-  let pending = Buffer.alloc(0);
+  const pending = Buffer.alloc(frameLimit);
+  let pendingLength = 0;
   let frames = 0;
   const queue = [];
   const admittedIds = new Set();
@@ -153,19 +154,20 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
         const newline = chunk.indexOf(10, start);
         const end = newline < 0 ? chunk.length : newline;
         const length = end - start;
-        if (pending.length + length > frameLimit) throw new Error('Frame limit');
-        pending = Buffer.concat([pending, chunk.subarray(start, end)]);
+        if (pendingLength + length > frameLimit) throw new Error('Frame limit');
+        chunk.copy(pending, pendingLength, start, end);
+        pendingLength += length;
         if (newline < 0) break;
         if (++frames > sessionLimit) throw new Error('Session limit');
-        const parsed = parseFrame(pending);
-        pending = Buffer.alloc(0);
+        const parsed = parseFrame(pending.subarray(0, pendingLength));
+        pendingLength = 0;
         enqueue(parsed);
         start = newline + 1;
       }
     }
     ended = true;
     clearTimeout(idleTimer);
-    if (pending.length && !failure) stop(new Error('Incomplete frame'));
+    if (pendingLength && !failure) stop(new Error('Incomplete frame'));
   } catch (error) {
     stop(error);
   } finally {
