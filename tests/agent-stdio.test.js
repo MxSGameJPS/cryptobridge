@@ -439,12 +439,96 @@ test('stdio accepts explicit CBOM grants only for registered IDs before tool exp
   const input = lines([init(), ready, rpc(2, 'tools/list')]);
   const valid = run(root, input, [...args, '--allow-cbom', 'review-1']);
   assert.equal(valid.status, 0, valid.stderr);
-  assert.equal(valid.messages[1].result.tools.length, 4);
+  assert.equal(valid.messages[1].result.tools.length, 5);
   for (const flags of [['--allow-cbom'], ['--allow-cbom', 'unknown'],
     ['--allow-cbom', '../plan.json'], ['--allow-cbom', 'review-1', '--allow-cbom', 'review-1']]) {
     const invalid = run(root, input, [...args, ...flags]);
     assert.equal(invalid.status, 1);
     assert.equal(invalid.stdout, '');
     assert.equal(invalid.stderr.includes(root), false);
+  }
+});
+
+test('CBOM discovery and direct calls honor per-report startup grants across all revisions', async t => {
+  const root = await fixture(t);
+  await writeFile(join(root, 'after.json'), await readFile(join(root, 'plan.json')));
+  const args = ['--workspace', root, '--report', 'review-1=plan.json', '--report', 'after=after.json'];
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, name, arguments_) => modern
+      ? modernRequest(id, 'tools/call', { name, arguments: arguments_ })
+      : call(id, name, arguments_);
+    const list = modern ? modernRequest(2, 'tools/list') : rpc(2, 'tools/list');
+    const start = modern ? [] : [init(version), ready];
+    const input = lines([...start, list, invoke(3, 'get_capabilities', {}),
+      invoke(4, 'export_cbom', { reportId: 'review-1' }),
+      invoke(5, 'export_cbom', { reportId: 'after' }),
+      invoke(6, 'export_cbom', { reportId: 'unknown' }),
+      invoke(7, 'export_cbom', { reportId: '../plan.json' }),
+      invoke(8, 'export_cbom', { reportId: 'review-1', includeLocations: true }),
+      invoke(9, 'export_cbom', { reportId: 'review-1', format: 'xml' })]);
+    for (const enabled of [false, true]) {
+      const result = run(root, input, enabled ? [...args, '--allow-cbom', 'review-1'] : args);
+      assert.equal(result.status, 0, result.stderr);
+      const responses = result.messages.slice(modern ? 0 : 1);
+      const names = responses[0].result.tools.map(tool => tool.name);
+      assert.equal(names.length, enabled ? 5 : 4);
+      assert.equal(names.includes('export_cbom'), enabled);
+      assert.equal(decode(responses[1]).cbomExport, enabled);
+      if (enabled) {
+        const value = decode(responses[2]);
+        assert.equal(value.status, 'available');
+        assert.equal(value.cbom.bomFormat, 'CycloneDX');
+        assert.equal(value.cbom.specVersion, '1.6');
+        assert.equal(value.cbom.components[0].name, 'Ed25519');
+        assert.equal(value.reportAuthenticityVerified, false);
+        assert.equal(value.sourceRevalidated, false);
+        assert.equal(value.executionAuthorized, false);
+        assert.equal(responses[2].result.isError, false);
+        assert.equal(Object.hasOwn(value.cbom.components[0], 'evidence'), false);
+        assert.equal(JSON.stringify(value).includes('a'.repeat(64)), false);
+        assert.deepEqual(decode(responses[3]), decode(responses[4]));
+        assert.equal(decode(responses[3]).status, 'unavailable');
+        assert.equal(responses[3].result.isError, true);
+        assert.equal(responses[4].result.isError, true);
+        assert.deepEqual(responses.slice(5).map(m => m.error.code), [-32602, -32602, -32602]);
+      } else {
+        assert.deepEqual(responses.slice(2).map(m => m.error.code), Array(6).fill(-32602));
+        assert.equal(result.stdout.includes('Ed25519'), false);
+      }
+      assert.equal(result.stdout.includes('private-marker'), false);
+      assert.equal(result.stdout.includes(root), false);
+    }
+  }
+});
+
+test('authorized CBOM requests support shared active and queued cancellation', async () => {
+  for (const modern of [false, true]) {
+    let started;
+    const entered = new Promise(resolve => { started = resolve; });
+    let calls = 0;
+    let aborted = false;
+    const dispatch = createReportProtocol({ cbomExportEnabled: true, exportReportCbom(id, signal) {
+      calls++;
+      started();
+      return new Promise(resolve => signal.addEventListener('abort', () => {
+        aborted = true;
+        resolve({ status: 'unavailable' });
+      }, { once: true }));
+    } });
+    const input = new PassThrough();
+    const { output, messages } = captureOutput();
+    const serving = serveReportProtocol(input, output, dispatch, { sessionTimeoutMs: 10000 });
+    const invoke = id => modern ? modernRequest(id, 'tools/call', {
+      name: 'export_cbom', arguments: { reportId: 'r' }
+    }) : call(id, 'export_cbom', { reportId: 'r' });
+    input.write(lines([...(modern ? [] : [init(), ready]), invoke(2)]));
+    await entered;
+    input.end(lines([invoke(3), cancelled(3), cancelled(2),
+      modern ? modernRequest(4, 'tools/list') : rpc(4, 'ping')]));
+    await serving;
+    assert.equal(calls, 1);
+    assert.equal(aborted, true);
+    assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
   }
 });

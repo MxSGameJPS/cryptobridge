@@ -20,6 +20,10 @@ const tools = [
   { name: 'check_policy', description: 'Re-evaluate registered report evidence with the startup-selected Guardian policy. No source verdict or changes are authorized.',
     inputSchema: { type: 'object', properties: { reportId: { type: 'string', pattern: reportId.source } },
       required: ['reportId'], additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+  { name: 'export_cbom', description: 'Export a bounded CycloneDX JSON inventory for an explicitly authorized registered report. Algorithm details may be sensitive.',
+    inputSchema: { type: 'object', properties: { reportId: { type: 'string', pattern: reportId.source } },
+      required: ['reportId'], additionalProperties: false },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }
 ];
 
@@ -43,7 +47,7 @@ function validId(id) {
 
 export function isReportRequest(message) {
   return message?.method === 'tools/call' &&
-    ['plan_migration', 'compare_reports', 'check_policy'].includes(message.params?.name);
+    ['plan_migration', 'compare_reports', 'check_policy', 'export_cbom'].includes(message.params?.name);
 }
 
 export function rpcError(id, code) {
@@ -70,6 +74,8 @@ function noArgs(params) {
 }
 
 export function createReportProtocol(executor) {
+  const cbomExportEnabled = executor.cbomExportEnabled === true;
+  const availableTools = tools.filter(tool => tool.name !== 'export_cbom' || cbomExportEnabled);
   let state = 'new';
   let era;
   const ids = new Set();
@@ -118,14 +124,14 @@ export function createReportProtocol(executor) {
 
   async function dispatchTool(id, method, params, signal, modern) {
     if (method === 'tools/list') return noArgs(params)
-      ? success(id, modern ? { tools, ttlMs: 0, cacheScope: 'private' } : { tools })
+      ? success(id, modern ? { tools: availableTools, ttlMs: 0, cacheScope: 'private' } : { tools: availableTools })
       : rpcError(id, -32602);
     if (method !== 'tools/call') return rpcError(id, -32601);
     if (!allowedKeys(params, ['name', 'arguments', '_meta']) || typeof params.name !== 'string') return rpcError(id, -32602);
     const args = params.arguments === undefined ? {} : params.arguments;
     if (params.name === 'get_capabilities') {
       if (!allowedKeys(args, [])) return rpcError(id, -32602);
-      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true, reportComparison: true, reportPolicyChecks: true,
+      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true, reportComparison: true, reportPolicyChecks: true, cbomExport: cbomExportEnabled,
         sourceScanning: false, policyEditing: false, approvalRequired: true, executionAuthorized: false });
     }
     const validReportId = value => typeof value === 'string' && reportId.test(value);
@@ -134,6 +140,9 @@ export function createReportProtocol(executor) {
       execute = () => executor.readReviewSummary(args.reportId, signal);
     } else if (params.name === 'check_policy' && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
       execute = () => executor.checkReportPolicy(args.reportId, signal);
+    } else if (params.name === 'export_cbom' && cbomExportEnabled &&
+        allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
+      execute = () => executor.exportReportCbom(args.reportId, signal);
     } else if (params.name === 'compare_reports' && allowedKeys(args, ['beforeId', 'afterId']) &&
         validReportId(args.beforeId) && validReportId(args.afterId) && args.beforeId !== args.afterId) {
       execute = () => executor.compareReportSummaries(args.beforeId, args.afterId, signal);

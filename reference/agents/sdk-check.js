@@ -115,10 +115,53 @@ try {
   results.push('reject-policy-report-path');
   await assert.rejects(client.callTool({ name: 'check_policy', arguments: { reportId: 'reference-1', policyPath: 'policy.json' } }));
   results.push('reject-caller-policy-selection');
+  assert.equal(payload(await client.callTool({ name: 'get_capabilities', arguments: {} })).cbomExport, false);
+  await assert.rejects(client.callTool({ name: 'export_cbom', arguments: { reportId: 'reference-1' } }));
+  results.push('cbom-disabled');
   await client.ping();
   results.push('ping-after-errors');
   await client.close();
   results.push('close');
+  const cbomClient = new Client({ name: 'cryptobridge-cbom-reference', version: '1.0.0' });
+  const cbomTransport = new StdioClientTransport({ command: process.execPath,
+    args: [entry, '--workspace', root, '--report', 'reference-1=plan.json', '--report', 'reference-2=after.json',
+      '--allow-cbom', 'reference-1'], stderr: 'pipe' });
+  try {
+    await cbomClient.connect(cbomTransport);
+    assert.deepEqual((await cbomClient.listTools()).tools.map(tool => tool.name),
+      ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy', 'export_cbom']);
+    assert.equal(payload(await cbomClient.callTool({ name: 'get_capabilities', arguments: {} })).cbomExport, true);
+    results.push('cbom-enabled');
+    const exported = await cbomClient.callTool({ name: 'export_cbom', arguments: { reportId: 'reference-1' } });
+    const value = payload(exported);
+    assert.notEqual(exported.isError, true);
+    assert.equal(value.status, 'available');
+    assert.equal(value.cbom.bomFormat, 'CycloneDX');
+    assert.equal(value.cbom.specVersion, '1.6');
+    assert.equal(value.cbom.components[0].name, 'Ed25519');
+    assert.equal(Object.hasOwn(value.cbom.components[0], 'evidence'), false);
+    assert.equal(value.executionAuthorized, false);
+    assert.equal(value.reportAuthenticityVerified, false);
+    assert.equal(value.sourceRevalidated, false);
+    for (const marker of ['reference-private-source.js', root, snapshot.evidenceSha256, 'a'.repeat(64)]) {
+      assert.equal(JSON.stringify(exported).includes(marker), false);
+    }
+    results.push('cbom-authorized');
+    const denied = await cbomClient.callTool({ name: 'export_cbom', arguments: { reportId: 'reference-2' } });
+    const unknown = await cbomClient.callTool({ name: 'export_cbom', arguments: { reportId: 'unregistered' } });
+    assert.equal(denied.isError, true);
+    assert.equal(unknown.isError, true);
+    assert.deepEqual(payload(denied), payload(unknown));
+    assert.equal(payload(denied).status, 'unavailable');
+    results.push('cbom-denied');
+    await assert.rejects(cbomClient.callTool({ name: 'export_cbom', arguments: { reportId: '../plan.json' } }));
+    results.push('cbom-reject-path');
+    await assert.rejects(cbomClient.callTool({ name: 'export_cbom',
+      arguments: { reportId: 'reference-1', includeLocations: true } }));
+    results.push('cbom-reject-options');
+  } finally {
+    await cbomClient.close();
+  }
   const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
     revision: process.env.GITHUB_SHA ?? null, lockSha256: lock.sha256, referencePackageCount: lock.packageCount,
     checks: results, status: 'passed' };
