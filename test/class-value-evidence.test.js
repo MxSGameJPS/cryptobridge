@@ -363,3 +363,88 @@ test('constructor constants decline mutable, late, computed and unsupported impo
     assert.equal(result.valueSources,undefined);
   }
 });
+
+
+const publicBase = "class Base { algorithm; constructor(value){this.algorithm=value} }\n";
+const privateBase = "class Base { #algorithm; constructor(value){this.#algorithm=value} name(){return this.#algorithm} }\n";
+const inheritedRun = "run(){return H(this.algorithm)}";
+const inheritedReaderRun = "run(){return H(this.name())}";
+
+test('constructor inheritance resolves implicit and explicit forwarding through closed local classes', () => {
+  for (const [source, expected] of [
+    [publicBase+"class Item extends Base {"+inheritedRun+"} new Item('sha384').run();",'SHA-384'],
+    [publicBase+"class Item extends Base {constructor(a){super(a)} "+inheritedRun+"} new Item('sha512').run();",'SHA-512'],
+    [privateBase+"class Item extends Base {"+inheritedReaderRun+"} new Item('sha256').run();",'SHA-256'],
+    [privateBase+"class Middle extends Base {constructor(x){super(x)}} class Item extends Middle {"+inheritedReaderRun+
+      "} const i=new Item('md5');i.run();i.run();",'MD5'],
+    [publicBase+"class A extends Base {} class B extends A {} class C extends B {} class Item extends C {"+
+      inheritedRun+"} new Item('sha384').run();",'SHA-384'],
+    ["class Base { algorithm; label; constructor(a,b){this.label=b;this.algorithm=a} } "+
+      "class Middle extends Base {constructor(label,digest){super(digest,label)}} "+
+      "class Item extends Middle {constructor(digest,label){super(label,digest)} "+inheritedRun+
+      "} new Item('sha512',true).run();",'SHA-512'],
+    ["class Base { algorithm; label; constructor(a,b){this.label=b;this.algorithm=a} } "+
+      "class Item extends Base {constructor(label,digest){super(digest,label)} "+inheritedRun+
+      "} new Item('service','sha384').run();",'SHA-384'],
+    [publicBase+"class Item extends Base {name(){return this.algorithm} "+inheritedReaderRun+
+      "} new Item('sha384').run();",'SHA-384']
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,expected,source);
+  }
+  const typed="class Base { algorithm:string; constructor(value:string){this.algorithm=value} } "+
+    "class Item extends Base { constructor(a:string){super(a)} "+inheritedRun+"} new Item('sha384').run();";
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,'SHA-384');
+});
+
+test('inherited constructors preserve imported candidate provenance across parameter permutations', () => {
+  const source=prefix+"import { FIRST, SECOND } from './config.js';"+
+    "class Base { #algorithm; label; constructor(a,b){this.#algorithm=a;this.label=b} name(){return this.#algorithm} } "+
+    "class Item extends Base {constructor(label,digest){super(digest,label)} "+inheritedReaderRun+
+    "} const a=new Item('a',FIRST);const b=new Item('b',SECOND);a.run();b.run();";
+  const sources=new Map([['a.mjs',source],['config.js',"export const FIRST='md5';export const SECOND='sha384';"]]);
+  const result=analyzeSource('a.mjs',source,createSourceResolver(sources)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(result[0].valueSources,['config.js']);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+});
+
+test('inherited constructor inference declines open hierarchies, shadowing and non-forwarding constructors', () => {
+  const leaf=body=>"class Item extends Base {"+body+" "+inheritedRun+"} new Item('sha384').run();";
+  for (const source of [
+    'export '+publicBase+leaf(''),
+    publicBase+'export class Item extends Base {'+inheritedRun+"} new Item('sha384').run();",
+    publicBase+'escape(Base);'+leaf(''),
+    publicBase+'class Other extends Base {} '+leaf(''),
+    publicBase+'Base.prototype.algorithm="md5";'+leaf(''),
+    publicBase+leaf('algorithm;'),
+    publicBase+leaf('algorithm="md5";'),
+    publicBase+leaf("constructor(a){super('md5')}"),
+    publicBase+leaf('constructor(a){super(a);escape(this)}'),
+    publicBase+leaf('constructor(a){super(...a)}'),
+    publicBase+leaf("constructor(a='md5'){super(a)}"),
+    publicBase+leaf('constructor(a,b){super(a)}'),
+    publicBase+leaf('constructor(a){super(other)}'),
+    publicBase+leaf('constructor(a){if(flag)super(a)}'),
+    publicBase+"class Item extends Base {"+inheritedRun+"} const i=new Item('sha384');i.algorithm='md5';i.run();",
+    publicBase+"class Item extends Base {"+inheritedRun+"} new Item(dynamic).run();",
+    publicBase+"class A extends Base {} class B extends A {} class C extends B {} class D extends C {} "+
+      "class Item extends D {"+inheritedRun+"} new Item('sha384').run();",
+    privateBase+"class Item extends Base {"+inheritedReaderRun+" name(){return 'md5'}} new Item('sha384').run();",
+    privateBase+"class Item extends Base {run(){return H(this.#algorithm)}} new Item('sha384').run();",
+    "class Base { a;b; constructor(a,b){this.a=a;this.b=b} } "+
+      "class Item extends Base {constructor(a,b){super(a,a)} run(){return H(this.a)}} new Item('sha384','md5').run();",
+    "class Base { algorithm; constructor(a){this.algorithm=a;escape(this)} } "+leaf(''),
+    "class Base { algorithm; constructor(a){this.algorithm=a} run(){return 'md5'} } "+leaf('')
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
+});

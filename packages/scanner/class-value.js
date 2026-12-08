@@ -91,12 +91,12 @@ export function closedInstances(context, declaration, method, references, arity 
   return count > 0 ? instances : undefined;
 }
 
-function baseMethods(context, declaration, references) {
-  const values = new Map();
+export function closedAncestors(context, declaration, references) {
+  const ancestors = [];
   let current = declaration;
   for (let depth = 0; ; depth++) {
     const clauses = current.heritageClauses ?? [];
-    if (!clauses.length) return values;
+    if (!clauses.length) return ancestors;
     if (depth >= maxAncestors || clauses.length !== 1 ||
         clauses[0].token !== ts.SyntaxKind.ExtendsKeyword || clauses[0].types.length !== 1) return;
     const type = clauses[0].types[0];
@@ -105,13 +105,23 @@ function baseMethods(context, declaration, references) {
     if (!localClass(context, base) || base.end > current.getStart()) return;
     const refs = classReferences(context, base, references);
     if (refs?.length !== 1 || refs[0] !== type.expression) return;
-    const methods = literalMethods(base);
+    ancestors.push(base);
+    current = base;
+  }
+}
+
+function baseMethods(context, declaration, references) {
+  const ancestors = closedAncestors(context, declaration, references);
+  if (!ancestors) return;
+  const values = new Map();
+  for (const ancestor of ancestors) {
+    const methods = literalMethods(ancestor);
     if (!methods) return;
     for (const [name, value] of methods) {
       if (!values.has(name)) values.set(name, value);
     }
-    current = base;
   }
+  return values;
 }
 
 export function closedClassLiteral(context, node, references) {
