@@ -76,7 +76,7 @@ test('configured provider inference declines dynamic values, field mutations and
     "class Provider { algorithm='md5'; constructor(a){this.algorithm=a} name(){return this.algorithm} } "+consumer+"new Item(new Provider('sha384')).run();",
     "class Provider { #algorithm; constructor(a='md5'){this.#algorithm=a} name(){return this.#algorithm} } "+consumer+"new Item(new Provider('sha384')).run();",
     "class Provider { #algorithm; constructor(a){this.#algorithm=a} get name(){return this.#algorithm} } "+consumer+"new Item(new Provider('sha384')).run();",
-    configured+consumer+"class Child extends Provider {} new Item(new Child('sha384')).run();",
+    configured+consumer+"class Child extends Provider {constructor(a){super(a);escape(this)}} new Item(new Child('sha384')).run();",
     configured+consumer+"eval(code);new Item(new Provider('sha384')).run();",
     configured+consumer+"new Item(new Provider('"+'x'.repeat(129)+"')).run();"
   ]){
@@ -271,4 +271,79 @@ test('provider hierarchy inference declines open branches, dynamic overrides and
     'class C'+i+'_'+j+(j?' extends C'+i+'_'+(j-1):'')+' {name(){return "sha384"}} ').join('')).join('');
   const calls=Array.from({length:13},(_,i)=>'new Item(new C'+i+'_4()).run();').join('');
   assert.equal(operations(wide+consumer+calls)[0].algorithm,null);
+});
+
+
+test('configured provider hierarchies resolve implicit and explicit constructor forwarding', () => {
+  for(const [source, expected] of [
+    [configured+"class Child extends Provider{} "+consumer+"new Item(new Child('sha384')).run();",'SHA-384'],
+    [configured+"class Child extends Provider{constructor(a){super(a)}} "+consumer+"new Item(new Child('sha512')).run();",'SHA-512'],
+    [configured+"class Middle extends Provider{constructor(a){super(a)}} class Child extends Middle{} "+consumer+"const p=new Child('md5');const a=p;new Item(a).run();new Item(p).run();",'MD5'],
+    [multi+"class Child extends Provider{constructor(a,label){super(label,a)}} "+consumer+"new Item(new Child('sha256',true)).run();",'SHA-256'],
+    ["class Provider{algorithm;constructor(a){this.algorithm=a}} class Child extends Provider{name(){return this.algorithm}} "+consumer+"new Item(new Child('sha384')).run();",'SHA-384'],
+    [configured+"class A extends Provider{} class B extends Provider{} "+consumer+"new Item(new A('sha384')).run();new Item(new B('sha384')).run();new Item(new Provider('sha384')).run();",'SHA-384']
+  ]){
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,expected,source);
+    assert.equal(result[0].confidence,'static-call',source);
+  }
+  for(const depth of [4,5]){
+    const chain=Array.from({length:depth},(_,i)=>'class C'+i+' extends '+(i?'C'+(i-1):'Provider')+'{} ').join('');
+    const source=configured+chain+consumer+"new Item(new C"+(depth-1)+"('sha384')).run();";
+    assert.equal(operations(source)[0].algorithm,depth===4?'SHA-384':null);
+  }
+});
+
+test('configured provider branches preserve imported candidates and ordered constructor arguments', () => {
+  const hierarchy=multi+"class Modern extends Provider{constructor(a,label){super(label,a)}} class Legacy extends Provider{} ";
+  const source=prefix+"import { A,B } from './config.js';"+hierarchy+consumer+
+    "const p=new Modern(A,true);const q=new Legacy('legacy',B);const alias=p;new Item(alias).run();new Item(q).run();";
+  const files=new Map([['a.mjs',source],['config.js',"export const A='sha384';export const B='md5';"]]);
+  const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(result[0].valueSources,['config.js']);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+  files.set('a.mjs',source+'escape(Provider);');
+  const unresolved=analyzeSource('a.mjs',files.get('a.mjs'),createSourceResolver(files)).operations[0];
+  assert.equal(unresolved.algorithm,null);
+  assert.equal(unresolved.possibleAlgorithms,undefined);
+  assert.equal(unresolved.valueSources,undefined);
+});
+
+test('configured provider inheritance rejects unsupported constructors, shadowing and open references', () => {
+  const child="class Child extends Provider{} ";
+  const invoke="new Item(new Child('sha384')).run();";
+  for(const source of [
+    'export '+configured+child+consumer+invoke,
+    configured+'export '+child+consumer+invoke,
+    configured+child+consumer+invoke+'escape(Provider);',
+    configured+child+consumer+invoke+'class Other extends Provider{}',
+    configured+child+consumer+invoke+'Provider.prototype.name=other;',
+    configured+child+consumer+invoke+"new Provider('md5');",
+    configured+child+consumer+"new Item(new Child()).run();",
+    configured+child+consumer+"new Item(new Child(dynamic)).run();",
+    configured+child+consumer+"new Item(new Child('sha384',1)).run();",
+    configured+"class Child extends Provider{constructor(a){super(a);escape(this)}} "+consumer+invoke,
+    configured+"class Child extends Provider{constructor(a){super('md5')}} "+consumer+invoke,
+    configured+"class Child extends Provider{constructor(a){super(...a)}} "+consumer+invoke,
+    configured+"class Child extends Provider{constructor(a='md5'){super(a)}} "+consumer+invoke,
+    configured+"class Child extends Provider{constructor(a,b){super(a)}} "+consumer+invoke,
+    configured+"class Child extends Provider{name(){return 'md5'}} "+consumer+invoke,
+    configured+"class Child extends Provider{#algorithm;name2(){return 'md5'}} "+consumer+invoke,
+    configured+"class Child extends Provider{get label(){return 'md5'}} "+consumer+invoke,
+    "class Provider{#algorithm;constructor(a){this.#algorithm=a}} class Child extends Provider{name(){return this.#algorithm}} "+consumer+invoke,
+    "class Provider{algorithm;constructor(a){this.algorithm=a}} class Child extends Provider{algorithm='md5';name(){return this.algorithm}} "+consumer+invoke,
+    configured+child+consumer+"const p=new Child('sha384');escape(p);new Item(p).run();",
+    configured+child+consumer+'eval(code);'+invoke
+  ]){
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
 });

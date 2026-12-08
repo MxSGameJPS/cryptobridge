@@ -84,9 +84,13 @@ function selectedField(chain, argument) {
 export function constructorDigestField(context, declaration, method, argument, references) {
   const ancestors = closedAncestors(context, declaration, references);
   if (!ancestors) return;
-  const chain = [declaration, ...ancestors];
+  return constructorFieldSelection(context, [declaration, ...ancestors], method, argument);
+}
+
+export function constructorFieldSelection(context, chain, method, argument) {
   const root = chain[chain.length - 1];
   const target = selectedField(chain, argument);
+  if (target && thisField(argument)) target.owner = method.parent;
   if (!target || (target.field.startsWith('#') && target.owner !== root)) return;
   const names = new Set();
   const fields = new Set();
@@ -118,7 +122,7 @@ export function constructorDigestField(context, declaration, method, argument, r
   const assignments = constructorAssignments(context, constructor, fields);
   if (!assignments) return;
   let selected = { arity: constructor.parameters.length, index: assignments.get(target.field) };
-  for (const owner of ancestors.length ? chain.slice(0, -1).reverse() : []) {
+  for (const owner of chain.slice(0, -1).reverse()) {
     selected = forwardedIndex(context, constructors.get(owner), selected);
     if (!selected) return;
   }
