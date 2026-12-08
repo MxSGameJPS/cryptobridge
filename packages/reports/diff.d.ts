@@ -1,6 +1,7 @@
 import type { Report } from './types.js';
 export interface EvidenceChange {
   file: string; algorithm: string | null; library: string | null; method: string | null; purpose: string | null;
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   previous: number; current: number; change: number;

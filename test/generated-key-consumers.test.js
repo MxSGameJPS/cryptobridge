@@ -1,3 +1,4 @@
+import { compareReports } from '../packages/reports/diff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeSource } from '../packages/scanner/semantic.js';
@@ -60,4 +61,52 @@ test('migration does not export unrecognized or non-static parameter evidence', 
   const work = migrationWorklist({ operations, findings: [] }).operations;
   assert.ok(work.every(item => item.parameters === undefined));
   assert.ok(!JSON.stringify(work).includes('private-input'));
+});
+
+
+test('report comparison detects exact parameter transitions without treating line moves as changes', () => {
+  const report = (kem, dsa, aes, rsa) => {
+    const source = [
+      "import * as c from 'node:crypto';",
+      "c.encapsulate(c.generateKeyPairSync('ml-kem-" + kem + "').publicKey);",
+      "c.verify(null, message, c.generateKeyPairSync('ml-dsa-" + dsa + "').publicKey, signature);",
+      "c.createCipheriv('aes-" + aes + "-gcm', key, iv);",
+      "c.generateKeyPairSync('rsa', { modulusLength: " + rsa + " });"
+    ].join('\n');
+    const result = analyzeSource('fixture.mjs', source);
+    assert.equal(result.status, 'parsed');
+    return { schemaVersion: '1.1', findings: [], operations: evaluate(result.operations.filter(item => item.method !== 'generateKeyPairSync' || item.algorithm === 'RSA')) };
+  };
+  const before = report('512', '44', '128', 2048);
+  const after = report('1024', '87', '256', 3072);
+  const changes = compareReports(before, after).operationChanges;
+  assert.equal(changes.length, 8);
+  assert.deepEqual(changes.filter(item => item.current === 1).map(item => item.parameters.parameterSetIdentifier ?? String(item.parameters.modulusLength)).sort(), ['1024', '256', '3072', '87']);
+  assert.ok(changes.every(item => Math.abs(item.change) === 1));
+  assert.deepEqual(compareReports(after, { ...after, operations: after.operations.map(item => ({ ...item, line: item.line + 10 })) }).operationChanges, []);
+  const work = migrationWorklist(after).operations;
+  assert.equal(work.length, 4);
+  assert.deepEqual(work.map(item => item.parameters.parameterSetIdentifier ?? String(item.parameters.modulusLength)).sort(), ['1024', '256', '3072', '87']);
+});
+
+test('parameter evidence remains conservative across comparison and migration', () => {
+  const base = { file: 'fixture.mjs', line: 1, column: 1, library: 'node:crypto', method: 'generateKeyPairSync', purpose: 'key-generation', algorithm: 'RSA', confidence: 'static-call' };
+  const report = operation => ({ schemaVersion: '1.1', findings: [], operations: [operation] });
+  for (const operation of [
+    { ...base, parameters: { modulusLength: 65537 } },
+    { ...base, parameters: { modulusLength: -1 } },
+    { ...base, parameters: { modulusLength: '2048' } },
+    { ...base, purpose: 'signature', parameters: { modulusLength: 2048 } },
+    { ...base, confidence: 'lexical', parameters: { modulusLength: 2048 } },
+    { ...base, algorithm: 'ML-KEM', parameters: { parameterSetIdentifier: 'private-input' } }
+  ]) {
+    const { parameters, ...without } = operation;
+    assert.deepEqual(compareReports(report(without), report(operation)).operationChanges, []);
+    assert.equal(migrationWorklist(report(operation)).operations[0].parameters, undefined);
+  }
+  const known = { ...base, parameters: { modulusLength: 2048 } };
+  const changes = compareReports(report(base), report(known)).operationChanges;
+  assert.equal(changes.length, 2);
+  assert.equal(changes.find(item => item.current === 1).parameters.modulusLength, 2048);
+  assert.equal(changes.find(item => item.current === 0).parameters, undefined);
 });

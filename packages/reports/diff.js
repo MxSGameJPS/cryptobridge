@@ -1,3 +1,4 @@
+import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { readSource } from '../core/read-source.js';
 
 const fields = ['file', 'algorithm', 'library', 'method', 'purpose'];
@@ -16,7 +17,8 @@ function counts(report, section) {
       throw new Error('Invalid possible algorithm evidence');
     }
     const key = JSON.stringify([...fields.map(field => item[field] ?? null),
-      candidates, candidates.length > 0 && item.possibleAlgorithmsIncomplete === true]);
+      candidates, candidates.length > 0 && item.possibleAlgorithmsIncomplete === true,
+      section === 'operations' ? staticParameterEvidence(item) ?? null : null]);
     map.set(key, (map.get(key) ?? 0) + 1);
   }
   return map;
@@ -36,6 +38,7 @@ function compareSection(before, after, section) {
       evidence.possibleAlgorithms = parsed[fields.length];
       evidence.possibleAlgorithmsIncomplete = parsed[fields.length + 1];
     }
+    if (parsed[fields.length + 2]) evidence.parameters = parsed[fields.length + 2];
     changes.push({ ...evidence, previous, current, change: current - previous });
   }
   return changes;

@@ -376,3 +376,9 @@ CI #1001 passed eleven jobs including packaging; #1002 passed ten validation job
 
 CI #1003 passed eleven jobs including packaging; #1004 passed ten validation jobs. Integrated `b8adb59` without force. Review found that migration worklists grouped different ML-KEM and ML-DSA parameter sets together even when discovery and CBOM distinguished them. This revision retains allowlisted static parameter-set evidence in worklist items and separates groups by that evidence, without exporting arbitrary parameter values. Added cross-module regressions for policy evaluation, CBOM JSON/XML and migration, including unknown keys and invalid parameter values. Fresh CI required.
 
+
+
+## CB-11 parameter identity across report comparison and migration
+
+CI #1005 passed eleven jobs including packaging; #1006 passed ten validation jobs. Integrated `831f84b` without force. Review found that report comparisons ignored parameter-only changes and migration retained only PQ sets. This revision shares a bounded static parameter projection across CBOM, migration and report comparison, retaining recognized AES sizes, ML-KEM and ML-DSA sets, and explicit RSA generation lengths. Invalid and non-static values remain omitted. Report comparison declarations include optional parameters; lexical comparisons and location-insensitive counting remain unchanged. Added integration and negative regressions; fresh CI required.
+

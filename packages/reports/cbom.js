@@ -1,3 +1,4 @@
+import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { createHash } from 'node:crypto';
 import manifest from '../../package.json' with { type: 'json' };
 
@@ -21,14 +22,8 @@ const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521'
 
 function parameters(operation) {
   const name = operation.algorithm;
-  const value = operation.parameters?.parameterSetIdentifier;
-  const result = {};
-  if (typeof value === 'string' &&
-      (/^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB)$/.test(name) && ['128', '192', '256'].includes(value) ||
-        name === 'ML-KEM' && ['512', '768', '1024'].includes(value) ||
-        name === 'ML-DSA' && ['44', '65', '87'].includes(value))) {
-    result.parameterSetIdentifier = value;
-  }
+  const value = staticParameterEvidence(operation)?.parameterSetIdentifier;
+  const result = value === undefined ? {} : { parameterSetIdentifier: value };
   if (curves.has(name)) result.curve = curves.get(name);
   const mode = /^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB)$/.exec(name)?.[1];
   if (mode) result.mode = mode.toLowerCase();
@@ -96,9 +91,7 @@ export function toCbom(report, options = {}) {
     }
     const known = parameters(operation);
     const role = operation.algorithmRole === 'allowlist' ? 'allowlist' : 'operation';
-    const bits = operation.parameters?.modulusLength;
-    const modulusLength = name === 'RSA' && purpose === 'key-generation' &&
-      Number.isSafeInteger(bits) && bits > 0 && bits <= 65536 ? bits : undefined;
+    const modulusLength = staticParameterEvidence(operation)?.modulusLength;
     const key = JSON.stringify(modulusLength === undefined ? [name, known, purpose, role] : [name, known, purpose, role, modulusLength]);
     const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, operations: [] };
     group.operations.push(operation);

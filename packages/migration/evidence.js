@@ -1,3 +1,4 @@
+import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 
 const actions = new Map([
@@ -27,11 +28,7 @@ export function migrationWorklist(report) {
             possibleAlgorithmStatuses: operation.possibleAlgorithmStatuses
           } : {})
         } : {};
-    const parameterSet = operation.parameters?.parameterSetIdentifier;
-    const parameters = operation.confidence === 'static-call' && (
-      algorithm === 'ML-KEM' && ['512', '768', '1024'].includes(parameterSet) ||
-      algorithm === 'ML-DSA' && ['44', '65', '87'].includes(parameterSet)
-    ) ? { parameterSetIdentifier: parameterSet } : undefined;
+    const parameters = staticParameterEvidence(operation);
     const key = JSON.stringify([file, library, method, purpose, algorithm, status, risk, policyContext, candidates, parameters]);
     if (!groups.has(key)) {
       groups.set(key, {
