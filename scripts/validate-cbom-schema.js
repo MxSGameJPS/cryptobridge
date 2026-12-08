@@ -10,6 +10,8 @@ const read = async name => JSON.parse(await readFile(join(dir, name), 'utf8'));
 const ajv = new Ajv({ strict: false, validateFormats: false, allErrors: true });
 for (const name of ['spdx.schema.json', 'jsf-0.82.schema.json']) ajv.addSchema(await read(name));
 const validate = ajv.compile(await read('bom-1.6.schema.json'));
-assert.equal(validate(await read('fixture.json')), true, JSON.stringify(validate.errors));
+for (const name of ['fixture.json', 'agent-fixture.json']) {
+  assert.equal(validate(await read(name)), true, JSON.stringify(validate.errors));
+}
 assert.equal(validate({ bomFormat: 'CycloneDX', specVersion: '1.6', components: [{ type: 'not-valid' }] }), false);
 console.log('CycloneDX JSON schema: valid fixture accepted, malformed fixture rejected');

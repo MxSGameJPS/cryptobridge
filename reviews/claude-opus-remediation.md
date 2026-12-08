@@ -699,3 +699,8 @@ CI #1144 passed fourteen required jobs, 439/439 Node 24 tests, 436 Node 22 passe
 ## Locked dual-era MCP checkpoint (CB-13, CB-14)
 
 CI #1158 passed all fifteen required jobs, 454/454 Node 24 tests, 451 Node 22 passes with three skips, both fixed official SDK references (nine and 27 checks). Integrated revision 9d1da928 without force. The new internal comparison projection minimizes the existing report diff; four tests require CI before workspace and worker integration. No original finding is closed by this checkpoint; real coding-agent validation, OS isolation and broader tool coverage remain open.
+
+
+## Guardian MCP checkpoint (CB-13, CB-14)
+
+CI #1166 passed fifteen required jobs, 476/476 Node 24 tests, 473 Node 22 passes with three skips and 68 official SDK checks. Integrated 0f662de3 without force. Registered policy checks use a startup-selected validated policy and remain inconclusive without definite blocked evidence. Registration does not authenticate reports. The next CBOM projection requires explicit operator opt-in before exposure, and schema validation is pending. No original finding is closed by this checkpoint; real coding-agent validation and OS-level isolation remain open.

@@ -310,3 +310,5 @@ An internal Guardian policy projection re-evaluates bounded registered report ev
 CI #1163 passed all fifteen validations. The registered executor now prepares Guardian checks with a built-in or startup-selected workspace policy (relative JSON path, 64 KiB limit, fixed until restart). Five new executor and stdio startup regressions await CI. The MCP check_policy tool is not advertised yet.
 
 The experimental local MCP check_policy tool accepts a registered report ID and uses the startup-selected Guardian policy. No caller-selected policy, source verdict or execution authorization is provided. Two transport tests and four additional SDK checks per mode await CI. See [agent integration](doc/agents.html).
+
+CI #1166 passed all fifteen validations (476 Node 24 tests, 473 Node 22 passes with three skips and 68 official SDK checks). Revision 0f662de3 was integrated without force. A bounded internal CycloneDX 1.6 JSON CBOM projection is prepared with location and report metadata minimization, known-family restrictions and no truncation. Five new tests and a separate schema fixture require CI; explicit operator opt-in and MCP exposure remain pending.

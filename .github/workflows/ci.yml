@@ -191,6 +191,7 @@ jobs:
           npm ci --prefix "$validator" --ignore-scripts --no-audit --no-fund
           npm ls --prefix "$validator" --all
           node scripts/cbom-fixture.js > "$dir/fixture.json"
+          node scripts/agent-cbom-fixture.js > "$dir/agent-fixture.json"
           node scripts/validate-cbom-schema.js "$dir" "$validator/node_modules/ajv/dist/ajv.js"
       - name: CycloneDX CLI JSON and XML interoperability
         shell: bash
@@ -199,12 +200,14 @@ jobs:
           dir="$RUNNER_TEMP/cbom-roundtrip"
           mkdir -p "$dir"
           node scripts/cbom-fixture.js > "$dir/original.json"
+          node scripts/agent-cbom-fixture.js > "$dir/agent.json"
           image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
           docker pull "$image"
           cdx() {
             docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$dir:/data" "$image" "$@"
           }
           cdx validate --input-file /data/original.json --input-version v1_6 --fail-on-errors
+          cdx validate --input-file /data/agent.json --input-version v1_6 --fail-on-errors
           node scripts/cbom-fixture.js --xml > "$dir/native.xml"
           cdx validate --input-file /data/native.xml --input-version v1_6 --fail-on-errors
           python3 scripts/cbom-xml-projection.py "$dir/native.xml" > "$dir/native-projection.json"
