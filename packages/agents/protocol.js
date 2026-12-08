@@ -78,10 +78,12 @@ function noArgs(params) {
 }
 
 export function createReportProtocol(executor) {
-  const cbomExportEnabled = executor.cbomExportEnabled === true;
+  const reportAccessEnabled = executor.reportAccessEnabled !== false;
+  const cbomExportEnabled = reportAccessEnabled && executor.cbomExportEnabled === true;
   const projectScanEnabled = executor.projectScanEnabled === true;
   const availableTools = tools.filter(tool => (tool.name !== 'export_cbom' || cbomExportEnabled) &&
-    (tool.name !== 'scan_project' || projectScanEnabled));
+    (tool.name !== 'scan_project' || projectScanEnabled) &&
+    (reportAccessEnabled || !['plan_migration', 'compare_reports', 'check_policy'].includes(tool.name)));
   let state = 'new';
   let era;
   const ids = new Set();
@@ -137,14 +139,14 @@ export function createReportProtocol(executor) {
     const args = params.arguments === undefined ? {} : params.arguments;
     if (params.name === 'get_capabilities') {
       if (!allowedKeys(args, [])) return rpcError(id, -32602);
-      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true, reportComparison: true, reportPolicyChecks: true, cbomExport: cbomExportEnabled,
+      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: reportAccessEnabled, reportComparison: reportAccessEnabled, reportPolicyChecks: reportAccessEnabled, cbomExport: cbomExportEnabled,
         sourceScanning: projectScanEnabled, policyEditing: false, approvalRequired: true, executionAuthorized: false });
     }
     const validReportId = value => typeof value === 'string' && reportId.test(value);
     let execute;
-    if (params.name === 'plan_migration' && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
+    if (params.name === 'plan_migration' && reportAccessEnabled && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
       execute = () => executor.readReviewSummary(args.reportId, signal);
-    } else if (params.name === 'check_policy' && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
+    } else if (params.name === 'check_policy' && reportAccessEnabled && allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
       execute = () => executor.checkReportPolicy(args.reportId, signal);
     } else if (params.name === 'scan_project' && projectScanEnabled &&
         allowedKeys(args, ['projectId']) && validReportId(args.projectId)) {
@@ -152,7 +154,7 @@ export function createReportProtocol(executor) {
     } else if (params.name === 'export_cbom' && cbomExportEnabled &&
         allowedKeys(args, ['reportId']) && validReportId(args.reportId)) {
       execute = () => executor.exportReportCbom(args.reportId, signal);
-    } else if (params.name === 'compare_reports' && allowedKeys(args, ['beforeId', 'afterId']) &&
+    } else if (params.name === 'compare_reports' && reportAccessEnabled && allowedKeys(args, ['beforeId', 'afterId']) &&
         validReportId(args.beforeId) && validReportId(args.afterId) && args.beforeId !== args.afterId) {
       execute = () => executor.compareReportSummaries(args.beforeId, args.afterId, signal);
     } else return rpcError(id, -32602);
