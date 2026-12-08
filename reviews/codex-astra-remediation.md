@@ -13,14 +13,14 @@ CI #1057 validated the compound JWE implementation with 307/307 tests on Node 24
 | CX-001 | P1 | Validated in CI #1063 | RS256 to PS512 produces distinct identifiers and CBOM references, JSON/XML properties, worklist and diff changes. Test role separation and rejected metadata. Also retain simple JWE identifiers. Dynamic alternatives remain uncertain; family-level policy semantics unchanged. |
 | CX-002 | P1 | Validated in CI #1063 | Recognize Web Crypto wrapKey/unwrapKey, distinguish wrapping algorithm from imported key algorithm, preserve shadowing and unknowns. The original corpus expected one family for unwrap; the new contract explicitly records both roles. Historical corpus unchanged. |
 | CX-003 | P1 | Validated in CI #1063 | Preserve direct and peer manifest declarations without fabricated versions, distinguish lockfile resolution and library-level usage evidence. Usage is not proof of installed version or a workspace-specific binding. |
-| CX-004 | P2 | Implemented, CI pending | Only discount redundant wrapper-body uncertainty for a proven closed call set; preserve open/escaped/exported and unknown calls. |
+| CX-004 | P2 | Validated in CI #1065 | Only discount redundant wrapper-body uncertainty for a proven closed call set; preserve open/escaped/exported and unknown calls. |
 | CX-005 | P2 | Validated in CI #1063 | Report per-suite and operation availability on Node 22/24, with unknown state and explicit failures. |
 | CX-006 | P3 | Validated in CI #1063 | Installed Runtime documentation must have zero missing relative destinations; keep essential offline guidance and footprint budgets. |
-| CX-007 | P2 | Implemented, CI pending | Verifiable scanner build identity, provenance in archives, and distinct-build comparison warning. |
+| CX-007 | P2 | Validated in CI #1065 | Verifiable scanner build identity, provenance in archives, and distinct-build comparison warning. |
 
 ## Validation
 
-Added focused regressions for protocol identity across all report consumers, wrapping domains, and manifest-only migration planning. No original Codex or Claude evidence is rewritten. No new external dependencies, cryptographic primitive implementations, Runtime changes, publication or phase transition. CI results are pending for this revision.
+Added focused regressions for protocol identity across all report consumers, wrapping domains, and manifest-only migration planning. No original Codex or Claude evidence is rewritten. No new external dependencies, cryptographic primitive implementations, Runtime changes, publication or phase transition. CI #1065 passed the combined remediation branch; packaging and historical replay are separate gates.
 
 ## Combined follow-up
 
@@ -29,3 +29,9 @@ CI #1061 passed eight validation jobs; Node 24 passed 310 of 311 tests. The sole
 ## Closed local wrappers and scanner build identity
 
 CI #1063 passed ten jobs and all 312 Node 24 tests, including the five prior remediations, and the eight historical Discovery dispositions. Integrated `b788459` into main without force. Packaging for that revision is a separate gate. CX-004 retains the unresolved body operation and marks its proven closed single top-level caller using the existing symbol reference index. Only the strict CLI's redundant unresolved count excludes that body. The caller remains fully subject to policy. Exported, escaped, nested, conditionally invoked, multiple-call, dynamically valued and unsupported patterns remain conservative. No change to historical probes. CBOM and Migration continue to retain conservative body evidence. CX-007 adds a deterministic SHA-256 fingerprint of installed JavaScript package sources, package manifest and the actual TypeScript version. It requires no Git checkout and makes no attestation claim. Node/OpenSSL runtime differences and dependency byte integrity are outside the fingerprint. CBOM JSON/XML retain the build identifier, and report comparison warns on distinct or missing/invalid mixed build identities. Added regression tests and a CLI option for explicit suite probes. Fresh CI required.
+
+## Functional evidence replay
+
+CI #1065 (47983326243) passed ten validation jobs: Node 24 reported 314/314 tests; Node 22 reported 311 passes, three skips and no failures. CX-004 and CX-007 regression tests passed in both logs. The validated commit `e71f517` was fast-forwarded to main; CI #1066 is the separate package-preview gate and was still running when this entry was prepared. All seven findings have bounded implementation and regression evidence, not final independent acceptance.
+
+Run `node scripts/revalidate-codex.js <new-output-directory>` after `npm ci --ignore-scripts` on Linux with Node 22 or 24, npm and Python 3. The runner reuses the original corpus, flow, suite and Runtime link scripts, compares current output to the committed historical JSON, preserves the old corpus expectations (including the conservative class and wrapper-body records), and checks wrapping roles, JOSE identity, manifest provenance, strict gate and build fingerprint. The legacy-shape report is a derived control, not an original scanner output. The matrix archives raw outputs and comparison JSON per Node version and commit. Full original performance, coverage and external-source experiments are not repeated by this focused runner. Results for the new replay are pending CI.

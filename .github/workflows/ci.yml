@@ -24,6 +24,15 @@ jobs:
         run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Replay original Codex functional evidence
+        run: node scripts/revalidate-codex.js "$RUNNER_TEMP/codex-revalidation"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-codex-revalidation-${{ matrix.node }}-${{ github.sha }}
+          path: ${{ runner.temp }}/codex-revalidation/
+          if-no-files-found: warn
+          retention-days: 14
       - if: matrix.node == 24
         name: Yarn Classic reference lockfile
         shell: bash
