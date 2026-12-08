@@ -1,3 +1,4 @@
+import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { readSource } from '../core/read-source.js';
 
@@ -62,13 +63,11 @@ export function compareReports(before, after) {
       before.policyBaseVersion !== after.policyBaseVersion) warnings.push('Policy differs between reports');
   if (before.scannerVersion !== after.scannerVersion) warnings.push('Scanner version differs between reports');
   for (const [label, report] of [['before', before], ['after', after]]) {
-    if (!report.coverage || report.coverage.truncated || report.skipped?.length ||
-        report.semanticSkipped?.length || report.lexicalSkipped?.length ||
-        report.inventory?.warnings?.length || report.unsupportedFiles?.some(item => item.kind !== 'configuration') ||
-        report.scopeExclusions?.some(item => item.reason !== 'infrastructure')) {
+    const coverage = coverageEvidence(report);
+    if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.excludedScope) {
       warnings.push(label + ' report has incomplete or unknown coverage');
     }
-    if (report.unsupportedFiles?.some(item => item.kind === 'configuration')) {
+    if (coverage.configurationScope) {
       scopeWarnings.push(label + ' report includes configuration files without full semantic analysis');
     }
   }

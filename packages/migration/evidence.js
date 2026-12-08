@@ -1,3 +1,4 @@
+import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 
@@ -75,9 +76,8 @@ export function migrationWorklist(report) {
     location: item.location,
     action: 'Review package usage, supported upgrade paths and protocol compatibility.'
   }));
-  const incomplete = !report.coverage || report.coverage.truncated ||
-    !!report.skipped?.length || !!report.semanticSkipped?.length || !!report.inventory?.warnings?.length ||
-    !!report.unsupportedFiles?.length || !!report.scopeExclusions?.some(item => item.reason !== 'infrastructure');
+  const coverage = coverageEvidence(report);
+  const incomplete = coverage.analysisIncomplete || coverage.scopeLimited;
 
   return {
     operations,
@@ -90,7 +90,9 @@ export function migrationWorklist(report) {
         action: 'Review lockfile evidence and confirm the actual dependency path before migration.'
       }))
     } : {}),
-    incomplete: Boolean(incomplete),
+    incomplete,
+    analysisIncomplete: coverage.analysisIncomplete,
+    scopeLimited: coverage.scopeLimited,
     note: 'Review worklist only. No automatic replacements, key changes or production deployment. Priority reflects evidence and explicit policy, not vulnerability severity.'
   };
 }

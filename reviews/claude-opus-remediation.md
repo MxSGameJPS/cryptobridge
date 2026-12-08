@@ -400,3 +400,9 @@ CI #1009 passed eleven jobs including packaging; #1010 passed ten validation job
 
 CI #1011 passed eleven jobs including packaging. CI #1012 failed six jobs; the CLI integration test expected exit zero for identical reports but received two after configuration files were treated as incomplete source coverage. The failed revision was not integrated. This follow-up separates configuration-only semantic limitations into scopeWarnings, retaining warnings and exit two for unsupported source formats, lexical/semantic failures and other existing comparability limitations. Added regression coverage for configuration-only and mixed scope reports, and the real CLI exit codes. Fresh CI required for the combined revisions.
 
+
+
+## CB-07 / CB-11 shared coverage classification
+
+The configuration advisory correction (CI #1013) was still running when this revision was prepared. Shared coverage classification now separates read/analysis failures from excluded or unsupported scope and configuration-only limitations across Guardian, CBOM, Migration and report comparison. Migration keeps its conservative incomplete flag and adds analysisIncomplete and scopeLimited. The existing Guardian missing-root-manifest exception and explicit exclusion semantics remain. CBOM now accounts for lexical skips. Added cross-consumer regressions. Integration requires successful CI for the combined revisions.
+

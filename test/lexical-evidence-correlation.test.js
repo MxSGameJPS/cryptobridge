@@ -1,3 +1,5 @@
+import { toCbom } from '../packages/reports/cbom.js';
+import { coverageEvidence } from '../packages/core/coverage-evidence.js';
 import { compareReports } from '../packages/reports/diff.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -142,4 +144,30 @@ test('configuration scope advisories remain separate from incomplete source cove
   assert.deepEqual(mixed.warnings, ['after report has incomplete or unknown coverage']);
   assert.deepEqual(mixed.scopeWarnings, ['after report includes configuration files without full semantic analysis']);
   assert.deepEqual(compareReports(base, { ...configured, lexicalSkipped: [{ file: 'package.json' }] }).warnings, ['after report has incomplete or unknown coverage']);
+});
+
+
+test('coverage classification preserves analysis failures separately from limited scope', () => {
+  const base = { schemaVersion: '1.1', coverage: { truncated: false }, skipped: [], semanticSkipped: [], lexicalSkipped: [], inventory: { warnings: [] }, findings: [], operations: [] };
+  for (const [extra, incomplete, limited] of [
+    [{}, false, false],
+    [{ unsupportedFiles: [{ kind: 'configuration' }] }, false, true],
+    [{ unsupportedFiles: [{ kind: 'source-format' }] }, false, true],
+    [{ scopeExclusions: [{ reason: 'explicit' }] }, false, true],
+    [{ scopeExclusions: [{ reason: 'infrastructure' }] }, false, false],
+    [{ lexicalSkipped: [{ file: 'a.js' }] }, true, false],
+    [{ semanticSkipped: [{ file: 'a.js' }] }, true, false],
+    [{ coverage: { truncated: true } }, true, false],
+    [{ inventory: { warnings: ['No root package.json'] } }, true, false]
+  ]) {
+    const report = { ...base, ...extra };
+    const work = migrationWorklist(report);
+    assert.equal(work.analysisIncomplete, incomplete);
+    assert.equal(work.scopeLimited, limited);
+    assert.equal(work.incomplete, incomplete || limited);
+    const value = toCbom(report).properties.find(item => item.name === 'cryptobridge:coverage').value;
+    assert.equal(value, incomplete ? 'incomplete or unknown' : limited ? 'partial: excluded or unsupported sources' : 'no reported read or parse errors');
+  }
+  assert.equal(coverageEvidence({ ...base, inventory: { warnings: ['No root package.json'] } }, { ignoreMissingRootManifest: true }).analysisIncomplete, false);
+  assert.equal(coverageEvidence({ ...base, inventory: { warnings: ['No root package.json', 'other warning'] } }, { ignoreMissingRootManifest: true }).analysisIncomplete, true);
 });

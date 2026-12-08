@@ -11,6 +11,7 @@ import { plan } from '../migration/index.js';
 import { migrationWorklist } from '../migration/evidence.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
+import { coverageEvidence } from '../core/coverage-evidence.js';
 import { toCbom } from '../reports/cbom.js';
 import { toCbomXml } from '../reports/cbom-xml.js';
 import { laboratory } from '../laboratory/index.js';
@@ -81,7 +82,7 @@ try {
       ...(args.includes('--document-metadata') ? { serialNumber: 'urn:uuid:' + randomUUID(), timestamp: new Date().toISOString() } : {}) };
     if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
     else print(toCbom(report, options));
-    if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
+    if (coverageEvidence(report).analysisIncomplete) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     stage = 'report comparison';
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
@@ -110,12 +111,12 @@ try {
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
     const unresolved = operations.filter(item => item.algorithm === null || item.status === 'unknown');
     const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
-    const unreviewedScope = result.unsupportedFiles.some(item => item.kind === 'source-format') ||
-      result.scopeExclusions.some(item => ['generated-directory', 'symbolic-link'].includes(item.reason));
+    const coverage = coverageEvidence({ ...result, inventory: dependencies }, {
+      ignoreMissingRootManifest: command === 'check'
+    });
+    const unreviewedScope = coverage.unsupportedSource || coverage.unreviewedExclusion;
     const scopeLimited = Boolean(result.scopeExclusions.length || result.unsupportedFiles.length);
-    const incomplete = Boolean((command === 'check' && unreviewedScope) || result.skipped.length || result.semanticSkipped.length ||
-      result.coverage.truncated || dependencies.warnings.some(warning =>
-        command !== 'check' || warning !== 'No root package.json'));
+    const incomplete = coverage.analysisIncomplete || (command === 'check' && unreviewedScope);
     const report = {
       schemaVersion: '1.1',
       scannerVersion: manifest.version,

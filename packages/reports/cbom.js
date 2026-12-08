@@ -1,3 +1,4 @@
+import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { createHash } from 'node:crypto';
 import manifest from '../../package.json' with { type: 'json' };
@@ -59,6 +60,7 @@ export function toCbom(report, options = {}) {
   const serialNumber = options.serialNumber;
   if (timestamp !== undefined && (typeof timestamp !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(timestamp) || !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString() !== timestamp)) throw new Error('Invalid CBOM timestamp');
   if (serialNumber !== undefined && (typeof serialNumber !== 'string' || !/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(serialNumber))) throw new Error('Invalid CBOM serial number');
+  const coverage = coverageEvidence(report);
   const groups = new Map();
   let unresolved = 0;
   let unsigned = 0;
@@ -149,12 +151,10 @@ export function toCbom(report, options = {}) {
         { name: 'cryptobridge:possible-algorithm-counts', value: JSON.stringify(Object.fromEntries([...possibleCounts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) },
         { name: 'cryptobridge:partial-alternative-operations', value: String(partiallyKnown) }
       ] : []),
-      { name: 'cryptobridge:coverage', value: report.coverage &&
-        report.coverage.truncated === false &&
-        Array.isArray(report.skipped) && !report.skipped.length &&
-        Array.isArray(report.semanticSkipped) && !report.semanticSkipped.length &&
-        Array.isArray(report.inventory?.warnings) && !report.inventory.warnings.length
-        ? report.unsupportedFiles?.length || report.scopeExclusions?.some(item => item.reason !== 'infrastructure')
+      { name: 'cryptobridge:coverage', value: !coverage.analysisIncomplete &&
+        Array.isArray(report.skipped) && Array.isArray(report.semanticSkipped) &&
+        Array.isArray(report.inventory?.warnings)
+        ? coverage.scopeLimited
           ? 'partial: excluded or unsupported sources' : 'no reported read or parse errors'
         : 'incomplete or unknown' }
     ]
