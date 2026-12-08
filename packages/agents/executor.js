@@ -2,6 +2,7 @@ import { Worker } from 'node:worker_threads';
 import { performance } from 'node:perf_hooks';
 import { registerReportWorkspace, readOperatorPolicy, unavailable } from './workspace.js';
 
+import { validateScanSummary } from './scan-summary.js';
 import { registerProjectWorkspace } from './projects.js';
 import { verifyDirectory } from '../core/read-source.js';
 
@@ -29,7 +30,7 @@ export function runReportWorker(entry, data, timeoutMs, signal) {
   return runWorker(entry, data, timeoutMs, signal, reportLimits);
 }
 
-function runWorker(entry, data, timeoutMs, signal, resourceLimits) {
+function runWorker(entry, data, timeoutMs, signal, resourceLimits, validate = value => value) {
   if (signal?.aborted) return Promise.resolve(unavailable());
   const deadline = performance.now() + timeoutMs;
   return new Promise(resolve => {
@@ -63,7 +64,7 @@ function runWorker(entry, data, timeoutMs, signal, resourceLimits) {
     if (signal?.aborted) terminate();
     worker.on('message', message => {
       messages++;
-      result = messages === 1 ? decode(message) : unavailable();
+      result = messages === 1 ? validate(decode(message)) : unavailable();
     });
     worker.on('messageerror', () => { failed = true; });
     worker.on('error', () => { failed = true; });
@@ -113,7 +114,7 @@ export async function createReportExecutor(root, options) {
     active = true;
     try {
       return scan
-        ? await runWorker(scanEntry, { workspace: scope, project: data.project }, scanTimeoutMs, signal, scanLimits)
+        ? await runWorker(scanEntry, { workspace: scope, project: data.project }, scanTimeoutMs, signal, scanLimits, validateScanSummary)
         : await runReportWorker(workerEntry, { scope, ...data }, timeoutMs, signal);
     } finally {
       active = false;
