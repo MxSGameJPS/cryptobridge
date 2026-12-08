@@ -18,7 +18,7 @@ const primitives = new Map([
 
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
-  'encryption', 'decryption', 'key-management', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
+  'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1']]);
 
 function parameters(operation) {
@@ -96,15 +96,17 @@ export function toCbom(report, options = {}) {
     const parameterEvidence = staticParameterEvidence(operation);
     const modulusLength = parameterEvidence?.modulusLength;
     const jweSuite = parameterEvidence?.jweSuite;
+    const joseAlgorithm = parameterEvidence?.joseAlgorithm;
     const identity = modulusLength === undefined ? [name, known, purpose, role] : [name, known, purpose, role, modulusLength];
     if (jweSuite) identity.push(jweSuite);
+    if (joseAlgorithm) identity.push(joseAlgorithm);
     const key = JSON.stringify(identity);
-    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, operations: [] };
+    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, operations: [] };
     group.operations.push(operation);
     groups.set(key, group);
   }
   const components = [...groups.keys()].sort().map(key => {
-    const { name, known, purpose, role, modulusLength, jweSuite, operations } = groups.get(key);
+    const { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, operations } = groups.get(key);
     const properties = [
       { name: 'cryptobridge:evidence-kind', value: 'static-call' },
       { name: 'cryptobridge:identity-resolution', value: 'algorithm-family-and-known-context' },
@@ -113,12 +115,13 @@ export function toCbom(report, options = {}) {
     ];
     if (modulusLength !== undefined) properties.push({ name: 'cryptobridge:rsa-modulus-length-bits', value: String(modulusLength) });
     if (jweSuite) properties.push({ name: 'cryptobridge:jwe-suite', value: jweSuite });
+    if (joseAlgorithm) properties.push({ name: 'cryptobridge:jose-algorithm', value: joseAlgorithm });
     if (role === 'allowlist') properties.push({ name: 'cryptobridge:allowlist-count', value: String(operations.length) });
     let primitive = primitives.get(name);
     if (name === 'RSA' || curves.has(name)) {
       if (['signature', 'verification'].includes(purpose)) primitive = 'signature';
       else if (curves.has(name) && purpose === 'key-agreement') primitive = 'key-agree';
-      else if (name === 'RSA' && ['encryption', 'decryption', 'key-management'].includes(purpose)) primitive = 'pke';
+      else if (name === 'RSA' && ['encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap'].includes(purpose)) primitive = 'pke';
     }
     const algorithmProperties = { ...(primitive ? { primitive } : {}), ...known };
     const locations = options.includeLocations ? occurrences(operations) : [];

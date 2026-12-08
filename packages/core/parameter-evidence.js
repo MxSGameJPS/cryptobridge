@@ -1,10 +1,20 @@
 import { jweSuiteComponents } from './jwe-evidence.js';
+import { joseFamily } from './jose-evidence.js';
 
 export function staticParameterEvidence(operation) {
   if (operation?.confidence !== 'static-call') return;
   const name = operation.algorithm;
   const value = operation.parameters?.parameterSetIdentifier;
   const suite = operation.parameters?.jweSuite;
+  const identifier = operation.parameters?.joseAlgorithm;
+  const library = operation.library;
+  const purpose = operation.purpose;
+  const domain = purpose === 'key-management' ? 'key' :
+    ['encryption', 'decryption'].includes(purpose) ? 'content' : undefined;
+  const permitted = library === 'jose' && (domain || ['signature', 'verification', 'key-generation', 'key-import'].includes(purpose)) ||
+    library === 'jsonwebtoken' && ['signature', 'verification'].includes(purpose);
+  const jose = permitted && typeof identifier === 'string' && joseFamily(identifier, domain) === name &&
+    typeof name === 'string' ? { joseAlgorithm: identifier } : {};
   if (operation.library === 'jose' && typeof suite === 'string') {
     const component = jweSuiteComponents(suite, operation.purpose)?.find(item =>
       item.algorithm === name && item.parameters.parameterSetIdentifier === value);
@@ -14,8 +24,9 @@ export function staticParameterEvidence(operation) {
     /^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB|KW)$/.test(name) && ['128', '192', '256'].includes(value) ||
     name === 'ML-KEM' && ['512', '768', '1024'].includes(value) ||
     name === 'ML-DSA' && ['44', '65', '87'].includes(value)
-  )) return { parameterSetIdentifier: value };
+  )) return { parameterSetIdentifier: value, ...jose };
   const bits = operation.parameters?.modulusLength;
   if (name === 'RSA' && operation.purpose === 'key-generation' &&
       Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits };
+  if (jose.joseAlgorithm) return jose;
 }

@@ -6,7 +6,7 @@ const allowed = new Set(['review', 'verify-context', 'blocked']);
 const risks = new Set(['high', 'elevated', 'context-dependent', 'unknown']);
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
-  'encryption', 'decryption', 'key-management', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
+  'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 
 function record(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

@@ -370,3 +370,49 @@ test('compound JWE projection rejects malformed suites, wrong domains and unveri
     assert.ok(!bom.components[0].properties.some(p => p.name === 'cryptobridge:jwe-suite'));
   }
 });
+
+
+test('CX-001 preserves distinct JOSE identifiers across all report consumers', () => {
+  const make = alg => ({ schemaVersion: '1.1', findings: [], operations: evaluate(analyze(
+    "import { CompactSign } from 'jose'; new CompactSign(data).setProtectedHeader({alg:'" + alg + "'}).sign(key);"
+  )) });
+  const before = make('RS256'), after = make('PS512');
+  assert.equal(before.operations[0].algorithm, 'RSA');
+  assert.equal(after.operations[0].algorithm, 'RSA');
+  assert.equal(before.operations[0].parameters.joseAlgorithm, 'RS256');
+  assert.equal(after.operations[0].parameters.joseAlgorithm, 'PS512');
+  const oldBom = toCbom(before), newBom = toCbom(after);
+  assert.notEqual(oldBom.components[0]['bom-ref'], newBom.components[0]['bom-ref']);
+  assert.ok(newBom.components[0].properties.some(p => p.name === 'cryptobridge:jose-algorithm' && p.value === 'PS512'));
+  assert.match(toCbomXml(after), /cryptobridge:jose-algorithm">PS512</);
+  assert.notDeepEqual(migrationWorklist(before).operations, migrationWorklist(after).operations);
+  assert.deepEqual(new Set(compareReports(before, after).operationChanges.map(x => x.parameters.joseAlgorithm)), new Set(['RS256', 'PS512']));
+  const mixed = analyze(jwt + "jwt.sign(p,k,{algorithm:'RS256'}); jwt.verify(t,k,{algorithms:['RS256','PS512']});");
+  assert.deepEqual(mixed.map(x => x.parameters.joseAlgorithm), ['RS256','RS256','PS512']);
+  assert.deepEqual(mixed.map(x => x.algorithmRole), [undefined,'allowlist','allowlist']);
+  assert.equal(toCbom({schemaVersion:'1.1',operations:mixed}).components.length, 3);
+  for (const [a,b] of [['HS256','HS512'],['RS256','RS512'],['PS256','PS512']]) {
+    assert.equal(compareReports(make(a),make(b)).operationChanges.length, 2);
+  }
+  for (const op of [
+    {...before.operations[0], parameters:{joseAlgorithm:'HS256'}},
+    {...before.operations[0], library:'node:crypto'},
+    {...before.operations[0], purpose:'hash'},
+    {...before.operations[0], parameters:{joseAlgorithm:'rs256'}}
+  ]) {
+    assert.ok(!toCbom({schemaVersion:'1.1',operations:[op]}).components[0].properties.some(p=>p.name==='cryptobridge:jose-algorithm'));
+  }
+});
+
+test('CX-001 distinguishes simple JWE algorithm identifiers and preserves domain separation', () => {
+  const make = alg => ({schemaVersion:'1.1',findings:[],operations:analyze(
+    "import { CompactEncrypt } from 'jose'; new CompactEncrypt(p).setProtectedHeader({alg:'"+alg+"',enc:'A128GCM'}).encrypt(k);"
+  )});
+  const before=make('RSA-OAEP'), after=make('RSA-OAEP-256');
+  assert.equal(before.operations[0].algorithm,'RSA');
+  assert.equal(after.operations[0].parameters.joseAlgorithm,'RSA-OAEP-256');
+  assert.equal(after.operations[1].parameters.joseAlgorithm,'A128GCM');
+  assert.equal(compareReports(before,after).operationChanges.length,2);
+  assert.notDeepEqual(toCbom(before),toCbom(after));
+  assert.deepEqual(make('RS256').operations.map(x=>x.algorithm),[null,'AES-GCM']);
+});

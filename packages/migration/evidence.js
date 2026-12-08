@@ -12,6 +12,8 @@ const actions = new Map([
   ['key-generation', 'Identify consumers, key storage, rotation and required key formats.'],
   ['key-import', 'Verify key provenance, permitted usage and format compatibility.'],
   ['key-management', 'Review key establishment or wrapping, recipient compatibility, key lifecycle and the content encryption protocol.'],
+  ['key-wrap', 'Review wrapping key custody, algorithm parameters and recipient key recovery.'],
+  ['key-unwrap', 'Review wrapping key custody, accepted formats and the imported key algorithm.'],
   ['hash', 'Determine whether the digest protects security or serves a non-security purpose.'],
   ['mac', 'Review the MAC construction, key lifecycle and protocol compatibility.'],
   ['encryption', 'Review the protocol, authenticated encryption requirements and nonce handling.'],
@@ -74,11 +76,23 @@ export function migrationWorklist(report) {
   }
   const lexicalContexts = [...lexicalGroups.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([, item]) => item);
-  const dependencies = (report.inventory?.resolved ?? []).map(item => ({
-    name: item.name,
-    location: item.location,
-    action: 'Review package usage, supported upgrade paths and protocol compatibility.'
-  }));
+  const usedLibraries = new Set((report.operations ?? [])
+    .filter(item => item.confidence === 'static-call').map(item => item.library));
+  const dependencies = [
+    ...(report.inventory?.resolved ?? []).map(item => ({
+      name: item.name, location: item.location,
+      ...(typeof item.version === 'string' ? { version: item.version } : {}),
+      source: 'lockfile-resolution', usageDetected: usedLibraries.has(item.name),
+      action: 'Review package usage, supported upgrade paths and protocol compatibility.'
+    })),
+    ...(report.inventory?.dependencies ?? []).map(item => ({
+      name: item.name, range: item.range, section: item.section,
+      ...(item.workspace ? { workspace: item.workspace } : {}),
+      location: item.workspace ? item.workspace + '/package.json' : 'package.json',
+      source: 'manifest', usageDetected: usedLibraries.has(item.name),
+      action: 'Confirm dependency placement, installed version and usage before planning changes.'
+    }))
+  ];
   const coverage = coverageEvidence(report);
   const incomplete = coverage.analysisIncomplete || coverage.scopeLimited;
 

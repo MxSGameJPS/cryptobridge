@@ -3,15 +3,9 @@ import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
+import { joseFamily } from '../core/jose-evidence.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
-const joseAlgorithms = new Map([
-  ['none', 'none'], ['HS256', 'HMAC'], ['HS384', 'HMAC'], ['HS512', 'HMAC'],
-  ['ES256', 'P-256'], ['ES384', 'P-384'], ['ES512', 'P-521'],
-  ['RS256', 'RSA'], ['RS384', 'RSA'], ['RS512', 'RSA'],
-  ['PS256', 'RSA'], ['PS384', 'RSA'], ['PS512', 'RSA'],
-  ['Ed25519', 'Ed25519']
-]);
 const algorithms = new Map([
   ['es256', 'P-256'], ['p-256', 'P-256'], ['prime256v1', 'P-256'], ['secp256r1', 'P-256'],
   ['rsa', 'RSA'], ['rsa-pss', 'RSA'], ['rs256', 'RSA'], ['rs384', 'RSA'], ['rs512', 'RSA'],
@@ -720,15 +714,10 @@ function concatenateStrings(left, right, state) {
 
 function familyOf(raw, binding, jweKind) {
   if (typeof raw !== 'string') return;
-  if (jweKind === 'key') {
-    if (['RSA-OAEP', 'RSA-OAEP-256'].includes(raw)) return 'RSA';
-    if (/^A(?:128|192|256)KW$/.test(raw)) return 'AES-KW';
-    if (/^A(?:128|192|256)GCMKW$/.test(raw)) return 'AES-GCM';
-    return;
-  }
-  if (jweKind === 'content') return /^A(?:128|192|256)GCM$/.test(raw) ? 'AES-GCM' : undefined;
-  if (binding?.library === 'jsonwebtoken' || binding?.library === 'jose') {
-    return joseAlgorithms.get(raw);
+  if (binding?.library === 'jsonwebtoken' || binding?.library === 'jose') return joseFamily(raw, jweKind);
+  if (binding?.webWrapping) {
+    return new Map([['aes-kw', 'AES-KW'], ['aes-cbc', 'AES-CBC'], ['aes-gcm', 'AES-GCM'],
+      ['aes-ctr', 'AES-CTR'], ['rsa-oaep', 'RSA']]).get(raw.toLowerCase());
   }
   const name = raw.toLowerCase();
   let family = algorithms.get(name);
@@ -763,6 +752,7 @@ function algorithmEvidence(raw, binding, jweKind) {
     const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
     const pq = /^ml-(kem|dsa)-(512|768|1024|44|65|87)$/.exec(name);
     const parameters = {};
+    if (binding?.library === 'jose' || binding?.library === 'jsonwebtoken') parameters.joseAlgorithm = raw;
     const jweSize = jweKind && /^A(128|192|256)(?:KW|GCM|GCMKW)$/.exec(raw);
     if (jweSize && ['AES-KW', 'AES-GCM'].includes(algorithm)) parameters.parameterSetIdentifier = jweSize[1];
     if (aes && algorithm === 'AES-' + aes[2].toUpperCase()) parameters.parameterSetIdentifier = aes[1];
@@ -978,6 +968,9 @@ function verificationAllowlist(context, argument, field = 'algorithms') {
 function argumentsFor(context, binding, args) {
   const operation = operationArguments(context, binding, args);
   if (operation && args.some(ts.isSpreadElement)) {
+    if (binding.library === 'webcrypto' && ['wrapKey', 'unwrapKey'].includes(binding.method)) {
+      return { ...operation, values: operation.values.map(value => ({ ...value, argument: undefined })) };
+    }
     return { ...operation, values: operation.values.some(value => value?.jweKind)
       ? [...new Map(operation.values.map(value => [value.jweKind, { jweKind: value.jweKind, purpose: value.purpose }])).values()]
       : [undefined] };
@@ -994,6 +987,13 @@ function argumentsFor(context, binding, args) {
 function operationArguments(context, binding, args) {
   const { library, method } = binding;
   if (library === 'webcrypto') {
+    if (method === 'wrapKey' || method === 'unwrapKey') {
+      const purpose = method === 'wrapKey' ? 'key-wrap' : 'key-unwrap';
+      return { purpose, values: [
+        { argument: args[3], field: 'name', allowString: true, purpose, webWrapping: true },
+        ...(method === 'unwrapKey' ? [{ argument: args[4], field: 'name', allowString: true, purpose: 'key-import' }] : [])
+      ] };
+    }
     const positions = { digest: ['hash', 0], generateKey: ['key-generation', 0],
       sign: ['signature', 0], verify: ['verification', 0], encrypt: ['encryption', 0],
       decrypt: ['decryption', 0], deriveBits: ['key-derivation', 0], deriveKey: ['key-derivation', 0],
@@ -1573,8 +1573,8 @@ function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues
         } finally {
           state.sources = previousSources;
         }
-        const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
-        if (value?.jweKind) evidence.purpose = value.purpose;
+        const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : binding, value?.jweKind);
+        if (value?.purpose) evidence.purpose = value.purpose;
         return {
           ...evidence,
           ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && sources.length
@@ -1759,8 +1759,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           if (lookup?.expired?.()) return { operations, status: 'time-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
-          const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
-          if (value?.jweKind) evidence.purpose = value.purpose;
+          const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : binding, value?.jweKind);
+          if (value?.purpose) evidence.purpose = value.purpose;
           if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
             const keyEvidence = generatedKeyEvidence(context, binding, node);
             if (keyEvidence) Object.assign(evidence, keyEvidence);

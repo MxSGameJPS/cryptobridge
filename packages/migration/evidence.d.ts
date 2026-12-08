@@ -1,4 +1,5 @@
 import type { FileRole, LexicalContext } from '../scanner/index.js';
+import type { DependencyKind } from '../inventory/graph.js';
 import type { Report } from '../reports/types.js';
 import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk } from '../policy/index.js';
 export interface OperationReview {
@@ -7,7 +8,7 @@ export interface OperationReview {
   risk?: FamilyRisk;
   policyContext?: string;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
@@ -17,7 +18,10 @@ export interface OperationReview {
 export interface MigrationWorklist {
   operations: OperationReview[]; lexicalOnly: string[];
   lexicalContexts: { algorithm: string; context: LexicalContext; fileRole: FileRole | 'unknown'; count: number }[];
-  dependencies: { name: string; location: string; action: string }[];
+  dependencies: (
+    { name: string; location: string; version?: string; source: 'lockfile-resolution'; usageDetected: boolean; action: string } |
+    { name: string; range: string; section: DependencyKind; workspace?: string; location: string; source: 'manifest'; usageDetected: boolean; action: string }
+  )[];
   lockfilePackages?: { name: string; version: string; file: 'yarn.lock' | 'pnpm-lock.yaml' | 'bun.lock'; action: string }[];
   incomplete: boolean; analysisIncomplete: boolean; scopeLimited: boolean; note: string;
 }
