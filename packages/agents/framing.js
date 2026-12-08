@@ -46,7 +46,10 @@ async function writeResponse(output, response, signal) {
   const line = JSON.stringify(response) + '\n';
   if (Buffer.byteLength(line, 'utf8') > responseLimit) throw new Error('Response limit');
   await new Promise((resolve, reject) => {
-    const abort = () => reject(new Error('Transport stopped'));
+    const abort = () => {
+      signal.removeEventListener('abort', abort);
+      reject(new Error('Transport stopped'));
+    };
     signal.addEventListener('abort', abort, { once: true });
     try {
       output.write(line, error => {
@@ -131,7 +134,10 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
   }
 
   const totalTimer = setTimeout(() => stop(new Error('Session deadline')), sessionTimeoutMs);
+  const outputClosed = () => stop(new Error('Output closed'));
   output.on('error', stop);
+  output.on('close', outputClosed);
+  if (output.destroyed || output.closed || output.writableEnded) outputClosed();
   idle();
   try {
     for await (const raw of input) {
@@ -162,6 +168,7 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
     clearTimeout(totalTimer);
     clearTimeout(idleTimer);
     output.removeListener('error', stop);
+    output.removeListener('close', outputClosed);
   }
   if (failure) throw failure;
 }

@@ -671,3 +671,64 @@ test('source-only stdio advertises only capabilities and scanning in every revis
     assert.equal(invalid.stdout, '');
   }
 });
+
+test('closed output stops an idle session without waiting for the session deadline', async () => {
+  const input = new PassThrough();
+  const { output } = captureOutput();
+  const serving = serveReportProtocol(input, output, createReportProtocol({}),
+    { idleTimeoutMs: 10000, sessionTimeoutMs: 15000 });
+  const rejected = assert.rejects(serving, /Output closed/);
+  output.destroy();
+  await rejected;
+  assert.equal(input.destroyed, true);
+  assert.equal(output.listenerCount('close'), 0);
+});
+
+test('closed output cancels active report work and discards queued work', async () => {
+  const input = new PassThrough();
+  const { output, messages } = captureOutput();
+  let start;
+  const started = new Promise(resolve => { start = resolve; });
+  let calls = 0;
+  let aborted = false;
+  const dispatch = createReportProtocol({ readReviewSummary(id, signal) {
+    calls++;
+    return new Promise(resolve => {
+      signal.addEventListener('abort', () => {
+        aborted = true;
+        resolve({ status: 'unavailable' });
+      }, { once: true });
+      start();
+    });
+  } });
+  const serving = serveReportProtocol(input, output, dispatch,
+    { idleTimeoutMs: 10000, sessionTimeoutMs: 15000 });
+  const rejected = assert.rejects(serving, /Output closed/);
+  input.write(lines([init(), ready, call(2, 'plan_migration', { reportId: 'r' }),
+    call(3, 'plan_migration', { reportId: 'r' })]));
+  await started;
+  output.destroy();
+  await rejected;
+  assert.equal(aborted, true);
+  assert.equal(calls, 1);
+  assert.deepEqual(messages.map(m => m.id), [1]);
+  assert.equal(input.destroyed, true);
+});
+
+test('closed output interrupts a pending write and rejects a preclosed stream', async () => {
+  const input = new PassThrough();
+  let start;
+  const started = new Promise(resolve => { start = resolve; });
+  const output = new Writable({ write() { start(); } });
+  const serving = serveReportProtocol(input, output, createReportProtocol({}),
+    { idleTimeoutMs: 10000, sessionTimeoutMs: 15000 });
+  const rejected = assert.rejects(serving, /Output closed/);
+  input.write(lines([init()]));
+  await started;
+  output.destroy();
+  await rejected;
+  assert.equal(input.destroyed, true);
+  const closed = new PassThrough();
+  closed.destroy();
+  await assert.rejects(serveReportProtocol(Readable.from([]), closed, createReportProtocol({})), /Output closed/);
+});

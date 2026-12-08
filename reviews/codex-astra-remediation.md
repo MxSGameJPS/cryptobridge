@@ -85,3 +85,7 @@ Zero-argument local providers may now inherit literal-return methods across a cl
 
 
 Configured local providers now support inherited constructors and explicit super calls that forward each required argument exactly once, including reordered arguments. The selected reader may be inherited or declared in the concrete class; a native private field must be read in its declaring class. The provider graph uses the same complete reference accounting as literal hierarchies, while field and constructor validation reuse the existing constructor resolver. Up to four ancestors, eight constructor parameters, 64 graph classes and two final string candidates remain supported. Duplicate member names across configured hierarchies, derived fields, arbitrary constructor bodies, dynamic values and unaccounted class references remain unresolved. CI is pending for this extension.
+
+## Phase 1 acceptance scope
+
+The seven Codex findings CX-001 through CX-007 have bounded remediations recorded in the original register and validated in CI #1063/#1065, with the focused historical replay passing 40/40 comparisons per Node version in CI #1069. Both original reviews (16 Claude findings and seven Codex findings) now form the Phase 1 acceptance register. Reconcile each against current pinned evidence and regression results, record residual limitations and distinguish engineering validation from new independent acceptance. Historical observations remain unchanged.
