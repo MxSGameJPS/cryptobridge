@@ -81,6 +81,8 @@ for (const mode of ['opaque', 'literal', 'malformed']) {
     assert.equal(metrics.coverage.resolver.publicSpkiAttempts, mode === 'opaque' ? 0 : publicKeyFiles * 64);
     assert.equal(metrics.coverage.resolver.publicSpkiContextLimitHits, mode === 'opaque' ? 0 : publicKeyFiles * 8);
     assert.equal(metrics.coverage.resolver.publicSpkiScanLimitHits, 0);
+    assert.equal(metrics.coverage.resolver.publicSpkiParserCalls, mode === 'opaque' ? 0 : 1);
+    assert.equal(metrics.coverage.resolver.publicSpkiMemoHits, mode === 'opaque' ? 0 : publicKeyFiles * 64 - 1);
     assert.equal(metrics.coverage.truncated, false);
     assert.deepEqual(metrics.semanticReasons, []);
     assert.ok(metrics.jsonBytes < 4 * 1024 * 1024);

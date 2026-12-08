@@ -28,7 +28,7 @@ export interface Coverage {
   entryLimitReached?: boolean;
   entriesEnumerated?: number;
   enumerationLimitReached?: boolean;
-  resolver?: { contextsBuilt: number; contextHits: number; literalHits: number; literalEntries: number; peakCachedContexts: number; publicSpkiAttempts?: number; publicSpkiContextLimitHits?: number; publicSpkiScanLimitHits?: number };
+  resolver?: { contextsBuilt: number; contextHits: number; literalHits: number; literalEntries: number; peakCachedContexts: number; publicSpkiAttempts?: number; publicSpkiContextLimitHits?: number; publicSpkiScanLimitHits?: number; publicSpkiParserCalls?: number; publicSpkiMemoHits?: number; publicSpkiMemoEntries?: number };
 }
 export interface ScanResult {
   findings: Finding[];

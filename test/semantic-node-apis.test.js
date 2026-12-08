@@ -277,6 +277,8 @@ test('public SPKI scan budget survives source context eviction without dropping 
   }
   assert.equal(resolved, 4096);
   assert.equal(lookup.statistics().publicSpkiAttempts, 4096);
+  assert.equal(lookup.statistics().publicSpkiParserCalls, 1);
+  assert.equal(lookup.statistics().publicSpkiMemoHits, 4095);
   assert.equal(lookup.statistics().publicSpkiContextLimitHits, 64);
   assert.equal(lookup.statistics().publicSpkiScanLimitHits, 65);
   assert.ok(lookup.statistics().peakCachedContexts <= 16);
@@ -288,4 +290,27 @@ test('public SPKI scan budget survives source context eviction without dropping 
   const fresh = createSourceResolver(new Map([['key0.mjs', source]]));
   assert.equal(analyzeSource('key0.mjs', source, fresh).operations.filter(item => item.algorithm === 'Ed25519').length, 64);
   assert.equal(fresh.statistics().publicSpkiAttempts, 64);
+});
+
+
+test('SPKI memoization isolates encoding and input, caches unknown results and bounds retained entries', () => {
+  const lookup = createSourceResolver(new Map());
+  const { publicKey } = generateKeyPairSync('ed25519');
+  const der = publicKey.export({ format: 'der', type: 'spki' }).toString('hex');
+  assert.equal(lookup.memoPublicSpki(der, 'hex'), 'ed25519');
+  assert.equal(lookup.memoPublicSpki(der, 'base64'), undefined);
+  assert.equal(lookup.memoPublicSpki(der, 'hex'), 'ed25519');
+  assert.equal(lookup.memoPublicSpki(der, 'base64'), undefined);
+  for (let index = 0; index < 256; index++) {
+    assert.equal(lookup.memoPublicSpki('invalid-' + index, 'pem'), undefined);
+  }
+  assert.equal(lookup.statistics().publicSpkiMemoEntries, 256);
+  assert.equal(lookup.statistics().publicSpkiMemoHits, 2);
+  assert.equal(lookup.statistics().publicSpkiParserCalls, 258);
+  assert.equal(lookup.memoPublicSpki(der, 'hex'), 'ed25519');
+  assert.equal(lookup.statistics().publicSpkiParserCalls, 259);
+  assert.ok(!JSON.stringify(lookup.statistics()).includes(der));
+  const fresh = createSourceResolver(new Map());
+  assert.equal(fresh.statistics().publicSpkiMemoEntries, 0);
+  assert.equal(fresh.statistics().publicSpkiMemoHits, 0);
 });

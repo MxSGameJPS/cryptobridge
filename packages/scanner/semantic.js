@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { posix } from 'node:path';
+import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
@@ -1416,7 +1417,8 @@ function literalPublicKeyType(context, options) {
     return;
   }
   if (context.lookup?.reservePublicSpkiAttempt && !context.lookup.reservePublicSpkiAttempt()) return;
-  const type = publicSpkiType(literal, encoding);
+  const type = context.lookup?.memoPublicSpki
+    ? context.lookup.memoPublicSpki(literal, encoding) : publicSpkiType(literal, encoding);
   cache.set(key, type);
   return type;
 }
@@ -1559,8 +1561,10 @@ function createContext(file, source, lookup) {
 export function createSourceResolver(sources, expired = () => false) {
   const cache = new Map();
   const literals = new Map();
+  const publicSpkiMemo = new Map();
   const stats = { contextsBuilt: 0, contextHits: 0, literalHits: 0, literalEntries: 0, peakCachedContexts: 0,
-    publicSpkiAttempts: 0, publicSpkiContextLimitHits: 0, publicSpkiScanLimitHits: 0 };
+    publicSpkiAttempts: 0, publicSpkiContextLimitHits: 0, publicSpkiScanLimitHits: 0,
+    publicSpkiParserCalls: 0, publicSpkiMemoHits: 0, publicSpkiMemoEntries: 0 };
   let cachedBytes = 0;
 
   function lookup(file) {
@@ -1646,6 +1650,19 @@ export function createSourceResolver(sources, expired = () => false) {
     }
     stats.publicSpkiAttempts++;
     return true;
+  };
+  lookup.memoPublicSpki = (literal, encoding) => {
+    const digest = createHash('sha256').update(encoding).update('\0').update(literal, 'utf16le').digest('hex');
+    if (publicSpkiMemo.has(digest)) {
+      stats.publicSpkiMemoHits++;
+      return publicSpkiMemo.get(digest);
+    }
+    stats.publicSpkiParserCalls++;
+    const type = publicSpkiType(literal, encoding);
+    if (publicSpkiMemo.size >= 256) publicSpkiMemo.delete(publicSpkiMemo.keys().next().value);
+    publicSpkiMemo.set(digest, type);
+    stats.publicSpkiMemoEntries = publicSpkiMemo.size;
+    return type;
   };
   lookup.expired = expired;
   lookup.statistics = () => ({ ...stats });
