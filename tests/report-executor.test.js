@@ -37,7 +37,7 @@ test('fixed worker reads registered reports and returns only minimized data', as
   assert.equal(result.executionAuthorized, false);
   assert.equal(JSON.stringify(result).includes('private-source.js'), false);
   assert.equal(Object.isFrozen(executor), true);
-  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'checkReportPolicy', 'cbomExportEnabled', 'exportReportCbom', 'projectScanEnabled', 'scanProject', 'compareReportSummaries']);
+  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'checkReportPolicy', 'reportAccessEnabled', 'cbomExportEnabled', 'exportReportCbom', 'projectScanEnabled', 'scanProject', 'compareReportSummaries']);
   assert.deepEqual(await executor.readReviewSummary('../plan.json'), unavailable);
 });
 
