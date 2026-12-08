@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assisted local MCP setup | CryptoBridge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><p class="brand">CryptoBridge <span>Research preview</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="compatibility.html">Compatibility</a> <a href="runtime.html">Runtime</a> <a href="agents.html">Agent integration</a> <a href="security.html">Security</a> <a href="research.html">Research</a> <a href="roadmap.html">Roadmap</a> <a href="contributing.html">Contributing</a></nav></header>
+  <main id="main">
+    <h1>Assisted local MCP setup</h1>
+    <p class="notice">Checkout-only research preview. No public npm release, remote service, audit or real coding-agent compatibility claim is made. The instructions below are a proposed installation procedure; use only a maintainer-approved revision with all required CI jobs passed.</p>
+    <p>This page is a setup brief for a developer or a coding agent. Reading it does not authorize shell commands, installation, file access or configuration changes. The operator chooses a narrowly scoped workspace and grants each project or report separately. See <a href="agents.html">tool contracts</a> and <a href="security.html">security boundaries</a>.</p>
+    <h2>1. Review and authorize</h2>
+    <p>Confirm that the client supports local stdio MCP servers and can launch a Node process in the intended environment. Confirm Node.js 22 or 24, Git, npm, the exact approved CryptoBridge commit, the intended installation directory, and the specific grants. Consult the client's own current documentation for the configuration format and permission controls. A cloud agent must not assume access to the operator's local computer.</p>
+    <p>Show the operator the planned commands, network access, local changes and exact workspace grants. Obtain explicit consent before executing installation or changing the client configuration. Do not request secrets, use a home directory or filesystem root as a workspace, or register an entire collection of projects by default.</p>
+    <h2>2. Prepare a separate checkout</h2>
+    <p>The following commands are examples for a new installation directory. Replace APPROVED_COMMIT with the full reviewed commit SHA and verify that its required CI jobs passed. Do not proceed if the checkout is unexpected, modified or cannot be verified. The commit identifies a revision; it is not an independent signature or security certification.</p>
+    <pre><code>git clone https://github.com/MxSGameJPS/CryptoBridge.git cryptobridge-local
+cd cryptobridge-local
+git checkout --detach APPROVED_COMMIT
+git rev-parse HEAD
+git status --porcelain
+npm ci --ignore-scripts --no-audit --no-fund</code></pre>
+    <p>Compare HEAD with the approved SHA and require an empty status before installation. Review the manifest and lockfile first. Installation requires network access to the registry for the pinned dependency; it does not publish anything. Keep the installation outside the target source project. Do not use an unpinned npx command, global installation, elevated privileges or a downloaded shell script. Do not automatically update the pinned checkout.</p>
+    <h2>3. Prepare the client launch configuration</h2>
+    <p>The following is an illustrative command-and-argument descriptor, not a universal client configuration file. Substitute the absolute paths appropriate to the local operating system. Pass arguments as separate strings, not a shell command assembled from project paths.</p>
+    <pre><code>{
+  "command": "/absolute/path/to/node",
+  "args": [
+    "/absolute/path/to/cryptobridge-local/packages/agents/stdio.js",
+    "--workspace", "/absolute/authorized/workspace",
+    "--project", "app=projects/app"
+  ]
+}</code></pre>
+    <p>This source-only session exposes get_capabilities and scan_project. The registered directory is a child of the workspace. For report-only use, replace the project grant with an explicit <code>--report review=reports/plan.json</code>. Add <code>--allow-cbom review</code> only after separate approval of algorithm metadata disclosure. A mixed session needs both grants. Do not pass arbitrary environment variables or credentials. On Windows, use absolute Windows paths and the client's required JSON escaping; the relative grant uses forward slashes.</p>
+    <p>Present the proposed client-specific configuration diff, preserve existing servers and settings, and ask for approval before writing it. Do not enable unrestricted tools, auto-approval, network listeners or remote proxies. Never overwrite the whole configuration.</p>
+    <h2>4. Verify with the client</h2>
+    <ol>
+      <li>Connect using local stdio and confirm the server identity and negotiated protocol.</li>
+      <li>List tools and call get_capabilities. In a source-only session, the exact advertised names must be get_capabilities and scan_project.</li>
+      <li>Check that report tools and CBOM export are disabled. Check that a valid but unregistered project ID produces unavailable metadata and no paths.</li>
+      <li>With permission, call scan_project using only the approved projectId. Confirm the count-only response, inconclusive outcome and executionAuthorized false. Never treat this outcome as proof of security.</li>
+      <li>If the client cannot connect or the grant checks fail, disable the entry and preserve a sanitized diagnosis. Do not expand permissions to work around an error.</li>
+    </ol>
+    <p>For a first trial, prefer a small synthetic project with no private data. Source content stays local to the scanner, but the agent and its provider may receive aggregate results. CBOM output can disclose algorithm details. Review the client's handling of tool responses before connecting a real project.</p>
+    <h2>5. Disable or remove</h2>
+    <p>Stop the local MCP session. With operator approval, remove only the configuration entry created for CryptoBridge or restore the reviewed prior configuration. Remove the separate checkout only if the operator explicitly requests it and it contains no unrelated files. Do not modify the target project, reports or other MCP entries. To update, repeat the review and verification with a new approved commit.</p>
+    <h2 lang="pt-BR">Resumo para instalação assistida</h2>
+    <p lang="pt-BR">O agente deve confirmar a revisão, o ambiente, os diretórios e as permissões com o operador. A instalação utiliza um checkout separado, dependências fixadas e transporte stdio. Nenhuma configuração deve ser gravada sem autorização. Valide as ferramentas anunciadas, as negativas de acesso e a resposta minimizada antes de utilizar projetos reais. Esta página não representa um endpoint MCP nem um instalador automático.</p>
+    <p><a href="agents.html">Return to agent integration</a></p>
+  </main>
+  <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
+</body>
+</html>
