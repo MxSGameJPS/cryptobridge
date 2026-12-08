@@ -166,3 +166,24 @@ test('imported key declarations reach policy, CBOM and contextual migration guid
     assert.doesNotMatch(JSON.stringify(output), /fixture-(?:public|private)-material/);
   }
 });
+
+
+test('mixed conditional import evidence stays exact or unresolved through all report consumers', () => {
+  const source = [
+    "import { createPrivateKey, generateKeyPairSync, sign } from 'node:crypto';",
+    "sign(null, message, flag ? createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' }) : generateKeyPairSync('ml-dsa-65').privateKey);",
+    "sign(null, message, flag ? createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-87' }) : generateKeyPairSync('ml-dsa-65').privateKey);"
+  ].join('\n');
+  const result = analyzeSource('fixture.mjs', source);
+  assert.equal(result.status, 'parsed');
+  const report = { schemaVersion: '1.1', findings: [], operations: evaluate(result.operations.filter(item => item.method === 'sign')) };
+  assert.deepEqual(report.operations.map(item => [item.algorithm, item.parameters?.parameterSetIdentifier]), [['ML-DSA', '65'], [null, undefined]]);
+  const bom = toCbom(report);
+  assert.equal(bom.components.length, 1);
+  assert.equal(bom.components[0].cryptoProperties.algorithmProperties.parameterSetIdentifier, '65');
+  assert.equal(bom.properties.find(item => item.name === 'cryptobridge:unresolved-operations').value, '1');
+  assert.ok(toCbomXml(report).includes('<parameterSetIdentifier>65</parameterSetIdentifier>'));
+  const work = migrationWorklist(report).operations;
+  assert.equal(work.filter(item => item.priority === 'investigate').length, 1);
+  assert.equal(work.find(item => item.algorithm === 'ML-DSA').parameters.parameterSetIdentifier, '65');
+});

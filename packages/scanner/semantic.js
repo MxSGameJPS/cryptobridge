@@ -1225,7 +1225,7 @@ function importedGeneratedKey(context, key, role) {
   if (type) return { type, sources: [imported.target, ...(imported.sources ?? [])] };
 }
 
-function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument, sources) {
+function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument, sources, allowDeclared = false) {
   key = unwrapKeyExpression(key);
   if (!key) return;
   if (allowFactory) {
@@ -1242,19 +1242,23 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
       return type;
     }
   }
+  if (allowDeclared) {
+    const type = declaredImportedKeyType(context, key, role);
+    if (type) return type;
+  }
   if (conditionalDepth > 0) {
     const assignments = conditionalKeyAssignments(context, key);
     if (assignments) {
-      const first = generatedKeyType(context, assignments[0], role, allowDerivation, 0, true, undefined, sources);
+      const first = generatedKeyType(context, assignments[0], role, allowDerivation, 0, true, undefined, sources, allowDeclared);
       if (first && assignments.slice(1).every(value =>
-        generatedKeyType(context, value, role, allowDerivation, 0, true, undefined, sources) === first)) return first;
+        generatedKeyType(context, value, role, allowDerivation, 0, true, undefined, sources, allowDeclared) === first)) return first;
       return;
     }
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     if (candidate && ts.isConditionalExpression(candidate)) {
-      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, allowDerivation, conditionalDepth - 1, true, undefined, sources);
+      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, allowDerivation, conditionalDepth - 1, true, undefined, sources, allowDeclared);
       if (!whenTrue) return;
-      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, allowDerivation, conditionalDepth - 1, true, undefined, sources);
+      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, allowDerivation, conditionalDepth - 1, true, undefined, sources, allowDeclared);
       if (whenTrue === whenFalse) return whenTrue;
       return;
     }
@@ -1335,16 +1339,14 @@ function generatedKeyEvidence(context, binding, call) {
       }
     }
     const role = signing ? 'privateKey' : 'publicKey';
-    const type = generatedKeyType(context, key, role, true, 3, true, undefined, sources) ??
-      declaredImportedKeyType(context, key, role);
+    const type = generatedKeyType(context, key, role, true, 3, true, undefined, sources, true);
     if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return evidenceFor(type);
   }
   if (['encapsulate', 'decapsulate'].includes(binding.method)) {
     const encapsulating = binding.method === 'encapsulate';
     if (args.length !== (encapsulating ? 1 : 2)) return;
     const role = encapsulating ? 'publicKey' : 'privateKey';
-    const type = generatedKeyType(context, args[0], role, true, 3, true, undefined, sources) ??
-      declaredImportedKeyType(context, args[0], role);
+    const type = generatedKeyType(context, args[0], role, true, 3, true, undefined, sources, true);
     if (type?.startsWith('ml-kem-')) return evidenceFor(type);
   }
 }

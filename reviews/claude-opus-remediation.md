@@ -454,3 +454,9 @@ CI #1026 passed eleven jobs including packaging; #1027 passed ten validation job
 
 CI #1028 passed eleven jobs including packaging; #1029 passed ten validation jobs. Integrated `01ae3b2` without force. Supported declared native import metadata now propagates to null-digest sign/verify and encapsulate/decapsulate through direct constructors or single-use local aliases. Constructor binding and key roles must match; opaque formats, mutable aliases, extra references and conditional imported-key composition remain unresolved. Migration adds purpose-specific KEM guidance. This is declared static evidence, not validation of key bytes or successful execution. Added 24 positive and 17 adversarial scenarios plus a cross-consumer privacy regression. Fresh CI required.
 
+
+
+## CB-02 conditional imported and generated key composition
+
+CI #1030 passed eleven jobs including packaging; #1031 passed ten validation jobs. Integrated `388fa79` without force. Signature and KEM key attribution now evaluates declared native key constructors at the existing bounded conditional leaves, alongside generated and intermodule key evidence. Every path must agree on exact type and role; conflicting or unknown leaves remain unresolved without source provenance. Depth and reference limits remain unchanged; factory returns and derivation inputs do not gain declared import resolution. Added positive, boundary, adversarial, module-provenance and cross-consumer regressions. Fresh CI required.
+

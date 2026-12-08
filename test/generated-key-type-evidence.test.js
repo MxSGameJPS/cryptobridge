@@ -855,7 +855,7 @@ test('imported key declarations do not propagate through unsupported roles or mu
     ["sign(null, message, createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: dynamic }));", 'sign'],
     ["sign(null, message, createPrivateKey?.({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' }));", 'sign'],
     ["sign(null, message, createPrivateKey(...options));", 'sign'],
-    ["sign(null, message, flag ? " + privateKey + " : " + privateKey + ");", 'sign'],
+    ["sign(null, message, flag ? " + privateKey + " : externalKey);", 'sign'],
     ["function f(createPrivateKey) { sign(null, message, " + privateKey + "); }", 'sign'],
     ["escape(createPrivateKey); sign(null, message, " + privateKey + ");", 'sign'],
     ["verify(null, message, createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'X25519', x } }), signature);", 'verify'],
@@ -864,4 +864,69 @@ test('imported key declarations do not propagate through unsupported roles or mu
     const operations = calls(source, method);
     assert.ok(operations.length && operations.every(item => item.algorithm === null), source);
   }
+});
+
+
+test('conditional key attribution combines matching generated and declared imported keys', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const format = type === 'ed25519' ? 'raw-private' : 'raw-seed';
+    const generated = "generate('" + type + "').privateKey";
+    const imported = "createPrivateKey({ key: bytes, format: '" + format + "', asymmetricKeyType: '" + type + "' })";
+    for (const source of [
+      "sign(null, message, flag ? " + imported + " : " + imported + ");",
+      "const key = flag ? " + generated + " : " + imported + "; sign(null, message, { key });",
+      "let key; if (flag) key = " + imported + "; else key = " + generated + "; sign(null, message, key);",
+      "sign(null, message, a ? " + imported + " : b ? " + generated + " : " + imported + ");"
+    ]) {
+      const operation = calls(source, 'sign')[0];
+      assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA', source);
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+  for (const size of ['512', '768', '1024']) {
+    const type = 'ml-kem-' + size;
+    const imported = "createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: '" + type + "' })";
+    const generated = "generate('" + type + "').publicKey";
+    const operation = calls("encapsulate(flag ? " + imported + " : " + generated + ");", 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  const source = "verify(null, message, flag ? createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x } }) : generate('ed25519').publicKey, signature);";
+  assert.equal(calls(source, 'verify')[0].algorithm, 'Ed25519');
+  const kem = "createPrivateKey({ key: seed, format: 'raw-seed', asymmetricKeyType: 'ml-kem-768' })";
+  assert.equal(calls("let key; if (flag) key = " + kem + "; else key = generate('ml-kem-768').privateKey; decapsulate(key, ciphertext);", 'decapsulate')[0].parameters.parameterSetIdentifier, '768');
+});
+
+test('conditional imported key attribution rejects conflicts and retains existing boundaries', () => {
+  const imported = "createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' })";
+  for (const alternative of [
+    "generate('ml-dsa-44').privateKey",
+    "generate('ed25519').privateKey",
+    "generate('ml-dsa-65').publicKey",
+    "createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-87' })",
+    "createPrivateKey({ key: bytes, format: 'der', asymmetricKeyType: 'ml-dsa-65' })",
+    "createPublicKey({ key: bytes, format: 'raw-public', asymmetricKeyType: 'ml-dsa-65' })",
+    "externalKey"
+  ]) assert.equal(calls("sign(null, message, flag ? " + imported + " : " + alternative + ");", 'sign')[0].algorithm, null, alternative);
+  const tree = depth => depth ? "(flag ? " + tree(depth - 1) + " : " + tree(depth - 1) + ")" : imported;
+  for (const source of [
+    "sign(null, message, " + tree(4) + ");",
+    "let key; if (flag) key = " + imported + "; sign(null, message, key);",
+    "let key; if (flag) key = " + imported + "; else key = " + imported + "; escape(key); sign(null, message, key);",
+    "escape(createPrivateKey); sign(null, message, flag ? " + imported + " : " + imported + ");",
+    "const make = () => " + imported + "; sign(null, message, make());"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+  assert.equal(calls("sign(null, message, " + tree(3) + ");", 'sign')[0].parameters.parameterSetIdentifier, '65');
+});
+
+test('mixed conditional key evidence retains module provenance only for resolved operations', () => {
+  const files = { 'keys.mjs': "import { generateKeyPairSync } from 'node:crypto'; export const key = generateKeyPairSync('ml-dsa-65').privateKey;" };
+  const imported = "createPrivateKey({ key: bytes, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-65' })";
+  const source = prefix + "import { key } from './keys.mjs'; sign(null, message, flag ? key : " + imported + ");";
+  const known = importedFactoryOperations(source, files).find(item => item.method === 'sign');
+  assert.equal(known.algorithm, 'ML-DSA');
+  assert.deepEqual(known.valueSources, ['keys.mjs']);
+  const unknown = importedFactoryOperations(source.replace("asymmetricKeyType: 'ml-dsa-65'", "asymmetricKeyType: 'ml-dsa-87'"), files).find(item => item.method === 'sign');
+  assert.equal(unknown.algorithm, null);
+  assert.equal(unknown.valueSources, undefined);
 });
