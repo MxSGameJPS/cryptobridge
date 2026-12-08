@@ -89,3 +89,19 @@ Configured local providers now support inherited constructors and explicit super
 ## Phase 1 acceptance scope
 
 The seven Codex findings CX-001 through CX-007 have bounded remediations recorded in the original register and validated in CI #1063/#1065, with the focused historical replay passing 40/40 comparisons per Node version in CI #1069. Both original reviews (16 Claude findings and seven Codex findings) now form the Phase 1 acceptance register. Reconcile each against current pinned evidence and regression results, record residual limitations and distinguish engineering validation from new independent acceptance. Historical observations remain unchanged.
+
+## Individual reconciliation at CI #1303
+
+CI #1303 (run 48170432566), revision 223e5591b6d4e6f9398603d342c86595c0f05869, passed all fifteen required jobs. Node 22 passed 535 tests with three skips and Node 24 passed 538 tests, with no failures. The original Codex replay passed 40/40 comparisons on each version. On Node 24 the Claude replay retained 63 passes, two partial results and six failures, verified all eight documented residual dispositions, and passed 23/23 adapted CLI/Bridge comparisons in each mode. The unchanged original CLI/Bridge script exited 1 because the B-06 incomplete provider is now rejected. The eight residual dispositions still require maintainer acceptance.
+
+| Finding | Disposition | Evidence | Residual limitation |
+|---|---|---|---|
+| CX-001 | Bounded engineering validation | The original RS256 to PS512 transition now changes the diff, CBOM and worklist; the dedicated regression covers report consumers and JWE identity. | Dynamic JOSE identifiers and open dispatch remain uncertain; family policy is not a protocol compatibility proof. |
+| CX-002 | Bounded engineering validation | The original wrap and unwrap fixtures now identify AES-KW and distinguish AES-GCM key import; dedicated role regressions pass. | Unresolved algorithms and receivers are not promoted to definite operations. |
+| CX-003 | Bounded engineering validation | The original manifest-only fixture retains both direct and peer declarations, ranges, source and usage evidence, without resolved versions. | Declaration and library-level usage do not establish installed version or workspace binding. |
+| CX-004 | Bounded engineering validation | The original closed single-call wrapper is explained in the strict gate while both body and caller evidence remain; dedicated regression passes. | Open, escaped and unsupported callers retain uncertainty. |
+| CX-005 | Bounded engineering validation | Original native suite probes agree with the explicit capability catalog on Node 22 and 24; the dedicated availability regression passes. | Capability observations are local to the tested runtime, not a universal provider guarantee. |
+| CX-006 | Runtime replay validated; toolkit regression pending | The original Runtime link probe passes. Inspection of the toolkit README found a relative link to an agent guide excluded from its package. The link now explicitly points online and the original link checker runs against both packages. | The expanded replay requires fresh CI; online reachability is not established by a relative-link check. |
+| CX-007 | Bounded engineering validation | The original build-identity replay verifies deterministic fingerprints and propagation to JSON/XML and comparison; a dedicated regression distinguishes changed code at the same version without Git. | The fingerprint is not authentication or attestation and does not bind all runtime or dependency bytes. |
+
+The expanded toolkit link check is a new comparison, not a change to the original evidence or historical forty-comparison result. The original report and probes remain unchanged. Independent acceptance is pending for all seven findings.

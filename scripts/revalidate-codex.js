@@ -84,6 +84,9 @@ try {
   await node('runtime-build.txt', [join(root, 'scripts/runtime-package.js'), runtime]);
   const links = JSON.parse(await run('links-runtime.json', 'python3', [join(evidence, 'links.py'), runtime]));
   check('CX-006', links.verificados > 0 && links.ausentes.length === 0, baseline['links-runtime.json'], links);
+  const toolkitLinks = JSON.parse(await run('links-toolkit.json', 'python3', [join(evidence, 'links.py'), root]));
+  check('CX-006:toolkit', toolkitLinks.verificados > 0 && toolkitLinks.ausentes.length === 0,
+    baseline['links-toolkit.json'] ?? null, toolkitLinks);
   const fixture = join(scratch, 'fixture');
   await mkdir(fixture);
   await writeFile(join(fixture, 'package.json'), JSON.stringify({ name: 'codex-build-fixture', version: '1.0.0', private: true, type: 'module' }));
