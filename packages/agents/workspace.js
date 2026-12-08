@@ -53,11 +53,15 @@ export async function registerReportWorkspace(root, options) {
   return { scope, paths };
 }
 
+export async function readRegisteredReport(scope, path) {
+  const content = await readSource(join(scope.path, ...path.split('/')), maxReportBytes, scope,
+    { rejectHardLinks: true });
+  return JSON.parse(content);
+}
+
 export async function readRegisteredReview(scope, path) {
   try {
-    const content = await readSource(join(scope.path, ...path.split('/')), maxReportBytes, scope,
-      { rejectHardLinks: true });
-    const report = JSON.parse(content);
+    const report = await readRegisteredReport(scope, path);
     return summarizeMigrationReview(report, report.worklist, report.reviewSnapshot, report.reviewDecision);
   } catch {
     return unavailable();

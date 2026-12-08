@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rename, rm, link } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { prepareMigrationReview } from '../packages/migration/snapshot.js';
@@ -37,7 +37,7 @@ test('fixed worker reads registered reports and returns only minimized data', as
   assert.equal(result.executionAuthorized, false);
   assert.equal(JSON.stringify(result).includes('private-source.js'), false);
   assert.equal(Object.isFrozen(executor), true);
-  assert.deepEqual(Object.keys(executor), ['readReviewSummary']);
+  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'compareReportSummaries']);
   assert.deepEqual(await executor.readReviewSummary('../plan.json'), unavailable);
 });
 
@@ -98,4 +98,65 @@ test('external cancellation stops a running worker and accepts a fresh request',
   const executor = await createReportExecutor(root, options());
   assert.deepEqual(await executor.readReviewSummary('review-1', controller.signal), unavailable);
   assert.equal((await executor.readReviewSummary('review-1')).status, 'available');
+});
+
+async function comparisonFixture(t) {
+  const { root, parent } = await fixture(t);
+  const after = JSON.parse(plan());
+  after.operations = [];
+  await writeFile(join(root, 'after.json'), JSON.stringify(after));
+  const config = { ...options(), reports: [...options().reports, { id: 'after', path: 'after.json' }] };
+  return { root, parent, config, executor: await createReportExecutor(root, config) };
+}
+
+test('worker compares two distinct registered reports without returning identifiers', async t => {
+  const { executor } = await comparisonFixture(t);
+  const result = await executor.compareReportSummaries('review-1', 'after');
+  assert.equal(result.status, 'available');
+  assert.deepEqual(result.operations, { changedGroups: 1, addedOccurrences: 0, removedOccurrences: 1 });
+  assert.equal(result.projectIdentityVerified, false);
+  assert.equal(result.executionAuthorized, false);
+  assert.equal(JSON.stringify(result).includes('private-source'), false);
+  assert.equal(JSON.stringify(result).includes('Ed25519'), false);
+  for (const pair of [['review-1', 'review-1'], ['review-1', 'unknown'], ['../plan.json', 'after']]) {
+    assert.deepEqual(await executor.compareReportSummaries(...pair), unavailable);
+  }
+});
+
+test('comparison and migration share one worker slot and cancellation boundary', async t => {
+  const { executor } = await comparisonFixture(t);
+  const controller = new AbortController();
+  const pending = executor.compareReportSummaries('review-1', 'after', controller.signal);
+  assert.deepEqual(await executor.readReviewSummary('review-1'), unavailable);
+  controller.abort();
+  assert.deepEqual(await pending, unavailable);
+  const review = executor.readReviewSummary('review-1');
+  assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
+  assert.equal((await review).status, 'available');
+  assert.equal((await executor.compareReportSummaries('review-1', 'after')).status, 'available');
+});
+
+test('comparison fails closed for malformed, oversized and hard-linked report files', async t => {
+  const { root, parent, executor } = await comparisonFixture(t);
+  const path = join(root, 'after.json');
+  await writeFile(path, '{');
+  assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
+  await writeFile(path, ' '.repeat(1024 * 1024 + 1));
+  assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
+  await rm(path);
+  const external = join(parent, 'external.json');
+  await writeFile(external, plan());
+  await link(external, path);
+  assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
+});
+
+test('comparison retains original root identity and its configured deadline', async t => {
+  const { parent, root, config, executor } = await comparisonFixture(t);
+  const short = await createReportExecutor(root, { ...config, timeoutMs: 1 });
+  assert.deepEqual(await short.compareReportSummaries('review-1', 'after'), unavailable);
+  await rename(root, join(parent, 'old'));
+  await mkdir(root);
+  await writeFile(join(root, 'plan.json'), plan());
+  await writeFile(join(root, 'after.json'), plan());
+  assert.deepEqual(await executor.compareReportSummaries('review-1', 'after'), unavailable);
 });

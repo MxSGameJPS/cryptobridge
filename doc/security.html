@@ -64,5 +64,6 @@
 <p>The reviewed modern reference lock is committed byte-for-byte and verified by SHA-256. All thirteen resolved entries passed structural checks; no claim about absence of vulnerabilities follows. Fresh locked CI remains required.</p>
 <h2>Comparison minimization</h2>
 <p>The internal comparison projection discards raw diff identifiers and returns fixed aggregate counts and provenance states. Counts may still disclose architecture changes and are not anonymity, proof of project identity or security regression. Input is not read by the helper; registered file limits, worker execution and MCP validation must precede exposure.</p>
+<p>Registered pair comparison reads at most 1 MiB per input with the original root identity and hard-link rejection, inside the same fixed worker slot as migration. Sequential reads are not an atomic snapshot of the pair; trusted or independently isolated workspaces remain necessary. The MCP exposure is pending.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

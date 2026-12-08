@@ -74,16 +74,26 @@ export async function createReportExecutor(root, options) {
   }
   const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
   let active = false;
+  const registered = id => typeof id === 'string' && idPattern.test(id) && paths.has(id);
+  async function execute(data, signal) {
+    if (signal !== undefined && !(signal instanceof AbortSignal)) return unavailable();
+    if (active || signal?.aborted) return unavailable();
+    active = true;
+    try {
+      return await runReportWorker(workerEntry, { scope, ...data }, timeoutMs, signal);
+    } finally {
+      active = false;
+    }
+  }
   return Object.freeze({
     async readReviewSummary(id, signal) {
-      if (signal !== undefined && !(signal instanceof AbortSignal)) return unavailable();
-      if (active || signal?.aborted || typeof id !== 'string' || !idPattern.test(id) || !paths.has(id)) return unavailable();
-      active = true;
-      try {
-        return await runReportWorker(workerEntry, { scope, path: paths.get(id) }, timeoutMs, signal);
-      } finally {
-        active = false;
-      }
+      if (!registered(id)) return unavailable();
+      return execute({ operation: 'review', path: paths.get(id) }, signal);
+    },
+    async compareReportSummaries(beforeId, afterId, signal) {
+      if (!registered(beforeId) || !registered(afterId) || beforeId === afterId) return unavailable();
+      return execute({ operation: 'comparison', beforePath: paths.get(beforeId),
+        afterPath: paths.get(afterId) }, signal);
     }
   });
 }

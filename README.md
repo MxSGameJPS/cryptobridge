@@ -300,3 +300,5 @@ A separate official MCP client SDK 2.4.0 reference is prepared for pinned modern
 CI #1157 passed all 27 official SDK v2 reference checks in pinned modern, automatic and legacy modes. Its 13-package candidate lock was verified and committed byte-for-byte. The workflow now uses the fixed lock, with two new lock regressions awaiting CI. See [agent integration](doc/agents.html).
 
 CI #1158 passed all fifteen validation jobs, including 454 Node 24 tests, 451 Node 22 passes with three skips and the locked SDK v2 reference (27/27). Revision 9d1da928 was integrated without force. An internal minimized report comparison projection reuses the existing diff; four unit tests await CI and the helper is not yet exposed through MCP.
+
+CI #1159 passed all fifteen validation jobs and main packaging, preserving the Runtime at 11,888 compressed bytes, 35,674 unpacked bytes, fourteen files and zero dependencies. CI #1160 passed all fifteen jobs and 458 Node 24 tests (455 Node 22 passes, three skips). The registered executor now prepares bounded report pair comparison with a shared worker slot; MCP exposure remains pending. Four new executor tests require CI.
