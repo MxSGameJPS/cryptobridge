@@ -54,5 +54,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Migration review contract</h2>
 <p>Migration adds a deterministic review layer to the existing evidence worklist. It does not change scanner inference, Guardian policy assessment or existing priority values. Operation requirements depend on purpose and recorded uncertainty; report-level reasons capture coverage, inventory and provenance gaps. No plan state represents approved or executable work. The Node Runtime is unaffected.</p>
 <p lang="pt-BR">A camada de revisão mantém as prioridades existentes e acrescenta requisitos estruturados, sem alterar o scanner, Guardian ou Runtime.</p>
+
+<h2>Migration snapshot contract</h2>
+<p>A separate migration snapshot module uses native SHA-256 with distinct versioned domains for evidence and worklist serialization. It recomputes the worklist from the projected report instead of trusting a supplied derived result. A fixed 16 MiB UTF-8 serialization limit applies separately to each digest; above the limit the worklist is retained and the binding is explicitly unavailable. The check occurs after native JSON serialization and is not a hard memory or execution deadline. The contract is for JSON-compatible report data, not arbitrary hostile JavaScript objects or a generic canonical JSON standard. The focused Node Runtime is unchanged.</p>
+<p lang="pt-BR">A impressão usa SHA-256 nativo e domínios separados para evidências e worklist. Acima do limite de serialização, a lista é preservada e a vinculação fica indisponível.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

@@ -13,3 +13,4 @@ export { dependencyGraph, traceDependencies } from './packages/inventory/graph.j
 export { migrationWorklist } from './packages/migration/evidence.js';
 export { benchmark } from './packages/laboratory/benchmark.js';
 export { toCbomXml } from './packages/reports/cbom-xml.js';
+export { prepareMigrationReview, verifyMigrationReview } from './packages/migration/snapshot.js';

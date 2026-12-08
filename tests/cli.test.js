@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+import { verifyMigrationReview } from '../packages/migration/snapshot.js';
+
 const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
 
 test('CLI executable preserves its first-line interpreter directive', async () => {
@@ -61,7 +63,13 @@ test('CLI produces usable scan, plan, CBOM and diff reports', async () => {
     await writeFile(report, scan.stdout);
     const plan = run('plan', root);
     assert.equal(plan.code, 0);
-    assert.equal(JSON.parse(plan.stdout).worklist.operations[0].algorithm, 'SHA-256');
+    const prepared = JSON.parse(plan.stdout);
+    assert.equal(prepared.worklist.operations[0].algorithm, 'SHA-256');
+    assert.equal(prepared.reviewSnapshot.status, 'bound');
+    assert.equal(prepared.reviewSnapshot.provenance, 'reported');
+    assert.equal(verifyMigrationReview(prepared, prepared.worklist, prepared.reviewSnapshot), true);
+    prepared.worklist.review.executionAuthorized = true;
+    assert.equal(verifyMigrationReview(prepared, prepared.worklist, prepared.reviewSnapshot), false);
     const cbom = run('cbom', report);
     assert.equal(cbom.code, 0);
     assert.equal(JSON.parse(cbom.stdout).components[0].name, 'SHA-256');

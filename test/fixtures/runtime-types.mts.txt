@@ -114,3 +114,13 @@ const reviewState: 'investigation-required' | 'review-required' = review.review.
 const requirements: string[] | undefined = review.operations[0]?.review.requirements;
 // @ts-expect-error
 const unauthorized: true = review.review.executionAuthorized;
+
+import { prepareMigrationReview, verifyMigrationReview } from 'cryptobridge-research';
+const prepared = prepareMigrationReview(report);
+const evidenceDigest: string | null = prepared.snapshot.evidenceSha256;
+const snapshotAuthorized: false = prepared.snapshot.executionAuthorized;
+const matches: boolean = verifyMigrationReview(report, prepared.worklist, prepared.snapshot);
+// @ts-expect-error
+prepareMigrationReview({ schemaVersion: '2.0' });
+// @ts-expect-error
+const approvedSnapshot: true = prepared.snapshot.executionAuthorized;

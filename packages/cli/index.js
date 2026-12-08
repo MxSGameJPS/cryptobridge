@@ -8,7 +8,7 @@ import { evaluate, policy } from '../policy/index.js';
 import { loadPolicy, blockedOperations } from '../policy/custom.js';
 import { inventory } from '../inventory/index.js';
 import { plan } from '../migration/index.js';
-import { migrationWorklist } from '../migration/evidence.js';
+import { prepareMigrationReview } from '../migration/snapshot.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
 import { coverageEvidence } from '../core/coverage-evidence.js';
@@ -154,7 +154,11 @@ try {
       } : {}),
       limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
     };
-    if (command === 'plan') report.worklist = migrationWorklist(report);
+    if (command === 'plan') {
+      const { worklist, snapshot } = prepareMigrationReview(report);
+      report.worklist = worklist;
+      report.reviewSnapshot = snapshot;
+    }
     print(report);
     if (command === 'check' && blocked.length) {
       process.exitCode = 1;

@@ -21,5 +21,9 @@
 <h2>Migration approval boundary</h2>
 <p>The worklist always sets executionAuthorized to false and approvalRequired to true. Review reasons are advisory evidence, not vulnerability severity or proof of safety. Missing evidence, incomplete coverage or unconfirmed dependencies require investigation; even complete evidence only permits human review. No file edits, cryptographic substitutions, key store access, approval workflow or rollback execution is provided. A rollback requirement does not establish that rollback is possible, especially after a key or data format change.</p>
 <p lang="pt-BR">A migração permanece somente leitura. Os requisitos de rollback e aprovação não significam que um rollback foi testado ou que a migração foi autorizada.</p>
+
+<h2>Evidence binding is not authentication</h2>
+<p>A review snapshot is an unkeyed content digest, not a signature, trusted timestamp, authenticated approval, or source-tree snapshot. An attacker who changes both evidence and digest can recompute a matching result. Compare against a separately trusted original and keep access to reports restricted. The provenance flag describes whether scanner and policy identifiers are present in the report with expected shapes; it does not authenticate their origin, or independently establish the active policy content. For the built-in policy, the existing report records a null custom-policy digest and matching base version. Missing identifiers remain incomplete. A matching binding neither grants execution permission nor proves the workspace is unchanged since scanning.</p>
+<p lang="pt-BR">O hash não autentica autor, política ou origem do relatório. É necessário preservar uma cópia confiável separadamente; quem altera evidência e hash pode gerar uma nova vinculação. A autorização permanece externa.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

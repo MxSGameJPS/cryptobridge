@@ -265,3 +265,6 @@ The asynchronous Web Crypto bridge now exposes `importPublicKey(id, spki)` and `
 
 
 The migration worklist now includes a versioned review contract and per-operation reasons and requirements. Both investigation-required and review-required are read-only states, with executionAuthorized fixed to false and approvalRequired fixed to true. Requirements include interoperability, existing data, key lifecycle, policy reconciliation and rollback; they are not completed evidence or automatic replacement recommendations. Seven new tests and updated strict type fixtures await CI. See [migration worklists](doc/getting-started.html) and [security](doc/security.html).
+
+
+The plan command includes a reviewSnapshot with separate native SHA-256 digests for selected evidence and the derived worklist. Use prepareMigrationReview and verifyMigrationReview to generate and recompute this binding. It is not an authenticated approval or source-tree snapshot; preserve a separately trusted copy. Binding can be unavailable above the 16 MiB serialization limit. CI #1130 passed the cumulative SPKI and migration review changes (393 Node 24 passes, 390 Node 22 passes and three skips, all three browser engines). Seven new snapshot tests and an integrated CLI check await fresh CI. See [migration reviews](doc/getting-started.html) and [security boundaries](doc/security.html).

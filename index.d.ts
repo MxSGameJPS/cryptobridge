@@ -26,3 +26,5 @@ export type * from './packages/reports/diff.js';
 export type * from './packages/reports/cbom.js';
 export type * from './packages/laboratory/index.js';
 export type * from './packages/laboratory/benchmark.js';
+export { prepareMigrationReview, verifyMigrationReview } from './packages/migration/snapshot.js';
+export type * from './packages/migration/snapshot.js';

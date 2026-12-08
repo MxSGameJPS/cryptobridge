@@ -38,6 +38,10 @@
 <h2>Migration evidence for future agent tools</h2>
 <p>The worklist review contract distinguishes investigation from review and supplies stable requirement identifiers. It never authorizes execution. A future local MCP adapter may expose this information after the migration contract and report boundaries are stabilized; no MCP server has been implemented by this change. Agents must not interpret a complete worklist as permission to edit or replace cryptography.</p>
 <p lang="pt-BR">A futura ferramenta MCP poderá apresentar os requisitos de revisão, sem receber autoridade para executar mudanças. O servidor ainda não foi implementado.</p>
+
+<h2>Review references for future agent tools</h2>
+<p>A future local agent may refer to the review snapshot digests when presenting a migration proposal. The verification API checks consistency against a report and worklist; it does not identify or authenticate an approving person, and must never be used as an authorization gate by itself. Reports may contain sensitive source locations and architecture metadata. The snapshot does not expose additional source text or key material; a future transport must still implement explicit workspace boundaries and response limits.</p>
+<p lang="pt-BR">Agentes poderão referenciar a impressão do relatório, mas a verificação não representa autorização. O transporte local ainda precisa de limites explícitos e minimização de dados.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>
