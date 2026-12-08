@@ -709,3 +709,8 @@ CI #1166 passed fifteen required jobs, 476/476 Node 24 tests, 473 Node 22 passes
 ## Conditional CBOM MCP checkpoint (CB-13, CB-14)
 
 CI #1170 passed fifteen required jobs, 488/488 Node 24 tests, 485 Node 22 passes with three skips and 92 official SDK checks. Integrated 7cfac9f6 without force. CBOM export requires separate per-report startup grants. The internal restricted scanner profile adds bounded source reads and root identity checks; fresh CI is required. No original finding is closed by this checkpoint. Real coding-agent compatibility, OS isolation, separate source grants and minimized scan output remain open.
+
+
+## Restricted project registry checkpoint (CB-13, CB-14)
+
+CI #1172 passed all fifteen required jobs; revision cfcb7c6a was integrated without force. CI #1173 passed all sixteen jobs including main preview packaging. Separate internal project grants fix directory identity and reject invalid paths and overlapping registrations. Six regressions await fresh CI. No scanner execution or MCP exposure is added by this checkpoint, and no original finding is closed. Non-atomic filesystem checks, OS isolation, minimized output and real client validation remain open.
