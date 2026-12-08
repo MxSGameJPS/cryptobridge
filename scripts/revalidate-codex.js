@@ -41,7 +41,8 @@ try {
   for (const old of oldCorpus.cases) {
     const current = corpus.cases.find(item => item.id === old.id);
     const expected = old.id === 'web-wrap' ? ['AES-KW'] :
-      old.id === 'web-unwrap' ? ['AES-KW', 'AES-GCM'] : old.observed;
+      old.id === 'web-unwrap' ? ['AES-KW', 'AES-GCM'] :
+      old.id === 'classe' ? ['SHA-512'] : old.observed;
     check('corpus:' + old.id, current && same(families(current.observed), families(expected)) &&
       same(current.expected, old.expected), old.observed, current?.observed);
   }

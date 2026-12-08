@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
+import { closedClassLiteral } from './class-value.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 
@@ -866,6 +867,14 @@ function constant(context, node, state, depth = 0) {
   }
   if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) return constant(context, node.expression, state, depth + 1);
   if (ts.isCallExpression(node)) {
+    if (ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
+        ts.isCallExpression(node.parent)) {
+      const binding = callee(context, node.parent.expression);
+      if (cryptoBinding(binding) && binding.method === 'createHash') {
+        return closedClassLiteral(context, node, recordReferences(context));
+      }
+    }
     const member = memberAccess(node.expression);
     if (!node.questionDotToken && member?.name === 'join' && ts.isArrayLiteralExpression(member.receiver) &&
         member.receiver.elements.length <= 16 && node.arguments.length === 1 &&
