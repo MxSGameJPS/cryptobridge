@@ -694,3 +694,8 @@ CI #1139 passed thirteen required validation jobs and the initial MCP revision 2
 ## Locked SDK reference checkpoint (CB-14)
 
 CI #1144 passed fourteen required jobs, 439/439 Node 24 tests, 436 Node 22 passes with three skips, all four Windows/macOS filesystem jobs and 23/23 original Claude CLI/Bridge comparisons in each mode on Node 24. The official SDK passed nine checks. Integrated 8e943840 without force. Preserved the original artifact lock byte-for-byte as Git blob 519d108371a488a7a8884fce1dd9eabf1b92d394, SHA-256 fdbccafbc03a063bf9ea93ff86bf03d87a249002c6b2bbbe2a58f4592f37eea7. CI switches to npm ci, checks the reference manifest and lock digest, and retains the lock identity in reference results. Two new tests await fresh CI. Structural checks of 94 package entries do not establish dependency security or close any original finding.
+
+
+## Locked dual-era MCP checkpoint (CB-13, CB-14)
+
+CI #1158 passed all fifteen required jobs, 454/454 Node 24 tests, 451 Node 22 passes with three skips, both fixed official SDK references (nine and 27 checks). Integrated revision 9d1da928 without force. The new internal comparison projection minimizes the existing report diff; four tests require CI before workspace and worker integration. No original finding is closed by this checkpoint; real coding-agent validation, OS isolation and broader tool coverage remain open.
