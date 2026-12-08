@@ -472,3 +472,9 @@ CI #1032 passed eleven jobs including packaging; #1033 passed ten validation job
 
 CI #1034 passed eleven jobs including packaging; #1035 passed ten validation jobs. Integrated `3a7f48d` without force. The public SPKI classifier now recognizes all six supported ML-KEM and ML-DSA key types when returned by the native parser after canonical DER round-trip validation. Existing size and attempt budgets remain. Positive native PQ generation is mandatory on the Node 24 test lane and explicitly skipped on older runtimes; unsupported provider inputs remain unresolved. Added 24 constructor/consumer combinations, six malformed trailing-byte cases, a conflicting declaration regression and JSON/XML CBOM and migration checks. Fresh CI required.
 
+
+
+## CB-02 / CB-08 public SPKI resource regression
+
+CI #1036 passed eleven jobs including packaging; #1037 passed ten validation jobs. Integrated `aad0cf9` without force. Added three reproducible full-scanner workloads to the existing discovery-resources script: opaque, valid literal and malformed literal public-key imports. Each uses 24 source files with 72 operations per file, checking operation completeness, the 64-attempt context budget, expected unresolved evidence and report size. The existing isolated child-process measurement records elapsed time, peak RSS and report size. No new latency threshold or performance result is claimed before measurement. Private key parsing remains deferred pending separate threat-model review. Fresh CI required.
+
