@@ -2,6 +2,13 @@ import { Worker } from 'node:worker_threads';
 import { performance } from 'node:perf_hooks';
 import { registerReportWorkspace, readOperatorPolicy, unavailable } from './workspace.js';
 
+import { registerProjectWorkspace } from './projects.js';
+import { verifyDirectory } from '../core/read-source.js';
+
+const scanEntry = new URL('./scan-worker.js', import.meta.url);
+const reportLimits = Object.freeze({ maxOldGenerationSizeMb: 32, maxYoungGenerationSizeMb: 8, stackSizeMb: 4 });
+const scanLimits = Object.freeze({ maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 16, stackSizeMb: 4 });
+
 const workerEntry = new URL('./worker.js', import.meta.url);
 const maxResponseBytes = 4096;
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -19,6 +26,10 @@ function decode(message) {
 }
 
 export function runReportWorker(entry, data, timeoutMs, signal) {
+  return runWorker(entry, data, timeoutMs, signal, reportLimits);
+}
+
+function runWorker(entry, data, timeoutMs, signal, resourceLimits) {
   if (signal?.aborted) return Promise.resolve(unavailable());
   const deadline = performance.now() + timeoutMs;
   return new Promise(resolve => {
@@ -30,7 +41,7 @@ export function runReportWorker(entry, data, timeoutMs, signal) {
         env: {},
         stdout: true,
         stderr: true,
-        resourceLimits: { maxOldGenerationSizeMb: 32, maxYoungGenerationSizeMb: 8, stackSizeMb: 4 }
+        resourceLimits
       });
     } catch {
       resolve(unavailable());
@@ -66,13 +77,21 @@ export function runReportWorker(entry, data, timeoutMs, signal) {
 }
 
 export async function createReportExecutor(root, options) {
-  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs', 'policyPath', 'cbomReportIds'].includes(key)) ||
+  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs', 'policyPath', 'cbomReportIds', 'projects', 'scanTimeoutMs'].includes(key)) ||
       !Object.hasOwn(options, 'reports')) throw new TypeError('Invalid report executor configuration');
   const timeoutMs = Object.hasOwn(options, 'timeoutMs') ? options.timeoutMs : 5000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
     throw new TypeError('Expected timeoutMs between 1 and 30000');
   }
   const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
+  const scanTimeoutMs = Object.hasOwn(options, 'scanTimeoutMs') ? options.scanTimeoutMs : 15000;
+  if (!Number.isSafeInteger(scanTimeoutMs) || scanTimeoutMs < 1 || scanTimeoutMs > 30000) {
+    throw new TypeError('Expected scanTimeoutMs between 1 and 30000');
+  }
+  const projects = await registerProjectWorkspace(scope.path, {
+    projects: Object.hasOwn(options, 'projects') ? options.projects : []
+  });
+  await verifyDirectory(scope, scope.path);
   const activePolicy = Object.hasOwn(options, 'policyPath')
     ? await readOperatorPolicy(scope, paths, options.policyPath) : undefined;
   const cbomIds = Object.hasOwn(options, 'cbomReportIds') ? options.cbomReportIds : [];
@@ -84,12 +103,14 @@ export async function createReportExecutor(root, options) {
   const cbomAllowed = new Set(cbomIds);
   let active = false;
   const registered = id => typeof id === 'string' && idPattern.test(id) && paths.has(id);
-  async function execute(data, signal) {
+  async function execute(data, signal, scan = false) {
     if (signal !== undefined && !(signal instanceof AbortSignal)) return unavailable();
     if (active || signal?.aborted) return unavailable();
     active = true;
     try {
-      return await runReportWorker(workerEntry, { scope, ...data }, timeoutMs, signal);
+      return scan
+        ? await runWorker(scanEntry, { workspace: scope, project: data.project }, scanTimeoutMs, signal, scanLimits)
+        : await runReportWorker(workerEntry, { scope, ...data }, timeoutMs, signal);
     } finally {
       active = false;
     }
@@ -107,6 +128,12 @@ export async function createReportExecutor(root, options) {
     async exportReportCbom(id, signal) {
       if (!registered(id) || !cbomAllowed.has(id)) return unavailable();
       return execute({ operation: 'cbom', path: paths.get(id) }, signal);
+    },
+    projectScanEnabled: projects.projectScanEnabled,
+    async scanProject(id, signal) {
+      const project = projects.registeredScope(id);
+      if (!project) return unavailable();
+      return execute({ project }, signal, true);
     },
     async compareReportSummaries(beforeId, afterId, signal) {
       if (!registered(beforeId) || !registered(afterId) || beforeId === afterId) return unavailable();
