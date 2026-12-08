@@ -50,5 +50,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Public key exchange in the asynchronous bridge</h2>
 <p>Two methods on the Web Crypto bridge now expose native public SPKI exchange. Both use the existing allowlist and key validation helpers. Input bytes are copied before native dispatch and normalized encodings are rejected by comparing the native re-export. This adds no parser or dependency and leaves the Node Runtime unchanged.</p>
 <p lang="pt-BR">A troca de SPKI reutiliza o contrato de autorização do Bridge e não adiciona um analisador próprio ou dependência externa.</p>
+
+<h2>Migration review contract</h2>
+<p>Migration adds a deterministic review layer to the existing evidence worklist. It does not change scanner inference, Guardian policy assessment or existing priority values. Operation requirements depend on purpose and recorded uncertainty; report-level reasons capture coverage, inventory and provenance gaps. No plan state represents approved or executable work. The Node Runtime is unaffected.</p>
+<p lang="pt-BR">A camada de revisão mantém as prioridades existentes e acrescenta requisitos estruturados, sem alterar o scanner, Guardian ou Runtime.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

@@ -17,5 +17,9 @@
 <h2>Public key exchange trust boundary</h2>
 <p>The public exchange methods authorize the requested suite, enforce a 1,024-byte input limit before copying, and accept only native SPKI that re-exports byte-for-byte. Import requests verify-only usage and export checks public key role, suite, curve, usage and extractability. The host parser remains trusted. This is not a certificate validator, key authenticity check, revocation mechanism, or private-key transfer feature. Generated private keys remain non-extractable; callers must authenticate public keys through a trusted protocol or other reviewed mechanism. The capability report still probes only generation, signing and verification, not exchange.</p>
 <p lang="pt-BR">A importação e exportação são limitadas a chaves públicas. A representação canônica não prova a identidade do titular. A consulta de capacidades não testa a troca de chaves.</p>
+
+<h2>Migration approval boundary</h2>
+<p>The worklist always sets executionAuthorized to false and approvalRequired to true. Review reasons are advisory evidence, not vulnerability severity or proof of safety. Missing evidence, incomplete coverage or unconfirmed dependencies require investigation; even complete evidence only permits human review. No file edits, cryptographic substitutions, key store access, approval workflow or rollback execution is provided. A rollback requirement does not establish that rollback is possible, especially after a key or data format change.</p>
+<p lang="pt-BR">A migração permanece somente leitura. Os requisitos de rollback e aprovação não significam que um rollback foi testado ou que a migração foi autorizada.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

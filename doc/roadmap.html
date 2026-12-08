@@ -64,5 +64,9 @@
 <h2>Public key interoperability checkpoint</h2>
 <p>Complete the required Chromium validation before integrating the browser work. Validate canonical public SPKI exchange across all pinned engines and Node versions. The Web Crypto interface does not import or export private keys, maintain a key store, rotate keys, establish trust or perform automatic migration. Those lifecycle and migration concerns remain separate work. The synchronous Node Runtime has not changed.</p>
 <p lang="pt-BR">A troca de chaves públicas é um passo delimitado. Rotação, armazenamento, confiança e migração continuam separados; a integração depende dos jobs obrigatórios.</p>
+
+<h2>Assisted migration review checkpoint</h2>
+<p>The next migration contract adds stable reasons and review requirements at operation and worklist level, including tests, existing data, key lifecycle and rollback. Validate the new contract in Node CI and installed strict TypeScript fixtures. Subsequent work must bind review to immutable evidence and explicit maintainer decisions, and establish safe reporting boundaries before local MCP integration. No Phase 2 work or publication is authorized.</p>
+<p lang="pt-BR">A migração assistida ganha requisitos verificáveis por revisão. A vinculação das decisões às evidências, a proteção dos relatórios e o MCP local permanecem etapas posteriores.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

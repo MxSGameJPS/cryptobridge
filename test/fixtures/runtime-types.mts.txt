@@ -108,3 +108,9 @@ const observedAvailability: import('cryptobridge-runtime-research').Availability
 
 const scannerBuild: string | undefined = report.scannerBuild;
 const closedCaller: string | undefined = item?.closedWrapperCaller?.file;
+
+const reviewAuthorized: false = review.review.executionAuthorized;
+const reviewState: 'investigation-required' | 'review-required' = review.review.state;
+const requirements: string[] | undefined = review.operations[0]?.review.requirements;
+// @ts-expect-error
+const unauthorized: true = review.review.executionAuthorized;

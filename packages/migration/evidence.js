@@ -1,6 +1,7 @@
 import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { unmatchedLexicalFindings } from '../scanner/evidence.js';
+import { operationReview, worklistReview } from './review.js';
 
 const actions = new Map([
   ['signature', 'Confirm the signature format, verifier support, key distribution and protocol negotiation.'],
@@ -61,6 +62,7 @@ export function migrationWorklist(report) {
   const operations = [...groups.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([, item]) => ({
       ...item,
+      review: operationReview(item),
       locations: item.locations.sort((a, b) => a.line - b.line || a.column - b.column)
     }));
   const unmatched = unmatchedLexicalFindings(report.findings ?? [], report.operations ?? []);
@@ -107,6 +109,7 @@ export function migrationWorklist(report) {
         action: 'Review lockfile evidence and confirm the actual dependency path before migration.'
       }))
     } : {}),
+    review: worklistReview({ operations, lexicalContexts, dependencies, coverage, report }),
     incomplete,
     analysisIncomplete: coverage.analysisIncomplete,
     scopeLimited: coverage.scopeLimited,

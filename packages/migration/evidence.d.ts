@@ -2,6 +2,8 @@ import type { FileRole, LexicalContext } from '../scanner/index.js';
 import type { DependencyKind } from '../inventory/graph.js';
 import type { Report } from '../reports/types.js';
 import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk } from '../policy/index.js';
+import type { ReviewRequirements, WorklistReview } from './review.js';
+export type { ReviewRequirements, WorklistReview } from './review.js';
 export interface OperationReview {
   file: string; library: string; method: string; purpose: string; algorithm: string | null;
   status: EvidenceStatus | undefined;
@@ -13,6 +15,7 @@ export interface OperationReview {
   possibleAlgorithmsIncomplete?: boolean;
   possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
   priority: 'investigate' | 'policy-review' | 'review';
+  review: ReviewRequirements;
   action: string; locations: { line: number; column: number }[]; approvalRequired: true;
 }
 export interface MigrationWorklist {
@@ -23,6 +26,7 @@ export interface MigrationWorklist {
     { name: string; range: string; section: DependencyKind; workspace?: string; location: string; source: 'manifest'; usageDetected: boolean; action: string }
   )[];
   lockfilePackages?: { name: string; version: string; file: 'yarn.lock' | 'pnpm-lock.yaml' | 'bun.lock'; action: string }[];
+  review: WorklistReview;
   incomplete: boolean; analysisIncomplete: boolean; scopeLimited: boolean; note: string;
 }
 export function migrationWorklist(report: Partial<Report>): MigrationWorklist;
