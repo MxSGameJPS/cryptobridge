@@ -69,6 +69,9 @@ export async function registerProjectWorkspace(root, options) {
   }
   return Object.freeze({
     projectScanEnabled: projects.size > 0,
+    registeredScope(id) {
+      return typeof id === 'string' && idPattern.test(id) ? projects.get(id) ?? null : null;
+    },
     async resolveProject(id) {
       if (typeof id !== 'string' || !idPattern.test(id) || !projects.has(id)) return null;
       const scope = projects.get(id);
