@@ -342,8 +342,32 @@ test('conditional key attribution rejects disagreement, unknown branches and unb
     "sign(null, message, flag ? generate('ml-dsa-44').privateKey : generate('ml-dsa-65').privateKey);",
     "sign(null, message, flag ? generate('ed25519').privateKey : externalKey);",
     "sign(null, message, flag ? generate('ed25519').privateKey : generate('ed25519').publicKey);",
-    "sign(null, message, flag ? generate('ed25519').privateKey : (otherFlag ? generate('ed25519').privateKey : generate('ed25519').privateKey));",
     "const key = flag ? generate('ed25519').privateKey : generate('ed25519').privateKey; escape(key); sign(null, message, key);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
   assert.equal(calls("encapsulate(flag ? generate('ml-kem-512').publicKey : generate('ml-kem-768').publicKey);", 'encapsulate')[0].algorithm, null);
+});
+
+
+test('nested conditional generated keys require unanimous bounded leaf evidence', () => {
+  const tree = (leaf, depth) => depth === 0 ? leaf : "(flag ? " + tree(leaf, depth - 1) + " : " + tree(leaf, depth - 1) + ")";
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const leaf = "generate('" + type + "').privateKey";
+    const operation = calls("sign(null, message, " + tree(leaf, 3) + ");", 'sign')[0];
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+  }
+  for (const size of ['512', '768', '1024']) {
+    const leaf = "generate('ml-kem-" + size + "').publicKey";
+    const operation = calls("const key = " + tree(leaf, 2) + "; encapsulate(key);", 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  const leaf = "generate('ed25519').privateKey";
+  for (const expression of [
+    tree(leaf, 4),
+    "(flag ? " + leaf + " : (other ? " + leaf + " : externalKey))",
+    "(flag ? " + leaf + " : (other ? " + leaf + " : generate('ed25519').publicKey))",
+    "(flag ? " + leaf + " : (other ? " + leaf + " : generate('ml-dsa-65').privateKey))"
+  ]) assert.equal(calls("sign(null, message, " + expression + ");", 'sign')[0].algorithm, null);
+  assert.equal(calls("encapsulate(flag ? generate('ml-kem-768').publicKey : (other ? generate('ml-kem-768').publicKey : generate('ml-kem-1024').publicKey));", 'encapsulate')[0].algorithm, null);
 });
