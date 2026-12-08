@@ -84,5 +84,9 @@
 <h2>Migration summary validation checkpoint</h2>
 <p>At preparation time CI #1134 had twelve successful validation jobs and Firefox remained in progress. Node 24 passed 407/407 tests, Node 22 passed 404 with three skips and no failures, and Node 24 recorded 23/23 original Claude CLI/Bridge comparisons in each mode. CI #1133 remained in progress. Six new summary tests cover aggregate semantics, non-disclosure of raw fields and digests, optional decision status, invalid or oversized bindings, output limits and empty evidence. Updated strict declarations require fresh CI. The summary is not an authenticated or anonymous report.</p>
 <p lang="pt-BR">O CI #1134 aprovou os testes Node e doze jobs, com Firefox ainda em execução durante a preparação. Seis novos testes do resumo aguardam validação.</p>
+
+<h2>Registered workspace validation checkpoint</h2>
+<p>CI #1135 completed all thirteen required validation jobs on the cumulative decision and minimized-summary revision; Node 24 passed 413/413, Node 22 passed 410 with three skips, and both Claude CLI/Bridge modes passed 23/23 on Node 24. Revision 8f18fe98 was fast-forwarded to main. Seven new workspace tests exercise registered access, immutable registration, path rejection, symbolic links, hard links, root replacement and sanitized failures. The focused Windows/macOS filesystem jobs now include these tests. Fresh CI is required; no atomic filesystem isolation or MCP client validation is claimed.</p>
+<p lang="pt-BR">O CI #1135 aprovou decisões e minimização. Sete testes da nova camada de acesso aguardam validação, incluindo a matriz Windows e macOS.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

@@ -50,6 +50,10 @@
 <h2>Default minimized migration response</h2>
 <p>The opt-in migration summary API is intended as the default data shape for a future agent-facing migration response. It includes bounded aggregate evidence and decision status, with no raw source paths, identifiers or digests. Detailed evidence remains available through existing local APIs and must not be returned automatically by a future transport. The 4 KiB compact JSON limit does not establish a complete transport budget. No MCP server is implemented by this change.</p>
 <p lang="pt-BR">O futuro MCP deverá preferir o resumo agregado. O relatório completo não deve ser enviado automaticamente; os limites do transporte ainda precisam ser implementados.</p>
+
+<h2>Registered report-only workspace</h2>
+<p>The initial access boundary accepts an explicit operator-selected absolute directory and a fixed allowlist of report identifiers and relative JSON files. Agents can request a minimized review summary by ID, not choose a file path. The boundary does not list files, scan source, read credentials, execute commands or write changes. Input is limited to 1 MiB per registered file; failures return a constant unavailable result. Filesystem checks are non-atomic and require a trusted or independently isolated workspace. Worker deadlines, concurrency and transport limits remain pending. No MCP server has been exposed.</p>
+<p lang="pt-BR">O primeiro adaptador permite apenas consultar resumos de relatórios cadastrados. Não permite listar ou ler arquivos arbitrários e ainda não é um servidor MCP.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>

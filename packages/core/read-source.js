@@ -43,7 +43,7 @@ export async function verifyDirectory(scope, target) {
   if (relative(path, await realpath(path)) !== '') throw new Error('Directory redirected');
 }
 
-export async function readSource(path, limit, scope) {
+export async function readSource(path, limit, scope, { rejectHardLinks = false } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 0 || limit > 32 * 1024 * 1024) {
     throw new Error('Invalid file byte limit');
   }
@@ -52,16 +52,18 @@ export async function readSource(path, limit, scope) {
   const target = scope ? requested : join(boundary.path, relative(dirname(requested), requested));
   await verifyDirectory(boundary, dirname(target));
   const entry = await lstat(target, { bigint: true });
-  if (!entry.isFile() || entry.isSymbolicLink() || entry.ino === 0n) throw new Error('not a stable regular file');
+  const allowedFile = stat => stat.isFile() && !stat.isSymbolicLink() && stat.ino !== 0n &&
+    (!rejectHardLinks || stat.nlink === 1n);
+  if (!allowedFile(entry)) throw new Error('not a stable regular file');
   if (entry.size > BigInt(limit)) throw new Error('file exceeds size limit');
 
   const handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
   try {
     const stat = await handle.stat({ bigint: true });
-    if (!stat.isFile() || !unchanged(entry, stat)) throw new Error('File changed before reading');
+    if (!allowedFile(stat) || !unchanged(entry, stat)) throw new Error('File changed before reading');
     await verifyDirectory(boundary, dirname(target));
     const opened = await lstat(target, { bigint: true });
-    if (!opened.isFile() || opened.isSymbolicLink() || !unchanged(stat, opened)) {
+    if (!allowedFile(opened) || !unchanged(stat, opened)) {
       throw new Error('File redirected before reading');
     }
     const bytes = Buffer.alloc(Math.min(limit + 1, Number(stat.size) + 1));
@@ -74,7 +76,7 @@ export async function readSource(path, limit, scope) {
     const after = await handle.stat({ bigint: true });
     await verifyDirectory(boundary, dirname(target));
     const final = await lstat(target, { bigint: true });
-    if (!final.isFile() || final.isSymbolicLink() || !unchanged(stat, after) ||
+    if (!allowedFile(after) || !allowedFile(final) || !unchanged(stat, after) ||
         !unchanged(after, final) || BigInt(length) !== after.size || length > limit) {
       bytes.fill(0);
       throw new Error('File changed during reading');

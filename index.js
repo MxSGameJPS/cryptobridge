@@ -16,3 +16,4 @@ export { toCbomXml } from './packages/reports/cbom-xml.js';
 export { prepareMigrationReview, verifyMigrationReview } from './packages/migration/snapshot.js';
 export { recordMigrationDecision, assessMigrationDecision } from './packages/migration/decision.js';
 export { summarizeMigrationReview } from './packages/migration/summary.js';
+export { createReportWorkspace } from './packages/agents/workspace.js';

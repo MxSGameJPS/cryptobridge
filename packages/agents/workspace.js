@@ -1,0 +1,66 @@
+import { isAbsolute, join, parse, resolve } from 'node:path';
+import { openScope, readSource } from '../core/read-source.js';
+import { summarizeMigrationReview } from '../migration/summary.js';
+
+const maxReportBytes = 1024 * 1024;
+const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const segmentPattern = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$/;
+const reserved = /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\.|$)/i;
+
+function reportPath(value) {
+  if (typeof value !== 'string' || value.length > 512 || !value.endsWith('.json')) return false;
+  const segments = value.split('/');
+  return segments.length <= 16 && segments.every(part =>
+    segmentPattern.test(part) && !part.endsWith('.') && !reserved.test(part) &&
+    !['node_modules', 'coverage'].includes(part.toLowerCase()));
+}
+
+function unavailable() {
+  return { schemaVersion: '1.0', status: 'unavailable', approvalRequired: true, executionAuthorized: false };
+}
+
+function registrations(options) {
+  if (!options || Object.keys(options).length !== 1 || !Object.hasOwn(options, 'reports') ||
+      !Array.isArray(options.reports) || !options.reports.length || options.reports.length > 32) {
+    throw new TypeError('Invalid report workspace configuration');
+  }
+  const paths = new Map();
+  const usedPaths = new Set();
+  for (const entry of options.reports) {
+    if (!entry || Object.keys(entry).length !== 2 || !Object.hasOwn(entry, 'id') ||
+        !Object.hasOwn(entry, 'path') || typeof entry.id !== 'string' || !idPattern.test(entry.id) ||
+        !reportPath(entry.path) || paths.has(entry.id) || usedPaths.has(entry.path.toLowerCase())) {
+      throw new TypeError('Invalid report workspace registration');
+    }
+    paths.set(entry.id, entry.path);
+    usedPaths.add(entry.path.toLowerCase());
+  }
+  return paths;
+}
+
+export async function createReportWorkspace(root, options) {
+  if (typeof root !== 'string' || !isAbsolute(root) || resolve(root) === parse(resolve(root)).root) {
+    throw new TypeError('Expected explicit absolute report workspace');
+  }
+  const paths = registrations(options);
+  let scope;
+  try {
+    scope = await openScope(root);
+    if (scope.path === parse(scope.path).root) throw new Error('Invalid workspace root');
+  } catch {
+    throw new Error('Report workspace unavailable');
+  }
+  return Object.freeze({
+    async readReviewSummary(id) {
+      if (typeof id !== 'string' || !idPattern.test(id) || !paths.has(id)) return unavailable();
+      try {
+        const content = await readSource(join(scope.path, ...paths.get(id).split('/')), maxReportBytes, scope,
+          { rejectHardLinks: true });
+        const report = JSON.parse(content);
+        return summarizeMigrationReview(report, report.worklist, report.reviewSnapshot, report.reviewDecision);
+      } catch {
+        return unavailable();
+      }
+    }
+  });
+}

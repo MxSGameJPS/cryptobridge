@@ -148,3 +148,12 @@ if (minimized.status === 'available') {
 const minimizedApproved: true = minimized.executionAuthorized;
 // @ts-expect-error
 summarizeMigrationReview(report, prepared.worklist, prepared.snapshot, 'approved');
+
+import { createReportWorkspace } from 'cryptobridge-research';
+const reportWorkspace = await createReportWorkspace('/authorized', { reports: [{ id: 'r1', path: 'reports/plan.json' }] });
+const workspaceSummary = await reportWorkspace.readReviewSummary('r1');
+const workspaceAuthorization: false = workspaceSummary.executionAuthorized;
+// @ts-expect-error
+reportWorkspace.readReviewSummary(42);
+// @ts-expect-error
+reportWorkspace.readFile('reports/plan.json');

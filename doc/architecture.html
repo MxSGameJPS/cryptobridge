@@ -66,5 +66,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Bounded summary projection</h2>
 <p>The migration summary is an opt-in, fixed-field projection of a verified worklist and optional assessed decision. It uses fixed purpose buckets and reason codes rather than copying input strings. The final serialized compact JSON is capped at 4 KiB; that bound applies to the output, not the input, recomputation cost or transport framing. The API expects JSON-compatible data and is not an isolation boundary for arbitrary executable JavaScript objects. It is not part of the focused Runtime.</p>
 <p lang="pt-BR">A projeção é opcional e usa categorias fixas, com limite de 4 KiB para o JSON compacto. O limite não controla o custo de entrada, processamento ou transporte.</p>
+
+<h2>Registered report access boundary</h2>
+<p>The agent workspace module reuses the core stable-file reader with an optional single-link restriction. It captures the canonical root and its identity at creation, copies the registration map, rejects non-portable path components and delegates summary verification to the migration API. Existing scanner reads retain their previous hard-link behavior. The read-only adapter is independent of any transport, and the focused Runtime is unchanged.</p>
+<p lang="pt-BR">O adaptador usa a leitura estável existente com restrição adicional de hard links e registro fixo. A interface não fornece acesso genérico a arquivos.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

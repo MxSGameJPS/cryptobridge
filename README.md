@@ -274,3 +274,6 @@ The migration API now provides recordMigrationDecision and assessMigrationDecisi
 
 
 The opt-in summarizeMigrationReview API projects a matching worklist into fixed aggregate counts and states, with compact JSON output limited to 4 KiB. It omits source paths, algorithm and package names, reviewer metadata, artifact references and digests. It is not anonymization or authorization and does not limit input processing. At preparation time CI #1134 had twelve successful jobs, including 407 Node 24 passes and 404 Node 22 passes with three skips; Firefox remained pending. Six new tests and strict declarations await CI. See [migration summaries](doc/getting-started.html) and [security boundaries](doc/security.html).
+
+
+The read-only createReportWorkspace API accepts an explicit absolute root and up to 32 operator-registered JSON report IDs. It returns only minimized migration summaries, rejects linked report files and path traversal, bounds input to 1 MiB, and sanitizes failures. It is not an atomic filesystem sandbox or a general file-reading interface. CI #1135 passed the cumulative preceding revision (413 Node 24 tests, 410 Node 22 passes and three skips); seven new workspace tests await CI, including Windows and macOS. See [agent integration](doc/agents.html) and [security](doc/security.html).

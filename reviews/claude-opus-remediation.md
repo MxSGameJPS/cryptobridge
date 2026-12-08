@@ -664,3 +664,8 @@ CI #1131 cancelled WebKit during Ubuntu package installation; CI #1132 passed th
 ## Migration summary checkpoint
 
 CI #1134 had twelve successful validation jobs at preparation time, with Firefox pending; Node 24 passed 407/407, Node 22 passed 404 with three skips, and Node 24 replayed 23/23 original Claude CLI/Bridge comparisons in each mode. CI #1133 was still in progress. The minimized summary adds a fixed-field, opt-in projection of a verified worklist and optional decision assessment, omits raw report strings and digests, and caps compact JSON output at 4 KiB. It does not guarantee anonymity, authenticity or bounded input processing. Six new tests and strict declarations await fresh CI. No original finding disposition is closed by this addition.
+
+
+## Registered report workspace checkpoint (CB-13, CB-14)
+
+CI #1135 passed all thirteen required validation jobs on the cumulative decision and minimized-summary revision: 413/413 Node 24 tests, 410 Node 22 passes with three skips, and 23/23 original Claude CLI/Bridge comparisons in each mode on Node 24. Integrated 8f18fe98 without force. The new read-only workspace registers report IDs and paths at creation, retains root identity, rejects traversal and symbolic/hard-linked report files, caps input at 1 MiB and returns minimized verified summaries or fixed unavailable metadata. Seven new tests are included in the Linux and focused Windows/macOS lanes. Fresh CI is required. Portable file identity checks are non-atomic; OS isolation, worker budgets and transport validation remain open. No original finding is closed by this change alone.
