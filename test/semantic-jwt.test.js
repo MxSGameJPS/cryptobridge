@@ -148,3 +148,72 @@ test('local JOSE builder attribution declines escapes, extra uses, captures and 
   ].join('\n'));
   assert.deepEqual(result, []);
 });
+
+
+test('JWT and JOSE resolve single-use local verification options and algorithm arrays', () => {
+  const source = jwt + "import { jwtVerify, compactVerify, flattenedVerify, generalVerify } from 'jose';\n";
+  for (const method of ['jwt.verify', 'jwtVerify', 'compactVerify', 'flattenedVerify', 'generalVerify']) {
+    for (const body of [
+      "const options = { algorithms: ['RS256', 'HS256'] }; await " + method + "(t, k, options);",
+      "const algorithms = ['RS256', 'HS256']; await " + method + "(t, k, { algorithms });",
+      "const list = ['RS256', 'HS256']; const options = { algorithms: list }; await " + method + "(t, k, options);"
+    ]) {
+      const result = analyze(source + body);
+      assert.deepEqual(result.map(item => item.algorithm), ['RSA', 'HMAC'], body);
+      assert.ok(result.every(item => item.purpose === 'verification' && item.algorithmRole === 'allowlist'));
+    }
+  }
+});
+
+test('JWT and JOSE verification allowlists decline escaped, mutable and ambiguous options', () => {
+  const source = jwt + "import { jwtVerify } from 'jose';\n";
+  for (const method of ['jwt.verify', 'jwtVerify']) {
+    for (const body of [
+      "let options = { algorithms: ['RS256'] }; await " + method + "(t, k, options);",
+      "const options = { algorithms: ['RS256'] }; options.algorithms = ['HS256']; await " + method + "(t, k, options);",
+      "const options = { algorithms: ['RS256'] }; escape(options); await " + method + "(t, k, options);",
+      "const algorithms = ['RS256']; algorithms.push('HS256'); await " + method + "(t, k, { algorithms });",
+      "const algorithms = ['RS256']; escape(algorithms); await " + method + "(t, k, { algorithms });",
+      "const options = { algorithms: ['RS256'], ...dynamic }; await " + method + "(t, k, options);",
+      "const options = { algorithms: ['RS256'], algorithms: ['HS256'] }; await " + method + "(t, k, options);",
+      "const options = { algorithms: ['RS256'], issuer: 'a', issuer: 'b' }; await " + method + "(t, k, options);",
+      "const options = { algorithms: [] }; await " + method + "(t, k, options);",
+      "const options = { algorithms: list }; await " + method + "(t, k, options);",
+      "const options = { algorithms: ['RS256'] }; async function f() { await " + method + "(t, k, options); }",
+      "await " + method + "(t, k, { algorithms: ['rs256'] });"
+    ]) {
+      const result = analyze(source + body);
+      assert.deepEqual(result.map(item => item.algorithm), [null], body);
+      assert.equal(result[0].algorithmRole, 'allowlist');
+    }
+    const mixed = analyze(source + "const options = { algorithms: ['RS256', ...dynamic] }; await " + method + "(t, k, options);");
+    assert.deepEqual(mixed.map(item => item.algorithm), ['RSA', null]);
+  }
+});
+
+test('FlattenedSign supports bounded protected-header chains without accepting JWT-only setters', () => {
+  const source = "import { FlattenedSign as Builder, CompactSign } from 'jose'; import * as j from 'jose';\n";
+  const result = analyze(source + [
+    "await new Builder(bytes).setProtectedHeader({ alg: 'RS256' }).sign(k);",
+    "const b = new j.FlattenedSign(bytes).setProtectedHeader({ alg: 'ES384' }); await b.sign(k);",
+    "await new Builder(bytes).setProtectedHeader({ alg: 'HS512' }).sign(k);",
+    "await new Builder(bytes).setProtectedHeader({ alg: 'EdDSA' }).sign(k);",
+    "await new Builder(bytes).setProtectedHeader({ alg: 'RS256', ...dynamic }).sign(k);",
+    "await new Builder(bytes).setProtectedHeader({ alg: 'RS256' }).setUnprotectedHeader(other).sign(k);",
+    "await new Builder(bytes).setIssuer('x').setProtectedHeader({ alg: 'RS256' }).sign(k);",
+    "await new CompactSign(bytes).setIssuer('x').setProtectedHeader({ alg: 'RS256' }).sign(k);"
+  ].join('\n'));
+  assert.deepEqual(result.map(item => [item.method, item.algorithm]), [
+    ['FlattenedSign.sign', 'RSA'], ['FlattenedSign.sign', 'P-384'],
+    ['FlattenedSign.sign', 'HMAC'], ['FlattenedSign.sign', null], ['FlattenedSign.sign', null]
+  ]);
+  const report = { schemaVersion: '1.1', operations: evaluate([
+    ...result,
+    ...analyze(jwt + "const options = { algorithms: ['none', 'RS256'] }; jwt.verify(t, k, options);")
+  ]) };
+  assert.equal(blockedOperations(report.operations).length, 1);
+  assert.equal(report.operations.at(-2).algorithmRole, 'allowlist');
+  const bom = toCbom(report);
+  assert.equal(bom.properties.find(item => item.name === 'cryptobridge:unsigned-jose-evidence').value, '1');
+  assert.equal(bom.components.filter(item => item.name === 'RSA').length, 2);
+});

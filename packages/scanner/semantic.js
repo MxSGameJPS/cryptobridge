@@ -233,6 +233,7 @@ function joseSigningBinding(context, expression) {
   let header;
   let headerSeen = false;
   let earlier = false;
+  let claimSetter = false;
   let steps = 0;
   while (++steps <= 8) {
     if (ts.isParenthesizedExpression(receiver)) {
@@ -260,11 +261,13 @@ function joseSigningBinding(context, expression) {
       }
     } else if (!['setIssuer', 'setSubject', 'setAudience', 'setIssuedAt',
       'setExpirationTime', 'setNotBefore', 'setJti'].includes(member.name)) return;
+    else claimSetter = true;
     receiver = member.receiver;
   }
   if (!ts.isNewExpression(receiver) || receiver.arguments?.some(ts.isSpreadElement)) return;
   const constructor = directBinding(context, receiver.expression);
-  if (constructor?.library !== 'jose' || !['SignJWT', 'CompactSign'].includes(constructor.method)) return;
+  if (constructor?.library !== 'jose' || !['SignJWT', 'CompactSign', 'FlattenedSign'].includes(constructor.method) ||
+      claimSetter && constructor.method !== 'SignJWT') return;
   return { library: 'jose', method: constructor.method + '.sign', header };
 }
 
@@ -947,13 +950,24 @@ function property(object, name) {
   return ts.isShorthandPropertyAssignment(matches[0]) ? matches[0].name : matches[0].initializer;
 }
 
-function argumentsFor(binding, args) {
-  const operation = operationArguments(binding, args);
+function verificationAllowlist(context, argument) {
+  const options = unwrapKeyExpression(argument);
+  const record = options && unwrapKeyExpression(ts.isIdentifier(options) ? singleUseBuilder(context, options) : options);
+  if (!plainOptions(record)) return [undefined];
+  const propertyValue = unwrapKeyExpression(property(record, 'algorithms'));
+  const value = propertyValue && unwrapKeyExpression(ts.isIdentifier(propertyValue)
+    ? singleUseBuilder(context, propertyValue) : propertyValue);
+  return value && ts.isArrayLiteralExpression(value) && value.elements.length
+    ? [...value.elements] : [undefined];
+}
+
+function argumentsFor(context, binding, args) {
+  const operation = operationArguments(context, binding, args);
   if (operation && args.some(ts.isSpreadElement)) return { ...operation, values: [undefined] };
   return operation;
 }
 
-function operationArguments(binding, args) {
+function operationArguments(context, binding, args) {
   const { library, method } = binding;
   if (library === 'webcrypto') {
     const positions = { digest: ['hash', 0], generateKey: ['key-generation', 0],
@@ -968,18 +982,16 @@ function operationArguments(binding, args) {
   if (library === 'jsonwebtoken') {
     if (method === 'sign') return { purpose: 'signature', values: [{ jwtOptions: true, argument: args[2] }] };
     if (method === 'verify') {
-      const value = property(args[2], 'algorithms');
-      return { purpose: 'verification', algorithmRole: 'allowlist', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
+      return { purpose: 'verification', algorithmRole: 'allowlist', values: verificationAllowlist(context, args[2]) };
     }
     return;
   }
   if (library === 'jose') {
-    if (['SignJWT.sign', 'CompactSign.sign'].includes(method)) {
+    if (['SignJWT.sign', 'CompactSign.sign', 'FlattenedSign.sign'].includes(method)) {
       return { purpose: 'signature', values: [{ argument: binding.header, field: 'alg' }] };
     }
     if (['jwtVerify', 'compactVerify', 'flattenedVerify', 'generalVerify'].includes(method)) {
-      const value = property(args[2], 'algorithms');
-      return { purpose: 'verification', algorithmRole: 'allowlist', values: value && ts.isArrayLiteralExpression(value) ? [...value.elements] : [undefined] };
+      return { purpose: 'verification', algorithmRole: 'allowlist', values: verificationAllowlist(context, args[2]) };
     }
     if (method === 'importJWK') {
       return { purpose: 'key-import', values: [args[1] ?? { argument: args[0], field: 'alg' }] };
@@ -1507,7 +1519,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues
   const nextTrace = [...trace, sourcePosition(helper.context, body)];
   try {
     const binding = callee(helper.context, body.expression);
-    const operation = binding && argumentsFor(binding, body.arguments);
+    const operation = binding && argumentsFor(helper.context, binding, body.arguments);
     if (!operation) return wrapperOperation(helper.context, body, state, nextTrace, depth + 1, maxValues);
     return {
       binding, purpose: operation.purpose, algorithmRole: operation.algorithmRole, trace: nextTrace,
@@ -1698,7 +1710,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
     if (ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);
-      const operation = binding && argumentsFor(binding, node.arguments);
+      const operation = binding && argumentsFor(context, binding, node.arguments);
       if (operation) {
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {

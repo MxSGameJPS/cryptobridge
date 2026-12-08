@@ -514,3 +514,9 @@ CI #1046 passed ten validation jobs after correcting the Guardian mode fixture, 
 ## Consolidated remediation snapshot
 
 CI #1047 (47968661383) passed eleven jobs, including archive and installed strict type checks. CI #1048 (47968819770) passed ten jobs, including 298/298 Node 24 tests and the new original evidence gate; all eight expected residual observations matched and historical scores remain 63 PASS, 2 PARTIAL, 6 FAIL. Integrated `9873741` without force. The register above reconciles all sixteen findings to the observed evidence; four have validated bounded remediation, twelve remain partial, and formal owner closure has not been recorded. This classification is not a percentage of overall phase completion. No production code or dependency changes in this snapshot. Fresh CI required for the documentation revision.
+
+
+## CB-03 bounded verification configuration and flattened JWS
+
+CI #1049 passed eleven jobs including packaging; #1050 passed ten validation jobs. Integrated `9cb4467` without force. JWT and JOSE verification allowlists now resolve a single-use local const options record and a single-use local const algorithms array using the existing reference and scope checks. Ambiguous records, shared or mutable inputs, captures and dynamic elements remain unresolved. FlattenedSign protected-header chains are recognized alongside CompactSign and SignJWT, with JWT-only claim setters rejected for non-JWT builders. Unprotected and general multi-signature header composition remain unsupported. Added 15 positive allowlist combinations, 24 adversarial configurations, mixed-array checks and flattened signing/report regressions. No new dependency or Runtime change. Fresh CI required.
+
