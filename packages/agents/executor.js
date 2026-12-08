@@ -83,7 +83,7 @@ export async function createReportExecutor(root, options) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
     throw new TypeError('Expected timeoutMs between 1 and 30000');
   }
-  const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
+  const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports }, { allowEmpty: true });
   const scanTimeoutMs = Object.hasOwn(options, 'scanTimeoutMs') ? options.scanTimeoutMs : 15000;
   if (!Number.isSafeInteger(scanTimeoutMs) || scanTimeoutMs < 1 || scanTimeoutMs > 30000) {
     throw new TypeError('Expected scanTimeoutMs between 1 and 30000');
@@ -92,6 +92,10 @@ export async function createReportExecutor(root, options) {
     projects: Object.hasOwn(options, 'projects') ? options.projects : []
   });
   await verifyDirectory(scope, scope.path);
+  const reportAccessEnabled = paths.size > 0;
+  if (!reportAccessEnabled && (!projects.projectScanEnabled || Object.hasOwn(options, 'policyPath'))) {
+    throw new TypeError('Expected an authorized project or report; policy requires a report');
+  }
   const activePolicy = Object.hasOwn(options, 'policyPath')
     ? await readOperatorPolicy(scope, paths, options.policyPath) : undefined;
   const cbomIds = Object.hasOwn(options, 'cbomReportIds') ? options.cbomReportIds : [];
@@ -124,6 +128,7 @@ export async function createReportExecutor(root, options) {
       if (!registered(id)) return unavailable();
       return execute({ operation: 'policy', path: paths.get(id), activePolicy }, signal);
     },
+    reportAccessEnabled,
     cbomExportEnabled: cbomAllowed.size > 0,
     async exportReportCbom(id, signal) {
       if (!registered(id) || !cbomAllowed.has(id)) return unavailable();
