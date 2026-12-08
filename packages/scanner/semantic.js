@@ -299,14 +299,14 @@ function relativeSourceTarget(file, specifier) {
   return target;
 }
 
-function importedConstant(declaration, file, lookup) {
+function importedConstant(declaration, file, lookup, allowFactory = false) {
   if (!lookup || !ts.isImportSpecifier(declaration) || declaration.isTypeOnly ||
       declaration.parent.parent.isTypeOnly) return;
   const statement = ts.findAncestor(declaration, ts.isImportDeclaration);
   const target = relativeSourceTarget(file, statement?.moduleSpecifier);
   if (!target) return;
   const name = (declaration.propertyName ?? declaration.name).text;
-  if (lookup.exported) return lookup.exported(lookup.typescriptTarget?.(file, target) ?? target, name);
+  if (lookup.exported) return lookup.exported(lookup.typescriptTarget?.(file, target) ?? target, name, new Set(), allowFactory);
   const context = lookup(target);
   if (!context) return;
   const initializer = exportedConstant(context, name);
@@ -1152,6 +1152,7 @@ function localKeyFactoryReturn(context, expression) {
   if (!expression || !ts.isCallExpression(expression) || expression.questionDotToken ||
       expression.arguments.length > 1 || !ts.isIdentifier(expression.expression)) return;
   let target = context;
+  let sources = [];
   let initializer = singleUseBuilder(context, expression.expression);
   if (!initializer && ts.isExternalModule(context.parsed)) {
     const symbol = context.checker.getSymbolAtLocation(expression.expression);
@@ -1160,9 +1161,10 @@ function localKeyFactoryReturn(context, expression) {
     const references = recordReferences(context)?.get(symbol);
     if (references?.length !== 2 || !references.includes(declaration.name) ||
         !references.includes(expression.expression)) return;
-    const imported = importedConstant(declaration, context.file, context.lookup);
+    const imported = importedConstant(declaration, context.file, context.lookup, true);
     if (!imported?.initializer || !imported.context || !recordReferences(imported.context)) return;
     target = imported.context;
+    sources = [imported.target, ...(imported.sources ?? [])];
     initializer = imported.initializer;
   }
   const factory = unwrapKeyExpression(initializer);
@@ -1175,7 +1177,7 @@ function localKeyFactoryReturn(context, expression) {
     returned = statements[0].expression;
   }
   if (!returned) return;
-  if (!factory.parameters.length) return { returned, context: target };
+  if (!factory.parameters.length) return { returned, context: target, sources };
   const parameter = factory.parameters[0];
   const argument = unwrapKeyExpression(expression.arguments[0]);
   if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
@@ -1183,7 +1185,7 @@ function localKeyFactoryReturn(context, expression) {
   const symbol = target.checker.getSymbolAtLocation(parameter.name);
   const references = symbol && recordReferences(target)?.get(symbol);
   if (references?.length !== 2 || !references.includes(parameter.name)) return;
-  return { returned, context: target, argument: { symbol, literal: argument, reference: references.find(node => node !== parameter.name) } };
+  return { returned, context: target, sources, argument: { symbol, literal: argument, reference: references.find(node => node !== parameter.name) } };
 }
 
 function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument, sources) {
@@ -1194,7 +1196,7 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
     const factory = localKeyFactoryReturn(context, candidate);
     if (factory) {
       const type = generatedKeyType(factory.context, factory.returned, role, false, 0, false, factory.argument);
-      if (type && factory.context !== context) sources?.add(factory.context.file);
+      if (type) for (const source of factory.sources) sources?.add(source);
       return type;
     }
   }
@@ -1464,7 +1466,7 @@ export function createSourceResolver(sources, expired = () => false) {
       .filter(candidate => sources.has(candidate));
     return candidates.length === 1 ? candidates[0] : target;
   };
-  lookup.exported = (target, name, trail = new Set()) => {
+  lookup.exported = (target, name, trail = new Set(), allowFactory = false) => {
     const id = JSON.stringify([target, name]);
     if (expired() || trail.size >= 8 || trail.has(id)) return;
     trail.add(id);
@@ -1479,8 +1481,9 @@ export function createSourceResolver(sources, expired = () => false) {
     if (!initializer) {
       const forwarded = namedReexport(context, name);
       if (!forwarded) return;
-      const resolved = lookup.exported(forwarded.target, forwarded.name, trail);
-      if (!resolved || !Object.hasOwn(resolved, 'literal')) return;
+      const resolved = lookup.exported(forwarded.target, forwarded.name, trail, allowFactory);
+      if (!resolved || (!Object.hasOwn(resolved, 'literal') &&
+          !(allowFactory && resolved.initializer && ts.isArrowFunction(unwrapKeyExpression(resolved.initializer) ?? resolved.initializer)))) return;
       return { ...resolved, sources: [target, ...(resolved.sources ?? [])] };
     }
     const literal = stringLiteralValue(initializer);

@@ -424,3 +424,9 @@ CI #1016 passed ten validation jobs and `999a28a` was integrated without force; 
 
 CI #1018 passed eleven jobs including packaging; #1019 passed ten validation jobs. Integrated `579573c` without force. Direct named relative imports now support bounded synchronous const arrow key factories in scanned modules, using the existing resolver and target-file symbol checker. A single local reference is required; zero or one literal algorithm argument is supported. Resolved evidence carries the contributing source path. Unsupported reexports, mutable exports, dynamic arguments, missing modules and unknown returns remain unresolved. Fresh CI required.
 
+
+
+## CB-02 named key factory reexports
+
+CI #1020 passed eleven jobs including packaging; #1021 passed ten validation jobs. Integrated `73e054b` without force. The bounded key factory resolver now follows explicit named relative reexports, including renamed bindings and TypeScript extension mapping. The existing limit of eight module entries and cycle detection remain in force. Only the key factory consumer opts into non-literal arrow reexports; other resolver consumers retain their preceding behavior. The complete contributing module path set is retained in valueSources. Star exports, ambiguous edges, missing modules and excessive depth remain unresolved. Added positive, boundary and adversarial regressions. Fresh CI required.
+

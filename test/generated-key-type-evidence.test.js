@@ -608,7 +608,7 @@ test('imported key factories do not resolve unsupported exports, paths or ambigu
     ['./keys.mjs', { 'keys.mjs': header + "export const make = () => generate('ed25519').publicKey;" }, 'make()'],
     ['./keys.mjs', { 'keys.mjs': header + "export const make = () => externalKey;" }, 'make()'],
     ['./keys.mjs', { 'keys.mjs': header + "export const make = () => { effect(); return generate('ed25519').privateKey; };" }, 'make()'],
-    ['./keys.mjs', { 'keys.mjs': "export { make } from './inner.mjs';", 'inner.mjs': valid }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': "export { make } from './inner.mjs';" }, 'make()'],
     ['./keys.mjs', { 'keys.mjs': valid }, 'make(externalType)'],
     ['./keys.mjs', { 'keys.mjs': valid }, 'make?.()']
   ]) {
@@ -619,4 +619,67 @@ test('imported key factories do not resolve unsupported exports, paths or ambigu
   }
   const source = prefix + "import { make } from './keys.mjs'; escape(make); sign(null, message, make());";
   assert.equal(importedFactoryOperations(source, { 'keys.mjs': valid }).find(item => item.method === 'sign').algorithm, null);
+});
+
+
+test('named reexports preserve bounded key factory provenance and renamed bindings', () => {
+  const header = "import { generateKeyPairSync as generate } from 'node:crypto'; ";
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const source = prefix + "import { createKey as make } from './index.mjs'; sign(null, message, make('" + type + "'));";
+    const files = {
+      'index.mjs': "export { factory as createKey } from './services.mjs';",
+      'services.mjs': "export { generateKey as factory } from './keys.mjs';",
+      'keys.mjs': header + "export const generateKey = name => generate(name).privateKey;"
+    };
+    const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    assert.deepEqual(operation.valueSources, ['index.mjs', 'keys.mjs', 'services.mjs']);
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = prefix + "import { make } from './index.mjs'; encapsulate(make());";
+    const files = {
+      'index.mjs': "export { make } from './keys.mjs';",
+      'keys.mjs': header + "export const make = () => generate('ml-kem-" + size + "').publicKey;"
+    };
+    const operation = importedFactoryOperations(source, files).find(item => item.method === 'encapsulate');
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+    assert.deepEqual(operation.valueSources, ['index.mjs', 'keys.mjs']);
+  }
+  const source = prefix + "import { make } from './index.js'; verify(null, message, make('ed25519'), signature);";
+  const files = {
+    'index.ts': "export { make } from './keys.js';",
+    'keys.ts': header + "export const make = (name: string) => generate(name).publicKey;"
+  };
+  const operation = importedFactoryOperations(source, files, 'fixture.ts').find(item => item.method === 'verify');
+  assert.equal(operation.algorithm, 'Ed25519');
+  assert.deepEqual(operation.valueSources, ['index.ts', 'keys.ts']);
+});
+
+test('key factory reexports stop at ambiguous, unsupported and cyclic module edges', () => {
+  const valid = "import { generateKeyPairSync as generate } from 'node:crypto'; export const make = () => generate('ed25519').privateKey;";
+  const source = prefix + "import { make } from './index.mjs'; sign(null, message, make());";
+  const chain = length => Object.fromEntries(Array.from({ length }, (_, index) => [
+    index === 0 ? 'index.mjs' : 'edge' + index + '.mjs',
+    index === length - 1 ? valid : "export { make } from './edge" + (index + 1) + ".mjs';"
+  ]));
+  const boundary = importedFactoryOperations(source, chain(8)).find(item => item.method === 'sign');
+  assert.equal(boundary.algorithm, 'Ed25519');
+  assert.equal(boundary.valueSources.length, 8);
+  for (const files of [
+    chain(9),
+    { 'index.mjs': "export { make } from './index.mjs';" },
+    { 'index.mjs': "export { make } from './other.mjs';", 'other.mjs': "export { make } from './index.mjs';" },
+    { 'index.mjs': "export { make } from './missing.mjs';" },
+    { 'index.mjs': "export * from './keys.mjs';", 'keys.mjs': valid },
+    { 'index.mjs': "export { make } from './keys';", 'keys.mjs': valid },
+    { 'index.mjs': "export { make } from './a.mjs'; export { make } from './b.mjs';", 'a.mjs': valid, 'b.mjs': valid },
+    { 'index.mjs': "export { make } from '../outside.mjs';", '../outside.mjs': valid },
+    { 'index.mjs': "export { make } from './keys.mjs';", 'keys.mjs': "export let make = () => externalKey;" }
+  ]) {
+    const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
+    assert.equal(operation.algorithm, null, JSON.stringify(files));
+    assert.equal(operation.valueSources, undefined);
+  }
 });
