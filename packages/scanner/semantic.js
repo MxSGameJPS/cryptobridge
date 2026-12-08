@@ -1150,22 +1150,35 @@ function conditionalKeyAssignments(context, key) {
 
 function localKeyFactoryReturn(context, expression) {
   if (!expression || !ts.isCallExpression(expression) || expression.questionDotToken ||
-      expression.arguments.length !== 0 || !ts.isIdentifier(expression.expression)) return;
+      expression.arguments.length > 1 || !ts.isIdentifier(expression.expression)) return;
   const factory = unwrapKeyExpression(singleUseBuilder(context, expression.expression));
   if (!factory || !ts.isArrowFunction(factory) || factory.modifiers?.length ||
-      factory.parameters.length || factory.typeParameters?.length) return;
-  if (!ts.isBlock(factory.body)) return factory.body;
-  const statements = factory.body.statements;
-  if (statements.length === 1 && ts.isReturnStatement(statements[0])) return statements[0].expression;
+      factory.parameters.length !== expression.arguments.length || factory.typeParameters?.length) return;
+  let returned = factory.body;
+  if (ts.isBlock(returned)) {
+    const statements = returned.statements;
+    if (statements.length !== 1 || !ts.isReturnStatement(statements[0])) return;
+    returned = statements[0].expression;
+  }
+  if (!returned) return;
+  if (!factory.parameters.length) return { returned };
+  const parameter = factory.parameters[0];
+  const argument = unwrapKeyExpression(expression.arguments[0]);
+  if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
+      parameter.questionToken || parameter.modifiers?.length || !argument || !ts.isStringLiteral(argument)) return;
+  const symbol = context.checker.getSymbolAtLocation(parameter.name);
+  const references = symbol && recordReferences(context)?.get(symbol);
+  if (references?.length !== 2 || !references.includes(parameter.name)) return;
+  return { returned, argument: { symbol, literal: argument, reference: references.find(node => node !== parameter.name) } };
 }
 
-function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true) {
+function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument) {
   key = unwrapKeyExpression(key);
   if (!key) return;
   if (allowFactory) {
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
-    const returned = localKeyFactoryReturn(context, candidate);
-    if (returned) return generatedKeyType(context, returned, role, false, 0, false);
+    const factory = localKeyFactoryReturn(context, candidate);
+    if (factory) return generatedKeyType(context, factory.returned, role, false, 0, false, factory.argument);
   }
   if (conditionalDepth > 0) {
     const assignments = conditionalKeyAssignments(context, key);
@@ -1210,7 +1223,13 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
       generation.arguments.length !== 1) return;
   const binding = directBinding(context, generation.expression);
   if (!cryptoBinding(binding) || binding.method !== 'generateKeyPairSync') return;
-  const type = generation.arguments[0];
+  let type = generation.arguments[0];
+  if (factoryArgument) {
+    const reference = unwrapKeyExpression(type);
+    if (!reference || !ts.isIdentifier(reference) || reference !== factoryArgument.reference ||
+        context.checker.getSymbolAtLocation(reference) !== factoryArgument.symbol) return;
+    type = factoryArgument.literal;
+  }
   if (ts.isStringLiteral(type) && ['ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'].includes(type.text)) return type.text;
 }
 

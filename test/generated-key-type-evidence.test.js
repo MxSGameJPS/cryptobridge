@@ -520,3 +520,46 @@ test('local key factories reject mutable, shared, effectful and recursive helper
     "const make = () => " + leaf + "; function f(make) { sign(null, message, make()); }"
   ]) assert.ok(calls(source, 'sign').every(item => item.algorithm === null), source);
 });
+
+
+test('local key factories resolve one literal algorithm argument through its exact parameter', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    for (const body of ["generate(name).privateKey", "{ return generate(name).privateKey; }"]) {
+      const source = "const make = name => " + body + "; sign(null, message, make('" + type + "'));";
+      const operation = calls(source, 'sign')[0];
+      assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "const make = name => generate(name).publicKey; const key = make('ml-kem-" + size + "'); encapsulate(key);";
+    const operation = calls(source, 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  const result = analyzeSource('fixture.ts', prefix + "const make = (name: string) => generate(name).publicKey; verify(null, message, { key: make('ed25519' as string) }, signature);");
+  assert.equal(result.status, 'parsed');
+  assert.equal(result.operations.find(item => item.method === 'verify').algorithm, 'Ed25519');
+});
+
+test('parameterized key factories reject dynamic and ambiguous argument propagation', () => {
+  for (const source of [
+    "const make = name => generate(name).privateKey; sign(null, message, make(externalType));",
+    "const make = name => generate(name).privateKey; sign(null, message, make('rsa'));",
+    "const make = (name = 'ed25519') => generate(name).privateKey; sign(null, message, make('ed25519'));",
+    "const make = (...name) => generate(name).privateKey; sign(null, message, make('ed25519'));",
+    "const make = ({ name }) => generate(name).privateKey; sign(null, message, make('ed25519'));",
+    "const make = name => generate(name + '').privateKey; sign(null, message, make('ed25519'));",
+    "const make = name => generate(name, name).privateKey; sign(null, message, make('ed25519'));",
+    "const make = name => { name = 'ed25519'; return generate(name).privateKey; }; sign(null, message, make('ml-dsa-65'));",
+    "const make = name => generate(name).publicKey; sign(null, message, make('ed25519'));",
+    "const make = name => generate(name).privateKey; sign(null, message, make(...types));",
+    "const make = (name, extra) => generate(name).privateKey; sign(null, message, make('ed25519', 1));",
+    "const make = name => generate(name).privateKey; escape(make); sign(null, message, make('ed25519'));",
+    "const make = name => generate(name).privateKey; sign(null, message, make('ed25519')); sign(null, message, make('ml-dsa-65'));",
+    "const make = name => generate(name).privateKey; sign(null, message, make(flag ? 'ed25519' : 'ed25519'));"
+  ]) {
+    const operations = calls(source, 'sign');
+    assert.ok(operations.length > 0 && operations.every(item => item.algorithm === null), source);
+  }
+});

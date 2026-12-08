@@ -412,3 +412,9 @@ The configuration advisory correction (CI #1013) was still running when this rev
 
 The shared-coverage revision and its preceding main packaging run were still pending at preparation. This extension starts key-return provenance across a bounded local function boundary: a single-use const synchronous arrow factory, no parameters or arguments, and a direct expression or sole return statement. The returned key must independently satisfy generated-key role and exact-type evidence. Recursive factories, nested calls, effects, shared references and unknown returns remain unresolved. Added twelve positive and fourteen adversarial scenarios. Combined revisions require successful CI before integration.
 
+
+
+## CB-02 bounded literal factory parameters
+
+CI #1016 passed ten validation jobs and `999a28a` was integrated without force; #1017 was still running at preparation. Local synchronous single-use arrow key factories now accept one literal algorithm argument when the corresponding simple parameter has precisely one reference and that reference is the recognized key generation argument. Dynamic, default, rest, destructured, repeated, mutated or composed parameters remain unresolved. Added twelve positive and fourteen adversarial scenarios. Fresh CI required.
+
