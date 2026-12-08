@@ -520,3 +520,9 @@ CI #1047 (47968661383) passed eleven jobs, including archive and installed stric
 
 CI #1049 passed eleven jobs including packaging; #1050 passed ten validation jobs. Integrated `9cb4467` without force. JWT and JOSE verification allowlists now resolve a single-use local const options record and a single-use local const algorithms array using the existing reference and scope checks. Ambiguous records, shared or mutable inputs, captures and dynamic elements remain unresolved. FlattenedSign protected-header chains are recognized alongside CompactSign and SignJWT, with JWT-only claim setters rejected for non-JWT builders. Unprotected and general multi-signature header composition remain unsupported. Added 15 positive allowlist combinations, 24 adversarial configurations, mixed-array checks and flattened signing/report regressions. No new dependency or Runtime change. Fresh CI required.
 
+
+
+## CB-03 context argument regression correction
+
+CI #1051 passed eleven jobs including packaging. CI #1052 passed four validation jobs and failed six test/platform jobs; Node 24 recorded 279 passes and 22 failures out of 301 tests. Three internal callers of argumentsFor still used the former two-argument signature after the JOSE extension. Corrected both parent-call sites and the enum call site to pass the analysis context. All six call sites now pass context explicitly. Added a combined ordered-value, repeated record read and JOSE allowlist regression. Existing failing assertions and original probes remain unchanged. The combined branch is not integrated until fresh CI succeeds.
+

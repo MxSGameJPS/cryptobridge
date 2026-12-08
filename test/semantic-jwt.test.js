@@ -217,3 +217,23 @@ test('FlattenedSign supports bounded protected-header chains without accepting J
   assert.equal(bom.properties.find(item => item.name === 'cryptobridge:unsigned-jose-evidence').value, '1');
   assert.equal(bom.components.filter(item => item.name === 'RSA').length, 2);
 });
+
+
+test('JOSE verification options coexist with native ordered values', () => {
+  const result = analyze([
+    "import { createHash } from 'node:crypto';",
+    "import { jwtVerify } from 'jose';",
+    "let algorithm = 'sha256';",
+    "createHash(algorithm);",
+    "algorithm = 'sha512';",
+    "createHash(algorithm);",
+    "const record = { digest: 'md5' };",
+    "createHash(record.digest);",
+    "createHash(record.digest);",
+    "const algorithms = ['RS256', 'HS256'];",
+    "const options = { algorithms };",
+    "await jwtVerify(token, key, options);"
+  ].join('\n'));
+  assert.deepEqual(result.map(item => item.algorithm), ['SHA-256', 'SHA-512', 'MD5', 'MD5', 'RSA', 'HMAC']);
+  assert.ok(result.slice(4).every(item => item.algorithmRole === 'allowlist'));
+});

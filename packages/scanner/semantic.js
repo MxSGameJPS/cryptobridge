@@ -458,7 +458,7 @@ function readOnlyReference(context, node, record) {
   const parent = access.parent;
   if (ts.isCallExpression(parent) && parent.arguments.includes(access) && !parent.questionDotToken) {
     const binding = callee(context, parent.expression);
-    const operation = binding && argumentsFor(binding, parent.arguments);
+    const operation = binding && argumentsFor(context, binding, parent.arguments);
     return !!operation?.values.some(argument => argument === access || argument?.argument === access);
   }
   return ts.isVariableDeclaration(parent) && parent.initializer === access &&
@@ -669,7 +669,7 @@ function literalEnumMember(context, object, name, state) {
       call.questionDotToken || call.arguments.some(ts.isSpreadElement) ||
       !ts.isExpressionStatement(call.parent) || call.parent.parent !== context.parsed) return;
   const binding = callee(context, call.expression);
-  const operation = binding && argumentsFor(binding, call.arguments);
+  const operation = binding && argumentsFor(context, binding, call.arguments);
   if (!operation?.values.some(value => value === access.access)) return;
   const names = new Set();
   let selected;
@@ -842,7 +842,7 @@ function straightLineValue(context, node, declaration, symbol, state) {
         !parent.questionDotToken && !parent.arguments.some(ts.isSpreadElement) &&
         ts.isExpressionStatement(parent.parent) && parent.parent.parent === block) {
       const binding = callee(context, parent.expression);
-      const operation = binding && argumentsFor(binding, parent.arguments);
+      const operation = binding && argumentsFor(context, binding, parent.arguments);
       if (operation?.values.some(value => value === ref || value?.argument === ref)) continue;
     }
     if (ts.isVariableDeclaration(parent) && parent.initializer === ref &&
