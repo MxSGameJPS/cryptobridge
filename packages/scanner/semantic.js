@@ -1093,16 +1093,25 @@ function unwrapKeyExpression(key) {
   return key;
 }
 
-function generatedKeyType(context, key, role, allowDerivation = true) {
+function generatedKeyType(context, key, role, allowDerivation = true, allowConditional = true) {
   key = unwrapKeyExpression(key);
   if (!key) return;
+  if (allowConditional) {
+    const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
+    if (candidate && ts.isConditionalExpression(candidate)) {
+      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, false, false);
+      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, false, false);
+      if (whenTrue && whenTrue === whenFalse) return whenTrue;
+      return;
+    }
+  }
   if (allowDerivation && role === 'publicKey') {
     const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
     if (candidate && ts.isCallExpression(candidate) && !candidate.questionDotToken &&
         candidate.arguments.length === 1 && !ts.isSpreadElement(candidate.arguments[0])) {
       const binding = directBinding(context, candidate.expression);
       if (cryptoBinding(binding) && binding.method === 'createPublicKey') {
-        return generatedKeyType(context, candidate.arguments[0], 'privateKey', false);
+        return generatedKeyType(context, candidate.arguments[0], 'privateKey', false, false);
       }
     }
   }

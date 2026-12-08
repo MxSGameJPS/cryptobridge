@@ -319,3 +319,31 @@ test('wrapped signature options retain ambiguity and depth restrictions', () => 
     "sign(null, message, " + '('.repeat(9) + "{ key: generate('ed25519').privateKey }" + ')'.repeat(9) + ");"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('conditional generated keys retain evidence only when both branches agree', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const source = "const key = flag ? generate('" + type + "').privateKey : generate('" + type + "').privateKey; sign(null, message, key);";
+    const operation = calls(source, 'sign')[0];
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "encapsulate(flag ? generate('ml-kem-" + size + "').publicKey : generate('ml-kem-" + size + "').publicKey);";
+    const operation = calls(source, 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+});
+
+test('conditional key attribution rejects disagreement, unknown branches and unbounded composition', () => {
+  for (const source of [
+    "sign(null, message, flag ? generate('ed25519').privateKey : generate('ml-dsa-65').privateKey);",
+    "sign(null, message, flag ? generate('ml-dsa-44').privateKey : generate('ml-dsa-65').privateKey);",
+    "sign(null, message, flag ? generate('ed25519').privateKey : externalKey);",
+    "sign(null, message, flag ? generate('ed25519').privateKey : generate('ed25519').publicKey);",
+    "sign(null, message, flag ? generate('ed25519').privateKey : (otherFlag ? generate('ed25519').privateKey : generate('ed25519').privateKey));",
+    "const key = flag ? generate('ed25519').privateKey : generate('ed25519').privateKey; escape(key); sign(null, message, key);"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+  assert.equal(calls("encapsulate(flag ? generate('ml-kem-512').publicKey : generate('ml-kem-768').publicKey);", 'encapsulate')[0].algorithm, null);
+});
