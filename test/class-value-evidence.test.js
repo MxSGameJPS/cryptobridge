@@ -152,3 +152,73 @@ test('closed inheritance walks up to four local ancestors with nearest override 
     assert.equal(result[0].algorithm, expected, source);
   }
 });
+
+
+const constructorClass = field => 'class Item { ' + field + '; constructor(value){this.' + field +
+  '=value} run(){return H(this.' + field + ')} }\n';
+const constructed = constructorClass('#algorithm');
+
+test('closed constructor values resolve declared public and private fields and literal getter returns', () => {
+  const getter = "class Item { #algorithm; constructor(value){this.#algorithm=value} " +
+    "name(){return this.#algorithm} run(){return H(this.name())} }\n";
+  for (const [source, expected] of [
+    [constructed + "new Item('sha384').run();", 'SHA-384'],
+    [constructorClass('algorithm') + "new Item('sha512').run();", 'SHA-512'],
+    [getter + "new Item('sha256').run();", 'SHA-256'],
+    [constructed + "const item = new Item('sha384'); item.run(); item.run();", 'SHA-384'],
+    [constructed + "new Item('sha384').run(); new Item('sha384').run();", 'SHA-384'],
+    [constructed + "const a = new Item('md5'); const b = new Item('md5'); a.run(); b.run();", 'MD5']
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, expected, source);
+  }
+  const typed = "class Item { #algorithm: string; constructor(value: string){this.#algorithm=value} " +
+    "run(){return H(this.#algorithm)} }\nnew Item('sha384').run();";
+  assert.equal(analyzeSource('a.ts', prefix + typed).operations[0].algorithm, 'SHA-384');
+});
+
+test('constructor alternatives preserve uncertainty and do not invent a definite digest', () => {
+  for (const [values, expected, incomplete] of [
+    [["sha384", "sha512"], ["SHA-384", "SHA-512"], false],
+    [["md5", "sha384"], ["MD5", "SHA-384"], false],
+    [["sha384", "custom-unknown"], ["SHA-384"], true]
+  ]) {
+    const result = operations(constructed + values.map(value => 'new Item(' + JSON.stringify(value) + ').run();').join(''));
+    assert.equal(result.length, 1);
+    assert.equal(result[0].algorithm, null);
+    assert.deepEqual(result[0].possibleAlgorithms, expected);
+    assert.equal(result[0].possibleAlgorithmsIncomplete, incomplete);
+    const worklist = migrationWorklist({operations:result});
+    assert.deepEqual(worklist.operations[0].possibleAlgorithms, expected);
+    assert.equal(worklist.operations[0].approvalRequired, true);
+  }
+});
+
+test('constructor inference declines mutable fields, arbitrary code, dynamic arguments and open references', () => {
+  for (const source of [
+    constructed + "new Item(dynamic).run();",
+    constructed + "new Item('sha384').run(); new Item(dynamic).run();",
+    constructed + "new Item('sha256').run(); new Item('sha384').run(); new Item('sha512').run();",
+    constructed + "new Item().run();",
+    constructed + "new Item(...args).run();",
+    constructed + "new Item('sha384', 'md5').run();",
+    constructed + "const item = new Item('sha384'); escape(item); item.run();",
+    constructorClass('algorithm') + "const item = new Item('sha384'); item.algorithm='md5'; item.run();",
+    'export ' + constructed + "new Item('sha384').run();",
+    constructed + "new Item('sha384').run();".repeat(33),
+    "class Item { constructor(value){this.algorithm=value} run(){return H(this.algorithm)} } new Item('sha384').run();",
+    "class Item { algorithm='sha256'; constructor(value){this.algorithm=value} run(){return H(this.algorithm)} } new Item('sha384').run();",
+    "class Item { #algorithm; constructor(value='sha384'){this.#algorithm=value} run(){return H(this.#algorithm)} } new Item('sha384').run();",
+    "class Item { #algorithm; constructor(value){this.#algorithm=value; sideEffect(this)} run(){return H(this.#algorithm)} } new Item('sha384').run();",
+    "class Item { #algorithm; constructor(value){this.#algorithm=other} run(){return H(this.#algorithm)} } new Item('sha384').run();",
+    "class Item { #algorithm; constructor(value){this.#algorithm=value} change(){this.#algorithm='md5'} run(){return H(this.#algorithm)} } new Item('sha384').run();",
+    "class Base {} class Item extends Base { #algorithm; constructor(value){super();this.#algorithm=value} run(){return H(this.#algorithm)} } new Item('sha384').run();",
+    "class Item { #algorithm; constructor(value){this.#algorithm=value} get name(){return this.#algorithm} run(){return H(this.name)} } new Item('sha384').run();"
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, null, source);
+    assert.equal(result[0].possibleAlgorithms, undefined, source);
+  }
+});

@@ -2,7 +2,7 @@ import ts from 'typescript';
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
-import { closedClassLiteral } from './class-value.js';
+import { closedClassLiteral, closedConstructorLiteral } from './class-value.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 
@@ -872,7 +872,8 @@ function constant(context, node, state, depth = 0) {
         ts.isCallExpression(node.parent)) {
       const binding = callee(context, node.parent.expression);
       if (cryptoBinding(binding) && binding.method === 'createHash') {
-        return closedClassLiteral(context, node, recordReferences(context));
+        const references = recordReferences(context);
+        return closedClassLiteral(context, node, references) ?? closedConstructorLiteral(context, node, references);
       }
     }
     const member = memberAccess(node.expression);
@@ -889,6 +890,12 @@ function constant(context, node, state, depth = 0) {
     return helperValue(context, node, state, depth);
   }
   if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
+    if (node.expression.kind === ts.SyntaxKind.ThisKeyword && ts.isCallExpression(node.parent)) {
+      const binding = callee(context, node.parent.expression);
+      if (cryptoBinding(binding) && binding.method === 'createHash') {
+        return closedConstructorLiteral(context, node, recordReferences(context));
+      }
+    }
     return recordProperty(context, node.expression, node.name.text, state, depth + 1);
   }
   if (ts.isElementAccessExpression(node) && !node.questionDotToken && ts.isStringLiteral(node.argumentExpression)) {
