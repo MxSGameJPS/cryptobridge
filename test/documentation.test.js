@@ -91,3 +91,22 @@ test('npm publication requires prior release-specific approval and private previ
     assert.doesNotMatch(workflow, /\b(?:npm|pnpm|bun)\s+publish\b|\byarn\s+(?:npm\s+)?publish\b|\b(?:NODE_AUTH_TOKEN|NPM_TOKEN)\b|\bid-token:\s*write\b|\bpackages:\s*write\b/i, name);
   }
 });
+
+
+test('research records each original review finding exactly once in its reconciliation section', () => {
+  const research = source.get('research.html');
+  const roadmap = source.get('roadmap.html');
+  for (const [section, prefix, count] of [
+    ['claude-acceptance-reconciliation', 'CB-', 16],
+    ['codex-acceptance-reconciliation', 'CX-', 7]
+  ]) {
+    const start = research.indexOf('id="' + section + '"');
+    assert.ok(start >= 0, section);
+    const end = research.indexOf('<h2', start);
+    const body = research.slice(start, end < 0 ? undefined : end);
+    const ids = [...body.matchAll(/<h3>((?:CB|CX)-\d+)<\/h3>/g)].map(match => match[1]);
+    assert.deepEqual(ids, Array.from({ length: count }, (_, index) =>
+      prefix + String(index + 1).padStart(prefix === 'CB-' ? 2 : 3, '0')));
+    assert.ok(roadmap.includes('research.html#' + section));
+  }
+});

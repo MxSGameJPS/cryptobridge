@@ -105,3 +105,7 @@ CI #1303 (run 48170432566), revision 223e5591b6d4e6f9398603d342c86595c0f05869, p
 | CX-007 | Bounded engineering validation | The original build-identity replay verifies deterministic fingerprints and propagation to JSON/XML and comparison; a dedicated regression distinguishes changed code at the same version without Git. | The fingerprint is not authentication or attestation and does not bind all runtime or dependency bytes. |
 
 The expanded toolkit link check is a new comparison, not a change to the original evidence or historical forty-comparison result. The original report and probes remain unchanged. Independent acceptance is pending for all seven findings.
+
+## Expanded replay at CI #1307
+
+Both Node 22 and Node 24 passed 41/41 comparisons, including the new toolkit package-link check for CX-006. The Runtime and Toolkit relative-link criteria now have bounded engineering replay evidence. The historical forty-comparison result is unchanged. WebKit failed in the same workflow; do not treat the entire revision as validated or integrated. Independent acceptance is pending.
