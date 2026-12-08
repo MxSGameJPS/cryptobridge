@@ -316,3 +316,9 @@ CI #980 and #982 passed ten jobs each; #981 passed eleven including packaging. I
 
 CI #983 passed eleven jobs including packaging; #984 passed ten validation jobs. Integrated `0ec4bff` without force. The next revision recognizes an explicit single-property key options object in null-digest signature calls, directly or through a bounded local constant. Other properties, spreads, getters, computed names and escaped options remain unresolved. Added positive and adversarial regressions. Fresh CI required.
 
+
+
+## CB-02 shorthand signature options
+
+CI #985 passed eleven jobs including packaging; #986 passed ten validation jobs. Integrated `65d4edc` without force. The next revision resolves shorthand key properties using the TypeScript checker value symbol, retaining single-use and scope checks for aliases and destructured keys. Added positive and negative regressions; fresh CI required.
+

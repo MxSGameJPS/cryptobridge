@@ -205,7 +205,9 @@ function directBinding(context, expression, depth = 0, checked = false) {
 
 function singleUseBuilder(context, node) {
   if (!ts.isIdentifier(node) || !ts.isExternalModule(context.parsed)) return;
-  const symbol = context.checker.getSymbolAtLocation(node);
+  const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+    ? context.checker.getShorthandAssignmentValueSymbol(node.parent)
+    : context.checker.getSymbolAtLocation(node);
   const declarations = symbol?.declarations;
   if (declarations?.length !== 1) return;
   const declaration = declarations[0];
@@ -1044,7 +1046,9 @@ function plainOptions(record) {
 
 function destructuredKeyGeneration(context, key, role) {
   if (!ts.isIdentifier(key) || !ts.isExternalModule(context.parsed)) return;
-  const symbol = context.checker.getSymbolAtLocation(key);
+  const symbol = ts.isShorthandPropertyAssignment(key.parent) && key.parent.name === key
+    ? context.checker.getShorthandAssignmentValueSymbol(key.parent)
+    : context.checker.getSymbolAtLocation(key);
   const declarations = symbol?.declarations;
   if (declarations?.length !== 1) return;
   const element = declarations[0];
@@ -1120,10 +1124,15 @@ function generatedKeyEvidence(context, binding, call) {
     if (candidate && ts.isObjectLiteralExpression(candidate)) {
       if (candidate.properties.length !== 1) return;
       const property = candidate.properties[0];
-      if (!ts.isPropertyAssignment(property) ||
-          (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name)) ||
-          property.name.text !== 'key') return;
-      key = property.initializer;
+      if (ts.isShorthandPropertyAssignment(property) && property.name.text === 'key' &&
+          !property.objectAssignmentInitializer) {
+        key = property.name;
+      } else {
+        if (!ts.isPropertyAssignment(property) ||
+            (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name)) ||
+            property.name.text !== 'key') return;
+        key = property.initializer;
+      }
     }
     const type = generatedKeyType(context, key, signing ? 'privateKey' : 'publicKey');
     if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return algorithmEvidence(type);

@@ -223,3 +223,28 @@ test('signature options with ambiguous properties or ownership remain unresolved
     "const options = { key: generate('ed25519').privateKey }; options.key = other; sign(null, message, options);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('shorthand signature key options preserve bounded local evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const expected = type === 'ed25519' ? 'Ed25519' : 'ML-DSA';
+    for (const [method, source] of [
+      ['sign', "const key = generate('" + type + "').privateKey; sign(null, message, { key });"],
+      ['verify', "const { publicKey: key } = generate('" + type + "'); const options = { key }; verify(null, message, options, signature);"]
+    ]) {
+      const operation = calls(source, method)[0];
+      assert.equal(operation.algorithm, expected);
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+});
+
+test('shorthand signature options reject ambiguous local evidence', () => {
+  for (const source of [
+    "let key = generate('ed25519').privateKey; sign(null, message, { key });",
+    "const key = generate('ed25519').privateKey; escape(key); sign(null, message, { key });",
+    "const key = generate('ed25519').publicKey; sign(null, message, { key });",
+    "const key = generate('ed25519').privateKey; const options = { key }; escape(options); sign(null, message, options);",
+    "sign(null, message, { key });"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});
