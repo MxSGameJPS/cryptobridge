@@ -1,0 +1,67 @@
+import { unavailable } from './workspace.js';
+
+const maxEntries = 2048;
+const maxEvidence = 2048;
+const maxBytes = 2 * 1024 * 1024;
+const count = (value, limit = maxEntries) => Number.isSafeInteger(value) && value >= 0 && value <= limit;
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const boundedArray = (value, limit) => Array.isArray(value) && count(value.length, limit);
+const boolean = value => typeof value === 'boolean';
+
+export function summarizeRestrictedScan(scan) {
+  try {
+    if (!record(scan) || !record(scan.coverage)) return unavailable();
+    const { findings, operations, skipped, semanticSkipped, lexicalSkipped, scopeExclusions,
+      unsupportedFiles, coverage } = scan;
+    if (!boundedArray(findings, maxEvidence) || !boundedArray(operations, maxEvidence) ||
+        ![skipped, semanticSkipped, lexicalSkipped, scopeExclusions, unsupportedFiles]
+          .every(items => boundedArray(items, maxEntries + 1))) return unavailable();
+    const { filesRead, filesParsed, entriesVisited, entriesEnumerated, sourceBytes, truncated,
+      timeLimitReached, entryLimitReached, enumerationLimitReached, resolver } = coverage;
+    if (![filesRead, filesParsed, entriesVisited, entriesEnumerated, coverage.excludedDirectories,
+      coverage.symbolicLinks, coverage.unsupportedSources, coverage.configurationFiles,
+      coverage.otherFiles].every(value => count(value)) || !count(sourceBytes, maxBytes) ||
+        filesParsed > filesRead || filesRead > entriesVisited || entriesVisited > entriesEnumerated ||
+        ![truncated, timeLimitReached, entryLimitReached, enumerationLimitReached].every(boolean) ||
+        !record(resolver) || !count(resolver.publicSpkiContextLimitHits, Number.MAX_SAFE_INTEGER) ||
+        !count(resolver.publicSpkiScanLimitHits, Number.MAX_SAFE_INTEGER)) return unavailable();
+
+    let unresolved = 0;
+    let alternativeOperations = 0;
+    let incompleteAlternatives = 0;
+    for (const item of operations) {
+      if (!record(item) || item.confidence !== 'static-call' ||
+          !(item.algorithm === null || typeof item.algorithm === 'string' && item.algorithm.length > 0) ||
+          (item.possibleAlgorithms !== undefined && !boundedArray(item.possibleAlgorithms, 64)) ||
+          (item.possibleAlgorithmsIncomplete !== undefined && !boolean(item.possibleAlgorithmsIncomplete))) {
+        return unavailable();
+      }
+      if (item.algorithm === null) unresolved++;
+      if (item.possibleAlgorithms?.length) alternativeOperations++;
+      if (item.possibleAlgorithmsIncomplete === true) incompleteAlternatives++;
+    }
+    for (const item of findings) {
+      if (!record(item) || item.confidence !== 'lexical') return unavailable();
+    }
+    const publicSpkiLimited = resolver.publicSpkiContextLimitHits > 0 || resolver.publicSpkiScanLimitHits > 0;
+    const analysisIncomplete = truncated || timeLimitReached || entryLimitReached || enumerationLimitReached ||
+      publicSpkiLimited || filesParsed !== filesRead || skipped.length > 0 ||
+      semanticSkipped.length > 0 || lexicalSkipped.length > 0;
+    const result = {
+      schemaVersion: '1.0', status: 'available', outcome: 'inconclusive',
+      counts: { lexicalIndicators: findings.length, staticOperations: operations.length,
+        unresolvedOperations: unresolved, operationsWithAlternatives: alternativeOperations,
+        operationsWithIncompleteAlternatives: incompleteAlternatives },
+      coverage: { filesRead, filesParsed, entriesVisited, entriesEnumerated,
+        skippedEntries: skipped.length, semanticSkips: semanticSkipped.length, lexicalSkips: lexicalSkipped.length,
+        excludedEntries: scopeExclusions.length, unsupportedFiles: unsupportedFiles.length,
+        truncated, timeLimitReached, entryLimitReached, enumerationLimitReached, publicSpkiLimited,
+        analysisIncomplete, scopeLimited: true },
+      policyEvaluated: false, sourceSnapshotAuthenticated: false,
+      approvalRequired: true, executionAuthorized: false
+    };
+    return Buffer.byteLength(JSON.stringify(result), 'utf8') <= 4096 ? result : unavailable();
+  } catch {
+    return unavailable();
+  }
+}
