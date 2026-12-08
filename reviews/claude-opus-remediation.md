@@ -328,3 +328,9 @@ CI #985 passed eleven jobs including packaging; #986 passed ten validation jobs.
 
 CI #987 passed eleven jobs including packaging; #988 passed ten validation jobs. Integrated `e54412e` without force. The next revision unwraps up to eight parenthesized key argument expressions without relaxing ownership or role checks. Added positive and negative regressions, including the depth boundary. Fresh CI required.
 
+
+
+## CB-02 TypeScript erased key wrappers
+
+CI #989 passed eleven jobs including packaging; #990 passed ten validation jobs. Integrated `31131f8` without force. The next revision extends the existing eight-wrapper limit to TypeScript assertions, non-null expressions and satisfies expressions. Annotations do not supply algorithm evidence. Added positive and negative TypeScript regressions; fresh CI required.
+

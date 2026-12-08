@@ -127,3 +127,5 @@ Null-digest signature attribution now accepts an explicit single-property key op
 Signature options now support the JavaScript shorthand form { key } when the underlying local value satisfies the existing bounded ownership and key-role checks. The checker resolves the value symbol rather than the property symbol. Mutable, shared and unknown values remain unresolved. The preceding revision passed CI #985 and #986; this extension awaits CI.
 
 Generated-key attribution now treats up to eight nested parentheses around a key expression as transparent syntax, retaining the existing role and ownership checks. Deeper expressions remain unresolved. CI #987 and #988 validated the preceding revisions; the new extension awaits CI.
+
+Generated-key attribution now recognizes TypeScript type assertions, non-null assertions and satisfies expressions within the existing eight-wrapper budget. Only the underlying expression supplies algorithm evidence; annotations cannot establish key provenance. CI #989 and #990 validated the preceding revisions; this extension awaits CI.

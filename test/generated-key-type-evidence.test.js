@@ -272,3 +272,27 @@ test('parentheses do not bypass generated key ownership or depth limits', () => 
     "sign(null, message, " + '('.repeat(9) + "generate('ed25519').privateKey" + ')'.repeat(9) + ");"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('TypeScript erased key wrappers retain source evidence without trusting annotations', () => {
+  const operations = (source, method) => {
+    const result = analyzeSource('fixture.ts', prefix + source);
+    assert.equal(result.status, 'parsed');
+    return result.operations.filter(item => item.method === method);
+  };
+  for (const expression of [
+    "generate('ed25519').privateKey as unknown",
+    "<unknown>generate('ed25519').privateKey",
+    "generate('ed25519').privateKey!",
+    "generate('ed25519').privateKey satisfies unknown"
+  ]) assert.equal(operations("sign(null, message, " + expression + ");", 'sign')[0].algorithm, 'Ed25519');
+  const operation = operations("encapsulate((generate('ml-kem-768').publicKey as unknown)!);", 'encapsulate')[0];
+  assert.equal(operation.algorithm, 'ML-KEM');
+  assert.equal(operation.parameters.parameterSetIdentifier, '768');
+  assert.equal(operations("verify(null, message, generate('ml-dsa-65').publicKey as unknown, signature);", 'verify')[0].algorithm, 'ML-DSA');
+  for (const expression of [
+    "externalKey as unknown",
+    "generate('ed25519').publicKey as unknown",
+    "generate('ed25519').privateKey" + '!'.repeat(9)
+  ]) assert.equal(operations("sign(null, message, " + expression + ");", 'sign')[0].algorithm, null);
+});

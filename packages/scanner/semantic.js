@@ -1084,7 +1084,9 @@ function destructuredKeyGeneration(context, key, role) {
 function generatedKeyType(context, key, role, allowDerivation = true) {
   if (!key) return;
   let wrappers = 0;
-  while (ts.isParenthesizedExpression(key)) {
+  while (ts.isParenthesizedExpression(key) || ts.isAsExpression(key) ||
+      ts.isTypeAssertionExpression(key) || ts.isNonNullExpression(key) ||
+      ts.isSatisfiesExpression(key)) {
     if (++wrappers > 8) return;
     key = key.expression;
   }
