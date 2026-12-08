@@ -900,6 +900,15 @@ function classArgumentValue(resolver, context, node, state, references) {
 function constant(context, node, state, depth = 0) {
   if (!node || depth > 16 || --state.remaining < 0) return;
   const { checker, file, lookup } = context;
+  if ((ts.isBinaryExpression(node) || ts.isTemplateExpression(node) || ts.isParenthesizedExpression(node)) &&
+      ts.isCallExpression(node.parent) && node.parent.arguments[0] === node &&
+      ts.isReturnStatement(node.parent.parent) && ts.isMethodDeclaration(node.parent.parent.parent.parent)) {
+    const binding = callee(context, node.parent.expression);
+    if (cryptoBinding(binding) && binding.method === 'createHash') {
+      const resolved = classArgumentValue(closedMethodLiteral, context, node, state, recordReferences(context));
+      if (resolved !== undefined) return resolved;
+    }
+  }
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     return node.text.length <= 128 ? node.text : undefined;
   }

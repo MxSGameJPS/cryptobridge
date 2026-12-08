@@ -613,3 +613,68 @@ test('method argument resolution declines open receivers, dynamic arguments, wri
   }
   assert.equal(operations(parameterized+"new Item().run('sha384');".repeat(32))[0].algorithm,'SHA-384');
 });
+
+
+test('closed method compositions resolve bounded concatenation and template strings', () => {
+  for (const [expression, args, expected] of [
+    ["'sha'+a", "'384'", 'SHA-384'],
+    ["a+'512'", "'sha'", 'SHA-512'],
+    ["a+b", "'sha','256'", 'SHA-256'],
+    ["(a+b)+'4'", "'sha','38'", 'SHA-384'],
+    ["`sha${a}`", "'512'", 'SHA-512'],
+    ["`${a}${b}`", "'md','5'", 'MD5'],
+    ["a+a", "'sha'", null]
+  ]) {
+    const parameters = args.includes(',') ? 'a,b' : 'a';
+    const source = 'class Item {run('+parameters+'){return H('+expression+')}} new Item().run('+args+');';
+    const result = operations(source);
+    assert.equal(result.length, 1, source);
+    assert.equal(result[0].algorithm, expected, source);
+  }
+  const typed = "class Item {run(a:string,b:string){return H(a+b)}} const i=new Item();const alias=i;alias.run('sha','384');";
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,'SHA-384');
+});
+
+test('composed method arguments preserve call-site correlation and provenance', () => {
+  const source=prefix+"import { A,B,C,D } from './config.js';"+
+    "class Item {run(a,b){return H(a+b)}} const i=new Item();const alias=i;alias.run(A,B);i.run(C,D);";
+  const files=new Map([['a.mjs',source],['config.js',"export const A='md';export const B='5';export const C='sha';export const D='384';"]]);
+  const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(result[0].valueSources,['config.js']);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+  const same=operations("class Item {run(a,b){return H(a+b)}} new Item().run('sha','384');new Item().run('sha3','84');")[0];
+  assert.equal(same.algorithm,'SHA-384');
+  const incomplete=operations("class Item {run(a,b){return H(a+b)}} new Item().run('sha','384');new Item().run('custom','x');")[0];
+  assert.deepEqual(incomplete.possibleAlgorithms,['SHA-384']);
+  assert.equal(incomplete.possibleAlgorithmsIncomplete,true);
+});
+
+test('method composition declines coercion, unsupported expressions and open references', () => {
+  for (const source of [
+    "class Item {run(a){return H('sha'+a)}} new Item().run(384);",
+    "class Item {run(a){return H('sha'+a)}} new Item().run(dynamic);",
+    "class Item {run(a){return H(a+'384')}} new Item().run({toString(){return 'sha'}});",
+    "class Item {run(a){return H(a+'384')}} const i=new Item();escape(i);i.run('sha');",
+    "class Item {run(a){return H(a+'384')}} new Item().run('sha');new Item().run(dynamic);",
+    "class Item {run(a){return H(a+'384')}} Item.prototype.run=other;new Item().run('sha');",
+    "class Item {run(a){return H(a.toLowerCase()+'384')}} new Item().run('SHA');",
+    "class Item {run(a){return H(a||'sha384')}} new Item().run('sha384');",
+    "class Item {run(a){return H(a+'384')}} new Item().run('sha');new Item().run('x');new Item().run('y');",
+    "class Item {run(a){return H(a+'384')}} new Item().run('sha');".replace("'sha'","'"+'x'.repeat(126)+"'"),
+    "class Item {run(a){return H("+ '('.repeat(9)+"a"+')'.repeat(9)+"+'384')}} new Item().run('sha');",
+    "class Item {run(a){return H("+Array.from({length:17},()=> 'a').join('+')+")}} new Item().run('sha');",
+    "class Item {run(a){a='md';return H(a+'5')}} new Item().run('sha');",
+    "class Item {run(a){return H(a+'384')} field='md5'} new Item().run('sha');",
+    "export class Item {run(a){return H(a+'384')}} new Item().run('sha');"
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
+});
