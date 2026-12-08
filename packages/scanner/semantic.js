@@ -1077,8 +1077,18 @@ function destructuredKeyGeneration(context, key, role) {
   return declaration.initializer;
 }
 
-function generatedKeyType(context, key, role) {
+function generatedKeyType(context, key, role, allowDerivation = true) {
   if (!key) return;
+  if (allowDerivation && role === 'publicKey') {
+    const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
+    if (candidate && ts.isCallExpression(candidate) && !candidate.questionDotToken &&
+        candidate.arguments.length === 1 && !ts.isSpreadElement(candidate.arguments[0])) {
+      const binding = directBinding(context, candidate.expression);
+      if (cryptoBinding(binding) && binding.method === 'createPublicKey') {
+        return generatedKeyType(context, candidate.arguments[0], 'privateKey', false);
+      }
+    }
+  }
   let generation = destructuredKeyGeneration(context, key, role);
   if (!generation) {
     if (ts.isIdentifier(key)) {

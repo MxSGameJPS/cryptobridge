@@ -304,3 +304,9 @@ CI #978 and #979 were still running when this descendant was prepared. The bound
 
 CI #978 passed eleven jobs including packaging; #979 passed ten validation jobs. Integrated `5ddf0b7` without force. CI #980 was running. The next revision recognizes destructuring from a single-use local constant generated pair, retaining existing scope and reference restrictions. Mutable, escaped and chained pairs remain unresolved. Added positive and negative regressions; combined validation remains required.
 
+
+
+## CB-02 bounded public key derivation
+
+CI #980 and #982 passed ten jobs each; #981 passed eleven including packaging. Integrated `297f5dc` without force. The new revision follows one recognized Node createPublicKey call from a bounded generated private key, including a single-use result alias. Unknown imports, nested conversions and incompatible roles remain unresolved. Added positive and adversarial regressions; fresh CI required.
+

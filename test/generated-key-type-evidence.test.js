@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeSource } from '../packages/scanner/semantic.js';
 
-const prefix = "import { generateKeyPairSync as generate, sign, verify, encapsulate, decapsulate } from 'node:crypto';\n";
+const prefix = "import { generateKeyPairSync as generate, createPublicKey, createPrivateKey, sign, verify, encapsulate, decapsulate } from 'node:crypto';\n";
 
 function calls(source, method) {
   const result = analyzeSource('fixture.mjs', prefix + source);
@@ -169,4 +169,32 @@ test('destructuring does not resolve escaped or mutable generated pairs', () => 
     "export const pair = generate('ed25519'); const { privateKey } = pair; sign(null, message, privateKey);",
     "const pair = generate('ed25519'); const alias = pair; const { privateKey } = alias; sign(null, message, privateKey);"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});
+
+
+test('public key derivation retains bounded generated private key evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const source = "verify(null, message, createPublicKey(generate('" + type + "').privateKey), signature);";
+    const operation = calls(source, 'verify')[0];
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "const { privateKey } = generate('ml-kem-" + size + "'); const key = createPublicKey(privateKey); encapsulate(key);";
+    const operation = calls(source, 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+});
+
+test('public key derivation rejects unknown sources and incompatible roles', () => {
+  for (const source of [
+    "verify(null, message, createPublicKey(externalKey), signature);",
+    "verify(null, message, createPublicKey(generate('ed25519').publicKey), signature);",
+    "verify(null, message, createPublicKey(createPublicKey(generate('ed25519').privateKey)), signature);",
+    "verify(null, message, createPublicKey(...keys), signature);",
+    "verify(null, message, createPrivateKey(externalKey), signature);",
+    "function f(createPublicKey) { verify(null, message, createPublicKey(generate('ed25519').privateKey), signature); }"
+  ]) assert.equal(calls(source, 'verify')[0].algorithm, null, source);
+  assert.equal(calls("sign(null, message, createPublicKey(generate('ed25519').privateKey));", 'sign')[0].algorithm, null);
 });
