@@ -299,14 +299,14 @@ function relativeSourceTarget(file, specifier) {
   return target;
 }
 
-function importedConstant(declaration, file, lookup, allowFactory = false) {
+function importedConstant(declaration, file, lookup, reexportKind = 'literal') {
   if (!lookup || !ts.isImportSpecifier(declaration) || declaration.isTypeOnly ||
       declaration.parent.parent.isTypeOnly) return;
   const statement = ts.findAncestor(declaration, ts.isImportDeclaration);
   const target = relativeSourceTarget(file, statement?.moduleSpecifier);
   if (!target) return;
   const name = (declaration.propertyName ?? declaration.name).text;
-  if (lookup.exported) return lookup.exported(lookup.typescriptTarget?.(file, target) ?? target, name, new Set(), allowFactory);
+  if (lookup.exported) return lookup.exported(lookup.typescriptTarget?.(file, target) ?? target, name, new Set(), reexportKind);
   const context = lookup(target);
   if (!context) return;
   const initializer = exportedConstant(context, name);
@@ -1161,7 +1161,7 @@ function localKeyFactoryReturn(context, expression) {
     const references = recordReferences(context)?.get(symbol);
     if (references?.length !== 2 || !references.includes(declaration.name) ||
         !references.includes(expression.expression)) return;
-    const imported = importedConstant(declaration, context.file, context.lookup, true);
+    const imported = importedConstant(declaration, context.file, context.lookup, 'factory');
     if (!imported?.initializer || !imported.context || !recordReferences(imported.context)) return;
     target = imported.context;
     sources = [imported.target, ...(imported.sources ?? [])];
@@ -1197,7 +1197,7 @@ function importedGeneratedKey(context, key, role) {
   if (!declaration || !ts.isImportSpecifier(declaration)) return;
   const references = recordReferences(context)?.get(symbol);
   if (references?.length !== 2 || !references.includes(declaration.name) || !references.includes(key)) return;
-  const imported = importedConstant(declaration, context.file, context.lookup);
+  const imported = importedConstant(declaration, context.file, context.lookup, 'key');
   if (!imported?.context || !imported.initializer) return;
   const target = imported.context;
   const variable = imported.initializer.parent;
@@ -1218,7 +1218,7 @@ function importedGeneratedKey(context, key, role) {
   const binding = directBinding(target, generator, 0, true);
   if (!cryptoBinding(binding) || binding.method !== 'generateKeyPairSync') return;
   const type = generatedKeyType(target, initializer, role, false, 0, false);
-  if (type) return { type, source: imported.target };
+  if (type) return { type, sources: [imported.target, ...(imported.sources ?? [])] };
 }
 
 function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument, sources) {
@@ -1228,7 +1228,7 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     const imported = importedGeneratedKey(context, candidate && ts.isIdentifier(candidate) ? candidate : key, role);
     if (imported) {
-      sources?.add(imported.source);
+      for (const source of imported.sources) sources?.add(source);
       return imported.type;
     }
     const factory = localKeyFactoryReturn(context, candidate);
@@ -1504,7 +1504,7 @@ export function createSourceResolver(sources, expired = () => false) {
       .filter(candidate => sources.has(candidate));
     return candidates.length === 1 ? candidates[0] : target;
   };
-  lookup.exported = (target, name, trail = new Set(), allowFactory = false) => {
+  lookup.exported = (target, name, trail = new Set(), reexportKind = 'literal') => {
     const id = JSON.stringify([target, name]);
     if (expired() || trail.size >= 8 || trail.has(id)) return;
     trail.add(id);
@@ -1519,9 +1519,17 @@ export function createSourceResolver(sources, expired = () => false) {
     if (!initializer) {
       const forwarded = namedReexport(context, name);
       if (!forwarded) return;
-      const resolved = lookup.exported(forwarded.target, forwarded.name, trail, allowFactory);
-      if (!resolved || (!Object.hasOwn(resolved, 'literal') &&
-          !(allowFactory && resolved.initializer && ts.isArrowFunction(unwrapKeyExpression(resolved.initializer) ?? resolved.initializer)))) return;
+      if (reexportKind === 'key' && !recordReferences(context)) return;
+      const resolved = lookup.exported(forwarded.target, forwarded.name, trail, reexportKind);
+      if (!resolved) return;
+      if (!Object.hasOwn(resolved, 'literal')) {
+        const initializer = unwrapKeyExpression(resolved.initializer);
+        const member = initializer && memberAccess(initializer);
+        const supported = reexportKind === 'factory' && initializer && ts.isArrowFunction(initializer) ||
+          reexportKind === 'key' && member && ['privateKey', 'publicKey'].includes(member.name) &&
+            ts.isCallExpression(member.receiver);
+        if (!supported) return;
+      }
       return { ...resolved, sources: [target, ...(resolved.sources ?? [])] };
     }
     const literal = stringLiteralValue(initializer);

@@ -436,3 +436,9 @@ CI #1020 passed eleven jobs including packaging; #1021 passed ten validation job
 
 CI #1022 passed eleven jobs including packaging. CI #1023 was still running at preparation. Direct named imports of exported const generated-key members now retain exact supported type and source provenance when the origin has no additional local key references, the consumer has a single imported reference, and generation uses a checked named node:crypto binding. Mutable exports, exported pair objects, namespace generators, additional references, unknown origins and key reexports remain unresolved. This is static origin evidence, not proof of runtime key integrity or whole-project reference isolation. Added twelve positive and fourteen adversarial scenarios. Combined revisions require successful CI before integration.
 
+
+
+## CB-02 named generated-key reexports
+
+CI #1024 passed ten validation jobs and `d20bc8a` was integrated without force. CI #1025 was still running at preparation. The key resolver now follows explicit named relative reexports of generated-key members, including renamed bindings and TypeScript extension mapping. The resolver uses distinct opt-in modes for literal, factory and key reexports; other consumers keep their previous behavior. Origin and consumer reference checks remain, and intermediary modules with unbounded reference analysis are rejected. Provenance includes the contributing module paths, within the existing eight-entry and cycle limits. Added nine positive and twelve adversarial scenarios. Fresh CI required.
+
