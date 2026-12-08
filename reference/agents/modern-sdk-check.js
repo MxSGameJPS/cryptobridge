@@ -166,16 +166,20 @@ try {
     const scanClient = new Client({ name: 'cryptobridge-scan-reference', version: '1.0.0' },
       { versionNegotiation: { mode, probe: { timeoutMs: 5000, maxRetries: 0 } } });
     const scanTransport = new StdioClientTransport({ command: process.execPath,
-      args: [entry, '--workspace', root, '--report', 'reference-1=plan.json',
-        '--project', 'source-1=project'], stderr: 'pipe' });
+      args: [entry, '--workspace', root, '--project', 'source-1=project'], stderr: 'pipe' });
     try {
       await scanClient.connect(scanTransport);
       assert.deepEqual((await scanClient.listTools()).tools.map(tool => tool.name),
-        ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy', 'scan_project']);
+        ['get_capabilities', 'scan_project']);
       const caps = payload(await scanClient.callTool({ name: 'get_capabilities', arguments: {} }));
       assert.equal(caps.sourceScanning, true);
       assert.equal(caps.cbomExport, false);
+      assert.equal(caps.reportSummaries, false);
+      assert.equal(caps.reportComparison, false);
+      assert.equal(caps.reportPolicyChecks, false);
       checks.push('scan-enabled');
+      await assert.rejects(scanClient.callTool({ name: 'plan_migration', arguments: { reportId: 'reference-1' } }));
+      checks.push('scan-only-denies-report');
       const scanned = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'source-1' } });
       const value = payload(scanned);
       assert.notEqual(scanned.isError, true);
