@@ -166,3 +166,16 @@ const executorAuthorization: false = executorSummary.executionAuthorized;
 createReportExecutor('/authorized', { reports: [], worker: './arbitrary.js' });
 // @ts-expect-error
 reportExecutor.readReviewSummary(42);
+
+const sourceExecutor = await createReportExecutor('/authorized', { reports: [{ id: 'r1', path: 'plan.json' }], projects: [{ id: 'p1', path: 'project' }], scanTimeoutMs: 15000 });
+const sourceSummary = await sourceExecutor.scanProject('p1');
+const sourceAuthorization: false = sourceSummary.executionAuthorized;
+if (sourceSummary.status === 'available') {
+  const sourceOutcome: 'inconclusive' = sourceSummary.outcome;
+  const sourceCount: number = sourceSummary.counts.staticOperations;
+  void sourceOutcome; void sourceCount;
+}
+// @ts-expect-error
+sourceExecutor.scanProject({ path: 'project' });
+// @ts-expect-error
+sourceExecutor.scanProject('p1', { timeoutMs: 1 });
