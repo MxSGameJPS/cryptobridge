@@ -678,3 +678,73 @@ test('method composition declines coercion, unsupported expressions and open ref
     assert.equal(result[0].valueSources,undefined,source);
   }
 });
+
+
+test('closed method forwarding maps parameters and fixed literals through a bounded local chain', () => {
+  for (const [body, invoke, expected] of [
+    ["run(a){return H(a)} start(a){return this.run(a)}", "new Item().start('sha384');", 'SHA-384'],
+    ["run(a,b){return H(a+b)} start(b,a){return this.run(a,b)}", "new Item().start('512','sha');", 'SHA-512'],
+    ["run(a,b){return H(a+b)} start(b){return this.run('sha',b)}", "new Item().start('256');", 'SHA-256'],
+    ["run(a){return H(a)} start(){return this.run('md5')}", "new Item().start();", 'MD5'],
+    ["run(a){return H(a)} next(a){return this.run(a)} start(a){return this.next(a)}", "const i=new Item();const alias=i;alias.start('sha384');", 'SHA-384'],
+    ["run(a,b){return H(a+b)} next(x,y){return this.run(y,x)} start(a){return this.next(a,'sha')}", "new Item().start('512');", 'SHA-512'],
+    ["run(label,a){return H(a)} start(a,label){return this.run(label,a)}", "new Item().start('sha384',true);", 'SHA-384']
+  ]) {
+    const source = 'class Item {'+body+'} '+invoke;
+    const result = operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,expected,source);
+  }
+  const typed="class Item {run(a:string){return H(a)} start(a:string){return this.run(a)}} new Item().start('sha384');";
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,'SHA-384');
+  for (const steps of [4,5]) {
+    const chain=Array.from({length:steps},(_,i)=>'f'+i+'(a){return this.'+(i?'f'+(i-1):'run')+'(a)}').join(' ');
+    const source='class Item {run(a){return H(a)} '+chain+'} new Item().f'+(steps-1)+"('sha384');";
+    assert.equal(operations(source)[0].algorithm,steps===4?'SHA-384':null);
+  }
+});
+
+test('forwarded method arguments retain correlated imported candidates and operation identity', () => {
+  const source=prefix+"import { A,B,C,D } from './config.js';"+
+    "class Item {run(a,b){return H(a+b)} start(b,a){return this.run(a,b)}} "+
+    "const i=new Item();const alias=i;alias.start(B,A);i.start(D,C);";
+  const files=new Map([['a.mjs',source],['config.js',"export const A='md';export const B='5';export const C='sha';export const D='384';"]]);
+  const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations;
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(result[0].valueSources,['config.js']);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+});
+
+test('method forwarding declines multiple entry points, open receivers and unsupported transformations', () => {
+  for (const [body, invoke] of [
+    ["run(a){return H(a)} start(a){return this.run(a)} other(a){return this.run(a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(a)}","new Item().start('sha384');new Item().run('md5');"],
+    ["run(a){return H(a)} start(a){return this.run(a)}","const i=new Item();escape(i);i.start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(a)}","Item.prototype.run=other;new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(a)}","new Item().start(dynamic);"],
+    ["run(a){return H(a)} start(a){return this.run(a)}","new Item().start('sha384');new Item().start(dynamic);"],
+    ["run(a){return H(a)} start(a){return this.run(a+'384')}","new Item().start('sha');"],
+    ["run(a){return H(a)} start(a){return this.run(...a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this?.run(a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run?.(a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this['run'](a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){sideEffect();return this.run(a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a,b){return this.run(a)}","new Item().start('sha384','md5');"],
+    ["run(a,b){return H(a+b)} start(a,b){return this.run(a,a)}","new Item().start('sha','384');"],
+    ["run(a){return H(a)} start(a='sha384'){return this.run(a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(other)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(a)} cycle(a){return this.cycle(a)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(a)} constructor(){escape(this)}","new Item().start('sha384');"],
+    ["run(a){return H(a)} start(a){return this.run(a)}","new Item().start('sha384');".repeat(33)]
+  ]) {
+    const source='class Item {'+body+'} '+invoke;
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+    assert.equal(result[0].valueSources,undefined,source);
+  }
+});

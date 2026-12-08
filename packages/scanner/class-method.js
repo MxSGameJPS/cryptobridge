@@ -3,9 +3,10 @@ import { closedAncestors, closedCallSites, localClass, returnExpression } from '
 import { composedArgumentEvidence } from './class-arguments.js';
 
 const maxParameters = 8;
+const maxForwardingSteps = 4;
 
 function parameterIndices(context, method) {
-  if (method.parameters.length < 1 || method.parameters.length > maxParameters) return;
+  if (method.parameters.length > maxParameters) return;
   const indices = new Map();
   for (const [index, parameter] of method.parameters.entries()) {
     if (!ts.isIdentifier(parameter.name) || parameter.name.text === 'this' ||
@@ -46,14 +47,63 @@ function stringParts(context, expression, indices) {
   if (visit(expression) && parts.some(part => typeof part === 'number')) return parts;
 }
 
-function closedMembers(chain, method) {
+function forwardingCall(method, target) {
+  const call = returnExpression(method, method.parameters?.length);
+  if (!call || !ts.isCallExpression(call) || call.questionDotToken ||
+      call.typeArguments?.length || !ts.isPropertyAccessExpression(call.expression) ||
+      call.expression.questionDotToken || call.expression.expression.kind !== ts.SyntaxKind.ThisKeyword ||
+      call.expression.name.text !== target.name.text) return;
+  return call;
+}
+
+function forwardingParts(context, method, call, target, parts) {
+  const indices = parameterIndices(context, method);
+  if (!indices || call.arguments.length !== target.parameters.length) return;
+  const used = new Set();
+  const argumentsByIndex = [];
+  for (const argument of call.arguments) {
+    if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) {
+      if (argument.text.length > 128) return;
+      argumentsByIndex.push(argument.text);
+    } else {
+      if (!ts.isIdentifier(argument)) return;
+      const index = indices.get(context.checker.getSymbolAtLocation(argument));
+      if (index === undefined || used.has(index)) return;
+      used.add(index);
+      argumentsByIndex.push(index);
+    }
+  }
+  if (used.size !== indices.size) return;
+  return parts.map(part => typeof part === 'number' ? argumentsByIndex[part] : part);
+}
+
+function forwardingPath(context, declaration, method, parts) {
+  const methods = new Set([method]);
+  let entry = method;
+  for (;;) {
+    const incoming = declaration.members.flatMap(member => {
+      const call = forwardingCall(member, entry);
+      return call ? [{ member, call }] : [];
+    });
+    if (!incoming.length) return { entry, parts, methods };
+    if (incoming.length !== 1 || methods.size > maxForwardingSteps) return;
+    const { member, call } = incoming[0];
+    if (methods.has(member)) return;
+    parts = forwardingParts(context, member, call, entry, parts);
+    if (!parts) return;
+    methods.add(member);
+    entry = member;
+  }
+}
+
+function closedMembers(chain, methods) {
   for (const owner of chain) {
     const names = new Set();
     for (const member of owner.members) {
-      const expression = returnExpression(member, member === method ? method.parameters.length : 0);
+      const expression = returnExpression(member, methods.has(member) ? member.parameters.length : 0);
       if (!expression || names.has(member.name.text)) return false;
       names.add(member.name.text);
-      if (member !== method &&
+      if (!methods.has(member) &&
           (!(ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) ||
           expression.text.length > 128)) return false;
     }
@@ -76,8 +126,9 @@ export function closedMethodLiteral(context, node, references, resolveString) {
   const declaration = method.parent;
   if (!localClass(context, declaration)) return;
   const ancestors = closedAncestors(context, declaration, references);
-  if (!ancestors || !closedMembers([declaration, ...ancestors], method)) return;
-  const calls = closedCallSites(context, declaration, method, references);
+  const path = forwardingPath(context, declaration, method, parts);
+  if (!ancestors || !path || !closedMembers([declaration, ...ancestors], path.methods)) return;
+  const calls = closedCallSites(context, declaration, path.entry, references);
   if (!calls) return;
-  return composedArgumentEvidence(calls.map(call => call.arguments), parts, resolveString);
+  return composedArgumentEvidence(calls.map(call => call.arguments), path.parts, resolveString);
 }
