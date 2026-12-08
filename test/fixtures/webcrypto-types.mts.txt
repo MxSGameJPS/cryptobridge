@@ -1,0 +1,15 @@
+import { createWebCryptoBridge } from 'cryptobridge-research/bridge/webcrypto';
+const bridge = createWebCryptoBridge({ allowedSuites: ['ed25519'] });
+const pair = await bridge.generate('ed25519');
+const signature: Uint8Array = await bridge.sign('ed25519', pair.privateKey, new Uint8Array());
+const verified: boolean = await bridge.verify('ed25519', pair.publicKey, new Uint8Array(), signature);
+void verified;
+// EN: These negative cases must fail compilation.
+// ES: Estos casos negativos deben fallar en la compilación.
+// PT: Estes casos negativos devem falhar na compilação.
+// @ts-expect-error
+await bridge.generate('ecdsa-p256-sha256');
+// @ts-expect-error
+await bridge.sign('ed25519', pair.privateKey, 'not bytes');
+// @ts-expect-error
+createWebCryptoBridge({ allowedSuites: ['ml-kem-768'] });

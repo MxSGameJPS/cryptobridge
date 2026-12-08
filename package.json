@@ -22,6 +22,7 @@
   "exports": {
     ".": "./index.js",
     "./bridge": "./packages/bridge/index.js",
+    "./bridge/webcrypto": "./packages/bridge/webcrypto.js",
     "./providers/node": "./packages/providers/node.js",
     "./discovery": "./packages/scanner/index.js",
     "./laboratory": "./packages/laboratory/index.js",

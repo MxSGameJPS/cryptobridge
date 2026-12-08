@@ -250,3 +250,6 @@ Configured local providers now support inherited constructors and explicit super
 
 
 The original Claude CLI and Bridge replay now compares 23 probe outcomes in each explicit gate mode and writes structured comparison evidence. Missing, duplicate, unexpected or changed outcomes fail the replay. The original probes are preserved; adapted behavior and limitations are documented in [research](doc/research.html#claude-cli-bridge-replay). Validation of the new checker is pending CI; no independent audit or finding closure is implied.
+
+
+An experimental signature-only Web Crypto bridge is available at `cryptobridge-research/bridge/webcrypto`. It exposes asynchronous Ed25519 and ECDSA P-256/SHA-256 operations with explicit allowlists and non-extractable generated private keys. ECDSA uses IEEE-P1363; DER, low-S options, KEM and automatic fallback are not supported. Five isolated Node 22 tests passed, including bidirectional signature interoperability; browser-engine validation and the new CI are pending. The synchronous Node bridge and focused Runtime archive are unchanged. See [compatibility](doc/compatibility.html) and [security](doc/security.html).

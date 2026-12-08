@@ -624,3 +624,8 @@ Revision ed4abcf08133f2e351a2acaf979b1aa461398a7d, CI #1121: the Node 24 log rep
 | CB-16 | Apache-2.0 and private preview archives; final provenance review and explicit publication authorization remain outstanding. |
 
 This reconciliation updates the evidence context, not the four validated-within-scope and twelve partial historical classifications. No finding is marked finally closed. The new 46 comparisons are planned acceptance checks, not a reported CI result.
+
+
+## Web Crypto signature experiment (CB-09)
+
+CI #1122 passed all ten branch validation jobs, including 23/23 Claude CLI/Bridge comparisons in both modes; commit `0c4a1b8c7db22fcd5f6c48eed93f4a9dcbfe9779` was fast-forwarded to main without force. The original Discovery score is unchanged. The asynchronous Web Crypto bridge now provides a separate signature-only entry point with explicit Ed25519 and ECDSA P-256/SHA-256 allowlists, native non-extractable generated private keys and IEEE-P1363 signatures. Five isolated Node 22.16.0 tests and a local strict TypeScript 5.8.3 declaration check passed. Real browser validation, installed-package validation on the new revision, low-S support, general asynchronous provider contracts, key lifecycle and protocol trust remain open. Non-extractability does not establish secure hardware or zeroization. The existing synchronous Node bridge and runtime archive sources remain unchanged. Fresh CI is required; CB-09 remains partial.

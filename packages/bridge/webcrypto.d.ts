@@ -1,0 +1,12 @@
+export type WebCryptoSuite = 'ed25519' | 'ecdsa-p256-sha256';
+
+export interface WebCryptoBridge<Allowed extends WebCryptoSuite = WebCryptoSuite> {
+  readonly provider: 'web-crypto';
+  generate(id: Allowed): Promise<CryptoKeyPair>;
+  sign(id: Allowed, privateKey: CryptoKey, message: Uint8Array): Promise<Uint8Array>;
+  verify(id: Allowed, publicKey: CryptoKey, message: Uint8Array, signature: Uint8Array): Promise<boolean>;
+}
+
+export function createWebCryptoBridge<const Allowed extends WebCryptoSuite>(options: {
+  allowedSuites: readonly [Allowed, ...Allowed[]];
+}): Readonly<WebCryptoBridge<Allowed>>;
