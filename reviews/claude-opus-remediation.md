@@ -739,3 +739,6 @@ CI #1209 passed all fifteen required jobs; Node 22 passed 508 tests with three s
 ## Source-only authorization checkpoint (CB-13, CB-14)
 
 CI #1218 passed all fifteen required jobs and eight synthetic resource controls; revision dae9ac5b was integrated without force. Peak process RSS ranged from 131891200 to 170053632 bytes and elapsed time from 274.477696 to 514.633522 ms; provisional V8 budgets are retained. The new source-only session removes unnecessary report grants and hides and rejects report tools. Two tests require fresh CI. CI #1231 was in progress at preparation time. No original finding is closed; OS isolation and final client validation remain open.
+
+
+CI #1231 passed thirteen required jobs but both official MCP SDK references failed when scanning returned unavailable. The reference jobs did not install the checkout's locked TypeScript parser dependency. Both now run root npm ci with lifecycle scripts disabled while keeping the SDK installations isolated. This addresses the observed setup gap; fresh CI must confirm the cause and correction. The SDK scan controls now exercise source-only sessions and reject report calls, adding one more check per mode (116 total planned checks). No original finding is closed by this correction.
