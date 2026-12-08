@@ -496,3 +496,9 @@ CI #1040 passed eleven jobs including packaging; #1041 passed ten validation job
 
 CI #1042 passed eleven jobs including packaging; #1043 passed ten validation jobs. Integrated `0ab3354` without force. CI #1043 confirmed one classifier invocation and 1,535 memo hits for each repeated-literal workload. Valid literals took 143.53 ms and malformed literals 141.39 ms; CI #1041 recorded 266.49 and 190.30 ms respectively. Different shared runners preclude attributing the entire timing difference to memoization. Exhausted SPKI attribution budgets now make shared coverage incomplete, including in investigative Guardian mode. CBOM exports a fixed analysis-limit property and diff emits a specific warning. Existing absent or zero counters remain compatible; invalid present counters are treated conservatively. Operation counts and scan truncation semantics remain unchanged. Added cross-consumer and CLI regressions. Fresh CI required.
 
+
+
+## CB-08 / CB-11 SPKI coverage test correction
+
+CI #1044 passed eleven jobs, including packaging. CI #1045 passed eight validation jobs and failed the Node 22 and Node 24 test lanes. The observed assertion expected investigative mode while invoking the default strict mode. Corrected the test to exercise both modes explicitly, plus scan and plan, and added a non-exhausted boundary control at 64 admissions. No production policy behavior was changed by the correction. The combined coverage changes remain outside main until fresh CI succeeds.
+

@@ -205,7 +205,7 @@ test('SPKI admission limits make report coverage incomplete even when all operat
   }
 });
 
-test('Guardian investigative mode cannot clear a scan with exhausted SPKI attribution budget', async () => {
+test('Guardian cannot clear exhausted SPKI attribution in either policy mode', async () => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-spki-coverage-'));
   const run = promisify(execFile);
   const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
@@ -217,10 +217,16 @@ test('Guardian investigative mode cannot clear a scan with exhausted SPKI attrib
     const literal = JSON.stringify(publicKey.export({ format: 'pem', type: 'spki' }));
     await writeFile(join(root, 'keys.mjs'), "import { createPublicKey } from 'node:crypto';\n" +
       ("createPublicKey(" + literal + ");\n").repeat(65));
-    for (const command of ['check', 'scan', 'plan']) {
+    const scenarios = [
+      { command: 'check', flags: [], mode: 'strict' },
+      { command: 'check', flags: ['--investigative'], mode: 'investigative' },
+      { command: 'scan', flags: [] },
+      { command: 'plan', flags: [] }
+    ];
+    for (const { command, flags, mode } of scenarios) {
       let report;
       try {
-        await run(process.execPath, [cli, command, root, '--policy', policy]);
+        await run(process.execPath, [cli, command, root, '--policy', policy, ...flags]);
         assert.fail('expected incomplete analysis');
       } catch (error) {
         assert.equal(error.code, 2, error.stderr || error.message);
@@ -231,12 +237,20 @@ test('Guardian investigative mode cannot clear a scan with exhausted SPKI attrib
       assert.equal(report.coverage.truncated, false);
       assert.equal(report.coverage.resolver.publicSpkiContextLimitHits, 1);
       if (command === 'check') {
-        assert.equal(report.check.mode, 'investigative');
+        assert.equal(report.check.mode, mode);
         assert.equal(report.check.incomplete, true);
         assert.equal(report.check.outcome, 'inconclusive');
       }
       if (command === 'plan') assert.equal(report.worklist.analysisIncomplete, true);
     }
+    await writeFile(join(root, 'keys.mjs'), "import { createPublicKey } from 'node:crypto';\n" +
+      ("createPublicKey(" + literal + ");\n").repeat(64));
+    const complete = JSON.parse((await run(process.execPath,
+      [cli, 'check', root, '--policy', policy, '--investigative'])).stdout);
+    assert.equal(complete.operations.length, 64);
+    assert.equal(complete.coverage.resolver.publicSpkiContextLimitHits, 0);
+    assert.equal(complete.check.incomplete, false);
+    assert.equal(complete.check.outcome, 'no-violation-detected');
   } finally {
     await rm(root, { recursive: true, force: true });
   }
