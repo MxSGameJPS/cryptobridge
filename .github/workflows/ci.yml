@@ -397,31 +397,31 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - name: Resolve isolated modern SDK candidate lock
+      - name: Install locked isolated modern SDK reference
         shell: bash
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/mcp-modern-reference"
           mkdir -p "$dir"
           cp reference/agents/modern-sdk-package.json "$dir/package.json"
-          npm install --prefix "$dir" --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/
-          node reference/agents/modern-sdk-lock.js "$dir/package-lock.json"
-          cp "$dir/package-lock.json" "$RUNNER_TEMP/mcp-modern-candidate-lock.json"
+          cp reference/agents/modern-sdk-package-lock.json "$dir/package-lock.json"
+          node --test tests/mcp-modern-reference-lock.test.js
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          cmp reference/agents/modern-sdk-package-lock.json "$dir/package-lock.json"
       - name: Run modern SDK reference
         shell: bash
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/mcp-modern-reference"
-          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
-          cmp "$RUNNER_TEMP/mcp-modern-candidate-lock.json" "$dir/package-lock.json"
           cp reference/agents/modern-sdk-check.js "$dir/check.js"
+          cp reference/agents/modern-sdk-lock.js "$dir/modern-sdk-lock.js"
           node "$dir/check.js" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/mcp-modern-result.json"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cryptobridge-mcp-modern-candidate-${{ github.sha }}
+          name: cryptobridge-mcp-modern-reference-${{ github.sha }}
           path: |
-            ${{ runner.temp }}/mcp-modern-candidate-lock.json
+            ${{ runner.temp }}/mcp-modern-reference/package-lock.json
             ${{ runner.temp }}/mcp-modern-result.json
           if-no-files-found: warn
           retention-days: 14

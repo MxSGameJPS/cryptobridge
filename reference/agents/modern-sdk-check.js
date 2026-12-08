@@ -3,7 +3,7 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createHash } from 'node:crypto';
+import { verifyModernSdkLock } from './modern-sdk-lock.js';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
@@ -14,7 +14,7 @@ const { prepareMigrationReview } = await import(pathToFileURL(resolve(checkout, 
 const manifest = JSON.parse(await readFile(new URL('./node_modules/@modelcontextprotocol/client/package.json', import.meta.url)));
 assert.equal(manifest.version, '2.4.0');
 const lockBytes = await readFile(new URL('./package-lock.json', import.meta.url));
-const lock = JSON.parse(lockBytes);
+const lock = verifyModernSdkLock(lockBytes, JSON.parse(await readFile(new URL('./package.json', import.meta.url))));
 const root = await mkdtemp(join(tmpdir(), 'cb-modern-reference-'));
 const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
   policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null, findings: [],
@@ -76,8 +76,8 @@ try {
     results.push({ mode, era, checks });
   }
   const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
-    revision: process.env.GITHUB_SHA ?? null, lockSha256: createHash('sha256').update(lockBytes).digest('hex'),
-    packageCount: Object.keys(lock.packages).length - 1, resolution: 'candidate', results, status: 'passed' };
+    revision: process.env.GITHUB_SHA ?? null, lockSha256: lock.sha256,
+    packageCount: lock.packageCount, resolution: 'locked', results, status: 'passed' };
   await writeFile(output, JSON.stringify(evidence, null, 2) + '\n');
   console.log(JSON.stringify(evidence));
 } finally {

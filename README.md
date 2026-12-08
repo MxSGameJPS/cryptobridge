@@ -296,3 +296,5 @@ CI #1144 passed all fourteen required jobs, including 439 Node 24 passes, 436 No
 The local MCP experimental dual-era dispatcher now accepts 2026-07-28 discovery and the two existing read-only tools with per-request metadata. Legacy initialization remains available. The new dispatcher and subprocess tests require CI, and independent SDK v2 interoperability remains open. See [agent integration](doc/agents.html).
 
 A separate official MCP client SDK 2.4.0 reference is prepared for pinned modern, automatic and legacy negotiation against the actual stdio process. The first candidate lock and results require CI; the lock must be reviewed and committed before integration. No production dependency is added. See [agent integration](doc/agents.html).
+
+CI #1157 passed all 27 official SDK v2 reference checks in pinned modern, automatic and legacy modes. Its 13-package candidate lock was verified and committed byte-for-byte. The workflow now uses the fixed lock, with two new lock regressions awaiting CI. See [agent integration](doc/agents.html).
