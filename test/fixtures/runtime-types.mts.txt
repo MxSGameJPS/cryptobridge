@@ -135,3 +135,16 @@ const recordedAuthorization: false = decisionAssessment.executionAuthorized;
 const approvedDecision: true = decisionRecord.executionAuthorized;
 // @ts-expect-error
 recordMigrationDecision(report, prepared.worklist, prepared.snapshot, { reviewerId: 'id', reviewedAt: 'date', decision: 'approved', artifacts: [] });
+
+import { summarizeMigrationReview } from 'cryptobridge-research';
+const minimized = summarizeMigrationReview(report, prepared.worklist, prepared.snapshot, decisionRecord);
+const minimizedAuthorization: false = minimized.executionAuthorized;
+if (minimized.status === 'available') {
+  const operationGroups: number = minimized.operations.groups;
+  const byPurpose: number = minimized.operations.byPurpose.signature;
+  void operationGroups; void byPurpose;
+}
+// @ts-expect-error
+const minimizedApproved: true = minimized.executionAuthorized;
+// @ts-expect-error
+summarizeMigrationReview(report, prepared.worklist, prepared.snapshot, 'approved');

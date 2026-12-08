@@ -62,5 +62,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Bounded decision record</h2>
 <p>The migration decision module validates exact JSON-compatible metadata fields and copies only a bounded reviewer identifier, a caller-declared UTC timestamp, a decision enum, typed artifact references and snapshot digests. A separate native SHA-256 domain binds the record fields. Artifact IDs are opaque and are not resolved as files, URLs or commands. No scanner, Guardian, Bridge or Runtime API changes are required.</p>
 <p lang="pt-BR">O registro usa metadados delimitados e uma impressão própria. As referências de artefatos são identificadores opacos, sem leitura de arquivos ou execução de comandos.</p>
+
+<h2>Bounded summary projection</h2>
+<p>The migration summary is an opt-in, fixed-field projection of a verified worklist and optional assessed decision. It uses fixed purpose buckets and reason codes rather than copying input strings. The final serialized compact JSON is capped at 4 KiB; that bound applies to the output, not the input, recomputation cost or transport framing. The API expects JSON-compatible data and is not an isolation boundary for arbitrary executable JavaScript objects. It is not part of the focused Runtime.</p>
+<p lang="pt-BR">A projeção é opcional e usa categorias fixas, com limite de 4 KiB para o JSON compacto. O limite não controla o custo de entrada, processamento ou transporte.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

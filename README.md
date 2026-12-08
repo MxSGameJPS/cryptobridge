@@ -271,3 +271,6 @@ The plan command includes a reviewSnapshot with separate native SHA-256 digests 
 
 
 The migration API now provides recordMigrationDecision and assessMigrationDecision for bounded caller-declared review metadata. Records bind to evidence and worklist digests, contain opaque typed artifact references, and can be current, stale or invalid. A recommendation is not approval; artifacts and reviewer identity are not authenticated, and executionAuthorized remains false. CI #1132 passed the preceding evidence-binding revision (400 Node 24 passes and 397 Node 22 passes, three skips). Seven new decision tests and updated strict types await CI. See [migration reviews](doc/getting-started.html) and [security boundaries](doc/security.html).
+
+
+The opt-in summarizeMigrationReview API projects a matching worklist into fixed aggregate counts and states, with compact JSON output limited to 4 KiB. It omits source paths, algorithm and package names, reviewer metadata, artifact references and digests. It is not anonymization or authorization and does not limit input processing. At preparation time CI #1134 had twelve successful jobs, including 407 Node 24 passes and 404 Node 22 passes with three skips; Firefox remained pending. Six new tests and strict declarations await CI. See [migration summaries](doc/getting-started.html) and [security boundaries](doc/security.html).

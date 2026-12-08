@@ -29,5 +29,9 @@
 <h2>Decision records and authorization</h2>
 <p>A decision record and its digest do not authenticate the reviewer, prove the timestamp, verify the existence or contents of artifacts, or establish that tests and rollback succeeded. A malicious party able to modify a record can recompute an unkeyed digest. A current result means consistency with the supplied verified snapshot, not current source-tree state. Use separately trusted records and independent human authorization. Identifiers must not contain credentials or sensitive personal data. No approval or execution path exists in this interface.</p>
 <p lang="pt-BR">A decisão é uma declaração fornecida pelo chamador, não uma assinatura ou aprovação autenticada. As referências não são verificadas no disco e não comprovam resultados. O registro continua sem autorização de execução.</p>
+
+<h2>Data minimization is not anonymization</h2>
+<p>The minimized summary avoids copying source paths, source content, algorithm and dependency names, reviewer identity, artifact references and report digests. Aggregate counts and review states can still reveal project characteristics, particularly when repeated or combined with other data. A matching snapshot provides consistency, not authenticity. This projection does not sanitize other report APIs, validate the contents of arbitrary input objects or permit sharing without user authorization. Future agent transport must enforce workspace, input, computation and response budgets independently.</p>
+<p lang="pt-BR">A minimização reduz a exposição, mas não garante anonimato. Contagens podem revelar características do projeto. O compartilhamento continua sujeito à autorização e aos limites próprios do transporte.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

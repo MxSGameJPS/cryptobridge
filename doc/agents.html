@@ -46,6 +46,10 @@
 <h2>Decision metadata for agent review</h2>
 <p>A local agent may present the digest and status of a declared migration decision without transmitting the full report. This module does not verify the identity of a human reviewer, authenticate the decision, open artifact references or authorize any operation. Report minimization, workspace confinement, resource ceilings and transport validation must precede MCP implementation. No MCP server is added by this change.</p>
 <p lang="pt-BR">Agentes poderão apresentar os hashes e o estado da decisão, sem receber autorização para modificar código. A identidade do revisor e a validade dos artefatos não são verificadas pelo módulo.</p>
+
+<h2>Default minimized migration response</h2>
+<p>The opt-in migration summary API is intended as the default data shape for a future agent-facing migration response. It includes bounded aggregate evidence and decision status, with no raw source paths, identifiers or digests. Detailed evidence remains available through existing local APIs and must not be returned automatically by a future transport. The 4 KiB compact JSON limit does not establish a complete transport budget. No MCP server is implemented by this change.</p>
+<p lang="pt-BR">O futuro MCP deverá preferir o resumo agregado. O relatório completo não deve ser enviado automaticamente; os limites do transporte ainda precisam ser implementados.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>

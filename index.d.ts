@@ -30,3 +30,5 @@ export { prepareMigrationReview, verifyMigrationReview } from './packages/migrat
 export type * from './packages/migration/snapshot.js';
 export { recordMigrationDecision, assessMigrationDecision } from './packages/migration/decision.js';
 export type * from './packages/migration/decision.js';
+export { summarizeMigrationReview } from './packages/migration/summary.js';
+export type * from './packages/migration/summary.js';

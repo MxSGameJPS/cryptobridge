@@ -80,5 +80,9 @@
 <h2>Migration decision validation checkpoint</h2>
 <p>CI #1131 cancelled WebKit during slow Ubuntu dependency installation, so its main preview was skipped. CI #1132 subsequently passed all thirteen validation jobs on the evidence-binding revision, including all three browser engines, 400 Node 24 passes, 397 Node 22 passes and three skips, and 23/23 original Claude CLI/Bridge comparisons in each mode on Node 24. Revision 67763f29 was fast-forwarded to main. Seven new decision tests cover persistence, stale evidence, invalid snapshots, recommendation preconditions, tampered metadata, bounded references and absence of source content in the record. Fresh CI is required; no new test outcome or authenticated approval is claimed.</p>
 <p lang="pt-BR">O CI #1132 aprovou a vinculação de evidências em todos os jobs. A nova revisão possui sete testes de decisões, ainda dependentes de execução no CI.</p>
+
+<h2>Migration summary validation checkpoint</h2>
+<p>At preparation time CI #1134 had twelve successful validation jobs and Firefox remained in progress. Node 24 passed 407/407 tests, Node 22 passed 404 with three skips and no failures, and Node 24 recorded 23/23 original Claude CLI/Bridge comparisons in each mode. CI #1133 remained in progress. Six new summary tests cover aggregate semantics, non-disclosure of raw fields and digests, optional decision status, invalid or oversized bindings, output limits and empty evidence. Updated strict declarations require fresh CI. The summary is not an authenticated or anonymous report.</p>
+<p lang="pt-BR">O CI #1134 aprovou os testes Node e doze jobs, com Firefox ainda em execução durante a preparação. Seis novos testes do resumo aguardam validação.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

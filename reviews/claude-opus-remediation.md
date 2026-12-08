@@ -659,3 +659,8 @@ CI #1128 cancelled WebKit during apt dependency installation; CI #1130 passed al
 ## Migration decision record checkpoint
 
 CI #1131 cancelled WebKit during Ubuntu package installation; CI #1132 passed thirteen required validation jobs, including all three browser engines, 400/400 Node 24 tests, 397 Node 22 passes with three skips, and 23/23 original Claude CLI/Bridge comparisons in each mode on Node 24. Integrated 67763f29 without force. The decision API adds bounded caller-declared reviewer, timestamp and artifact references, binds the record to a verified snapshot and detects stale or invalid records. It never authenticates a person or artifact, approves execution, reads referenced files or proves live source consistency. Seven targeted tests and updated strict declarations await CI. No original review finding is closed solely by this addition.
+
+
+## Migration summary checkpoint
+
+CI #1134 had twelve successful validation jobs at preparation time, with Firefox pending; Node 24 passed 407/407, Node 22 passed 404 with three skips, and Node 24 replayed 23/23 original Claude CLI/Bridge comparisons in each mode. CI #1133 was still in progress. The minimized summary adds a fixed-field, opt-in projection of a verified worklist and optional decision assessment, omits raw report strings and digests, and caps compact JSON output at 4 KiB. It does not guarantee anonymity, authenticity or bounded input processing. Six new tests and strict declarations await fresh CI. No original finding disposition is closed by this addition.
