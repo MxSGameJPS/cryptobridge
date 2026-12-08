@@ -1,0 +1,286 @@
+{
+  "consulteiEm": "2026-12-08T03:26:29.505669+00:00",
+  "workflow": {
+    "id": 47976868910,
+    "run_number": 1057,
+    "head_sha": "fe7c82c0e05aa9b9eaedea810de2a43d9575ebe2",
+    "head_branch": "fix/jwe-compound-suite-evidence",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910",
+    "created_at": "2026-12-08T03:11:42Z",
+    "updated_at": "2026-12-08T03:12:40Z"
+  },
+  "jobs": [
+    {
+      "name": "cbom-schema",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285691"
+    },
+    {
+      "name": "filesystem-platform (macos-latest, 24)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285871"
+    },
+    {
+      "name": "pq-reference",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285881"
+    },
+    {
+      "name": "filesystem-platform (windows-latest, 22)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285908"
+    },
+    {
+      "name": "test (24)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285946"
+    },
+    {
+      "name": "filesystem-platform (macos-latest, 22)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285947"
+    },
+    {
+      "name": "signature-reference (22)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285957"
+    },
+    {
+      "name": "test (22)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285971"
+    },
+    {
+      "name": "filesystem-platform (windows-latest, 24)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176285983"
+    },
+    {
+      "name": "signature-reference (24)",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176286053"
+    },
+    {
+      "name": "package-preview",
+      "conclusion": "skipped",
+      "status": "completed",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910/job/147176715531"
+    }
+  ],
+  "historico": [
+    {
+      "sha": "0c7e200d078e40b771cfe391a1d1371a4993b523",
+      "runs": [
+        {
+          "id": 47726879650,
+          "run_number": 351,
+          "head_sha": "0c7e200d078e40b771cfe391a1d1371a4993b523",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47726879650",
+          "created_at": "2026-12-07T01:07:12Z",
+          "updated_at": "2026-12-07T01:07:52Z"
+        },
+        {
+          "id": 47726790943,
+          "run_number": 350,
+          "head_sha": "0c7e200d078e40b771cfe391a1d1371a4993b523",
+          "head_branch": "dev/discovery-helper-alternatives",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47726790943",
+          "created_at": "2026-12-07T01:06:25Z",
+          "updated_at": "2026-12-07T01:06:53Z"
+        }
+      ]
+    },
+    {
+      "sha": "02eff65f3eceb511590ec3b2c2df1abb15273a6a",
+      "runs": [
+        {
+          "id": 47969782393,
+          "run_number": 1052,
+          "head_sha": "02eff65f3eceb511590ec3b2c2df1abb15273a6a",
+          "head_branch": "fix/jose-verification-options",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47969782393",
+          "created_at": "2026-12-08T02:18:54Z",
+          "updated_at": "2026-12-08T02:19:49Z"
+        }
+      ]
+    },
+    {
+      "sha": "6ead6de971ecccae80960ccd990f16e811c7f3de",
+      "runs": [
+        {
+          "id": 47976024837,
+          "run_number": 1054,
+          "head_sha": "6ead6de971ecccae80960ccd990f16e811c7f3de",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976024837",
+          "created_at": "2026-12-08T03:05:24Z",
+          "updated_at": "2026-12-08T03:07:00Z"
+        },
+        {
+          "id": 47975466641,
+          "run_number": 1053,
+          "head_sha": "6ead6de971ecccae80960ccd990f16e811c7f3de",
+          "head_branch": "fix/jose-argument-context-regression",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47975466641",
+          "created_at": "2026-12-08T03:01:18Z",
+          "updated_at": "2026-12-08T03:02:28Z"
+        }
+      ]
+    },
+    {
+      "sha": "9874396149714cf4cbc8ec244badeb43bd064db4",
+      "runs": [
+        {
+          "id": 47976521803,
+          "run_number": 1056,
+          "head_sha": "9874396149714cf4cbc8ec244badeb43bd064db4",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976521803",
+          "created_at": "2026-12-08T03:09:07Z",
+          "updated_at": "2026-12-08T03:10:42Z"
+        },
+        {
+          "id": 47976312104,
+          "run_number": 1055,
+          "head_sha": "9874396149714cf4cbc8ec244badeb43bd064db4",
+          "head_branch": "fix/jwe-algorithm-domains",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976312104",
+          "created_at": "2026-12-08T03:07:31Z",
+          "updated_at": "2026-12-08T03:08:35Z"
+        }
+      ]
+    },
+    {
+      "sha": "fe7c82c0e05aa9b9eaedea810de2a43d9575ebe2",
+      "runs": [
+        {
+          "id": 47976868910,
+          "run_number": 1057,
+          "head_sha": "fe7c82c0e05aa9b9eaedea810de2a43d9575ebe2",
+          "head_branch": "fix/jwe-compound-suite-evidence",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/47976868910",
+          "created_at": "2026-12-08T03:11:42Z",
+          "updated_at": "2026-12-08T03:12:40Z"
+        }
+      ]
+    }
+  ],
+  "fontes": [
+    {
+      "nome": "CBOMkit",
+      "url": "https://github.com/IBM/CBOMkit",
+      "titulo": "GitHub - cbomkit/cbomkit: A toolset for dealing with Cryptography Bill of Materials (CBOM) · GitHub",
+      "sha256": "fab1997e1d1f3d1a0cee738e7297a2162e5bb184351c0534aad44bf48027862f"
+    },
+    {
+      "nome": "Sonar Cryptography",
+      "url": "https://github.com/IBM/sonar-cryptography",
+      "titulo": "GitHub - cbomkit/sonar-cryptography: This repository contains a SonarQube Plugin that detects cryptographic assets in source code and generates CBOM. · GitHub",
+      "sha256": "084eba3df95e10fc72acea71f7007149d9969c31a0431df3d6de0974d603b2ca"
+    },
+    {
+      "nome": "CodeQL JS e TS",
+      "url": "https://codeql.github.com/docs/codeql-language-guides/codeql-for-javascript/",
+      "titulo": "CodeQL for JavaScript and TypeScript — CodeQL",
+      "sha256": "41792a418816169c95e899008810ca53756aeae6d7d04ef0d03a4da344a62a3b"
+    },
+    {
+      "nome": "cdxgen",
+      "url": "https://github.com/CycloneDX/cdxgen",
+      "titulo": "GitHub - cdxgen/cdxgen: Creates CycloneDX Bill of Materials (BOM) for your projects from source and container images. Supports many languages and package managers. Integrate in your CI/CD pipeline with automatic submission to Dependency Track server · GitHub",
+      "sha256": "424557558e6edc9101592f45160320e8ef422d11828f4c6515dfc6e3e43a0228"
+    },
+    {
+      "nome": "OPA",
+      "url": "https://www.openpolicyagent.org/docs",
+      "titulo": "Open Policy Agent (OPA) | Open Policy Agent",
+      "sha256": "f1486b41744cf3d8c4468203ba7e25fb7267ed135daea4b6cd8541a961df5e62"
+    },
+    {
+      "nome": "liboqs",
+      "url": "https://openquantumsafe.org/liboqs/",
+      "titulo": "liboqs | Open Quantum Safe",
+      "sha256": "9d1ffcbbb6ecca86fb17c5ac36b9acf288cc26ba42182eaf582a4421a69d0019"
+    },
+    {
+      "nome": "FIPS 203",
+      "url": "https://csrc.nist.gov/pubs/fips/203/final",
+      "titulo": "FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard | CSRC",
+      "sha256": "8bbcfd3992768586ddc2dc9623d59a19109875b9ae6ffca621441ad2a9ca9445"
+    },
+    {
+      "nome": "FIPS 204",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final",
+      "titulo": "FIPS 204, Module-Lattice-Based Digital Signature Standard | CSRC",
+      "sha256": "ed7c3fa6893bacae404c3d388efb752a728fbb6962c849e1d7a4b519f4d253a0"
+    },
+    {
+      "nome": "FIPS 205",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final",
+      "titulo": "FIPS 205, Stateless Hash-Based Digital Signature Standard | CSRC",
+      "sha256": "fbc6efa16f3e1b8903cfaed74f284f7d2e2a1fd6341594b27e34f6cc8123a10a"
+    },
+    {
+      "nome": "RFC 7518",
+      "url": "https://www.rfc-editor.org/rfc/rfc7518.html",
+      "titulo": null,
+      "sha256": "2fe340b744196a10cc9472ab8987c8cd972d10f2c597b7e292c6dedd00c2bf13"
+    },
+    {
+      "nome": "RFC 8032",
+      "url": "https://www.rfc-editor.org/rfc/rfc8032.html",
+      "titulo": null,
+      "sha256": "253cd2a103b528e92ee4bd5c8cbf472c7e4c4e16fdcfc2acb10201a8d72414aa"
+    },
+    {
+      "nome": "Web Crypto",
+      "url": "https://www.w3.org/TR/WebCryptoAPI/",
+      "titulo": "Web Cryptography Level 2",
+      "sha256": "e211cbfe5185afba44f2e0eed7fde1d2d649cbd0a82d136cd9ff360e58a48fa5"
+    },
+    {
+      "nome": "CycloneDX 1.6",
+      "url": "https://cyclonedx.org/docs/1.6/json/",
+      "titulo": "CycloneDX v1.6 JSON Reference",
+      "sha256": "fc05bb917367e84a52b4497639369dab2ced20bb423d614686c7d252fa1e768f"
+    }
+  ]
+}
