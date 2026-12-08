@@ -16,19 +16,19 @@ const check = (id, passed, before, after) => checks.push({ id, passed: Boolean(p
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const families = values => values.map(value => JSON.stringify(value)).sort();
 
-async function run(name, executable, args) {
+async function run(name, executable, args, expectedExit = 0) {
   const result = spawnSync(executable, args, {
     cwd: root, encoding: 'utf8', timeout: 120000, maxBuffer: 32 * 1024 * 1024
   });
   await writeFile(join(output, name), result.stdout ?? '');
   if (result.stderr) await writeFile(join(output, name + '.stderr'), result.stderr);
-  if (result.error || result.status !== 0) {
+  if (result.error || result.status !== expectedExit) {
     throw new Error(name + ': ' + (result.error?.message ?? result.status));
   }
   return result.stdout;
 }
-const node = (name, args) => run(name, process.execPath, args);
-const json = async (name, args) => JSON.parse(await node(name, args));
+const node = (name, args, expectedExit = 0) => run(name, process.execPath, args, expectedExit);
+const json = async (name, args, expectedExit = 0) => JSON.parse(await node(name, args, expectedExit));
 const cli = join(root, 'packages/cli/index.js');
 
 try {
@@ -85,6 +85,7 @@ try {
   check('CX-006', links.verificados > 0 && links.ausentes.length === 0, baseline['links-runtime.json'], links);
   const fixture = join(scratch, 'fixture');
   await mkdir(fixture);
+  await writeFile(join(fixture, 'package.json'), JSON.stringify({ name: 'codex-build-fixture', version: '1.0.0', private: true, type: 'module' }));
   await writeFile(join(fixture, 'index.mjs'), "import {createHash} from 'node:crypto'; createHash('sha384');");
   const report = await json('report.json', [cli, 'scan', fixture]);
   const repeated = await json('report-repeat.json', [cli, 'scan', fixture]);
@@ -93,12 +94,15 @@ try {
   const legacy = { ...report };
   delete legacy.scannerBuild;
   await writeFile(join(output, 'report-legacy-shape.json'), JSON.stringify(legacy));
-  const diff = await json('diff.json', [cli, 'diff', join(output, 'report-legacy-shape.json'), join(output, 'report.json')]);
+  const diff = await json('diff.json', [cli, 'diff', join(output, 'report-legacy-shape.json'), join(output, 'report.json')], 2);
   check('CX-007', typeof report.scannerBuild === 'string' && /^[a-f0-9]{64}$/.test(report.scannerBuild) &&
     repeated.scannerBuild === report.scannerBuild &&
     bom.properties.some(item => item.name === 'cryptobridge:scanner-build' && item.value === report.scannerBuild) &&
     xml.includes(report.scannerBuild) && diff.warnings.includes('Scanner build identity missing or invalid'),
     { scannerBuild: null }, { scannerBuild: report.scannerBuild, warnings: diff.warnings });
+} catch (error) {
+  check('replay-execution', false, null, error.message);
+  throw error;
 } finally {
   await rm(scratch, { recursive: true, force: true });
   const summary = { baselineRevision: 'fe7c82c0e05aa9b9eaedea810de2a43d9575ebe2',
