@@ -748,3 +748,75 @@ test('method forwarding declines multiple entry points, open receivers and unsup
     assert.equal(result[0].valueSources,undefined,source);
   }
 });
+
+
+const injected = "class Item { #provider; constructor(provider){this.#provider=provider} run(){return H(this.#provider.name())} }\n";
+const provider = "class Provider { name(){return 'sha384'} }\n";
+const legacyProvider = "class Legacy { name(){return 'md5'} }\n";
+
+test('closed constructor injection resolves fresh local provider instances', () => {
+  for (const source of [
+    provider+injected+'new Item(new Provider()).run();',
+    provider+injected+'const i=new Item(new Provider());const alias=i;alias.run();',
+    provider+injected+'new Item(new Provider()).run();new Item(new Provider()).run();',
+    provider+"class Item { provider; constructor(p){this.provider=p} run(){return H(this.provider.name())} } new Item(new Provider()).run();",
+    "class Provider { label(){return 'service'} name(){return 'sha384'} } "+injected+'new Item(new Provider()).run();'
+  ]) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,'SHA-384',source);
+    assert.equal(result[0].confidence,'static-call',source);
+  }
+  const typed=provider+"class Item { #provider: {name():string}; constructor(p:{name():string}){this.#provider=p} run(){return H(this.#provider.name())} } new Item(new Provider()).run();";
+  assert.equal(analyzeSource('a.ts',prefix+typed).operations[0].algorithm,'SHA-384');
+});
+
+test('distinct injected provider classes preserve candidates and migration review', () => {
+  const source=provider+legacyProvider+injected+
+    'const a=new Item(new Provider());const b=new Item(new Legacy());const alias=b;a.run();alias.run();';
+  const result=operations(source);
+  assert.equal(result.length,1);
+  assert.equal(result[0].algorithm,null);
+  assert.deepEqual(result[0].possibleAlgorithms,['MD5','SHA-384']);
+  assert.equal(result[0].possibleAlgorithmsIncomplete,false);
+  assert.deepEqual(migrationWorklist({operations:result}).operations[0].possibleAlgorithms,['MD5','SHA-384']);
+  const incomplete=operations(provider+"class Unknown { name(){return 'custom'} } "+injected+
+    'new Item(new Provider()).run();new Item(new Unknown()).run();')[0];
+  assert.deepEqual(incomplete.possibleAlgorithms,['SHA-384']);
+  assert.equal(incomplete.possibleAlgorithmsIncomplete,true);
+});
+
+test('injected provider resolution declines escapes, open classes and side effects', () => {
+  const cases=[
+    provider+injected+'const p=new Provider();new Item(p).run();',
+    provider+injected+'new Item(factory()).run();',
+    provider+injected+"new Item({name(){return 'sha384'}}).run();",
+    provider+injected+'new Item(new Provider(1)).run();',
+    provider+injected+'new Item(new Provider()).run();new Provider();',
+    provider+injected+'Provider.prototype.name=other;new Item(new Provider()).run();',
+    provider+injected+'escape(Provider);new Item(new Provider()).run();',
+    'export '+provider+injected+'new Item(new Provider()).run();',
+    provider+'export '+injected+'new Item(new Provider()).run();',
+    provider+injected+'const i=new Item(new Provider());escape(i);i.run();',
+    provider+injected+'const i=new Item(new Provider());i.run=other;i.run();',
+    provider+injected+'new Item(new Provider()).run();new Item(dynamic).run();',
+    provider+injected+'new Item(new Provider()).run();'.repeat(33),
+    provider+injected+'class Child extends Provider{} new Item(new Child()).run();',
+    "class Provider { constructor(){escape(this)} name(){return 'sha384'} } "+injected+'new Item(new Provider()).run();',
+    "class Provider { name(){return dynamic} } "+injected+'new Item(new Provider()).run();',
+    "class Provider { get name(){return ()=> 'sha384'} } "+injected+'new Item(new Provider()).run();',
+    "class Provider { name(){return 'sha384'} other(){return this} } "+injected+'new Item(new Provider()).run();',
+    provider+"class Item { p; constructor(p){this.p=p;escape(p)} run(){return H(this.p.name())} } new Item(new Provider()).run();",
+    provider+"class Item { p; constructor(p){this.p=p} run(){return H(this.p?.name())} } new Item(new Provider()).run();",
+    provider+"class Item { p; constructor(p){this.p=p} run(){return H(this.p.name(1))} } new Item(new Provider()).run();",
+    provider+"class Item { p; constructor(p){this.p=p} run(){return H(this.p.name())} replace(){this.p=other} } new Item(new Provider()).run();",
+    provider+legacyProvider+"class Third {name(){return 'sha512'}} "+injected+
+      'new Item(new Provider()).run();new Item(new Legacy()).run();new Item(new Third()).run();'
+  ];
+  for (const source of cases) {
+    const result=operations(source);
+    assert.equal(result.length,1,source);
+    assert.equal(result[0].algorithm,null,source);
+    assert.equal(result[0].possibleAlgorithms,undefined,source);
+  }
+});

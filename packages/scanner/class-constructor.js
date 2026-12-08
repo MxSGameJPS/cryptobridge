@@ -2,7 +2,7 @@ import ts from 'typescript';
 import { closedAncestors, closedInstances, localClass, returnExpression } from './class-value.js';
 import { argumentEvidence } from './class-arguments.js';
 
-function thisField(node) {
+export function thisField(node) {
   if (node && ts.isPropertyAccessExpression(node) && !node.questionDotToken &&
       node.expression.kind === ts.SyntaxKind.ThisKeyword &&
       (ts.isPrivateIdentifier(node.name) || ts.isIdentifier(node.name)) &&
@@ -25,7 +25,7 @@ function parameterIndices(context, constructor) {
   return indices;
 }
 
-function constructorAssignments(context, constructor, fields) {
+export function constructorAssignments(context, constructor, fields) {
   const indices = parameterIndices(context, constructor);
   if (!indices || constructor.body?.statements.length !== fields.size || fields.size !== indices.size) return;
   const assignments = new Map();

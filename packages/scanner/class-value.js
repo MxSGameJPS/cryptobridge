@@ -36,7 +36,7 @@ const maxAncestors = 4;
 const maxAliasDepth = 8;
 const maxAliases = 32;
 
-function classReferences(context, declaration, references) {
+export function classReferences(context, declaration, references) {
   const symbol = context.checker.getSymbolAtLocation(declaration.name);
   if (!symbol || symbol.declarations?.length !== 1 || symbol.declarations[0] !== declaration) return;
   const refs = references.get(symbol);

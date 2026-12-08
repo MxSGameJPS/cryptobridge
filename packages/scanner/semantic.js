@@ -5,6 +5,7 @@ import { publicSpkiType } from './public-key-metadata.js';
 import { closedClassLiteral } from './class-value.js';
 import { closedConstructorLiteral } from './class-constructor.js';
 import { closedMethodLiteral } from './class-method.js';
+import { closedDependencyLiteral } from './class-dependency.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 
@@ -914,6 +915,15 @@ function constant(context, node, state, depth = 0) {
   }
   if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) return constant(context, node.expression, state, depth + 1);
   if (ts.isCallExpression(node)) {
+    if (ts.isPropertyAccessExpression(node.expression) &&
+        ts.isPropertyAccessExpression(node.expression.expression) &&
+        node.expression.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
+        ts.isCallExpression(node.parent)) {
+      const binding = callee(context, node.parent.expression);
+      if (cryptoBinding(binding) && binding.method === 'createHash') {
+        return closedDependencyLiteral(context, node, recordReferences(context));
+      }
+    }
     if (ts.isPropertyAccessExpression(node.expression) &&
         node.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
         ts.isCallExpression(node.parent)) {
