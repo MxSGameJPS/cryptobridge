@@ -1188,11 +1188,49 @@ function localKeyFactoryReturn(context, expression) {
   return { returned, context: target, sources, argument: { symbol, literal: argument, reference: references.find(node => node !== parameter.name) } };
 }
 
+function importedGeneratedKey(context, key, role) {
+  if (!ts.isIdentifier(key) || !ts.isExternalModule(context.parsed)) return;
+  const symbol = ts.isShorthandPropertyAssignment(key.parent) && key.parent.name === key
+    ? context.checker.getShorthandAssignmentValueSymbol(key.parent)
+    : context.checker.getSymbolAtLocation(key);
+  const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+  if (!declaration || !ts.isImportSpecifier(declaration)) return;
+  const references = recordReferences(context)?.get(symbol);
+  if (references?.length !== 2 || !references.includes(declaration.name) || !references.includes(key)) return;
+  const imported = importedConstant(declaration, context.file, context.lookup);
+  if (!imported?.context || !imported.initializer) return;
+  const target = imported.context;
+  const variable = imported.initializer.parent;
+  if (!ts.isVariableDeclaration(variable) || !ts.isIdentifier(variable.name) ||
+      variable.parent.declarations.length !== 1) return;
+  const exportedSymbol = target.checker.getSymbolAtLocation(variable.name);
+  const exportedReferences = recordReferences(target)?.get(exportedSymbol);
+  if (exportedReferences?.length !== 1 || exportedReferences[0] !== variable.name) return;
+  const initializer = unwrapKeyExpression(imported.initializer);
+  const member = initializer && memberAccess(initializer);
+  if (member?.name !== role || !ts.isCallExpression(member.receiver) ||
+      member.receiver.questionDotToken || !ts.isIdentifier(member.receiver.expression)) return;
+  const generator = member.receiver.expression;
+  const generatorSymbol = target.checker.getSymbolAtLocation(generator);
+  const generatorDeclaration = generatorSymbol?.declarations?.length === 1 ? generatorSymbol.declarations[0] : undefined;
+  if (!generatorDeclaration || !ts.isImportSpecifier(generatorDeclaration) ||
+      generatorDeclaration.isTypeOnly || generatorDeclaration.parent.parent.isTypeOnly) return;
+  const binding = directBinding(target, generator, 0, true);
+  if (!cryptoBinding(binding) || binding.method !== 'generateKeyPairSync') return;
+  const type = generatedKeyType(target, initializer, role, false, 0, false);
+  if (type) return { type, source: imported.target };
+}
+
 function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument, sources) {
   key = unwrapKeyExpression(key);
   if (!key) return;
   if (allowFactory) {
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
+    const imported = importedGeneratedKey(context, candidate && ts.isIdentifier(candidate) ? candidate : key, role);
+    if (imported) {
+      sources?.add(imported.source);
+      return imported.type;
+    }
     const factory = localKeyFactoryReturn(context, candidate);
     if (factory) {
       const type = generatedKeyType(factory.context, factory.returned, role, false, 0, false, factory.argument);

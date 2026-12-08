@@ -430,3 +430,9 @@ CI #1018 passed eleven jobs including packaging; #1019 passed ten validation job
 
 CI #1020 passed eleven jobs including packaging; #1021 passed ten validation jobs. Integrated `73e054b` without force. The bounded key factory resolver now follows explicit named relative reexports, including renamed bindings and TypeScript extension mapping. The existing limit of eight module entries and cycle detection remain in force. Only the key factory consumer opts into non-literal arrow reexports; other resolver consumers retain their preceding behavior. The complete contributing module path set is retained in valueSources. Star exports, ambiguous edges, missing modules and excessive depth remain unresolved. Added positive, boundary and adversarial regressions. Fresh CI required.
 
+
+
+## CB-02 directly exported generated keys
+
+CI #1022 passed eleven jobs including packaging. CI #1023 was still running at preparation. Direct named imports of exported const generated-key members now retain exact supported type and source provenance when the origin has no additional local key references, the consumer has a single imported reference, and generation uses a checked named node:crypto binding. Mutable exports, exported pair objects, namespace generators, additional references, unknown origins and key reexports remain unresolved. This is static origin evidence, not proof of runtime key integrity or whole-project reference isolation. Added twelve positive and fourteen adversarial scenarios. Combined revisions require successful CI before integration.
+
