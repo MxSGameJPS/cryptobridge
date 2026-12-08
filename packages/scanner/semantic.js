@@ -1737,12 +1737,51 @@ function literalUnreachableBranch(node) {
       branch.statements.every(ts.isExpressionStatement)) return branch;
 }
 
+function closedWrapperCall(context, node, wrapped) {
+  if (wrapped.trace.length !== 1 || wrapped.values.length !== 1 ||
+      typeof wrapped.values[0].algorithm !== 'string' ||
+      !ts.isExpressionStatement(node.parent) || node.parent.parent !== context.parsed ||
+      !ts.isIdentifier(node.expression) || !ts.isExternalModule(context.parsed)) return;
+  const helper = arrowHelper(context, node.expression);
+  if (!helper || helper.source || helper.context !== context) return;
+  const symbol = context.checker.getSymbolAtLocation(node.expression);
+  const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+  if (!declaration || !(ts.isFunctionDeclaration(declaration) && !declaration.modifiers?.length ||
+      constVariable(declaration) && declaration.initializer === helper.initializer)) return;
+  const refs = recordReferences(context)?.get(symbol);
+  if (refs?.length !== 2 || !refs.includes(declaration.name) || !refs.includes(node.expression)) return;
+  return { body: wrapped.trace[0], caller: sourcePosition(context, node) };
+}
+
+function annotateClosedWrapperBodies(operations, candidates) {
+  const positionKey = item => JSON.stringify([item.file, item.line, item.column]);
+  const byPosition = new Map();
+  for (const operation of operations) {
+    const key = positionKey(operation);
+    const records = byPosition.get(key) ?? [];
+    records.push(operation);
+    byPosition.set(key, records);
+  }
+  for (const candidate of candidates) {
+    const bodies = byPosition.get(positionKey(candidate.body));
+    const callers = byPosition.get(positionKey(candidate.caller));
+    if (bodies?.length !== 1 || callers?.length !== 1) continue;
+    const [body] = bodies, [caller] = callers;
+    if (body.algorithm !== null || body.possibleAlgorithms?.length || body.wrapperTrace ||
+        typeof caller.algorithm !== 'string' || caller.wrapperTrace?.length !== 1 ||
+        body.library !== caller.library || body.method !== caller.method ||
+        body.purpose !== caller.purpose || body.algorithmRole !== caller.algorithmRole) continue;
+    body.closedWrapperCaller = candidate.caller;
+  }
+}
+
 export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const context = lookup ? lookup(file) : createContext(file, source);
   if (lookup?.expired?.()) return { operations: [], status: 'time-limit' };
   if (!context) return { operations: [], status: 'parse-error' };
   const { parsed, checker } = context;
   const operations = [];
+  const closedCandidates = [];
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {
@@ -1780,6 +1819,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
       } else if (!binding) {
         const wrapped = wrapperOperation(context, node, evidenceState(), [], 0, maxOperations - operations.length + 1);
         if (wrapped) {
+          const candidate = closedWrapperCall(context, node, wrapped);
+          if (candidate) closedCandidates.push(candidate);
           for (const value of wrapped.values) {
             if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
             operations.push({
@@ -1798,5 +1839,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     ts.forEachChild(node, child => { if (child !== unreachable) children.push(child); });
     pending.push(...children.reverse());
   }
+  if (lookup?.expired?.()) return { operations, status: 'time-limit' };
+  if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
   return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed' };
 }

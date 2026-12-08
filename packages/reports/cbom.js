@@ -149,6 +149,8 @@ export function toCbom(report, options = {}) {
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
       ...(unresolvedPurposes.size ? [{ name: 'cryptobridge:unresolved-by-purpose', value: JSON.stringify(Object.fromEntries([...unresolvedPurposes].sort())) }] : []),
       ...(Array.isArray(report.findings) ? [{ name: 'cryptobridge:lexical-findings', value: String(report.findings.length) }] : []),
+      ...(typeof report.scannerBuild === 'string' && /^[a-f0-9]{64}$/.test(report.scannerBuild)
+        ? [{ name: 'cryptobridge:scanner-build', value: report.scannerBuild }] : []),
       ...(typeof report.scannerVersion === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(report.scannerVersion) ? [{ name: 'cryptobridge:scanner-version', value: report.scannerVersion }] : []),
       ...(typeof report.policyVersion === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(report.policyVersion)
         ? [{ name: 'cryptobridge:policy-version', value: report.policyVersion }] : []),

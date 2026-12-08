@@ -62,6 +62,14 @@ export function compareReports(before, after) {
   if (before.policyVersion !== after.policyVersion || before.policySha256 !== after.policySha256 ||
       before.policyBaseVersion !== after.policyBaseVersion) warnings.push('Policy differs between reports');
   if (before.scannerVersion !== after.scannerVersion) warnings.push('Scanner version differs between reports');
+  const validBuild = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+  if (before.scannerBuild !== undefined || after.scannerBuild !== undefined) {
+    if (!validBuild(before.scannerBuild) || !validBuild(after.scannerBuild)) {
+      warnings.push('Scanner build identity missing or invalid');
+    } else if (before.scannerBuild !== after.scannerBuild) {
+      warnings.push('Scanner build differs between reports');
+    }
+  }
   for (const [label, report] of [['before', before], ['after', after]]) {
     const coverage = coverageEvidence(report);
     if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.excludedScope) {
@@ -77,7 +85,7 @@ export function compareReports(before, after) {
     scopeWarnings,
     lexicalChanges: compareSection(before, after, 'findings'),
     operationChanges: compareSection(before, after, 'operations'),
-    note: 'Compares counts per file and operation; line moves are ignored. Compare the same project and scanner version. Changes are not proof of security regressions.'
+    note: 'Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions.'
   };
 }
 

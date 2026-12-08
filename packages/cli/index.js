@@ -12,6 +12,7 @@ import { migrationWorklist } from '../migration/evidence.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
 import { coverageEvidence } from '../core/coverage-evidence.js';
+import { scannerBuild } from '../core/scanner-build.js';
 import { toCbom } from '../reports/cbom.js';
 import { toCbomXml } from '../reports/cbom-xml.js';
 import { laboratory } from '../laboratory/index.js';
@@ -20,7 +21,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
 
 function scanArguments(args) {
   let root = '.';
@@ -62,8 +63,8 @@ function scanArguments(args) {
 }
 
 try {
-  if (command === 'capabilities' && args.length === 0) {
-    print(capabilities());
+  if (command === 'capabilities' && (args.length === 0 || args.length === 1 && args[0] === '--probe-suites')) {
+    print(capabilities({ probeSuites: args.length === 1 }));
   } else if (command === 'lab' && args.length <= 1) {
     const report = laboratory(args.length ? Number(args[0]) : 5);
     print(report);
@@ -109,7 +110,8 @@ try {
     const blocked = blockedOperations(operations);
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
-    const unresolved = operations.filter(item => item.algorithm === null || item.status === 'unknown');
+    const explained = operations.filter(item => item.algorithm === null && item.closedWrapperCaller);
+    const unresolved = operations.filter(item => !item.closedWrapperCaller && (item.algorithm === null || item.status === 'unknown'));
     const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
     const coverage = coverageEvidence({ ...result, inventory: dependencies }, {
       ignoreMissingRootManifest: command === 'check'
@@ -120,6 +122,7 @@ try {
     const report = {
       schemaVersion: '1.1',
       scannerVersion: manifest.version,
+      scannerBuild: await scannerBuild(),
       policyVersion: active.version,
       policyBaseVersion: active.baseVersion ?? active.version,
       policySha256: active.sha256 ?? null,
@@ -141,6 +144,7 @@ try {
           incomplete,
           scopeLimited,
           unresolvedOperations: unresolved.length,
+          explainedWrapperBodies: explained.length,
           lexicalOnlyFindings: lexicalOnly.length,
           lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
           outcome: blocked.length ? 'blocked'

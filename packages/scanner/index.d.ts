@@ -19,6 +19,7 @@ export interface Operation extends SourceLocation {
   parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string };
   valueSources?: string[];
   wrapperTrace?: SourceLocation[];
+  closedWrapperCaller?: SourceLocation;
 }
 export interface Coverage {
   filesRead: number; filesParsed: number; entriesVisited: number;

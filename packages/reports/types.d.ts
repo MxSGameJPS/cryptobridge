@@ -6,6 +6,7 @@ export interface Report {
   schemaVersion: '1.1';
   policyVersion: string;
   scannerVersion?: string;
+  scannerBuild?: string;
   policyBaseVersion?: string;
   policySha256?: string | null;
   findings: (Finding & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string })[];
@@ -24,6 +25,7 @@ export interface Report {
     incomplete: boolean;
     scopeLimited?: boolean;
     unresolvedOperations: number;
+    explainedWrapperBodies?: number;
     lexicalOnlyFindings: number;
     lexicalOnlyFamilies: string[];
     outcome: 'blocked' | 'inconclusive' | 'no-violation-detected';
