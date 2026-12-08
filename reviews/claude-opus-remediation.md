@@ -788,3 +788,7 @@ CI #1298 passed sixteen jobs including preview packaging; CI #1300 passed all fi
 ## Replay evidence at CI #1303
 
 CI #1303 (run 48170432566), revision 223e5591b6d4e6f9398603d342c86595c0f05869, passed all fifteen required jobs. Node 22 passed 535 tests with three skips and Node 24 passed 538 tests, with no failures. The original Codex replay passed 40/40 comparisons on each version. On Node 24 the Claude replay retained 63 passes, two partial results and six failures, verified all eight documented residual dispositions, and passed 23/23 adapted CLI/Bridge comparisons in each mode. The unchanged original CLI/Bridge script exited 1 because the B-06 incomplete provider is now rejected. The eight residual dispositions still require maintainer acceptance. Revision 223e5591 was integrated without force; CI #1301 passed all sixteen jobs. The Codex reconciliation is recorded separately. No original Claude finding is closed by this checkpoint.
+
+## Browser reference diagnostic (CB-14)
+
+Main CI #1304 (run 48182902785) passed fourteen jobs but failed the WebKit 26.0 active capability comparison; preview packaging was skipped. The original error did not identify the suite or operation. A failed-job rerun was requested without changing the acceptance criteria. The browser reference now includes the suite identifier and observed operation states in a mismatch diagnostic. No provider behavior, timeout or acceptance condition changed. The cause remains unconfirmed. Fresh CI is required; a passing rerun alone does not establish the original cause.

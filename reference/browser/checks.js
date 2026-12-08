@@ -84,7 +84,8 @@ export async function checkBrowser(fixtures) {
     const observed = capabilities.suites.find(item => item.id === row.id)?.operations;
     check(!!observed, 'Missing capability evidence');
     if (row.status === 'passed') {
-      check(Object.values(observed).every(status => status === 'available'), 'Active capability mismatch');
+      check(Object.values(observed).every(status => status === 'available'),
+        'Active capability mismatch: ' + row.id + ' ' + JSON.stringify(observed));
     } else {
       check(observed.generate === 'unavailable' && observed.sign === 'unknown' &&
         observed.verify === 'unknown', 'Unsupported capability mismatch');
