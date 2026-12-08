@@ -460,3 +460,9 @@ CI #1028 passed eleven jobs including packaging; #1029 passed ten validation job
 
 CI #1030 passed eleven jobs including packaging; #1031 passed ten validation jobs. Integrated `388fa79` without force. Signature and KEM key attribution now evaluates declared native key constructors at the existing bounded conditional leaves, alongside generated and intermodule key evidence. Every path must agree on exact type and role; conflicting or unknown leaves remain unresolved without source provenance. Depth and reference limits remain unchanged; factory returns and derivation inputs do not gain declared import resolution. Added positive, boundary, adversarial, module-provenance and cross-consumer regressions. Fresh CI required.
 
+
+
+## CB-02 bounded literal public SPKI metadata
+
+CI #1032 passed eleven jobs including packaging; #1033 passed ten validation jobs. Integrated `92f9f40` without force. Literal public SPKI PEM and explicit DER Buffer.from hex/base64 imports now use Node's native public-key parser, with canonical DER round-trip checks. The initial supported metadata set is RSA, Ed25519, X25519 and the three catalogued NIST EC curves. Only public SPKI is considered: no private-key parser, external reads, source execution or material in evidence. At most 8 KiB decoded and 64 literal parse attempts per cached source context; larger, malformed, opaque and unsupported cases remain unknown. Added positive, adversarial and budget regressions. Fresh CI required.
+

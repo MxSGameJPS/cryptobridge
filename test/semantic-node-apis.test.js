@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeSource } from '../packages/scanner/semantic.js';
@@ -125,4 +126,75 @@ test('native key import evidence leaves opaque formats and ambiguous metadata un
   ].join('\n'));
   assert.equal(result.length, 19);
   assert.ok(result.every(item => item.algorithm === null && item.purpose === 'key-import' && item.parameters === undefined));
+});
+
+
+test('literal public SPKI imports use native parsing and retain only recognized metadata', () => {
+  for (const [kind, options, expected] of [
+    ['ed25519', {}, 'Ed25519'],
+    ['x25519', {}, 'X25519'],
+    ['ec', { namedCurve: 'prime256v1' }, 'P-256'],
+    ['ec', { namedCurve: 'secp384r1' }, 'P-384'],
+    ['ec', { namedCurve: 'secp521r1' }, 'P-521'],
+    ['rsa', { modulusLength: 2048 }, 'RSA']
+  ]) {
+    const { publicKey } = generateKeyPairSync(kind, options);
+    const pem = publicKey.export({ format: 'pem', type: 'spki' });
+    const der = publicKey.export({ format: 'der', type: 'spki' });
+    for (const source of [
+      "c.createPublicKey(" + JSON.stringify(pem) + ");",
+      "c.createPublicKey({ key: " + JSON.stringify(pem) + ", format: 'pem' });",
+      "c.createPublicKey({ key: Buffer.from('" + der.toString('hex') + "', 'hex'), format: 'der', type: 'spki' });",
+      "c.createPublicKey({ key: Buffer.from('" + der.toString('base64') + "', 'base64'), format: 'der', type: 'spki' });"
+    ]) {
+      const [operation] = operations(source);
+      assert.equal(operation.algorithm, expected, source.slice(0, 40));
+      assert.equal(operation.purpose, 'key-import');
+      assert.ok(!JSON.stringify(operation).includes(der.toString('base64')));
+      assert.ok(!JSON.stringify(operation).includes(der.toString('hex')));
+    }
+  }
+});
+
+test('SPKI analysis rejects private material, noncanonical encodings, invalid formats and shadowed buffers', () => {
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const der = publicKey.export({ format: 'der', type: 'spki' });
+  const pem = publicKey.export({ format: 'pem', type: 'spki' });
+  const privatePem = privateKey.export({ format: 'pem', type: 'pkcs8' });
+  const privateDer = privateKey.export({ format: 'der', type: 'pkcs8' });
+  const hex = der.toString('hex');
+  const derCall = (value, encoding = 'hex', type = 'spki') =>
+    "c.createPublicKey({ key: Buffer.from(" + JSON.stringify(value) + ", '" + encoding + "'), format: 'der', type: '" + type + "' });";
+  for (const source of [
+    "c.createPublicKey(" + JSON.stringify(privatePem) + ");",
+    "c.createPrivateKey(" + JSON.stringify(privatePem) + ");",
+    "c.createPublicKey(" + JSON.stringify(pem.replace('PUBLIC KEY', 'RSA PUBLIC KEY')) + ");",
+    "c.createPublicKey(" + JSON.stringify(pem + pem) + ");",
+    "c.createPublicKey(" + JSON.stringify(pem + 'trailing') + ");",
+    "c.createPublicKey('-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----');".replaceAll('\n', '\\n'),
+    derCall(privateDer.toString('hex')),
+    derCall(hex + '00'),
+    derCall(hex.slice(0, -2)),
+    derCall(hex + 'z'),
+    derCall(hex, 'hex', 'pkcs8'),
+    derCall(der.toString('base64') + '!', 'base64'),
+    derCall(der.toString('base64').replace(/=+$/, ''), 'base64'),
+    derCall('00'.repeat(8193)),
+    "function f(Buffer) { " + derCall(hex) + " }",
+    "c.createPublicKey({ key: Buffer.from(dynamic, 'hex'), format: 'der', type: 'spki' });",
+    "c.createPublicKey({ key: " + JSON.stringify(pem) + ", format: 'pem', ...options });"
+  ]) {
+    const result = operations(source);
+    assert.equal(result.length, 1);
+    assert.equal(result[0].algorithm, null, source.slice(0, 60));
+  }
+});
+
+test('SPKI parsing has a bounded per-source attempt budget', () => {
+  const { publicKey } = generateKeyPairSync('ed25519');
+  const pem = JSON.stringify(publicKey.export({ format: 'pem', type: 'spki' }));
+  const result = operations(Array.from({ length: 65 }, () => "c.createPublicKey(" + pem + ");").join('\n'));
+  assert.equal(result.length, 65);
+  assert.ok(result.slice(0, 64).every(item => item.algorithm === 'Ed25519'));
+  assert.equal(result[64].algorithm, null);
 });

@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { posix } from 'node:path';
+import { publicSpkiType } from './public-key-metadata.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 const joseAlgorithms = new Map([
@@ -1307,7 +1308,7 @@ function declaredImportedKeyType(context, key, role) {
       candidate.arguments.length !== 1 || ts.isSpreadElement(candidate.arguments[0])) return;
   const binding = directBinding(context, candidate.expression, 0, true);
   if (!cryptoBinding(binding) || binding.method !== (role === 'privateKey' ? 'createPrivateKey' : 'createPublicKey')) return;
-  return nativeKeyImportType(binding, candidate.arguments[0])?.toLowerCase();
+  return nativeKeyImportType(context, binding, candidate.arguments[0])?.toLowerCase();
 }
 
 function generatedKeyEvidence(context, binding, call) {
@@ -1384,8 +1385,45 @@ function jwtSigningAlgorithm(context, options, state) {
   return algorithm ? constant(context, algorithm, state) : 'HS256';
 }
 
-function nativeKeyImportType(binding, options) {
+function literalPublicKeyType(context, options) {
+  let key = options;
+  let format = 'pem';
+  if (plainOptions(options)) {
+    key = unwrapKeyExpression(property(options, 'key'));
+    format = stringLiteralValue(property(options, 'format')) ?? (property(options, 'format') ? undefined : 'pem');
+    if (format === 'der' && stringLiteralValue(property(options, 'type')) !== 'spki') return;
+    if (options.properties.some(item => !['key', 'format', 'type'].includes(item.name.text))) return;
+  }
+  if (!key || !format || context.lookup?.expired?.()) return;
+  let literal, encoding;
+  if (format === 'pem' && (ts.isStringLiteral(key) || ts.isNoSubstitutionTemplateLiteral(key))) {
+    literal = key.text;
+    encoding = 'pem';
+  } else if (format === 'der' && ts.isCallExpression(key) && !key.questionDotToken && key.arguments.length === 2) {
+    const member = memberAccess(key.expression);
+    if (member?.name !== 'from' || !unbound(context.checker, member.receiver, ['Buffer'])) return;
+    const value = key.arguments[0];
+    if (!ts.isStringLiteral(value) && !ts.isNoSubstitutionTemplateLiteral(value)) return;
+    literal = value.text;
+    encoding = stringLiteralValue(key.arguments[1]);
+    if (!['hex', 'base64'].includes(encoding)) return;
+  } else return;
+  if (literal.length > 16384) return;
+  const cache = context.publicSpkiTypes ??= new Map();
+  if (cache.has(key)) return cache.get(key);
+  if (cache.size >= 64) return;
+  const type = publicSpkiType(literal, encoding);
+  cache.set(key, type);
+  return type;
+}
+
+function nativeKeyImportType(context, binding, options) {
   options = unwrapKeyExpression(options);
+  if (!options) return;
+  if (binding.method === 'createPublicKey') {
+    const type = literalPublicKeyType(context, options);
+    if (type) return type;
+  }
   if (!plainOptions(options)) return;
   const key = property(options, 'key');
   const format = stringLiteralValue(property(options, 'format'));
@@ -1410,7 +1448,7 @@ function nativeKeyImportType(binding, options) {
 }
 
 function operationValue(context, value, state) {
-  if (value?.nativeKeyImport) return nativeKeyImportType(value.binding, value.argument);
+  if (value?.nativeKeyImport) return nativeKeyImportType(context, value.binding, value.argument);
   if (value?.jwtOptions) return jwtSigningAlgorithm(context, value.argument, state);
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
   if (value && Object.hasOwn(value, 'field')) {
