@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -36,6 +36,9 @@ function payload(response) {
 try {
   await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, worklist, reviewSnapshot: snapshot }));
   await writeFile(join(root, 'after.json'), JSON.stringify({ ...report, operations: [] }));
+  await mkdir(join(root, 'project'));
+  await writeFile(join(root, 'project', 'scan-private-marker.ts'),
+    "import { createHash } from 'node:crypto'; createHash('sha256');");
   await client.connect(transport);
   check('initialize', () => {
     assert.equal(client.getServerVersion().name, 'cryptobridge-local');
@@ -71,8 +74,8 @@ try {
   });
   await assert.rejects(client.callTool({ name: 'plan_migration', arguments: { reportId: '../plan.json' } }));
   results.push('reject-path');
-  await assert.rejects(client.callTool({ name: 'scan_project', arguments: {} }));
-  results.push('reject-unimplemented-tool');
+  await assert.rejects(client.callTool({ name: 'scan_project', arguments: { projectId: 'source-1' } }));
+  results.push('scan-disabled');
   const comparison = await client.callTool({ name: 'compare_reports',
     arguments: { beforeId: 'reference-1', afterId: 'reference-2' } });
   assert.notEqual(comparison.isError, true);
@@ -161,6 +164,45 @@ try {
     results.push('cbom-reject-options');
   } finally {
     await cbomClient.close();
+  }
+  const scanClient = new Client({ name: 'cryptobridge-scan-reference', version: '1.0.0' });
+  const scanTransport = new StdioClientTransport({ command: process.execPath,
+    args: [entry, '--workspace', root, '--report', 'reference-1=plan.json',
+      '--project', 'source-1=project'], stderr: 'pipe' });
+  try {
+    await scanClient.connect(scanTransport);
+    assert.deepEqual((await scanClient.listTools()).tools.map(tool => tool.name),
+      ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy', 'scan_project']);
+    const caps = payload(await scanClient.callTool({ name: 'get_capabilities', arguments: {} }));
+    assert.equal(caps.sourceScanning, true);
+    assert.equal(caps.cbomExport, false);
+    results.push('scan-enabled');
+    const scanned = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'source-1' } });
+    const value = payload(scanned);
+    assert.notEqual(scanned.isError, true);
+    assert.equal(value.status, 'available');
+    assert.equal(value.counts.staticOperations, 1);
+    assert.equal(value.outcome, 'inconclusive');
+    assert.equal(value.executionAuthorized, false);
+    assert.equal(value.policyEvaluated, false);
+    for (const marker of [root, 'scan-private-marker', 'SHA-256']) {
+      assert.equal(JSON.stringify(scanned).includes(marker), false);
+    }
+    results.push('scan-authorized');
+    const denied = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'reference-1' } });
+    const unknown = await scanClient.callTool({ name: 'scan_project', arguments: { projectId: 'unknown' } });
+    assert.equal(denied.isError, true);
+    assert.equal(unknown.isError, true);
+    assert.deepEqual(payload(denied), payload(unknown));
+    assert.equal(payload(denied).status, 'unavailable');
+    results.push('scan-denied');
+    await assert.rejects(scanClient.callTool({ name: 'scan_project', arguments: { projectId: '../project' } }));
+    results.push('scan-reject-path');
+    await assert.rejects(scanClient.callTool({ name: 'scan_project',
+      arguments: { projectId: 'source-1', path: root } }));
+    results.push('scan-reject-options');
+  } finally {
+    await scanClient.close();
   }
   const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
     revision: process.env.GITHUB_SHA ?? null, lockSha256: lock.sha256, referencePackageCount: lock.packageCount,
