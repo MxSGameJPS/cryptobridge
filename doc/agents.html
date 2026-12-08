@@ -42,6 +42,10 @@
 <h2>Review references for future agent tools</h2>
 <p>A future local agent may refer to the review snapshot digests when presenting a migration proposal. The verification API checks consistency against a report and worklist; it does not identify or authenticate an approving person, and must never be used as an authorization gate by itself. Reports may contain sensitive source locations and architecture metadata. The snapshot does not expose additional source text or key material; a future transport must still implement explicit workspace boundaries and response limits.</p>
 <p lang="pt-BR">Agentes poderão referenciar a impressão do relatório, mas a verificação não representa autorização. O transporte local ainda precisa de limites explícitos e minimização de dados.</p>
+
+<h2>Decision metadata for agent review</h2>
+<p>A local agent may present the digest and status of a declared migration decision without transmitting the full report. This module does not verify the identity of a human reviewer, authenticate the decision, open artifact references or authorize any operation. Report minimization, workspace confinement, resource ceilings and transport validation must precede MCP implementation. No MCP server is added by this change.</p>
+<p lang="pt-BR">Agentes poderão apresentar os hashes e o estado da decisão, sem receber autorização para modificar código. A identidade do revisor e a validade dos artefatos não são verificadas pelo módulo.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>

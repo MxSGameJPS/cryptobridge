@@ -14,3 +14,4 @@ export { migrationWorklist } from './packages/migration/evidence.js';
 export { benchmark } from './packages/laboratory/benchmark.js';
 export { toCbomXml } from './packages/reports/cbom-xml.js';
 export { prepareMigrationReview, verifyMigrationReview } from './packages/migration/snapshot.js';
+export { recordMigrationDecision, assessMigrationDecision } from './packages/migration/decision.js';

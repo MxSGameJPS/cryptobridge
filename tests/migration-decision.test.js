@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { prepareMigrationReview } from '../packages/migration/snapshot.js';
+import { recordMigrationDecision, assessMigrationDecision } from '../packages/migration/decision.js';
+
+function report() {
+  return { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
+    policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null,
+    findings: [], operations: [{ file: 'app.js', line: 1, column: 1, library: 'node:crypto',
+      method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
+    coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };
+}
+
+function input() {
+  return { reviewerId: 'reviewer-01', reviewedAt: '2026-01-01T00:00:00.000Z',
+    decision: 'recommend-review', artifacts: [
+      { kind: 'test-evidence', id: 'test-run-1', sha256: 'b'.repeat(64) },
+      { kind: 'rollback-plan', id: 'rollback-1', sha256: 'c'.repeat(64) },
+      { kind: 'compatibility-review', id: 'compatibility-1', sha256: 'd'.repeat(64) }
+    ] };
+}
+
+function prepare(r = report()) {
+  const { worklist, snapshot } = prepareMigrationReview(r);
+  return { r, worklist, snapshot };
+}
+
+function record(p, metadata = input()) {
+  return recordMigrationDecision(p.r, p.worklist, p.snapshot, metadata);
+}
+
+function assess(p, value) {
+  return assessMigrationDecision(p.r, p.worklist, p.snapshot, value);
+}
+
+test('decision references exact snapshot and remains non-authorizing after JSON persistence', () => {
+  const p = prepare();
+  const metadata = input();
+  const value = record(p, metadata);
+  assert.equal(value.evidenceSha256, p.snapshot.evidenceSha256);
+  assert.equal(value.worklistSha256, p.snapshot.worklistSha256);
+  assert.match(value.recordSha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(value, record(p, metadata));
+  assert.deepEqual(assess(p, JSON.parse(JSON.stringify(value))), {
+    status: 'current', approvalRequired: true, executionAuthorized: false
+  });
+  metadata.artifacts[0].sha256 = 'e'.repeat(64);
+  assert.equal(value.artifacts[0].sha256, 'b'.repeat(64));
+});
+
+test('changed policy, scanner, evidence or scope makes a preserved decision stale', () => {
+  const value = record(prepare());
+  for (const mutate of [
+    r => { r.policyVersion = 'custom'; r.policySha256 = 'e'.repeat(64); },
+    r => { r.scannerBuild = 'e'.repeat(64); },
+    r => { r.operations[0].line = 2; },
+    r => { r.coverage.truncated = true; },
+    r => { r.scopeExclusions = [{ path: 'legacy', reason: 'explicit' }]; }
+  ]) {
+    const changed = report(); mutate(changed);
+    assert.equal(assess(prepare(changed), value).status, 'stale');
+  }
+});
+
+test('invalid current snapshot and tampered worklist are not mistaken for stale evidence', () => {
+  const p = prepare();
+  const value = record(p);
+  p.worklist.review.executionAuthorized = true;
+  assert.equal(assess(p, value).status, 'invalid');
+  assert.throws(() => record(p), /snapshot does not match/);
+});
+
+test('recommendation requires reviewable evidence and all three artifact kinds', () => {
+  for (const change of [
+    r => { r.coverage.truncated = true; },
+    r => { delete r.scannerBuild; },
+    r => { r.operations[0].status = 'blocked'; }
+  ]) {
+    const r = report(); change(r);
+    const p = prepare(r);
+    assert.throws(() => record(p), /recommendation requires/);
+    assert.equal(assess(p, record(p, { ...input(), decision: 'defer', artifacts: [] })).status, 'current');
+  }
+  const p = prepare();
+  assert.throws(() => record(p, { ...input(), artifacts: input().artifacts.slice(0, 2) }), /recommendation requires/);
+  assert.equal(record(p, { ...input(), decision: 'request-changes', artifacts: [] }).executionAuthorized, false);
+});
+
+test('forged authorization, altered metadata, artifact digests and record hashes are invalid', () => {
+  const p = prepare();
+  const value = record(p);
+  for (const change of [
+    { decision: 'defer' }, { reviewerId: 'other' }, { reviewedAt: '2026-01-02T00:00:00.000Z' },
+    { executionAuthorized: true }, { approvalRequired: false }, { schemaVersion: '2.0' },
+    { evidenceSha256: '0'.repeat(64) }, { worklistSha256: '0'.repeat(64) },
+    { recordSha256: '0'.repeat(64) }, { extra: true },
+    { artifacts: value.artifacts.map(item => ({ ...item, sha256: '0'.repeat(64) })) }
+  ]) assert.equal(assess(p, { ...value, ...change }).status, 'invalid');
+  assert.equal(assess(p, null).status, 'invalid');
+});
+
+test('metadata rejects unsupported decisions, arbitrary fields, paths, invalid dates and oversized collections', () => {
+  const p = prepare();
+  for (const change of [
+    { decision: 'approved' }, { reviewerId: '../reviewer' }, { reviewerId: 'x'.repeat(129) },
+    { reviewedAt: '2026-02-30T00:00:00.000Z' }, { reviewedAt: '2026-01-01' },
+    { executionAuthorized: true }, { artifacts: Array(33).fill(input().artifacts[0]) },
+    { artifacts: Array(1) }, { artifacts: null }, { artifacts: [input().artifacts[0], input().artifacts[0]] },
+    { artifacts: [{ ...input().artifacts[0], id: '/tmp/test' }] },
+    { artifacts: [{ ...input().artifacts[0], sha256: 'not a digest' }] },
+    { artifacts: [{ ...input().artifacts[0], kind: 'arbitrary' }] },
+    { artifacts: [{ ...input().artifacts[0], content: 'unrequested raw evidence' }] }
+  ]) assert.throws(() => record(p, { ...input(), ...change }), TypeError);
+});
+
+test('opaque references are never resolved and no report content is copied into a decision', () => {
+  const p = prepare();
+  const value = record(p);
+  assert.equal(JSON.stringify(value).includes('app.js'), false);
+  assert.equal(JSON.stringify(value).includes('Ed25519'), false);
+  assert.equal(assess(p, value).status, 'current');
+  assert.deepEqual(Object.keys(value).sort(), [
+    'schemaVersion', 'reviewerId', 'reviewedAt', 'decision', 'artifacts',
+    'evidenceSha256', 'worklistSha256', 'recordSha256', 'approvalRequired', 'executionAuthorized'
+  ].sort());
+});

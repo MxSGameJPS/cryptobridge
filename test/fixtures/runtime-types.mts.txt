@@ -124,3 +124,14 @@ const matches: boolean = verifyMigrationReview(report, prepared.worklist, prepar
 prepareMigrationReview({ schemaVersion: '2.0' });
 // @ts-expect-error
 const approvedSnapshot: true = prepared.snapshot.executionAuthorized;
+
+import { recordMigrationDecision, assessMigrationDecision } from 'cryptobridge-research';
+const decisionRecord = recordMigrationDecision(report, prepared.worklist, prepared.snapshot, {
+  reviewerId: 'reviewer-01', reviewedAt: '2026-01-01T00:00:00.000Z', decision: 'defer', artifacts: []
+});
+const decisionAssessment = assessMigrationDecision(report, prepared.worklist, prepared.snapshot, decisionRecord);
+const recordedAuthorization: false = decisionAssessment.executionAuthorized;
+// @ts-expect-error
+const approvedDecision: true = decisionRecord.executionAuthorized;
+// @ts-expect-error
+recordMigrationDecision(report, prepared.worklist, prepared.snapshot, { reviewerId: 'id', reviewedAt: 'date', decision: 'approved', artifacts: [] });
