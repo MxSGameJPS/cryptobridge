@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { classReferences, closedInstances, localClass, returnExpression } from './class-value.js';
 import { constructorAssignments, constructorDigestField, thisField } from './class-constructor.js';
 import { argumentEvidence } from './class-arguments.js';
+import { closedProviderInstances } from './provider-references.js';
 
 function providerCall(node) {
   if (!ts.isCallExpression(node) || node.questionDotToken || node.typeArguments?.length ||
@@ -96,11 +97,12 @@ export function closedDependencyLiteral(context, node, references, resolveString
       !consumerConstructor(context, declaration, method, target.field)) return;
   const instances = closedInstances(context, declaration, method, references, 1);
   if (!instances) return;
+  const providers = closedProviderInstances(context, instances, references);
+  if (!providers) return;
   const values = new Set();
   const sources = new Set();
   const uses = new Map();
-  for (const instance of instances) {
-    const provider = instance.arguments[0];
+  for (const provider of providers) {
     const resolved = providerValue(context, provider, target.name, references, resolveString);
     if (!resolved || resolved.declaration === declaration) return;
     if (!uses.has(resolved.declaration)) uses.set(resolved.declaration, new Set());

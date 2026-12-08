@@ -56,7 +56,7 @@ function directInvocation(context, receiver, method) {
       ts.isExpressionStatement(call.parent) && call.parent.parent === context.parsed) return call;
 }
 
-function localConst(context, initializer) {
+export function localConst(context, initializer) {
   const variable = initializer.parent;
   if (!ts.isVariableDeclaration(variable) || variable.initializer !== initializer ||
       !ts.isIdentifier(variable.name) || !ts.isVariableDeclarationList(variable.parent) ||

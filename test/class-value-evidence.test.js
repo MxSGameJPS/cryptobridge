@@ -788,7 +788,7 @@ test('distinct injected provider classes preserve candidates and migration revie
 
 test('injected provider resolution declines escapes, open classes and side effects', () => {
   const cases=[
-    provider+injected+'const p=new Provider();new Item(p).run();',
+    provider+injected+'const p=new Provider();escape(p);new Item(p).run();',
     provider+injected+'new Item(factory()).run();',
     provider+injected+"new Item({name(){return 'sha384'}}).run();",
     provider+injected+'new Item(new Provider(1)).run();',
