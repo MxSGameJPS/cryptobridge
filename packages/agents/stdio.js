@@ -9,6 +9,7 @@ function configuration(args) {
   let idleTimeoutMs;
   let sessionTimeoutMs;
   const reports = [];
+  const cbomReportIds = [];
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     const value = args[++i];
@@ -18,13 +19,14 @@ function configuration(args) {
     else if (flag === '--timeout-ms' && timeoutMs === undefined && /^\d+$/.test(value)) timeoutMs = Number(value);
     else if (flag === '--idle-timeout-ms' && idleTimeoutMs === undefined && /^\d+$/.test(value)) idleTimeoutMs = Number(value);
     else if (flag === '--session-timeout-ms' && sessionTimeoutMs === undefined && /^\d+$/.test(value)) sessionTimeoutMs = Number(value);
+    else if (flag === '--allow-cbom' && cbomReportIds.length < 32) cbomReportIds.push(value);
     else if (flag === '--report' && reports.length < 32) {
       const separator = value.indexOf('=');
       if (separator < 1) throw new Error('Invalid report registration');
       reports.push({ id: value.slice(0, separator), path: value.slice(separator + 1) });
     } else throw new Error('Invalid configuration');
   }
-  return { root, options: { reports, ...(timeoutMs === undefined ? {} : { timeoutMs }),
+  return { root, options: { reports, cbomReportIds, ...(timeoutMs === undefined ? {} : { timeoutMs }),
     ...(policyPath === undefined ? {} : { policyPath }) },
     transport: { idleTimeoutMs, sessionTimeoutMs } };
 }

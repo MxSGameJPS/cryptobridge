@@ -66,7 +66,7 @@ export function runReportWorker(entry, data, timeoutMs, signal) {
 }
 
 export async function createReportExecutor(root, options) {
-  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs', 'policyPath'].includes(key)) ||
+  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs', 'policyPath', 'cbomReportIds'].includes(key)) ||
       !Object.hasOwn(options, 'reports')) throw new TypeError('Invalid report executor configuration');
   const timeoutMs = Object.hasOwn(options, 'timeoutMs') ? options.timeoutMs : 5000;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
@@ -75,6 +75,13 @@ export async function createReportExecutor(root, options) {
   const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
   const activePolicy = Object.hasOwn(options, 'policyPath')
     ? await readOperatorPolicy(scope, paths, options.policyPath) : undefined;
+  const cbomIds = Object.hasOwn(options, 'cbomReportIds') ? options.cbomReportIds : [];
+  if (!Array.isArray(cbomIds) || cbomIds.length > 32 ||
+      !Array.from(cbomIds).every(id => typeof id === 'string' && idPattern.test(id) && paths.has(id)) ||
+      new Set(cbomIds).size !== cbomIds.length) {
+    throw new TypeError('Invalid CBOM disclosure configuration');
+  }
+  const cbomAllowed = new Set(cbomIds);
   let active = false;
   const registered = id => typeof id === 'string' && idPattern.test(id) && paths.has(id);
   async function execute(data, signal) {
@@ -95,6 +102,11 @@ export async function createReportExecutor(root, options) {
     async checkReportPolicy(id, signal) {
       if (!registered(id)) return unavailable();
       return execute({ operation: 'policy', path: paths.get(id), activePolicy }, signal);
+    },
+    cbomExportEnabled: cbomAllowed.size > 0,
+    async exportReportCbom(id, signal) {
+      if (!registered(id) || !cbomAllowed.has(id)) return unavailable();
+      return execute({ operation: 'cbom', path: paths.get(id) }, signal);
     },
     async compareReportSummaries(beforeId, afterId, signal) {
       if (!registered(beforeId) || !registered(afterId) || beforeId === afterId) return unavailable();

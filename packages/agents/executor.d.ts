@@ -1,5 +1,6 @@
 import type { RegisteredReport, ReportWorkspace } from './workspace.js';
 import type { MigrationSummary } from '../migration/summary.js';
+import type { Cbom } from '../reports/cbom.js';
 
 export interface ReportComparisonCounts {
   changedGroups: number;
@@ -41,7 +42,21 @@ export type ReportPolicySummary = {
   sourceRevalidated: false;
 });
 
+export type ReportCbomExport = {
+  schemaVersion: '1.0';
+  approvalRequired: true;
+  executionAuthorized: false;
+} & ({ status: 'unavailable' } | {
+  status: 'available';
+  format: 'cyclonedx-json';
+  cbom: Cbom;
+  reportAuthenticityVerified: false;
+  sourceRevalidated: false;
+});
+
 export interface ReportExecutor extends ReportWorkspace {
+  readonly cbomExportEnabled: boolean;
+  exportReportCbom(id: string, signal?: AbortSignal): Promise<ReportCbomExport>;
   checkReportPolicy(id: string, signal?: AbortSignal): Promise<ReportPolicySummary>;
   readReviewSummary(id: string, signal?: AbortSignal): Promise<MigrationSummary>;
   compareReportSummaries(beforeId: string, afterId: string, signal?: AbortSignal): Promise<ReportComparisonSummary>;
@@ -50,4 +65,5 @@ export function createReportExecutor(root: string, options: {
   reports: readonly RegisteredReport[];
   timeoutMs?: number;
   policyPath?: string;
+  cbomReportIds?: readonly string[];
 }): Promise<Readonly<ReportExecutor>>;

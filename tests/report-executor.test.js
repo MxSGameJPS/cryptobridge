@@ -37,7 +37,7 @@ test('fixed worker reads registered reports and returns only minimized data', as
   assert.equal(result.executionAuthorized, false);
   assert.equal(JSON.stringify(result).includes('private-source.js'), false);
   assert.equal(Object.isFrozen(executor), true);
-  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'checkReportPolicy', 'compareReportSummaries']);
+  assert.deepEqual(Object.keys(executor), ['readReviewSummary', 'checkReportPolicy', 'cbomExportEnabled', 'exportReportCbom', 'compareReportSummaries']);
   assert.deepEqual(await executor.readReviewSummary('../plan.json'), unavailable);
 });
 
@@ -222,4 +222,72 @@ test('policy evaluation shares the worker slot and abort boundary', async t => {
   assert.deepEqual(await executor.checkReportPolicy('review-1'), unavailable);
   assert.equal((await review).status, 'available');
   assert.equal((await executor.checkReportPolicy('review-1')).status, 'available');
+});
+
+test('CBOM export is disabled by default and requires a per-report startup grant', async t => {
+  const { root, config } = await comparisonFixture(t);
+  const disabled = await createReportExecutor(root, config);
+  assert.equal(disabled.cbomExportEnabled, false);
+  assert.deepEqual(await disabled.exportReportCbom('review-1'), unavailable);
+  const grants = ['review-1'];
+  const enabled = await createReportExecutor(root, { ...config, cbomReportIds: grants });
+  grants.push('after');
+  assert.equal(enabled.cbomExportEnabled, true);
+  const result = await enabled.exportReportCbom('review-1');
+  assert.equal(result.status, 'available');
+  assert.equal(result.format, 'cyclonedx-json');
+  assert.equal(result.cbom.specVersion, '1.6');
+  assert.equal(result.cbom.components[0].name, 'Ed25519');
+  assert.equal(result.executionAuthorized, false);
+  assert.equal(result.reportAuthenticityVerified, false);
+  assert.equal(result.sourceRevalidated, false);
+  assert.equal(JSON.stringify(result).includes('private-source.js'), false);
+  for (const id of ['after', 'unknown', '../plan.json']) {
+    assert.deepEqual(await enabled.exportReportCbom(id), unavailable);
+  }
+  assert.equal((await enabled.checkReportPolicy('after')).status, 'available');
+});
+
+test('CBOM grants reject invalid, duplicate and unregistered IDs at startup', async t => {
+  const { root } = await fixture(t);
+  for (const cbomReportIds of [null, undefined, true, 'review-1', {}, ['unknown'],
+    ['review-1', 'review-1'], ['../plan.json'], Array(1), Array(33).fill('review-1')]) {
+    await assert.rejects(createReportExecutor(root, { ...options(), cbomReportIds }), TypeError);
+  }
+});
+
+test('CBOM export shares the worker slot, deadline and cancellation boundary', async t => {
+  const { root } = await fixture(t);
+  const config = { ...options(), cbomReportIds: ['review-1'] };
+  const executor = await createReportExecutor(root, config);
+  const controller = new AbortController();
+  const pending = executor.exportReportCbom('review-1', controller.signal);
+  assert.deepEqual(await executor.checkReportPolicy('review-1'), unavailable);
+  controller.abort();
+  assert.deepEqual(await pending, unavailable);
+  const review = executor.readReviewSummary('review-1');
+  assert.deepEqual(await executor.exportReportCbom('review-1'), unavailable);
+  assert.equal((await review).status, 'available');
+  assert.equal((await executor.exportReportCbom('review-1')).status, 'available');
+  const short = await createReportExecutor(root, { ...config, timeoutMs: 1 });
+  assert.deepEqual(await short.exportReportCbom('review-1'), unavailable);
+});
+
+test('CBOM grants do not bypass report size, hard-link and workspace identity checks', async t => {
+  const { root, parent } = await fixture(t);
+  const executor = await createReportExecutor(root, { ...options(), cbomReportIds: ['review-1'] });
+  const path = join(root, 'plan.json');
+  await writeFile(path, '{');
+  assert.deepEqual(await executor.exportReportCbom('review-1'), unavailable);
+  await writeFile(path, ' '.repeat(1024 * 1024 + 1));
+  assert.deepEqual(await executor.exportReportCbom('review-1'), unavailable);
+  await rm(path);
+  const external = join(parent, 'external.json');
+  await writeFile(external, plan());
+  await link(external, path);
+  assert.deepEqual(await executor.exportReportCbom('review-1'), unavailable);
+  await rename(root, join(parent, 'old'));
+  await mkdir(root);
+  await writeFile(path, plan());
+  assert.deepEqual(await executor.exportReportCbom('review-1'), unavailable);
 });

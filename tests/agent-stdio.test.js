@@ -432,3 +432,19 @@ test('Guardian cancellation shares active and queued report cancellation across 
     assert.deepEqual(messages.map(m => m.id), modern ? [4] : [1, 4]);
   }
 });
+
+test('stdio accepts explicit CBOM grants only for registered IDs before tool exposure', async t => {
+  const root = await fixture(t);
+  const args = ['--workspace', root, '--report', 'review-1=plan.json'];
+  const input = lines([init(), ready, rpc(2, 'tools/list')]);
+  const valid = run(root, input, [...args, '--allow-cbom', 'review-1']);
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(valid.messages[1].result.tools.length, 4);
+  for (const flags of [['--allow-cbom'], ['--allow-cbom', 'unknown'],
+    ['--allow-cbom', '../plan.json'], ['--allow-cbom', 'review-1', '--allow-cbom', 'review-1']]) {
+    const invalid = run(root, input, [...args, ...flags]);
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+    assert.equal(invalid.stderr.includes(root), false);
+  }
+});
