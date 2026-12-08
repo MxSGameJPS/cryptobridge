@@ -704,3 +704,8 @@ CI #1158 passed all fifteen required jobs, 454/454 Node 24 tests, 451 Node 22 pa
 ## Guardian MCP checkpoint (CB-13, CB-14)
 
 CI #1166 passed fifteen required jobs, 476/476 Node 24 tests, 473 Node 22 passes with three skips and 68 official SDK checks. Integrated 0f662de3 without force. Registered policy checks use a startup-selected validated policy and remain inconclusive without definite blocked evidence. Registration does not authenticate reports. The next CBOM projection requires explicit operator opt-in before exposure, and schema validation is pending. No original finding is closed by this checkpoint; real coding-agent validation and OS-level isolation remain open.
+
+
+## Conditional CBOM MCP checkpoint (CB-13, CB-14)
+
+CI #1170 passed fifteen required jobs, 488/488 Node 24 tests, 485 Node 22 passes with three skips and 92 official SDK checks. Integrated 7cfac9f6 without force. CBOM export requires separate per-report startup grants. The internal restricted scanner profile adds bounded source reads and root identity checks; fresh CI is required. No original finding is closed by this checkpoint. Real coding-agent compatibility, OS isolation, separate source grants and minimized scan output remain open.
