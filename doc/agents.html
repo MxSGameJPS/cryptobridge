@@ -8,11 +8,11 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header><p class="brand">CryptoBridge <span>Proposed MCP integration</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="compatibility.html">Compatibility</a> <a href="runtime.html">Runtime</a> <a href="agents.html">Agent integration</a> <a href="security.html">Security</a> <a href="research.html">Research</a> <a href="roadmap.html">Roadmap</a> <a href="contributing.html">Contributing</a></nav></header>
+  <header><p class="brand">CryptoBridge <span>Local MCP research preview</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="compatibility.html">Compatibility</a> <a href="runtime.html">Runtime</a> <a href="agents.html">Agent integration</a> <a href="security.html">Security</a> <a href="research.html">Research</a> <a href="roadmap.html">Roadmap</a> <a href="contributing.html">Contributing</a></nav></header>
   <main id="main">
     <h1>CryptoBridge for AI coding agents</h1>
-    <p>Developers should be able to ask their coding agent to inspect cryptographic evidence, compare reports and prepare a migration plan without giving that agent a new cryptographic implementation or unrestricted filesystem access. The proposed Model Context Protocol (MCP) server is an optional adapter over the toolkit, not part of the lightweight Runtime.</p>
-    <h2>Proposed tools</h2>
+    <p>Developers should be able to ask their coding agent to inspect cryptographic evidence, compare reports and prepare a migration plan without giving that agent a new cryptographic implementation or unrestricted filesystem access. The local Model Context Protocol (MCP) server is an optional adapter over the toolkit, not part of the lightweight Runtime.</p>
+    <h2>Implemented and proposed tools</h2>
     <table><thead><tr><th>Tool</th><th>Responsibility</th></tr></thead><tbody>
     <tr><td>scan_project</td><td>Inspect selected source files within an authorized workspace and return bounded findings and coverage.</td></tr>
     <tr><td>check_policy</td><td>Evaluate explicit policy against discovery evidence.</td></tr>
@@ -21,7 +21,7 @@
     <tr><td>plan_migration</td><td>Return a reviewable migration worklist with assumptions, tests and rollback requirements.</td></tr>
     <tr><td>get_capabilities</td><td>Describe supported languages, provider capabilities and limitations.</td></tr>
     </tbody></table>
-    <p>Most tool names and schemas below remain proposals. The report-only local preview described at the end of this page implements two tools; no client configuration has been released.</p>
+    <p>Four of these tools remain proposals. The report-only local preview described at the end of this page implements two tools; no client configuration has been released.</p>
     <h2>Trust boundaries</h2>
     <p>The first server should use local stdio with an explicitly configured workspace. Resolve canonical paths, reject escapes and symbolic-link traversal, enforce file, time and response budgets, and treat source text as untrusted data. Do not execute project code or accept arbitrary shell commands. Avoid returning credentials, private keys, shared secrets or source content by default. Reports may reveal sensitive architecture; users must decide what their agent and its provider receive.</p>
     <p>Keep planning read-only. Do not let MCP tools automatically change cryptographic code, access key stores, approve migration or deploy software. Any future write operation needs explicit authorization, a reviewable diff and a separate threat-model review. Tool annotations do not enforce authorization.</p>
@@ -36,6 +36,7 @@
     <p lang="pt-BR">O MCP será uma camada opcional para agentes de IA, sem dependências adicionais no Runtime. A implementação local fica na fase JavaScript, após a migração assistida. A integração com Python e outros ambientes vem depois; validação com clientes reais e auditoria ficam antes do lançamento.</p>
   
 <h2>Migration evidence for future agent tools</h2>
+<p>Historical design checkpoints follow. Statements about a future server describe the implementation stage at the time; the current report-only server is described below.</p>
 <p>The worklist review contract distinguishes investigation from review and supplies stable requirement identifiers. It never authorizes execution. A future local MCP adapter may expose this information after the migration contract and report boundaries are stabilized; no MCP server has been implemented by this change. Agents must not interpret a complete worklist as permission to edit or replace cryptography.</p>
 <p lang="pt-BR">A futura ferramenta MCP poderá apresentar os requisitos de revisão, sem receber autoridade para executar mudanças. O servidor ainda não foi implementado.</p>
 
@@ -64,8 +65,8 @@
 <p lang="pt-BR">O servidor MCP local inicial foi implementado em stdio, limitado à consulta de capacidades e resumos. A integração com clientes reais e as demais ferramentas ainda precisam ser validadas.</p>
 
 <h2>Independent client reference</h2>
-<p>The CI reference uses the official <a href="https://github.com/modelcontextprotocol/typescript-sdk/tree/v1.25.3">MCP TypeScript SDK 1.25.3</a> to start the actual stdio subprocess. It checks initialization, tool discovery, capabilities, authorized summaries, sanitized unavailable responses, path rejection, unknown tools, ping after errors and close. The reference installs outside the production package. The exact SDK version is fixed; transitive resolution is recorded in a CI lockfile artifact and is not yet committed, so fresh installations may differ. The new reference job is required before package preview. Results are pending. This does not validate Codex, Claude Code, Cursor or Antigravity.</p>
-<p lang="pt-BR">O cliente de referência usa o SDK oficial fixado em 1.25.3. A instalação fica isolada e a resolução transitiva será registrada no CI. A compatibilidade com clientes finais ainda não foi validada.</p>
+<p>The CI reference uses the official <a href="https://github.com/modelcontextprotocol/typescript-sdk/tree/v1.25.3">MCP TypeScript SDK 1.25.3</a> to start the actual stdio subprocess. It checks initialization, tool discovery, capabilities, authorized summaries, sanitized unavailable responses, path rejection, unknown tools, ping after errors and close. The reference installs outside the production package. The SDK version and transitive resolution are now fixed by the committed reference lock. The reference job is required before package preview. CI #1147 passed all nine reference checks and all fourteen required validation jobs; revision 6ce4d16d was fast-forwarded to main. Main packaging is a separate check. This does not validate Codex, Claude Code, Cursor or Antigravity.</p>
+<p lang="pt-BR">O cliente de referência usa o SDK oficial fixado em 1.25.3. A instalação fica isolada e a resolução transitiva está fixada no repositório. A compatibilidade com clientes finais ainda não foi validada.</p>
 
 <h2>Cancellation and session budgets</h2>
 <p>The local stdio adapter accepts <code>notifications/cancelled</code> for active or queued plan_migration requests, aborting the fixed worker and suppressing a response when cancellation arrives before writing starts. Initialization is not cancellable. Unknown and malformed cancellation notifications do not expand authority; reasons are not logged. Normal requests remain sequential with at most sixteen queued frames plus the active frame; excess input closes the session. The idle deadline defaults to 60 seconds and the total session deadline to ten minutes. Operator flags --idle-timeout-ms (1 to 300,000) and --session-timeout-ms (1 to 3,600,000) adjust these bounds. These are cooperative process deadlines, not operating-system isolation. See the <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/cancellation">MCP cancellation requirements</a>.</p>
@@ -73,7 +74,10 @@
 
 <h2>Locked official SDK reference</h2>
 <p>The reference lock is now preserved byte-for-byte as <code>reference/agents/sdk-package-lock.json</code>. CI verifies its SHA-256 and fixed SDK manifest before installation, uses npm ci with lifecycle scripts disabled, and checks that the installed reference lock remains identical. The reference result includes the lock digest and package count. This pins the resolution used by the test client, not the operating system or npm implementation. No SDK dependency is added to production.</p>
-<p lang="pt-BR">O lockfile da referência oficial foi incorporado sem alterações e o CI passa a usar npm ci. A validação dessa revisão ainda precisa ser concluída.</p>
+<p lang="pt-BR">O lockfile da referência oficial foi incorporado sem alterações e o CI passa a usar npm ci. O CI #1147 aprovou as 14 validações obrigatórias; o empacotamento da main é uma etapa separada.</p>
+<h2>Modern protocol assessment</h2>
+<p>The <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">2026-07-28 specification release</a> replaces the initialization handshake with request-scoped metadata and optional server discovery. The <a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28">official TypeScript SDK migration guide</a> describes pinning the protocol era on a stdio connection and the final metadata contract: client identity is recommended, not required, and server identity is carried in result metadata. These identities are not authorization credentials. A future adapter should preserve the existing handshake, share the restricted report executor, reject mixed protocol eras and retain process budgets. No modern protocol support or SDK v2 interoperability is claimed by this assessment.</p>
+<p lang="pt-BR">A revisão de 2026 exige mudanças no tratamento das mensagens. A compatibilidade anterior e os limites locais serão preservados. O suporte moderno ainda não foi implementado.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>
