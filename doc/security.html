@@ -59,5 +59,7 @@
 <p lang="pt-BR">A referência usa lockfile fixado e verificações de integridade. Isso não é auditoria de dependências nem garantia de ausência de vulnerabilidades.</p>
 <h2>Modern cancellation boundary</h2>
 <p>Cancellation is scoped to the shared local connection and request ID, not authenticated client identity. Explicit modern cancellation envelopes must be valid and target a modern report request; bare notifications remain interoperable. Cancellation cannot grant file access, authorize migration or bypass the worker slot. In-flight output may race with cancellation.</p>
+<h2>Modern SDK reference isolation</h2>
+<p>The v2 reference resolves a candidate lock with scripts disabled and rejects non-registry URLs, absent SHA-512 integrity, links and declared installation scripts. These checks are not a dependency audit. The lock must be committed and verified byte-for-byte before integration. The reference is not installed with the production toolkit or Runtime.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

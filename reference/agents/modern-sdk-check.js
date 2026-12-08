@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+
+const [checkout, output] = process.argv.slice(2);
+if (!checkout || !output) throw new Error('Expected checkout and evidence output');
+const entry = resolve(checkout, 'packages/agents/stdio.js');
+const { prepareMigrationReview } = await import(pathToFileURL(resolve(checkout, 'packages/migration/snapshot.js')));
+const manifest = JSON.parse(await readFile(new URL('./node_modules/@modelcontextprotocol/client/package.json', import.meta.url)));
+assert.equal(manifest.version, '2.4.0');
+const lockBytes = await readFile(new URL('./package-lock.json', import.meta.url));
+const lock = JSON.parse(lockBytes);
+const root = await mkdtemp(join(tmpdir(), 'cb-modern-reference-'));
+const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
+  policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null, findings: [],
+  operations: [{ file: 'reference-private-source.js', line: 1, column: 1, library: 'node:crypto',
+    method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
+  coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };
+const { worklist, snapshot } = prepareMigrationReview(report);
+const results = [];
+function payload(response) {
+  assert.equal(response.content.length, 1);
+  assert.equal(response.content[0].type, 'text');
+  return JSON.parse(response.content[0].text);
+}
+try {
+  await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, worklist, reviewSnapshot: snapshot }));
+  for (const [mode, era] of [[{ pin: '2026-07-28' }, 'modern'], ['auto', 'modern'], ['legacy', 'legacy']]) {
+    const checks = [];
+    const client = new Client({ name: 'cryptobridge-modern-reference', version: '1.0.0' },
+      { versionNegotiation: { mode, probe: { timeoutMs: 5000, maxRetries: 0 } } });
+    const transport = new StdioClientTransport({ command: process.execPath,
+      args: [entry, '--workspace', root, '--report', 'reference-1=plan.json'], stderr: 'pipe' });
+    try {
+      await client.connect(transport);
+      assert.equal(client.getProtocolEra(), era);
+      assert.equal(client.getServerVersion().name, 'cryptobridge-local');
+      assert.equal(client.getServerVersion().version, '0.1.0');
+      checks.push('connect');
+      const listed = await client.listTools();
+      assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration']);
+      assert.ok(listed.tools.every(tool => tool.annotations.readOnlyHint === true));
+      checks.push('list-tools');
+      const caps = payload(await client.callTool({ name: 'get_capabilities', arguments: {} }));
+      assert.equal(caps.protocolVersions.includes('2026-07-28'), era === 'modern');
+      assert.equal(caps.executionAuthorized, false);
+      checks.push('capabilities');
+      const review = await client.callTool({ name: 'plan_migration', arguments: { reportId: 'reference-1' } });
+      assert.notEqual(review.isError, true);
+      assert.equal(payload(review).status, 'available');
+      assert.equal(payload(review).operations.groups, 1);
+      assert.equal(payload(review).executionAuthorized, false);
+      for (const marker of ['reference-private-source.js', 'Ed25519', root, snapshot.evidenceSha256]) {
+        assert.equal(JSON.stringify(review).includes(marker), false);
+      }
+      checks.push('registered-summary');
+      const missing = await client.callTool({ name: 'plan_migration', arguments: { reportId: 'unregistered' } });
+      assert.equal(missing.isError, true);
+      assert.equal(payload(missing).status, 'unavailable');
+      checks.push('unregistered-summary');
+      await assert.rejects(client.callTool({ name: 'plan_migration', arguments: { reportId: '../plan.json' } }));
+      checks.push('reject-path');
+      await assert.rejects(client.callTool({ name: 'scan_project', arguments: {} }));
+      checks.push('reject-unimplemented-tool');
+      assert.equal((await client.listTools()).tools.length, 2);
+      checks.push('list-after-errors');
+    } finally {
+      await client.close();
+    }
+    checks.push('close');
+    results.push({ mode, era, checks });
+  }
+  const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
+    revision: process.env.GITHUB_SHA ?? null, lockSha256: createHash('sha256').update(lockBytes).digest('hex'),
+    packageCount: Object.keys(lock.packages).length - 1, resolution: 'candidate', results, status: 'passed' };
+  await writeFile(output, JSON.stringify(evidence, null, 2) + '\n');
+  console.log(JSON.stringify(evidence));
+} finally {
+  await rm(root, { recursive: true, force: true });
+}
