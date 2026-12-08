@@ -1,3 +1,5 @@
+import { migrationWorklist } from '../packages/migration/evidence.js';
+import { compareReports } from '../packages/reports/diff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeSource } from '../packages/scanner/semantic.js';
@@ -248,7 +250,7 @@ test('JWE builders distinguish key management from content encryption and retain
       ['A256KW', 'A256GCM', [['AES-KW', '256'], ['AES-GCM', '256']]],
       ['A128GCMKW', 'A256GCM', [['AES-GCM', '128'], ['AES-GCM', '256']]],
       ['dir', 'A128GCM', [[null, undefined], ['AES-GCM', '128']]],
-      ['ECDH-ES', 'A128CBC-HS256', [[null, undefined], [null, undefined]]],
+      ['ECDH-ES', 'A128CBC-HS512', [[null, undefined], [null, undefined]]],
       ['A128GCM', 'A128KW', [[null, undefined], [null, undefined]]],
       ['rsa-oaep', 'a128gcm', [[null, undefined], [null, undefined]]]
     ]) {
@@ -304,4 +306,67 @@ test('JWE attribution rejects ambiguous headers and preserves contextual CBOM as
   assert.ok(bom.components.every(item => item.cryptoProperties.algorithmProperties.parameterSetIdentifier === '128'));
   assert.equal(bom.components.filter(item => item.properties.some(p => p.name === 'cryptobridge:purpose' && p.value === 'key-management')).length, 2);
   assert.match(toCbomXml(report), /key-management/);
+});
+
+
+test('JWE literal compound suites retain component identity and domain across consumers', () => {
+  const source = "import { CompactEncrypt, jwtDecrypt } from 'jose';\n";
+  const all = [];
+  for (const [size, digest] of [['128', '256'], ['192', '384'], ['256', '512']]) {
+    const alg = 'PBES2-HS' + digest + '+A' + size + 'KW';
+    const enc = 'A' + size + 'CBC-HS' + digest;
+    const result = analyze(source +
+      "new CompactEncrypt(payload).setProtectedHeader(" + JSON.stringify({ alg, enc }) + ").encrypt(key);\n" +
+      "jwtDecrypt(token, key, " + JSON.stringify({ keyManagementAlgorithms: [alg], contentEncryptionAlgorithms: [enc] }) + ");");
+    const expected = [
+      ['PBKDF2', 'key-management', undefined, alg], ['HMAC', 'key-management', undefined, alg],
+      ['SHA-' + digest, 'key-management', undefined, alg], ['AES-KW', 'key-management', size, alg],
+      ['AES-CBC', 'encryption', size, enc], ['HMAC', 'encryption', undefined, enc],
+      ['SHA-' + digest, 'encryption', undefined, enc]
+    ];
+    assert.deepEqual(result.slice(0, 7).map(item => [item.algorithm, item.purpose, item.parameters?.parameterSetIdentifier, item.parameters?.jweSuite]), expected);
+    assert.deepEqual(result.slice(7).map(item => [item.algorithm, item.purpose, item.parameters?.parameterSetIdentifier, item.parameters?.jweSuite]),
+      expected.map(([name, purpose, bits, suite]) => [name, purpose === 'encryption' ? 'decryption' : purpose, bits, suite]));
+    assert.ok(result.slice(7).every(item => item.algorithmRole === 'allowlist'));
+    all.push(...result);
+  }
+  const report = { schemaVersion: '1.1', findings: [], operations: evaluate(all) };
+  const bom = toCbom(report);
+  assert.equal(bom.components.length, 42);
+  assert.ok(bom.components.every(item => item.properties.some(p => p.name === 'cryptobridge:jwe-suite')));
+  assert.match(toCbomXml(report), /PBES2-HS256\+A128KW/);
+  const work = migrationWorklist(report).operations;
+  assert.equal(work.length, 42);
+  assert.ok(work.every(item => item.parameters?.jweSuite && item.approvalRequired));
+  const before = { ...report, operations: [report.operations.find(item => item.algorithm === 'HMAC' && item.purpose === 'encryption')] };
+  const after = { ...report, operations: [report.operations.find(item => item.algorithm === 'HMAC' && item.purpose === 'encryption' && item.parameters.jweSuite === 'A192CBC-HS384')] };
+  const changes = compareReports(before, after).operationChanges;
+  assert.equal(changes.length, 2);
+  assert.deepEqual(new Set(changes.map(item => item.parameters.jweSuite)), new Set(['A128CBC-HS256', 'A192CBC-HS384']));
+});
+
+test('compound JWE projection rejects malformed suites, wrong domains and unverified suite metadata', () => {
+  const source = "import { CompactEncrypt, jwtDecrypt } from 'jose';\n";
+  for (const [alg, enc] of [
+    ['PBES2-HS256+A256KW', 'A128CBC-HS512'],
+    ['A128CBC-HS256', 'PBES2-HS256+A128KW'],
+    ['pbes2-hs256+a128kw', 'a128cbc-hs256'],
+    ['ECDH-ES', 'unknown']
+  ]) {
+    const result = analyze(source + "new CompactEncrypt(payload).setProtectedHeader(" + JSON.stringify({ alg, enc }) + ").encrypt(key);");
+    assert.deepEqual(result.map(item => item.algorithm), [null, null]);
+  }
+  const dynamic = analyze(source + "const suite = 'A128CBC-HS256'; new CompactEncrypt(payload).setProtectedHeader({ alg: 'dir', enc: suite }).encrypt(key);");
+  assert.deepEqual(dynamic.map(item => item.algorithm), [null, null]);
+  const spread = analyze(source + "jwtDecrypt(...args);");
+  assert.deepEqual(spread.map(item => item.algorithm), [null, null]);
+  const operation = { ...analyze(source + "new CompactEncrypt(payload).setProtectedHeader({ alg: 'dir', enc: 'A128CBC-HS256' }).encrypt(key);")[1] };
+  for (const modified of [
+    { ...operation, parameters: { parameterSetIdentifier: '128', jweSuite: 'A256CBC-HS512' } },
+    { ...operation, library: 'node:crypto' },
+    { ...operation, purpose: 'hash' }
+  ]) {
+    const bom = toCbom({ schemaVersion: '1.1', operations: [modified] });
+    assert.ok(!bom.components[0].properties.some(p => p.name === 'cryptobridge:jwe-suite'));
+  }
 });

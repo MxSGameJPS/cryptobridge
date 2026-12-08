@@ -93,14 +93,18 @@ export function toCbom(report, options = {}) {
     }
     const known = parameters(operation);
     const role = operation.algorithmRole === 'allowlist' ? 'allowlist' : 'operation';
-    const modulusLength = staticParameterEvidence(operation)?.modulusLength;
-    const key = JSON.stringify(modulusLength === undefined ? [name, known, purpose, role] : [name, known, purpose, role, modulusLength]);
-    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, operations: [] };
+    const parameterEvidence = staticParameterEvidence(operation);
+    const modulusLength = parameterEvidence?.modulusLength;
+    const jweSuite = parameterEvidence?.jweSuite;
+    const identity = modulusLength === undefined ? [name, known, purpose, role] : [name, known, purpose, role, modulusLength];
+    if (jweSuite) identity.push(jweSuite);
+    const key = JSON.stringify(identity);
+    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, operations: [] };
     group.operations.push(operation);
     groups.set(key, group);
   }
   const components = [...groups.keys()].sort().map(key => {
-    const { name, known, purpose, role, modulusLength, operations } = groups.get(key);
+    const { name, known, purpose, role, modulusLength, jweSuite, operations } = groups.get(key);
     const properties = [
       { name: 'cryptobridge:evidence-kind', value: 'static-call' },
       { name: 'cryptobridge:identity-resolution', value: 'algorithm-family-and-known-context' },
@@ -108,6 +112,7 @@ export function toCbom(report, options = {}) {
       ...(purpose !== 'unknown' ? [{ name: 'cryptobridge:purpose', value: purpose }] : [])
     ];
     if (modulusLength !== undefined) properties.push({ name: 'cryptobridge:rsa-modulus-length-bits', value: String(modulusLength) });
+    if (jweSuite) properties.push({ name: 'cryptobridge:jwe-suite', value: jweSuite });
     if (role === 'allowlist') properties.push({ name: 'cryptobridge:allowlist-count', value: String(operations.length) });
     let primitive = primitives.get(name);
     if (name === 'RSA' || curves.has(name)) {
