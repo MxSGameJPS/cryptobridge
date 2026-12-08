@@ -84,6 +84,7 @@ export type ProjectScanSummary = {
 });
 
 export interface ReportExecutor extends ReportWorkspace {
+  readonly reportAccessEnabled: boolean;
   readonly cbomExportEnabled: boolean;
   readonly projectScanEnabled: boolean;
   scanProject(id: string, signal?: AbortSignal): Promise<ProjectScanSummary>;
