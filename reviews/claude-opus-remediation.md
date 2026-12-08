@@ -466,3 +466,9 @@ CI #1030 passed eleven jobs including packaging; #1031 passed ten validation job
 
 CI #1032 passed eleven jobs including packaging; #1033 passed ten validation jobs. Integrated `92f9f40` without force. Literal public SPKI PEM and explicit DER Buffer.from hex/base64 imports now use Node's native public-key parser, with canonical DER round-trip checks. The initial supported metadata set is RSA, Ed25519, X25519 and the three catalogued NIST EC curves. Only public SPKI is considered: no private-key parser, external reads, source execution or material in evidence. At most 8 KiB decoded and 64 literal parse attempts per cached source context; larger, malformed, opaque and unsupported cases remain unknown. Added positive, adversarial and budget regressions. Fresh CI required.
 
+
+
+## CB-02 native post-quantum public SPKI evidence
+
+CI #1034 passed eleven jobs including packaging; #1035 passed ten validation jobs. Integrated `3a7f48d` without force. The public SPKI classifier now recognizes all six supported ML-KEM and ML-DSA key types when returned by the native parser after canonical DER round-trip validation. Existing size and attempt budgets remain. Positive native PQ generation is mandatory on the Node 24 test lane and explicitly skipped on older runtimes; unsupported provider inputs remain unresolved. Added 24 constructor/consumer combinations, six malformed trailing-byte cases, a conflicting declaration regression and JSON/XML CBOM and migration checks. Fresh CI required.
+

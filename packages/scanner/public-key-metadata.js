@@ -5,6 +5,12 @@ const curves = new Map([
   ['secp384r1', 'P-384'], ['secp521r1', 'P-521']
 ]);
 
+const publicKeyTypes = new Set([
+  'ed25519', 'x25519',
+  'ml-kem-512', 'ml-kem-768', 'ml-kem-1024',
+  'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'
+]);
+
 function decodeSpki(text, encoding) {
   if (typeof text !== 'string' || text.length > 16384) return;
   if (encoding === 'pem') {
@@ -31,7 +37,7 @@ export function publicSpkiType(text, encoding) {
     const key = createPublicKey({ key: bytes, format: 'der', type: 'spki' });
     if (key.type !== 'public' || !key.export({ format: 'der', type: 'spki' }).equals(bytes)) return;
     if (['rsa', 'rsa-pss'].includes(key.asymmetricKeyType)) return 'rsa';
-    if (['ed25519', 'x25519'].includes(key.asymmetricKeyType)) return key.asymmetricKeyType;
+    if (publicKeyTypes.has(key.asymmetricKeyType)) return key.asymmetricKeyType;
     if (key.asymmetricKeyType === 'ec') return curves.get(key.asymmetricKeyDetails?.namedCurve);
   } catch {
     return;

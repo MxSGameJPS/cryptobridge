@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { analyzeSource } from '../packages/scanner/semantic.js';
 import { evaluate } from '../packages/policy/index.js';
 import { toCbom } from '../packages/reports/cbom.js';
+import { toCbomXml } from '../packages/reports/cbom-xml.js';
 
 function operations(source) {
   const result = analyzeSource('native.mjs', "import * as c from 'node:crypto';\n" + source);
@@ -197,4 +198,64 @@ test('SPKI parsing has a bounded per-source attempt budget', () => {
   assert.equal(result.length, 65);
   assert.ok(result.slice(0, 64).every(item => item.algorithm === 'Ed25519'));
   assert.equal(result[64].algorithm, null);
+});
+
+
+test('native public SPKI parsing preserves post-quantum parameter sets and consumer evidence', {
+  skip: Number(process.versions.node.split('.')[0]) < 24 ? 'Native PQ SPKI generation is required on the Node 24 validation lane' : false
+}, () => {
+  const known = [];
+  for (const type of ['ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const { publicKey } = generateKeyPairSync(type);
+    assert.equal(publicKey.asymmetricKeyType, type);
+    const pem = publicKey.export({ format: 'pem', type: 'spki' });
+    const der = publicKey.export({ format: 'der', type: 'spki' });
+    const family = type.startsWith('ml-kem') ? 'ML-KEM' : 'ML-DSA';
+    const size = type.split('-').at(-1);
+    const method = family === 'ML-KEM' ? 'encapsulate' : 'verify';
+    const constructors = [
+      "c.createPublicKey(" + JSON.stringify(pem) + ")",
+      "c.createPublicKey({ key: " + JSON.stringify(pem) + ", format: 'pem' })",
+      "c.createPublicKey({ key: Buffer.from('" + der.toString('hex') + "', 'hex'), format: 'der', type: 'spki' })",
+      "c.createPublicKey({ key: Buffer.from('" + der.toString('base64') + "', 'base64'), format: 'der', type: 'spki' })"
+    ];
+    for (const constructor of constructors) {
+      const source = "const key = " + constructor + "; " +
+        (method === 'verify' ? "c.verify(null, message, key, signature);" : "c.encapsulate(key);");
+      const result = operations(source);
+      assert.equal(result.length, 2);
+      assert.ok(result.every(item => item.algorithm === family && item.parameters?.parameterSetIdentifier === size), type);
+      assert.equal(result[0].purpose, 'key-import');
+      assert.equal(result[1].method, method);
+      assert.ok(!JSON.stringify(result).includes(der.toString('hex')));
+      assert.ok(!JSON.stringify(result).includes(der.toString('base64')));
+      known.push(...result);
+    }
+    const invalid = operations("c.createPublicKey({ key: Buffer.from('" + der.toString('hex') +
+      "00', 'hex'), format: 'der', type: 'spki' });");
+    assert.equal(invalid[0].algorithm, null);
+    assert.equal(invalid[0].parameters, undefined);
+  }
+  const report = { schemaVersion: '1.1', findings: [], operations: evaluate(known) };
+  const bom = toCbom(report);
+  assert.deepEqual([...new Set(bom.components.map(item =>
+    item.name + ':' + item.cryptoProperties.algorithmProperties.parameterSetIdentifier))].sort(),
+  ['ML-DSA:44', 'ML-DSA:65', 'ML-DSA:87', 'ML-KEM:1024', 'ML-KEM:512', 'ML-KEM:768']);
+  const xml = toCbomXml(report);
+  for (const size of ['44', '65', '87', '512', '768', '1024']) {
+    assert.ok(xml.includes('<parameterSetIdentifier>' + size + '</parameterSetIdentifier>'));
+  }
+  const work = migrationWorklist(report).operations;
+  assert.equal(work.length, 12);
+  assert.ok(work.every(item => item.parameters?.parameterSetIdentifier && item.approvalRequired));
+});
+
+test('public SPKI type evidence does not infer PQ type from unrelated bytes on any runtime', () => {
+  const { publicKey } = generateKeyPairSync('ed25519');
+  const der = publicKey.export({ format: 'der', type: 'spki' });
+  const source = "c.createPublicKey({ key: Buffer.from('" + der.toString('hex') +
+    "', 'hex'), format: 'der', type: 'spki', asymmetricKeyType: 'ml-kem-768' });";
+  const [operation] = operations(source);
+  assert.equal(operation.algorithm, null);
+  assert.equal(operation.parameters, undefined);
 });
