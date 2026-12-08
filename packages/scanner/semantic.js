@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
+import { jweSuiteComponents } from '../core/jwe-evidence.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 const joseAlgorithms = new Map([
@@ -981,7 +982,13 @@ function argumentsFor(context, binding, args) {
       ? [...new Map(operation.values.map(value => [value.jweKind, { jweKind: value.jweKind, purpose: value.purpose }])).values()]
       : [undefined] };
   }
-  return operation;
+  if (!operation || binding.library !== 'jose') return operation;
+  return { ...operation, values: operation.values.flatMap(value => {
+    if (!value?.jweKind) return [value];
+    const suite = stringLiteralValue(unwrapKeyExpression(value.argument));
+    const components = jweSuiteComponents(suite, value.purpose);
+    return components ? components.map(component => ({ ...value, jweComponent: component })) : [value];
+  }) };
 }
 
 function operationArguments(context, binding, args) {
@@ -1566,7 +1573,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues
         } finally {
           state.sources = previousSources;
         }
-        const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
+        const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
         if (value?.jweKind) evidence.purpose = value.purpose;
         return {
           ...evidence,
@@ -1752,7 +1759,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           if (lookup?.expired?.()) return { operations, status: 'time-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
-          const evidence = algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
+          const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : binding, value?.jweKind);
           if (value?.jweKind) evidence.purpose = value.purpose;
           if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
             const keyEvidence = generatedKeyEvidence(context, binding, node);

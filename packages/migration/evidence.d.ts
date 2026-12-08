@@ -6,6 +6,8 @@ export interface OperationReview {
   status: EvidenceStatus | undefined;
   risk?: FamilyRisk;
   policyContext?: string;
+  algorithmRole?: 'allowlist';
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
@@ -17,6 +19,6 @@ export interface MigrationWorklist {
   lexicalContexts: { algorithm: string; context: LexicalContext; fileRole: FileRole | 'unknown'; count: number }[];
   dependencies: { name: string; location: string; action: string }[];
   lockfilePackages?: { name: string; version: string; file: 'yarn.lock' | 'pnpm-lock.yaml' | 'bun.lock'; action: string }[];
-  incomplete: boolean; note: string;
+  incomplete: boolean; analysisIncomplete: boolean; scopeLimited: boolean; note: string;
 }
 export function migrationWorklist(report: Partial<Report>): MigrationWorklist;
