@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSource } from '../packages/scanner/semantic.js';
+import { analyzeSource, createSourceResolver } from '../packages/scanner/semantic.js';
 
 const prefix = "import { generateKeyPairSync as generate, createPublicKey, createPrivateKey, sign, verify, encapsulate, decapsulate } from 'node:crypto';\n";
 
@@ -562,4 +562,61 @@ test('parameterized key factories reject dynamic and ambiguous argument propagat
     const operations = calls(source, 'sign');
     assert.ok(operations.length > 0 && operations.every(item => item.algorithm === null), source);
   }
+});
+
+
+function importedFactoryOperations(source, files, file = 'fixture.mjs') {
+  const lookup = createSourceResolver(new Map(Object.entries({ ...files, [file]: source })));
+  const result = analyzeSource(file, source, lookup);
+  assert.equal(result.status, 'parsed');
+  return result.operations;
+}
+
+test('named relative imported key factories retain exact type and source provenance', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const source = prefix + "import { make as factory } from './keys.mjs'; const key = factory('" + type + "'); sign(null, message, key);";
+    const files = { 'keys.mjs': "import { generateKeyPairSync as generate } from 'node:crypto'; export const make = name => generate(name).privateKey;" };
+    const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    assert.deepEqual(operation.valueSources, ['keys.mjs']);
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = prefix + "import { make } from './keys.mjs'; encapsulate(make());";
+    const files = { 'keys.mjs': "import { generateKeyPairSync } from 'node:crypto'; export const make = () => generateKeyPairSync('ml-kem-" + size + "').publicKey;" };
+    const operation = importedFactoryOperations(source, files).find(item => item.method === 'encapsulate');
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+    assert.deepEqual(operation.valueSources, ['keys.mjs']);
+  }
+  const source = prefix + "import { make } from './keys.js'; verify(null, message, make('ed25519'), signature);";
+  const files = { 'keys.ts': "import { generateKeyPairSync } from 'node:crypto'; export const make = (name: string) => generateKeyPairSync(name).publicKey;" };
+  const operation = importedFactoryOperations(source, files, 'fixture.ts').find(item => item.method === 'verify');
+  assert.equal(operation.algorithm, 'Ed25519');
+  assert.deepEqual(operation.valueSources, ['keys.ts']);
+});
+
+test('imported key factories do not resolve unsupported exports, paths or ambiguous returns', () => {
+  const header = "import { generateKeyPairSync as generate } from 'node:crypto'; ";
+  const valid = header + "export const make = () => generate('ed25519').privateKey;";
+  for (const [specifier, files, use] of [
+    ['./keys.mjs', {}, 'make()'],
+    ['./keys', { 'keys.mjs': valid }, 'make()'],
+    ['keys', { 'keys.mjs': valid }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': header + "export let make = () => generate('ed25519').privateKey;" }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': header + "export const make = async () => generate('ed25519').privateKey;" }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': header + "export const make = () => generate('ed25519').publicKey;" }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': header + "export const make = () => externalKey;" }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': header + "export const make = () => { effect(); return generate('ed25519').privateKey; };" }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': "export { make } from './inner.mjs';", 'inner.mjs': valid }, 'make()'],
+    ['./keys.mjs', { 'keys.mjs': valid }, 'make(externalType)'],
+    ['./keys.mjs', { 'keys.mjs': valid }, 'make?.()']
+  ]) {
+    const source = prefix + "import { make } from '" + specifier + "'; sign(null, message, " + use + ");";
+    const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
+    assert.equal(operation.algorithm, null, source);
+    assert.equal(operation.valueSources, undefined);
+  }
+  const source = prefix + "import { make } from './keys.mjs'; escape(make); sign(null, message, make());";
+  assert.equal(importedFactoryOperations(source, { 'keys.mjs': valid }).find(item => item.method === 'sign').algorithm, null);
 });

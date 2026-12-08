@@ -1151,7 +1151,21 @@ function conditionalKeyAssignments(context, key) {
 function localKeyFactoryReturn(context, expression) {
   if (!expression || !ts.isCallExpression(expression) || expression.questionDotToken ||
       expression.arguments.length > 1 || !ts.isIdentifier(expression.expression)) return;
-  const factory = unwrapKeyExpression(singleUseBuilder(context, expression.expression));
+  let target = context;
+  let initializer = singleUseBuilder(context, expression.expression);
+  if (!initializer && ts.isExternalModule(context.parsed)) {
+    const symbol = context.checker.getSymbolAtLocation(expression.expression);
+    const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+    if (!declaration || !ts.isImportSpecifier(declaration)) return;
+    const references = recordReferences(context)?.get(symbol);
+    if (references?.length !== 2 || !references.includes(declaration.name) ||
+        !references.includes(expression.expression)) return;
+    const imported = importedConstant(declaration, context.file, context.lookup);
+    if (!imported?.initializer || !imported.context || !recordReferences(imported.context)) return;
+    target = imported.context;
+    initializer = imported.initializer;
+  }
+  const factory = unwrapKeyExpression(initializer);
   if (!factory || !ts.isArrowFunction(factory) || factory.modifiers?.length ||
       factory.parameters.length !== expression.arguments.length || factory.typeParameters?.length) return;
   let returned = factory.body;
@@ -1161,38 +1175,42 @@ function localKeyFactoryReturn(context, expression) {
     returned = statements[0].expression;
   }
   if (!returned) return;
-  if (!factory.parameters.length) return { returned };
+  if (!factory.parameters.length) return { returned, context: target };
   const parameter = factory.parameters[0];
   const argument = unwrapKeyExpression(expression.arguments[0]);
   if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
       parameter.questionToken || parameter.modifiers?.length || !argument || !ts.isStringLiteral(argument)) return;
-  const symbol = context.checker.getSymbolAtLocation(parameter.name);
-  const references = symbol && recordReferences(context)?.get(symbol);
+  const symbol = target.checker.getSymbolAtLocation(parameter.name);
+  const references = symbol && recordReferences(target)?.get(symbol);
   if (references?.length !== 2 || !references.includes(parameter.name)) return;
-  return { returned, argument: { symbol, literal: argument, reference: references.find(node => node !== parameter.name) } };
+  return { returned, context: target, argument: { symbol, literal: argument, reference: references.find(node => node !== parameter.name) } };
 }
 
-function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument) {
+function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true, factoryArgument, sources) {
   key = unwrapKeyExpression(key);
   if (!key) return;
   if (allowFactory) {
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     const factory = localKeyFactoryReturn(context, candidate);
-    if (factory) return generatedKeyType(context, factory.returned, role, false, 0, false, factory.argument);
+    if (factory) {
+      const type = generatedKeyType(factory.context, factory.returned, role, false, 0, false, factory.argument);
+      if (type && factory.context !== context) sources?.add(factory.context.file);
+      return type;
+    }
   }
   if (conditionalDepth > 0) {
     const assignments = conditionalKeyAssignments(context, key);
     if (assignments) {
-      const first = generatedKeyType(context, assignments[0], role, allowDerivation, 0);
+      const first = generatedKeyType(context, assignments[0], role, allowDerivation, 0, true, undefined, sources);
       if (first && assignments.slice(1).every(value =>
-        generatedKeyType(context, value, role, allowDerivation, 0) === first)) return first;
+        generatedKeyType(context, value, role, allowDerivation, 0, true, undefined, sources) === first)) return first;
       return;
     }
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
     if (candidate && ts.isConditionalExpression(candidate)) {
-      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, allowDerivation, conditionalDepth - 1);
+      const whenTrue = generatedKeyType(context, candidate.whenTrue, role, allowDerivation, conditionalDepth - 1, true, undefined, sources);
       if (!whenTrue) return;
-      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, allowDerivation, conditionalDepth - 1);
+      const whenFalse = generatedKeyType(context, candidate.whenFalse, role, allowDerivation, conditionalDepth - 1, true, undefined, sources);
       if (whenTrue === whenFalse) return whenTrue;
       return;
     }
@@ -1234,6 +1252,8 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
 }
 
 function generatedKeyEvidence(context, binding, call) {
+  const sources = new Set();
+  const evidenceFor = type => ({ ...algorithmEvidence(type), ...(sources.size ? { valueSources: [...sources].sort() } : {}) });
   if (!cryptoBinding(binding) || call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
   const args = call.arguments;
   if (['sign', 'verify'].includes(binding.method)) {
@@ -1255,14 +1275,14 @@ function generatedKeyEvidence(context, binding, call) {
         key = property.initializer;
       }
     }
-    const type = generatedKeyType(context, key, signing ? 'privateKey' : 'publicKey');
-    if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return algorithmEvidence(type);
+    const type = generatedKeyType(context, key, signing ? 'privateKey' : 'publicKey', true, 3, true, undefined, sources);
+    if (type === 'ed25519' || type?.startsWith('ml-dsa-')) return evidenceFor(type);
   }
   if (['encapsulate', 'decapsulate'].includes(binding.method)) {
     const encapsulating = binding.method === 'encapsulate';
     if (args.length !== (encapsulating ? 1 : 2)) return;
-    const type = generatedKeyType(context, args[0], encapsulating ? 'publicKey' : 'privateKey');
-    if (type?.startsWith('ml-kem-')) return algorithmEvidence(type);
+    const type = generatedKeyType(context, args[0], encapsulating ? 'publicKey' : 'privateKey', true, 3, true, undefined, sources);
+    if (type?.startsWith('ml-kem-')) return evidenceFor(type);
   }
 }
 

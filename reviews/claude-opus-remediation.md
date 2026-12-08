@@ -418,3 +418,9 @@ The shared-coverage revision and its preceding main packaging run were still pen
 
 CI #1016 passed ten validation jobs and `999a28a` was integrated without force; #1017 was still running at preparation. Local synchronous single-use arrow key factories now accept one literal algorithm argument when the corresponding simple parameter has precisely one reference and that reference is the recognized key generation argument. Dynamic, default, rest, destructured, repeated, mutated or composed parameters remain unresolved. Added twelve positive and fourteen adversarial scenarios. Fresh CI required.
 
+
+
+## CB-02 direct imported key factory provenance
+
+CI #1018 passed eleven jobs including packaging; #1019 passed ten validation jobs. Integrated `579573c` without force. Direct named relative imports now support bounded synchronous const arrow key factories in scanned modules, using the existing resolver and target-file symbol checker. A single local reference is required; zero or one literal algorithm argument is supported. Resolved evidence carries the contributing source path. Unsupported reexports, mutable exports, dynamic arguments, missing modules and unknown returns remain unresolved. Fresh CI required.
+
