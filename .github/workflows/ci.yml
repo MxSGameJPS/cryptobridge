@@ -355,8 +355,37 @@ jobs:
           path: ${{ runner.temp }}/browser-webcrypto.json
           if-no-files-found: warn
           retention-days: 14
+  mcp-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install isolated MCP client reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mcp-reference"
+          mkdir -p "$dir"
+          cp reference/agents/sdk-package.json "$dir/package.json"
+          npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund
+      - name: Verify official SDK interoperability
+        run: node reference/agents/sdk-check.js "$RUNNER_TEMP/mcp-reference" "$RUNNER_TEMP/mcp-reference-result.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-mcp-reference-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mcp-reference/package-lock.json
+            ${{ runner.temp }}/mcp-reference-result.json
+          if-no-files-found: warn
+          retention-days: 14
   package-preview:
-    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto]
+    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

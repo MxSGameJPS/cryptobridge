@@ -1,0 +1,9 @@
+{
+  "name": "cryptobridge-mcp-reference",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.25.3"
+  }
+}

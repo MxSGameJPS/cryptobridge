@@ -283,3 +283,6 @@ The optional createReportExecutor API uses a fixed worker thread for registered 
 
 
 The initial local MCP research preview is available from a checkout: `node packages/agents/stdio.js --workspace /absolute/reports --report review-1=plan.json`. It exposes only get_capabilities and plan_migration (registered minimized summaries), using a bounded stdio JSON-RPC handshake subset for 2025-11-25 and 2025-06-18. No network listener, source scanning or approval is provided. Six new tests await CI; no independent MCP client compatibility is claimed. CI #1136 preserved the Runtime preview at 11,888 compressed bytes and zero installed dependencies. See [agent integration](doc/agents.html).
+
+
+An isolated official MCP SDK 1.25.3 reference job checks the actual stdio subprocess and becomes mandatory for preview packaging. The SDK version is fixed; the first resolved dependency lock is retained as a CI artifact for subsequent review, not yet a committed transitive lock. At preparation time CI #1139 recorded 433 Node 24 passes and 430 Node 22 passes with three skips; Firefox and macOS Node 24 remained pending. The official SDK reference itself awaits CI. See [agent integration](doc/agents.html).

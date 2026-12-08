@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { prepareMigrationReview } from '../../packages/migration/snapshot.js';
+
+const [prefix, output] = process.argv.slice(2);
+if (!prefix || !output) throw new Error('Expected reference installation and output path');
+const sdkRoot = join(resolve(prefix), 'node_modules', '@modelcontextprotocol', 'sdk');
+const manifest = JSON.parse(await readFile(join(sdkRoot, 'package.json'), 'utf8'));
+assert.equal(manifest.version, '1.25.3');
+const { Client } = await import(pathToFileURL(join(sdkRoot, 'dist/esm/client/index.js')).href);
+const { StdioClientTransport } = await import(pathToFileURL(join(sdkRoot, 'dist/esm/client/stdio.js')).href);
+const root = await mkdtemp(join(tmpdir(), 'cb-sdk-reference-'));
+const entry = fileURLToPath(new URL('../../packages/agents/stdio.js', import.meta.url));
+const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
+  policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null, findings: [],
+  operations: [{ file: 'reference-private-source.js', line: 1, column: 1, library: 'node:crypto',
+    method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
+  coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };
+const { worklist, snapshot } = prepareMigrationReview(report);
+const results = [];
+const client = new Client({ name: 'cryptobridge-reference-client', version: '1.0.0' });
+const transport = new StdioClientTransport({ command: process.execPath,
+  args: [entry, '--workspace', root, '--report', 'reference-1=plan.json'], stderr: 'pipe' });
+const check = (name, fn) => { fn(); results.push(name); };
+function payload(response) {
+  assert.equal(response.content.length, 1);
+  assert.equal(response.content[0].type, 'text');
+  return JSON.parse(response.content[0].text);
+}
+try {
+  await writeFile(join(root, 'plan.json'), JSON.stringify({ ...report, worklist, reviewSnapshot: snapshot }));
+  await client.connect(transport);
+  check('initialize', () => {
+    assert.equal(client.getServerVersion().name, 'cryptobridge-local');
+    assert.equal(client.getServerVersion().version, '0.1.0');
+    assert.equal(client.getServerCapabilities().tools.listChanged, false);
+  });
+  const listed = await client.listTools();
+  check('list-tools', () => {
+    assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration']);
+    assert.ok(listed.tools.every(tool => tool.annotations.readOnlyHint === true));
+  });
+  const capabilities = await client.callTool({ name: 'get_capabilities', arguments: {} });
+  check('capabilities', () => {
+    assert.notEqual(capabilities.isError, true);
+    assert.equal(payload(capabilities).transport, 'stdio');
+    assert.equal(payload(capabilities).sourceScanning, false);
+  });
+  const review = await client.callTool({ name: 'plan_migration', arguments: { reportId: 'reference-1' } });
+  check('registered-summary', () => {
+    assert.notEqual(review.isError, true);
+    assert.equal(payload(review).status, 'available');
+    assert.equal(payload(review).operations.groups, 1);
+    assert.equal(payload(review).executionAuthorized, false);
+    for (const marker of ['reference-private-source.js', 'Ed25519', root, snapshot.evidenceSha256]) {
+      assert.equal(JSON.stringify(review).includes(marker), false);
+    }
+  });
+  const missing = await client.callTool({ name: 'plan_migration', arguments: { reportId: 'not-registered' } });
+  check('unregistered-summary', () => {
+    assert.equal(missing.isError, true);
+    assert.equal(payload(missing).status, 'unavailable');
+    assert.equal(payload(missing).executionAuthorized, false);
+  });
+  await assert.rejects(client.callTool({ name: 'plan_migration', arguments: { reportId: '../plan.json' } }));
+  results.push('reject-path');
+  await assert.rejects(client.callTool({ name: 'scan_project', arguments: {} }));
+  results.push('reject-unimplemented-tool');
+  await client.ping();
+  results.push('ping-after-errors');
+  await client.close();
+  results.push('close');
+  const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
+    revision: process.env.GITHUB_SHA ?? null, checks: results, status: 'passed' };
+  await writeFile(output, JSON.stringify(evidence, null, 2) + '\n');
+  console.log(JSON.stringify(evidence));
+} finally {
+  await client.close();
+  await rm(root, { recursive: true, force: true });
+}

@@ -45,5 +45,9 @@
 <h2>Initial MCP trust boundary</h2>
 <p>The server accepts up to 256 newline-delimited frames per process, at most 16 KiB per input frame or serialized response. It processes sequentially and awaits stdout writes; oversized, incomplete or excessive input closes the transport with a fixed diagnostic. It does not implement cancellation, idle deadlines or a hard total runtime budget. JSON-RPC request IDs are echoed by protocol and must not contain secrets. The transport is not an OS sandbox or an authenticated remote interface. The operator must trust the client and workspace, and decide what summaries may be shared. A client can reconnect and repeat requests; session limits are not a global rate limiter.</p>
 <p lang="pt-BR">O servidor limita mensagens e respostas, processa sequencialmente e não aceita caminhos arbitrários. Não oferece isolamento do sistema operacional, autenticação remota ou limite global entre reconexões.</p>
+
+<h2>Reference dependency boundary</h2>
+<p>The official SDK is installed exclusively in the runner temporary directory with lifecycle scripts disabled. No SDK code or dependency is shipped in the CryptoBridge or Runtime archives. The reference uses synthetic data and local stdio; it does not open a network listener or contact a model provider. The first run records a resolved dependency lock for review, but transitive versions are not yet pinned in the repository. This is a test-only supply-chain limitation, not a production dependency.</p>
+<p lang="pt-BR">O SDK oficial fica restrito à validação, sem dependências de produção. A primeira resolução transitiva será registrada para posterior revisão.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

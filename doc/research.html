@@ -96,5 +96,9 @@
 <h2>Local MCP validation checkpoint</h2>
 <p>CI #1136 completed all thirteen validation jobs and package preview, preserving the Runtime at 11,888 archive bytes, 35,674 unpacked bytes, fourteen files and zero installed dependencies. At preparation time CI #1138 had twelve successful validation jobs, with Firefox pending; Node 24 passed 427/427 tests, Node 22 passed 424 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. The new stdio adapter adds six tests including real subprocess exchange, lifecycle, unauthorized requests, invalid UTF-8, fragmented frames and resource limits. Fresh CI and independent client interoperability are required.</p>
 <p lang="pt-BR">O Runtime permanece inalterado. O executor passou nos testes Node e a nova interface stdio possui seis testes ainda pendentes de CI.</p>
+
+<h2>Independent MCP client checkpoint</h2>
+<p>At preparation time CI #1138 had twelve successful validation jobs and Firefox remained pending. CI #1139 had eleven successful jobs; Firefox and macOS Node 24 were pending. Node 24 passed 433/433 tests, Node 22 passed 430 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. Local registry resolution failed with EAI_AGAIN, so the new official SDK reference is unexecuted locally and requires fresh CI. Its resolved dependency lock and successful reference evidence are retained as artifacts. Do not interpret an SDK version pin as a complete dependency lock or claim external client validation until the job passes.</p>
+<p lang="pt-BR">Os testes internos do MCP passaram no Node. A referência com o SDK oficial depende do novo CI; a resolução local do registro NPM falhou.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

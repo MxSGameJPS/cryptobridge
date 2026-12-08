@@ -679,3 +679,8 @@ CI #1137 had twelve successful validation jobs at preparation time, with Firefox
 ## Initial local MCP transport checkpoint (CB-13, CB-14)
 
 CI #1136 passed thirteen validation jobs and package preview, retaining 11,888 archive bytes, 35,674 unpacked bytes, fourteen files and zero installed Runtime dependencies. CI #1138 had twelve successful jobs at preparation time, Firefox pending, Node 24 427/427 and Node 22 424 passes with three skips; Node 24 replayed both Claude CLI/Bridge modes 23/23. The initial local stdio adapter exposes only capabilities and registered minimized migration summaries, with bounded UTF-8 frames, sequential dispatch, fixed errors and handshake revisions 2025-11-25 and 2025-06-18. Six tests await CI. No independent client interoperability, modern protocol revision, OS sandbox, cancellation or wider tool coverage is claimed. No original finding is closed solely by this addition.
+
+
+## Independent MCP SDK reference checkpoint (CB-14)
+
+CI #1138 had twelve successful jobs with Firefox pending; CI #1139 had eleven successful jobs, with Firefox and macOS Node 24 pending. Node 24 passed 433/433, Node 22 passed 430 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. Added the official SDK 1.25.3 isolated client reference and mandatory preview gate. Its transitive dependency lock is captured as an artifact but is not yet committed. Local npm registry resolution failed with EAI_AGAIN; fresh CI is required. This is not validation with final coding-agent clients or an independent security audit. No original finding disposition is closed by this addition.
