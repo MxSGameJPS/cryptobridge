@@ -1083,6 +1083,11 @@ function destructuredKeyGeneration(context, key, role) {
 
 function generatedKeyType(context, key, role, allowDerivation = true) {
   if (!key) return;
+  let wrappers = 0;
+  while (ts.isParenthesizedExpression(key)) {
+    if (++wrappers > 8) return;
+    key = key.expression;
+  }
   if (allowDerivation && role === 'publicKey') {
     const candidate = ts.isIdentifier(key) ? singleUseBuilder(context, key) : key;
     if (candidate && ts.isCallExpression(candidate) && !candidate.questionDotToken &&

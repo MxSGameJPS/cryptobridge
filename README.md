@@ -125,3 +125,5 @@ The scanner can follow one Node createPublicKey conversion from a supported, sta
 Null-digest signature attribution now accepts an explicit single-property key options object, directly or through a bounded local constant. Additional properties, computed names, getters, spreads and escaped objects remain unresolved. This covers source evidence rather than execution validity. CI #983 and #984 validated preceding revisions; the new extension awaits CI.
 
 Signature options now support the JavaScript shorthand form { key } when the underlying local value satisfies the existing bounded ownership and key-role checks. The checker resolves the value symbol rather than the property symbol. Mutable, shared and unknown values remain unresolved. The preceding revision passed CI #985 and #986; this extension awaits CI.
+
+Generated-key attribution now treats up to eight nested parentheses around a key expression as transparent syntax, retaining the existing role and ownership checks. Deeper expressions remain unresolved. CI #987 and #988 validated the preceding revisions; the new extension awaits CI.

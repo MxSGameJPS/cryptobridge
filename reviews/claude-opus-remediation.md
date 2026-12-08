@@ -322,3 +322,9 @@ CI #983 passed eleven jobs including packaging; #984 passed ten validation jobs.
 
 CI #985 passed eleven jobs including packaging; #986 passed ten validation jobs. Integrated `65d4edc` without force. The next revision resolves shorthand key properties using the TypeScript checker value symbol, retaining single-use and scope checks for aliases and destructured keys. Added positive and negative regressions; fresh CI required.
 
+
+
+## CB-02 transparent parenthesized key arguments
+
+CI #987 passed eleven jobs including packaging; #988 passed ten validation jobs. Integrated `e54412e` without force. The next revision unwraps up to eight parenthesized key argument expressions without relaxing ownership or role checks. Added positive and negative regressions, including the depth boundary. Fresh CI required.
+

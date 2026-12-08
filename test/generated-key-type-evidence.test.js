@@ -248,3 +248,27 @@ test('shorthand signature options reject ambiguous local evidence', () => {
     "sign(null, message, { key });"
   ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
 });
+
+
+test('parenthesized generated key arguments retain bounded evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const operation = calls("sign(null, message, ((generate('" + type + "').privateKey)));", 'sign')[0];
+    assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+    if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+  }
+  for (const size of ['512', '768', '1024']) {
+    const operation = calls("encapsulate((generate('ml-kem-" + size + "').publicKey));", 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  assert.equal(calls("const key = generate('ed25519').privateKey; sign(null, message, (key));", 'sign')[0].algorithm, 'Ed25519');
+});
+
+test('parentheses do not bypass generated key ownership or depth limits', () => {
+  for (const source of [
+    "sign(null, message, (generate('ed25519').publicKey));",
+    "sign(null, message, (externalKey));",
+    "const key = generate('ed25519').privateKey; escape(key); sign(null, message, (key));",
+    "sign(null, message, " + '('.repeat(9) + "generate('ed25519').privateKey" + ')'.repeat(9) + ");"
+  ]) assert.equal(calls(source, 'sign')[0].algorithm, null, source);
+});
