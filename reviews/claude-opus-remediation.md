@@ -729,3 +729,8 @@ CI #1193 passed all fifteen required jobs; revision 4520023b was integrated with
 ## Source worker resource reference (CB-13, CB-14)
 
 CI #1203 passed all sixteen jobs including main packaging; Runtime footprint remains unchanged. A checkout-only resource reference prepares four deterministic source fixtures, executes the actual registered scanner in fresh processes, checks bounded complete control results and records elapsed time and process peak RSS on Node 22 and 24. Measurements require CI; process peak RSS is not a worker-only measurement or hard limit. No original finding is closed by this checkpoint.
+
+
+## Conditional source MCP checkpoint (CB-13, CB-14)
+
+CI #1209 passed all fifteen required jobs; Node 22 passed 508 tests with three skips and zero failures. Revision 7f7c2092 was integrated without force. Conditional stdio source scanning uses explicit startup project grants, an ID-only schema, shared cancellation and a minimized result. Three transport regressions and five additional SDK checks per mode require fresh CI, including the resource reference. No original finding is closed. Real client validation, OS isolation, non-atomic filesystem checks and assisted installation remain open.
