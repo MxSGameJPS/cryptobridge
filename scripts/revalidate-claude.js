@@ -29,6 +29,44 @@ const tally = rows.reduce((m, row) => {
 console.log('Original Discovery verdicts:', JSON.stringify(tally));
 for (const row of rows) console.log(row.id, row.verdict, row.operations, row.lexical);
 
+const dispositions = new Map([
+  ['FN-06', ['PARTIAL(op-unresolved)', 'createCipheriv:3DES:review', ['3DES'], 'Historical expectation groups Triple DES under DES; preserve distinct families.']],
+  ['FN-36', ['FAIL(FN)', '-', ['3DES', 'RC4', 'Blowfish'], 'Historical expectation requests DES for Triple DES lexical evidence.']],
+  ['FP-01', ['FAIL(FP)', '-', ['RSA'], 'Retain comment evidence separately from static operations.']],
+  ['FP-02', ['FAIL(FP)', '-', ['RSA'], 'Retain string evidence without asserting a cryptographic operation.']],
+  ['FP-04', ['FAIL(FP)', '-', ['P-256', 'RSA', 'MD5'], 'Retain declaration-file lexical evidence with source role.']],
+  ['FP-05', ['FAIL(FP)', 'createHash:SHA-1:review', ['SHA-1'], 'Test code remains in default inventory; explicit test exclusion is available.']],
+  ['OK-24', ['PARTIAL(op-unresolved)', 'createHash:null:unknown', ['MD5'], 'Native ESM extensionless import remains unresolved; bundler-specific resolution is pending.']],
+  ['OK-28', ['FAIL(FN; lexical-only)', '-', ['MD5'], 'Malformed source retains lexical evidence without claiming a resolved semantic operation.']]
+]);
+const expectedIds = [
+  ...Array.from({ length: 38 }, (_, index) => 'FN-' + String(index + 1).padStart(2, '0')),
+  ...Array.from({ length: 5 }, (_, index) => 'FP-' + String(index + 1).padStart(2, '0')),
+  ...Array.from({ length: 28 }, (_, index) => 'OK-' + String(index + 1).padStart(2, '0'))
+];
+assert.deepEqual(rows.map(row => row.id).sort(), expectedIds.sort(), 'Original probe identities changed');
+const residuals = [];
+const unexpected = [];
+for (const row of rows) {
+  const expected = dispositions.get(row.id);
+  if (!expected) {
+    if (row.verdict !== 'PASS') unexpected.push({ id: row.id, verdict: row.verdict });
+    continue;
+  }
+  const [verdict, operations, lexical, reason] = expected;
+  const matches = row.verdict === verdict && row.operations === operations &&
+    JSON.stringify(row.lexical.split(',').sort()) === JSON.stringify([...lexical].sort()) &&
+    (row.id !== 'OK-28' || row.semanticSkipped === 'parse-error');
+  residuals.push({ ...row, reason, matches, ownerAcceptance: 'pending' });
+  if (!matches) unexpected.push({ id: row.id, verdict: row.verdict, reason: 'Residual evidence differs from documented disposition' });
+}
+await writeFile(join(out, 'discovery-dispositions.json'), JSON.stringify({
+  historicalTally: tally, residuals, unexpected,
+  note: 'Evidence regression check only. Original verdicts remain unchanged; owner acceptance is separate.'
+}, null, 2));
+assert.deepEqual(unexpected, [], 'Original probe evidence changed; review before accepting a new baseline');
+console.log('Discovery residual evidence verified:', residuals.length, '; original verdicts unchanged; owner acceptance pending.');
+
 const original = run('cli-bridge-probes.mjs');
 await writeFile(join(out, 'cli-bridge-original.json'), JSON.stringify(original, null, 2));
 const source = await readFile(join(dir, 'cli-bridge-probes.mjs'), 'utf8');

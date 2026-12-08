@@ -502,3 +502,9 @@ CI #1042 passed eleven jobs including packaging; #1043 passed ten validation job
 
 CI #1044 passed eleven jobs, including packaging. CI #1045 passed eight validation jobs and failed the Node 22 and Node 24 test lanes. The observed assertion expected investigative mode while invoking the default strict mode. Corrected the test to exercise both modes explicitly, plus scan and plan, and added a non-exhausted boundary control at 64 admissions. No production policy behavior was changed by the correction. The combined coverage changes remain outside main until fresh CI succeeds.
 
+
+
+## Original Discovery evidence disposition gate
+
+CI #1046 passed ten validation jobs after correcting the Guardian mode fixture, and `24bbe08` was integrated without force. Original Discovery results in CI #1046 remain 63 PASS, 2 PARTIAL, 6 FAIL. The eight residuals are FN-06/FN-36 (distinct DES and 3DES), FP-01/02/04/05 (retained contextual lexical and test evidence), OK-24 (native ESM extensionless import), and OK-28 (malformed source). The revalidation harness now checks exact original probe identities and the expected residual verdicts, operation summaries and lexical families, with parse-error evidence required for OK-28. Unexpected changes fail CI for review rather than silently modifying the baseline. The separately exported disposition artifact preserves historical verdicts and explicitly marks owner acceptance pending. This is not closure of all sixteen findings or certification. Fresh CI required.
+
