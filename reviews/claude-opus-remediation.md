@@ -406,3 +406,9 @@ CI #1011 passed eleven jobs including packaging. CI #1012 failed six jobs; the C
 
 The configuration advisory correction (CI #1013) was still running when this revision was prepared. Shared coverage classification now separates read/analysis failures from excluded or unsupported scope and configuration-only limitations across Guardian, CBOM, Migration and report comparison. Migration keeps its conservative incomplete flag and adds analysisIncomplete and scopeLimited. The existing Guardian missing-root-manifest exception and explicit exclusion semantics remain. CBOM now accounts for lexical skips. Added cross-consumer regressions. Integration requires successful CI for the combined revisions.
 
+
+
+## CB-02 local key factory returns
+
+The shared-coverage revision and its preceding main packaging run were still pending at preparation. This extension starts key-return provenance across a bounded local function boundary: a single-use const synchronous arrow factory, no parameters or arguments, and a direct expression or sole return statement. The returned key must independently satisfy generated-key role and exact-type evidence. Recursive factories, nested calls, effects, shared references and unknown returns remain unresolved. Added twelve positive and fourteen adversarial scenarios. Combined revisions require successful CI before integration.
+

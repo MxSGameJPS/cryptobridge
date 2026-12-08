@@ -1148,9 +1148,25 @@ function conditionalKeyAssignments(context, key) {
   return assignments;
 }
 
-function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3) {
+function localKeyFactoryReturn(context, expression) {
+  if (!expression || !ts.isCallExpression(expression) || expression.questionDotToken ||
+      expression.arguments.length !== 0 || !ts.isIdentifier(expression.expression)) return;
+  const factory = unwrapKeyExpression(singleUseBuilder(context, expression.expression));
+  if (!factory || !ts.isArrowFunction(factory) || factory.modifiers?.length ||
+      factory.parameters.length || factory.typeParameters?.length) return;
+  if (!ts.isBlock(factory.body)) return factory.body;
+  const statements = factory.body.statements;
+  if (statements.length === 1 && ts.isReturnStatement(statements[0])) return statements[0].expression;
+}
+
+function generatedKeyType(context, key, role, allowDerivation = true, conditionalDepth = 3, allowFactory = true) {
   key = unwrapKeyExpression(key);
   if (!key) return;
+  if (allowFactory) {
+    const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);
+    const returned = localKeyFactoryReturn(context, candidate);
+    if (returned) return generatedKeyType(context, returned, role, false, 0, false);
+  }
   if (conditionalDepth > 0) {
     const assignments = conditionalKeyAssignments(context, key);
     if (assignments) {
@@ -1174,7 +1190,7 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
         candidate.arguments.length === 1 && !ts.isSpreadElement(candidate.arguments[0])) {
       const binding = directBinding(context, candidate.expression);
       if (cryptoBinding(binding) && binding.method === 'createPublicKey') {
-        return generatedKeyType(context, candidate.arguments[0], 'privateKey', false, 0);
+        return generatedKeyType(context, candidate.arguments[0], 'privateKey', false, 0, false);
       }
     }
   }

@@ -478,3 +478,45 @@ test('conditional public key composition rejects unknown or incompatible derivat
   assert.equal(calls("sign(null, message, flag ? generate('ed25519').privateKey : createPublicKey(generate('ed25519').privateKey));", 'sign')[0].algorithm, null);
   assert.equal(calls("encapsulate(flag ? generate('ml-kem-512').publicKey : createPublicKey(generate('ml-kem-768').privateKey));", 'encapsulate')[0].algorithm, null);
 });
+
+
+test('single-use local synchronous arrow factories preserve generated key return evidence', () => {
+  for (const type of ['ed25519', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87']) {
+    const leaf = "generate('" + type + "').privateKey";
+    for (const body of [leaf, "{ return " + leaf + "; }"]) {
+      const source = "const make = () => " + body + "; sign(null, message, make());";
+      const operation = calls(source, 'sign')[0];
+      assert.equal(operation.algorithm, type === 'ed25519' ? 'Ed25519' : 'ML-DSA');
+      if (type !== 'ed25519') assert.equal(operation.parameters.parameterSetIdentifier, type.slice(-2));
+    }
+  }
+  for (const size of ['512', '768', '1024']) {
+    const source = "const make = () => generate('ml-kem-" + size + "').publicKey; const key = make(); encapsulate(key);";
+    const operation = calls(source, 'encapsulate')[0];
+    assert.equal(operation.algorithm, 'ML-KEM');
+    assert.equal(operation.parameters.parameterSetIdentifier, size);
+  }
+  const result = analyzeSource('fixture.ts', prefix + "const make = (): unknown => generate('ed25519').publicKey; verify(null, message, { key: make() }, signature);");
+  assert.equal(result.status, 'parsed');
+  assert.equal(result.operations.find(item => item.method === 'verify').algorithm, 'Ed25519');
+});
+
+test('local key factories reject mutable, shared, effectful and recursive helpers', () => {
+  const leaf = "generate('ed25519').privateKey";
+  for (const source of [
+    "let make = () => " + leaf + "; sign(null, message, make());",
+    "const make = async () => " + leaf + "; sign(null, message, make());",
+    "const make = () => { effect(); return " + leaf + "; }; sign(null, message, make());",
+    "const make = () => externalKey; sign(null, message, make());",
+    "const make = () => generate('ed25519').publicKey; sign(null, message, make());",
+    "const make = () => " + leaf + "; escape(make); sign(null, message, make());",
+    "const make = () => " + leaf + "; sign(null, message, make()); sign(null, message, make());",
+    "const make = () => " + leaf + "; sign(null, message, make?.());",
+    "const make = (x) => " + leaf + "; sign(null, message, make(1));",
+    "const make = () => " + leaf + "; sign(null, message, make(1));",
+    "const make = () => make(); sign(null, message, make());",
+    "const inner = () => " + leaf + "; const make = () => inner(); sign(null, message, make());",
+    "const make = () => flag ? " + leaf + " : " + leaf + "; sign(null, message, make());",
+    "const make = () => " + leaf + "; function f(make) { sign(null, message, make()); }"
+  ]) assert.ok(calls(source, 'sign').every(item => item.algorithm === null), source);
+});
