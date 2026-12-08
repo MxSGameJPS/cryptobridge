@@ -151,6 +151,7 @@ export function toCbom(report, options = {}) {
         { name: 'cryptobridge:possible-algorithm-counts', value: JSON.stringify(Object.fromEntries([...possibleCounts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) },
         { name: 'cryptobridge:partial-alternative-operations', value: String(partiallyKnown) }
       ] : []),
+      ...(coverage.publicSpkiLimited ? [{ name: 'cryptobridge:analysis-limit', value: 'public-spki' }] : []),
       { name: 'cryptobridge:coverage', value: !coverage.analysisIncomplete &&
         Array.isArray(report.skipped) && Array.isArray(report.semanticSkipped) &&
         Array.isArray(report.inventory?.warnings)

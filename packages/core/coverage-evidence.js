@@ -7,10 +7,14 @@ export function coverageEvidence(report, { ignoreMissingRootManifest = false } =
   const unreviewedExclusion = exclusions.some(item => ['generated-directory', 'symbolic-link'].includes(item.reason));
   const inventoryWarning = report.inventory?.warnings?.some(warning =>
     !ignoreMissingRootManifest || warning !== 'No root package.json');
-  const analysisIncomplete = Boolean(!report.coverage || report.coverage.truncated !== false ||
+  const resolver = report.coverage?.resolver;
+  const publicSpkiLimited = ['publicSpkiContextLimitHits', 'publicSpkiScanLimitHits'].some(name =>
+    resolver && Object.hasOwn(resolver, name) && resolver[name] !== 0);
+  const analysisIncomplete = Boolean(publicSpkiLimited || !report.coverage || report.coverage.truncated !== false ||
     report.skipped?.length || report.semanticSkipped?.length || report.lexicalSkipped?.length || inventoryWarning);
   return {
     analysisIncomplete,
+    publicSpkiLimited,
     configurationScope,
     unsupportedSource,
     excludedScope,

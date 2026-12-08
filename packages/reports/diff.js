@@ -67,6 +67,7 @@ export function compareReports(before, after) {
     if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.excludedScope) {
       warnings.push(label + ' report has incomplete or unknown coverage');
     }
+    if (coverage.publicSpkiLimited) warnings.push(label + ' report reached a public SPKI analysis limit');
     if (coverage.configurationScope) {
       scopeWarnings.push(label + ' report includes configuration files without full semantic analysis');
     }

@@ -490,3 +490,9 @@ CI #1038 passed eleven jobs including packaging; #1039 passed ten validation job
 
 CI #1040 passed eleven jobs including packaging; #1041 passed ten validation jobs. Integrated `a241690` without force. The new scan-local memo avoids repeated SPKI classification for identical encoded literals, including unknown results. It uses a SHA-256 digest over the encoding and exact UTF-16 code units, retains only the digest and classified type, and caps entries at 256 with FIFO eviction. The 64-context and 4,096-scan admission limits remain unchanged and apply before memo lookup; no cross-scan reuse or material in statistics. Added parser invocation and memo hit counters, regression tests for eviction, encoding separation and unknown results, and workload assertions. The identical 1,536 admitted literals in each benchmark are expected to require one classifier invocation rather than 1,536. Actual elapsed-time and RSS improvements remain unmeasured until CI runs. Fresh CI required.
 
+
+
+## CB-08 / CB-11 SPKI budget coverage propagation
+
+CI #1042 passed eleven jobs including packaging; #1043 passed ten validation jobs. Integrated `0ab3354` without force. CI #1043 confirmed one classifier invocation and 1,535 memo hits for each repeated-literal workload. Valid literals took 143.53 ms and malformed literals 141.39 ms; CI #1041 recorded 266.49 and 190.30 ms respectively. Different shared runners preclude attributing the entire timing difference to memoization. Exhausted SPKI attribution budgets now make shared coverage incomplete, including in investigative Guardian mode. CBOM exports a fixed analysis-limit property and diff emits a specific warning. Existing absent or zero counters remain compatible; invalid present counters are treated conservatively. Operation counts and scan truncation semantics remain unchanged. Added cross-consumer and CLI regressions. Fresh CI required.
+

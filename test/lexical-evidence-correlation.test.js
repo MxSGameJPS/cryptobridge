@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from 'node:crypto';
+import { toCbomXml } from '../packages/reports/cbom-xml.js';
 import { toCbom } from '../packages/reports/cbom.js';
 import { coverageEvidence } from '../packages/core/coverage-evidence.js';
 import { compareReports } from '../packages/reports/diff.js';
@@ -170,4 +172,72 @@ test('coverage classification preserves analysis failures separately from limite
   }
   assert.equal(coverageEvidence({ ...base, inventory: { warnings: ['No root package.json'] } }, { ignoreMissingRootManifest: true }).analysisIncomplete, false);
   assert.equal(coverageEvidence({ ...base, inventory: { warnings: ['No root package.json', 'other warning'] } }, { ignoreMissingRootManifest: true }).analysisIncomplete, true);
+});
+
+
+test('SPKI admission limits make report coverage incomplete even when all operations were inventoried', () => {
+  const base = { schemaVersion: '1.1', coverage: { truncated: false }, skipped: [], semanticSkipped: [], lexicalSkipped: [], inventory: { warnings: [] }, findings: [], operations: [] };
+  for (const resolver of [
+    { publicSpkiContextLimitHits: 1, publicSpkiScanLimitHits: 0 },
+    { publicSpkiContextLimitHits: 0, publicSpkiScanLimitHits: 1 },
+    { publicSpkiContextLimitHits: -1 },
+    { publicSpkiScanLimitHits: '0' },
+    { publicSpkiContextLimitHits: null }
+  ]) {
+    const report = { ...base, coverage: { truncated: false, resolver } };
+    assert.equal(coverageEvidence(report).publicSpkiLimited, true);
+    assert.equal(migrationWorklist(report).analysisIncomplete, true);
+    const properties = toCbom(report).properties;
+    assert.equal(properties.find(item => item.name === 'cryptobridge:coverage').value, 'incomplete or unknown');
+    assert.equal(properties.find(item => item.name === 'cryptobridge:analysis-limit').value, 'public-spki');
+    assert.ok(toCbomXml(report).includes('public-spki'));
+    assert.deepEqual(compareReports(base, report).warnings, [
+      'after report has incomplete or unknown coverage',
+      'after report reached a public SPKI analysis limit'
+    ]);
+  }
+  for (const resolver of [{}, { publicSpkiContextLimitHits: 0, publicSpkiScanLimitHits: 0 }]) {
+    const report = { ...base, coverage: { truncated: false, resolver } };
+    assert.equal(coverageEvidence(report).analysisIncomplete, false);
+    assert.equal(coverageEvidence(report).publicSpkiLimited, false);
+    assert.deepEqual(compareReports(base, report).warnings, []);
+    assert.ok(!toCbom(report).properties.some(item => item.name === 'cryptobridge:analysis-limit'));
+  }
+});
+
+test('Guardian investigative mode cannot clear a scan with exhausted SPKI attribution budget', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-spki-coverage-'));
+  const run = promisify(execFile);
+  const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  const policy = join(root, 'policy.json');
+  try {
+    await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'fixture', version: '1.0.0', type: 'module' }));
+    await writeFile(policy, JSON.stringify({ version: 'spki-coverage-test', statuses: {} }));
+    const { publicKey } = generateKeyPairSync('ed25519');
+    const literal = JSON.stringify(publicKey.export({ format: 'pem', type: 'spki' }));
+    await writeFile(join(root, 'keys.mjs'), "import { createPublicKey } from 'node:crypto';\n" +
+      ("createPublicKey(" + literal + ");\n").repeat(65));
+    for (const command of ['check', 'scan', 'plan']) {
+      let report;
+      try {
+        await run(process.execPath, [cli, command, root, '--policy', policy]);
+        assert.fail('expected incomplete analysis');
+      } catch (error) {
+        assert.equal(error.code, 2, error.stderr || error.message);
+        report = JSON.parse(error.stdout);
+      }
+      assert.equal(report.operations.length, 65);
+      assert.equal(report.operations.filter(item => item.algorithm === null).length, 1);
+      assert.equal(report.coverage.truncated, false);
+      assert.equal(report.coverage.resolver.publicSpkiContextLimitHits, 1);
+      if (command === 'check') {
+        assert.equal(report.check.mode, 'investigative');
+        assert.equal(report.check.incomplete, true);
+        assert.equal(report.check.outcome, 'inconclusive');
+      }
+      if (command === 'plan') assert.equal(report.worklist.analysisIncomplete, true);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
