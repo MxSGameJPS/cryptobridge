@@ -598,3 +598,29 @@ Zero-argument local providers may now inherit literal-return methods across a cl
 
 
 Configured local providers now support inherited constructors and explicit super calls that forward each required argument exactly once, including reordered arguments. The selected reader may be inherited or declared in the concrete class; a native private field must be read in its declaring class. The provider graph uses the same complete reference accounting as literal hierarchies, while field and constructor validation reuse the existing constructor resolver. Up to four ancestors, eight constructor parameters, 64 graph classes and two final string candidates remain supported. Duplicate member names across configured hierarchies, derived fields, arbitrary constructor bodies, dynamic values and unaccounted class references remain unresolved. CI is pending for this extension.
+
+
+## CLI and Bridge evidence reconciliation — 8 December 2026
+
+Revision ed4abcf08133f2e351a2acaf979b1aa461398a7d, CI #1121: the Node 24 log reproduces 63 Discovery passes, two partial results and six historical failures, with all eight residual evidence comparisons matching. Both adapted CLI/Bridge runs emitted the 23 original identifiers. Nine validation jobs completed successfully; macOS Node 24 and main packaging were not complete when inspected. The CLI/Bridge replay formerly checked the row count without checking every outcome. The new comparator requires 23 matching results per mode and writes per-mode comparison artifacts. Fresh CI is required. B-06 now isolates constructor rejection from subsequent operations. Original reports, probes and scores remain unchanged.
+
+| Finding | Current evidence and residual disposition |
+|---|---|
+| CB-01 | Bounded receiver and class-flow evidence; original Discovery replay unchanged. Dynamic receivers and open references remain unresolved. |
+| CB-02 | Native operations, key provenance and static parameter evidence expanded; unsupported APIs, formats and private material handling remain open. |
+| CB-03 | Exact JOSE identity, compound-suite components and allowlist roles now survive reporting; broader JOSE and dynamic builders remain open. |
+| CB-04 | G-05 distinguishes strict exit 2 from investigative exit 0; G-06 is inconclusive in both. Incomplete coverage remains conservative. |
+| CB-05 | G-00–04 and G-07–11 verify current blocked precedence and diagnostic codes; G-11 is a non-gate scan failure. |
+| CB-06 | Restricted component extraction and explicit re-export resolution expanded; framework-specific resolution and dynamic templates remain open. |
+| CB-07 | Lexical roles, escaped literals and correlation retained; eight historical discrepancies require owner disposition, not score rewriting. |
+| CB-08 | Bounded scan, SPKI admission accounting and subprocess limits; hard OS memory isolation and comparable performance studies remain open. |
+| CB-09 | Gated provider contract, encoding and context probes; B-01 is not a same-signature low-S experiment. Browser providers, key lifecycle and protocol trust remain open. |
+| CB-10 | G-12/G-13 verify policy expressibility and override behavior; G-12 does not test an actual DES operation. Broader rules remain open. |
+| CB-11 | CBOM retains static parameters, suite identity and role; unknown values and target component identity are not invented. |
+| CB-12 | Manifest evidence and partial lockfile graphs retained; full peer/workspace and additional format resolution remain open. |
+| CB-13 | Windows/macOS focused filesystem matrix and sanitized G-11; portable traversal remains non-atomic, isolated snapshots pending. |
+| CB-14 | Pinned reference vectors, original probes and outcome regression checks; coverage-guided fuzzing and wider operation coverage remain open. |
+| CB-15 | Pinned schema validation and locked validator; broader external consumer interoperability remains open. |
+| CB-16 | Apache-2.0 and private preview archives; final provenance review and explicit publication authorization remain outstanding. |
+
+This reconciliation updates the evidence context, not the four validated-within-scope and twelve partial historical classifications. No finding is marked finally closed. The new 46 comparisons are planned acceptance checks, not a reported CI result.

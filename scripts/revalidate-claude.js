@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
+import { compareCliBridge } from './claude-cli-bridge-check.js';
 
 const out = process.argv[2];
 if (!out) throw new Error('Supply evidence output directory');
@@ -74,23 +75,41 @@ const marker = "  const b = createBridge({ allowedSuites: ['ed25519'], provider:
 const end = source.indexOf('\n}', source.indexOf(marker));
 assert.ok(source.includes(marker) && end >= 0);
 const start = source.indexOf(marker);
-const adapted = source.slice(0, start) + '  try {\n' + source.slice(start, end) +
-  "\n  } catch (error) { log('B-06', 'incomplete custom provider', 'rejected: ' + error.message, 'rejected at construction'); }" + source.slice(end);
+const adapted = source.slice(0, start) + [
+  '  let accepted = false;',
+  '  try {',
+  "    createBridge({ allowedSuites: ['ed25519'], provider: evil });",
+  '    accepted = true;',
+  '  } catch (error) {',
+  '    if (!(error instanceof TypeError)) throw error;',
+  "    log('B-06', 'incomplete custom provider', 'rejected: ' + error.message, 'rejected at construction');",
+  '  }',
+  "  if (accepted) log('B-06', 'incomplete custom provider', 'accepted at construction', 'rejected at construction');"
+].join('\n') + source.slice(end);
+const replayPrefix = 'CRYPTOBRIDGE_REPLAY_ROWS ';
+const structured = adapted + "\nconsole.log('CRYPTOBRIDGE_REPLAY_ROWS ' + JSON.stringify(out));\n";
 const gateMarker = "[cli, 'check', dir, '--policy', examplePolicy]";
-assert.ok(adapted.includes(gateMarker));
+assert.ok(structured.includes(gateMarker));
 const temporary = '.revalidation-' + process.pid + '.mjs';
 try {
   for (const [mode, script] of [
-    ['investigative', adapted.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--investigative']")],
-    ['strict', adapted.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--strict']")]
+    ['investigative', structured.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--investigative']")],
+    ['strict', structured.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--strict']")]
   ]) {
     await writeFile(join(dir, temporary), script, { flag: 'wx' });
     const result = run(temporary);
     await rm(join(dir, temporary));
     await writeFile(join(out, 'cli-bridge-' + mode + '.json'), JSON.stringify(result, null, 2));
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout.split('\n').filter(line => /^\| [GB]-\d\d /.test(line)).length, 23);
-    console.log(mode + ':\n' + result.stdout);
+    const lines = result.stdout.split('\n');
+    const evidence = lines.filter(line => line.startsWith(replayPrefix));
+    assert.equal(evidence.length, 1, 'Expected one structured replay record');
+    const report = compareCliBridge(JSON.parse(evidence[0].slice(replayPrefix.length)), mode);
+    await writeFile(join(out, 'cli-bridge-comparisons-' + mode + '.json'), JSON.stringify(report, null, 2));
+    console.log(mode + ':\n' + lines.filter(line => !line.startsWith(replayPrefix)).join('\n'));
+    console.log('CLI/Bridge comparisons:', report.comparisons.filter(row => row.passed).length, '/', report.comparisons.length);
+    assert.equal(report.passed, true, 'CLI/Bridge replay differs from documented expectations: ' +
+      JSON.stringify({ failed: report.comparisons.filter(row => !row.passed), unexpectedIds: report.unexpectedIds }));
   }
 } finally {
   await rm(join(dir, temporary), { force: true });

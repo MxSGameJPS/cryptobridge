@@ -247,3 +247,6 @@ Zero-argument local providers may now inherit literal-return methods across a cl
 
 
 Configured local providers now support inherited constructors and explicit super calls that forward each required argument exactly once, including reordered arguments. The selected reader may be inherited or declared in the concrete class; a native private field must be read in its declaring class. The provider graph uses the same complete reference accounting as literal hierarchies, while field and constructor validation reuse the existing constructor resolver. Up to four ancestors, eight constructor parameters, 64 graph classes and two final string candidates remain supported. Duplicate member names across configured hierarchies, derived fields, arbitrary constructor bodies, dynamic values and unaccounted class references remain unresolved. CI is pending for this extension.
+
+
+The original Claude CLI and Bridge replay now compares 23 probe outcomes in each explicit gate mode and writes structured comparison evidence. Missing, duplicate, unexpected or changed outcomes fail the replay. The original probes are preserved; adapted behavior and limitations are documented in [research](doc/research.html#claude-cli-bridge-replay). Validation of the new checker is pending CI; no independent audit or finding closure is implied.
