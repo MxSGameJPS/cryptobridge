@@ -1,5 +1,7 @@
 import manifest from '../../package.json' with { type: 'json' };
 
+import { inspectModernParams, modernVersion, modernVersionError, modernDiscovery, modernResult } from './modern.js';
+
 const versions = ['2025-11-25', '2025-06-18'];
 const reportId = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const tools = [
@@ -55,6 +57,7 @@ function noArgs(params) {
 
 export function createReportProtocol(executor) {
   let state = 'new';
+  let era;
   const ids = new Set();
   return async function dispatch(message, signal) {
     if (!object(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
@@ -69,10 +72,27 @@ export function createReportProtocol(executor) {
     if (ids.has(id) || ids.size >= 256) return rpcError(id, -32600);
     ids.add(id);
     if (signal?.aborted && method === 'tools/call' && params?.name === 'plan_migration') return undefined;
+    const modernEnvelope = object(params?._meta) && Object.keys(params._meta)
+      .some(key => ['io.modelcontextprotocol/protocolVersion', 'io.modelcontextprotocol/clientCapabilities',
+        'io.modelcontextprotocol/clientInfo'].includes(key));
+    if (era === 'modern' || modernEnvelope || method === 'server/discover') {
+      if (era === 'legacy') return rpcError(id, -32600);
+      const envelope = inspectModernParams(params);
+      if (envelope.status === 'invalid') return rpcError(id, -32602);
+      if (envelope.status === 'unsupported') return modernVersionError(id, envelope.requested);
+      if (method === 'server/discover') {
+        return noArgs(params) ? modernDiscovery(id, manifest.version) : rpcError(id, -32602);
+      }
+      if (method === 'initialize' || method === 'ping') return rpcError(id, -32601);
+      era = 'modern';
+      const response = await dispatchTool(id, method, params, signal, true);
+      return response?.result ? modernResult(id, response.result, manifest.version) : response;
+    }
     if (method === 'ping') return noArgs(params) ? success(id, {}) : rpcError(id, -32602);
     if (method === 'initialize') {
       if (state !== 'new') return rpcError(id, -32600);
       if (!initParams(params)) return rpcError(id, -32602);
+      era = 'legacy';
       state = 'initializing';
       return success(id, {
         protocolVersion: versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0],
@@ -81,13 +101,19 @@ export function createReportProtocol(executor) {
       });
     }
     if (state !== 'ready') return rpcError(id, -32000);
-    if (method === 'tools/list') return noArgs(params) ? success(id, { tools }) : rpcError(id, -32602);
+    return dispatchTool(id, method, params, signal, false);
+  };
+
+  async function dispatchTool(id, method, params, signal, modern) {
+    if (method === 'tools/list') return noArgs(params)
+      ? success(id, modern ? { tools, ttlMs: 0, cacheScope: 'private' } : { tools })
+      : rpcError(id, -32602);
     if (method !== 'tools/call') return rpcError(id, -32601);
     if (!allowedKeys(params, ['name', 'arguments', '_meta']) || typeof params.name !== 'string') return rpcError(id, -32602);
     const args = params.arguments === undefined ? {} : params.arguments;
     if (params.name === 'get_capabilities') {
       if (!allowedKeys(args, [])) return rpcError(id, -32602);
-      return textResult(id, { transport: 'stdio', protocolVersions: versions, reportSummaries: true,
+      return textResult(id, { transport: 'stdio', protocolVersions: modern ? [modernVersion, ...versions] : versions, reportSummaries: true,
         sourceScanning: false, policyEditing: false, approvalRequired: true, executionAuthorized: false });
     }
     if (params.name !== 'plan_migration' || !allowedKeys(args, ['reportId']) ||
@@ -100,5 +126,5 @@ export function createReportProtocol(executor) {
       if (signal?.aborted) return undefined;
       return rpcError(id, -32603);
     }
-  };
+  }
 }

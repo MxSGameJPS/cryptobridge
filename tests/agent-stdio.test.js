@@ -201,3 +201,22 @@ test('session deadline interrupts a stalled output write', async () => {
   await assert.rejects(running, /Session deadline/);
   assert.equal(output.destroyed, true);
 });
+
+test('real stdio modern discovery and registered summaries retain privacy and legacy isolation', async t => {
+  const root = await fixture(t);
+  const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+    'io.modelcontextprotocol/clientCapabilities': {} };
+  const modern = (id, method, args = {}) => rpc(id, method, { ...args, _meta: meta });
+  const result = run(root, lines([modern(1, 'server/discover'), modern(2, 'tools/list'),
+    modern(3, 'tools/call', { name: 'plan_migration', arguments: { reportId: 'review-1' } }),
+    rpc(4, 'tools/list'), init( '2025-11-25')]));
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.messages[0].result.resultType, 'complete');
+  assert.equal(result.messages[1].result.tools.length, 2);
+  assert.equal(decode(result.messages[2]).status, 'available');
+  assert.equal(decode(result.messages[2]).executionAuthorized, false);
+  assert.equal(result.messages[3].error.code, -32602);
+  assert.equal(result.messages[4].error.code, -32600);
+  assert.equal(result.stdout.includes('private-marker'), false);
+  assert.equal(result.stdout.includes(root), false);
+});

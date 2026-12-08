@@ -292,3 +292,5 @@ CI #1141's isolated official MCP SDK 1.25.3 job passed all nine checks on Node v
 
 
 CI #1144 passed all fourteen required jobs, including 439 Node 24 passes, 436 Node 22 passes with three skips, and nine official SDK checks. The session lifecycle revision was integrated without force. The reference SDK lock from artifact 16192239212 is now committed byte-for-byte; CI uses npm ci, verifies the lock digest before and after installation, and reports the digest and resolved package count. CI #1147 subsequently passed all fourteen required validation jobs, including the locked SDK reference. Revision 6ce4d16d was fast-forwarded to main; main package preview requires separate validation. The reference remains test-only and is not a dependency audit.
+
+The local MCP experimental dual-era dispatcher now accepts 2026-07-28 discovery and the two existing read-only tools with per-request metadata. Legacy initialization remains available. The new dispatcher and subprocess tests require CI, and independent SDK v2 interoperability remains open. See [agent integration](doc/agents.html).
