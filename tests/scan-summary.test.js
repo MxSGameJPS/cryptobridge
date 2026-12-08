@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openScope } from '../packages/core/read-source.js';
 import { scanRestricted } from '../packages/scanner/scan.js';
-import { summarizeRestrictedScan } from '../packages/agents/scan-summary.js';
+import { summarizeRestrictedScan, validateScanSummary } from '../packages/agents/scan-summary.js';
 import { unavailable } from '../packages/agents/workspace.js';
 
 function fixture() {
@@ -113,4 +113,52 @@ test('actual restricted scan is projected without filenames or raw evidence', as
   assert.ok(result.coverage.excludedEntries > 0);
   assert.equal(JSON.stringify(result).includes('secret-marker'), false);
   assert.equal(JSON.stringify(result).includes('SHA-256'), false);
+});
+
+
+test('parent boundary accepts only the exact minimized source contract', () => {
+  const summary = summarizeRestrictedScan(fixture());
+  assert.equal(summary.status, 'available');
+  assert.deepEqual(validateScanSummary(JSON.parse(JSON.stringify(summary))), summary);
+  assert.deepEqual(validateScanSummary(unavailable()), unavailable());
+  const variants = [
+    { ...summary, raw: 'secret-marker' },
+    { ...summary, outcome: 'safe' },
+    { ...summary, policyEvaluated: true },
+    { ...summary, sourceSnapshotAuthenticated: true },
+    { ...summary, approvalRequired: false },
+    { ...summary, executionAuthorized: true },
+    { ...summary, counts: { ...summary.counts, source: 'secret-marker' } },
+    { ...summary, counts: { ...summary.counts, staticOperations: 2049 } },
+    { ...summary, counts: { ...summary.counts, unresolvedOperations: 3 } },
+    { ...summary, counts: { ...summary.counts, lexicalIndicators: 'secret-marker' } },
+    { ...summary, coverage: { ...summary.coverage, filename: 'secret-marker' } },
+    { ...summary, coverage: { ...summary.coverage, filesParsed: 3 } },
+    { ...summary, coverage: { ...summary.coverage, analysisIncomplete: false } },
+    { ...summary, coverage: { ...summary.coverage, scopeLimited: false } },
+    { ...summary, coverage: { ...summary.coverage, truncated: 1 } },
+    { ...summary, coverage: { ...summary.coverage, skippedEntries: 2050 } },
+    { ...summary, coverage: null },
+    { ...summary, counts: [] },
+    JSON.parse(JSON.stringify(summary).replace('"schemaVersion"', '"__proto__":{},"schemaVersion"'))
+  ];
+  for (const value of variants) {
+    assert.deepEqual(validateScanSummary(value), unavailable());
+  }
+});
+
+test('missing fields in the source response never pass the parent boundary', () => {
+  const summary = summarizeRestrictedScan(fixture());
+  for (const key of Object.keys(summary)) {
+    const value = structuredClone(summary);
+    delete value[key];
+    assert.deepEqual(validateScanSummary(value), unavailable());
+  }
+  for (const section of ['counts', 'coverage']) {
+    for (const key of Object.keys(summary[section])) {
+      const value = structuredClone(summary);
+      delete value[section][key];
+      assert.deepEqual(validateScanSummary(value), unavailable());
+    }
+  }
 });
