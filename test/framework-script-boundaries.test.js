@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { standaloneScript } from '../packages/scanner/markup.js';
 import { scan } from '../packages/scanner/index.js';
 
@@ -37,7 +39,7 @@ test('declines ambiguous scripts, active templates and unsupported markup rather
     ['app.vue', script + '<template>' + '<br>'.repeat(4097) + '</template>'],
     ['app.vue', '<script src="./external.js"></script>'],
     ['app.svelte', script + '<p>{value}</p>'],
-    ['app.svelte', script + '<style>p { color: red }</style>'],
+    ['app.svelte', script + '<style lang="scss">p { color: red }</style>'],
     ['app.svelte', '<script context="module">' + call + '</script>' + script],
     ['app.astro', '---\n' + call + '\n---\n<div>{value}</div>'],
     ['app.astro', '---\n' + call + '\n---\n<script>other()</script>'],
@@ -114,6 +116,78 @@ test('static framework attribute evidence remains partial and keeps original loc
     assert.deepEqual(report.operations.map(item => [item.file, item.line, item.column, item.algorithm]), [
       ['App.vue', 3, 1, 'MD5']
     ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+
+test('extracts a single script with one bounded trailing style block', () => {
+  const script = '<script setup lang="ts">\r\n' + call + '\r\n</script>';
+  const template = '<template><p class="status">Ready</p></template>';
+  for (const [file, source] of [
+    ['app.vue', template + '\r\n' + script + '\r\n<style scoped>\r\n.status { color: red; }\r\n</style>'],
+    ['app.vue', script + '\n' + template + '\n<style>p { color: red }</style>'],
+    ['app.vue', script + '<style scoped>p { color: red }</style>'],
+    ['app.svelte', '<script>\n' + call + '\n</script><p class="status">Ready</p><style>.status { color: red }</style>'],
+    ['app.svelte', '<script>' + call + '</script><style>p { color: red }</style>']
+  ]) {
+    const extracted = standaloneScript(file, source);
+    assert.equal(extracted.length, source.length, file);
+    assert.equal(extracted.indexOf(call), source.indexOf(call), file);
+    assert.equal(extracted.trim(), call, file);
+    assert.deepEqual(extracted.match(/[\r\n]/g), source.match(/[\r\n]/g), file);
+  }
+});
+
+test('rejects ambiguous or unsupported style boundaries', () => {
+  const script = '<script>' + call + '</script>';
+  const style = '<style>p { color: red }</style>';
+  for (const [file, source] of [
+    ['app.vue', style + script],
+    ['app.vue', script + style + style],
+    ['app.vue', script + '<style src="./external.css"></style>'],
+    ['app.vue', script + '<style lang="scss">p { color: red }</style>'],
+    ['app.vue', script + '<style module>p { color: red }</style>'],
+    ['app.vue', script + '<style scoped scoped>p { color: red }</style>'],
+    ['app.vue', script + '<style>p { color: red }'],
+    ['app.vue', script + '<style>/* <script>other()</script> */</style>'],
+    ['app.vue', script + '<style>p > a { color: red }</style>'],
+    ['app.vue', script + '<style>' + 'x'.repeat(65537) + '</style>'],
+    ['app.vue', script + '<template><div>' + style + '</div></template>'],
+    ['app.vue', script + '<template><div>{{ value }}</div></template>' + style],
+    ['app.vue', script + style + '<template><div>Text</div></template>'],
+    ['app.svelte', script + '<style scoped>p { color: red }</style>'],
+    ['app.svelte', script + '<p>{value}</p>' + style],
+    ['app.svelte', script + '<div>' + style + '</div>'],
+    ['index.html', script + style],
+    ['app.astro', '---\n' + call + '\n---\n' + style]
+  ]) assert.equal(standaloneScript(file, source), undefined, file + ': ' + source.slice(0, 100));
+});
+
+test('Guardian preserves incomplete coverage and blocked-operation precedence with trailing styles', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-style-gate-'));
+  const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  const policy = fileURLToPath(new URL('../policies/example.json', import.meta.url));
+  try {
+    await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'style-fixture', version: '1.0.0', private: true }));
+    for (const [algorithm, expected] of [['sha384', 2], ['md5', 1]]) {
+      await writeFile(join(root, 'App.vue'), '<template><p>Ready</p></template>\n<script>\n' +
+        "require('node:crypto').createHash('" + algorithm + "');\n</script>\n<style scoped>p { color: red }</style>");
+      for (const mode of ['--strict', '--investigative']) {
+        const result = spawnSync(process.execPath, [cli, 'check', root, '--policy', policy, mode], {
+          encoding: 'utf8', timeout: 30000
+        });
+        assert.equal(result.error, undefined);
+        assert.equal(result.status, expected, result.stderr);
+        const report = JSON.parse(result.stdout);
+        assert.equal(report.coverage.unsupportedSources, 1);
+        assert.equal(report.check.incomplete, true);
+        assert.equal(report.check.outcome, expected === 1 ? 'blocked' : 'inconclusive');
+        assert.equal(report.operations.length, 1);
+        assert.equal(report.operations[0].line, 3);
+      }
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }

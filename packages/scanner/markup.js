@@ -61,6 +61,16 @@ function passiveTemplate(source) {
   return Boolean(template && passiveMarkup(template[1]));
 }
 
+function withoutTrailingStyle(file, suffix) {
+  const pattern = /\.vue$/i.test(file)
+    ? /<style(?:[ \t]+scoped)?[ \t]*>[^<>\x00]{0,65536}<\/style[ \t]*>\s*$/
+    : /\.svelte$/i.test(file)
+      ? /<style[ \t]*>[^<>\x00]{0,65536}<\/style[ \t]*>\s*$/
+      : null;
+  const match = pattern?.exec(suffix);
+  return match ? suffix.slice(0, match.index) : suffix;
+}
+
 export function standaloneScript(file, source) {
   if (/\.astro$/i.test(file)) {
     const opening = /^---[ \t]*\r?\n/.exec(source);
@@ -85,7 +95,7 @@ export function standaloneScript(file, source) {
   const end = closing.exec(source);
   if (!end) return;
   const prefix = source.slice(0, opening.index);
-  const suffix = source.slice(closing.lastIndex);
+  const suffix = withoutTrailingStyle(file, source.slice(closing.lastIndex));
   const body = source.slice(start, end.index);
   if (/<\/?script\b/i.test(body)) return;
   if (prefix.trim() || suffix.trim()) {
