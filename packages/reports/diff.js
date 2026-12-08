@@ -57,19 +57,24 @@ export function compareReports(before, after) {
     throw new Error('Both reports must use schema 1.1');
   }
   const warnings = [];
+  const scopeWarnings = [];
   if (before.policyVersion !== after.policyVersion || before.policySha256 !== after.policySha256 ||
       before.policyBaseVersion !== after.policyBaseVersion) warnings.push('Policy differs between reports');
   if (before.scannerVersion !== after.scannerVersion) warnings.push('Scanner version differs between reports');
   for (const [label, report] of [['before', before], ['after', after]]) {
     if (!report.coverage || report.coverage.truncated || report.skipped?.length ||
         report.semanticSkipped?.length || report.lexicalSkipped?.length ||
-        report.inventory?.warnings?.length || report.unsupportedFiles?.length ||
+        report.inventory?.warnings?.length || report.unsupportedFiles?.some(item => item.kind !== 'configuration') ||
         report.scopeExclusions?.some(item => item.reason !== 'infrastructure')) {
       warnings.push(label + ' report has incomplete or unknown coverage');
+    }
+    if (report.unsupportedFiles?.some(item => item.kind === 'configuration')) {
+      scopeWarnings.push(label + ' report includes configuration files without full semantic analysis');
     }
   }
   return {
     warnings,
+    scopeWarnings,
     lexicalChanges: compareSection(before, after, 'findings'),
     operationChanges: compareSection(before, after, 'operations'),
     note: 'Compares counts per file and operation; line moves are ignored. Compare the same project and scanner version. Changes are not proof of security regressions.'

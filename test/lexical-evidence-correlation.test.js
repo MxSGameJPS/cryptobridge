@@ -127,3 +127,19 @@ test('report comparison warns about scanner changes and limitations even without
   }
   assert.deepEqual(compareReports(base, { ...base, scannerVersion: 'fixture-2' }).warnings, ['Scanner version differs between reports']);
 });
+
+
+test('configuration scope advisories remain separate from incomplete source coverage', () => {
+  const base = { schemaVersion: '1.1', scannerVersion: 'fixture', coverage: { truncated: false }, operations: [], findings: [] };
+  const configured = { ...base, unsupportedFiles: [{ file: 'package.json', kind: 'configuration' }] };
+  const same = compareReports(configured, configured);
+  assert.deepEqual(same.warnings, []);
+  assert.deepEqual(same.scopeWarnings, [
+    'before report includes configuration files without full semantic analysis',
+    'after report includes configuration files without full semantic analysis'
+  ]);
+  const mixed = compareReports(base, { ...configured, unsupportedFiles: [...configured.unsupportedFiles, { file: 'app.vue', kind: 'source-format' }] });
+  assert.deepEqual(mixed.warnings, ['after report has incomplete or unknown coverage']);
+  assert.deepEqual(mixed.scopeWarnings, ['after report includes configuration files without full semantic analysis']);
+  assert.deepEqual(compareReports(base, { ...configured, lexicalSkipped: [{ file: 'package.json' }] }).warnings, ['after report has incomplete or unknown coverage']);
+});

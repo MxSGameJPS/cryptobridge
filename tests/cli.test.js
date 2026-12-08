@@ -66,8 +66,20 @@ test('CLI produces usable scan, plan, CBOM and diff reports', async () => {
     assert.equal(cbom.code, 0);
     assert.equal(JSON.parse(cbom.stdout).components[0].name, 'SHA-256');
     const diff = run('diff', report, report);
-    assert.equal(diff.code, 0);
-    assert.deepEqual(JSON.parse(diff.stdout).operationChanges, []);
+    assert.equal(diff.code, 0, diff.stderr || diff.stdout);
+    const comparison = JSON.parse(diff.stdout);
+    assert.deepEqual(comparison.operationChanges, []);
+    assert.deepEqual(comparison.warnings, []);
+    assert.deepEqual(comparison.scopeWarnings, [
+      'before report includes configuration files without full semantic analysis',
+      'after report includes configuration files without full semantic analysis'
+    ]);
+    const limited = join(root, 'limited.json');
+    const original = JSON.parse(scan.stdout);
+    await writeFile(limited, JSON.stringify({ ...original, unsupportedFiles: [...original.unsupportedFiles, { file: 'app.vue', extension: '.vue', kind: 'source-format' }] }));
+    const incomplete = run('diff', report, limited);
+    assert.equal(incomplete.code, 2, incomplete.stderr);
+    assert.deepEqual(JSON.parse(incomplete.stdout).warnings, ['after report has incomplete or unknown coverage']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

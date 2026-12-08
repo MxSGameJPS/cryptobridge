@@ -11,7 +11,7 @@ export interface EvidenceChange {
   previous: number; current: number; change: number;
 }
 export interface ReportComparison {
-  warnings: string[]; lexicalChanges: EvidenceChange[]; operationChanges: EvidenceChange[]; note: string;
+  warnings: string[]; scopeWarnings: string[]; lexicalChanges: EvidenceChange[]; operationChanges: EvidenceChange[]; note: string;
 }
 export function compareReports(before: Report, after: Report): ReportComparison;
 export function readReport(path: string): Promise<unknown>;

@@ -394,3 +394,9 @@ CI #1007 passed eleven jobs including packaging; #1008 passed ten validation job
 
 CI #1009 passed eleven jobs including packaging; #1010 passed ten validation jobs. Integrated `09068af` without force. Report comparison now separates recognized lexical contexts and file roles, warns when scanner versions differ, and includes lexical skips, unsupported sources and non-infrastructure exclusions in coverage warnings. Unknown metadata is omitted rather than exported. Line moves remain ignored. Added positive and adversarial regressions; fresh CI required.
 
+
+
+## CB-07 / CB-11 comparison configuration scope regression
+
+CI #1011 passed eleven jobs including packaging. CI #1012 failed six jobs; the CLI integration test expected exit zero for identical reports but received two after configuration files were treated as incomplete source coverage. The failed revision was not integrated. This follow-up separates configuration-only semantic limitations into scopeWarnings, retaining warnings and exit two for unsupported source formats, lexical/semantic failures and other existing comparability limitations. Added regression coverage for configuration-only and mixed scope reports, and the real CLI exit codes. Fresh CI required for the combined revisions.
+
