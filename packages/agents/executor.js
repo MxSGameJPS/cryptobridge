@@ -1,0 +1,82 @@
+import { Worker } from 'node:worker_threads';
+import { performance } from 'node:perf_hooks';
+import { registerReportWorkspace, unavailable } from './workspace.js';
+
+const workerEntry = new URL('./worker.js', import.meta.url);
+const maxResponseBytes = 4096;
+const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+
+function decode(message) {
+  if (typeof message !== 'string' || Buffer.byteLength(message, 'utf8') > maxResponseBytes) return unavailable();
+  try {
+    const result = JSON.parse(message);
+    if (result?.schemaVersion !== '1.0' || result.approvalRequired !== true ||
+        result.executionAuthorized !== false || !['available', 'unavailable'].includes(result.status)) return unavailable();
+    return result.status === 'available' ? result : unavailable();
+  } catch {
+    return unavailable();
+  }
+}
+
+export function runReportWorker(entry, data, timeoutMs) {
+  const deadline = performance.now() + timeoutMs;
+  return new Promise(resolve => {
+    let worker;
+    try {
+      worker = new Worker(entry, {
+        workerData: data,
+        execArgv: [],
+        env: {},
+        stdout: true,
+        stderr: true,
+        resourceLimits: { maxOldGenerationSizeMb: 32, maxYoungGenerationSizeMb: 8, stackSizeMb: 4 }
+      });
+    } catch {
+      resolve(unavailable());
+      return;
+    }
+    worker.stdout.resume();
+    worker.stderr.resume();
+    let result = unavailable();
+    let expired = false;
+    let messages = 0;
+    let failed = false;
+    const timer = setTimeout(() => {
+      expired = true;
+      worker.terminate().catch(() => {});
+    }, Math.max(0, deadline - performance.now()));
+    worker.on('message', message => {
+      messages++;
+      result = messages === 1 ? decode(message) : unavailable();
+    });
+    worker.on('messageerror', () => { failed = true; });
+    worker.on('error', () => { failed = true; });
+    worker.once('exit', code => {
+      clearTimeout(timer);
+      resolve(code === 0 && !expired && !failed && messages === 1 &&
+        performance.now() <= deadline ? result : unavailable());
+    });
+  });
+}
+
+export async function createReportExecutor(root, options) {
+  if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs'].includes(key)) ||
+      !Object.hasOwn(options, 'reports')) throw new TypeError('Invalid report executor configuration');
+  const timeoutMs = Object.hasOwn(options, 'timeoutMs') ? options.timeoutMs : 5000;
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
+    throw new TypeError('Expected timeoutMs between 1 and 30000');
+  }
+  const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports });
+  let active = false;
+  return Object.freeze({
+    async readReviewSummary(id) {
+      if (active || typeof id !== 'string' || !idPattern.test(id) || !paths.has(id)) return unavailable();
+      active = true;
+      try {
+        return await runReportWorker(workerEntry, { scope, path: paths.get(id) }, timeoutMs);
+      } finally {
+        active = false;
+      }
+    }
+  });
+}

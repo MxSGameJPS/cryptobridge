@@ -70,5 +70,9 @@ Node/OpenSSL → Capabilities</pre><h2>Input handling</h2><p>The core reader che
 <h2>Registered report access boundary</h2>
 <p>The agent workspace module reuses the core stable-file reader with an optional single-link restriction. It captures the canonical root and its identity at creation, copies the registration map, rejects non-portable path components and delegates summary verification to the migration API. Existing scanner reads retain their previous hard-link behavior. The read-only adapter is independent of any transport, and the focused Runtime is unchanged.</p>
 <p lang="pt-BR">O adaptador usa a leitura estável existente com restrição adicional de hard links e registro fixo. A interface não fornece acesso genérico a arquivos.</p>
+
+<h2>Worker execution boundary</h2>
+<p>The report executor captures the same canonical root identity and registration map as the direct reader. A fixed internal worker receives only the selected registered path and captured scope. It runs with empty explicit environment and execArgv, V8 old-generation limit of 32 MiB, young-generation limit of 8 MiB and stack size of 4 MiB. The parent drains worker output, checks the 4 KiB compact JSON response limit and holds its active slot until worker exit. The direct workspace API remains compatible. The focused Runtime is unchanged.</p>
+<p lang="pt-BR">O executor reaproveita o registro e a identidade original do workspace. O worker usa limites V8 e o processo principal não libera a vaga antes do encerramento.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

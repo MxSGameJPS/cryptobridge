@@ -669,3 +669,8 @@ CI #1134 had twelve successful validation jobs at preparation time, with Firefox
 ## Registered report workspace checkpoint (CB-13, CB-14)
 
 CI #1135 passed all thirteen required validation jobs on the cumulative decision and minimized-summary revision: 413/413 Node 24 tests, 410 Node 22 passes with three skips, and 23/23 original Claude CLI/Bridge comparisons in each mode on Node 24. Integrated 8f18fe98 without force. The new read-only workspace registers report IDs and paths at creation, retains root identity, rejects traversal and symbolic/hard-linked report files, caps input at 1 MiB and returns minimized verified summaries or fixed unavailable metadata. Seven new tests are included in the Linux and focused Windows/macOS lanes. Fresh CI is required. Portable file identity checks are non-atomic; OS isolation, worker budgets and transport validation remain open. No original finding is closed by this change alone.
+
+
+## Bounded report execution checkpoint (CB-13, CB-14)
+
+CI #1137 had twelve successful validation jobs at preparation time, with Firefox pending; Node 24 passed 420/420, Node 22 passed 417 with three skips, and both original Claude CLI/Bridge modes passed 23/23 on Node 24. Four focused Windows/macOS filesystem jobs passed. CI #1136 remained in progress. The fixed report executor adds one active worker per instance, no queue, a termination deadline, V8 resource settings and a bounded response check, retaining the original scope identity. Seven tests await CI. Worker threads are not an operating-system sandbox or total-memory limit; transport and hostile concurrent filesystem isolation remain open. No original finding is closed by this change alone.

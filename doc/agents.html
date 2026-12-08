@@ -54,6 +54,10 @@
 <h2>Registered report-only workspace</h2>
 <p>The initial access boundary accepts an explicit operator-selected absolute directory and a fixed allowlist of report identifiers and relative JSON files. Agents can request a minimized review summary by ID, not choose a file path. The boundary does not list files, scan source, read credentials, execute commands or write changes. Input is limited to 1 MiB per registered file; failures return a constant unavailable result. Filesystem checks are non-atomic and require a trusted or independently isolated workspace. Worker deadlines, concurrency and transport limits remain pending. No MCP server has been exposed.</p>
 <p lang="pt-BR">O primeiro adaptador permite apenas consultar resumos de relatórios cadastrados. Não permite listar ou ler arquivos arbitrários e ainda não é um servidor MCP.</p>
+
+<h2>Report executor before transport</h2>
+<p>The optional report executor runs registered summary requests in a fixed worker thread with a per-instance single active slot, a bounded deadline and V8 heap/stack settings. It cannot accept arbitrary commands, worker entry points or report paths from the agent-facing interface. A future local stdio adapter must add bounded input framing, protocol validation, backpressure and shutdown handling. No MCP server is started by this API.</p>
+<p lang="pt-BR">O executor delimita a consulta de relatórios antes do transporte. O servidor MCP e a validação do protocolo ainda não foram implementados.</p>
 </main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>

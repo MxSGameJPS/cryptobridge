@@ -17,3 +17,4 @@ export { prepareMigrationReview, verifyMigrationReview } from './packages/migrat
 export { recordMigrationDecision, assessMigrationDecision } from './packages/migration/decision.js';
 export { summarizeMigrationReview } from './packages/migration/summary.js';
 export { createReportWorkspace } from './packages/agents/workspace.js';
+export { createReportExecutor } from './packages/agents/executor.js';

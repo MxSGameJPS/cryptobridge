@@ -15,7 +15,7 @@ function reportPath(value) {
     !['node_modules', 'coverage'].includes(part.toLowerCase()));
 }
 
-function unavailable() {
+export function unavailable() {
   return { schemaVersion: '1.0', status: 'unavailable', approvalRequired: true, executionAuthorized: false };
 }
 
@@ -38,7 +38,7 @@ function registrations(options) {
   return paths;
 }
 
-export async function createReportWorkspace(root, options) {
+export async function registerReportWorkspace(root, options) {
   if (typeof root !== 'string' || !isAbsolute(root) || resolve(root) === parse(resolve(root)).root) {
     throw new TypeError('Expected explicit absolute report workspace');
   }
@@ -50,17 +50,26 @@ export async function createReportWorkspace(root, options) {
   } catch {
     throw new Error('Report workspace unavailable');
   }
+  return { scope, paths };
+}
+
+export async function readRegisteredReview(scope, path) {
+  try {
+    const content = await readSource(join(scope.path, ...path.split('/')), maxReportBytes, scope,
+      { rejectHardLinks: true });
+    const report = JSON.parse(content);
+    return summarizeMigrationReview(report, report.worklist, report.reviewSnapshot, report.reviewDecision);
+  } catch {
+    return unavailable();
+  }
+}
+
+export async function createReportWorkspace(root, options) {
+  const { scope, paths } = await registerReportWorkspace(root, options);
   return Object.freeze({
     async readReviewSummary(id) {
       if (typeof id !== 'string' || !idPattern.test(id) || !paths.has(id)) return unavailable();
-      try {
-        const content = await readSource(join(scope.path, ...paths.get(id).split('/')), maxReportBytes, scope,
-          { rejectHardLinks: true });
-        const report = JSON.parse(content);
-        return summarizeMigrationReview(report, report.worklist, report.reviewSnapshot, report.reviewDecision);
-      } catch {
-        return unavailable();
-      }
+      return readRegisteredReview(scope, paths.get(id));
     }
   });
 }

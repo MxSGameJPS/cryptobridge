@@ -34,3 +34,4 @@ export { summarizeMigrationReview } from './packages/migration/summary.js';
 export type * from './packages/migration/summary.js';
 export { createReportWorkspace } from './packages/agents/workspace.js';
 export type * from './packages/agents/workspace.js';
+export { createReportExecutor } from './packages/agents/executor.js';

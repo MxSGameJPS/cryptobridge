@@ -157,3 +157,12 @@ const workspaceAuthorization: false = workspaceSummary.executionAuthorized;
 reportWorkspace.readReviewSummary(42);
 // @ts-expect-error
 reportWorkspace.readFile('reports/plan.json');
+
+import { createReportExecutor } from 'cryptobridge-research';
+const reportExecutor = await createReportExecutor('/authorized', { reports: [{ id: 'r1', path: 'reports/plan.json' }], timeoutMs: 5000 });
+const executorSummary = await reportExecutor.readReviewSummary('r1');
+const executorAuthorization: false = executorSummary.executionAuthorized;
+// @ts-expect-error
+createReportExecutor('/authorized', { reports: [], worker: './arbitrary.js' });
+// @ts-expect-error
+reportExecutor.readReviewSummary(42);

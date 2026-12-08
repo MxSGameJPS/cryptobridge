@@ -84,5 +84,9 @@
 <h2>Registered report workspace checkpoint</h2>
 <p>The first agent-facing filesystem boundary now exposes only explicitly registered report summaries. Validate it on Linux, Windows and macOS before adding isolated worker execution, request and response budgets, and the local MCP protocol adapter. General project scanning through MCP requires a separately reviewed workspace isolation design. No server or remote endpoint is implemented.</p>
 <p lang="pt-BR">A consulta de relatórios registrados antecede o isolamento de execução e o transporte MCP. A varredura de código por agentes exige uma revisão de segurança própria.</p>
+
+<h2>Bounded execution checkpoint</h2>
+<p>The report-only agent adapter now has a single-slot worker executor with bounded input, output and a requested termination deadline. Validate the new executor on Linux, Windows and macOS. The next step is the local stdio MCP protocol surface for registered report summaries, with bounded framing, initialization and lifecycle handling. General workspace scanning and remote MCP remain outside this initial surface.</p>
+<p lang="pt-BR">A execução delimitada prepara o transporte MCP local. A primeira interface continuará restrita a resumos de relatórios cadastrados.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

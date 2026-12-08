@@ -70,5 +70,9 @@ createHash(algorithm);</code></pre>
 <h2>Registered report workspaces</h2>
 <p>Use <code>createReportWorkspace(absoluteRoot, { reports: [{ id: 'review-1', path: 'reports/plan.json' }] })</code> to register an explicitly chosen directory and up to 32 relative JSON report paths. The returned object exposes only <code>readReviewSummary('review-1')</code>; it returns the minimized summary of a saved plan containing worklist and reviewSnapshot, with optional reviewDecision. It does not expose arbitrary file reads, directory listing or source scans. Each input file is limited to 1 MiB; the existing compact summary limit is 4 KiB. An unavailable report or unknown ID returns fixed metadata without paths or error text.</p>
 <p lang="pt-BR">O operador registra previamente o diretório e os arquivos autorizados. O consumidor consulta somente os identificadores cadastrados e recebe o resumo minimizado.</p>
+
+<h2>Bounded report execution</h2>
+<p>Use <code>createReportExecutor(absoluteRoot, { reports, timeoutMs: 5000 })</code> in place of the direct workspace reader when a worker deadline is needed. Each accepted request runs the fixed registered-report reader in a new Node worker thread. The executor accepts one active request per instance and does not queue requests. The timeout includes startup and worker completion; expiry requests termination and the active slot is not released until exit. Unknown IDs, overlap, timeouts, worker failures and invalid responses return fixed unavailable metadata. The allowed timeout range is 1 to 30,000 ms.</p>
+<p lang="pt-BR">O executor usa um worker por consulta, com prazo configurável e uma única solicitação ativa por instância. Falhas e excesso de concorrência retornam o estado indisponível.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

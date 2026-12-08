@@ -277,3 +277,6 @@ The opt-in summarizeMigrationReview API projects a matching worklist into fixed 
 
 
 The read-only createReportWorkspace API accepts an explicit absolute root and up to 32 operator-registered JSON report IDs. It returns only minimized migration summaries, rejects linked report files and path traversal, bounds input to 1 MiB, and sanitizes failures. It is not an atomic filesystem sandbox or a general file-reading interface. CI #1135 passed the cumulative preceding revision (413 Node 24 tests, 410 Node 22 passes and three skips); seven new workspace tests await CI, including Windows and macOS. See [agent integration](doc/agents.html) and [security](doc/security.html).
+
+
+The optional createReportExecutor API uses a fixed worker thread for registered report summaries, with one active request per instance, a 1–30,000 ms configurable termination deadline and V8 heap/stack settings. It is not an OS sandbox or total-memory ceiling. At preparation time CI #1137 had twelve successful jobs, including 420 Node 24 passes, 417 Node 22 passes with three skips and the four Windows/macOS filesystem jobs; Firefox remained pending. Seven new executor tests await CI. See [agent integration](doc/agents.html) and [security](doc/security.html).
