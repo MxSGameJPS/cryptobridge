@@ -101,7 +101,7 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
     while (!failure && queue.length) {
       active = queue.shift();
       const response = active.error ?? await dispatch(active.value, active.controller.signal);
-      if (!failure && !active.controller.signal.aborted) {
+      if (!failure && (!active.controller.signal.aborted || response?.error)) {
         writing = true;
         try { await writeResponse(output, response, session.signal); }
         finally { writing = false; }

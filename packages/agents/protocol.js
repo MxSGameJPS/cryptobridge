@@ -106,7 +106,6 @@ export function createReportProtocol(executor) {
     }
     if (ids.has(id) || ids.size >= 256) return rpcError(id, -32600);
     ids.add(id);
-    if (signal?.aborted && isReportRequest(message)) return undefined;
     const modernEnvelope = hasModernEnvelope(params);
     if (era === 'modern' || modernEnvelope || method === 'server/discover') {
       if (era === 'legacy') return rpcError(id, -32600);
@@ -165,6 +164,7 @@ export function createReportProtocol(executor) {
         validReportId(args.beforeId) && validReportId(args.afterId) && args.beforeId !== args.afterId) {
       execute = () => executor.compareReportSummaries(args.beforeId, args.afterId, signal);
     } else return rpcError(id, -32602);
+    if (signal?.aborted) return undefined;
     try {
       const summary = await execute();
       if (signal?.aborted) return undefined;

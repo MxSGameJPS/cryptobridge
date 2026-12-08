@@ -790,3 +790,55 @@ test('finished output stops a session even when automatic stream destruction is 
   assert.equal(input.destroyed, true);
   assert.equal(output.listenerCount('finish'), 0);
 });
+
+test('queued cancellation preserves argument and disabled-tool errors in every revision', async () => {
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, name, args) => modern
+      ? modernRequest(id, 'tools/call', { name, arguments: args })
+      : call(id, name, args);
+    let calls = 0;
+    const dispatch = createReportProtocol({ readReviewSummary() {
+      calls++;
+      return { status: 'available' };
+    } });
+    const { output, messages } = captureOutput();
+    await serveReportProtocol(Readable.from([Buffer.from(lines([
+      ...(modern ? [modernRequest(1, 'tools/list')] : [init(version), ready]),
+      invoke(2, 'plan_migration', { reportId: '../private' }), cancelled(2),
+      invoke(3, 'export_cbom', { reportId: 'r' }), cancelled(3),
+      invoke(4, 'compare_reports', { beforeId: 'r', afterId: 'r' }), cancelled(4),
+      invoke(5, 'plan_migration', { reportId: 'r', extra: true }), cancelled(5),
+      invoke(6, 'plan_migration', { reportId: 'r' }), cancelled(6),
+      invoke(7, 'plan_migration', { reportId: 'r' })
+    ]))]), output, dispatch);
+    assert.deepEqual(messages.map(m => m.id), [1, 2, 3, 4, 5, 7]);
+    assert.deepEqual(messages.slice(1, 5).map(m => m.error?.code), Array(4).fill(-32602));
+    assert.equal(calls, 1);
+    assert.equal(messages[5].result.isError, false);
+  }
+});
+
+test('cancellation does not bypass initialization or modern version validation', async () => {
+  const { output, messages } = captureOutput();
+  let calls = 0;
+  const dispatch = createReportProtocol({ readReviewSummary() {
+    calls++;
+    return { status: 'available' };
+  } });
+  const unsupported = modernRequest(3, 'tools/call', {
+    name: 'plan_migration', arguments: { reportId: 'r' }
+  });
+  unsupported.params._meta = { ...unsupported.params._meta,
+    'io.modelcontextprotocol/protocolVersion': '2030-01-01' };
+  await serveReportProtocol(Readable.from([Buffer.from(lines([
+    rpc(1, 'ping'),
+    call(2, 'plan_migration', { reportId: 'r' }), cancelled(2),
+    unsupported, cancelled(3),
+    modernRequest(4, 'tools/call', { name: 'plan_migration', arguments: { reportId: 'r' } }), cancelled(4),
+    call(5, 'plan_migration', { reportId: 'r' }), cancelled(5)
+  ]))]), output, dispatch);
+  assert.deepEqual(messages.map(m => m.id), [1, 2, 3, 5]);
+  assert.deepEqual(messages.slice(1).map(m => m.error?.code), [-32000, -32022, -32602]);
+  assert.equal(calls, 0);
+});
