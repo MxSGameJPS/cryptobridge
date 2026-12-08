@@ -1,5 +1,6 @@
 import { TextDecoder } from 'node:util';
 import { rpcError } from './protocol.js';
+import { hasModernEnvelope, inspectModernParams } from './modern.js';
 
 const frameLimit = 16 * 1024;
 const responseLimit = 16 * 1024;
@@ -20,16 +21,19 @@ function cancellationId(message) {
       typeof message.params !== 'object' ||
       !Object.keys(message).every(key => ['jsonrpc', 'method', 'params'].includes(key)) ||
       !Object.keys(message.params).every(key => ['requestId', 'reason', '_meta'].includes(key))) return undefined;
-  const { requestId, reason } = message.params;
+  const { requestId, reason, _meta } = message.params;
+  if (_meta !== undefined && (!_meta || typeof _meta !== 'object' || Array.isArray(_meta))) return undefined;
+  if (hasModernEnvelope(message.params) && inspectModernParams(message.params).status !== 'valid') return undefined;
   if (reason !== undefined && typeof reason !== 'string') return undefined;
   if (Number.isSafeInteger(requestId) || typeof requestId === 'string' && requestId.length > 0 &&
       requestId.length <= 128 && !/[\x00-\x1f\x7f]/.test(requestId)) return requestId;
   return undefined;
 }
 
-function cancellable(job, id) {
+function cancellable(job, id, notification) {
   return job?.value?.jsonrpc === '2.0' && job.value.id === id &&
-    job.value.method === 'tools/call' && job.value.params?.name === 'plan_migration';
+    job.value.method === 'tools/call' && job.value.params?.name === 'plan_migration' &&
+    (!hasModernEnvelope(notification.params) || inspectModernParams(job.value.params).status === 'valid');
 }
 
 function duration(value, maximum) {
@@ -116,7 +120,7 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
   function enqueue(parsed) {
     const id = cancellationId(parsed.value);
     if (id !== undefined) {
-      const job = cancellable(active, id) ? active : queue.find(item => cancellable(item, id));
+      const job = cancellable(active, id, parsed.value) ? active : queue.find(item => cancellable(item, id, parsed.value));
       job?.controller.abort();
       idle();
       return;

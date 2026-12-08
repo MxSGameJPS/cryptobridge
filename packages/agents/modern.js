@@ -14,6 +14,11 @@ function identity(value) {
       part.length > 0 && part.length <= 128 && !/[\x00-\x1f\x7f]/.test(part));
 }
 
+export function hasModernEnvelope(params) {
+  return object(params?._meta) && ['protocolVersion', 'clientCapabilities', 'clientInfo', 'logLevel']
+    .some(key => Object.hasOwn(params._meta, prefix + key));
+}
+
 export function inspectModernParams(params) {
   if (!object(params) || !Object.hasOwn(params, '_meta') || !object(params._meta)) {
     return { status: 'invalid' };

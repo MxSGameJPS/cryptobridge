@@ -57,5 +57,7 @@
 <h2>Pinned reference dependency resolution</h2>
 <p>The test-only lock is checked against the preserved SHA-256 and the exact SDK manifest. npm ci validates package integrity using the lock, with lifecycle scripts disabled. The structural check requires 94 registry entries with SHA-512 integrity and rejects link entries and declared install scripts. It does not establish that dependencies are vulnerability-free, that their publishers are trustworthy or that the npm client and runner are immutable. Updating this reference requires a reviewed lock and digest change.</p>
 <p lang="pt-BR">A referência usa lockfile fixado e verificações de integridade. Isso não é auditoria de dependências nem garantia de ausência de vulnerabilidades.</p>
+<h2>Modern cancellation boundary</h2>
+<p>Cancellation is scoped to the shared local connection and request ID, not authenticated client identity. Explicit modern cancellation envelopes must be valid and target a modern report request; bare notifications remain interoperable. Cancellation cannot grant file access, authorize migration or bypass the worker slot. In-flight output may race with cancellation.</p>
 </main><footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer></body>
 </html>

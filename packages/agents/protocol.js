@@ -1,6 +1,6 @@
 import manifest from '../../package.json' with { type: 'json' };
 
-import { inspectModernParams, modernVersion, modernVersionError, modernDiscovery, modernResult } from './modern.js';
+import { hasModernEnvelope, inspectModernParams, modernVersion, modernVersionError, modernDiscovery, modernResult } from './modern.js';
 
 const versions = ['2025-11-25', '2025-06-18'];
 const reportId = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -72,9 +72,7 @@ export function createReportProtocol(executor) {
     if (ids.has(id) || ids.size >= 256) return rpcError(id, -32600);
     ids.add(id);
     if (signal?.aborted && method === 'tools/call' && params?.name === 'plan_migration') return undefined;
-    const modernEnvelope = object(params?._meta) && Object.keys(params._meta)
-      .some(key => ['io.modelcontextprotocol/protocolVersion', 'io.modelcontextprotocol/clientCapabilities',
-        'io.modelcontextprotocol/clientInfo'].includes(key));
+    const modernEnvelope = hasModernEnvelope(params);
     if (era === 'modern' || modernEnvelope || method === 'server/discover') {
       if (era === 'legacy') return rpcError(id, -32600);
       const envelope = inspectModernParams(params);

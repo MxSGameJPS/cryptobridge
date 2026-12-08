@@ -220,3 +220,65 @@ test('real stdio modern discovery and registered summaries retain privacy and le
   assert.equal(result.stdout.includes('private-marker'), false);
   assert.equal(result.stdout.includes(root), false);
 });
+
+const modernMeta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+  'io.modelcontextprotocol/clientCapabilities': {} };
+const modernRequest = (id, method, args = {}) => rpc(id, method, { ...args, _meta: modernMeta });
+const modernPlan = id => modernRequest(id, 'tools/call', { name: 'plan_migration', arguments: { reportId: 'r' } });
+
+test('modern stdio accepts bare cancellation and suppresses active response', async () => {
+  let started;
+  const entered = new Promise(resolve => { started = resolve; });
+  let aborted = false;
+  const dispatch = createReportProtocol({ readReviewSummary(id, signal) {
+    started();
+    return new Promise(resolve => signal.addEventListener('abort', () => {
+      aborted = true;
+      resolve({ status: 'unavailable' });
+    }, { once: true }));
+  } });
+  const input = new PassThrough();
+  const { output, messages } = captureOutput();
+  const serving = serveReportProtocol(input, output, dispatch, { sessionTimeoutMs: 10000 });
+  input.write(lines([modernPlan(1)]));
+  await entered;
+  input.end(lines([cancelled(1, 'PRIVATE REASON'), modernRequest(2, 'tools/list')]));
+  await serving;
+  assert.equal(aborted, true);
+  assert.deepEqual(messages.map(m => m.id), [2]);
+  assert.equal(messages[0].result.resultType, 'complete');
+  assert.equal(JSON.stringify(messages).includes('PRIVATE REASON'), false);
+});
+
+test('modern cancellation rejects malformed envelopes and cancels queued valid requests', async () => {
+  let calls = 0;
+  const dispatch = createReportProtocol({ async readReviewSummary() {
+    calls++;
+    return { status: 'available' };
+  } });
+  const { output, messages } = captureOutput();
+  const notice = (id, meta) => ({ ...cancelled(id), params: { requestId: id, _meta: meta } });
+  await serveReportProtocol(Readable.from([Buffer.from(lines([
+    modernRequest(1, 'tools/list'), modernPlan(2),
+    notice(2, { ...modernMeta, 'io.modelcontextprotocol/protocolVersion': '2030-01-01' }),
+    notice(2, []), notice(2, { 'io.modelcontextprotocol/clientInfo': {} }),
+    modernPlan(3), notice(3, modernMeta), modernRequest(4, 'tools/list')
+  ]))]), output, dispatch);
+  assert.equal(calls, 1);
+  assert.deepEqual(messages.map(m => m.id), [1, 2, 4]);
+});
+
+test('explicit modern cancellation cannot cancel a legacy report request', async () => {
+  let calls = 0;
+  const dispatch = createReportProtocol({ async readReviewSummary() {
+    calls++;
+    return { status: 'available' };
+  } });
+  const { output, messages } = captureOutput();
+  await serveReportProtocol(Readable.from([Buffer.from(lines([init(), ready,
+    call(2, 'plan_migration', { reportId: 'r' }),
+    { ...cancelled(2), params: { requestId: 2, _meta: modernMeta } },
+    rpc(3, 'ping')]))]), output, dispatch);
+  assert.equal(calls, 1);
+  assert.deepEqual(messages.map(m => m.id), [1, 2, 3]);
+});
