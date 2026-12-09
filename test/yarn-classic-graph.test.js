@@ -110,3 +110,41 @@ test('Classic trace depth limit preserves package evidence without reporting an 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Classic root traces decline workspace and unsupported dependency contexts', () => {
+  const parsed = readYarnClassic(source, known);
+  const root = { dependencies: { jose: '^5' } };
+  const baseline = classicTraces(parsed, root, known);
+  assert.ok(baseline.traces.some(trace => trace.descriptor === 'jose@^5' && trace.reachable));
+  for (const change of [
+    { workspaces: ['packages/*'] }, { workspaces: [] }, { workspaces: null },
+    { peerDependencies: { jose: '^4' } }, { peerDependencies: [] }, { peerDependencies: null },
+    { dependenciesMeta: { jose: { optional: true } } }, { dependenciesMeta: [] }, { dependenciesMeta: false }
+  ]) assert.equal(classicTraces(parsed, { ...root, ...change }, known), undefined);
+  assert.deepEqual(classicTraces(parsed, { ...root, dependenciesMeta: {}, peerDependencies: {} }, known), baseline);
+  assert.deepEqual(classicTraces(parsed, {
+    ...root, peerDependenciesMeta: { 'unrelated-peer': { optional: true } }
+  }, known), baseline);
+});
+
+test('Classic inventory preserves package evidence for unsupported root contexts', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-classic-root-context-'));
+  try {
+    const manifest = { dependencies: { jose: '^5' } };
+    await writeFile(join(root, 'yarn.lock'), source);
+    await writeFile(join(root, 'package.json'), JSON.stringify(manifest));
+    const positive = await inventory(root);
+    for (const change of [{ workspaces: ['packages/*'] }, { peerDependencies: { jose: '^4' } }, { dependenciesMeta: { jose: { optional: true } } }]) {
+      await writeFile(join(root, 'package.json'), JSON.stringify({ ...manifest, ...change }));
+      const result = await inventory(root);
+      assert.equal(result.lockfileGraphs, undefined);
+      assert.deepEqual(result.lockfilePackages, positive.lockfilePackages);
+      assert.deepEqual(result.resolved, []);
+      assert.equal(result.graph, null);
+      assert.equal(result.lockfiles[0].status, 'partial');
+      assert.ok(result.warnings.includes('Yarn Classic lockfile package evidence only; dependency graph unavailable'));
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

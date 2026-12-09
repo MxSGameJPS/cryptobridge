@@ -72,6 +72,13 @@ export function selectorTraces(parsed, manifest, known, { file = 'yarn.lock', fo
 }
 
 export function classicTraces(parsed, manifest, known) {
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
+  if (Object.hasOwn(manifest, 'workspaces')) return undefined;
+  for (const key of ['dependenciesMeta', 'peerDependencies']) {
+    if (!Object.hasOwn(manifest, key)) continue;
+    const value = manifest[key];
+    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length) return undefined;
+  }
   return selectorTraces(parsed, manifest, known, {
     format: 'classic-v1', scope, rootSelector: (name, range) => name + '@' + range
   });

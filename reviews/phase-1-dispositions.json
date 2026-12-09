@@ -144,7 +144,7 @@
       "id": "CB-12",
       "status": "partial",
       "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
-      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile.",
+      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence.",
       "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or positive unmodified upstream Bun graph support.",
       "maintainerAcceptance": "pending"
     },
@@ -345,16 +345,35 @@
     "mainCi": {
       "number": 1407,
       "runId": 48309603454,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingYarnMetadataAndBunConflict": {
     "finding": "CB-12",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "scope": "Decline unsupported record dependency metadata and validate unmodified upstream Bun root conflict",
     "repository": "Baspla/guard",
     "revision": "a239f98559523acdaae0090fbf531a61f0bf45d3",
     "manifestBlob": "6f3f88b533e01dde3f0fdb145b589c98d6481276",
-    "lockBlob": "04ff1f0c82d23e77da4a0684a046580717a9b605"
+    "lockBlob": "04ff1f0c82d23e77da4a0684a046580717a9b605",
+    "validatedRevision": "b36a6b249a47651497346a20107020d76f0e32d6",
+    "branchCi": {
+      "number": 1408,
+      "runId": 48310139914,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1409,
+      "runId": 48310563065,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingYarnClassicRootBoundary": {
+    "finding": "CB-12",
+    "status": "pending-ci",
+    "basedOn": "b36a6b249a47651497346a20107020d76f0e32d6",
+    "scope": "Decline root workspaces and unsupported peer dependency or dependency metadata maps; no peer resolution."
   }
 }
