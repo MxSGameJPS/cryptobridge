@@ -291,7 +291,7 @@ test('provider metadata and additional parameters reject ambiguous or effectful 
   }
 });
 
-const projectedMetadata = "suites:Object.freeze([...suites].map(([id,suite])=>Object.freeze({id,purpose:suite.purpose})),";
+const projectedMetadata = "suites:Object.freeze([...suites].map(([id,suite])=>Object.freeze({id,purpose:suite.purpose}))),";
 
 test('frozen suite metadata projects only identifiers and purposes without losing candidates', () => {
   const operations = scanMethods(sharedMethods.replace('Object.freeze({', "Object.freeze({ id:'node-crypto'," + projectedMetadata));
@@ -303,7 +303,7 @@ test('frozen suite metadata projects only identifiers and purposes without losin
 test('suite metadata projections reject escapes, alternate receivers and unsupported callbacks', () => {
   for (const metadata of [
     projectedMetadata.replace('[...suites]', '[...other]'),
-    projectedMetadata.replace('Object.freeze({id,purpose:suite.purpose})', '{id,purpose:suite.purpose}'),
+    projectedMetadata.replace('Object.freeze({id,purpose:suite.purpose})', '({id,purpose:suite.purpose})'),
     projectedMetadata.replace('purpose:suite.purpose', 'purpose:suite'),
     projectedMetadata.replace('purpose:suite.purpose', 'purpose:suite.type'),
     projectedMetadata.replace('purpose:suite.purpose', 'purpose:unknown(suite.purpose)'),
