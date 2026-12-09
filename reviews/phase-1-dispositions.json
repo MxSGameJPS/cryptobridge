@@ -120,7 +120,7 @@
       "id": "CB-09",
       "status": "partial",
       "probe": "B-01–09; native signature and browser references",
-      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts. WebKitGTK research #2 and mandatory CI #1394 passed 8192 native generations in total, with all fixed-width vectors; CI #1394 passed 28 full samples and 56 browser-to-Node verifications.",
+      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts. WebKitGTK research #2 and mandatory CI #1394 passed 8192 native generations in total, with all fixed-width vectors; CI #1394 passed 28 full samples and 56 browser-to-Node verifications. CI #1415 verified primitive boolean Web Crypto verification contracts and bounded capability diagnostics.",
       "residual": "The leading-zero defect is resolved in the tested WebKitGTK 2.54.3 reference, not in all WebKit or Safari builds. Trusted custom providers, Node key extractability, lifecycle and hybrid protocols remain limitations; no universal provider guarantee.",
       "maintainerAcceptance": "pending"
     },
@@ -136,7 +136,7 @@
       "id": "CB-11",
       "status": "partial",
       "probe": "CBOM schema and Runtime location evidence; CI #1377 and #1382",
-      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization.",
+      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts.",
       "residual": "Pinned external conversion is unsupported due to observed loss and invalid output; full asset identity and parameter inference remain limited.",
       "maintainerAcceptance": "pending"
     },
@@ -411,7 +411,7 @@
   },
   "pendingCbomLocationRepresentation": {
     "finding": "CB-11",
-    "status": "ci-status-reconciliation-required",
+    "status": "bounded-regression-validated",
     "basedOn": "315eb7d678c45c951db3d8ffb50a5bb823e08e40",
     "scope": "Consistent omission of XML-incompatible optional locations in JSON/XML and explicit omitted-location count for resolved assets.",
     "candidateRevision": "9278aa90dd4a8913b7f297683731bb5c929798f3",
@@ -422,12 +422,37 @@
       "successfulJobConclusions": 15,
       "requiredJobs": 15,
       "statusConflict": "mcp-reference status in_progress with conclusion success"
+    },
+    "validatedRevision": "719cb74d1dd1fa0122763ebcb9bf3707742f486a",
+    "supersedingCi": {
+      "number": 1415,
+      "runId": 48312721481,
+      "requiredJobs": 15,
+      "passedJobs": 15
     }
   },
   "pendingWebCryptoVerificationContract": {
     "finding": "CB-09",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "basedOn": "9278aa90dd4a8913b7f297683731bb5c929798f3",
-    "scope": "Require primitive boolean verification responses and preserve unknown capability with sanitized diagnostics."
+    "scope": "Require primitive boolean verification responses and preserve unknown capability with sanitized diagnostics.",
+    "validatedRevision": "719cb74d1dd1fa0122763ebcb9bf3707742f486a",
+    "branchCi": {
+      "number": 1415,
+      "runId": 48312721481,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1416,
+      "runId": 48313241022,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingGuardianReassessment": {
+    "finding": "CB-04",
+    "status": "pending-ci",
+    "basedOn": "719cb74d1dd1fa0122763ebcb9bf3707742f486a",
+    "scope": "Discard stale derived assessments on reassessment and keep unresolved null distinct from a literal custom family name."
   }
 }

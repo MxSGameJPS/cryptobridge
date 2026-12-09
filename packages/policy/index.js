@@ -38,6 +38,7 @@ export const policy = Object.freeze({
 });
 
 function assessment(algorithm, finding, activePolicy) {
+  if (typeof algorithm !== 'string') return { status: 'unknown' };
   const status = Object.hasOwn(activePolicy.statuses, algorithm)
     ? activePolicy.statuses[algorithm] : 'unknown';
   const rule = finding.confidence === 'static-call' && activePolicy.rules?.find(item =>
@@ -52,14 +53,17 @@ function assessment(algorithm, finding, activePolicy) {
 }
 
 export function evaluate(findings, activePolicy = policy) {
-  return findings.map(finding => ({
-    ...finding,
-    ...assessment(finding.algorithm, finding, activePolicy),
-    ...(finding.algorithm === null && Array.isArray(finding.possibleAlgorithms) ? {
-      possibleAlgorithmStatuses: finding.possibleAlgorithms.map(algorithm => ({
-        algorithm,
-        ...assessment(algorithm, finding, activePolicy)
-      }))
-    } : {})
-  }));
+  return findings.map(finding => {
+    const { status, risk, policyContext, possibleAlgorithmStatuses, ...evidence } = finding;
+    return {
+      ...evidence,
+      ...assessment(evidence.algorithm, evidence, activePolicy),
+      ...(evidence.algorithm === null && Array.isArray(evidence.possibleAlgorithms) ? {
+        possibleAlgorithmStatuses: evidence.possibleAlgorithms.map(algorithm => ({
+          algorithm,
+          ...assessment(algorithm, evidence, activePolicy)
+        }))
+      } : {})
+    };
+  });
 }

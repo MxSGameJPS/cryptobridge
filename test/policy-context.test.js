@@ -82,3 +82,46 @@ test('review CB-10 rejects undeclared families, unsafe names and ambiguous rules
     ]) await assert.rejects(load(input), /policy|family|rule/i);
   });
 });
+
+test('Guardian reassessment discards stale policy-derived fields and preserves evidence', async () => {
+  await withPolicy(async load => {
+    const oldPolicy = await load({ risks: { 'SHA-256': 'high' }, rules: [
+      { algorithm: 'SHA-256', purpose: 'signature', status: 'blocked' }
+    ] });
+    const evidence = { algorithm: 'SHA-256', confidence: 'static-call', purpose: 'signature', file: 'app.js', line: 3 };
+    const [old] = evaluate([evidence], oldPolicy);
+    assert.equal(old.status, 'blocked');
+    assert.equal(old.risk, 'high');
+    assert.equal(old.policyContext, 'signature');
+    const [current] = evaluate([{ ...old, possibleAlgorithmStatuses: [{ algorithm: 'MD5', status: 'blocked' }] }]);
+    assert.deepEqual(current, { ...evidence, status: 'verify-context' });
+    assert.deepEqual(blockedOperations([current]), []);
+    assert.equal(old.status, 'blocked');
+    const unresolved = { ...evidence, algorithm: null, possibleAlgorithms: ['SHA-256', 'MD5'] };
+    const prior = evaluate([unresolved], oldPolicy);
+    const next = evaluate(prior);
+    assert.deepEqual(next, evaluate([unresolved]));
+    assert.equal(next[0].status, 'unknown');
+    assert.deepEqual(next[0].possibleAlgorithmStatuses.map(item => item.status), ['verify-context', 'blocked']);
+    assert.equal(blockedOperations(next).length, 0);
+    assert.deepEqual(evaluate([{ ...unresolved, possibleAlgorithms: undefined, possibleAlgorithmStatuses: prior[0].possibleAlgorithmStatuses }]),
+      [{ ...unresolved, possibleAlgorithms: undefined, status: 'unknown' }]);
+  });
+});
+
+test('Guardian does not coerce unresolved null into a custom family named null', async () => {
+  await withPolicy(async load => {
+    const active = await load({ families: ['null'], statuses: { null: 'blocked' }, risks: { null: 'high' } });
+    const [unresolved, known, candidate] = evaluate([
+      { algorithm: null, confidence: 'static-call', purpose: 'signature' },
+      { algorithm: 'null', confidence: 'static-call', purpose: 'signature' },
+      { algorithm: null, confidence: 'static-call', purpose: 'signature', possibleAlgorithms: ['null'] }
+    ], active);
+    assert.deepEqual(unresolved, { algorithm: null, confidence: 'static-call', purpose: 'signature', status: 'unknown' });
+    assert.equal(known.status, 'blocked');
+    assert.equal(known.risk, 'high');
+    assert.equal(candidate.status, 'unknown');
+    assert.deepEqual(candidate.possibleAlgorithmStatuses, [{ algorithm: 'null', status: 'blocked', risk: 'high' }]);
+    assert.deepEqual(blockedOperations([unresolved, known, candidate]), [known]);
+  });
+});
