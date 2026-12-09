@@ -120,8 +120,8 @@
       "id": "CB-09",
       "status": "partial",
       "probe": "B-01–09; native signature and browser references",
-      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts.",
-      "residual": "Trusted custom providers, Node key extractability, lifecycle, hybrid protocols and native WebKit Ed25519 instability remain limitations; no universal provider guarantee.",
+      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts. WebKitGTK research #2 and mandatory CI #1394 passed 8192 native generations in total, with all fixed-width vectors; CI #1394 passed 28 full samples and 56 browser-to-Node verifications.",
+      "residual": "The leading-zero defect is resolved in the tested WebKitGTK 2.54.3 reference, not in all WebKit or Safari builds. Trusted custom providers, Node key extractability, lifecycle and hybrid protocols remain limitations; no universal provider guarantee.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -160,8 +160,8 @@
       "id": "CB-14",
       "status": "partial",
       "probe": "71 Discovery probes; adapted CLI/Bridge; pinned ACVP/Wycheproof; WebKit research",
-      "evidence": "CI #1383 passed 608 Node 24 tests and 605 Node 22 tests with three skips, both browser/reference matrices, and the experimental evidence validation. Research #3 observed 16 native failures in 4096 generations.",
-      "residual": "Historical probe residuals, native WebKit failure, wider fuzzing and independent acceptance remain open. Replays do not establish complete cryptographic coverage.",
+      "evidence": "CI #1394 passed all 15 required jobs, Node 24 615/615 and Node 22 612 passes with three skips, 41/41 Codex comparisons per Node version, both adapted Claude CLI/Bridge modes 23/23 and the strengthened corrected browser matrix. Historical research #3 observed 16 native failures in 4096 generations; the corrected GTK reference passed 8192 generations across two runs.",
+      "residual": "Historical Discovery probe residuals, legacy affected WebKit builds, reproducibility of transitive Debian packages, wider fuzzing and independent acceptance remain open. Replays do not establish complete cryptographic coverage.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -277,5 +277,16 @@
       "node22Comparisons": 41,
       "node24Comparisons": 41
     }
+  },
+  "correctedWebkitReference": {
+    "revision": "ce064c1089af164860e4694fd55c5ca525e1506b",
+    "runId": 48228889682,
+    "number": 1394,
+    "passedJobs": 15,
+    "nativeGenerations": 4096,
+    "fullSamples": 28,
+    "browserToNode": 56,
+    "artifactId": 16249755912,
+    "scope": "WebKitGTK 2.54.3, Debian 13, x64; main packaging pending at checkpoint"
   }
 }

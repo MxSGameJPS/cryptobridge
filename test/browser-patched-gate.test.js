@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { assertPatchedWebKitEvidence } from '../reference/browser/patched-gate.js';
 
 function fixture() {
@@ -34,4 +35,33 @@ test('patched WebKit candidate gate requires every generation, native vector and
     const report = fixture(); mutate(report);
     assert.throws(() => assertPatchedWebKitEvidence(report));
   }
+});
+
+const readEvidence = async name => JSON.parse(await readFile(new URL('../reference/browser/' + name, import.meta.url), 'utf8'));
+
+test('mandatory WebKitGTK log transcription satisfies the strict gate and retains provenance', async () => {
+  const report = await readEvidence('webkitgtk-ci-1394.json');
+  assert.equal(report.schemaVersion, '1.0');
+  assert.equal(report.sourceRevision, 'ce064c1089af164860e4694fd55c5ca525e1506b');
+  assert.equal(report.runId, 48228889682);
+  assert.equal(report.jobId, 148047414809);
+  assert.equal(report.artifactId, 16249755912);
+  assert.match(report.artifactSha256, /^[a-f0-9]{64}$/);
+  assert.equal(report.result, 'success');
+  assertPatchedWebKitEvidence(report);
+  const earlier = await readEvidence('webkitgtk-research-2.json');
+  assert.equal(earlier.runId, 48228339409);
+  assert.notEqual(earlier.sourceRevision, report.sourceRevision);
+  assert.equal(earlier.packageVersion, report.packageVersion);
+  assert.equal(earlier.sourceFix, report.sourceFix);
+  assert.deepEqual(earlier.observations, report.observations);
+  const rows = [earlier, report].flatMap(item => item.observations.flatMap(context => context.rows));
+  assert.equal(rows.reduce((sum, row) => sum + row.total, 0), 8192);
+  assert.equal(rows.filter(row => row.algorithm === 'ed25519').reduce((sum, row) => sum + row.passed, 0), 4096);
+  assert.ok(rows.every(row => row.total === row.passed && row.failures.length === 0));
+  assert.equal(report.samples.length, 28);
+  assert.equal(report.samples.flatMap(sample => sample.results).filter(row => row.browserToNodeVerified).length, 56);
+  const failed = structuredClone(report);
+  failed.fixedWidth.find(row => row.id === 'public-leading-zero').native = { status: 'failed', error: 'DataError' };
+  assert.throws(() => assertPatchedWebKitEvidence(failed));
 });
