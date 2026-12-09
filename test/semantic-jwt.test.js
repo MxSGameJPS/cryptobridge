@@ -445,3 +445,44 @@ test('JWE closed single-use protected headers retain literal algorithm domains',
     assert.deepEqual(analyze(source + body).map(item => item.algorithm), [null, null], body);
   }
 });
+
+
+test('JWS closed literal protected headers retain algorithm identity', () => {
+  const source = "import { SignJWT, CompactSign, FlattenedSign } from 'jose';\n";
+  for (const builder of ['SignJWT', 'CompactSign', 'FlattenedSign']) {
+    for (const body of [
+      "const header = { alg: 'PS512' }; new " + builder + "(payload).setProtectedHeader(header).sign(key);",
+      "const header = { alg: 'PS512' }; const item = new " + builder + "(payload).setProtectedHeader(header); item.sign(key);",
+      "new " + builder + "(payload).setProtectedHeader(({ alg: 'PS512' })).sign(key);"
+    ]) {
+      const result = analyze(source + body);
+      assert.equal(result.length, 1, body);
+      assert.equal(result[0].algorithm, 'RSA', body);
+      assert.equal(result[0].parameters?.joseAlgorithm, 'PS512', body);
+      assert.equal(result[0].purpose, 'signature', body);
+    }
+  }
+  for (const body of [
+    "let header = { alg: 'RS256' }; const item = new SignJWT(p).setProtectedHeader(header); item.sign(k);",
+    "const header = { alg: 'RS256' }; const item = new SignJWT(p).setProtectedHeader(header); header.alg = 'HS256'; item.sign(k);",
+    "const header = { alg: 'RS256' }; escape(header); const item = new SignJWT(p).setProtectedHeader(header); item.sign(k);",
+    "export const header = { alg: 'RS256' }; const item = new SignJWT(p).setProtectedHeader(header); item.sign(k);",
+    "const header = { alg: 'RS256', ...extra }; const item = new SignJWT(p).setProtectedHeader(header); item.sign(k);",
+    "const header = { alg: 'RS256', alg: 'HS256' }; const item = new SignJWT(p).setProtectedHeader(header); item.sign(k);",
+    "const header = { alg: dynamic }; const item = new SignJWT(p).setProtectedHeader(header); item.sign(k);",
+    "const header = { alg: 'RS256' }; function f() { const item = new SignJWT(p).setProtectedHeader(header); return item.sign(k); }"
+  ]) {
+    assert.deepEqual(analyze(source + body).map(item => item.algorithm), [null], body);
+  }
+});
+
+test('JOSE erased TypeScript wrappers preserve closed literal header evidence', () => {
+  const source = "import { SignJWT, CompactEncrypt } from 'jose';\n";
+  const result = analyzeSource('auth.mts', source + [
+    "const h = ({ alg: 'ES384' } as const); const b = new SignJWT(p).setProtectedHeader(h); b.sign(k);",
+    "const e = ({ alg: 'A128KW', enc: 'A256GCM' } satisfies { alg: string; enc: string }); const c = new CompactEncrypt(p).setProtectedHeader(e); c.encrypt(k);",
+    "const unknown = (dynamic as { alg: 'RS256' }); const d = new SignJWT(p).setProtectedHeader(unknown); d.sign(k);"
+  ].join('\n'));
+  assert.equal(result.status, 'parsed');
+  assert.deepEqual(result.operations.map(item => item.algorithm), ['P-384', 'AES-KW', 'AES-GCM', null]);
+});
