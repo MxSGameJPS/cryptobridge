@@ -845,18 +845,47 @@
     "mainCi": {
       "number": 1459,
       "runId": 48431969558,
-      "status": "in-progress-at-preparation"
+      "status": "success",
+      "passedJobs": 16,
+      "runtimePackaging": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      }
     }
   },
   "pendingBunConfigVersionReference": {
     "finding": "CB-12",
-    "status": "pending-ci",
+    "status": "pending-corrected-ci",
     "scope": "Bun text lockfile version 1 now permits absent configVersion or the exact numeric literals 0 and 1 when the root manifest and single root workspace match. Bun documents configVersion as a default linker configuration; both supported values default to hoisted installation in single-package projects. Other values, additional workspace entries, unsupported root fields, nested placement, peer contexts and semver ranges remain outside the trace model. Package evidence is retained when traces are declined. A synthetic regression verifies unchanged exact-version traces, rejection of unsupported configuration and unresolved ranges. A new pinned public reference, bwasti/serverside.chat at e9087a9141846f67421564df07234b9201b5597d, checks the unmodified manifest and lockfile Git blob identities and records SHA-256 digests. It expects partial graph evidence with jose 6.2.12 present but not reachable by the exact-version model because the root request is ^6.1.0. No upstream project code is executed or installed. A positive reachable cryptographic path in an independent Bun reference remains open. Bun lockfile version 2 is not supported by this change. Fresh CI is required.",
     "reference": {
       "repository": "bwasti/serverside.chat",
       "revision": "e9087a9141846f67421564df07234b9201b5597d",
       "manifestBlob": "23340675a2619edfa4d9cd6ee9e8dffe1fc9edfa",
       "lockfileBlob": "dc8639958733a4851d655462ad354d212310a05e"
+    },
+    "failedRevision": "deaa5677f291e016d60cc5bbd15b938429a166ec",
+    "failedCi": {
+      "number": 1460,
+      "runId": 48432478996,
+      "requiredJobs": 15,
+      "passedJobs": 13,
+      "failedJobs": 2,
+      "node24Passed": 658,
+      "node24Failed": 1,
+      "node22Passed": 655,
+      "node22Failed": 1,
+      "node22Skipped": 3,
+      "referenceExecuted": false
+    },
+    "correction": "The Bun reader now extracts the original numeric literal while it has the explicit TypeScript JSON source file, using the same source-aware getText pattern as lockfileVersion. The graph consumes that internal literal and accepts only absent configVersion or the exact spellings 0 and 1. The regression expectations, unsupported graph boundaries, pinned reference and CI gates remain unchanged. A standalone control using Node 22.16.0 and TypeScript 5.8.3 passed 28 assertions over 14 literals, including exponent, decimal, signed and nonnumeric representations. This is not a full repository test run. Bun documents these values as defaults, not proof of installed layout; operator configuration may override the linker. A positive upstream reachable cryptographic path remains open. Fresh CI is required.",
+    "localControl": {
+      "node": "22.16.0",
+      "typescript": "5.8.3",
+      "assertions": 28,
+      "passed": 28,
+      "scope": "isolated AST literal extraction"
     }
   }
 }

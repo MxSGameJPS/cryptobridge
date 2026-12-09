@@ -91,7 +91,9 @@ export function readBunText(source, known) {
     const right = b.name + '@' + b.version;
     return left < right ? -1 : left > right ? 1 : 0;
   });
-  return { root, records, packages: evidence };
+  const config = field(root, 'configVersion');
+  const configVersionLiteral = config && ts.isNumericLiteral(config) ? config.getText(parsed) : undefined;
+  return { root, records, packages: evidence, configVersionLiteral };
 }
 
 export function bunTextPackages(source, known) {
