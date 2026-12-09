@@ -27,7 +27,11 @@ export function bunTraces(parsed, manifest, known) {
   const unsupported = ['overrides', 'resolutions', 'patchedDependencies', 'catalog', 'catalogs', 'workspaces', 'installConfig'];
   if (unsupported.some(key => Object.hasOwn(manifest, key))) return undefined;
   const root = fields(parsed.root);
-  if (!root || [...root.keys()].some(key => !['lockfileVersion', 'workspaces', 'packages'].includes(key))) return undefined;
+  if (!root || [...root.keys()].some(key => !['lockfileVersion', 'configVersion', 'workspaces', 'packages'].includes(key))) return undefined;
+  if (root.has('configVersion')) {
+    const config = root.get('configVersion');
+    if (!ts.isNumericLiteral(config) || !['0', '1'].includes(config.getText())) return undefined;
+  }
   const workspaces = root.has('workspaces') && fields(root.get('workspaces'));
   if (!workspaces || workspaces.size !== 1 || !workspaces.has('')) return undefined;
   const workspace = fields(workspaces.get(''));

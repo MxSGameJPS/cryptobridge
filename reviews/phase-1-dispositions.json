@@ -818,12 +818,45 @@
     "mainCi": {
       "number": 1457,
       "runId": 48431237433,
-      "status": "in-progress-at-preparation"
+      "status": "success",
+      "passedJobs": 16,
+      "runtimePackaging": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      }
     }
   },
   "pendingCbomCandidateDisclosure": {
     "finding": "CB-11",
+    "status": "bounded-regression-validated",
+    "scope": "Native CBOM counts incomplete candidate alternatives only when the candidate set is nonempty; empty sets remain unresolved and do not become evidence of partially known alternatives. The minimized MCP export explicitly marks omitted candidate grouping with the fixed property cryptobridge:candidate-group-disclosure, value 'omitted: minimized export', whenever aggregate candidate counts are present. The parent validator requires the marker exactly in that case and bounds the partial alternative count by both unresolved operations and total family occurrences. Group details, locations and arbitrary metadata remain excluded; the 4096-byte response limit is unchanged. The additional property is a disclosure indicator, not evidence of group membership. Native JSON and XML share the corrected aggregate, with no schema-version or asset identity change. External converter fidelity remains unsupported. CI #1458 validated the bounded regressions.",
+    "validatedRevision": "4b7e84606e6ec0c865dd32e8ecbaa9a4ca51fbcd",
+    "branchCi": {
+      "number": 1458,
+      "runId": 48431532748,
+      "requiredJobs": 15,
+      "passedJobs": 15,
+      "node24Passed": 658,
+      "node22Passed": 655,
+      "node22Skipped": 3
+    },
+    "mainCi": {
+      "number": 1459,
+      "runId": 48431969558,
+      "status": "in-progress-at-preparation"
+    }
+  },
+  "pendingBunConfigVersionReference": {
+    "finding": "CB-12",
     "status": "pending-ci",
-    "scope": "Native CBOM counts incomplete candidate alternatives only when the candidate set is nonempty; empty sets remain unresolved and do not become evidence of partially known alternatives. The minimized MCP export explicitly marks omitted candidate grouping with the fixed property cryptobridge:candidate-group-disclosure, value 'omitted: minimized export', whenever aggregate candidate counts are present. The parent validator requires the marker exactly in that case and bounds the partial alternative count by both unresolved operations and total family occurrences. Group details, locations and arbitrary metadata remain excluded; the 4096-byte response limit is unchanged. The additional property is a disclosure indicator, not evidence of group membership. Native JSON and XML share the corrected aggregate, with no schema-version or asset identity change. External converter fidelity remains unsupported. Fresh CI is required."
+    "scope": "Bun text lockfile version 1 now permits absent configVersion or the exact numeric literals 0 and 1 when the root manifest and single root workspace match. Bun documents configVersion as a default linker configuration; both supported values default to hoisted installation in single-package projects. Other values, additional workspace entries, unsupported root fields, nested placement, peer contexts and semver ranges remain outside the trace model. Package evidence is retained when traces are declined. A synthetic regression verifies unchanged exact-version traces, rejection of unsupported configuration and unresolved ranges. A new pinned public reference, bwasti/serverside.chat at e9087a9141846f67421564df07234b9201b5597d, checks the unmodified manifest and lockfile Git blob identities and records SHA-256 digests. It expects partial graph evidence with jose 6.2.12 present but not reachable by the exact-version model because the root request is ^6.1.0. No upstream project code is executed or installed. A positive reachable cryptographic path in an independent Bun reference remains open. Bun lockfile version 2 is not supported by this change. Fresh CI is required.",
+    "reference": {
+      "repository": "bwasti/serverside.chat",
+      "revision": "e9087a9141846f67421564df07234b9201b5597d",
+      "manifestBlob": "23340675a2619edfa4d9cd6ee9e8dffe1fc9edfa",
+      "lockfileBlob": "dc8639958733a4851d655462ad354d212310a05e"
+    }
   }
 }

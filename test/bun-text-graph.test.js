@@ -128,3 +128,25 @@ test('Bun inventory retains package evidence when root identity or peer context 
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Bun v1 single-root traces accept only documented config versions without resolving ranges', () => {
+  for (const configVersion of [0, 1]) {
+    const lock = { ...fixture(), configVersion };
+    assert.deepEqual(graph(lock), graph(fixture()));
+    lock.packages.helper[2].dependencies.jose = '^5';
+    const root = { dependencies: { helper: '1.0.0' } };
+    lock.workspaces[''] = root;
+    assert.equal(graph(lock, root).traces.find(item => item.name === 'jose').reachable, false);
+    lock.workspaces.other = {};
+    assert.equal(graph(lock, root), undefined);
+  }
+  for (const configVersion of [2, -1, 0.5, '0', '1', null, true, {}, []]) {
+    const lock = { ...fixture(), configVersion };
+    assert.equal(graph(lock), undefined);
+    assert.equal(readBunText(JSON.stringify(lock), known).packages.length, 2);
+  }
+  for (const literal of ['0.0', '1e0', '-0']) {
+    const source = JSON.stringify({ ...fixture(), configVersion: 0 }).replace('"configVersion":0', '"configVersion":' + literal);
+    assert.equal(bunTraces(readBunText(source, known), manifest, known), undefined);
+  }
+});

@@ -238,6 +238,21 @@ jobs:
           path: ${{ runner.temp }}/bun-override-reference.json
           if-no-files-found: error
           retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream config version boundary reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/bwasti/serverside.chat/e9087a9141846f67421564df07234b9201b5597d/bun.lock" -o "$RUNNER_TEMP/bun-config-version.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/bwasti/serverside.chat/e9087a9141846f67421564df07234b9201b5597d/package.json" -o "$RUNNER_TEMP/bun-config-version-manifest.json"
+          node scripts/bun-config-version-reference.js "$RUNNER_TEMP/bun-config-version.lock" "$RUNNER_TEMP/bun-config-version-manifest.json" | tee "$RUNNER_TEMP/bun-config-version-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-config-version-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-config-version-reference.json
+          if-no-files-found: error
+          retention-days: 14
   cbom-schema:
     runs-on: ubuntu-latest
     timeout-minutes: 10
