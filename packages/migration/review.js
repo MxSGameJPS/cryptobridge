@@ -63,7 +63,10 @@ export function worklistReview({ operations, lexicalContexts, dependencies, cove
   if (operations.some(item => item.review.state === 'investigation-required')) reasons.push('operation-investigation-required');
   if (!operations.length) reasons.push('no-operation-evidence');
   if (!Array.isArray(report.operations) || !Array.isArray(report.findings)) reasons.push('missing-evidence-collections');
-  if (!report.inventory) reasons.push('missing-dependency-inventory');
+  if (!report.inventory || !['dependencies', 'resolved', 'warnings'].every(field =>
+    Object.hasOwn(report.inventory, field) && Array.isArray(report.inventory[field]))) {
+    reasons.push('missing-dependency-inventory');
+  }
   if (dependencies.some(item => !item.usageDetected)) reasons.push('dependency-usage-unconfirmed');
   if (report.lockfilePackages?.length || report.inventory?.lockfilePackages?.length) reasons.push('lockfile-path-review-required');
   if (typeof report.policyVersion !== 'string' || !report.policyVersion.trim()) reasons.push('missing-policy-version');

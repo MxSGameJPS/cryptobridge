@@ -79,3 +79,19 @@ test('review output is deterministic under operation reordering and contains no 
   assert.ok(first.operations.every(item => item.review.executionAuthorized === false));
   assert.equal(first.review.executionAuthorized, false);
 });
+
+test('missing inventory collections cannot be interpreted as explicitly empty inventory', () => {
+  for (const inventory of [{}, { dependencies: [], resolved: [] },
+    { dependencies: [], warnings: [] }, { resolved: [], warnings: [] },
+    { dependencies: null, resolved: [], warnings: [] },
+    { dependencies: [], resolved: null, warnings: [] },
+    { dependencies: [], resolved: [], warnings: null }]) {
+    const result = migrationWorklist(report([base], { inventory }));
+    assert.equal(result.review.state, 'investigation-required');
+    assert.ok(result.review.reasons.includes('missing-dependency-inventory'));
+    assert.equal(result.review.executionAuthorized, false);
+  }
+  const complete = migrationWorklist(report());
+  assert.equal(complete.review.state, 'review-required');
+  assert.ok(!complete.review.reasons.includes('missing-dependency-inventory'));
+});

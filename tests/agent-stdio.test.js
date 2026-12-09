@@ -892,12 +892,15 @@ test('real stdio preserves migration decision status and privacy across all prot
   const changed = structuredClone(report);
   changed.operations[0].line = 2;
   const next = prepareMigrationReview(changed);
+  const missingInventory = { ...report, inventory: {} };
+  const missing = prepareMigrationReview(missingInventory);
   const cases = [
     ['current', report, worklist, snapshot, current, 'current'],
     ['legacy', report, worklist, snapshot, legacy, 'invalid'],
     ['forged', report, worklist, snapshot, { ...current, executionAuthorized: true }, 'invalid'],
     ['stale', changed, next.worklist, next.snapshot, current, 'stale'],
-    ['absent', report, worklist, snapshot, undefined, 'not-provided']
+    ['absent', report, worklist, snapshot, undefined, 'not-provided'],
+    ['missing-inventory', missingInventory, missing.worklist, missing.snapshot, undefined, 'not-provided']
   ];
   const args = ['--workspace', root];
   for (const [id, evidence, list, bound, record] of cases) {
@@ -917,7 +920,7 @@ test('real stdio preserves migration decision status and privacy across all prot
     assert.equal(result.stderr, '');
     const responses = result.messages.slice(modern ? 0 : 1);
     assert.equal(responses.length, cases.length);
-    for (const [index, [, evidence, list, bound, record, status]] of cases.entries()) {
+    for (const [index, [id, evidence, list, bound, record, status]] of cases.entries()) {
       const response = responses[index];
       assert.equal(response.id, index + 2);
       assert.notEqual(response.result.isError, true);
@@ -925,7 +928,8 @@ test('real stdio preserves migration decision status and privacy across all prot
       const summary = decode(response);
       assert.deepEqual(summary, summarizeMigrationReview(evidence, list, bound, record));
       assert.equal(summary.status, 'available');
-      assert.equal(summary.reviewState, 'review-required');
+      assert.equal(summary.reviewState, id === 'missing-inventory' ? 'investigation-required' : 'review-required');
+      assert.equal(summary.reasons.includes('missing-dependency-inventory'), id === 'missing-inventory');
       assert.equal(summary.decisionStatus, status);
       assert.equal(summary.approvalRequired, true);
       assert.equal(summary.executionAuthorized, false);

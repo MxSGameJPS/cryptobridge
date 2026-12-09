@@ -152,3 +152,20 @@ test('a previously consistent recommendation without key lifecycle evidence is n
     assert.equal(nonRecommendation.executionAuthorized, false);
   }
 });
+
+test('recommendations require explicit inventory collections even with every artifact reference', () => {
+  for (const field of ['dependencies', 'resolved', 'warnings']) {
+    const r = report();
+    delete r.inventory[field];
+    const p = prepare(r);
+    assert.equal(p.snapshot.status, 'bound');
+    assert.ok(p.worklist.review.reasons.includes('missing-dependency-inventory'));
+    assert.throws(() => record(p), /recommendation requires/);
+    const deferred = record(p, { ...input(), decision: 'defer', artifacts: [] });
+    assert.equal(assess(p, deferred).status, 'current');
+    const summary = summarizeMigrationReview(r, p.worklist, p.snapshot, deferred);
+    assert.equal(summary.reviewState, 'investigation-required');
+    assert.ok(summary.reasons.includes('missing-dependency-inventory'));
+    assert.equal(summary.executionAuthorized, false);
+  }
+});
