@@ -112,8 +112,8 @@
       "id": "CB-08",
       "status": "partial",
       "probe": "P-01–08; resource limits and SPKI budget tests",
-      "evidence": "CI #1383 Node 24 replay measured P-08 at 3,785 ms and 541 MiB peak RSS, with explicit truncation at operation-limit; P-02 likewise signals operation-limit. Worker and scanner resource controls are tested.",
-      "residual": "The current P-08 run is incomplete and is not equivalent to the historical completed workload; host-specific timing is not a portable benchmark or hard OS memory bound.",
+      "evidence": "CI #1383 Node 24 replay measured P-08 at 3,785 ms and 541 MiB peak RSS, with explicit truncation at operation-limit; P-02 likewise signals operation-limit. Worker and scanner resource controls are tested. CI #1421 validated complete P-08 resolution using the explicit expanded standalone profile: 48000/48000 SHA-256 operations, 800/800 files, no truncation, 4735.822 ms and 554352 KiB peak RSS on the recorded runner.",
+      "residual": "Default P-08 and P-02 remain intentionally bounded. The full expanded P-08 result is a single-host observation, not a controlled historical speedup, a portable benchmark, or a hard OS memory bound. Wider performance and resource validation and maintainer acceptance remain open.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -484,13 +484,66 @@
     "mainCi": {
       "number": 1420,
       "runId": 48314614902,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingP08ExpandedComparison": {
     "finding": "CB-08",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "basedOn": "ed33fe2413e373b2d4f65dea380e949714bd0803",
-    "scope": "Explicit standalone operation budget, unchanged default and MCP limits, separate complete P-08 comparison."
+    "scope": "Explicit standalone operation budget, unchanged default and MCP limits, separate complete P-08 comparison.",
+    "validatedRevision": "2bf90355c8d38661d50b2a642f42db74793f2c01",
+    "branchCi": {
+      "number": 1421,
+      "runId": 48314923790,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1422,
+      "runId": 48315446508,
+      "status": "pending-at-preparation"
+    },
+    "measurement": {
+      "jobId": 148341653694,
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 16759431168,
+      "fixture": {
+        "files": 800,
+        "importsPerFile": 60,
+        "bytes": 28468290,
+        "sha256": "2bb360073694599588f8c4c2a4417094661bcb1c91aa81e9929cd7366f8bb3f1"
+      },
+      "baseline": {
+        "elapsedMs": 3885.933683,
+        "peakRSSKiB": 553732,
+        "operations": 10000,
+        "resolved": 10000,
+        "filesParsed": 166,
+        "semanticSkipped": 634,
+        "truncated": true
+      },
+      "expanded": {
+        "maxOperations": 48000,
+        "maxDurationMs": 120000,
+        "elapsedMs": 4735.822333,
+        "peakRSSKiB": 554352,
+        "operations": 48000,
+        "resolved": 48000,
+        "filesParsed": 800,
+        "skipped": 0,
+        "semanticSkipped": 0,
+        "lexicalSkipped": 0,
+        "truncated": false,
+        "literalHits": 47200,
+        "contextsBuilt": 1599,
+        "peakCachedContexts": 16
+      }
+    }
   }
 }
