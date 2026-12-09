@@ -33,7 +33,10 @@ console.log(bridge.verify('ed25519', publicKey, message, signature));</code></pr
     <p>Discovery, policy analysis, migration worklists and research benchmarks remain in the full toolkit. This preview is intended for server-side experiments, not browser bundles or production security deployments. The absence of npm dependencies does not remove dependence on Node.js and its cryptographic implementation.</p>
     <h2 lang="pt-BR">Resumo</h2>
     <p lang="pt-BR">O pacote de execução usa o mesmo Bridge e provedor nativo da distribuição completa, sem instalar o analisador TypeScript. É experimental, não auditado e não publicado no NPM.</p>
-  </main>
+  <h2>Self-inventory reference</h2>
+<p>The toolkit's regression suite builds the private Runtime preview in a temporary directory and scans its packaged source without executing it. The reference checks the seven native key-generation, signature, verification and KEM call sites in the Node provider. Dynamic suite selection and key provenance remain unresolved at these sites; lexical family indicators are not evidence that an operation used a particular algorithm. This reference is not a complete Runtime inventory or a production capability measurement. It adds no dependency to the Runtime archive.</p>
+<p lang="pt-BR">O auto-inventário usa o Discovery do Toolkit sobre os arquivos do Runtime gerado. A seleção dinâmica de algoritmos permanece desconhecida; indicadores lexicais não comprovam operações.</p>
+</main>
   <footer>CryptoBridge · Saulo Pavanello · Experimental, unaudited software</footer>
 </body>
 </html>
