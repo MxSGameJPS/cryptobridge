@@ -9,6 +9,9 @@ import { Readable, Writable, PassThrough } from 'node:stream';
 import { createReportProtocol } from '../packages/agents/protocol.js';
 import { serveReportProtocol } from '../packages/agents/framing.js';
 import { prepareMigrationReview } from '../packages/migration/snapshot.js';
+import { createHash } from 'node:crypto';
+import { recordMigrationDecision } from '../packages/migration/decision.js';
+import { summarizeMigrationReview } from '../packages/migration/summary.js';
 
 const entry = fileURLToPath(new URL('../packages/agents/stdio.js', import.meta.url));
 const rpc = (id, method, params) => ({ jsonrpc: '2.0', id, method, ...(params === undefined ? {} : { params }) });
@@ -870,4 +873,67 @@ test('fragmented frame limits reject overflow and incomplete tails without reusi
     '\n' + lines([rpc(2, 'ping')]))]), output, createReportProtocol({}));
   assert.deepEqual(messages.map(message => message.id), ['longer-identifier', null, 2]);
   assert.equal(messages[1].error.code, -32700);
+});
+
+test('real stdio preserves migration decision status and privacy across all protocol revisions', async t => {
+  const root = await fixture(t);
+  const { worklist, reviewSnapshot: snapshot, ...report } = JSON.parse(await readFile(join(root, 'plan.json'), 'utf8'));
+  const artifacts = ['test-evidence', 'rollback-plan', 'compatibility-review', 'key-lifecycle-review']
+    .map((kind, index) => ({ kind, id: 'private-artifact-' + index, sha256: String(index + 1).repeat(64) }));
+  const current = recordMigrationDecision(report, worklist, snapshot, {
+    reviewerId: 'private-reviewer', reviewedAt: '2026-01-01T00:00:00.000Z',
+    decision: 'recommend-review', artifacts
+  });
+  const { recordSha256: oldDigest, ...oldPayload } = current;
+  assert.equal(typeof oldDigest, 'string');
+  oldPayload.artifacts = oldPayload.artifacts.filter(item => item.kind !== 'key-lifecycle-review');
+  const legacy = { ...oldPayload, recordSha256: createHash('sha256')
+    .update('cryptobridge-migration-decision-v1').update('\0').update(JSON.stringify(oldPayload)).digest('hex') };
+  const changed = structuredClone(report);
+  changed.operations[0].line = 2;
+  const next = prepareMigrationReview(changed);
+  const cases = [
+    ['current', report, worklist, snapshot, current, 'current'],
+    ['legacy', report, worklist, snapshot, legacy, 'invalid'],
+    ['forged', report, worklist, snapshot, { ...current, executionAuthorized: true }, 'invalid'],
+    ['stale', changed, next.worklist, next.snapshot, current, 'stale'],
+    ['absent', report, worklist, snapshot, undefined, 'not-provided']
+  ];
+  const args = ['--workspace', root];
+  for (const [id, evidence, list, bound, record] of cases) {
+    const document = { ...evidence, worklist: list, reviewSnapshot: bound,
+      ...(record === undefined ? {} : { reviewDecision: record }) };
+    await writeFile(join(root, id + '.json'), JSON.stringify(document));
+    args.push('--report', id + '=' + id + '.json');
+  }
+  for (const version of ['2025-06-18', '2025-11-25', '2026-07-28']) {
+    const modern = version === '2026-07-28';
+    const invoke = (id, reportId) => modern
+      ? modernRequest(id, 'tools/call', { name: 'plan_migration', arguments: { reportId } })
+      : call(id, 'plan_migration', { reportId });
+    const requests = cases.map(([id], index) => invoke(index + 2, id));
+    const result = run(root, lines([...(modern ? [] : [init(version), ready]), ...requests]), args);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, '');
+    const responses = result.messages.slice(modern ? 0 : 1);
+    assert.equal(responses.length, cases.length);
+    for (const [index, [, evidence, list, bound, record, status]] of cases.entries()) {
+      const response = responses[index];
+      assert.equal(response.id, index + 2);
+      assert.notEqual(response.result.isError, true);
+      assert.ok(Buffer.byteLength(response.result.content[0].text, 'utf8') <= 4096);
+      const summary = decode(response);
+      assert.deepEqual(summary, summarizeMigrationReview(evidence, list, bound, record));
+      assert.equal(summary.status, 'available');
+      assert.equal(summary.reviewState, 'review-required');
+      assert.equal(summary.decisionStatus, status);
+      assert.equal(summary.approvalRequired, true);
+      assert.equal(summary.executionAuthorized, false);
+    }
+    for (const privateValue of [root, 'private-marker.js', 'private-reviewer', '2026-01-01T00:00:00.000Z',
+      report.scannerBuild, current.recordSha256, legacy.recordSha256, snapshot.evidenceSha256,
+      snapshot.worklistSha256, next.snapshot.evidenceSha256, ...artifacts.flatMap(item => [item.id, item.sha256])]) {
+      assert.equal(result.stdout.includes(privateValue), false, privateValue);
+    }
+  }
 });
