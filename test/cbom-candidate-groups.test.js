@@ -142,3 +142,18 @@ test('CBOM location coverage distinguishes unusable paths from missing lines and
   assert.ok(toCbomXml(input, options).includes('locationCoverage'));
   assert.ok(!JSON.stringify(bom).includes('secret.js'));
 });
+
+test('CBOM candidate location coverage excludes invalid XML Unicode consistently', () => {
+  const input = report([
+    operation(['Ed25519'], { file: 'src/valid-\u{1F4BB}.js', line: 2 }),
+    operation(['Ed25519'], { file: 'src/invalid-\uFFFE.js', line: 3 }),
+    operation(['Ed25519'], { file: 'src/invalid-\uD800.js', line: 4 })
+  ]);
+  const options = { includeLocations: true };
+  const bom = toCbom(input, options);
+  const group = JSON.parse(properties(bom)['cryptobridge:candidate-groups'])[0];
+  assert.deepEqual(group.locationCoverage, { withLine: 1, fileOnly: 0, omitted: 2 });
+  assert.deepEqual(group.occurrences, [{ location: 'src/valid-\u{1F4BB}.js', line: 2 }]);
+  assert.doesNotMatch(JSON.stringify(bom), /invalid-/);
+  assert.doesNotMatch(toCbomXml(input, options), /invalid-/);
+});

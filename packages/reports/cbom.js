@@ -33,7 +33,7 @@ function parameters(operation) {
 
 function sourceOccurrence(operation) {
   const file = operation.file;
-  if (!file || file.length > 1024 || /[\\:\x00-\x1f]/.test(file) ||
+  if (!file || file.length > 1024 || !file.isWellFormed() || /[\uFFFE\uFFFF]/u.test(file) || /[\\:\x00-\x1f]/.test(file) ||
       file.split('/').some(part => !part || part === '.' || part === '..')) return;
   const line = Number.isSafeInteger(operation.line) && operation.line > 0 ? operation.line : undefined;
   return { location: file, ...(line !== undefined ? { line } : {}) };
@@ -45,11 +45,13 @@ function sortedOccurrences(values) {
 
 function occurrences(operations) {
   const seen = new Map();
+  let omitted = 0;
   for (const operation of operations) {
     const occurrence = sourceOccurrence(operation);
     if (occurrence) seen.set(JSON.stringify([occurrence.location, occurrence.line]), occurrence);
+    else omitted++;
   }
-  return sortedOccurrences(seen.values());
+  return { locations: sortedOccurrences(seen.values()), omitted };
 }
 
 export function toCbom(report, options = {}) {
@@ -167,7 +169,8 @@ export function toCbom(report, options = {}) {
       else if (name === 'RSA' && ['encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap'].includes(purpose)) primitive = 'pke';
     }
     const algorithmProperties = { ...(primitive ? { primitive } : {}), ...known };
-    const locations = options.includeLocations ? occurrences(operations) : [];
+    const { locations, omitted } = options.includeLocations ? occurrences(operations) : { locations: [], omitted: 0 };
+    if (omitted) properties.push({ name: 'cryptobridge:omitted-location-count', value: String(omitted) });
     return {
       type: 'cryptographic-asset',
       'bom-ref': 'crypto:' + createHash('sha256').update(key).digest('hex'),

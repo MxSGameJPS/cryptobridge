@@ -160,7 +160,7 @@
       "id": "CB-14",
       "status": "partial",
       "probe": "71 Discovery probes; adapted CLI/Bridge; pinned ACVP/Wycheproof; WebKit research",
-      "evidence": "CI #1394 passed all 15 required jobs, Node 24 615/615 and Node 22 612 passes with three skips, 41/41 Codex comparisons per Node version, both adapted Claude CLI/Bridge modes 23/23 and the strengthened corrected browser matrix. Historical research #3 observed 16 native failures in 4096 generations; the corrected GTK reference passed 8192 generations across two runs.",
+      "evidence": "CI #1394 passed all 15 required jobs, Node 24 615/615 and Node 22 612 passes with three skips, 41/41 Codex comparisons per Node version, both adapted Claude CLI/Bridge modes 23/23 and the strengthened corrected browser matrix. Historical research #3 observed 16 native failures in 4096 generations; the corrected GTK reference passed 8192 generations across two runs. CI #1412 passed native Laboratory negative round-trip checks, including ML-KEM implicit rejection and preservation of positive timing sample counts.",
       "residual": "Historical Discovery probe residuals, legacy affected WebKit builds, reproducibility of transitive Debian packages, wider fuzzing and independent acceptance remain open. Replays do not establish complete cryptographic coverage.",
       "maintainerAcceptance": "pending"
     },
@@ -386,13 +386,32 @@
     "mainCi": {
       "number": 1411,
       "runId": 48311230629,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingLaboratoryNegativeChecks": {
     "finding": "CB-14",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "basedOn": "2df7393455abb240ef0c1774c96850fc306cfcf2",
-    "scope": "Same-length negative signature and ML-KEM implicit rejection checks in each Laboratory round trip including warmup; counts, unchanged timing samples and secret cleanup."
+    "scope": "Same-length negative signature and ML-KEM implicit rejection checks in each Laboratory round trip including warmup; counts, unchanged timing samples and secret cleanup.",
+    "validatedRevision": "315eb7d678c45c951db3d8ffb50a5bb823e08e40",
+    "branchCi": {
+      "number": 1412,
+      "runId": 48311443394,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1413,
+      "runId": 48311860907,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingCbomLocationRepresentation": {
+    "finding": "CB-11",
+    "status": "pending-ci",
+    "basedOn": "315eb7d678c45c951db3d8ffb50a5bb823e08e40",
+    "scope": "Consistent omission of XML-incompatible optional locations in JSON/XML and explicit omitted-location count for resolved assets."
   }
 }
