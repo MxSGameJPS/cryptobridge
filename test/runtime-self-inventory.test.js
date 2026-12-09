@@ -210,6 +210,97 @@ async function assertCandidateExports(cli, temp, report, expectedExit) {
   }
 }
 
+async function assertCandidateMcp(temp, reports) {
+  const entry = fileURLToPath(new URL('../packages/agents/stdio.js', import.meta.url));
+  const args = ['--workspace', temp, '--policy', 'candidate-policy.json'];
+  for (const [id, report] of reports) {
+    await writeFile(join(temp, id + '.json'), JSON.stringify(report));
+    args.push('--report', id + '=' + id + '.json', '--allow-cbom', id);
+  }
+  await writeFile(join(temp, 'restricted.json'), JSON.stringify(reports[0][1]));
+  args.push('--report', 'restricted=restricted.json');
+  const unavailable = { schemaVersion: '1.0', status: 'unavailable', approvalRequired: true, executionAuthorized: false };
+  for (const modern of [false, true]) {
+    const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+      'io.modelcontextprotocol/clientCapabilities': {} };
+    const rpc = (id, method, params = {}) => ({ jsonrpc: '2.0', id, method,
+      params: modern ? { ...params, _meta: meta } : params });
+    const messages = modern ? [] : [rpc(1, 'initialize', {
+      protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'runtime-fixture', version: '1' }
+    }), { jsonrpc: '2.0', method: 'notifications/initialized' }];
+    const call = (id, name, reportId) => rpc(id, 'tools/call', { name, arguments: { reportId } });
+    messages.push(rpc(2, 'tools/list'));
+    for (const [index, [id]] of reports.entries()) {
+      messages.push(call(3 + index * 3, 'plan_migration', id),
+        call(4 + index * 3, 'check_policy', id), call(5 + index * 3, 'export_cbom', id));
+    }
+    messages.push(call(9, 'export_cbom', 'restricted'), call(10, 'plan_migration', 'unregistered'));
+    const run = spawnSync(process.execPath, [entry, ...args], {
+      input: messages.map(item => JSON.stringify(item)).join('\n') + '\n',
+      encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
+    });
+    assert.ifError(run.error);
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stderr, '');
+    const responses = new Map(run.stdout.trim().split('\n').map(line => {
+      const value = JSON.parse(line);
+      return [value.id, value];
+    }));
+    assert.equal(responses.size, modern ? 9 : 10);
+    const tools = responses.get(2).result.tools;
+    assert.ok(tools.every(tool => tool.annotations.readOnlyHint && !tool.annotations.destructiveHint));
+    const decode = id => {
+      const response = responses.get(id).result;
+      const serialized = response.content[0].text;
+      assert.ok(Buffer.byteLength(serialized, 'utf8') <= 4096);
+      return JSON.parse(serialized);
+    };
+    for (const [index, [, report]] of reports.entries()) {
+      const summary = decode(3 + index * 3);
+      assert.deepEqual(summary, summarizeMigrationReview(report, report.worklist, report.reviewSnapshot, report.reviewDecision));
+      assert.equal(summary.status, 'available');
+      assert.equal(summary.decisionStatus, 'current');
+      assert.equal(summary.operations.investigationGroups, 7);
+      const policy = decode(4 + index * 3);
+      assert.equal(policy.status, 'available');
+      assert.equal(policy.outcome, 'inconclusive');
+      assert.equal(policy.reportedPolicyMatches, true);
+      assert.equal(policy.reportAuthenticityVerified, false);
+      assert.equal(policy.sourceRevalidated, false);
+      assert.equal(policy.counts.operations, 7);
+      assert.equal(policy.counts.blocked, 0);
+      assert.equal(policy.counts.possibleBlocked, 2);
+      assert.equal(policy.counts.unresolved, 7);
+      const exported = decode(5 + index * 3);
+      assert.equal(exported.status, 'available');
+      assert.equal(exported.reportAuthenticityVerified, false);
+      assert.equal(exported.sourceRevalidated, false);
+      assert.deepEqual(exported.cbom.components, []);
+      const props = Object.fromEntries(exported.cbom.properties.map(item => [item.name, item.value]));
+      const local = Object.fromEntries(toCbom(report).properties.map(item => [item.name, item.value]));
+      for (const name of ['unresolved-operations', 'unresolved-by-purpose', 'possible-algorithm-counts',
+        'partial-alternative-operations', 'coverage']) {
+        assert.equal(props['cryptobridge:' + name], local['cryptobridge:' + name]);
+      }
+      for (const name of ['candidate-groups', 'candidate-group-detail', 'candidate-location-detail']) {
+        assert.equal(Object.hasOwn(props, 'cryptobridge:' + name), false);
+      }
+      for (const value of [summary, policy, exported]) {
+        assert.equal(value.approvalRequired, true);
+        assert.equal(value.executionAuthorized, false);
+      }
+      for (const marker of ['node.mjs', temp, report.scannerBuild, report.policySha256,
+        report.reviewSnapshot.evidenceSha256, report.reviewDecision.reviewerId, report.reviewDecision.recordSha256]) {
+        assert.equal(run.stdout.includes(marker), false, marker);
+      }
+    }
+    assert.deepEqual(decode(9), unavailable);
+    assert.deepEqual(decode(10), unavailable);
+    assert.equal(responses.get(9).result.isError, true);
+    assert.equal(responses.get(10).result.isError, true);
+  }
+}
+
 async function assertCandidateGate(temp, source) {
   const root = join(temp, 'provider-only');
   await mkdir(root);
@@ -217,6 +308,7 @@ async function assertCandidateGate(temp, source) {
   const policyPath = join(temp, 'candidate-policy.json');
   await writeFile(policyPath, policySource);
   const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  const reports = [];
   for (const withManifest of [false, true]) {
     if (withManifest) {
       await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'runtime-candidate-fixture', version: '0.0.0', private: true, type: 'module' }));
@@ -238,9 +330,17 @@ async function assertCandidateGate(temp, source) {
       if (mode === '--strict') {
         await assertCandidateExports(cli, temp, report, withManifest ? 0 : 2);
         assertCandidateDecisions(report, withManifest);
+        const { worklist, snapshot } = prepareMigrationReview(report);
+        const reviewDecision = recordMigrationDecision(report, worklist, snapshot, {
+          reviewerId: 'fixture-mcp-reviewer', reviewedAt: '2026-01-01T00:00:00.000Z',
+          decision: 'defer', artifacts: []
+        });
+        reports.push([withManifest ? 'with-manifest' : 'without-manifest',
+          { ...report, worklist, reviewSnapshot: snapshot, reviewDecision }]);
       }
     }
   }
+  await assertCandidateMcp(temp, reports);
 }
 
 test('packaged Runtime self-inventory retains all seven native sites and bounded suite candidates', async () => {
