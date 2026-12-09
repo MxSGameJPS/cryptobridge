@@ -427,6 +427,8 @@ test('CBOM worker response rejects unauthorized nested metadata and invalid cano
     value => { value.cbom.components[0].properties.push({ name: 'cryptobridge:purpose', value: 'signature' }); },
     value => { value.cbom.components.push(structuredClone(value.cbom.components[0])); },
     value => { value.cbom.properties.push({ name: 'cryptobridge:scanner-build', value: 'a'.repeat(64) }); },
+    value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-groups', value: '[]' }); },
+    value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-group-detail', value: 'omitted: group or family limit exceeded' }); },
     value => { value.cbom.properties.find(p => p.name === 'cryptobridge:lexical-findings').value = '4096'; },
     value => { value.cbom.properties.find(p => p.name === 'cryptobridge:unresolved-operations').value = '1'; },
     value => { value.sourceRevalidated = true; }
@@ -458,6 +460,14 @@ test('CBOM parent validation retains canonical parameterized assets and unresolv
     const result = await executor.exportReportCbom('review-1');
     assert.equal(result.status, 'available');
     assert.equal(JSON.stringify(result).includes('private-source.js'), false);
+    const properties = Object.fromEntries(result.cbom.properties.map(property => [property.name, property.value]));
+    assert.equal(properties['cryptobridge:candidate-groups'], undefined);
+    assert.equal(properties['cryptobridge:candidate-group-detail'], undefined);
+    if (operations.some(item => item.algorithm === null)) {
+      assert.deepEqual(JSON.parse(properties['cryptobridge:possible-algorithm-counts']), { Ed25519: 1, RSA: 1 });
+      assert.equal(properties['cryptobridge:partial-alternative-operations'], '1');
+      assert.equal(properties['cryptobridge:unresolved-operations'], '1');
+    }
     assert.deepEqual(await runReportWorker(responseWorker(result), { operation: 'cbom' }, 10000), result);
   }
 });
