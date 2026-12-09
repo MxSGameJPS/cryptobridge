@@ -223,6 +223,21 @@ jobs:
           path: ${{ runner.temp }}/bun-nextauth-reference.json
           if-no-files-found: error
           retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream override boundary reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/test/bun.lock" -o "$RUNNER_TEMP/bun-override.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/test/package.json" -o "$RUNNER_TEMP/bun-override-manifest.json"
+          node scripts/bun-override-reference.js "$RUNNER_TEMP/bun-override.lock" "$RUNNER_TEMP/bun-override-manifest.json" | tee "$RUNNER_TEMP/bun-override-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-override-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-override-reference.json
+          if-no-files-found: error
+          retention-days: 14
   cbom-schema:
     runs-on: ubuntu-latest
     timeout-minutes: 10

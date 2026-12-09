@@ -136,7 +136,7 @@
       "id": "CB-11",
       "status": "partial",
       "probe": "CBOM schema and Runtime location evidence; CI #1377 and #1382",
-      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts.",
+      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts. CI #1436 validated pre-deduplication location quality counts for resolved groups in native JSON/XML and the round-trip loss regression.",
       "residual": "Pinned external conversion is unsupported due to observed loss and invalid output; full asset identity and parameter inference remain limited.",
       "maintainerAcceptance": "pending"
     },
@@ -607,7 +607,22 @@
   },
   "pendingResolvedCbomLocationCoverage": {
     "finding": "CB-11",
+    "status": "validated",
+    "scope": "Opt-in CBOM location evidence for resolved algorithm groups now includes the cryptobridge:location-coverage property with counts of input evidence rows with a valid line, file-only rows and omitted locations. These counts sum to the occurrence count before location deduplication. The existing omitted-location-count property remains compatible. The same property is emitted in native JSON and XML; default exports, asset identity, minimized MCP exports and candidate-group limits are unchanged. Regression and schema fixtures cover duplicates, invalid line values, invalid paths, deterministic ordering and loss of the new property in conversion. The pinned external converter remains unsupported. CI #1436 validated the bounded change.",
+    "revision": "2577287bcff81de56767e4afe2beea10a59e9999",
+    "runId": 48374940180,
+    "node24JobId": 148556990442,
+    "node22JobId": 148556990619,
+    "schemaJobId": 148556990287
+  },
+  "pendingBunOverrideReference": {
+    "finding": "CB-12",
     "status": "pending-ci",
-    "scope": "Opt-in CBOM location evidence for resolved algorithm groups now includes the cryptobridge:location-coverage property with counts of input evidence rows with a valid line, file-only rows and omitted locations. These counts sum to the occurrence count before location deduplication. The existing omitted-location-count property remains compatible. The same property is emitted in native JSON and XML; default exports, asset identity, minimized MCP exports and candidate-group limits are unchanged. Regression and schema fixtures cover duplicates, invalid line values, invalid paths, deterministic ordering and loss of the new property in conversion. The pinned external converter remains unsupported. Fresh CI is required."
+    "scope": "The original oven-sh/bun test workspace at revision 6bafe2602e9a24ad9072664115bc7fd195cf3211 (test/package.json and test/bun.lock) declares jsonwebtoken 9.0.2 and jws 4.0.0 exactly, but the manifest has resolutions, the lockfile has overrides, and nested jws and jwa records introduce ambiguity. A new upstream negative reference pins both Git blobs, records SHA-256 digests and requires retained package evidence without a dependency graph or resolved traces. It does not change the resolver, install dependencies or execute upstream code. Positive upstream cryptographic reachability remains open. Fresh CI is required.",
+    "repository": "oven-sh/bun",
+    "revision": "6bafe2602e9a24ad9072664115bc7fd195cf3211",
+    "directory": "test",
+    "manifestBlob": "8b302e35dcaf6abdbf033798e747d2dbd8a91c05",
+    "lockfileBlob": "d5dc61d49f02eb7e5433a3c791b08d8d96623f12"
   }
 }
