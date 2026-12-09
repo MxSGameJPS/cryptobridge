@@ -251,3 +251,42 @@ test('shared closed methods reject escapes, mutations and unsupported sibling me
     assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
   }
 });
+
+test('shared methods allow bounded literal provider metadata', () => {
+  const operations = scanMethods(sharedMethods.replace('Object.freeze({', "Object.freeze({ id:'node-crypto', label:'provider',"));
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('shared methods allow additional required parameters passed once as direct arguments', () => {
+  const operations = scanMethods(sharedMethods.replace('signature(id)', 'signature(id, options)')
+    .replace('c.generateKeyPairSync(suite.type); }, kem', 'c.generateKeyPairSync(suite.type, options); }, kem'));
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('provider metadata and additional parameters reject ambiguous or effectful shapes', () => {
+  for (const metadata of [
+    "id:compute(),", "id:dynamic,", "id:{name:'node'},", "get id(){return 'node'},",
+    "...metadata,", "[name]:'node',", "signature:'node',", "__proto__:'node',",
+    "id:'a', id:'b',"
+  ]) {
+    const body = sharedMethods.replace('Object.freeze({', 'Object.freeze({' + metadata);
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+  for (const [params, argument] of [
+    ['id, options = {}', 'options'], ['id, ...options', 'options'], ['id, options', 'options, options'],
+    ['id, options', 'compute(options)'], ['id, options', '{ options }'],
+    ['id, options', 'options = {}'], ['id, options', 'other']
+  ]) {
+    const body = sharedMethods.replace('signature(id)', 'signature(' + params + ')')
+      .replace('c.generateKeyPairSync(suite.type); }, kem', 'c.generateKeyPairSync(suite.type, ' + argument + '); }, kem');
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});

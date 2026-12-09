@@ -150,12 +150,18 @@ function exactUses(context, references, declarationName, uses) {
     uses.every(use => refs.includes(use));
 }
 
+function supportedMember(item) {
+  if (!item.name || !ts.isIdentifier(item.name) ||
+      ['__proto__', 'prototype', 'constructor'].includes(item.name.text)) return false;
+  if (ts.isPropertyAssignment(item)) return literal(item.initializer) !== undefined;
+  return ts.isMethodDeclaration(item) && !item.modifiers?.length &&
+    !item.asteriskToken && !item.questionToken;
+}
+
 function methodStatement(context, method) {
   const object = method.parent;
   if (!ts.isObjectLiteralExpression(object) || !object.properties.length || object.properties.length > 16 ||
-      object.properties.some(item => !ts.isMethodDeclaration(item) || !ts.isIdentifier(item.name) ||
-        item.modifiers?.length || item.asteriskToken || item.questionToken ||
-        ['__proto__', 'prototype', 'constructor'].includes(item.name.text)) ||
+      object.properties.some(item => !supportedMember(item)) ||
       new Set(object.properties.map(item => item.name.text)).size !== object.properties.length) return;
   let initializer = object;
   const call = object.parent;
@@ -179,7 +185,10 @@ function methodStatement(context, method) {
 
 function methodShape(context, method, references) {
   const body = method.body;
-  if (!body || body.statements.length !== 2 || method.parameters.length !== 1) return;
+  if (!body || body.statements.length !== 2 || !method.parameters.length || method.parameters.length > 8 ||
+      method.parameters.some(item => !ts.isIdentifier(item.name) || item.initializer ||
+        item.dotDotDotToken || item.questionToken) ||
+      new Set(method.parameters.map(item => item.name.text)).size !== method.parameters.length) return;
   const [binding, returned] = body.statements;
   if (!ts.isReturnStatement(returned) || !returned.expression ||
       !ts.isCallExpression(returned.expression)) return;
@@ -188,9 +197,15 @@ function methodShape(context, method, references) {
   if (!node || call.questionDotToken || call.arguments.some(ts.isSpreadElement) ||
       !ts.isPropertyAccessExpression(node) || node.questionDotToken ||
       !ts.isIdentifier(node.expression)) return;
-  const parameter = method.parameters[0];
-  if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
-      parameter.questionToken || !ts.isVariableStatement(binding) || binding.modifiers?.length ||
+  const [parameter, ...additional] = method.parameters;
+  for (const item of additional) {
+    const symbol = context.checker.getSymbolAtLocation(item.name);
+    if (!symbol) return;
+    const use = call.arguments.slice(1).find(arg => ts.isIdentifier(arg) &&
+      context.checker.getSymbolAtLocation(arg) === symbol);
+    if (!use || !singleUse(context, references, use, item.name)) return;
+  }
+  if (!ts.isVariableStatement(binding) || binding.modifiers?.length ||
       !(binding.declarationList.flags & ts.NodeFlags.Const) ||
       binding.declarationList.declarations.length !== 1) return;
   const variable = binding.declarationList.declarations[0];
@@ -218,6 +233,7 @@ function methodLookup(context, node, references, state) {
   const shapes = [];
   for (const member of method.parent.properties) {
     if (--state.remaining < 0) return;
+    if (ts.isPropertyAssignment(member)) continue;
     const shape = methodShape(context, member, references);
     if (!shape) return;
     shapes.push(shape);
