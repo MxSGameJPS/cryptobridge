@@ -150,10 +150,51 @@ function exactUses(context, references, declarationName, uses) {
     uses.every(use => refs.includes(use));
 }
 
+function freezeArgument(context, node) {
+  if (!node || !ts.isCallExpression(node) || node.questionDotToken ||
+      node.arguments.length !== 1 || ts.isSpreadElement(node.arguments[0]) ||
+      !ts.isPropertyAccessExpression(node.expression) || node.expression.questionDotToken ||
+      node.expression.name.text !== 'freeze' || !ts.isIdentifier(node.expression.expression) ||
+      node.expression.expression.text !== 'Object' ||
+      context.checker.getSymbolAtLocation(node.expression.expression)?.declarations?.length) return;
+  return node.arguments[0];
+}
+
+function metadataProjection(context, node, references) {
+  const call = freezeArgument(context, node);
+  if (!call || !ts.isCallExpression(call) || call.questionDotToken || call.arguments.length !== 1 ||
+      !ts.isPropertyAccessExpression(call.expression) || call.expression.questionDotToken ||
+      call.expression.name.text !== 'map') return;
+  const array = call.expression.expression;
+  if (!ts.isArrayLiteralExpression(array) || array.elements.length !== 1 ||
+      !ts.isSpreadElement(array.elements[0]) || !ts.isIdentifier(array.elements[0].expression)) return;
+  const callback = call.arguments[0];
+  if (!ts.isArrowFunction(callback) || callback.modifiers?.length || callback.parameters.length !== 1) return;
+  const parameter = callback.parameters[0];
+  if (parameter.initializer || parameter.dotDotDotToken || parameter.questionToken ||
+      !ts.isArrayBindingPattern(parameter.name) || parameter.name.elements.length !== 2) return;
+  const [key, record] = parameter.name.elements;
+  if (![key, record].every(item => ts.isBindingElement(item) && ts.isIdentifier(item.name) &&
+      !item.propertyName && !item.initializer && !item.dotDotDotToken) || key.name.text === record.name.text) return;
+  const fields = freezeArgument(context, callback.body);
+  if (!fields || !ts.isObjectLiteralExpression(fields) || fields.properties.length !== 2) return;
+  const [id, purpose] = fields.properties;
+  if (!ts.isShorthandPropertyAssignment(id) || id.name.text !== 'id' || id.objectAssignmentInitializer ||
+      context.checker.getShorthandAssignmentValueSymbol(id) !== context.checker.getSymbolAtLocation(key.name) ||
+      !ts.isPropertyAssignment(purpose) || !ts.isIdentifier(purpose.name) || purpose.name.text !== 'purpose' ||
+      !ts.isPropertyAccessExpression(purpose.initializer) || purpose.initializer.questionDotToken ||
+      purpose.initializer.name.text !== 'purpose' || !ts.isIdentifier(purpose.initializer.expression) ||
+      context.checker.getSymbolAtLocation(purpose.initializer.expression) !== context.checker.getSymbolAtLocation(record.name)) return;
+  if (!exactUses(context, references, key.name, [id.name]) ||
+      !exactUses(context, references, record.name, [purpose.initializer.expression])) return;
+  return array.elements[0].expression;
+}
+
 function supportedMember(item) {
   if (!item.name || !ts.isIdentifier(item.name) ||
       ['__proto__', 'prototype', 'constructor'].includes(item.name.text)) return false;
-  if (ts.isPropertyAssignment(item)) return literal(item.initializer) !== undefined;
+  if (ts.isPropertyAssignment(item)) return literal(item.initializer) !== undefined ||
+    item.name.text === 'suites';
   return ts.isMethodDeclaration(item) && !item.modifiers?.length &&
     !item.asteriskToken && !item.questionToken;
 }
@@ -231,9 +272,16 @@ function methodLookup(context, node, references, state) {
   const statement = methodStatement(context, method);
   if (!statement) return;
   const shapes = [];
+  const metadataUses = [];
   for (const member of method.parent.properties) {
     if (--state.remaining < 0) return;
-    if (ts.isPropertyAssignment(member)) continue;
+    if (ts.isPropertyAssignment(member)) {
+      if (literal(member.initializer) !== undefined) continue;
+      const use = metadataProjection(context, member.initializer, references);
+      if (!use) return;
+      metadataUses.push(use);
+      continue;
+    }
     const shape = methodShape(context, member, references);
     if (!shape) return;
     shapes.push(shape);
@@ -246,7 +294,9 @@ function methodLookup(context, node, references, state) {
   const uses = shapes.map(shape => shape.init.expression);
   const lookup = helperLookup(context, current.init, references, true, uses);
   if (!lookup || !lookup.guarded || lookup.field !== undefined) return;
-  return { ...lookup, field: node.name.text, methodStatement: statement, openSelector: true };
+  if (metadataUses.some(use => context.checker.getSymbolAtLocation(use) !==
+      context.checker.getSymbolAtLocation(lookup.receiver))) return;
+  return { ...lookup, field: node.name.text, methodStatement: statement, openSelector: true, metadataUses };
 }
 
 export function closedMapLiteral(context, node, state, referencesFor) {
@@ -280,7 +330,7 @@ export function closedMapLiteral(context, node, state, referencesFor) {
       init.arguments?.length !== 1 || !ts.isArrayLiteralExpression(init.arguments[0])) return;
   const entries = init.arguments[0].elements;
   if (!entries.length || entries.length > 16 || /\b(?:eval|globalThis|window|self|Reflect)\b/.test(context.parsed.text)) return;
-  if (!singleUse(context, references, receiver, declaration.name)) return;
+  if (!exactUses(context, references, declaration.name, [receiver, ...(lookup.metadataUses ?? [])])) return;
   const keys = openSelector ? undefined : selectedKeys(key);
   if (!openSelector && !keys) return;
   const values = new Map();

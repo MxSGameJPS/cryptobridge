@@ -290,3 +290,40 @@ test('provider metadata and additional parameters reject ambiguous or effectful 
     assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
   }
 });
+
+const projectedMetadata = "suites:Object.freeze([...suites].map(([id,suite])=>Object.freeze({id,purpose:suite.purpose})),";
+
+test('frozen suite metadata projects only identifiers and purposes without losing candidates', () => {
+  const operations = scanMethods(sharedMethods.replace('Object.freeze({', "Object.freeze({ id:'node-crypto'," + projectedMetadata));
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('suite metadata projections reject escapes, alternate receivers and unsupported callbacks', () => {
+  for (const metadata of [
+    projectedMetadata.replace('[...suites]', '[...other]'),
+    projectedMetadata.replace('Object.freeze({id,purpose:suite.purpose})', '{id,purpose:suite.purpose}'),
+    projectedMetadata.replace('purpose:suite.purpose', 'purpose:suite'),
+    projectedMetadata.replace('purpose:suite.purpose', 'purpose:suite.type'),
+    projectedMetadata.replace('purpose:suite.purpose', 'purpose:unknown(suite.purpose)'),
+    projectedMetadata.replace('purpose:suite.purpose', 'purpose:suite.purpose,record:suite'),
+    projectedMetadata.replace('([id,suite])', '([id,suite = {}])'),
+    projectedMetadata.replace('([id,suite])', '([id,...suite])'),
+    projectedMetadata.replace('([id,suite])', 'async ([id,suite])'),
+    projectedMetadata.replace('.map(', '?.map('),
+    projectedMetadata.replace('[...suites]', '[...suites,...other]'),
+    projectedMetadata.replace('Object.freeze([...suites]', 'freeze([...suites]')
+  ]) {
+    const body = sharedMethods.replace('Object.freeze({', 'Object.freeze({' + metadata);
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+  const projected = sharedMethods.replace('Object.freeze({', 'Object.freeze({' + projectedMetadata);
+  for (const suffix of [' unknown(suites);', " suites.set('a',{purpose:'signature',type:'md5'});"]) {
+    const operations = scanMethods(projected + suffix);
+    assert.equal(operations.length, 2);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined));
+  }
+});
