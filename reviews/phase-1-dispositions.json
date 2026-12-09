@@ -144,7 +144,7 @@
       "id": "CB-12",
       "status": "partial",
       "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
-      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace.",
+      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace. CI #1439 validated retention of four upstream package-version records and refusal of an ambiguous Bun graph with overrides and nested records.",
       "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or a positive upstream reachable cryptographic path in Bun.",
       "maintainerAcceptance": "pending"
     },
@@ -617,12 +617,43 @@
   },
   "pendingBunOverrideReference": {
     "finding": "CB-12",
-    "status": "pending-ci",
-    "scope": "The original oven-sh/bun test workspace at revision 6bafe2602e9a24ad9072664115bc7fd195cf3211 (test/package.json and test/bun.lock) declares jsonwebtoken 9.0.2 and jws 4.0.0 exactly, but the manifest has resolutions, the lockfile has overrides, and nested jws and jwa records introduce ambiguity. A new upstream negative reference pins both Git blobs, records SHA-256 digests and requires retained package evidence without a dependency graph or resolved traces. It does not change the resolver, install dependencies or execute upstream code. Positive upstream cryptographic reachability remains open. Fresh CI is required.",
+    "status": "validated",
+    "scope": "The original oven-sh/bun test workspace at revision 6bafe2602e9a24ad9072664115bc7fd195cf3211 (test/package.json and test/bun.lock) declares jsonwebtoken 9.0.2 and jws 4.0.0 exactly, but the manifest has resolutions, the lockfile has overrides, and nested jws and jwa records introduce ambiguity. A new upstream negative reference pins both Git blobs, records SHA-256 digests and requires retained package evidence without a dependency graph or resolved traces. It does not change the resolver, install dependencies or execute upstream code. Positive upstream cryptographic reachability remains open. CI #1439 validated the negative reference.",
     "repository": "oven-sh/bun",
     "revision": "6bafe2602e9a24ad9072664115bc7fd195cf3211",
     "directory": "test",
     "manifestBlob": "8b302e35dcaf6abdbf033798e747d2dbd8a91c05",
-    "lockfileBlob": "d5dc61d49f02eb7e5433a3c791b08d8d96623f12"
+    "lockfileBlob": "d5dc61d49f02eb7e5433a3c791b08d8d96623f12",
+    "cryptobridgeRevision": "8d58f1d51bffe5a1f2b0268d57105ab8f6a0a159",
+    "runId": 48377066826,
+    "jobId": 148564778588,
+    "manifestSha256": "05154cc9221c45419bf969b6c2669db62d75ae6c4c76fe6c0b61f9f8d4b39ebe",
+    "manifestBytes": 3542,
+    "lockfileSha256": "b3b777de6af06f5c4b2b1a7badc1137917ad774f77df6b6fbd2a2f67927d3113",
+    "lockfileBytes": 462226,
+    "graphDeclined": true,
+    "observed": [
+      [
+        "jsonwebtoken",
+        "9.0.2"
+      ],
+      [
+        "jws",
+        "4.0.0"
+      ],
+      [
+        "jws",
+        "3.2.2"
+      ],
+      [
+        "jwa",
+        "2.0.0"
+      ]
+    ]
+  },
+  "pendingCbomTextConsistency": {
+    "finding": "CB-11",
+    "status": "pending-ci",
+    "scope": "Native JSON and XML share XML 1.0 text validation for resolved algorithm names and candidate families; malformed text is rejected consistently without changing valid names or the default privacy boundary. Fresh CI is required."
   }
 }

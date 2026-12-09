@@ -81,3 +81,23 @@ test('CBOM resolved groups account for location quality independently of unique 
   assert.ok(!plain.components[0].properties.some(item => item.name === 'cryptobridge:location-coverage'));
   assert.equal(plain.components[0].evidence, undefined);
 });
+
+test('CBOM JSON and XML reject invalid algorithm text consistently', () => {
+  for (const name of ['A\u0000', 'A\u000B', 'A\uFFFE', 'A\uFFFF', 'A\uD800', 'A\uDC00']) {
+    for (const exportBom of [toCbom, toCbomXml]) {
+      assert.throws(() => exportBom(report([name])), /Invalid XML 1.0 algorithm evidence/);
+      const candidate = report([null]);
+      candidate.operations[0].possibleAlgorithms = ['SHA-256', name];
+      assert.throws(() => exportBom(candidate), /Invalid possible algorithm evidence/);
+    }
+  }
+  const name = 'custom-\u{1F4BB}-<&';
+  const input = report([name, null]);
+  input.operations[1].possibleAlgorithms = [name, 'SHA-256'];
+  const bom = toCbom(input);
+  assert.equal(bom.components[0].name, name);
+  const candidates = bom.properties.find(item => item.name === 'cryptobridge:possible-algorithm-counts');
+  assert.equal(JSON.parse(candidates.value)[name], 1);
+  assert.match(toCbomXml(input), /custom-\u{1F4BB}-&lt;&amp;/u);
+  assert.deepEqual(toCbom({ ...input, operations: [...input.operations].reverse() }), bom);
+});

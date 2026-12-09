@@ -1,3 +1,4 @@
+import { isXmlText } from './xml-text.js';
 import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { createHash } from 'node:crypto';
@@ -90,7 +91,7 @@ export function toCbom(report, options = {}) {
       if (operation.algorithm === null && Array.isArray(operation.possibleAlgorithms)) {
         const families = [...new Set(operation.possibleAlgorithms)];
         for (const family of families) {
-          if (typeof family !== 'string' || !family.length || family.length > 128) {
+          if (!isXmlText(family) || !family.length || family.length > 128) {
             throw new Error('Invalid possible algorithm evidence');
           }
           possibleCounts.set(family, (possibleCounts.get(family) ?? 0) + 1);
@@ -134,6 +135,7 @@ export function toCbom(report, options = {}) {
       continue;
     }
     const name = operation.algorithm;
+    if (!isXmlText(name)) throw new Error('Invalid XML 1.0 algorithm evidence');
     if (name === 'none') {
       unsigned++;
       continue;
