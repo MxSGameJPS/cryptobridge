@@ -416,3 +416,32 @@ test('CX-001 distinguishes simple JWE algorithm identifiers and preserves domain
   assert.notDeepEqual(toCbom(before),toCbom(after));
   assert.deepEqual(make('RS256').operations.map(x=>x.algorithm),[null,'AES-GCM']);
 });
+
+
+test('JWE closed single-use protected headers retain literal algorithm domains', () => {
+  const source = "import { CompactEncrypt, EncryptJWT, FlattenedEncrypt } from 'jose';\n";
+  for (const builder of ['CompactEncrypt', 'EncryptJWT', 'FlattenedEncrypt']) {
+    for (const body of [
+      "const header = { alg: 'A128KW', enc: 'A256GCM' }; new " + builder + "(payload).setProtectedHeader(header).encrypt(key);",
+      "const header = { alg: 'A128KW', enc: 'A256GCM' }; const item = new " + builder + "(payload).setProtectedHeader(header); item.encrypt(key);",
+      "new " + builder + "(payload).setProtectedHeader(({ alg: 'A128KW', enc: 'A256GCM' })).encrypt(key);"
+    ]) {
+      const result = analyze(source + body);
+      assert.deepEqual(result.map(item => [item.algorithm, item.purpose]), [
+        ['AES-KW', 'key-management'], ['AES-GCM', 'encryption']
+      ], body);
+    }
+  }
+  for (const body of [
+    "let header = { alg: 'A128KW', enc: 'A256GCM' }; new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "const header = { alg: 'A128KW', enc: 'A256GCM' }; use(header); new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "const header = { alg: 'A128KW', enc: 'A256GCM' }; header.alg = 'RSA-OAEP'; new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "const header = { alg: 'A128KW', enc: 'A256GCM', ...extra }; new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "const header = { alg: 'A128KW', enc: dynamic }; new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "const header = { alg: 'A128KW', alg: 'RSA-OAEP', enc: 'A256GCM' }; new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "export const header = { alg: 'A128KW', enc: 'A256GCM' }; new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key);",
+    "const header = { alg: 'A128KW', enc: 'A256GCM' }; function run() { return new CompactEncrypt(payload).setProtectedHeader(header).encrypt(key); }"
+  ]) {
+    assert.deepEqual(analyze(source + body).map(item => item.algorithm), [null, null], body);
+  }
+});

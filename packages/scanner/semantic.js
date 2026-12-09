@@ -255,6 +255,13 @@ function joseBuilderBinding(context, expression) {
       if (headerSeen || receiver.arguments.length !== 1) return;
       headerSeen = true;
       header = receiver.arguments[0];
+      if (terminal.name === 'encrypt') {
+        const candidate = unwrapKeyExpression(header);
+        const record = candidate && unwrapKeyExpression(ts.isIdentifier(candidate)
+          ? singleUseBuilder(context, candidate) : candidate);
+        if (plainOptions(record) && ts.isStringLiteral(property(record, 'alg') ?? record) &&
+            ts.isStringLiteral(property(record, 'enc') ?? record)) header = record;
+      }
       if (earlier) {
         const alg = plainOptions(header) && property(header, 'alg');
         const enc = terminal.name === 'encrypt' && plainOptions(header) && property(header, 'enc');

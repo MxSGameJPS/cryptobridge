@@ -112,8 +112,8 @@
       "id": "CB-08",
       "status": "partial",
       "probe": "P-01–08; resource limits and SPKI budget tests",
-      "evidence": "CI #1383 Node 24 replay measured P-08 at 3,785 ms and 541 MiB peak RSS, with explicit truncation at operation-limit; P-02 likewise signals operation-limit. Worker and scanner resource controls are tested. CI #1421 validated complete P-08 resolution using the explicit expanded standalone profile: 48000/48000 SHA-256 operations, 800/800 files, no truncation, 4735.822 ms and 554352 KiB peak RSS on the recorded runner.",
-      "residual": "Default P-08 and P-02 remain intentionally bounded. The full expanded P-08 result is a single-host observation, not a controlled historical speedup, a portable benchmark, or a hard OS memory bound. Wider performance and resource validation and maintainer acceptance remain open.",
+      "evidence": "CI #1383 Node 24 replay measured P-08 at 3,785 ms and 541 MiB peak RSS, with explicit truncation at operation-limit; P-02 likewise signals operation-limit. Worker and scanner resource controls are tested. CI #1421 validated complete P-08 resolution using the explicit expanded standalone profile: 48000/48000 SHA-256 operations, 800/800 files, no truncation, 4735.822 ms and 554352 KiB peak RSS on the recorded runner. Main CI #1424 (run 48316324515) passed all sixteen jobs including private packaging. CI #1426 (run 48316691415, Node 24 job 148348112828) passed all fifteen applicable jobs; revision 8385b94 was integrated without force. On Node v24.22.3, Linux x64, kernel 7.0.0-1018-aws, Intel Xeon 6975P-C, four logical CPUs and 16463388672 bytes of reported memory, the three P-08 baseline runs had elapsed time min/median/max 2568.515/2571.100/2587.099 ms and peak RSS 554348/556244/557348 KiB. Expanded runs had 2912.200/2928.498/2958.875 ms and 554024/554976/555316 KiB. Every expanded run resolved all 48000 calls and parsed all 800 files without truncation. P-02 contained 22716 calls in 1000042 bytes (SHA-256 e9d89d43752c35eb6391d0c3b0d4c2533cc664381e638c0819a41641c76f3694). The default and expanded profiles respectively took 339.564 and 335.917 ms, with peak RSS 253344 and 254952 KiB. Both retained 2000 resolved operations, one semantic and one lexical skip, and explicit truncation. These are descriptive within-run measurements, not a historical speedup or a hard resource bound. CB-08 remains partial.",
+      "residual": "P-02 and default P-08 remain intentionally bounded. Repeated within-run P-08 measurements do not establish portable performance or hard OS resource limits. Wider resource validation and maintainer acceptance remain open.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -545,5 +545,30 @@
         "peakCachedContexts": 16
       }
     }
+  },
+  "pendingRepeatedResourceComparison": {
+    "revision": "8385b94dc01aaf676f996fc1702d0aab00445a6e",
+    "runId": 48316691415,
+    "jobId": 148348112828,
+    "status": "validated",
+    "finding": "CB-08",
+    "p08": {
+      "repetitionsPerProfile": 3,
+      "baselineMedianMs": 2571.099916,
+      "expandedMedianMs": 2928.498329,
+      "baselineMedianRSSKiB": 556244,
+      "expandedMedianRSSKiB": 554976
+    },
+    "p02": {
+      "calls": 22716,
+      "bytes": 1000042,
+      "resolvedPerProfile": 2000,
+      "truncated": true
+    }
+  },
+  "pendingJweProtectedHeader": {
+    "finding": "CB-03",
+    "status": "pending-ci",
+    "scope": "JWE protected-header attribution now recognizes a bounded parenthesized literal record or a single-use local const record with literal alg and enc fields, including a closed local builder. Mutable, exported, escaped, captured, duplicate, spread and dynamic records remain unresolved. Existing plain-record, symbol-reference and wrapper limits apply. This is static evidence, not validation of token construction or runtime cryptographic behavior. Fresh CI is required."
   }
 }
