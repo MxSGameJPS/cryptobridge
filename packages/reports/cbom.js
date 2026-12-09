@@ -103,17 +103,22 @@ export function toCbom(report, options = {}) {
           } else {
             candidateGroups.set(identity, (candidateGroups.get(identity) ?? 0) + 1);
             if (options.includeLocations && !candidateLocationLimit) {
+              const detail = candidateLocations.get(identity) ?? {
+                occurrences: new Map(), coverage: { withLine: 0, fileOnly: 0, omitted: 0 }
+              };
+              candidateLocations.set(identity, detail);
               const occurrence = sourceOccurrence(operation);
-              if (occurrence) {
-                const locations = candidateLocations.get(identity) ?? new Map();
+              if (!occurrence) {
+                detail.coverage.omitted++;
+              } else {
+                detail.coverage[occurrence.line === undefined ? 'fileOnly' : 'withLine']++;
                 const key = JSON.stringify([occurrence.location, occurrence.line]);
-                if (!locations.has(key)) {
+                if (!detail.occurrences.has(key)) {
                   if (candidateLocationCount >= 256) {
                     candidateLocationLimit = true;
                     candidateLocations.clear();
                   } else {
-                    locations.set(key, occurrence);
-                    candidateLocations.set(identity, locations);
+                    detail.occurrences.set(key, occurrence);
                     candidateLocationCount++;
                   }
                 }
@@ -204,9 +209,10 @@ export function toCbom(report, options = {}) {
       ] : candidateGroups.size ? [
         { name: 'cryptobridge:candidate-groups', value: JSON.stringify([...candidateGroups.keys()].sort().map(key => {
           const [purpose, role, possibleAlgorithms, incomplete] = JSON.parse(key);
-          const locations = candidateLocations.get(key);
+          const detail = candidateLocations.get(key);
           return { purpose, role, possibleAlgorithms, incomplete, count: candidateGroups.get(key),
-            ...(locations?.size ? { occurrences: sortedOccurrences(locations.values()) } : {}) };
+            ...(detail ? { locationCoverage: detail.coverage } : {}),
+            ...(detail?.occurrences.size ? { occurrences: sortedOccurrences(detail.occurrences.values()) } : {}) };
         })) }
       ] : []),
       ...(!candidateGroupLimit && candidateLocationLimit ? [

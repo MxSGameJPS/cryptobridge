@@ -84,6 +84,12 @@ test('CBOM candidate occurrences are opt-in, relative, grouped and deterministic
     { location: 'src/a.js' }, { location: 'src/a.js', line: 2 }, { location: 'src/b.js', line: 4 }
   ]);
   assert.equal(groups.find(group => group.role === 'operation').count, 7);
+  assert.deepEqual(groups.find(group => group.role === 'operation').locationCoverage,
+    { withLine: 3, fileOnly: 1, omitted: 3 });
+  assert.deepEqual(groups.find(group => group.role === 'allowlist').locationCoverage,
+    { withLine: 1, fileOnly: 0, omitted: 0 });
+  assert.ok(JSON.parse(properties(defaultBom)['cryptobridge:candidate-groups'])
+    .every(group => !Object.hasOwn(group, 'locationCoverage')));
   assert.deepEqual(groups.find(group => group.role === 'allowlist').occurrences, [{ location: 'src/a.js', line: 2 }]);
   assert.deepEqual(bom.components, []);
   assert.deepEqual(toCbom(report([...operations].reverse()), options), bom);
@@ -96,6 +102,8 @@ test('CBOM candidate location limit omits all locations, not groups or counts', 
   const options = { includeLocations: true };
   const atLimit = properties(toCbom(report(operations), options));
   assert.equal(JSON.parse(atLimit['cryptobridge:candidate-groups'])[0].occurrences.length, 256);
+  assert.deepEqual(JSON.parse(atLimit['cryptobridge:candidate-groups'])[0].locationCoverage,
+    { withLine: 256, fileOnly: 0, omitted: 0 });
   assert.equal(atLimit['cryptobridge:candidate-location-detail'], undefined);
   operations.push(operation(['ML-DSA'], { file: 'src/a.js', line: 1 }));
   const input = report(operations);
@@ -106,4 +114,31 @@ test('CBOM candidate location limit omits all locations, not groups or counts', 
   assert.deepEqual(toCbom(report([...operations].reverse()), options), bom);
   assert.ok(!JSON.stringify(bom).includes('src/a.js'));
   assert.ok(toCbomXml(input, options).includes('cryptobridge:candidate-location-detail'));
+});
+
+test('CBOM location coverage distinguishes unusable paths from missing lines and duplicate evidence', () => {
+  const input = report([
+    operation(['Ed25519'], { file: '', line: 1 }),
+    operation(['Ed25519'], { file: 'src/../secret.js', line: 2 }),
+    operation(['ML-DSA'], { file: 'src/a.js', line: 1.5 }),
+    operation(['ML-DSA'], { file: 'src/a.js', line: Number.MAX_SAFE_INTEGER + 1 }),
+    operation(['ML-DSA'], { file: 'src/a.js', line: 1 }),
+    operation(['ML-DSA'], { file: 'src/a.js', line: 1 })
+  ]);
+  const options = { includeLocations: true };
+  const bom = toCbom(input, options);
+  const groups = JSON.parse(properties(bom)['cryptobridge:candidate-groups']);
+  const omitted = groups.find(group => group.possibleAlgorithms[0] === 'Ed25519');
+  assert.deepEqual(omitted.locationCoverage, { withLine: 0, fileOnly: 0, omitted: 2 });
+  assert.equal(omitted.occurrences, undefined);
+  const partial = groups.find(group => group.possibleAlgorithms[0] === 'ML-DSA');
+  assert.deepEqual(partial.locationCoverage, { withLine: 2, fileOnly: 2, omitted: 0 });
+  assert.deepEqual(partial.occurrences, [{ location: 'src/a.js' }, { location: 'src/a.js', line: 1 }]);
+  for (const group of groups) {
+    const { withLine, fileOnly, omitted } = group.locationCoverage;
+    assert.equal(withLine + fileOnly + omitted, group.count);
+  }
+  assert.deepEqual(toCbom(report([...input.operations].reverse()), options), bom);
+  assert.ok(toCbomXml(input, options).includes('locationCoverage'));
+  assert.ok(!JSON.stringify(bom).includes('secret.js'));
 });
