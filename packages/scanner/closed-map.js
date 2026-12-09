@@ -28,17 +28,54 @@ function recordField(node, name) {
   return fields.get(name);
 }
 
-export function closedMapLiteral(context, node, state, referencesFor) {
+function directLookup(node) {
+  if (!node) return;
   const field = ts.isPropertyAccessExpression(node) && !node.questionDotToken ? node.name.text : undefined;
-  const lookup = field !== undefined ? node.expression : node;
-  if (!ts.isCallExpression(lookup) || lookup.questionDotToken || lookup.arguments.length !== 1 ||
-      !ts.isPropertyAccessExpression(lookup.expression) || lookup.expression.questionDotToken ||
-      lookup.expression.name.text !== 'get' || !ts.isIdentifier(lookup.expression.expression)) return;
-  const receiver = lookup.expression.expression;
+  const call = field === undefined ? node : node.expression;
+  if (!ts.isCallExpression(call) || call.questionDotToken || call.arguments.length !== 1 ||
+      !ts.isPropertyAccessExpression(call.expression) || call.expression.questionDotToken ||
+      call.expression.name.text !== 'get' || !ts.isIdentifier(call.expression.expression)) return;
+  return { field, receiver: call.expression.expression, key: call.arguments[0] };
+}
+
+function singleUse(context, references, identifier, declarationName) {
+  const refs = references.get(context.checker.getSymbolAtLocation(identifier));
+  return refs?.length === 2 && refs.includes(identifier) && refs.includes(declarationName);
+}
+
+function helperLookup(context, node, references) {
+  const field = ts.isPropertyAccessExpression(node) && !node.questionDotToken ? node.name.text : undefined;
+  const call = field === undefined ? node : node.expression;
+  if (!ts.isCallExpression(call) || call.questionDotToken || call.arguments.length !== 1 ||
+      !ts.isIdentifier(call.expression)) return;
+  const symbol = context.checker.getSymbolAtLocation(call.expression);
+  const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+  if (!declaration || !ts.isFunctionDeclaration(declaration) || !declaration.name ||
+      declaration.parent !== context.parsed || declaration.modifiers?.length || declaration.asteriskToken ||
+      declaration.parameters.length !== 1 || declaration.body?.statements.length !== 1 ||
+      !singleUse(context, references, call.expression, declaration.name)) return;
+  const parameter = declaration.parameters[0];
+  const returned = declaration.body.statements[0];
+  if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
+      parameter.questionToken || !ts.isReturnStatement(returned)) return;
+  const lookup = directLookup(returned.expression);
+  if (!lookup || !ts.isIdentifier(lookup.key) ||
+      context.checker.getSymbolAtLocation(lookup.key) !== context.checker.getSymbolAtLocation(parameter.name) ||
+      !singleUse(context, references, lookup.key, parameter.name) ||
+      (field !== undefined && lookup.field !== undefined)) return;
+  return { ...lookup, field: field ?? lookup.field, key: call.arguments[0], helper: declaration };
+}
+
+export function closedMapLiteral(context, node, state, referencesFor) {
   const parent = node.parent;
   if (!ts.isCallExpression(parent) || parent.questionDotToken || !parent.arguments.includes(node) ||
       parent.arguments.some(ts.isSpreadElement) || !ts.isExpressionStatement(parent.parent) ||
       parent.parent.parent !== context.parsed || !ts.isExternalModule(context.parsed)) return;
+  const references = referencesFor(context);
+  if (!references) return;
+  const lookup = directLookup(node) ?? helperLookup(context, node, references);
+  if (!lookup) return;
+  const { field, receiver, key, helper } = lookup;
   const symbol = context.checker.getSymbolAtLocation(receiver);
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
   if (!declaration || !ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
@@ -48,17 +85,18 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   const statement = declaration.parent.parent;
   const statements = context.parsed.statements;
   const index = statements.indexOf(statement);
-  if (index < 0 || statements[index + 1] !== parent.parent ||
-      statements.slice(0, index).some(item => !ts.isImportDeclaration(item))) return;
+  if (index < 0 || statements.slice(0, index).some(item => !ts.isImportDeclaration(item))) return;
+  if (helper) {
+    if (statements[index + 1] !== helper || statements[index + 2] !== parent.parent) return;
+  } else if (statements[index + 1] !== parent.parent) return;
   const init = declaration.initializer;
   if (!init || !ts.isNewExpression(init) || !ts.isIdentifier(init.expression) ||
       init.expression.text !== 'Map' || context.checker.getSymbolAtLocation(init.expression)?.declarations?.length ||
       init.arguments?.length !== 1 || !ts.isArrayLiteralExpression(init.arguments[0])) return;
   const entries = init.arguments[0].elements;
   if (!entries.length || entries.length > 16 || /\b(?:eval|globalThis|window|self|Reflect)\b/.test(context.parsed.text)) return;
-  const refs = referencesFor(context)?.get(symbol);
-  if (refs?.length !== 2 || !refs.includes(declaration.name) || !refs.includes(receiver)) return;
-  const keys = selectedKeys(lookup.arguments[0]);
+  if (!singleUse(context, references, receiver, declaration.name)) return;
+  const keys = selectedKeys(key);
   if (!keys) return;
   const values = new Map();
   for (const entry of entries) {

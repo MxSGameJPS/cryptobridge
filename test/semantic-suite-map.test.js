@@ -45,3 +45,41 @@ test('open, mutated, shadowed or ambiguous maps remain unresolved', () => {
     assert.equal(op.possibleAlgorithms, undefined, body);
   }
 });
+
+test('closed helper returns resolve a map value or a single record field', () => {
+  assert.equal(scan("const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } c.createHash(pick('a'));").algorithm, 'SHA-256');
+  assert.equal(scan("const suites = new Map([['a',{type:'ed25519'}]]); function pick(id) { return suites.get(id); } c.generateKeyPairSync(pick('a').type);").algorithm, 'Ed25519');
+  const op = scan("const suites = new Map([['a',{type:'ml-kem-768'}]]); function pick(id) { return suites.get(id).type; } c.generateKeyPairSync(pick('a'));");
+  assert.equal(op.algorithm, 'ML-KEM');
+  assert.equal(op.parameters.parameterSetIdentifier, '768');
+});
+
+test('closed helper selection preserves conditional candidates and missing keys', () => {
+  const op = scan("const suites = new Map([['a','sha256'],['b','md5']]); function pick(id) { return suites.get(id); } c.createHash(pick(flag ? 'a' : 'b'));");
+  assert.equal(op.algorithm, null);
+  assert.deepEqual(op.possibleAlgorithms, ['MD5','SHA-256']);
+  assert.equal(op.possibleAlgorithmsIncomplete, false);
+  const partial = scan("const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } c.createHash(pick(flag ? 'a' : 'missing'));");
+  assert.equal(partial.algorithm, null);
+  assert.deepEqual(partial.possibleAlgorithms, ['SHA-256']);
+  assert.equal(partial.possibleAlgorithmsIncomplete, true);
+});
+
+test('closed helper rejects escaping functions, extra statements and unsupported selectors', () => {
+  for (const body of [
+    "const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } c.createHash(pick(dynamic));",
+    "const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } c.createHash(pick('a')); unknown(pick);",
+    "const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } c.createHash(pick('a')); unknown(suites);",
+    "const suites = new Map([['a','sha256']]); function pick(id) { suites.set(id,'md5'); return suites.get(id); } c.createHash(pick('a'));",
+    "const suites = new Map([['a','sha256']]); function pick(id = 'a') { return suites.get(id); } c.createHash(pick('a'));",
+    "const suites = new Map([['a','sha256']]); async function pick(id) { return suites.get(id); } c.createHash(pick('a'));",
+    "const suites = new Map([['a','sha256']]); export function pick(id) { return suites.get(id); } c.createHash(pick('a'));",
+    "const suites = new Map([['a','sha256']]); function pick(id) { return suites.get('a'); } c.createHash(pick('a'));",
+    "const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } unknown(); c.createHash(pick('a'));",
+    "const suites = new Map([['a','sha256']]); function pick(id) { return suites.get(id); } c.createHash(pick?.('a'));"
+  ]) {
+    const op = scan(body);
+    assert.equal(op.algorithm, null, body);
+    assert.equal(op.possibleAlgorithms, undefined, body);
+  }
+});
