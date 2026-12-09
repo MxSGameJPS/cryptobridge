@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { classifyFixedWidth } from '../reference/browser/outcomes.js';
 
 const [engine, packageEntry, output] = process.argv.slice(2);
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine) && packageEntry && output,
@@ -97,8 +98,9 @@ try {
   const first = report.samples[0];
   for (const field of ['secureContext', 'results', 'inventory', 'capabilities']) report[field] = first[field];
   const failures = report.samples.filter(sample => sample.status !== 'passed').map(({ index, error }) => ({ index, error }));
-  const fixedFailures = report.fixedWidth.filter(row => row.native.status !== 'passed' || row.bridge.status !== 'passed');
-  console.log(JSON.stringify({ engine, browserVersion: report.browserVersion, fixedWidth: report.fixedWidth,
+  const { failures: fixedFailures, nativeLimitations } = classifyFixedWidth(engine, report.browserVersion, report.fixedWidth);
+  report.nativeLimitations = nativeLimitations;
+  console.log(JSON.stringify({ engine, browserVersion: report.browserVersion, fixedWidth: report.fixedWidth, nativeLimitations,
     samples: { total: sampleCount, passed: sampleCount - failures.length, failures } }));
   assert.equal(fixedFailures.length + failures.length, 0, 'Browser reference failures: ' +
     JSON.stringify({ fixedFailures, failures }));

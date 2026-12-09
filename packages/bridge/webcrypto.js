@@ -3,6 +3,16 @@ const suites = new Map([
   ['ecdsa-p256-sha256', { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256', size: 64 }]
 ]);
 
+const ed25519SpkiPrefix = Uint8Array.of(0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00);
+
+function ed25519PublicBytes(encoded) {
+  if (encoded.length !== ed25519SpkiPrefix.length + 32 ||
+      ed25519SpkiPrefix.some((value, index) => encoded[index] !== value)) {
+    throw new TypeError('Expected canonical Ed25519 SPKI encoding');
+  }
+  return encoded.slice(ed25519SpkiPrefix.length);
+}
+
 function keyAlgorithm(suite) {
   return suite.namedCurve ? { name: suite.name, namedCurve: suite.namedCurve } : { name: suite.name };
 }
@@ -68,7 +78,12 @@ function buildBridge(permitted, subtle) {
     async importPublicKey(id, spki) {
       const suite = authorize(id);
       const encoded = publicKeyBytes(spki);
-      const key = await subtle.importKey('spki', encoded, keyAlgorithm(suite), true, ['verify']);
+      const format = id === 'ed25519' ? 'raw' : 'spki';
+      const data = format === 'raw' ? ed25519PublicBytes(encoded) : encoded;
+      const key = await subtle.importKey(format, data, keyAlgorithm(suite), true, ['verify']);
+      if (key?.usages?.length !== 1 || key.usages[0] !== 'verify') {
+        throw new TypeError('Expected a verify-only public key');
+      }
       const canonical = await exportSpki(subtle, key, suite);
       if (encoded.length !== canonical.length || encoded.some((value, index) => value !== canonical[index])) {
         throw new TypeError('Expected canonical SPKI encoding');

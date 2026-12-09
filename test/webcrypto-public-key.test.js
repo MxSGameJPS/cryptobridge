@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { createWebCryptoBridge } from '../packages/bridge/webcrypto.js';
 
 const message = new Uint8Array([1, 2, 3, 4]);
@@ -76,4 +77,71 @@ test('public import snapshots bytes before asynchronous native dispatch', async 
   const pending = bridge.importPublicKey('ed25519', mutable);
   mutable.fill(0);
   assert.deepEqual(await bridge.exportPublicKey('ed25519', await pending), original);
+});
+
+test('canonical Ed25519 SPKI preserves fixed-width public material through native raw import', async t => {
+  const data = JSON.parse(await readFile(new URL('../reference/browser/fixed-width-ed25519.json', import.meta.url)));
+  const native = globalThis.crypto.subtle;
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  const calls = [];
+  Object.defineProperty(globalThis, 'crypto', { configurable: true, value: { subtle: {
+    importKey(format, bytes, ...args) {
+      calls.push({ format, bytes: new Uint8Array(bytes) });
+      if (format === 'spki') throw new DOMException('native SPKI rejected', 'DataError');
+      return native.importKey(format, bytes, ...args);
+    },
+    exportKey: native.exportKey.bind(native), verify: native.verify.bind(native)
+  } } });
+  t.after(() => Object.defineProperty(globalThis, 'crypto', original));
+  const bridge = createWebCryptoBridge({ allowedSuites: ['ed25519'] });
+  const message = Buffer.from(data.message, 'hex');
+  for (const row of data.vectors) {
+    const spki = Buffer.from(row.spki, 'hex');
+    const signature = Buffer.from(row.signature, 'hex');
+    const key = await bridge.importPublicKey('ed25519', spki);
+    assert.equal(await bridge.verify('ed25519', key, message, signature), true);
+    const changed = Buffer.from(message);
+    changed[0] ^= 1;
+    assert.equal(await bridge.verify('ed25519', key, changed, signature), false);
+    assert.deepEqual(await bridge.exportPublicKey('ed25519', key), new Uint8Array(spki));
+    assert.deepEqual(calls.at(-1), { format: 'raw', bytes: new Uint8Array(spki.subarray(12)) });
+  }
+  const spki = Buffer.from(data.vectors[0].spki, 'hex');
+  const malformed = [spki.subarray(12), spki.subarray(0, -1), Buffer.concat([spki, Buffer.from([0])])];
+  for (let index = 0; index < 12; index++) {
+    const changed = Buffer.from(spki);
+    changed[index] ^= 1;
+    malformed.push(changed);
+  }
+  const withNull = Buffer.concat([Buffer.from('302c300706032b65700500032100', 'hex'), spki.subarray(12)]);
+  malformed.push(withNull);
+  for (const invalid of malformed) await assert.rejects(bridge.importPublicKey('ed25519', invalid), /canonical Ed25519 SPKI/);
+  assert.equal(calls.length, data.vectors.length);
+});
+
+test('Ed25519 import rejects native failures and changed re-export without retry', async t => {
+  const data = JSON.parse(await readFile(new URL('../reference/browser/fixed-width-ed25519.json', import.meta.url)));
+  const spki = Buffer.from(data.vectors[0].spki, 'hex');
+  const native = globalThis.crypto.subtle;
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  const calls = [];
+  let fail = true;
+  Object.defineProperty(globalThis, 'crypto', { configurable: true, value: { subtle: {
+    importKey(format, ...args) {
+      calls.push(format);
+      if (fail) throw new DOMException('native raw rejected', 'DataError');
+      return native.importKey(format, ...args);
+    },
+    async exportKey(format, key) {
+      const encoded = new Uint8Array(await native.exportKey(format, key));
+      encoded[encoded.length - 1] ^= 1;
+      return encoded;
+    }
+  } } });
+  t.after(() => Object.defineProperty(globalThis, 'crypto', original));
+  const bridge = createWebCryptoBridge({ allowedSuites: ['ed25519'] });
+  await assert.rejects(bridge.importPublicKey('ed25519', spki), { name: 'DataError' });
+  fail = false;
+  await assert.rejects(bridge.importPublicKey('ed25519', spki), /canonical SPKI/);
+  assert.deepEqual(calls, ['raw', 'raw']);
 });
