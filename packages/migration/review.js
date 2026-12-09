@@ -68,7 +68,9 @@ export function worklistReview({ operations, lexicalContexts, dependencies, cove
     reasons.push('missing-dependency-inventory');
   }
   if (dependencies.some(item => !item.usageDetected)) reasons.push('dependency-usage-unconfirmed');
-  if (report.lockfilePackages?.length || report.inventory?.lockfilePackages?.length) reasons.push('lockfile-path-review-required');
+  const rootLockfileEvidence = Object.hasOwn(report, 'lockfilePackages') &&
+    (!Array.isArray(report.lockfilePackages) || report.lockfilePackages.length > 0);
+  if (rootLockfileEvidence || report.inventory?.lockfilePackages?.length) reasons.push('lockfile-path-review-required');
   if (typeof report.policyVersion !== 'string' || !report.policyVersion.trim()) reasons.push('missing-policy-version');
   return {
     schemaVersion: '1.0',

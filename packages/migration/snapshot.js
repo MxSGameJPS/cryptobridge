@@ -4,7 +4,7 @@ import { migrationWorklist } from './evidence.js';
 const fields = [
   'schemaVersion', 'scannerVersion', 'scannerBuild', 'policyVersion', 'policyBaseVersion',
   'policySha256', 'findings', 'operations', 'coverage', 'scopeExclusions', 'unsupportedFiles',
-  'skipped', 'lexicalSkipped', 'semanticSkipped', 'inventory', 'limitations'
+  'skipped', 'lexicalSkipped', 'semanticSkipped', 'inventory', 'limitations', 'lockfilePackages'
 ];
 const limit = 16 * 1024 * 1024;
 const digestPattern = /^[a-f0-9]{64}$/;

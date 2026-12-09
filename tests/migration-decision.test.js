@@ -169,3 +169,26 @@ test('recommendations require explicit inventory collections even with every art
     assert.equal(summary.executionAuthorized, false);
   }
 });
+
+test('root lockfile evidence invalidates a prior recommendation and requires investigation', () => {
+  const previous = prepare();
+  const recommendation = record(previous);
+  const r = report();
+  r.lockfilePackages = [{ name: 'private-lockfile-package', version: '1.2.3', file: 'yarn.lock' }];
+  const p = prepare(r);
+  assert.equal(assess(p, recommendation).status, 'stale');
+  assert.throws(() => record(p), /recommendation requires/);
+  const deferred = record(p, { ...input(), decision: 'defer', artifacts: [] });
+  const summary = summarizeMigrationReview(r, p.worklist, p.snapshot, deferred);
+  assert.equal(summary.status, 'available');
+  assert.equal(summary.reviewState, 'investigation-required');
+  assert.equal(summary.decisionStatus, 'current');
+  assert.ok(summary.reasons.includes('lockfile-path-review-required'));
+  assert.equal(summary.dependencies.lockfileEntries, 0);
+  assert.equal(summary.approvalRequired, true);
+  assert.equal(summary.executionAuthorized, false);
+  assert.ok(!JSON.stringify(summary).includes('private-lockfile-package'));
+  assert.ok(!JSON.stringify(summary).includes('yarn.lock'));
+  r.lockfilePackages[0].version = '2.0.0';
+  assert.equal(assess(prepare(r), deferred).status, 'stale');
+});

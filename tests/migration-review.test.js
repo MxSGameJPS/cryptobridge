@@ -95,3 +95,14 @@ test('missing inventory collections cannot be interpreted as explicitly empty in
   assert.equal(complete.review.state, 'review-required');
   assert.ok(!complete.review.reasons.includes('missing-dependency-inventory'));
 });
+
+test('noncanonical root lockfile evidence cannot be treated as confirmed inventory', () => {
+  for (const value of [[{ name: 'jose', version: '6.0.0', file: 'yarn.lock' }], null, {}, 'unexpected']) {
+    const result = migrationWorklist(report([base], { lockfilePackages: value }));
+    assert.equal(result.review.state, 'investigation-required');
+    assert.ok(result.review.reasons.includes('lockfile-path-review-required'));
+    assert.equal(result.lockfilePackages, undefined);
+    assert.equal(result.review.executionAuthorized, false);
+  }
+  assert.deepEqual(migrationWorklist(report([base], { lockfilePackages: [] })), migrationWorklist(report()));
+});

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { prepareMigrationReview, verifyMigrationReview } from '../packages/migration/snapshot.js';
+import { migrationWorklist } from '../packages/migration/evidence.js';
 
 const base = () => ({
   schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
@@ -108,4 +109,25 @@ test('invalid schema and absent evidence collections cannot be verified', () => 
     assert.equal(verifyMigrationReview(bad, worklist, snapshot), false);
   }
   assert.equal(verifyMigrationReview(report, worklist, null), false);
+});
+
+test('snapshot retains root lockfile evidence without promoting it to canonical inventory', () => {
+  const original = base();
+  const prior = prepareMigrationReview(original);
+  const { evidenceSha256 } = prior.snapshot;
+  for (const lockfilePackages of [[{ name: 'private-package', version: '1.2.3', file: 'yarn.lock' }], null, {}]) {
+    const changed = { ...original, lockfilePackages };
+    const next = prepareMigrationReview(changed);
+    assert.notEqual(next.snapshot.evidenceSha256, evidenceSha256);
+    assert.equal(verifyMigrationReview(changed, prior.worklist, prior.snapshot), false);
+    assert.equal(next.worklist.review.state, 'investigation-required');
+    assert.ok(next.worklist.review.reasons.includes('lockfile-path-review-required'));
+    assert.deepEqual(next.worklist, migrationWorklist(changed));
+    assert.equal(next.worklist.lockfilePackages, undefined);
+    assert.equal(next.worklist.review.executionAuthorized, false);
+    assert.equal(verifyMigrationReview(roundTrip(changed), next.worklist, next.snapshot), true);
+  }
+  const empty = prepareMigrationReview({ ...original, lockfilePackages: [] });
+  assert.notEqual(empty.snapshot.evidenceSha256, evidenceSha256);
+  assert.deepEqual(empty.worklist, prior.worklist);
 });
