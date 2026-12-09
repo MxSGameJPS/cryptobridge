@@ -72,7 +72,7 @@
       "id": "CB-03",
       "status": "partial",
       "probe": "FN-23–27; bounded JOSE builder and JWE tests",
-      "evidence": "The five original probes pass; unsigned JOSE, HMAC, curves, bounded protected headers and compound JWE algorithm domains have regression evidence. CI #1428 validated bounded JWE protected-header records with literal alg and enc, including closed local builders and conservative negative controls. CI #1430 validated bounded JWS protected-header attribution, exact JOSE identifier preservation and erased TypeScript header expressions.",
+      "evidence": "The five original probes pass; unsigned JOSE, HMAC, curves, bounded protected headers and compound JWE algorithm domains have regression evidence. CI #1428 validated bounded JWE protected-header records with literal alg and enc, including closed local builders and conservative negative controls. CI #1430 validated bounded JWS protected-header attribution, exact JOSE identifier preservation and erased TypeScript header expressions. CI #1432 validated bounded erased TypeScript wrapper handling on recognized JOSE receivers, with capture, escape, optional access and exhaustion controls.",
       "residual": "Open builders, dynamic headers and broader JOSE APIs are not comprehensively resolved.",
       "maintainerAcceptance": "pending"
     },
@@ -582,7 +582,17 @@
   },
   "pendingJoseReceiverNormalization": {
     "finding": "CB-03",
+    "status": "validated",
+    "scope": "The JOSE builder receiver walk now recognizes erased TypeScript expression wrappers (type assertions, as, non-null and satisfies) as well as parentheses. Each wrapper consumes one step of the existing eight-step chain budget. A shared predicate preserves the existing key-expression normalization rules. Only the underlying recognized constructor and bounded header can establish algorithm evidence; a cast of an unknown receiver cannot. Closed single-use builder, capture, escape and optional-call restrictions remain unchanged. The new regression covers direct and local JWS and JWE receivers, type-only assertions, escaped and captured builders, optional access and chain exhaustion. Fresh CI is required.",
+    "revision": "2dec465a63a41d5c156422e1154ebaf2ffab4b3c",
+    "runId": 48362300799
+  },
+  "pendingBunNextAuthGraphReference": {
+    "finding": "CB-12",
     "status": "pending-ci",
-    "scope": "The JOSE builder receiver walk now recognizes erased TypeScript expression wrappers (type assertions, as, non-null and satisfies) as well as parentheses. Each wrapper consumes one step of the existing eight-step chain budget. A shared predicate preserves the existing key-expression normalization rules. Only the underlying recognized constructor and bounded header can establish algorithm evidence; a cast of an unknown receiver cannot. Closed single-use builder, capture, escape and optional-call restrictions remain unchanged. The new regression covers direct and local JWS and JWE receivers, type-only assertions, escaped and captured builders, optional access and chain exhaustion. Fresh CI is required."
+    "scope": "A separate Bun reference uses the unmodified NextAuth integration fixture from oven-sh/bun revision 6bafe2602e9a24ad9072664115bc7fd195cf3211, directory test/js/third_party/next-auth/fixture. The original manifest and lockfile are checked against pinned Git blob identities and their SHA-256 digests are recorded. The test requires a nonempty partial flat graph, preserves jose 5.10.0 as package evidence and requires its trace to remain unreachable under the supported exact-version and peer-context restrictions. The root requests next-auth 5.0.0-beta.25; the existing resolver does not establish this prerelease or peer-dependent path. This is a positive graph-admission control and a negative cryptographic reachability control, not evidence of a reachable upstream cryptographic path or installed graph. No parser criteria are relaxed and no upstream software is installed or executed. Fresh CI is required.",
+    "revision": "6bafe2602e9a24ad9072664115bc7fd195cf3211",
+    "manifestBlob": "2246398a0891a0b2c42189ffda6c5721d29071d5",
+    "lockfileBlob": "a51bb49de197e8a17fc7ebd858ee1b48837bad62"
   }
 }
