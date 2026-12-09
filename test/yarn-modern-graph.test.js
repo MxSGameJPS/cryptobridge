@@ -114,3 +114,24 @@ test('Modern inventory preserves package versions when root metadata precludes t
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Modern dependency metadata does not produce unconditional selector reachability', () => {
+  const root = { dependencies: { jose: '^7' } };
+  const plain = entry('jose@npm:^7', 'jose', '7.0.0');
+  for (const metadata of [
+    '  dependenciesMeta:\n    helper:\n      optional: true\n',
+    '  dependenciesMeta: null\n',
+    '  dependenciesMeta: []\n',
+    '  dependenciesMeta:\n'
+  ]) {
+    const parsed = readYarnModern(header + entry('jose@npm:^7', 'jose', '7.0.0', metadata), known);
+    const graph = modernTraces(parsed, root, known);
+    assert.equal(graph.unsupportedCount, 1);
+    assert.deepEqual(graph.traces, []);
+    assert.deepEqual(parsed.packages.map(({ name, version }) => [name, version]), [['jose', '7.0.0']]);
+  }
+  for (const extra of ['', '  dependenciesMeta: {}\n']) {
+    const parsed = readYarnModern(header + (extra ? entry('jose@npm:^7', 'jose', '7.0.0', extra) : plain), known);
+    assert.ok(modernTraces(parsed, root, known).traces[0].reachable);
+  }
+});

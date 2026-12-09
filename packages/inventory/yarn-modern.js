@@ -86,6 +86,7 @@ export function readYarnModern(source, known) {
       record.nested = value === undefined && ['dependencies', 'peerDependencies', 'dependenciesMeta', 'peerDependenciesMeta', 'bin'].includes(name) ? name : false;
       if (name === 'dependencies' && value !== undefined && value !== '{}') record.graphInvalid = true;
       if (name === 'conditions' || name === 'peerDependencies' || name === 'peerDependenciesMeta') record.graphInvalid = true;
+      if (name === 'dependenciesMeta' && value !== '{}') record.graphInvalid = true;
       if (!['version', 'resolution', 'languageName', 'linkType', 'checksum', 'conditions', 'dependencies', 'peerDependencies', 'dependenciesMeta', 'peerDependenciesMeta', 'bin'].includes(name)) record.invalid = true;
     } else if (!record.nested || !/^ {4,}\S/.test(line)) {
       record.invalid = true;

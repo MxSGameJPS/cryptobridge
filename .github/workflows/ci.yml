@@ -156,6 +156,21 @@ jobs:
           path: ${{ runner.temp }}/bun-text-reference.json
           if-no-files-found: error
           retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream root identity conflict reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/Baspla/guard/a239f98559523acdaae0090fbf531a61f0bf45d3/bun.lock" -o "$RUNNER_TEMP/bun-conflict.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/Baspla/guard/a239f98559523acdaae0090fbf531a61f0bf45d3/package.json" -o "$RUNNER_TEMP/bun-conflict-manifest.json"
+          node scripts/bun-root-conflict-reference.js "$RUNNER_TEMP/bun-conflict.lock" "$RUNNER_TEMP/bun-conflict-manifest.json" | tee "$RUNNER_TEMP/bun-conflict-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-conflict-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-conflict-reference.json
+          if-no-files-found: error
+          retention-days: 14
       - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
       - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
