@@ -291,8 +291,26 @@
   },
   "pendingBunRootTraceReview": {
     "basedOn": "75a7a773968f36dcd9dee99457d10fa8f93814a0",
+    "status": "bounded-regression-validated",
+    "finding": "CB-12",
+    "scope": "Reject conflicting or malformed root identity and unsupported peer context, preserving package evidence. No positive upstream graph claim.",
+    "revision": "d78c6116e980b401b6d41ed5a0a67dfe07615eb5",
+    "branchCi": {
+      "number": 1402,
+      "runId": 48307158600,
+      "passedJobs": 15,
+      "requiredJobs": 15
+    },
+    "mainCi": {
+      "number": 1403,
+      "runId": 48308111087,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingYarnModernRootTraceReview": {
+    "basedOn": "d78c6116e980b401b6d41ed5a0a67dfe07615eb5",
     "status": "pending-ci",
     "finding": "CB-12",
-    "scope": "Reject conflicting or malformed root identity and unsupported peer context, preserving package evidence. No positive upstream graph claim."
+    "scope": "Decline root workspace and unsupported dependency metadata contexts; retain partial package evidence. No positive upstream graph claim."
   }
 }

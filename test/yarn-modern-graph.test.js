@@ -71,3 +71,46 @@ test('Modern graph is reported separately from npm placement', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Modern root trace declines unsupported workspace and dependency metadata', () => {
+  const parsed = readYarnModern(source, known);
+  const root = { dependencies: { helper: '^1' } };
+  const baseline = modernTraces(parsed, root, known);
+  assert.ok(baseline.traces.some(item => item.name === 'jose' && item.reachable));
+  assert.deepEqual(modernTraces(parsed, {
+    ...root, peerDependencies: {}, peerDependenciesMeta: {}, dependenciesMeta: {}
+  }, known), baseline);
+  for (const change of [
+    { workspaces: ['packages/*'] }, { workspaces: [] }, { workspaces: null },
+    { peerDependencies: { jose: '^4' } }, { peerDependencies: [] }, { peerDependencies: null },
+    { peerDependenciesMeta: { jose: { optional: true } } }, { peerDependenciesMeta: 'unknown' },
+    { dependenciesMeta: { helper: { optional: true } } }, { dependenciesMeta: false }
+  ]) assert.equal(modernTraces(parsed, { ...root, ...change }, known), undefined);
+});
+
+test('Modern inventory preserves package versions when root metadata precludes traces', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-modern-root-evidence-'));
+  try {
+    const manifest = { dependencies: { helper: '^1' } };
+    await writeFile(join(root, 'yarn.lock'), source);
+    await writeFile(join(root, 'package.json'), JSON.stringify(manifest));
+    const positive = await inventory(root);
+    assert.ok(positive.lockfileGraphs[0].traces.some(item => item.name === 'jose' && item.reachable));
+    for (const change of [
+      { peerDependencies: { jose: '^4' } },
+      { dependenciesMeta: { helper: { optional: true } } },
+      { workspaces: ['packages/*'] }
+    ]) {
+      await writeFile(join(root, 'package.json'), JSON.stringify({ ...manifest, ...change }));
+      const declined = await inventory(root);
+      assert.equal(declined.lockfileGraphs, undefined);
+      assert.deepEqual(declined.lockfilePackages, positive.lockfilePackages);
+      assert.equal(declined.graph, null);
+      assert.deepEqual(declined.resolved, []);
+      assert.equal(declined.lockfiles[0].status, 'partial');
+      assert.ok(declined.warnings.includes('Yarn Modern v8 lockfile package evidence only; dependency graph unavailable'));
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
