@@ -164,3 +164,47 @@ test('purpose-filtered helper rejects open purpose and altered guard semantics',
     assert.equal(op.possibleAlgorithms, undefined);
   }
 });
+
+function providerMethod(body) {
+  return "export const provider = Object.freeze({ generate(id) { " + body + " } });";
+}
+
+test('closed method parameter retains purpose-filtered candidates without asserting a selected algorithm', () => {
+  const op = scan(purposeTable + purposeHelper + providerMethod("const suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type);"));
+  assert.equal(op.algorithm, null);
+  assert.deepEqual(op.possibleAlgorithms, ['Ed25519','ML-DSA']);
+  assert.equal(op.possibleAlgorithmsIncomplete, true);
+  const kem = scan(purposeTable + purposeHelper + providerMethod("const suite = pick(id,'kem'); return c.generateKeyPairSync(suite.type);"));
+  assert.equal(kem.algorithm, null);
+  assert.deepEqual(kem.possibleAlgorithms, ['ML-KEM']);
+  assert.equal(kem.possibleAlgorithmsIncomplete, true);
+});
+
+test('closed method can omit the purpose argument without inventing a filter', () => {
+  const op = scan(purposeTable + purposeHelper + providerMethod("const suite = pick(id); return c.generateKeyPairSync(suite.type);"));
+  assert.equal(op.algorithm, null);
+  assert.deepEqual(op.possibleAlgorithms, ['Ed25519','ML-DSA','ML-KEM']);
+  assert.equal(op.possibleAlgorithmsIncomplete, true);
+  const plain = scan(purposeTable + purposeHelper + "export const provider = { generate(id) { const suite = pick(id,'kem'); return c.generateKeyPairSync(suite.type); } };");
+  assert.deepEqual(plain.possibleAlgorithms, ['ML-KEM']);
+  assert.equal(plain.possibleAlgorithmsIncomplete, true);
+});
+
+test('closed method rejects mutation, extra effects, escapes and unsupported method shapes', () => {
+  for (const body of [
+    providerMethod("let suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type);"),
+    providerMethod("const suite = pick(id,'signature'); suite.type = 'ed25519'; return c.generateKeyPairSync(suite.type);"),
+    providerMethod("const suite = pick(id,'signature'); unknown(suite); return c.generateKeyPairSync(suite.type);"),
+    providerMethod("const suite = pick(dynamic,'signature'); return c.generateKeyPairSync(suite.type);"),
+    providerMethod("const suite = pick(id,dynamic); return c.generateKeyPairSync(suite.type);"),
+    providerMethod("const suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type, suite);"),
+    providerMethod("const suite = pick(id,'signature'); return c.generateKeyPairSync(suite?.type);"),
+    "export const provider = { generate(id) { const suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type); }, other() {} };",
+    "export const provider = { async generate(id) { const suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type); } };",
+    "export const provider = { generate(id = 'a') { const suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type); } };"
+  ]) {
+    const op = scan(purposeTable + purposeHelper + body);
+    assert.equal(op.algorithm, null, body);
+    assert.equal(op.possibleAlgorithms, undefined, body);
+  }
+});
