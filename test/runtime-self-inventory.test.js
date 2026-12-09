@@ -13,6 +13,8 @@ import { toCbom } from '../packages/reports/cbom.js';
 import { toCbomXml } from '../packages/reports/cbom-xml.js';
 import { compareReports } from '../packages/reports/diff.js';
 import { prepareMigrationReview, verifyMigrationReview } from '../packages/migration/snapshot.js';
+import { recordMigrationDecision, assessMigrationDecision } from '../packages/migration/decision.js';
+import { summarizeMigrationReview } from '../packages/migration/summary.js';
 
 const policySource = JSON.stringify({
   version: 'runtime-candidate-regression',
@@ -127,6 +129,66 @@ function assertCandidateConsumers(result, operations, file) {
   assert.deepEqual(diff.operationChanges.map(item => item.change).sort(), [-1, 1]);
 }
 
+function assertCandidateDecisions(report, withManifest) {
+  const { worklist, snapshot } = prepareMigrationReview(report);
+  assert.equal(snapshot.status, 'bound');
+  assert.equal(snapshot.provenance, 'reported');
+  assert.equal(worklist.review.state, 'investigation-required');
+  const metadata = {
+    reviewerId: 'fixture-reviewer',
+    reviewedAt: '2026-01-01T00:00:00.000Z',
+    decision: 'recommend-review',
+    artifacts: [
+      { kind: 'test-evidence', id: 'fixture-test', sha256: 'a'.repeat(64) },
+      { kind: 'rollback-plan', id: 'fixture-rollback', sha256: 'b'.repeat(64) },
+      { kind: 'compatibility-review', id: 'fixture-compatibility', sha256: 'c'.repeat(64) },
+      { kind: 'key-lifecycle-review', id: 'fixture-keys', sha256: 'd'.repeat(64) }
+    ]
+  };
+  assert.throws(() => recordMigrationDecision(report, worklist, snapshot, metadata), /recommendation requires/);
+  const deferred = recordMigrationDecision(report, worklist, snapshot, { ...metadata, decision: 'defer' });
+  const persisted = JSON.parse(JSON.stringify({ report, worklist, snapshot, record: deferred }));
+  const current = assessMigrationDecision(persisted.report, persisted.worklist, persisted.snapshot, persisted.record);
+  assert.deepEqual(current, { status: 'current', approvalRequired: true, executionAuthorized: false });
+  const summary = summarizeMigrationReview(persisted.report, persisted.worklist, persisted.snapshot, persisted.record);
+  assert.equal(summary.status, 'available');
+  assert.equal(summary.provenance, 'reported');
+  assert.equal(summary.reviewState, 'investigation-required');
+  assert.equal(summary.decisionStatus, 'current');
+  assert.equal(summary.coverage.analysisIncomplete, !withManifest);
+  assert.equal(summary.operations.groups, 7);
+  assert.equal(summary.operations.occurrences, 7);
+  assert.equal(summary.operations.investigationGroups, 7);
+  assert.equal(summary.operations.reviewGroups, 0);
+  assert.equal(summary.operations.byPurpose.signature, 4);
+  assert.equal(summary.operations.byPurpose.keyEstablishment, 2);
+  assert.equal(summary.operations.byPurpose.keyManagement, 1);
+  assert.equal(summary.operations.byReason['unresolved-algorithm'], 7);
+  assert.equal(summary.operations.byReason['incomplete-candidates'], 7);
+  assert.equal(summary.operations.byReason['possible-policy-block'], 2);
+  assert.equal(summary.approvalRequired, true);
+  assert.equal(summary.executionAuthorized, false);
+  const serialized = JSON.stringify(summary);
+  assert.ok(Buffer.byteLength(serialized, 'utf8') <= 4096);
+  for (const privateValue of ['node.mjs', report.policyVersion, report.scannerBuild,
+    snapshot.evidenceSha256, snapshot.worklistSha256, deferred.reviewerId,
+    deferred.reviewedAt, deferred.recordSha256, ...deferred.artifacts.map(item => item.id)]) {
+    assert.equal(serialized.includes(privateValue), false, privateValue);
+  }
+  const changed = structuredClone(report);
+  const operation = changed.operations.find(item => item.method === 'generateKeyPairSync');
+  operation.possibleAlgorithms = operation.possibleAlgorithms.filter(item => item !== 'ML-KEM');
+  operation.possibleAlgorithmStatuses = operation.possibleAlgorithmStatuses.filter(item => item.algorithm !== 'ML-KEM');
+  const next = prepareMigrationReview(changed);
+  assert.equal(assessMigrationDecision(changed, next.worklist, next.snapshot, deferred).status, 'stale');
+  assert.equal(summarizeMigrationReview(changed, next.worklist, next.snapshot, deferred).decisionStatus, 'stale');
+  assert.equal(summarizeMigrationReview(report, worklist, snapshot, { ...deferred, executionAuthorized: true }).decisionStatus, 'invalid');
+  const edited = structuredClone(worklist);
+  edited.review.executionAuthorized = true;
+  assert.deepEqual(summarizeMigrationReview(report, edited, snapshot, deferred),
+    { schemaVersion: '1.0', status: 'unavailable', approvalRequired: true, executionAuthorized: false });
+}
+
 async function assertCandidateExports(cli, temp, report, expectedExit) {
   const expected = assertLocatedCandidates(report, 'node.mjs');
   const plain = toCbom(report);
@@ -175,6 +237,7 @@ async function assertCandidateGate(temp, source) {
       assert.deepEqual(report.inventory.warnings, withManifest ? [] : ['No root package.json']);
       if (mode === '--strict') {
         await assertCandidateExports(cli, temp, report, withManifest ? 0 : 2);
+        assertCandidateDecisions(report, withManifest);
       }
     }
   }
