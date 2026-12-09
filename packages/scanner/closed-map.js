@@ -13,19 +13,23 @@ function selectedKeys(node) {
   if (left !== undefined && right !== undefined) return [left, right];
 }
 
-function recordField(node, name) {
+function recordFields(node, allowNull = false) {
   if (!ts.isObjectLiteralExpression(node) || node.properties.length > 16) return;
   const fields = new Map();
   for (const property of node.properties) {
     if (!ts.isPropertyAssignment(property) ||
         (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name))) return;
     const key = property.name.text;
-    const value = literal(property.initializer);
+    const value = allowNull && property.initializer.kind === ts.SyntaxKind.NullKeyword ? null : literal(property.initializer);
     if (fields.has(key) || ['__proto__', 'constructor', 'prototype'].includes(key) ||
         value === undefined) return;
     fields.set(key, value);
   }
-  return fields.get(name);
+  return fields;
+}
+
+function recordField(node, name) {
+  return recordFields(node)?.get(name);
 }
 
 function directLookup(node) {
@@ -43,7 +47,35 @@ function singleUse(context, references, identifier, declarationName) {
   return refs?.length === 2 && refs.includes(identifier) && refs.includes(declarationName);
 }
 
-function guardedLookup(context, statements, references) {
+function unwrapParens(node) {
+  while (node && ts.isParenthesizedExpression(node)) node = node.expression;
+  return node;
+}
+
+function purposeGuard(context, expression, parameter, references) {
+  const condition = unwrapParens(expression);
+  if (!condition || !ts.isBinaryExpression(condition) ||
+      condition.operatorToken.kind !== ts.SyntaxKind.BarBarToken) return;
+  const filter = unwrapParens(condition.right);
+  if (!filter || !ts.isBinaryExpression(filter) ||
+      filter.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken ||
+      !ts.isIdentifier(filter.left)) return;
+  const comparison = unwrapParens(filter.right);
+  if (!comparison || !ts.isBinaryExpression(comparison) ||
+      comparison.operatorToken.kind !== ts.SyntaxKind.ExclamationEqualsEqualsToken ||
+      !ts.isPropertyAccessExpression(comparison.left) || comparison.left.questionDotToken ||
+      comparison.left.name.text !== 'purpose' || !ts.isIdentifier(comparison.left.expression) ||
+      !ts.isIdentifier(comparison.right)) return;
+  const symbol = context.checker.getSymbolAtLocation(parameter.name);
+  const refs = references.get(symbol);
+  if (!symbol || refs?.length !== 3 || !refs.includes(parameter.name) ||
+      !refs.includes(filter.left) || !refs.includes(comparison.right) ||
+      context.checker.getSymbolAtLocation(filter.left) !== symbol ||
+      context.checker.getSymbolAtLocation(comparison.right) !== symbol) return;
+  return { missing: unwrapParens(condition.left), receiver: comparison.left.expression };
+}
+
+function guardedLookup(context, statements, references, purposeParameter) {
   if (statements.length !== 3) return;
   const [binding, guard, returned] = statements;
   if (!ts.isVariableStatement(binding) || binding.modifiers?.length ||
@@ -51,11 +83,15 @@ function guardedLookup(context, statements, references) {
       binding.declarationList.declarations.length !== 1 ||
       !ts.isIfStatement(guard) || guard.elseStatement || !ts.isReturnStatement(returned)) return;
   const variable = binding.declarationList.declarations[0];
-  if (!ts.isIdentifier(variable.name) || !ts.isPrefixUnaryExpression(guard.expression) ||
-      guard.expression.operator !== ts.SyntaxKind.ExclamationToken ||
-      !ts.isIdentifier(guard.expression.operand)) return;
+  const filter = purposeParameter ? purposeGuard(context, guard.expression, purposeParameter, references) : undefined;
+  if (purposeParameter && !filter) return;
+  const missing = filter ? filter.missing : guard.expression;
+  if (!ts.isIdentifier(variable.name) || !missing || !ts.isPrefixUnaryExpression(missing) ||
+      missing.operator !== ts.SyntaxKind.ExclamationToken ||
+      !ts.isIdentifier(missing.operand)) return;
   const symbol = context.checker.getSymbolAtLocation(variable.name);
-  if (!symbol || context.checker.getSymbolAtLocation(guard.expression.operand) !== symbol) return;
+  if (!symbol || context.checker.getSymbolAtLocation(missing.operand) !== symbol ||
+      (filter && context.checker.getSymbolAtLocation(filter.receiver) !== symbol)) return;
   const rejection = ts.isBlock(guard.thenStatement) && guard.thenStatement.statements.length === 1
     ? guard.thenStatement.statements[0] : guard.thenStatement;
   if (!ts.isThrowStatement(rejection) || !rejection.expression ||
@@ -69,8 +105,9 @@ function guardedLookup(context, statements, references) {
   const identifier = field === undefined ? value : value.expression;
   if (!identifier || !ts.isIdentifier(identifier) || context.checker.getSymbolAtLocation(identifier) !== symbol) return;
   const refs = references.get(symbol);
-  if (refs?.length !== 3 || !refs.includes(variable.name) ||
-      !refs.includes(guard.expression.operand) || !refs.includes(identifier)) return;
+  if (refs?.length !== (filter ? 4 : 3) || !refs.includes(variable.name) ||
+      !refs.includes(missing.operand) || !refs.includes(identifier) ||
+      (filter && !refs.includes(filter.receiver))) return;
   const lookup = directLookup(variable.initializer);
   if (!lookup || lookup.field !== undefined) return;
   return { ...lookup, field, guarded: true };
@@ -79,26 +116,28 @@ function guardedLookup(context, statements, references) {
 function helperLookup(context, node, references) {
   const field = ts.isPropertyAccessExpression(node) && !node.questionDotToken ? node.name.text : undefined;
   const call = field === undefined ? node : node.expression;
-  if (!ts.isCallExpression(call) || call.questionDotToken || call.arguments.length !== 1 ||
+  if (!ts.isCallExpression(call) || call.questionDotToken || ![1, 2].includes(call.arguments.length) ||
       !ts.isIdentifier(call.expression)) return;
   const symbol = context.checker.getSymbolAtLocation(call.expression);
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
   if (!declaration || !ts.isFunctionDeclaration(declaration) || !declaration.name ||
       declaration.parent !== context.parsed || declaration.modifiers?.length || declaration.asteriskToken ||
-      declaration.parameters.length !== 1 || !declaration.body ||
+      declaration.parameters.length !== call.arguments.length || !declaration.body ||
       !singleUse(context, references, call.expression, declaration.name)) return;
-  const parameter = declaration.parameters[0];
-  if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
-      parameter.questionToken) return;
+  const [parameter, purposeParameter] = declaration.parameters;
+  if (declaration.parameters.some(item => !ts.isIdentifier(item.name) || item.initializer ||
+      item.dotDotDotToken || item.questionToken)) return;
+  const purpose = purposeParameter ? literal(call.arguments[1]) : undefined;
+  if (purposeParameter && !purpose) return;
   const statements = declaration.body.statements;
   const returned = statements[0];
-  const lookup = statements.length === 1 && ts.isReturnStatement(returned)
-    ? directLookup(returned.expression) : guardedLookup(context, statements, references);
+  const lookup = !purposeParameter && statements.length === 1 && ts.isReturnStatement(returned)
+    ? directLookup(returned.expression) : guardedLookup(context, statements, references, purposeParameter);
   if (!lookup || !ts.isIdentifier(lookup.key) ||
       context.checker.getSymbolAtLocation(lookup.key) !== context.checker.getSymbolAtLocation(parameter.name) ||
       !singleUse(context, references, lookup.key, parameter.name) ||
       (field !== undefined && lookup.field !== undefined)) return;
-  return { ...lookup, field: field ?? lookup.field, key: call.arguments[0], helper: declaration };
+  return { ...lookup, field: field ?? lookup.field, key: call.arguments[0], helper: declaration, purpose };
 }
 
 export function closedMapLiteral(context, node, state, referencesFor) {
@@ -110,7 +149,7 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   if (!references) return;
   const lookup = directLookup(node) ?? helperLookup(context, node, references);
   if (!lookup) return;
-  const { field, receiver, key, helper, guarded } = lookup;
+  const { field, receiver, key, helper, guarded, purpose } = lookup;
   const symbol = context.checker.getSymbolAtLocation(receiver);
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
   if (!declaration || !ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
@@ -137,10 +176,24 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   for (const entry of entries) {
     if (--state.remaining < 0 || !ts.isArrayLiteralExpression(entry) || entry.elements.length !== 2) return;
     const key = literal(entry.elements[0]);
-    const value = field === undefined ? literal(entry.elements[1]) : recordField(entry.elements[1], field);
-    if (key === undefined || value === undefined || values.has(key) ||
-        (guarded && field === undefined && value.length === 0)) return;
-    values.set(key, value);
+    if (key === undefined || values.has(key)) return;
+    if (purpose !== undefined) {
+      if (field === undefined) return;
+      const fields = recordFields(entry.elements[1], true);
+      const entryPurpose = fields?.get('purpose');
+      if (typeof entryPurpose !== 'string' || !entryPurpose) return;
+      if (entryPurpose !== purpose) {
+        values.set(key, undefined);
+        continue;
+      }
+      const value = fields.get(field);
+      if (typeof value !== 'string') return;
+      values.set(key, value);
+    } else {
+      const value = field === undefined ? literal(entry.elements[1]) : recordField(entry.elements[1], field);
+      if (value === undefined || (guarded && field === undefined && value.length === 0)) return;
+      values.set(key, value);
+    }
   }
   const selected = keys.map(key => values.get(key));
   if (selected.every(value => value === undefined)) return;

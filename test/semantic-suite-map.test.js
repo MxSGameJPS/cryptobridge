@@ -122,3 +122,45 @@ test('guarded suite helper rejects mutation, nonterminating guards and unsupport
     assert.equal(op.possibleAlgorithms, undefined, body);
   }
 });
+
+const purposeTable = "const suites = new Map([['a',{purpose:'signature',type:'ed25519',digest:null}],['b',{purpose:'kem',type:'ml-kem-768'}],['c',{purpose:'signature',type:'ml-dsa-65',digest:null}]]);";
+const purposeHelper = "function pick(id,purpose) { const suite = suites.get(id); if (!suite || (purpose && suite.purpose !== purpose)) throw new Error('unsupported'); return suite; }";
+
+test('purpose-filtered helper resolves only a matching literal suite', () => {
+  const signature = scan(purposeTable + purposeHelper + " c.generateKeyPairSync(pick('a','signature').type);");
+  assert.equal(signature.algorithm, 'Ed25519');
+  const kem = scan(purposeTable + purposeHelper + " c.generateKeyPairSync(pick('b','kem').type);");
+  assert.equal(kem.algorithm, 'ML-KEM');
+  assert.equal(kem.parameters.parameterSetIdentifier, '768');
+  assert.equal(scan(purposeTable + purposeHelper + " c.generateKeyPairSync(pick('b','signature').type);").algorithm, null);
+  assert.equal(scan(purposeTable + purposeHelper + " c.generateKeyPairSync(pick('missing','signature').type);").algorithm, null);
+});
+
+test('purpose rejection remains incomplete for conditional suite selectors', () => {
+  const partial = scan(purposeTable + purposeHelper + " c.generateKeyPairSync(pick(flag ? 'a' : 'b','signature').type);");
+  assert.equal(partial.algorithm, null);
+  assert.deepEqual(partial.possibleAlgorithms, ['Ed25519']);
+  assert.equal(partial.possibleAlgorithmsIncomplete, true);
+  const complete = scan(purposeTable + purposeHelper + " c.generateKeyPairSync(pick(flag ? 'a' : 'c','signature').type);");
+  assert.equal(complete.algorithm, null);
+  assert.deepEqual(complete.possibleAlgorithms, ['Ed25519','ML-DSA']);
+  assert.equal(complete.possibleAlgorithmsIncomplete, false);
+});
+
+test('purpose-filtered helper rejects open purpose and altered guard semantics', () => {
+  for (const [table, helper, call] of [
+    [purposeTable,purposeHelper,"pick('a',dynamic).type"],
+    [purposeTable,purposeHelper,"pick('a','').type"],
+    [purposeTable,purposeHelper.replace('!==','==='),"pick('a','signature').type"],
+    [purposeTable,purposeHelper.replace('purpose &&','purpose ||'),"pick('a','signature').type"],
+    [purposeTable,purposeHelper.replace('suite.purpose','suite.type'),"pick('a','signature').type"],
+    [purposeTable,purposeHelper.replace('return suite;','return suite; unknown(purpose);'),"pick('a','signature').type"],
+    [purposeTable.replace("purpose:'signature'","purpose:dynamic"),purposeHelper,"pick('a','signature').type"],
+    [purposeTable.replace("digest:null","digest:compute()"),purposeHelper,"pick('a','signature').type"],
+    [purposeTable.replace("type:'ed25519'","type:null"),purposeHelper,"pick('a','signature').type"]
+  ]) {
+    const op = scan(table + helper + " c.generateKeyPairSync(" + call + ");");
+    assert.equal(op.algorithm, null, call + helper + table);
+    assert.equal(op.possibleAlgorithms, undefined);
+  }
+});
