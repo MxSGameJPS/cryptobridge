@@ -127,3 +127,46 @@ export async function checkBrowser(fixtures) {
       '; capabilities: ' + JSON.stringify(observedCapabilities ?? []), { cause: error });
   }
 }
+
+export async function checkFixedWidthEd25519(vectors) {
+  const subtle = globalThis.crypto.subtle;
+  const bridge = createWebCryptoBridge({ allowedSuites: ['ed25519'] });
+  const results = [];
+  for (const vector of vectors) {
+    const spki = Uint8Array.from(vector.spki);
+    const signature = Uint8Array.from(vector.signature);
+    const message = Uint8Array.from(vector.message);
+    const changed = message.slice();
+    changed[0] ^= 1;
+    const row = { id: vector.id };
+    for (const [name, provider] of [
+      ['native', {
+        importKey: () => subtle.importKey('spki', spki, 'Ed25519', true, ['verify']),
+        exportKey: async key => new Uint8Array(await subtle.exportKey('spki', key)),
+        verify: (key, data) => subtle.verify('Ed25519', key, signature, data)
+      }],
+      ['bridge', {
+        importKey: () => bridge.importPublicKey('ed25519', spki),
+        exportKey: key => bridge.exportPublicKey('ed25519', key),
+        verify: (key, data) => bridge.verify('ed25519', key, data, signature)
+      }]
+    ]) {
+      let stage = 'import';
+      try {
+        const key = await provider.importKey();
+        stage = 'export';
+        const exported = await provider.exportKey(key);
+        check(exported.length === spki.length && exported.every((value, index) => value === spki[index]), 'SPKI mismatch');
+        stage = 'verify';
+        check(await provider.verify(key, message) === true, 'Valid signature rejected');
+        stage = 'changed message';
+        check(await provider.verify(key, changed) === false, 'Changed message accepted');
+        row[name] = { status: 'passed' };
+      } catch (error) {
+        row[name] = { status: 'failed', stage, error: error.name, message: error.message };
+      }
+    }
+    results.push(row);
+  }
+  return results;
+}

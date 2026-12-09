@@ -13,13 +13,23 @@ const suites = [
   ['ed25519', 'ed25519', { name: 'Ed25519' }, null],
   ['ecdsa-p256-sha256', 'ec', { name: 'ECDSA', namedCurve: 'P-256' }, 'sha256']
 ];
-const fixtures = suites.map(([id, type, algorithm, digest]) => {
+const createFixtures = () => suites.map(([id, type, algorithm, digest]) => {
   const pair = crypto.generateKeyPairSync(type, type === 'ec' ? { namedCurve: 'prime256v1' } : {});
   const message = Buffer.from('CryptoBridge browser interoperability');
   return { id, algorithm, message: [...message],
     spki: [...pair.publicKey.export({ format: 'der', type: 'spki' })],
     signature: [...crypto.sign(digest, message, { key: pair.privateKey, dsaEncoding: 'ieee-p1363' })] };
 });
+const fixtures = createFixtures();
+const fixed = JSON.parse(await readFile(new URL('../reference/browser/fixed-width-ed25519.json', import.meta.url)));
+const fixedVectors = fixed.vectors.map(row => {
+  const message = Buffer.from(fixed.message, 'hex');
+  const spki = Buffer.from(row.spki, 'hex');
+  const signature = Buffer.from(row.signature, 'hex');
+  assert.equal(crypto.verify(null, message, crypto.createPublicKey({ key: spki, type: 'spki', format: 'der' }), signature), true);
+  return { id: row.id, message: [...message], spki: [...spki], signature: [...signature] };
+});
+const sampleCount = engine === 'webkit' ? 16 : 4;
 const routes = new Map([
   ['/', ['text/html; charset=utf-8', '<!doctype html><html lang="en"><title>Web Crypto reference</title><body></body></html>']],
   ['/checks.js', ['text/javascript; charset=utf-8', await readFile(new URL('../reference/browser/checks.js', import.meta.url))]],
@@ -50,26 +60,44 @@ try {
   });
   const page = await context.newPage();
   await page.goto(origin, { timeout: 30000 });
-  const result = await page.evaluate(async fixtures => (await import('/checks.js')).checkBrowser(fixtures), fixtures);
-  report.secureContext = result.secureContext;
-  report.results = result.results;
-  report.inventory = result.inventory;
-  report.capabilities = result.capabilities;
-  assert.equal(result.secureContext, true);
-  assert.deepEqual(result.results.map(row => row.id), suites.map(([id]) => id));
-  for (const row of result.results) {
-    assert.equal(row.status, 'passed', row.id + ' must be supported');
-    const fixture = fixtures.find(item => item.id === row.id);
-    const digest = suites.find(([id]) => id === row.id)[3];
-    const key = crypto.createPublicKey({ key: Buffer.from(row.spki), format: 'der', type: 'spki' });
-    assert.equal(crypto.verify(digest, Buffer.from(fixture.message),
-      { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(row.signature)), true, row.id + ' browser to Node verification');
-    row.browserToNodeVerified = true;
+  report.fixedWidth = await page.evaluate(async vectors =>
+    (await import('/checks.js')).checkFixedWidthEd25519(vectors), fixedVectors);
+  report.samples = [];
+  for (let index = 0; index < sampleCount; index++) {
+    const sampleFixtures = index === 0 ? fixtures : createFixtures();
+    const sample = { index, fixtures: sampleFixtures, status: 'failed' };
+    report.samples.push(sample);
+    try {
+      const result = await page.evaluate(async fixtures => (await import('/checks.js')).checkBrowser(fixtures), sampleFixtures);
+      sample.secureContext = result.secureContext;
+      sample.results = result.results;
+      sample.inventory = result.inventory;
+      sample.capabilities = result.capabilities;
+      assert.equal(result.secureContext, true);
+      assert.deepEqual(result.results.map(row => row.id), suites.map(([id]) => id));
+      for (const row of result.results) {
+        assert.equal(row.status, 'passed', row.id + ' must be supported');
+        const fixture = sampleFixtures.find(item => item.id === row.id);
+        const digest = suites.find(([id]) => id === row.id)[3];
+        const key = crypto.createPublicKey({ key: Buffer.from(row.spki), format: 'der', type: 'spki' });
+        assert.equal(crypto.verify(digest, Buffer.from(fixture.message),
+          { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(row.signature)), true, row.id + ' browser to Node verification');
+        row.browserToNodeVerified = true;
+      }
+      sample.status = 'passed';
+    } catch (error) {
+      sample.error = { name: error.name, message: error.message };
+    }
   }
+  const first = report.samples[0];
+  for (const field of ['secureContext', 'results', 'inventory', 'capabilities']) report[field] = first[field];
+  const failures = report.samples.filter(sample => sample.status !== 'passed').map(({ index, error }) => ({ index, error }));
+  const fixedFailures = report.fixedWidth.filter(row => row.native.status !== 'passed' || row.bridge.status !== 'passed');
+  console.log(JSON.stringify({ engine, browserVersion: report.browserVersion, fixedWidth: report.fixedWidth,
+    samples: { total: sampleCount, passed: sampleCount - failures.length, failures } }));
+  assert.equal(fixedFailures.length + failures.length, 0, 'Browser reference failures: ' +
+    JSON.stringify({ fixedFailures, failures }));
   report.status = 'passed';
-  console.log(JSON.stringify({ engine, browserVersion: report.browserVersion,
-    capabilities: report.capabilities,
-    suites: report.results.map(({ id, status, browserToNodeVerified }) => ({ id, status, browserToNodeVerified })) }));
 } catch (error) {
   report.error = { name: error.name, message: error.message };
   throw error;
