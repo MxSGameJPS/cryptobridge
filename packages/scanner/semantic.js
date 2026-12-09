@@ -918,7 +918,12 @@ function constant(context, node, state, depth = 0) {
   if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node) ||
       (ts.isIdentifier(node) && ts.isCallExpression(node.parent) &&
         ts.isReturnStatement(node.parent.parent))) {
-    const mapValue = closedMapLiteral(context, node, state, recordReferences);
+    const call = node.parent;
+    const binding = ts.isCallExpression(call) && call.arguments[0] === node
+      ? callee(context, call.expression) : undefined;
+    const nativeGeneration = cryptoBinding(binding) &&
+      ['generateKeyPair', 'generateKeyPairSync'].includes(binding.method);
+    const mapValue = closedMapLiteral(context, node, state, recordReferences, nativeGeneration);
     if (mapValue !== undefined) return mapValue;
   }
   if (ts.isCallExpression(node)) {

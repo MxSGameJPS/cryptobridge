@@ -232,6 +232,28 @@ function constBinding(statement) {
   if (ts.isIdentifier(declaration.name) && declaration.initializer) return declaration;
 }
 
+function curveOptionUses(context, declaration, call, references, fieldNode) {
+  if (!declaration || call.arguments.length !== 2 ||
+      !ts.isIdentifier(call.arguments[1]) ||
+      context.checker.getSymbolAtLocation(call.arguments[1]) !== context.checker.getSymbolAtLocation(declaration.name) ||
+      !singleUse(context, references, call.arguments[1], declaration.name) ||
+      fieldNode.name.text !== 'type') return;
+  const option = declaration.initializer;
+  if (!ts.isConditionalExpression(option) || !ts.isPropertyAccessExpression(option.condition) ||
+      option.condition.questionDotToken || option.condition.name.text !== 'curve' ||
+      !ts.isObjectLiteralExpression(option.whenTrue) || option.whenTrue.properties.length !== 1 ||
+      !ts.isObjectLiteralExpression(option.whenFalse) || option.whenFalse.properties.length !== 0) return;
+  const property = option.whenTrue.properties[0];
+  if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name) ||
+      property.name.text !== 'namedCurve' || !ts.isPropertyAccessExpression(property.initializer) ||
+      property.initializer.questionDotToken || property.initializer.name.text !== 'curve') return;
+  const symbol = context.checker.getSymbolAtLocation(fieldNode.expression);
+  const uses = [option.condition.expression, property.initializer.expression];
+  if (!symbol || uses.some(use => !ts.isIdentifier(use) ||
+      context.checker.getSymbolAtLocation(use) !== symbol)) return;
+  return uses;
+}
+
 function methodShape(context, method, references) {
   const body = method.body;
   if (!body || ![2, 3].includes(body.statements.length) || !method.parameters.length || method.parameters.length > 8 ||
@@ -246,15 +268,22 @@ function methodShape(context, method, references) {
   const node = call.arguments[0];
   if (!node || call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
   let fieldNode = node;
+  let optionBinding;
   if (body.statements.length === 3) {
-    const alias = constBinding(body.statements[1]);
-    if (!alias || !ts.isIdentifier(node) ||
-        context.checker.getSymbolAtLocation(alias.name) !== context.checker.getSymbolAtLocation(node) ||
-        !singleUse(context, references, node, alias.name)) return;
-    fieldNode = alias.initializer;
+    const local = constBinding(body.statements[1]);
+    if (!local) return;
+    if (ts.isIdentifier(node)) {
+      if (context.checker.getSymbolAtLocation(local.name) !== context.checker.getSymbolAtLocation(node) ||
+          !singleUse(context, references, node, local.name)) return;
+      fieldNode = local.initializer;
+    } else {
+      optionBinding = local;
+    }
   }
   if (!ts.isPropertyAccessExpression(fieldNode) || fieldNode.questionDotToken ||
       !ts.isIdentifier(fieldNode.expression)) return;
+  const curveUses = optionBinding ? curveOptionUses(context, optionBinding, call, references, fieldNode) : undefined;
+  if (optionBinding && !curveUses) return;
   const [parameter, ...additional] = method.parameters;
   for (const item of additional) {
     const symbol = context.checker.getSymbolAtLocation(item.name);
@@ -266,7 +295,7 @@ function methodShape(context, method, references) {
   const variable = constBinding(binding);
   if (!variable ||
       context.checker.getSymbolAtLocation(variable.name) !== context.checker.getSymbolAtLocation(fieldNode.expression) ||
-      !singleUse(context, references, fieldNode.expression, variable.name)) return;
+      !exactUses(context, references, variable.name, [fieldNode.expression, ...(curveUses ?? [])])) return;
   const init = variable.initializer;
   if (!init || !ts.isCallExpression(init) || init.questionDotToken ||
       !ts.isIdentifier(init.expression) || ![1, 2].includes(init.arguments.length) ||
@@ -274,7 +303,7 @@ function methodShape(context, method, references) {
       context.checker.getSymbolAtLocation(init.arguments[0]) !== context.checker.getSymbolAtLocation(parameter.name) ||
       !singleUse(context, references, init.arguments[0], parameter.name) ||
       (init.arguments.length === 2 && !literal(init.arguments[1]))) return;
-  return { node, field: fieldNode.name.text, init };
+  return { node, field: fieldNode.name.text, init, curveOptions: !!curveUses };
 }
 
 function methodLookup(context, node, references, state) {
@@ -310,7 +339,8 @@ function methodLookup(context, node, references, state) {
   if (!lookup || !lookup.guarded || lookup.field !== undefined) return;
   if (metadataUses.some(use => context.checker.getSymbolAtLocation(use) !==
       context.checker.getSymbolAtLocation(lookup.receiver))) return;
-  return { ...lookup, field: current.field, methodStatement: statement, openSelector: true, metadataUses };
+  return { ...lookup, field: current.field, methodStatement: statement, openSelector: true,
+    metadataUses, curveOptions: current.curveOptions };
 }
 
 function inertDeclarations(statements, state) {
@@ -331,7 +361,13 @@ function inertDeclarations(statements, state) {
   return true;
 }
 
-export function closedMapLiteral(context, node, state, referencesFor) {
+function suiteTypeWithCurve(fields, value) {
+  const curve = fields.get('curve');
+  if (value !== 'ec') return curve ? undefined : value;
+  return ['prime256v1', 'secp256r1', 'secp384r1', 'secp521r1'].includes(curve) ? curve : undefined;
+}
+
+export function closedMapLiteral(context, node, state, referencesFor, nativeGeneration = false) {
   const parent = node.parent;
   if (!ts.isCallExpression(parent) || parent.questionDotToken || !parent.arguments.includes(node) ||
       parent.arguments.some(ts.isSpreadElement) || !ts.isExternalModule(context.parsed)) return;
@@ -341,7 +377,7 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   if (!references) return;
   const lookup = topLevel ? directLookup(node) ?? helperLookup(context, node, references)
     : methodLookup(context, node, references, state);
-  if (!lookup) return;
+  if (!lookup || (lookup.curveOptions && !nativeGeneration)) return;
   const { field, receiver, key, helper, guarded, purpose, purposeGuarded, openSelector } = lookup;
   const symbol = context.checker.getSymbolAtLocation(receiver);
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
@@ -386,7 +422,7 @@ export function closedMapLiteral(context, node, state, referencesFor) {
       }
       const value = fields.get(field);
       if (typeof value !== 'string') return;
-      values.set(key, value);
+      values.set(key, lookup.curveOptions ? suiteTypeWithCurve(fields, value) : value);
     } else {
       const value = field === undefined ? literal(entry.elements[1]) : recordField(entry.elements[1], field);
       if (value === undefined || (guarded && field === undefined && value.length === 0)) return;

@@ -370,3 +370,54 @@ test('intervening declarations and field aliases reject effects or untracked ref
     assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
   }
 });
+
+const curveTable = purposeTable.replace("['c',{purpose:'signature',type:'ml-dsa-65',digest:null}]",
+  "['c',{purpose:'signature',type:'ml-dsa-65',digest:null}],['d',{purpose:'signature',type:'ec',curve:'prime256v1',digest:'sha256'}]");
+const curveProvider = "export const provider = Object.freeze({ generate(id) { const suite = pick(id); " +
+  "const options = suite.curve ? {namedCurve:suite.curve} : {}; return c.generateKeyPairSync(suite.type, options); } });";
+
+test('native generation retains correlated curve candidates from closed suite records in JS and TS', () => {
+  for (const [file, body] of [
+    ['curve.mjs', curveProvider],
+    ['curve.ts', curveProvider.replace('generate(id)', 'generate(id: string)')]
+  ]) {
+    const result = analyzeSource(file, "import * as c from 'node:crypto';\n" + curveTable + purposeHelper + body);
+    assert.equal(result.status, 'parsed');
+    assert.equal(result.operations.length, 1);
+    const op = result.operations[0];
+    assert.equal(op.algorithm, null);
+    assert.deepEqual(op.possibleAlgorithms, ['Ed25519','ML-DSA','ML-KEM','P-256']);
+    assert.equal(op.possibleAlgorithmsIncomplete, true);
+  }
+});
+
+test('unknown or incompatible curve fields do not become algorithm candidates', () => {
+  for (const table of [
+    curveTable.replace("curve:'prime256v1'", "curve:'rsa'"),
+    curveTable.replace("curve:'prime256v1',", ""),
+    curveTable.replace("type:'ec',curve:'prime256v1'", "type:'rsa',curve:'prime256v1'")
+  ]) {
+    const op = scan(table + purposeHelper + curveProvider);
+    assert.equal(op.algorithm, null);
+    assert.deepEqual(op.possibleAlgorithms, ['Ed25519','ML-DSA','ML-KEM']);
+    assert.equal(op.possibleAlgorithmsIncomplete, true);
+  }
+});
+
+test('curve option recognition rejects uncorrelated records, effects and unsupported call shapes', () => {
+  for (const body of [
+    curveProvider.replace('suite.curve ?','other.curve ?'),
+    curveProvider.replace('namedCurve:suite.curve','namedCurve:other.curve'),
+    curveProvider.replace('namedCurve:suite.curve','namedCurve:compute(suite.curve)'),
+    curveProvider.replace('namedCurve:suite.curve','namedCurve:suite.curve,extra:true'),
+    curveProvider.replace(' : {};',' : {namedCurve:"prime256v1"};'),
+    curveProvider.replace('const options','let options'),
+    curveProvider.replace('suite.type, options','suite.type, options, options'),
+    curveProvider.replace('generateKeyPairSync','createHash'),
+    curveProvider.replace('return c.generateKeyPairSync','unknown(suite); return c.generateKeyPairSync')
+  ]) {
+    const op = scan(curveTable + purposeHelper + body);
+    assert.equal(op.algorithm, null, body);
+    assert.equal(op.possibleAlgorithms, undefined, body);
+  }
+});
