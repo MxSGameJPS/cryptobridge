@@ -6,6 +6,7 @@ import { closedClassLiteral } from './class-value.js';
 import { closedConstructorLiteral } from './class-constructor.js';
 import { closedMethodLiteral } from './class-method.js';
 import { closedDependencyLiteral } from './class-dependency.js';
+import { closedMapLiteral } from './closed-map.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 
@@ -914,6 +915,10 @@ function constant(context, node, state, depth = 0) {
     return node.text.length <= 128 ? node.text : undefined;
   }
   if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) return constant(context, node.expression, state, depth + 1);
+  if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node)) {
+    const mapValue = closedMapLiteral(context, node, state, recordReferences);
+    if (mapValue !== undefined) return mapValue;
+  }
   if (ts.isCallExpression(node)) {
     if (ts.isPropertyAccessExpression(node.expression) &&
         ts.isPropertyAccessExpression(node.expression.expression) &&
