@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 function sortedProperties(properties = []) {
   return properties.map(({ name, value }) => ({ name, value }))
@@ -34,9 +35,45 @@ export function assertCbomRoundtrip(original, converted) {
   };
 }
 
+export function diagnosePinnedXmlConversion(original, converted) {
+  const expected = cbomProjection(original);
+  const actual = cbomProjection(converted);
+  if (isDeepStrictEqual(actual, expected)) return { status: 'passed', ...assertCbomRoundtrip(original, converted) };
+  const reproduced = structuredClone(expected);
+  let removedLines = 0;
+  let addedSecurityLevels = 0;
+  for (const component of reproduced.components) {
+    const algorithm = component.cryptoProperties?.algorithmProperties;
+    if (algorithm) {
+      assert.ok(!Object.hasOwn(algorithm, 'classicalSecurityLevel') &&
+        !Object.hasOwn(algorithm, 'nistQuantumSecurityLevel'), 'Expected unclassified fixture algorithms');
+      algorithm.classicalSecurityLevel = 0;
+      algorithm.nistQuantumSecurityLevel = 0;
+      addedSecurityLevels += 2;
+    }
+    for (const occurrence of component.evidence?.occurrences ?? []) {
+      if (Object.hasOwn(occurrence, 'line')) {
+        delete occurrence.line;
+        removedLines++;
+      }
+    }
+  }
+  assert.ok(removedLines && addedSecurityLevels, 'Expected pinned conversion defect fixture');
+  assert.match(reproduced.metadata.timestamp, /\.000Z$/);
+  reproduced.metadata.timestamp = reproduced.metadata.timestamp.replace(/\.000Z$/, 'Z');
+  assert.deepEqual(actual, reproduced, 'Unexpected external CBOM conversion difference');
+  return { status: 'unsupported', reason: 'pinned-xml-to-json-converter-loss',
+    removedLines, addedSecurityLevels, timestampFormatChanged: true };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [input, output] = process.argv.slice(2);
-  if (!input || !output) throw new Error('Usage: cbom-roundtrip.js <original.json> <converted.json>');
-  const result = assertCbomRoundtrip(JSON.parse(await readFile(input, 'utf8')), JSON.parse(await readFile(output, 'utf8')));
-  console.log(JSON.stringify({ status: 'passed', ...result }, null, 2));
+  const [input, output, mode, ...extra] = process.argv.slice(2);
+  if (!input || !output || extra.length || (mode !== undefined && mode !== '--diagnose-pinned-xml-converter')) {
+    throw new Error('Usage: cbom-roundtrip.js <original.json> <converted.json> [--diagnose-pinned-xml-converter]');
+  }
+  const original = JSON.parse(await readFile(input, 'utf8'));
+  const converted = JSON.parse(await readFile(output, 'utf8'));
+  const result = mode ? diagnosePinnedXmlConversion(original, converted) :
+    { status: 'passed', ...assertCbomRoundtrip(original, converted) };
+  console.log(JSON.stringify(result, null, 2));
 }

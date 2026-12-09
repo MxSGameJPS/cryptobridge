@@ -226,7 +226,10 @@ jobs:
           node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/native-projection.json" | tee "$dir/result.json"
           cdx convert --input-file /data/native.xml --output-file /data/native-converted.json --output-format json --output-version v1_6
           cdx validate --input-file /data/native-converted.json --input-version v1_6 --fail-on-errors
-          node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/native-converted.json" | tee "$dir/native-conversion-result.json"
+          node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/native-converted.json" --diagnose-pinned-xml-converter | tee "$dir/native-conversion-result.json"
+          if [[ "$(node -p "require(process.argv[1]).status" "$dir/native-conversion-result.json")" == unsupported ]]; then
+            echo '::warning::Pinned CycloneDX XML-to-JSON conversion loses evidence and adds security levels; external conversion remains unsupported'
+          fi
           cdx convert --input-file /data/original.json --output-file /data/converted.xml --output-format xml --output-version v1_6
           if cdx validate --input-file /data/converted.xml --input-version v1_6 --fail-on-errors > "$dir/converter-validation.txt" 2>&1; then
             cdx convert --input-file /data/converted.xml --output-file /data/roundtrip.json --output-format json --output-version v1_6

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { toCbom } from '../packages/reports/cbom.js';
-import { assertCbomRoundtrip } from '../scripts/cbom-roundtrip.js';
+import { assertCbomRoundtrip, diagnosePinnedXmlConversion } from '../scripts/cbom-roundtrip.js';
 
 function fixture() {
   return toCbom({
@@ -81,4 +81,35 @@ test('external CBOM fixture includes grouped candidates, uncertainty and locatio
     property.value = JSON.stringify(changed);
     assert.throws(() => assertCbomRoundtrip(original, converted), /CBOM semantic content changed/);
   }
+});
+
+test('pinned XML converter diagnostic recognizes only the reproduced loss and never certifies it', () => {
+  const path = fileURLToPath(new URL('../scripts/cbom-fixture.js', import.meta.url));
+  const original = JSON.parse(execFileSync(process.execPath, [path], { encoding: 'utf8' }));
+  const converted = structuredClone(original);
+  for (const component of converted.components) {
+    const algorithm = component.cryptoProperties.algorithmProperties;
+    if (algorithm) Object.assign(algorithm, { classicalSecurityLevel: 0, nistQuantumSecurityLevel: 0 });
+    for (const occurrence of component.evidence?.occurrences ?? []) delete occurrence.line;
+  }
+  converted.metadata.timestamp = converted.metadata.timestamp.replace('.000Z', 'Z');
+  assert.throws(() => assertCbomRoundtrip(original, converted), /CBOM semantic content changed/);
+  const result = diagnosePinnedXmlConversion(original, converted);
+  assert.equal(result.status, 'unsupported');
+  assert.equal(result.removedLines, 22);
+  assert.equal(result.addedSecurityLevels, original.components.filter(item => item.cryptoProperties.algorithmProperties).length * 2);
+  assert.equal(diagnosePinnedXmlConversion(original, original).status, 'passed');
+  for (const mutate of [
+    bom => bom.properties.pop(),
+    bom => { bom.components[0].evidence.occurrences[0].location = 'changed.js'; },
+    bom => { bom.components.find(item => item.cryptoProperties.algorithmProperties).cryptoProperties.algorithmProperties.classicalSecurityLevel = 1; },
+    bom => { bom.metadata.timestamp = '2026-01-02T00:00:00Z'; },
+    bom => { bom.properties.find(item => item.name === 'cryptobridge:candidate-groups').value = '[]'; },
+    bom => { bom.components[0].evidence.occurrences[0].line = 1; }
+  ]) {
+    const changed = structuredClone(converted);
+    mutate(changed);
+    assert.throws(() => diagnosePinnedXmlConversion(original, changed), /Unexpected external CBOM conversion difference/);
+  }
+  assert.equal(original.metadata.timestamp, '2026-01-01T00:00:00.000Z');
 });
