@@ -96,6 +96,24 @@ function runWorker(entry, data, timeoutMs, signal, resourceLimits, validate) {
   });
 }
 
+function captureCbomGrants(source) {
+  if (!Array.isArray(source)) throw new TypeError('Invalid CBOM disclosure configuration');
+  const count = source.length;
+  if (!Number.isSafeInteger(count) || count < 0 || count > 32) {
+    throw new TypeError('Invalid CBOM disclosure configuration');
+  }
+  const grants = new Set();
+  for (let index = 0; index < count; index++) {
+    if (!Object.hasOwn(source, index)) throw new TypeError('Invalid CBOM disclosure configuration');
+    const id = source[index];
+    if (typeof id !== 'string' || !idPattern.test(id) || grants.has(id)) {
+      throw new TypeError('Invalid CBOM disclosure configuration');
+    }
+    grants.add(id);
+  }
+  return grants;
+}
+
 export async function createReportExecutor(root, options) {
   if (!options || !Object.keys(options).every(key => ['reports', 'timeoutMs', 'policyPath', 'cbomReportIds', 'projects', 'scanTimeoutMs'].includes(key)) ||
       !Object.hasOwn(options, 'reports')) throw new TypeError('Invalid report executor configuration');
@@ -103,6 +121,7 @@ export async function createReportExecutor(root, options) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
     throw new TypeError('Expected timeoutMs between 1 and 30000');
   }
+  const cbomAllowed = captureCbomGrants(Object.hasOwn(options, 'cbomReportIds') ? options.cbomReportIds : []);
   const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports }, { allowEmpty: true });
   const scanTimeoutMs = Object.hasOwn(options, 'scanTimeoutMs') ? options.scanTimeoutMs : 15000;
   if (!Number.isSafeInteger(scanTimeoutMs) || scanTimeoutMs < 1 || scanTimeoutMs > 30000) {
@@ -118,13 +137,9 @@ export async function createReportExecutor(root, options) {
   }
   const activePolicy = Object.hasOwn(options, 'policyPath')
     ? await readOperatorPolicy(scope, paths, options.policyPath) : undefined;
-  const cbomIds = Object.hasOwn(options, 'cbomReportIds') ? options.cbomReportIds : [];
-  if (!Array.isArray(cbomIds) || cbomIds.length > 32 ||
-      !Array.from(cbomIds).every(id => typeof id === 'string' && idPattern.test(id) && paths.has(id)) ||
-      new Set(cbomIds).size !== cbomIds.length) {
-    throw new TypeError('Invalid CBOM disclosure configuration');
+  for (const id of cbomAllowed) {
+    if (!paths.has(id)) throw new TypeError('Invalid CBOM disclosure configuration');
   }
-  const cbomAllowed = new Set(cbomIds);
   let active = false;
   const registered = id => typeof id === 'string' && idPattern.test(id) && paths.has(id);
   async function execute(data, signal, scan = false) {

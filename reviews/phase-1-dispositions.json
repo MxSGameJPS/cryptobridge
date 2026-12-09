@@ -737,12 +737,39 @@
     "mainCi": {
       "number": 1450,
       "runId": 48424409983,
-      "status": "queued-at-preparation"
+      "status": "success",
+      "passedJobs": 16,
+      "runtimePackaging": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      }
     }
   },
   "pendingMigrationDecisionArtifactSnapshot": {
     "finding": "CB-04",
+    "status": "bounded-regression-validated",
+    "scope": "Migration decision normalization now snapshots each validated metadata and artifact field once and reads a bounded dense array of at most 32 own indexed artifact references. Custom iterators do not supply or replace references, inherited and sparse entries are rejected, and the values checked are the values included in the record digest. The existing four-kind recommendation rule, empty deferral references, JSON-compatible record schema and digest domains remain unchanged. This is a consistency boundary for caller-provided data, not isolation from hostile JavaScript or authentication of reviewer identity and artifacts. No migration or execution is authorized. CI #1452 validated both bounded regression groups.",
+    "validatedRevision": "d08d7747859c77bba91b9d3f6cf30d1ac183f7f0",
+    "branchCi": {
+      "number": 1452,
+      "runId": 48424790123,
+      "requiredJobs": 15,
+      "passedJobs": 15,
+      "node24Passed": 651,
+      "node22Passed": 648,
+      "node22Skipped": 3
+    },
+    "mainCi": {
+      "number": 1453,
+      "runId": 48425244118,
+      "status": "queued-at-preparation"
+    }
+  },
+  "pendingMcpCbomGrantSnapshot": {
+    "finding": "CB-13",
     "status": "pending-ci",
-    "scope": "Migration decision normalization now snapshots each validated metadata and artifact field once and reads a bounded dense array of at most 32 own indexed artifact references. Custom iterators do not supply or replace references, inherited and sparse entries are rejected, and the values checked are the values included in the record digest. The existing four-kind recommendation rule, empty deferral references, JSON-compatible record schema and digest domains remain unchanged. This is a consistency boundary for caller-provided data, not isolation from hostile JavaScript or authentication of reviewer identity and artifacts. No migration or execution is authorized. Fresh CI is required."
+    "scope": "The local MCP executor now captures at most 32 distinct own indexed CBOM report identifiers before asynchronous workspace registration. Sparse or inherited entries, duplicate or invalid identifiers and IDs absent from the registered report map are rejected. The captured set is the sole export authorization list; caller iterators and later array mutations cannot change it. An empty list remains disabled. This hardens the in-process operator configuration boundary, not a remote attack demonstration or isolation from arbitrary JavaScript. Report and project registration arrays are separate boundaries and still require review. No change to the wire protocol, response budget, worker limits, default disclosure policy or Runtime. Fresh CI is required."
   }
 }

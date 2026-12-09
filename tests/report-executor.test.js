@@ -524,3 +524,41 @@ test('worker result requires clean exit and validation exceptions stay within th
   assert.equal(Atomics.load(new Int32Array(marker), 0), 0);
   assert.equal((await executor.checkReportPolicy('review-1')).status, 'available');
 });
+
+test('CBOM grants capture indexed authority before asynchronous startup and ignore caller iterators', async t => {
+  const { root, config } = await comparisonFixture(t);
+  const grants = ['review-1'];
+  grants[Symbol.iterator] = function* () { yield 'after'; };
+  const pending = createReportExecutor(root, { ...config, cbomReportIds: grants });
+  grants[0] = 'after';
+  const executor = await pending;
+  assert.equal(executor.cbomExportEnabled, true);
+  assert.deepEqual(await executor.exportReportCbom('after'), unavailable);
+  assert.equal((await executor.exportReportCbom('review-1')).status, 'available');
+
+  const changing = ['review-1'];
+  let reads = 0;
+  Object.defineProperty(changing, 0, {
+    get() { return ++reads === 1 ? 'review-1' : 'after'; }
+  });
+  const captured = await createReportExecutor(root, { ...config, cbomReportIds: changing });
+  assert.equal(reads, 1);
+  assert.deepEqual(await captured.exportReportCbom('after'), unavailable);
+  assert.equal((await captured.exportReportCbom('review-1')).status, 'available');
+
+  const empty = [];
+  empty[Symbol.iterator] = function* () { yield 'after'; };
+  const disabled = await createReportExecutor(root, { ...config, cbomReportIds: empty });
+  assert.equal(disabled.cbomExportEnabled, false);
+  assert.deepEqual(await disabled.exportReportCbom('after'), unavailable);
+});
+
+test('CBOM grants reject inherited, sparse and unregistered indexed entries even with a valid iterator', async t => {
+  const { root } = await fixture(t);
+  const inherited = Array(1);
+  Object.setPrototypeOf(inherited, Object.assign(Object.create(Array.prototype), { 0: 'review-1' }));
+  for (const grants of [inherited, Array(1), ['unknown'], ['review-1', 'review-1'], Array(33)]) {
+    grants[Symbol.iterator] = function* () { yield 'review-1'; };
+    await assert.rejects(createReportExecutor(root, { ...options(), cbomReportIds: grants }), TypeError);
+  }
+});
