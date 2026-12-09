@@ -136,7 +136,7 @@
       "id": "CB-11",
       "status": "partial",
       "probe": "CBOM schema and Runtime location evidence; CI #1377 and #1382",
-      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts. CI #1436 validated pre-deduplication location quality counts for resolved groups in native JSON/XML and the round-trip loss regression.",
+      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts. CI #1436 validated pre-deduplication location quality counts for resolved groups in native JSON/XML and the round-trip loss regression. CI #1441 validated consistent rejection of malformed algorithm and candidate text by native JSON/XML exports.",
       "residual": "Pinned external conversion is unsupported due to observed loss and invalid output; full asset identity and parameter inference remain limited.",
       "maintainerAcceptance": "pending"
     },
@@ -653,7 +653,17 @@
   },
   "pendingCbomTextConsistency": {
     "finding": "CB-11",
+    "status": "validated",
+    "scope": "Native JSON and XML share XML 1.0 text validation for resolved algorithm names and candidate families; malformed text is rejected consistently without changing valid names or the default privacy boundary. CI #1441 validated the bounded change.",
+    "revision": "5575adaf3b4273592f76426c262bcca4c1a63958",
+    "runId": 48378174415,
+    "node24JobId": 148568544502,
+    "node22JobId": 148568544583,
+    "schemaJobId": 148568544584
+  },
+  "pendingBridgeAuthorizationSnapshot": {
+    "finding": "CB-09",
     "status": "pending-ci",
-    "scope": "Native JSON and XML share XML 1.0 text validation for resolved algorithm names and candidate families; malformed text is rejected consistently without changing valid names or the default privacy boundary. Fresh CI is required."
+    "scope": "Capture indexed allowlist entries before provider inspection and read provider identity and indexed suite metadata once. Sparse arrays are rejected; custom iterators cannot replace authorized entries. Provider code remains trusted. Fresh CI and Runtime packaging checks required."
   }
 }

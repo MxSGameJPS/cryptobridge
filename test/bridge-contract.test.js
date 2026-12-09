@@ -90,3 +90,40 @@ test('review CB-09 snapshots provider dispatch and suite metadata without claimi
   assert.equal(createBridge({ allowedSuites: ['test-sign'], provider: { ...custom(), verify: () => true } })
     .verify('test-sign', 'public', message, Uint8Array.of(1)), true);
 });
+
+test('Bridge snapshots indexed allowlist entries before inspecting provider metadata', () => {
+  const allowedSuites = ['test-sign'];
+  const provider = custom();
+  Object.defineProperty(provider, 'id', { get() {
+    allowedSuites.push('test-kem');
+    return 'fixture-provider';
+  } });
+  const bridge = createBridge({ allowedSuites, provider });
+  assert.equal(bridge.verify('test-sign', 'public', message, Uint8Array.of(1)), false);
+  assert.throws(() => bridge.encapsulate('test-kem', 'public'), /not authorized/);
+
+  const overridden = ['test-sign'];
+  overridden[Symbol.iterator] = function* () { yield 'test-kem'; };
+  const indexed = createBridge({ allowedSuites: overridden, provider: custom() });
+  assert.equal(indexed.verify('test-sign', 'public', message, Uint8Array.of(1)), false);
+  assert.throws(() => indexed.encapsulate('test-kem', 'public'), /not authorized/);
+  assert.throws(() => createBridge({ allowedSuites: Array(1), provider: custom() }), /allowlist/);
+});
+
+test('Bridge reads provider identity and indexed suite metadata once', () => {
+  const provider = custom();
+  let identityReads = 0, suiteReads = 0, purposeReads = 0;
+  Object.defineProperty(provider, 'id', { get() {
+    return ++identityReads === 1 ? 'fixture-provider' : 'changed';
+  } });
+  const suite = { get id() { return ++suiteReads === 1 ? 'test-sign' : 'test-kem'; },
+    get purpose() { return ++purposeReads === 1 ? 'signature' : 'kem'; } };
+  provider.suites = [suite];
+  provider.suites[Symbol.iterator] = function* () { yield { id: 'test-kem', purpose: 'kem' }; };
+  const bridge = createBridge({ allowedSuites: ['test-sign'], provider });
+  assert.equal(bridge.provider, 'fixture-provider');
+  assert.equal(bridge.verify('test-sign', 'public', message, Uint8Array.of(1)), false);
+  assert.throws(() => bridge.encapsulate('test-sign', 'public'), /not authorized/);
+  assert.deepEqual([identityReads, suiteReads, purposeReads], [1, 1, 1]);
+  assert.throws(() => createBridge({ allowedSuites: ['test-sign'], provider: { ...custom(), suites: Array(1) } }), /provider suite/);
+});
