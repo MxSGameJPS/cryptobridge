@@ -62,7 +62,7 @@ export function validatePolicyResponse(value, activePolicy = policy) {
 const reviewReasons = ['analysis-incomplete', 'scope-limited', 'lexical-only-evidence',
   'operation-investigation-required', 'no-operation-evidence', 'missing-evidence-collections',
   'missing-dependency-inventory', 'dependency-usage-unconfirmed', 'lockfile-path-review-required',
-  'missing-policy-version'];
+  'missing-policy-version', 'unconfirmed-operation-evidence'];
 const operationReasons = ['unresolved-algorithm', 'incomplete-candidates', 'explicit-policy-block',
   'policy-context-required', 'unknown-policy-assessment', 'possible-policy-block',
   'allowlist-not-observed-use', 'unclassified-purpose'];

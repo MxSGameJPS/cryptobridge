@@ -80,7 +80,7 @@
       "id": "CB-04",
       "status": "partial",
       "probe": "G-03–09; real Runtime strict and investigative gates",
-      "evidence": "The definite blocked probes return 1; G-05 returns 2 in strict mode and 0 in explicitly investigative mode; G-06 and the Runtime candidate fixture remain inconclusive.",
+      "evidence": "The definite blocked probes return 1; G-05 returns 2 in strict mode and 0 in explicitly investigative mode; G-06 and the Runtime candidate fixture remain inconclusive. CI #1417 validated reassessment without stale policy-derived fields and without coercion of unresolved null.",
       "residual": "Unsupported source forms and runtime behavior can still escape static evidence. Investigative mode is not a fail-closed security gate.",
       "maintainerAcceptance": "pending"
     },
@@ -446,13 +446,32 @@
     "mainCi": {
       "number": 1416,
       "runId": 48313241022,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingGuardianReassessment": {
     "finding": "CB-04",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "basedOn": "719cb74d1dd1fa0122763ebcb9bf3707742f486a",
-    "scope": "Discard stale derived assessments on reassessment and keep unresolved null distinct from a literal custom family name."
+    "scope": "Discard stale derived assessments on reassessment and keep unresolved null distinct from a literal custom family name.",
+    "validatedRevision": "972a94c549ccbede8938a9ce0c95e3f18ca59c73",
+    "branchCi": {
+      "number": 1417,
+      "runId": 48313458159,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1418,
+      "runId": 48313928211,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingMigrationEvidenceBoundary": {
+    "finding": "CB-04",
+    "status": "pending-ci",
+    "basedOn": "972a94c549ccbede8938a9ce0c95e3f18ca59c73",
+    "scope": "Require structurally confirmed static-operation metadata before recommend-review; propagate a bounded reason through summaries and MCP validation."
   }
 }

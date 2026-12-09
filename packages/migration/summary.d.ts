@@ -20,7 +20,7 @@ export interface MigrationSummaryAvailable {
   reasons: ('analysis-incomplete' | 'scope-limited' | 'lexical-only-evidence' |
     'operation-investigation-required' | 'no-operation-evidence' | 'missing-evidence-collections' |
     'missing-dependency-inventory' | 'dependency-usage-unconfirmed' | 'lockfile-path-review-required' |
-    'missing-policy-version')[];
+    'missing-policy-version' | 'unconfirmed-operation-evidence')[];
   operations: {
     groups: number; occurrences: number; investigationGroups: number; reviewGroups: number;
     byPurpose: Record<'signature' | 'encryption' | 'keyEstablishment' | 'keyManagement' |

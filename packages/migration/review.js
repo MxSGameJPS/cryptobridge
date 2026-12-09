@@ -63,6 +63,15 @@ export function worklistReview({ operations, lexicalContexts, dependencies, cove
   if (operations.some(item => item.review.state === 'investigation-required')) reasons.push('operation-investigation-required');
   if (!operations.length) reasons.push('no-operation-evidence');
   if (!Array.isArray(report.operations) || !Array.isArray(report.findings)) reasons.push('missing-evidence-collections');
+  if (Array.isArray(report.operations) && report.operations.some(item =>
+    item?.confidence !== 'static-call' || typeof item.file !== 'string' || !item.file.trim() ||
+    typeof item.library !== 'string' || !item.library.trim() ||
+    typeof item.method !== 'string' || !item.method.trim() ||
+    !Number.isSafeInteger(item.line) || item.line < 1 ||
+    !Number.isSafeInteger(item.column) || item.column < 1 ||
+    (item.algorithm !== null && (typeof item.algorithm !== 'string' || !item.algorithm.trim())))) {
+    reasons.push('unconfirmed-operation-evidence');
+  }
   if (!report.inventory || !['dependencies', 'resolved', 'warnings'].every(field =>
     Object.hasOwn(report.inventory, field) && Array.isArray(report.inventory[field]))) {
     reasons.push('missing-dependency-inventory');

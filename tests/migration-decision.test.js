@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { validateMigrationResponse } from '../packages/agents/report-response.js';
 import { summarizeMigrationReview } from '../packages/migration/summary.js';
 import { prepareMigrationReview } from '../packages/migration/snapshot.js';
 import { recordMigrationDecision, assessMigrationDecision } from '../packages/migration/decision.js';
@@ -211,4 +212,33 @@ test('lockfile status cannot be concealed by omitting its warning', () => {
   assert.ok(summary.reasons.includes('lockfile-path-review-required'));
   assert.equal(summary.executionAuthorized, false);
   assert.ok(!JSON.stringify(summary).includes('private.lock'));
+});
+
+test('unconfirmed operation metadata cannot support a migration recommendation', () => {
+  const previous = prepare();
+  const recommendation = record(previous);
+  for (const change of [
+    { confidence: 'lexical' }, { confidence: undefined }, { line: 0 }, { line: 1.5 },
+    { column: undefined }, { column: Number.MAX_SAFE_INTEGER + 1 },
+    { file: '' }, { library: '' }, { method: ' ' }, { algorithm: '' }, { algorithm: 123 }
+  ]) {
+    const r = report();
+    Object.assign(r.operations[0], change);
+    const p = prepare(r);
+    assert.equal(p.snapshot.status, 'bound');
+    assert.equal(p.worklist.review.state, 'investigation-required');
+    assert.ok(p.worklist.review.reasons.includes('unconfirmed-operation-evidence'));
+    assert.equal(assess(p, recommendation).status, 'stale');
+    assert.throws(() => record(p), /recommendation requires/);
+    const deferred = record(p, { ...input(), decision: 'defer', artifacts: [] });
+    assert.equal(assess(p, deferred).status, 'current');
+    const summary = summarizeMigrationReview(r, p.worklist, p.snapshot, deferred);
+    assert.equal(summary.status, 'available');
+    assert.equal(summary.reviewState, 'investigation-required');
+    assert.ok(summary.reasons.includes('unconfirmed-operation-evidence'));
+    assert.equal(summary.executionAuthorized, false);
+    assert.deepEqual(validateMigrationResponse(summary), summary);
+  }
+  assert.equal(previous.worklist.review.state, 'review-required');
+  assert.ok(!previous.worklist.review.reasons.includes('unconfirmed-operation-evidence'));
 });

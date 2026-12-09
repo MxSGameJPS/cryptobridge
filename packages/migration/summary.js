@@ -6,7 +6,7 @@ const reasonCodes = [
   'operation-investigation-required', 'no-operation-evidence',
   'missing-evidence-collections', 'missing-dependency-inventory',
   'dependency-usage-unconfirmed', 'lockfile-path-review-required',
-  'missing-policy-version'
+  'missing-policy-version', 'unconfirmed-operation-evidence'
 ];
 const operationReasonCodes = [
   'unresolved-algorithm', 'incomplete-candidates', 'explicit-policy-block',
