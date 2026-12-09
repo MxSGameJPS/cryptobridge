@@ -343,8 +343,23 @@ function methodLookup(context, node, references, state) {
     metadataUses, curveOptions: current.curveOptions };
 }
 
-function inertDeclarations(statements, state) {
+function boundedBigInt(node) {
+  return ts.isBigIntLiteral(node) && node.text.length <= 128;
+}
+
+function boundedRightShift(context, node, knownBigInts) {
+  if (!ts.isBinaryExpression(node) ||
+      node.operatorToken.kind !== ts.SyntaxKind.GreaterThanGreaterThanToken ||
+      !ts.isIdentifier(node.left) || !ts.isBigIntLiteral(node.right) ||
+      !/^(?:[0-9]|[1-5][0-9]|6[0-4])n$/.test(node.right.text)) return false;
+  const symbol = context.checker.getSymbolAtLocation(node.left);
+  const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+  return knownBigInts.has(declaration);
+}
+
+function inertDeclarations(context, statements, state) {
   if (statements.length > 16) return false;
+  const knownBigInts = new Set();
   for (const statement of statements) {
     if (--state.remaining < 0) return false;
     if (ts.isFunctionDeclaration(statement) && statement.name && statement.body &&
@@ -352,9 +367,12 @@ function inertDeclarations(statements, state) {
     const declaration = constBinding(statement);
     if (!declaration) return false;
     const value = declaration.initializer;
+    if (boundedBigInt(value) || boundedRightShift(context, value, knownBigInts)) {
+      knownBigInts.add(declaration);
+      continue;
+    }
     if (literal(value) !== undefined ||
         (ts.isNumericLiteral(value) && value.text.length <= 32) ||
-        (ts.isBigIntLiteral(value) && value.text.length <= 128) ||
         [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(value.kind)) continue;
     return false;
   }
@@ -363,7 +381,10 @@ function inertDeclarations(statements, state) {
 
 function suiteTypeWithCurve(fields, value) {
   const curve = fields.get('curve');
-  if (value !== 'ec') return curve ? undefined : value;
+  if (value !== 'ec') {
+    const nativeType = /^(?:rsa|rsa-pss|dsa|dh|ed25519|x25519|ml-dsa-(?:44|65|87)|ml-kem-(?:512|768|1024))$/;
+    return !curve && nativeType.test(value) ? value : undefined;
+  }
   return ['prime256v1', 'secp256r1', 'secp384r1', 'secp521r1'].includes(curve) ? curve : undefined;
 }
 
@@ -394,7 +415,7 @@ export function closedMapLiteral(context, node, state, referencesFor, nativeGene
     if (lookup.methodStatement) {
       const methodIndex = statements.indexOf(lookup.methodStatement);
       if (methodIndex < index + 2 ||
-          !inertDeclarations(statements.slice(index + 2, methodIndex), state)) return;
+          !inertDeclarations(context, statements.slice(index + 2, methodIndex), state)) return;
     } else if (statements[index + 2] !== parent.parent) return;
   } else if (statements[index + 1] !== parent.parent) return;
   const init = declaration.initializer;

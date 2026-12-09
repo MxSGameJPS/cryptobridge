@@ -395,7 +395,8 @@ test('unknown or incompatible curve fields do not become algorithm candidates', 
   for (const table of [
     curveTable.replace("curve:'prime256v1'", "curve:'rsa'"),
     curveTable.replace("curve:'prime256v1',", ""),
-    curveTable.replace("type:'ec',curve:'prime256v1'", "type:'rsa',curve:'prime256v1'")
+    curveTable.replace("type:'ec',curve:'prime256v1'", "type:'rsa',curve:'prime256v1'"),
+    curveTable.replace("type:'ec',curve:'prime256v1',", "type:'prime256v1',")
   ]) {
     const op = scan(table + purposeHelper + curveProvider);
     assert.equal(op.algorithm, null);
@@ -419,5 +420,38 @@ test('curve option recognition rejects uncorrelated records, effects and unsuppo
     const op = scan(curveTable + purposeHelper + body);
     assert.equal(op.algorithm, null, body);
     assert.equal(op.possibleAlgorithms, undefined, body);
+  }
+});
+
+test('closed suite providers accept bounded right shifts of earlier BigInt constants', () => {
+  const prefix = "const order = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n; " +
+    "const half = order >> 1n; const quarter = half >> 1n; ";
+  const operations = scanMethods(prefix + sharedMethods);
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+  const curve = scan(curveTable + purposeHelper + prefix + curveProvider);
+  assert.equal(curve.algorithm, null);
+  assert.deepEqual(curve.possibleAlgorithms, ['Ed25519','ML-DSA','ML-KEM','P-256']);
+  assert.equal(curve.possibleAlgorithmsIncomplete, true);
+});
+
+test('BigInt declaration allowance rejects unknown operands, coercion, unsafe shifts and effects', () => {
+  for (const prefix of [
+    'const order = 5; const half = order >> 1n; ',
+    'const order = 5n; const half = order >> 1; ',
+    'const order = 5n; const half = order << 1n; ',
+    'const order = 5n; const half = order >> -1n; ',
+    'const order = 5n; const half = order >> 65n; ',
+    'const order = 5n; const half = order >> dynamic; ',
+    'const order = 5n; const half = compute(order) >> 1n; ',
+    'const order = 5n; const half = other >> 1n; ',
+    'const half = order >> 1n; const order = 5n; ',
+    'const order = 5n; const half = order >> (1n + 1n); ',
+    'const order = 5n; const half = order >> 1n; unknown(suites); '
+  ]) {
+    const operations = scanMethods(prefix + sharedMethods);
+    assert.equal(operations.length, 2, prefix);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), prefix);
   }
 });
