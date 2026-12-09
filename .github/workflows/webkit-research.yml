@@ -1,0 +1,57 @@
+name: WebKit candidate research
+on:
+  push:
+    branches: [research/webkit-2227]
+permissions:
+  contents: read
+jobs:
+  webkit-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - reference: browser
+            version: '1.56.1'
+            revision: '2215'
+          - reference: browser-candidate
+            version: '1.57.0'
+            revision: '2227'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify and install isolated reference
+        shell: bash
+        env:
+          REFERENCE: ${{ matrix.reference }}
+          VERSION: ${{ matrix.version }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/browser-research"
+          mkdir -p "$dir"
+          cp "reference/$REFERENCE"/package*.json "$dir/"
+          expected="$(node -p "require(process.argv[1]).packages['node_modules/playwright-core'].integrity" "$dir/package-lock.json")"
+          actual="$(npm view "playwright-core@$VERSION" dist.integrity)"
+          test -n "$expected"
+          test "$expected" = "$actual"
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          cmp "reference/$REFERENCE/package-lock.json" "$dir/package-lock.json"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const [dir, version, revision] = process.argv.slice(1); const read = name => JSON.parse(readFileSync(dir + "/node_modules/playwright-core/" + name, "utf8")); assert.equal(read("package.json").version, version); const rows = read("browsers.json").browsers.filter(row => row.name === "webkit"); assert.equal(rows.length, 1); assert.equal(rows[0].revision, revision); assert.equal(rows[0].browserVersion, "26.0"); console.log(JSON.stringify(rows[0]));' "$dir" "$VERSION" "$REVISION"
+          node "$dir/node_modules/playwright-core/cli.js" install --with-deps webkit
+      - name: Run unchanged Web Crypto reference suite
+        run: node scripts/browser-webcrypto.js webkit "$RUNNER_TEMP/browser-research/node_modules/playwright-core/index.mjs" "$RUNNER_TEMP/webkit-research.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: webkit-research-${{ matrix.version }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/webkit-research.json
+            ${{ runner.temp }}/browser-research/package-lock.json
+          if-no-files-found: warn
+          retention-days: 14
