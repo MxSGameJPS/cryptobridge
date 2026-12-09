@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "1.0",
+  "assessedRevision": "545779ab9e494427adb84fa7583c8283f053bf1e",
+  "branchCi": {
+    "number": 1383,
+    "runId": 48224395999,
+    "requiredJobs": 15,
+    "passedJobs": 15,
+    "node22": {
+      "passed": 605,
+      "skipped": 3,
+      "failed": 0
+    },
+    "node24": {
+      "passed": 608,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "packagedAncestor": {
+    "revision": "21ad3f05aa0d0ddbb2f55edc85fc56db39c7fd2c",
+    "number": 1382,
+    "runId": 48224269310,
+    "passedJobs": 16
+  },
+  "replay": {
+    "claudeDiscovery": {
+      "passed": 63,
+      "partial": 2,
+      "failed": 6,
+      "residualIds": [
+        "FN-06",
+        "FN-36",
+        "FP-01",
+        "FP-02",
+        "FP-04",
+        "FP-05",
+        "OK-24",
+        "OK-28"
+      ]
+    },
+    "claudeCliBridge": {
+      "strict": 23,
+      "investigative": 23
+    },
+    "codex": {
+      "node22": 41,
+      "node24": 41
+    }
+  },
+  "independentAcceptance": "pending",
+  "phase2Authorized": false,
+  "publicationAuthorized": false,
+  "findings": [
+    {
+      "id": "CB-01",
+      "status": "bounded",
+      "probe": "FN-01–05, FN-16–19; G-03",
+      "evidence": "The nine original receiver probes pass and the inline require policy gate blocks; closed aliases, shadowing and escape controls are covered.",
+      "residual": "Arbitrary dynamic receiver and module inference is not established.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-02",
+      "status": "partial",
+      "probe": "FN-06–10, FN-12–14, FN-36–37; packaged Runtime regression",
+      "evidence": "The original algorithm/API probes have bounded evidence; all seven native Runtime sites now retain candidate sets and exact source locations across CLI, CBOM, Migration and MCP. FN-06 and FN-36 retain distinct 3DES evidence.",
+      "residual": "Dynamic algorithm and key provenance remains unresolved; the two historical DES/3DES discrepancies still require maintainer disposition. No private-content inspection is implied.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-03",
+      "status": "partial",
+      "probe": "FN-23–27; bounded JOSE builder and JWE tests",
+      "evidence": "The five original probes pass; unsigned JOSE, HMAC, curves, bounded protected headers and compound JWE algorithm domains have regression evidence.",
+      "residual": "Open builders, dynamic headers and broader JOSE APIs are not comprehensively resolved.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-04",
+      "status": "partial",
+      "probe": "G-03–09; real Runtime strict and investigative gates",
+      "evidence": "The definite blocked probes return 1; G-05 returns 2 in strict mode and 0 in explicitly investigative mode; G-06 and the Runtime candidate fixture remain inconclusive.",
+      "residual": "Unsupported source forms and runtime behavior can still escape static evidence. Investigative mode is not a fail-closed security gate.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-05",
+      "status": "bounded",
+      "probe": "G-00–02, G-10–12",
+      "evidence": "Definite blocks take precedence over incomplete analysis, including the missing-manifest and broken-source controls; usage error is 3 and the original missing-directory case remains sanitized exit 2.",
+      "residual": "Exit codes are command-specific; incomplete evidence is not safety. G-11 is a documented non-gate analysis error.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-06",
+      "status": "partial",
+      "probe": "FN-30–34, G-07–08; OK-24 and OK-28 residuals",
+      "evidence": "Original nested-directory, TypeScript-extension and supported standalone markup cases pass; exclusions and unsupported files are tracked.",
+      "residual": "Native extensionless import, malformed sources, richer component/template semantics, configuration and framework resolution remain limited.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-07",
+      "status": "partial",
+      "probe": "FN-35, FN-38, OK-20; FP-01/02/04/05",
+      "evidence": "Repeated mentions and escaped literals have bounded replay evidence. Comments, strings, declarations and tests retain contextual lexical evidence separately from static operations.",
+      "residual": "Four historical false-positive verdicts are preserved; lexical evidence is not a confirmed operation. Broader signal-to-noise and token-level correlation remain open.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-08",
+      "status": "partial",
+      "probe": "P-01–08; resource limits and SPKI budget tests",
+      "evidence": "CI #1383 Node 24 replay measured P-08 at 3,785 ms and 541 MiB peak RSS, with explicit truncation at operation-limit; P-02 likewise signals operation-limit. Worker and scanner resource controls are tested.",
+      "residual": "The current P-08 run is incomplete and is not equivalent to the historical completed workload; host-specific timing is not a portable benchmark or hard OS memory bound.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-09",
+      "status": "partial",
+      "probe": "B-01–09; native signature and browser references",
+      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts.",
+      "residual": "Trusted custom providers, Node key extractability, lifecycle, hybrid protocols and native WebKit Ed25519 instability remain limitations; no universal provider guarantee.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-10",
+      "status": "bounded",
+      "probe": "G-12–13; contextual policy tests",
+      "evidence": "Original custom policy cases pass; explicit contextual blocking, declared families and override precedence have regression evidence.",
+      "residual": "Policy configuration remains trusted; family rules do not establish complete protocol security.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-11",
+      "status": "partial",
+      "probe": "CBOM schema and Runtime location evidence; CI #1377 and #1382",
+      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization.",
+      "residual": "Pinned external conversion is unsupported due to observed loss and invalid output; full asset identity and parameter inference remain limited.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-12",
+      "status": "partial",
+      "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
+      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003.",
+      "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or positive upstream Bun/Modern graph support.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-13",
+      "status": "partial",
+      "probe": "G-11; Windows/macOS filesystem matrix; restricted MCP workers",
+      "evidence": "G-11 is sanitized. CI #1383 passed all four platform jobs, including registered workspace and executor controls.",
+      "residual": "Portable filesystem checks are not atomic under hostile concurrent writers; workers are not OS sandboxes. Real external client acceptance remains pending.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-14",
+      "status": "partial",
+      "probe": "71 Discovery probes; adapted CLI/Bridge; pinned ACVP/Wycheproof; WebKit research",
+      "evidence": "CI #1383 passed 608 Node 24 tests and 605 Node 22 tests with three skips, both browser/reference matrices, and the experimental evidence validation. Research #3 observed 16 native failures in 4096 generations.",
+      "residual": "Historical probe residuals, native WebKit failure, wider fuzzing and independent acceptance remain open. Replays do not establish complete cryptographic coverage.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-15",
+      "status": "bounded",
+      "probe": "CI #555 digest and locked validator records; CI #1383 schema job",
+      "evidence": "Pinned schema digests, locked validator dependencies and positive/negative schema checks have engineering evidence.",
+      "residual": "Supply chain review must continue; pinned inputs do not prove all upstream components safe.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CB-16",
+      "status": "partial",
+      "probe": "Maintainer license decision; CI #1382 private preview packaging",
+      "evidence": "Apache-2.0 LICENSE and NOTICE are present; packaging passed, with Runtime 16,404 archive bytes, 49,296 unpacked bytes and zero installed external dependencies.",
+      "residual": "Third-party provenance and release-specific artifact review remain open; publication requires separate explicit authorization.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-001",
+      "status": "bounded",
+      "probe": "Original JWS identity transition and report-consumer replay",
+      "evidence": "RS256 to PS512 changes diff, CBOM and worklist; the expanded functional replay passes.",
+      "residual": "Dynamic JOSE identifiers and open dispatch remain uncertain.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-002",
+      "status": "bounded",
+      "probe": "Original wrapKey/unwrapKey replay",
+      "evidence": "AES-KW wrapping and AES-GCM imported key roles are distinguished.",
+      "residual": "Unresolved receivers and algorithms are not promoted to definite evidence.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-003",
+      "status": "bounded",
+      "probe": "Original manifest-only fixture",
+      "evidence": "Direct and peer declarations, ranges, source and usage indicators remain without fabricated resolved versions.",
+      "residual": "Declaration and usage do not establish installed version or workspace binding.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-004",
+      "status": "bounded",
+      "probe": "Original closed wrapper fixture",
+      "evidence": "Strict gate removes only proven redundant uncertainty while preserving body and caller evidence.",
+      "residual": "Open, escaped and unsupported callers remain uncertain.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-005",
+      "status": "bounded",
+      "probe": "Original native suite probes on Node 22/24",
+      "evidence": "Explicit per-suite operation availability agrees with the replayed native controls.",
+      "residual": "Observations are local to the tested provider and runtime.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-006",
+      "status": "bounded",
+      "probe": "Original Runtime link probe and expanded Toolkit link replay",
+      "evidence": "Both installed archives pass the bounded relative-link replay; CI #1383 passed 41/41 comparisons on both Node versions.",
+      "residual": "Online link reachability is not established by relative-link checks.",
+      "maintainerAcceptance": "pending"
+    },
+    {
+      "id": "CX-007",
+      "status": "bounded",
+      "probe": "Original scanner build identity replay",
+      "evidence": "Deterministic source fingerprint and comparison warnings distinguish revisions with the same version.",
+      "residual": "The fingerprint is not authentication or attestation and does not cover every runtime or dependency byte.",
+      "maintainerAcceptance": "pending"
+    }
+  ]
+}
