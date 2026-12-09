@@ -304,13 +304,35 @@
     "mainCi": {
       "number": 1403,
       "runId": 48308111087,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingYarnModernRootTraceReview": {
     "basedOn": "d78c6116e980b401b6d41ed5a0a67dfe07615eb5",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "finding": "CB-12",
-    "scope": "Decline root workspace and unsupported dependency metadata contexts; retain partial package evidence. No positive upstream graph claim."
+    "scope": "Decline root workspace and unsupported dependency metadata contexts; retain partial package evidence. No positive upstream graph claim.",
+    "revision": "3e69012be48bc90b614e6610e11de57ae8fe317f",
+    "branchCi": {
+      "number": 1404,
+      "runId": 48308556463,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1405,
+      "runId": 48308976101,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingYarnModernPositiveReference": {
+    "finding": "CB-12",
+    "status": "pending-ci",
+    "repository": "openziti/ziti-browzer-bootstrapper",
+    "revision": "99a7ac9a6bb53ae3692fb9e83291bd6ce3d872dd",
+    "manifestBlob": "09aa1afa7d87bb421f19fcd1ce40196e29603201",
+    "lockBlob": "dd3802f94e36cc204f659af3ddc36ade33403032",
+    "scope": "Unmodified upstream manifest and lockfile pair; three exact selector traces, not installed placement."
   }
 }
