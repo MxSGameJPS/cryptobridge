@@ -81,10 +81,10 @@ try {
 
   const p02Root = join(root, 'p02');
   await mkdir(p02Root);
-  let source = "import { createHash } from 'node:crypto';\\n";
+  let source = "import { createHash } from 'node:crypto';\n";
   let calls = 0;
   while (source.length < 1000000) {
-    source += `const v${calls} = 'sha256'; createHash(v${calls});\\n`;
+    source += `const v${calls} = 'sha256'; createHash(v${calls});\n`;
     calls++;
   }
   await writeFile(join(p02Root, 'big.mjs'), source);
