@@ -1,3 +1,4 @@
+import { captureRegistrationEntries } from './registration.js';
 import { Worker } from 'node:worker_threads';
 import { performance } from 'node:perf_hooks';
 import { registerReportWorkspace, readOperatorPolicy, unavailable } from './workspace.js';
@@ -122,21 +123,22 @@ export async function createReportExecutor(root, options) {
     throw new TypeError('Expected timeoutMs between 1 and 30000');
   }
   const cbomAllowed = captureCbomGrants(Object.hasOwn(options, 'cbomReportIds') ? options.cbomReportIds : []);
-  const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports }, { allowEmpty: true });
+  const projectEntries = captureRegistrationEntries(Object.hasOwn(options, 'projects') ? options.projects : [],
+    true, 'Invalid project registration');
+  const hasPolicy = Object.hasOwn(options, 'policyPath');
+  const policyPath = hasPolicy ? options.policyPath : undefined;
   const scanTimeoutMs = Object.hasOwn(options, 'scanTimeoutMs') ? options.scanTimeoutMs : 15000;
   if (!Number.isSafeInteger(scanTimeoutMs) || scanTimeoutMs < 1 || scanTimeoutMs > 30000) {
     throw new TypeError('Expected scanTimeoutMs between 1 and 30000');
   }
-  const projects = await registerProjectWorkspace(scope.path, {
-    projects: Object.hasOwn(options, 'projects') ? options.projects : []
-  });
+  const { scope, paths } = await registerReportWorkspace(root, { reports: options.reports }, { allowEmpty: true });
+  const projects = await registerProjectWorkspace(scope.path, { projects: projectEntries });
   await verifyDirectory(scope, scope.path);
   const reportAccessEnabled = paths.size > 0;
-  if (!reportAccessEnabled && (!projects.projectScanEnabled || Object.hasOwn(options, 'policyPath'))) {
+  if (!reportAccessEnabled && (!projects.projectScanEnabled || hasPolicy)) {
     throw new TypeError('Expected an authorized project or report; policy requires a report');
   }
-  const activePolicy = Object.hasOwn(options, 'policyPath')
-    ? await readOperatorPolicy(scope, paths, options.policyPath) : undefined;
+  const activePolicy = hasPolicy ? await readOperatorPolicy(scope, paths, policyPath) : undefined;
   for (const id of cbomAllowed) {
     if (!paths.has(id)) throw new TypeError('Invalid CBOM disclosure configuration');
   }

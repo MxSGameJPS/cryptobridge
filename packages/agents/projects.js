@@ -1,3 +1,4 @@
+import { captureRegistrationEntries } from './registration.js';
 import { isAbsolute, join, parse, relative, resolve } from 'node:path';
 import { openScope, verifyDirectory } from '../core/read-source.js';
 
@@ -15,23 +16,21 @@ function projectPath(value) {
 }
 
 function registrations(options) {
-  if (!options || Object.keys(options).length !== 1 || !Object.hasOwn(options, 'projects') ||
-      !Array.isArray(options.projects) || options.projects.length > 32) {
+  if (!options || Object.keys(options).length !== 1 || !Object.hasOwn(options, 'projects')) {
     throw new TypeError('Invalid project workspace configuration');
   }
+  const captured = captureRegistrationEntries(options.projects, true, 'Invalid project registration');
   const entries = new Map();
   const paths = [];
-  for (const entry of options.projects) {
-    if (!entry || Object.keys(entry).length !== 2 || !Object.hasOwn(entry, 'id') ||
-        !Object.hasOwn(entry, 'path') || typeof entry.id !== 'string' ||
-        !idPattern.test(entry.id) || !projectPath(entry.path) || entries.has(entry.id)) {
+  for (const { id, path } of captured) {
+    if (!idPattern.test(id) || !projectPath(path) || entries.has(id)) {
       throw new TypeError('Invalid project registration');
     }
-    const folded = entry.path.toLowerCase();
+    const folded = path.toLowerCase();
     if (paths.some(path => path === folded || path.startsWith(folded + '/') ||
         folded.startsWith(path + '/'))) throw new TypeError('Overlapping project registration');
     paths.push(folded);
-    entries.set(entry.id, entry.path);
+    entries.set(id, path);
   }
   return entries;
 }

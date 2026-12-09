@@ -120,3 +120,19 @@ test('source-only executor grants no report authority and rejects empty sessions
   await assert.rejects(createReportExecutor(root, { reports: [], projects: config.projects,
     policyPath: 'report.json' }), TypeError);
 });
+
+test('executor captures project grants before asynchronous report registration', async t => {
+  const { root, config } = await fixture(t);
+  await mkdir(join(root, 'other'));
+  const pending = createReportExecutor(root, config);
+  config.projects[0].id = 'other';
+  config.projects[0].path = 'other';
+  config.scanTimeoutMs = 1;
+  config.policyPath = 'missing.json';
+  const executor = await pending;
+  assert.deepEqual(await executor.scanProject('other'), unavailable);
+  const result = await executor.scanProject('source-1');
+  assert.equal(result.status, 'available');
+  assert.equal(result.counts.staticOperations, 1);
+  assert.equal(result.executionAuthorized, false);
+});

@@ -98,3 +98,29 @@ test('replacement of the workspace revokes all project lookups', async t => {
   await mkdir(join(root, 'apps', 'alpha'), { recursive: true });
   assert.equal(await registry.resolveProject('project-1'), null);
 });
+
+test('project registrations capture indexed fields once and reject inherited or sparse grants', async t => {
+  const { root } = await fixture(t);
+  const projects = options().projects;
+  const entry = projects[0];
+  let idReads = 0, pathReads = 0;
+  Object.defineProperty(entry, 'id', { get() { return ++idReads === 1 ? 'project-1' : 'other'; } });
+  Object.defineProperty(entry, 'path', { get() { return ++pathReads === 1 ? 'apps/alpha' : 'beta'; } });
+  projects[Symbol.iterator] = function* () { yield { id: 'other', path: 'beta' }; };
+  const pending = registerProjectWorkspace(root, { projects });
+  projects[0] = { id: 'other', path: 'beta' };
+  const registry = await pending;
+  assert.equal(idReads, 1);
+  assert.equal(pathReads, 1);
+  assert.ok((await registry.resolveProject('project-1')).path.endsWith(join('apps', 'alpha')));
+  assert.equal(await registry.resolveProject('other'), null);
+  const empty = [];
+  empty[Symbol.iterator] = function* () { yield { id: 'other', path: 'beta' }; };
+  assert.equal((await registerProjectWorkspace(root, { projects: empty })).projectScanEnabled, false);
+  const inherited = Array(1);
+  Object.setPrototypeOf(inherited, Object.assign(Object.create(Array.prototype), { 0: options().projects[0] }));
+  for (const invalid of [Array(1), inherited, Array(33)]) {
+    invalid[Symbol.iterator] = function* () { yield options().projects[0]; };
+    await assert.rejects(registerProjectWorkspace(root, { projects: invalid }), TypeError);
+  }
+});

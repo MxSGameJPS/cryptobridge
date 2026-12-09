@@ -1,3 +1,4 @@
+import { captureRegistrationEntries } from './registration.js';
 import { isAbsolute, join, parse, resolve } from 'node:path';
 import { openScope, readSource } from '../core/read-source.js';
 import { summarizeMigrationReview } from '../migration/summary.js';
@@ -21,20 +22,18 @@ export function unavailable() {
 }
 
 function registrations(options, allowEmpty) {
-  if (!options || Object.keys(options).length !== 1 || !Object.hasOwn(options, 'reports') ||
-      !Array.isArray(options.reports) || (!allowEmpty && !options.reports.length) || options.reports.length > 32) {
+  if (!options || Object.keys(options).length !== 1 || !Object.hasOwn(options, 'reports')) {
     throw new TypeError('Invalid report workspace configuration');
   }
+  const entries = captureRegistrationEntries(options.reports, allowEmpty, 'Invalid report workspace registration');
   const paths = new Map();
   const usedPaths = new Set();
-  for (const entry of options.reports) {
-    if (!entry || Object.keys(entry).length !== 2 || !Object.hasOwn(entry, 'id') ||
-        !Object.hasOwn(entry, 'path') || typeof entry.id !== 'string' || !idPattern.test(entry.id) ||
-        !reportPath(entry.path) || paths.has(entry.id) || usedPaths.has(entry.path.toLowerCase())) {
+  for (const { id, path } of entries) {
+    if (!idPattern.test(id) || !reportPath(path) || paths.has(id) || usedPaths.has(path.toLowerCase())) {
       throw new TypeError('Invalid report workspace registration');
     }
-    paths.set(entry.id, entry.path);
-    usedPaths.add(entry.path.toLowerCase());
+    paths.set(id, path);
+    usedPaths.add(path.toLowerCase());
   }
   return paths;
 }

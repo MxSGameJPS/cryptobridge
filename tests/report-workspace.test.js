@@ -115,3 +115,26 @@ test('missing, oversized, malformed and inconsistent reports do not disclose err
   await rm(path);
   assert.deepEqual(await workspace.readReviewSummary('review-1'), unavailable);
 });
+
+test('report registrations capture indexed fields once and ignore caller iterators', async t => {
+  const { root } = await fixture(t);
+  const reports = options().reports;
+  const entry = reports[0];
+  let idReads = 0, pathReads = 0;
+  Object.defineProperty(entry, 'id', { get() { return ++idReads === 1 ? 'review-1' : 'other'; } });
+  Object.defineProperty(entry, 'path', { get() { return ++pathReads === 1 ? 'reports/plan.json' : '../outside.json'; } });
+  reports[Symbol.iterator] = function* () { yield { id: 'other', path: 'reports/plan.json' }; };
+  const pending = createReportWorkspace(root, { reports });
+  reports[0] = { id: 'other', path: 'reports/plan.json' };
+  const workspace = await pending;
+  assert.equal(idReads, 1);
+  assert.equal(pathReads, 1);
+  assert.equal((await workspace.readReviewSummary('review-1')).status, 'available');
+  assert.deepEqual(await workspace.readReviewSummary('other'), unavailable);
+  const inherited = Array(1);
+  Object.setPrototypeOf(inherited, Object.assign(Object.create(Array.prototype), { 0: options().reports[0] }));
+  for (const invalid of [Array(1), inherited, Array(33)]) {
+    invalid[Symbol.iterator] = function* () { yield options().reports[0]; };
+    await assert.rejects(createReportWorkspace(root, { reports: invalid }), TypeError);
+  }
+});
