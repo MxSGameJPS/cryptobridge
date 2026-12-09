@@ -327,3 +327,46 @@ test('suite metadata projections reject escapes, alternate receivers and unsuppo
     assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined));
   }
 });
+
+test('shared suite methods allow inert declarations between helper and provider', () => {
+  const body = "function requireBytes(value) { if (!value) throw new Error('missing'); } " +
+    "const limit = 255; const order = 0x1234n; const label = 'provider'; " + sharedMethods;
+  const operations = scanMethods(body);
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('shared suite methods retain candidates through a single immutable field alias', () => {
+  const body = sharedMethods.replace('return c.generateKeyPairSync(suite.type);',
+    'const type = suite.type; return c.generateKeyPairSync(type);');
+  const operations = scanMethods(body);
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('intervening declarations and field aliases reject effects or untracked references', () => {
+  for (const prefix of [
+    'unknown(); ', 'const limit = compute(); ', 'let limit = 255; ',
+    'export const limit = 255; ', 'const record = {}; ',
+    'function leak() { return suites; } ', 'function leak() { return pick; } ',
+    'async function helper() {} ', 'function* helper() {} '
+  ]) {
+    const operations = scanMethods(prefix + sharedMethods);
+    assert.equal(operations.length, 2, prefix);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), prefix);
+  }
+  for (const replacement of [
+    'let type = suite.type; return c.generateKeyPairSync(type);',
+    'const type = suite.type; return c.generateKeyPairSync(type, type);',
+    'const type = suite.type; return c.generateKeyPairSync(other);',
+    'const type = suite?.type; return c.generateKeyPairSync(type);',
+    'const type = suite.type; type = "ed25519"; return c.generateKeyPairSync(type);'
+  ]) {
+    const body = sharedMethods.replace('return c.generateKeyPairSync(suite.type);', replacement);
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});

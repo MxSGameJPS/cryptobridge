@@ -224,20 +224,37 @@ function methodStatement(context, method) {
   return statement;
 }
 
+function constBinding(statement) {
+  if (!ts.isVariableStatement(statement) || statement.modifiers?.length ||
+      !(statement.declarationList.flags & ts.NodeFlags.Const) ||
+      statement.declarationList.declarations.length !== 1) return;
+  const declaration = statement.declarationList.declarations[0];
+  if (ts.isIdentifier(declaration.name) && declaration.initializer) return declaration;
+}
+
 function methodShape(context, method, references) {
   const body = method.body;
-  if (!body || body.statements.length !== 2 || !method.parameters.length || method.parameters.length > 8 ||
+  if (!body || ![2, 3].includes(body.statements.length) || !method.parameters.length || method.parameters.length > 8 ||
       method.parameters.some(item => !ts.isIdentifier(item.name) || item.initializer ||
         item.dotDotDotToken || item.questionToken) ||
       new Set(method.parameters.map(item => item.name.text)).size !== method.parameters.length) return;
-  const [binding, returned] = body.statements;
+  const binding = body.statements[0];
+  const returned = body.statements[body.statements.length - 1];
   if (!ts.isReturnStatement(returned) || !returned.expression ||
       !ts.isCallExpression(returned.expression)) return;
   const call = returned.expression;
   const node = call.arguments[0];
-  if (!node || call.questionDotToken || call.arguments.some(ts.isSpreadElement) ||
-      !ts.isPropertyAccessExpression(node) || node.questionDotToken ||
-      !ts.isIdentifier(node.expression)) return;
+  if (!node || call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
+  let fieldNode = node;
+  if (body.statements.length === 3) {
+    const alias = constBinding(body.statements[1]);
+    if (!alias || !ts.isIdentifier(node) ||
+        context.checker.getSymbolAtLocation(alias.name) !== context.checker.getSymbolAtLocation(node) ||
+        !singleUse(context, references, node, alias.name)) return;
+    fieldNode = alias.initializer;
+  }
+  if (!ts.isPropertyAccessExpression(fieldNode) || fieldNode.questionDotToken ||
+      !ts.isIdentifier(fieldNode.expression)) return;
   const [parameter, ...additional] = method.parameters;
   for (const item of additional) {
     const symbol = context.checker.getSymbolAtLocation(item.name);
@@ -246,13 +263,10 @@ function methodShape(context, method, references) {
       context.checker.getSymbolAtLocation(arg) === symbol);
     if (!use || !singleUse(context, references, use, item.name)) return;
   }
-  if (!ts.isVariableStatement(binding) || binding.modifiers?.length ||
-      !(binding.declarationList.flags & ts.NodeFlags.Const) ||
-      binding.declarationList.declarations.length !== 1) return;
-  const variable = binding.declarationList.declarations[0];
-  if (!ts.isIdentifier(variable.name) ||
-      context.checker.getSymbolAtLocation(variable.name) !== context.checker.getSymbolAtLocation(node.expression) ||
-      !singleUse(context, references, node.expression, variable.name)) return;
+  const variable = constBinding(binding);
+  if (!variable ||
+      context.checker.getSymbolAtLocation(variable.name) !== context.checker.getSymbolAtLocation(fieldNode.expression) ||
+      !singleUse(context, references, fieldNode.expression, variable.name)) return;
   const init = variable.initializer;
   if (!init || !ts.isCallExpression(init) || init.questionDotToken ||
       !ts.isIdentifier(init.expression) || ![1, 2].includes(init.arguments.length) ||
@@ -260,7 +274,7 @@ function methodShape(context, method, references) {
       context.checker.getSymbolAtLocation(init.arguments[0]) !== context.checker.getSymbolAtLocation(parameter.name) ||
       !singleUse(context, references, init.arguments[0], parameter.name) ||
       (init.arguments.length === 2 && !literal(init.arguments[1]))) return;
-  return { node, init };
+  return { node, field: fieldNode.name.text, init };
 }
 
 function methodLookup(context, node, references, state) {
@@ -296,7 +310,25 @@ function methodLookup(context, node, references, state) {
   if (!lookup || !lookup.guarded || lookup.field !== undefined) return;
   if (metadataUses.some(use => context.checker.getSymbolAtLocation(use) !==
       context.checker.getSymbolAtLocation(lookup.receiver))) return;
-  return { ...lookup, field: node.name.text, methodStatement: statement, openSelector: true, metadataUses };
+  return { ...lookup, field: current.field, methodStatement: statement, openSelector: true, metadataUses };
+}
+
+function inertDeclarations(statements, state) {
+  if (statements.length > 16) return false;
+  for (const statement of statements) {
+    if (--state.remaining < 0) return false;
+    if (ts.isFunctionDeclaration(statement) && statement.name && statement.body &&
+        !statement.modifiers?.length && !statement.asteriskToken) continue;
+    const declaration = constBinding(statement);
+    if (!declaration) return false;
+    const value = declaration.initializer;
+    if (literal(value) !== undefined ||
+        (ts.isNumericLiteral(value) && value.text.length <= 32) ||
+        (ts.isBigIntLiteral(value) && value.text.length <= 128) ||
+        [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(value.kind)) continue;
+    return false;
+  }
+  return true;
 }
 
 export function closedMapLiteral(context, node, state, referencesFor) {
@@ -322,7 +354,12 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   const index = statements.indexOf(statement);
   if (index < 0 || statements.slice(0, index).some(item => !ts.isImportDeclaration(item))) return;
   if (helper) {
-    if (statements[index + 1] !== helper || statements[index + 2] !== (lookup.methodStatement ?? parent.parent)) return;
+    if (statements[index + 1] !== helper) return;
+    if (lookup.methodStatement) {
+      const methodIndex = statements.indexOf(lookup.methodStatement);
+      if (methodIndex < index + 2 ||
+          !inertDeclarations(statements.slice(index + 2, methodIndex), state)) return;
+    } else if (statements[index + 2] !== parent.parent) return;
   } else if (statements[index + 1] !== parent.parent) return;
   const init = declaration.initializer;
   if (!init || !ts.isNewExpression(init) || !ts.isIdentifier(init.expression) ||

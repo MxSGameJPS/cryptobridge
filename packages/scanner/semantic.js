@@ -915,7 +915,9 @@ function constant(context, node, state, depth = 0) {
     return node.text.length <= 128 ? node.text : undefined;
   }
   if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) return constant(context, node.expression, state, depth + 1);
-  if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node)) {
+  if (ts.isCallExpression(node) || ts.isPropertyAccessExpression(node) ||
+      (ts.isIdentifier(node) && ts.isCallExpression(node.parent) &&
+        ts.isReturnStatement(node.parent.parent))) {
     const mapValue = closedMapLiteral(context, node, state, recordReferences);
     if (mapValue !== undefined) return mapValue;
   }
