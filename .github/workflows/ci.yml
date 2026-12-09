@@ -183,6 +183,7 @@ jobs:
           node scripts/discovery-resources.js | tee "$RUNNER_TEMP/cryptobridge-discovery-resources.json"
           node reviews/claude-opus-evidence/perf-probes.mjs | tee "$RUNNER_TEMP/cryptobridge-claude-perf.txt"
           node reviews/claude-opus-evidence/perf-probes.mjs --heavy | tee "$RUNNER_TEMP/cryptobridge-claude-heavy.txt"
+          node scripts/discovery-p08.js | tee "$RUNNER_TEMP/cryptobridge-p08-expanded.json"
           node scripts/revalidate-claude.js "$RUNNER_TEMP/claude-revalidation"
       - if: matrix.node == 24
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -192,6 +193,7 @@ jobs:
             ${{ runner.temp }}/cryptobridge-discovery-resources.json
             ${{ runner.temp }}/cryptobridge-claude-perf.txt
             ${{ runner.temp }}/cryptobridge-claude-heavy.txt
+            ${{ runner.temp }}/cryptobridge-p08-expanded.json
             ${{ runner.temp }}/claude-revalidation/
           if-no-files-found: error
           retention-days: 14

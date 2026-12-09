@@ -93,3 +93,33 @@ test('bounds directory enumeration and never sorts an incomplete listing', async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('explicit standalone operation limit preserves default and per-file limits', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-operation-budget-'));
+  try {
+    const source = "import { createHash } from 'node:crypto';\n" +
+      "createHash('sha256');\n".repeat(1700);
+    for (let i = 0; i < 6; i++) await writeFile(join(root, 'f' + i + '.mjs'), source);
+    const baseline = await scan(root);
+    assert.equal(baseline.operations.length, 10000);
+    assert.equal(baseline.coverage.truncated, true);
+    const expanded = await scan(root, { maxOperations: 10200 });
+    assert.equal(expanded.operations.length, 10200);
+    assert.deepEqual(expanded.semanticSkipped, []);
+    assert.ok(expanded.operations.every(item => item.algorithm === 'SHA-256'));
+    assert.equal(expanded.findings.length, baseline.findings.length);
+    assert.deepEqual(expanded.lexicalSkipped, baseline.lexicalSkipped);
+    const limited = await scan(root, { maxOperations: 1 });
+    assert.equal(limited.operations.length, 1);
+    assert.ok(limited.semanticSkipped.every(item => item.reason === 'operation-limit'));
+    for (const maxOperations of [0, -1, 1.5, 50001, NaN, '2']) {
+      await assert.rejects(scan(root, { maxOperations }), /maxOperations/);
+    }
+    await writeFile(join(root, 'a.mjs'), source + "createHash('sha256');\n".repeat(401));
+    const perFile = await scan(root, { maxOperations: 50000 });
+    assert.equal(perFile.operations.filter(item => item.file === 'a.mjs').length, 2000);
+    assert.ok(perFile.semanticSkipped.some(item => item.file === 'a.mjs' && item.reason === 'operation-limit'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

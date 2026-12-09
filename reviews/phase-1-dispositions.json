@@ -465,13 +465,32 @@
     "mainCi": {
       "number": 1418,
       "runId": 48313928211,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingMigrationEvidenceBoundary": {
     "finding": "CB-04",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "basedOn": "972a94c549ccbede8938a9ce0c95e3f18ca59c73",
-    "scope": "Require structurally confirmed static-operation metadata before recommend-review; propagate a bounded reason through summaries and MCP validation."
+    "scope": "Require structurally confirmed static-operation metadata before recommend-review; propagate a bounded reason through summaries and MCP validation.",
+    "validatedRevision": "ed33fe2413e373b2d4f65dea380e949714bd0803",
+    "branchCi": {
+      "number": 1419,
+      "runId": 48314165106,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1420,
+      "runId": 48314614902,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingP08ExpandedComparison": {
+    "finding": "CB-08",
+    "status": "pending-ci",
+    "basedOn": "ed33fe2413e373b2d4f65dea380e949714bd0803",
+    "scope": "Explicit standalone operation budget, unchanged default and MCP limits, separate complete P-08 comparison."
   }
 }

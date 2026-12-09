@@ -48,6 +48,10 @@ async function scanInternal(root, options, authorizedScope) {
   const sourceLimit = restricted ? 2 * 1024 * 1024 : maxSourceBytes;
   const evidencePerFile = restricted ? 512 : maxEvidencePerFile;
   const evidenceTotal = restricted ? 2048 : maxEvidenceTotal;
+  const operationLimit = restricted ? evidenceTotal : options.maxOperations ?? evidenceTotal;
+  if (!Number.isSafeInteger(operationLimit) || operationLimit < 1 || operationLimit > 50000) {
+    throw new Error('Expected maxOperations between 1 and 50000');
+  }
   const explicit = exclusions(options);
   const maxEntries = options.maxEntries ?? defaultMaxEntries;
   if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > defaultMaxEntries) {
@@ -238,12 +242,12 @@ async function scanInternal(root, options, authorizedScope) {
           }
         }
       }
-      if (operations.length >= evidenceTotal) {
+      if (operations.length >= operationLimit) {
         coverage.truncated = true;
         semanticSkipped.push({ file, reason: 'operation-limit' });
         continue;
       }
-      const semantic = analyzeSource(file, source, lookup, Math.min(evidencePerFile, evidenceTotal - operations.length));
+      const semantic = analyzeSource(file, source, lookup, Math.min(evidencePerFile, operationLimit - operations.length));
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
       for (const operation of semantic.operations) operations.push(operation);

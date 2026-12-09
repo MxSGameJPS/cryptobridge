@@ -53,6 +53,9 @@ import {
 import type { Report, Operation, Cbom, BenchmarkReport } from 'cryptobridge-research';
 
 const scanned = await scan('.');
+await scan('.', { maxOperations: 48000 });
+// @ts-expect-error
+await scan('.', { maxOperations: '48000' });
 const dependencies = await inventory('.');
 const active = await loadPolicy('policy.json');
 const operations = evaluate(scanned.operations, active);
