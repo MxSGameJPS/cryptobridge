@@ -27,3 +27,16 @@ test('Phase 1 disposition register covers every original finding without grantin
   assert.equal(replay.passed + replay.partial + replay.failed, 71);
   assert.equal(new Set(replay.residualIds).size, replay.partial + replay.failed);
 });
+
+test('research-only register is linked online while packaged documentation remains local', async () => {
+  const [readme, research, manifest] = await Promise.all([
+    read('../README.md'), read('../doc/research.html'), read('../package.json')
+  ]);
+  assert.ok(readme.includes('[phase-1-dispositions.json](https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json)'));
+  assert.ok(!readme.includes('](reviews/phase-1-dispositions.json)'));
+  assert.ok(readme.includes('](doc/research.html#phase-1-dispositions)'));
+  assert.ok(research.includes('id="phase-1-dispositions"'));
+  const files = JSON.parse(manifest).files;
+  assert.ok(files.includes('doc/'));
+  assert.ok(!files.some(path => path === 'reviews' || path.startsWith('reviews/')));
+});

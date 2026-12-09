@@ -222,10 +222,10 @@
     },
     {
       "id": "CX-006",
-      "status": "bounded",
+      "status": "partial",
       "probe": "Original Runtime link probe and expanded Toolkit link replay",
-      "evidence": "Both installed archives pass the bounded relative-link replay; CI #1383 passed 41/41 comparisons on both Node versions.",
-      "residual": "Online link reachability is not established by relative-link checks.",
+      "evidence": "Both package file lists pass the bounded relative-link replay against npm pack dry-run manifests at CI #1383 (41/41 comparisons on each Node version). CI #1385 detected a new Toolkit README link to an excluded research file; its correction requires revalidation.",
+      "residual": "The latest replay failed for the Toolkit link. Corrected README uses the repository URL; fresh replay is required. Online reachability and anchor existence are outside the historical package-file-list check.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -236,5 +236,38 @@
       "residual": "The fingerprint is not authentication or attestation and does not cover every runtime or dependency byte.",
       "maintainerAcceptance": "pending"
     }
-  ]
+  ],
+  "latestReplayRegression": {
+    "revision": "7eaa75b935f5166bfd1a8d5d4de23e8d93a92e25",
+    "runId": 48225107981,
+    "number": 1385,
+    "requiredJobs": 15,
+    "passedJobs": 13,
+    "failedJobs": [
+      "test (22)",
+      "test (24)"
+    ],
+    "node22": {
+      "passed": 606,
+      "skipped": 3,
+      "failed": 0
+    },
+    "node24": {
+      "passed": 609,
+      "skipped": 0,
+      "failed": 0
+    },
+    "codex": {
+      "node22": {
+        "passed": 40,
+        "failed": 1
+      },
+      "node24": {
+        "passed": 40,
+        "failed": 1
+      }
+    },
+    "finding": "CX-006",
+    "status": "correction-pending-validation"
+  }
 }
