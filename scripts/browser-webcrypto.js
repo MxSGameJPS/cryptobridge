@@ -38,6 +38,7 @@ const fixedVectors = fixed.vectors.map(row => {
 const sampleCount = engine === 'webkit' ? 16 : 4;
 const routes = new Map([
   ['/', ['text/html; charset=utf-8', '<!doctype html><html lang="en"><title>Web Crypto reference</title><body></body></html>']],
+  ['/generation.js', ['text/javascript; charset=utf-8', await readFile(new URL('../reference/browser/generation.js', import.meta.url))]],
   ['/checks.js', ['text/javascript; charset=utf-8', await readFile(new URL('../reference/browser/checks.js', import.meta.url))]],
   ['/webcrypto.js', ['text/javascript; charset=utf-8', await readFile(new URL('../packages/bridge/webcrypto.js', import.meta.url))]]
 ]);
@@ -95,6 +96,10 @@ try {
       sample.error = { name: error.name, message: error.message };
     }
   }
+  report.nativeGeneration = await page.evaluate(async count =>
+    (await import('/generation.js')).observeNativeGeneration(globalThis.crypto.subtle, count),
+    engine === 'webkit' ? 128 : 16);
+  console.log(JSON.stringify({ engine, nativeGeneration: report.nativeGeneration }));
   const first = report.samples[0];
   for (const field of ['secureContext', 'results', 'inventory', 'capabilities']) report[field] = first[field];
   const failures = report.samples.filter(sample => sample.status !== 'passed').map(({ index, error }) => ({ index, error }));
