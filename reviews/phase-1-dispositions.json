@@ -680,8 +680,8 @@
   },
   "pendingGuardianDuplicateProperties": {
     "finding": "CB-10",
-    "status": "pending-ci",
-    "scope": "Reject duplicate JSON object member names including equivalent Unicode escapes; use a linear structural scan only after native JSON.parse validates syntax, with nesting bound 64 and native key decoding. Preserve rule precedence and source hash. Full CI required.",
+    "status": "bounded-regression-validated",
+    "scope": "Reject duplicate JSON object member names including equivalent Unicode escapes; use a linear structural scan only after native JSON.parse validates syntax, with nesting bound 64 and native key decoding. Preserve rule precedence and source hash. CI #1446 validated the bounded change.",
     "failedRevision": "7fad16671006220169c76db7e8121388bb12021f",
     "failedRunId": 48389771199,
     "failedJobs": [
@@ -695,6 +695,27 @@
       "assertions": 10,
       "scope": "isolated lexical check, not repository suite"
     },
-    "diagnosis": "Eager TypeScript import is a plausible contributor to worker startup/resource regressions; root cause unconfirmed. Revised implementation removes import and preserves existing timeouts and test expectations."
+    "diagnosis": "Eager TypeScript import is a plausible contributor to worker startup/resource regressions; root cause unconfirmed. Revised implementation removes import and preserves existing timeouts and test expectations.",
+    "validatedRevision": "85fcb4e1059efc1b0be59f19b13074d664d040b0",
+    "branchCi": {
+      "number": 1446,
+      "runId": 48391157125,
+      "requiredJobs": 15,
+      "passedJobs": 15,
+      "node24Passed": 647,
+      "node22Passed": 644,
+      "node22Skipped": 3
+    },
+    "mainCi": {
+      "number": 1447,
+      "runId": 48423633118,
+      "status": "queued-at-preparation"
+    }
+  },
+  "pendingBenchmarkSelection": {
+    "finding": "CB-14",
+    "status": "pending-ci",
+    "scope": "The fresh-key benchmark now captures a dense indexed list of distinct supported suite identifiers before constructing the workload. Sparse and inherited entries are rejected, caller-provided iterators and map methods are not used, and each indexed identifier is read once. The same captured list controls execution and report configuration. Regression tests also reconstruct pooled timing and size summaries from retained samples, including the nearest-rank p95 and the exclusion of warmup samples. The timing procedure and report schema remain unchanged. Rotating order need not balance every position if the number of rounds is not a multiple of the selected suite count. This does not establish a dedicated-host baseline or cryptographic security. Fresh CI is required.",
+    "localControl": "Eight isolated selection assertions passed on Node 22.16.0; not a repository test run."
   }
 }
