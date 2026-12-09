@@ -83,3 +83,42 @@ test('closed helper rejects escaping functions, extra statements and unsupported
     assert.equal(op.possibleAlgorithms, undefined, body);
   }
 });
+
+test('guarded suite helper resolves a single local lookup after a rejecting guard', () => {
+  assert.equal(scan("const suites = new Map([['a','sha256']]); function pick(id) { const value = suites.get(id); if (!value) throw new Error('missing'); return value; } c.createHash(pick('a'));").algorithm, 'SHA-256');
+  assert.equal(scan("const suites = new Map([['a',{type:'ed25519'}]]); function pick(id) { const value = suites.get(id); if (!value) { throw new Error('missing'); } return value; } c.generateKeyPairSync(pick('a').type);").algorithm, 'Ed25519');
+  const op = scan("const suites = new Map([['a',{type:'ml-kem-768'}]]); function pick(id) { const value = suites.get(id); if (!value) throw new Error('missing'); return value.type; } c.generateKeyPairSync(pick('a'));");
+  assert.equal(op.algorithm, 'ML-KEM');
+  assert.equal(op.parameters.parameterSetIdentifier, '768');
+});
+
+test('guarded suite helper retains uncertainty when a selector may reject', () => {
+  const op = scan("const suites = new Map([['a','sha256'],['b','md5']]); function pick(id) { const value = suites.get(id); if (!value) throw new Error('missing'); return value; } c.createHash(pick(flag ? 'a' : 'b'));");
+  assert.equal(op.algorithm, null);
+  assert.deepEqual(op.possibleAlgorithms, ['MD5','SHA-256']);
+  assert.equal(op.possibleAlgorithmsIncomplete, false);
+  const partial = scan("const suites = new Map([['a','sha256']]); function pick(id) { const value = suites.get(id); if (!value) throw new Error('missing'); return value; } c.createHash(pick(flag ? 'a' : 'missing'));");
+  assert.equal(partial.algorithm, null);
+  assert.deepEqual(partial.possibleAlgorithms, ['SHA-256']);
+  assert.equal(partial.possibleAlgorithmsIncomplete, true);
+  assert.equal(scan("const suites = new Map([['a','sha256']]); function pick(id) { const value = suites.get(id); if (!value) throw new Error('missing'); return value; } c.createHash(pick('missing'));").algorithm, null);
+});
+
+test('guarded suite helper rejects mutation, nonterminating guards and unsupported effects', () => {
+  for (const body of [
+    "let value = suites.get(id); if (!value) throw new Error('missing'); return value;",
+    "const value = suites.get(id); if (!other) throw new Error('missing'); return value;",
+    "const value = suites.get(id); if (!value) log(); return value;",
+    "const value = suites.get(id); if (!value) return 'md5'; return value;",
+    "const value = suites.get(id); if (!value) throw new Error(compute()); return value;",
+    "const value = suites.get(id); if (!value) throw new Error('missing'); else log(); return value;",
+    "const value = suites.get(id); if (!value) { log(); throw new Error('missing'); } return value;",
+    "const value = suites.get(id); if (!value) throw new Error('missing'); unknown(value); return value;",
+    "const value = suites.get(id); if (!value) throw new Error('missing'); return other;",
+    "const value = suites.get(id); if (!value) throw new Error('missing'); return value?.type;"
+  ]) {
+    const op = scan("const suites = new Map([['a','sha256']]); function pick(id) { " + body + " } c.createHash(pick('a'));");
+    assert.equal(op.algorithm, null, body);
+    assert.equal(op.possibleAlgorithms, undefined, body);
+  }
+});

@@ -43,6 +43,39 @@ function singleUse(context, references, identifier, declarationName) {
   return refs?.length === 2 && refs.includes(identifier) && refs.includes(declarationName);
 }
 
+function guardedLookup(context, statements, references) {
+  if (statements.length !== 3) return;
+  const [binding, guard, returned] = statements;
+  if (!ts.isVariableStatement(binding) || binding.modifiers?.length ||
+      !(binding.declarationList.flags & ts.NodeFlags.Const) ||
+      binding.declarationList.declarations.length !== 1 ||
+      !ts.isIfStatement(guard) || guard.elseStatement || !ts.isReturnStatement(returned)) return;
+  const variable = binding.declarationList.declarations[0];
+  if (!ts.isIdentifier(variable.name) || !ts.isPrefixUnaryExpression(guard.expression) ||
+      guard.expression.operator !== ts.SyntaxKind.ExclamationToken ||
+      !ts.isIdentifier(guard.expression.operand)) return;
+  const symbol = context.checker.getSymbolAtLocation(variable.name);
+  if (!symbol || context.checker.getSymbolAtLocation(guard.expression.operand) !== symbol) return;
+  const rejection = ts.isBlock(guard.thenStatement) && guard.thenStatement.statements.length === 1
+    ? guard.thenStatement.statements[0] : guard.thenStatement;
+  if (!ts.isThrowStatement(rejection) || !rejection.expression ||
+      !ts.isNewExpression(rejection.expression) || !ts.isIdentifier(rejection.expression.expression) ||
+      rejection.expression.expression.text !== 'Error' ||
+      context.checker.getSymbolAtLocation(rejection.expression.expression)?.declarations?.length ||
+      rejection.expression.arguments?.length !== 1 ||
+      literal(rejection.expression.arguments[0]) === undefined) return;
+  const value = returned.expression;
+  const field = value && ts.isPropertyAccessExpression(value) && !value.questionDotToken ? value.name.text : undefined;
+  const identifier = field === undefined ? value : value.expression;
+  if (!identifier || !ts.isIdentifier(identifier) || context.checker.getSymbolAtLocation(identifier) !== symbol) return;
+  const refs = references.get(symbol);
+  if (refs?.length !== 3 || !refs.includes(variable.name) ||
+      !refs.includes(guard.expression.operand) || !refs.includes(identifier)) return;
+  const lookup = directLookup(variable.initializer);
+  if (!lookup || lookup.field !== undefined) return;
+  return { ...lookup, field, guarded: true };
+}
+
 function helperLookup(context, node, references) {
   const field = ts.isPropertyAccessExpression(node) && !node.questionDotToken ? node.name.text : undefined;
   const call = field === undefined ? node : node.expression;
@@ -52,13 +85,15 @@ function helperLookup(context, node, references) {
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
   if (!declaration || !ts.isFunctionDeclaration(declaration) || !declaration.name ||
       declaration.parent !== context.parsed || declaration.modifiers?.length || declaration.asteriskToken ||
-      declaration.parameters.length !== 1 || declaration.body?.statements.length !== 1 ||
+      declaration.parameters.length !== 1 || !declaration.body ||
       !singleUse(context, references, call.expression, declaration.name)) return;
   const parameter = declaration.parameters[0];
-  const returned = declaration.body.statements[0];
   if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
-      parameter.questionToken || !ts.isReturnStatement(returned)) return;
-  const lookup = directLookup(returned.expression);
+      parameter.questionToken) return;
+  const statements = declaration.body.statements;
+  const returned = statements[0];
+  const lookup = statements.length === 1 && ts.isReturnStatement(returned)
+    ? directLookup(returned.expression) : guardedLookup(context, statements, references);
   if (!lookup || !ts.isIdentifier(lookup.key) ||
       context.checker.getSymbolAtLocation(lookup.key) !== context.checker.getSymbolAtLocation(parameter.name) ||
       !singleUse(context, references, lookup.key, parameter.name) ||
@@ -75,7 +110,7 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   if (!references) return;
   const lookup = directLookup(node) ?? helperLookup(context, node, references);
   if (!lookup) return;
-  const { field, receiver, key, helper } = lookup;
+  const { field, receiver, key, helper, guarded } = lookup;
   const symbol = context.checker.getSymbolAtLocation(receiver);
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
   if (!declaration || !ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
@@ -103,7 +138,8 @@ export function closedMapLiteral(context, node, state, referencesFor) {
     if (--state.remaining < 0 || !ts.isArrayLiteralExpression(entry) || entry.elements.length !== 2) return;
     const key = literal(entry.elements[0]);
     const value = field === undefined ? literal(entry.elements[1]) : recordField(entry.elements[1], field);
-    if (key === undefined || value === undefined || values.has(key)) return;
+    if (key === undefined || value === undefined || values.has(key) ||
+        (guarded && field === undefined && value.length === 0)) return;
     values.set(key, value);
   }
   const selected = keys.map(key => values.get(key));
