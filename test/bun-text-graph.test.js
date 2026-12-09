@@ -83,3 +83,48 @@ test('Bun trace evidence remains partial and separate from npm placement', async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Bun root trace rejects conflicting identity and unsupported peer context', () => {
+  const lock = fixture();
+  Object.assign(lock.workspaces[''], { name: 'app', version: '1.0.0' });
+  const root = { ...manifest, name: 'app', version: '1.0.0' };
+  assert.ok(graph(lock, root).traces.some(item => item.name === 'jose' && item.reachable));
+  assert.ok(graph(lock, { ...root, peerDependencies: {}, peerDependenciesMeta: {} }));
+  for (const change of [
+    { name: 'different-app' }, { version: '2.0.0' }, { name: null }, { version: '' },
+    { peerDependencies: { jose: '^5' } }, { peerDependencies: [] }, { peerDependencies: null },
+    { peerDependenciesMeta: { jose: { optional: true } } }, { peerDependenciesMeta: 'unknown' }
+  ]) assert.equal(graph(lock, { ...root, ...change }), undefined);
+  for (const change of [{ name: null }, { version: 1 }, { name: '' }, { version: [] }]) {
+    const malformed = structuredClone(lock);
+    Object.assign(malformed.workspaces[''], change);
+    assert.equal(graph(malformed, root), undefined);
+    assert.equal(readBunText(JSON.stringify(malformed), known).packages.length, 2);
+  }
+});
+
+test('Bun inventory retains package evidence when root identity or peer context precludes traces', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-bun-root-evidence-'));
+  try {
+    const lock = fixture();
+    Object.assign(lock.workspaces[''], { name: 'app', version: '1.0.0' });
+    await writeFile(join(root, 'bun.lock'), JSON.stringify(lock));
+    const compatible = { ...manifest, name: 'app', version: '1.0.0' };
+    await writeFile(join(root, 'package.json'), JSON.stringify(compatible));
+    const positive = await inventory(root);
+    assert.equal(positive.lockfileGraphs[0].format, 'bun-text-v1');
+    assert.ok(positive.lockfileGraphs[0].traces.some(item => item.name === 'jose' && item.reachable));
+    for (const change of [{ version: '2.0.0' }, { peerDependencies: { jose: '^5' } }]) {
+      await writeFile(join(root, 'package.json'), JSON.stringify({ ...compatible, ...change }));
+      const declined = await inventory(root);
+      assert.equal(declined.lockfileGraphs, undefined);
+      assert.deepEqual(declined.lockfilePackages, positive.lockfilePackages);
+      assert.deepEqual(declined.resolved, []);
+      assert.equal(declined.graph, null);
+      assert.equal(declined.lockfiles[0].status, 'partial');
+      assert.ok(declined.warnings.includes('Bun text v1 lockfile package evidence only; dependency graph unavailable'));
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

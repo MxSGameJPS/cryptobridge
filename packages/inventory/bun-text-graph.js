@@ -32,6 +32,17 @@ export function bunTraces(parsed, manifest, known) {
   if (!workspaces || workspaces.size !== 1 || !workspaces.has('')) return undefined;
   const workspace = fields(workspaces.get(''));
   if (!workspace || [...workspace.keys()].some(key => !['name', 'version', ...kinds].includes(key))) return undefined;
+  for (const key of ['name', 'version']) {
+    const locked = workspace.get(key);
+    if (workspace.has(key) && (!ts.isStringLiteral(locked) || !locked.text.trim() ||
+        (Object.hasOwn(manifest, key) && manifest[key] !== locked.text))) return undefined;
+    if (Object.hasOwn(manifest, key) && (typeof manifest[key] !== 'string' || !manifest[key].trim())) return undefined;
+  }
+  for (const key of ['peerDependencies', 'peerDependenciesMeta']) {
+    if (!Object.hasOwn(manifest, key)) continue;
+    const value = manifest[key];
+    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length) return undefined;
+  }
 
   const declared = new Map();
   for (const kind of kinds) {

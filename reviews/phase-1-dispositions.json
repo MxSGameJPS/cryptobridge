@@ -288,5 +288,11 @@
     "browserToNode": 56,
     "artifactId": 16249755912,
     "scope": "WebKitGTK 2.54.3, Debian 13, x64; main packaging pending at checkpoint"
+  },
+  "pendingBunRootTraceReview": {
+    "basedOn": "75a7a773968f36dcd9dee99457d10fa8f93814a0",
+    "status": "pending-ci",
+    "finding": "CB-12",
+    "scope": "Reject conflicting or malformed root identity and unsupported peer context, preserving package evidence. No positive upstream graph claim."
   }
 }
