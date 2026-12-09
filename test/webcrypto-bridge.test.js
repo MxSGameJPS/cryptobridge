@@ -57,3 +57,28 @@ test('Web Crypto bridge rejects unknown, disabled and duplicate suites and wrong
   assert.equal(Object.isFrozen(bridge), true);
   assert.equal('encapsulate' in bridge, false);
 });
+
+test('Web Crypto rejects non-boolean verification responses rather than coercing them', async t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  const native = globalThis.crypto.subtle;
+  const id = 'ed25519';
+  const pair = await native.generateKey({ name: 'Ed25519' }, false, ['sign', 'verify']);
+  const signature = new Uint8Array(await native.sign({ name: 'Ed25519' }, pair.privateKey, message));
+  let response, calls = 0;
+  Object.defineProperty(globalThis, 'crypto', { configurable: true, value: {
+    subtle: { async verify() { calls++; return response; } }
+  } });
+  t.after(() => Object.defineProperty(globalThis, 'crypto', original));
+  const bridge = createWebCryptoBridge({ allowedSuites: [id] });
+  for (const value of ['false', 'true', 0, 1, null, undefined, {}, new Boolean(false)]) {
+    response = value;
+    await assert.rejects(bridge.verify(id, pair.publicKey, message, signature), /Invalid Web Crypto verification result/);
+  }
+  for (const value of [true, false]) {
+    response = value;
+    assert.equal(await bridge.verify(id, pair.publicKey, message, signature), value);
+  }
+  assert.equal(calls, 10);
+  assert.equal(await bridge.verify(id, pair.publicKey, message, signature.subarray(1)), false);
+  assert.equal(calls, 10);
+});

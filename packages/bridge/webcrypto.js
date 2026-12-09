@@ -111,7 +111,9 @@ function buildBridge(permitted, subtle, generationStage) {
       const data = bytes(message);
       const sig = bytes(signature);
       if (sig.byteLength !== suite.size) return false;
-      return subtle.verify(signatureAlgorithm(suite), publicKey, sig, data);
+      const verified = await subtle.verify(signatureAlgorithm(suite), publicKey, sig, data);
+      if (typeof verified !== 'boolean') throw new TypeError('Invalid Web Crypto verification result');
+      return verified;
     }
   });
 }

@@ -150,3 +150,14 @@ test('diagnostics retain signature and verification failures without claiming su
   ]);
   assert.ok(!JSON.stringify(report).includes('private diagnostic'));
 });
+
+test('non-boolean provider verification leaves capability unknown with bounded diagnostics', async t => {
+  const native = globalThis.crypto.subtle;
+  installCrypto(t, { generateKey: native.generateKey.bind(native),
+    sign: native.sign.bind(native), verify: async () => 'private invalid response' });
+  const report = await webCryptoCapabilities({ probeSuites: true, includeProbeDiagnostics: true });
+  assert.deepEqual(report.suites.map(row => row.operations), ids.map(() => ({ ...available, verify: 'unknown' })));
+  assert.deepEqual(report.suites.map(row => row.probeFailure),
+    ids.map(() => ({ operation: 'verify', stage: 'operation', error: 'TypeError' })));
+  assert.ok(!JSON.stringify(report).includes('private invalid response'));
+});

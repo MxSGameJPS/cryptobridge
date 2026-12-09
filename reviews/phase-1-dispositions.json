@@ -405,13 +405,29 @@
     "mainCi": {
       "number": 1413,
       "runId": 48311860907,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingCbomLocationRepresentation": {
     "finding": "CB-11",
-    "status": "pending-ci",
+    "status": "ci-status-reconciliation-required",
     "basedOn": "315eb7d678c45c951db3d8ffb50a5bb823e08e40",
-    "scope": "Consistent omission of XML-incompatible optional locations in JSON/XML and explicit omitted-location count for resolved assets."
+    "scope": "Consistent omission of XML-incompatible optional locations in JSON/XML and explicit omitted-location count for resolved assets.",
+    "candidateRevision": "9278aa90dd4a8913b7f297683731bb5c929798f3",
+    "branchCi": {
+      "number": 1414,
+      "runId": 48312075517,
+      "workflowConclusion": "success",
+      "successfulJobConclusions": 15,
+      "requiredJobs": 15,
+      "statusConflict": "mcp-reference status in_progress with conclusion success"
+    }
+  },
+  "pendingWebCryptoVerificationContract": {
+    "finding": "CB-09",
+    "status": "pending-ci",
+    "basedOn": "9278aa90dd4a8913b7f297683731bb5c929798f3",
+    "scope": "Require primitive boolean verification responses and preserve unknown capability with sanitized diagnostics."
   }
 }
