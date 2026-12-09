@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { summarizeMigrationReview } from '../packages/migration/summary.js';
 import { prepareMigrationReview } from '../packages/migration/snapshot.js';
 import { recordMigrationDecision, assessMigrationDecision } from '../packages/migration/decision.js';
 
@@ -16,7 +18,8 @@ function input() {
     decision: 'recommend-review', artifacts: [
       { kind: 'test-evidence', id: 'test-run-1', sha256: 'b'.repeat(64) },
       { kind: 'rollback-plan', id: 'rollback-1', sha256: 'c'.repeat(64) },
-      { kind: 'compatibility-review', id: 'compatibility-1', sha256: 'd'.repeat(64) }
+      { kind: 'compatibility-review', id: 'compatibility-1', sha256: 'd'.repeat(64) },
+      { kind: 'key-lifecycle-review', id: 'key-lifecycle-1', sha256: 'e'.repeat(64) }
     ] };
 }
 
@@ -70,7 +73,7 @@ test('invalid current snapshot and tampered worklist are not mistaken for stale 
   assert.throws(() => record(p), /snapshot does not match/);
 });
 
-test('recommendation requires reviewable evidence and all three artifact kinds', () => {
+test('recommendation requires reviewable evidence and all four artifact kinds', () => {
   for (const change of [
     r => { r.coverage.truncated = true; },
     r => { delete r.scannerBuild; },
@@ -82,7 +85,10 @@ test('recommendation requires reviewable evidence and all three artifact kinds',
     assert.equal(assess(p, record(p, { ...input(), decision: 'defer', artifacts: [] })).status, 'current');
   }
   const p = prepare();
-  assert.throws(() => record(p, { ...input(), artifacts: input().artifacts.slice(0, 2) }), /recommendation requires/);
+  for (const omitted of input().artifacts) {
+    assert.throws(() => record(p, { ...input(), artifacts: input().artifacts.filter(item => item.kind !== omitted.kind) }),
+      /recommendation requires/);
+  }
   assert.equal(record(p, { ...input(), decision: 'request-changes', artifacts: [] }).executionAuthorized, false);
 });
 
@@ -123,4 +129,26 @@ test('opaque references are never resolved and no report content is copied into 
     'schemaVersion', 'reviewerId', 'reviewedAt', 'decision', 'artifacts',
     'evidenceSha256', 'worklistSha256', 'recordSha256', 'approvalRequired', 'executionAuthorized'
   ].sort());
+});
+
+test('a previously consistent recommendation without key lifecycle evidence is not current', () => {
+  const p = prepare();
+  const { recordSha256: previousDigest, ...payload } = record(p);
+  assert.equal(typeof previousDigest, 'string');
+  payload.artifacts = payload.artifacts.filter(item => item.kind !== 'key-lifecycle-review');
+  const recordSha256 = createHash('sha256').update('cryptobridge-migration-decision-v1')
+    .update('\0').update(JSON.stringify(payload)).digest('hex');
+  const legacy = JSON.parse(JSON.stringify({ ...payload, recordSha256 }));
+  assert.deepEqual(assess(p, legacy), { status: 'invalid', approvalRequired: true, executionAuthorized: false });
+  const summary = summarizeMigrationReview(p.r, p.worklist, p.snapshot, legacy);
+  assert.equal(summary.status, 'available');
+  assert.equal(summary.decisionStatus, 'invalid');
+  assert.equal(summary.executionAuthorized, false);
+  assert.equal(summary.approvalRequired, true);
+  assert.ok(!JSON.stringify(summary).includes('key-lifecycle-1'));
+  for (const decision of ['defer', 'request-changes']) {
+    const nonRecommendation = record(p, { ...input(), decision, artifacts: [] });
+    assert.equal(assess(p, nonRecommendation).status, 'current');
+    assert.equal(nonRecommendation.executionAuthorized, false);
+  }
 });

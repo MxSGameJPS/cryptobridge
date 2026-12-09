@@ -48,7 +48,7 @@ function normalizeInput(input) {
 function eligible(input, worklist, snapshot) {
   if (input.decision !== 'recommend-review') return true;
   return snapshot.provenance === 'reported' && worklist.review.state === 'review-required' &&
-    ['test-evidence', 'rollback-plan', 'compatibility-review'].every(kind =>
+    [...kinds].every(kind =>
       input.artifacts.some(artifact => artifact.kind === kind));
 }
 

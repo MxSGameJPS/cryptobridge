@@ -222,10 +222,10 @@
     },
     {
       "id": "CX-006",
-      "status": "partial",
+      "status": "bounded",
       "probe": "Original Runtime link probe and expanded Toolkit link replay",
-      "evidence": "Both package file lists pass the bounded relative-link replay against npm pack dry-run manifests at CI #1383 (41/41 comparisons on each Node version). CI #1385 detected a new Toolkit README link to an excluded research file; its correction requires revalidation.",
-      "residual": "The latest replay failed for the Toolkit link. Corrected README uses the repository URL; fresh replay is required. Online reachability and anchor existence are outside the historical package-file-list check.",
+      "evidence": "CI #1383 passed the original and expanded package-file-list checks. CI #1385 detected an excluded research file link; CI #1386 passed the corrected replay with 41/41 comparisons on both Node versions.",
+      "residual": "Online reachability and anchor existence are outside the historical package-file-list replay. The new focused test checks the local research anchor, not external network reachability.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -268,6 +268,14 @@
       }
     },
     "finding": "CX-006",
-    "status": "correction-pending-validation"
+    "status": "corrected-in-branch-ci",
+    "correctedBy": {
+      "revision": "470b44407d596e8072e0168f872782e7f0854e88",
+      "runId": 48225474976,
+      "number": 1386,
+      "passedJobs": 15,
+      "node22Comparisons": 41,
+      "node24Comparisons": 41
+    }
   }
 }
