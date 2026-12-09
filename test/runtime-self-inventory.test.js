@@ -1,10 +1,116 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildRuntimePackage } from '../scripts/runtime-package.js';
 import { scan } from '../packages/scanner/index.js';
+import { evaluate } from '../packages/policy/index.js';
+import { blockedOperations, parsePolicySource } from '../packages/policy/custom.js';
+import { toCbom } from '../packages/reports/cbom.js';
+import { toCbomXml } from '../packages/reports/cbom-xml.js';
+import { compareReports } from '../packages/reports/diff.js';
+import { prepareMigrationReview, verifyMigrationReview } from '../packages/migration/snapshot.js';
+
+const policySource = JSON.stringify({
+  version: 'runtime-candidate-regression',
+  statuses: {},
+  rules: [
+    { algorithm: 'P-256', purpose: 'signature', status: 'blocked' },
+    { algorithm: 'ML-KEM', purpose: 'decapsulation', status: 'blocked' }
+  ]
+});
+
+function assertCandidateConsumers(result, operations, file) {
+  const active = parsePolicySource(policySource);
+  const assessed = evaluate(operations, active);
+  assert.ok(assessed.every(item => item.status === 'unknown' && item.algorithm === null));
+  assert.deepEqual(blockedOperations(assessed), []);
+  const possibleBlocked = assessed.filter(item => item.possibleAlgorithmStatuses.some(candidate => candidate.status === 'blocked'));
+  assert.deepEqual(possibleBlocked.map(item => item.method), ['sign', 'decapsulate']);
+  for (const item of assessed) {
+    assert.deepEqual(item.possibleAlgorithmStatuses.map(candidate => candidate.algorithm), item.possibleAlgorithms);
+  }
+  const report = {
+    ...result, schemaVersion: '1.1', policyVersion: active.version,
+    policyBaseVersion: active.baseVersion, policySha256: active.sha256,
+    operations: assessed, findings: evaluate(result.findings.filter(item => item.file === file), active)
+  };
+  const bom = toCbom(report);
+  assert.deepEqual(bom.components, []);
+  const properties = Object.fromEntries(bom.properties.map(item => [item.name, item.value]));
+  assert.equal(properties['cryptobridge:unresolved-operations'], '7');
+  assert.equal(properties['cryptobridge:partial-alternative-operations'], '7');
+  assert.deepEqual(JSON.parse(properties['cryptobridge:possible-algorithm-counts']),
+    { Ed25519: 3, 'ML-DSA': 3, 'ML-KEM': 3, 'P-256': 3 });
+  assert.deepEqual(JSON.parse(properties['cryptobridge:unresolved-by-purpose']),
+    { 'key-generation': 1, signature: 2, verification: 2, encapsulation: 1, decapsulation: 1 });
+  const xml = toCbomXml(report);
+  assert.ok(xml.includes('<property name="cryptobridge:partial-alternative-operations">7</property>'));
+  assert.ok(xml.includes('<property name="cryptobridge:unresolved-operations">7</property>'));
+  assert.ok(xml.includes('<property name="cryptobridge:possible-algorithm-counts">' +
+    properties['cryptobridge:possible-algorithm-counts'].replaceAll('"', '&quot;') + '</property>'));
+  assert.ok(!xml.includes('type="cryptographic-asset"'));
+  assert.ok(!xml.includes(file));
+  assert.deepEqual(toCbom(report), bom);
+  const { worklist, snapshot } = prepareMigrationReview(report);
+  assert.equal(worklist.operations.length, 7);
+  assert.equal(worklist.review.state, 'investigation-required');
+  assert.equal(worklist.review.executionAuthorized, false);
+  assert.equal(snapshot.executionAuthorized, false);
+  assert.equal(snapshot.status, 'bound');
+  assert.equal(verifyMigrationReview(report, worklist, snapshot), true);
+  for (const item of worklist.operations) {
+    const source = assessed.find(operation => operation.line === item.locations[0].line &&
+      operation.column === item.locations[0].column);
+    assert.ok(source);
+    assert.equal(item.algorithm, null);
+    assert.equal(item.priority, 'investigate');
+    assert.equal(item.approvalRequired, true);
+    assert.deepEqual(item.possibleAlgorithms, source.possibleAlgorithms);
+    assert.deepEqual(item.possibleAlgorithmStatuses, source.possibleAlgorithmStatuses);
+    assert.equal(item.possibleAlgorithmsIncomplete, true);
+    assert.equal(item.review.state, 'investigation-required');
+    assert.equal(item.review.executionAuthorized, false);
+    assert.ok(item.review.reasons.includes('unresolved-algorithm'));
+    assert.ok(item.review.reasons.includes('incomplete-candidates'));
+    assert.equal(item.review.reasons.includes('possible-policy-block'), possibleBlocked.includes(source));
+  }
+  const changed = structuredClone(report);
+  changed.operations[0].possibleAlgorithms = changed.operations[0].possibleAlgorithms.filter(item => item !== 'ML-KEM');
+  changed.operations[0].possibleAlgorithmStatuses = changed.operations[0].possibleAlgorithmStatuses.filter(item => item.algorithm !== 'ML-KEM');
+  assert.equal(verifyMigrationReview(changed, worklist, snapshot), false);
+  const diff = compareReports(report, changed);
+  assert.equal(diff.operationChanges.length, 2);
+  assert.ok(diff.operationChanges.every(item => item.method === 'generateKeyPairSync' &&
+    item.algorithm === null && item.possibleAlgorithmsIncomplete === true));
+  assert.deepEqual(diff.operationChanges.map(item => item.change).sort(), [-1, 1]);
+}
+
+async function assertCandidateGate(temp, source) {
+  const root = join(temp, 'provider-only');
+  await mkdir(root);
+  await writeFile(join(root, 'node.mjs'), source);
+  const policyPath = join(temp, 'candidate-policy.json');
+  await writeFile(policyPath, policySource);
+  const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  for (const mode of ['--strict', '--investigative']) {
+    const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, mode], {
+      encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
+    });
+    assert.ifError(run.error);
+    assert.equal(run.status, 2, run.stderr);
+    const report = JSON.parse(run.stdout);
+    assert.equal(report.check.outcome, 'inconclusive');
+    assert.equal(report.check.unresolvedOperations, 7);
+    assert.deepEqual(report.blockedOperations, []);
+    assert.deepEqual(report.possibleBlockedOperations.map(item => item.method), ['sign', 'decapsulate']);
+    assert.equal(report.operations.length, 7);
+    assert.ok(report.operations.every(item => item.algorithm === null && item.possibleAlgorithmsIncomplete === true));
+  }
+}
 
 test('packaged Runtime self-inventory retains all seven native sites and bounded suite candidates', async () => {
   const temp = await mkdtemp(join(tmpdir(), 'cryptobridge-self-inventory-'));
@@ -28,7 +134,8 @@ test('packaged Runtime self-inventory retains all seven native sites and bounded
       ['encapsulate', 'encapsulation'],
       ['decapsulate', 'decapsulation']
     ]);
-    const lines = (await readFile(join(target, file), 'utf8')).split('\n');
+    const source = await readFile(join(target, file), 'utf8');
+    const lines = source.split('\n');
     const candidates = [['Ed25519','ML-DSA','ML-KEM','P-256'], ['P-256'], ['Ed25519','ML-DSA'],
       ['P-256'], ['Ed25519','ML-DSA'], ['ML-KEM'], ['ML-KEM']];
     for (const [index, item] of operations.entries()) {
@@ -42,6 +149,8 @@ test('packaged Runtime self-inventory retains all seven native sites and bounded
     for (const family of ['Ed25519', 'P-256', 'SHA-256', 'ML-DSA', 'ML-KEM']) {
       assert.ok(lexical.has(family), family);
     }
+    assertCandidateConsumers(result, operations, file);
+    await assertCandidateGate(temp, source);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
