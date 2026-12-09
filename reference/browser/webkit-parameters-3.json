@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "1.0",
+  "sourceRevision": "21ad3f05aa0d0ddbb2f55edc85fc56db39c7fd2c",
+  "runId": 48224030656,
+  "observations": [
+    {
+      "jobId": 148031124959,
+      "referenceIdentity": {
+        "playwrightVersion": "1.56.1",
+        "browserName": "webkit",
+        "declaredRevision": "2215",
+        "declaredBrowserVersion": "26.0"
+      },
+      "contexts": [
+        {
+          "contextIndex": 0,
+          "rows": [
+            {
+              "algorithm": "ed25519",
+              "extractable": false,
+              "total": 256,
+              "passed": 254,
+              "failures": [
+                {
+                  "index": 33,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 170,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "ed25519",
+              "extractable": true,
+              "total": 256,
+              "passed": 255,
+              "failures": [
+                {
+                  "index": 214,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "p256",
+              "extractable": false,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            },
+            {
+              "algorithm": "p256",
+              "extractable": true,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "contextIndex": 1,
+          "rows": [
+            {
+              "algorithm": "ed25519",
+              "extractable": false,
+              "total": 256,
+              "passed": 254,
+              "failures": [
+                {
+                  "index": 72,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 236,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "ed25519",
+              "extractable": true,
+              "total": 256,
+              "passed": 250,
+              "failures": [
+                {
+                  "index": 36,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 64,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 79,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 100,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 132,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 188,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "p256",
+              "extractable": false,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            },
+            {
+              "algorithm": "p256",
+              "extractable": true,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "jobId": 148031125369,
+      "referenceIdentity": {
+        "playwrightVersion": "1.57.0",
+        "browserName": "webkit",
+        "declaredRevision": "2227",
+        "declaredBrowserVersion": "26.0"
+      },
+      "contexts": [
+        {
+          "contextIndex": 0,
+          "rows": [
+            {
+              "algorithm": "ed25519",
+              "extractable": false,
+              "total": 256,
+              "passed": 255,
+              "failures": [
+                {
+                  "index": 216,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "ed25519",
+              "extractable": true,
+              "total": 256,
+              "passed": 254,
+              "failures": [
+                {
+                  "index": 53,
+                  "stage": "native",
+                  "error": "OperationError"
+                },
+                {
+                  "index": 249,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "p256",
+              "extractable": false,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            },
+            {
+              "algorithm": "p256",
+              "extractable": true,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "contextIndex": 1,
+          "rows": [
+            {
+              "algorithm": "ed25519",
+              "extractable": false,
+              "total": 256,
+              "passed": 255,
+              "failures": [
+                {
+                  "index": 21,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "ed25519",
+              "extractable": true,
+              "total": 256,
+              "passed": 255,
+              "failures": [
+                {
+                  "index": 73,
+                  "stage": "native",
+                  "error": "OperationError"
+                }
+              ]
+            },
+            {
+              "algorithm": "p256",
+              "extractable": false,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            },
+            {
+              "algorithm": "p256",
+              "extractable": true,
+              "total": 256,
+              "passed": 256,
+              "failures": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
