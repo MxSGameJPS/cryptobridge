@@ -208,3 +208,46 @@ test('closed method rejects mutation, extra effects, escapes and unsupported met
     assert.equal(op.possibleAlgorithms, undefined, body);
   }
 });
+
+function scanMethods(body) {
+  const result = analyzeSource('suite-methods.mjs', "import * as c from 'node:crypto';\n" + purposeTable + purposeHelper + body);
+  assert.equal(result.status, 'parsed');
+  return result.operations;
+}
+
+const sharedMethods = "export const provider = Object.freeze({ signature(id) { const suite = pick(id,'signature'); return c.generateKeyPairSync(suite.type); }, kem(id) { const suite = pick(id,'kem'); return c.generateKeyPairSync(suite.type); } });";
+
+test('shared closed helper retains separate candidate sets for multiple methods', () => {
+  const operations = scanMethods(sharedMethods);
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.algorithm), [null, null]);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.possibleAlgorithmsIncomplete === true));
+});
+
+test('shared closed methods preserve omitted purpose and independent local bindings', () => {
+  const operations = scanMethods(sharedMethods.replace("pick(id,'kem')","pick(id)"));
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['Ed25519','ML-DSA'], ['Ed25519','ML-DSA','ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('shared closed methods reject escapes, mutations and unsupported sibling methods', () => {
+  for (const body of [
+    sharedMethods + " unknown(pick);",
+    sharedMethods + " unknown(suites);",
+    sharedMethods.replace("return c.generateKeyPairSync(suite.type); }, kem","unknown(suite); return c.generateKeyPairSync(suite.type); }, kem"),
+    sharedMethods.replace("pick(id,'kem')","pick(id,dynamic)"),
+    sharedMethods.replace("pick(id,'kem')","other(id,'kem')"),
+    sharedMethods.replace("kem(id)","async kem(id)"),
+    sharedMethods.replace("kem(id)","signature(id)"),
+    sharedMethods.replace("kem(id)","[name](id)"),
+    sharedMethods.replace("kem(id)","kem(id, extra)"),
+    sharedMethods.replace("return c.generateKeyPairSync(suite.type); } });","suite.type = 'ed25519'; return c.generateKeyPairSync(suite.type); } });"),
+    sharedMethods.replace("kem(id)","kem(id = 'b')")
+  ]) {
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});

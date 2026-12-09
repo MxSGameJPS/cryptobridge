@@ -113,7 +113,7 @@ function guardedLookup(context, statements, references, purposeParameter) {
   return { ...lookup, field, guarded: true };
 }
 
-function helperLookup(context, node, references, allowOmittedPurpose = false) {
+function helperLookup(context, node, references, allowOmittedPurpose = false, sharedUses) {
   if (!node) return;
   const field = ts.isPropertyAccessExpression(node) && !node.questionDotToken ? node.name.text : undefined;
   const call = field === undefined ? node : node.expression;
@@ -125,7 +125,8 @@ function helperLookup(context, node, references, allowOmittedPurpose = false) {
       declaration.parent !== context.parsed || declaration.modifiers?.length || declaration.asteriskToken ||
       (declaration.parameters.length !== call.arguments.length &&
         !(allowOmittedPurpose && declaration.parameters.length === 2 && call.arguments.length === 1)) || !declaration.body ||
-      !singleUse(context, references, call.expression, declaration.name)) return;
+      !(sharedUses ? exactUses(context, references, declaration.name, sharedUses) :
+        singleUse(context, references, call.expression, declaration.name))) return;
   const [parameter, purposeParameter] = declaration.parameters;
   if (declaration.parameters.some(item => !ts.isIdentifier(item.name) || item.initializer ||
       item.dotDotDotToken || item.questionToken)) return;
@@ -143,10 +144,19 @@ function helperLookup(context, node, references, allowOmittedPurpose = false) {
     purposeGuarded: !!purposeParameter };
 }
 
+function exactUses(context, references, declarationName, uses) {
+  const refs = references.get(context.checker.getSymbolAtLocation(declarationName));
+  return refs?.length === uses.length + 1 && refs.includes(declarationName) &&
+    uses.every(use => refs.includes(use));
+}
+
 function methodStatement(context, method) {
   const object = method.parent;
-  if (!ts.isObjectLiteralExpression(object) || object.properties.length !== 1 ||
-      !ts.isIdentifier(method.name) || method.modifiers?.length || method.asteriskToken || method.questionToken) return;
+  if (!ts.isObjectLiteralExpression(object) || !object.properties.length || object.properties.length > 16 ||
+      object.properties.some(item => !ts.isMethodDeclaration(item) || !ts.isIdentifier(item.name) ||
+        item.modifiers?.length || item.asteriskToken || item.questionToken ||
+        ['__proto__', 'prototype', 'constructor'].includes(item.name.text)) ||
+      new Set(object.properties.map(item => item.name.text)).size !== object.properties.length) return;
   let initializer = object;
   const call = object.parent;
   if (ts.isCallExpression(call)) {
@@ -167,35 +177,59 @@ function methodStatement(context, method) {
   return statement;
 }
 
-function methodLookup(context, node, references) {
-  if (!ts.isPropertyAccessExpression(node) || node.questionDotToken ||
+function methodShape(context, method, references) {
+  const body = method.body;
+  if (!body || body.statements.length !== 2 || method.parameters.length !== 1) return;
+  const [binding, returned] = body.statements;
+  if (!ts.isReturnStatement(returned) || !returned.expression ||
+      !ts.isCallExpression(returned.expression)) return;
+  const call = returned.expression;
+  const node = call.arguments[0];
+  if (!node || call.questionDotToken || call.arguments.some(ts.isSpreadElement) ||
+      !ts.isPropertyAccessExpression(node) || node.questionDotToken ||
       !ts.isIdentifier(node.expression)) return;
-  const call = node.parent;
-  if (!ts.isCallExpression(call) || call.questionDotToken || call.arguments[0] !== node ||
-      call.arguments.some(ts.isSpreadElement) || !ts.isReturnStatement(call.parent) ||
-      call.parent.expression !== call || !ts.isBlock(call.parent.parent)) return;
-  const body = call.parent.parent;
-  const method = body.parent;
-  if (!ts.isMethodDeclaration(method) || method.body !== body || body.statements.length !== 2 ||
-      body.statements[1] !== call.parent || method.parameters.length !== 1) return;
-  const statement = methodStatement(context, method);
-  if (!statement) return;
   const parameter = method.parameters[0];
   if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken ||
-      parameter.questionToken) return;
-  const binding = body.statements[0];
-  if (!ts.isVariableStatement(binding) || binding.modifiers?.length ||
+      parameter.questionToken || !ts.isVariableStatement(binding) || binding.modifiers?.length ||
       !(binding.declarationList.flags & ts.NodeFlags.Const) ||
       binding.declarationList.declarations.length !== 1) return;
   const variable = binding.declarationList.declarations[0];
   if (!ts.isIdentifier(variable.name) ||
       context.checker.getSymbolAtLocation(variable.name) !== context.checker.getSymbolAtLocation(node.expression) ||
       !singleUse(context, references, node.expression, variable.name)) return;
-  const lookup = helperLookup(context, variable.initializer, references, true);
-  if (!lookup || !lookup.guarded || lookup.field !== undefined ||
-      !ts.isIdentifier(lookup.key) ||
-      context.checker.getSymbolAtLocation(lookup.key) !== context.checker.getSymbolAtLocation(parameter.name) ||
-      !singleUse(context, references, lookup.key, parameter.name)) return;
+  const init = variable.initializer;
+  if (!init || !ts.isCallExpression(init) || init.questionDotToken ||
+      !ts.isIdentifier(init.expression) || ![1, 2].includes(init.arguments.length) ||
+      !ts.isIdentifier(init.arguments[0]) ||
+      context.checker.getSymbolAtLocation(init.arguments[0]) !== context.checker.getSymbolAtLocation(parameter.name) ||
+      !singleUse(context, references, init.arguments[0], parameter.name) ||
+      (init.arguments.length === 2 && !literal(init.arguments[1]))) return;
+  return { node, init };
+}
+
+function methodLookup(context, node, references, state) {
+  const call = node.parent;
+  if (!ts.isCallExpression(call) || call.arguments[0] !== node ||
+      !ts.isReturnStatement(call.parent) || !ts.isBlock(call.parent.parent)) return;
+  const method = call.parent.parent.parent;
+  if (!ts.isMethodDeclaration(method)) return;
+  const statement = methodStatement(context, method);
+  if (!statement) return;
+  const shapes = [];
+  for (const member of method.parent.properties) {
+    if (--state.remaining < 0) return;
+    const shape = methodShape(context, member, references);
+    if (!shape) return;
+    shapes.push(shape);
+  }
+  const current = shapes.find(shape => shape.node === node);
+  if (!current) return;
+  const helperSymbol = context.checker.getSymbolAtLocation(current.init.expression);
+  if (!helperSymbol || shapes.some(shape =>
+    context.checker.getSymbolAtLocation(shape.init.expression) !== helperSymbol)) return;
+  const uses = shapes.map(shape => shape.init.expression);
+  const lookup = helperLookup(context, current.init, references, true, uses);
+  if (!lookup || !lookup.guarded || lookup.field !== undefined) return;
   return { ...lookup, field: node.name.text, methodStatement: statement, openSelector: true };
 }
 
@@ -208,7 +242,7 @@ export function closedMapLiteral(context, node, state, referencesFor) {
   const references = referencesFor(context);
   if (!references) return;
   const lookup = topLevel ? directLookup(node) ?? helperLookup(context, node, references)
-    : methodLookup(context, node, references);
+    : methodLookup(context, node, references, state);
   if (!lookup) return;
   const { field, receiver, key, helper, guarded, purpose, purposeGuarded, openSelector } = lookup;
   const symbol = context.checker.getSymbolAtLocation(receiver);
