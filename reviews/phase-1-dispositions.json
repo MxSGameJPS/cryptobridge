@@ -72,7 +72,7 @@
       "id": "CB-03",
       "status": "partial",
       "probe": "FN-23–27; bounded JOSE builder and JWE tests",
-      "evidence": "The five original probes pass; unsigned JOSE, HMAC, curves, bounded protected headers and compound JWE algorithm domains have regression evidence. CI #1428 validated bounded JWE protected-header records with literal alg and enc, including closed local builders and conservative negative controls.",
+      "evidence": "The five original probes pass; unsigned JOSE, HMAC, curves, bounded protected headers and compound JWE algorithm domains have regression evidence. CI #1428 validated bounded JWE protected-header records with literal alg and enc, including closed local builders and conservative negative controls. CI #1430 validated bounded JWS protected-header attribution, exact JOSE identifier preservation and erased TypeScript header expressions.",
       "residual": "Open builders, dynamic headers and broader JOSE APIs are not comprehensively resolved.",
       "maintainerAcceptance": "pending"
     },
@@ -575,7 +575,14 @@
   },
   "pendingJwsProtectedHeader": {
     "finding": "CB-03",
+    "status": "validated",
+    "scope": "The same bounded literal protected-header normalization now applies to JWS signing builders (SignJWT, CompactSign and FlattenedSign). It preserves the exact JOSE algorithm identifier and recognizes a single-use local const record with a literal alg field, including a closed local builder. Erased TypeScript wrappers are checked using the existing eight-wrapper normalization limit; annotations alone cannot establish an algorithm. Existing JWE requirements for both literal alg and enc fields are unchanged. Mutable, escaped, captured, exported or ambiguous local records remain unresolved in the closed-builder path. Existing direct-chain attribution is retained. Fresh CI is required.",
+    "revision": "39e4391e69248240cc9bc85e41a6f9729dc559ad",
+    "runId": 48342896821
+  },
+  "pendingJoseReceiverNormalization": {
+    "finding": "CB-03",
     "status": "pending-ci",
-    "scope": "The same bounded literal protected-header normalization now applies to JWS signing builders (SignJWT, CompactSign and FlattenedSign). It preserves the exact JOSE algorithm identifier and recognizes a single-use local const record with a literal alg field, including a closed local builder. Erased TypeScript wrappers are checked using the existing eight-wrapper normalization limit; annotations alone cannot establish an algorithm. Existing JWE requirements for both literal alg and enc fields are unchanged. Mutable, escaped, captured, exported or ambiguous local records remain unresolved in the closed-builder path. Existing direct-chain attribution is retained. Fresh CI is required."
+    "scope": "The JOSE builder receiver walk now recognizes erased TypeScript expression wrappers (type assertions, as, non-null and satisfies) as well as parentheses. Each wrapper consumes one step of the existing eight-step chain budget. A shared predicate preserves the existing key-expression normalization rules. Only the underlying recognized constructor and bounded header can establish algorithm evidence; a cast of an unknown receiver cannot. Closed single-use builder, capture, escape and optional-call restrictions remain unchanged. The new regression covers direct and local JWS and JWE receivers, type-only assertions, escaped and captured builders, optional access and chain exhaustion. Fresh CI is required."
   }
 }

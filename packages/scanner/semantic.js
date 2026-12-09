@@ -236,7 +236,7 @@ function joseBuilderBinding(context, expression) {
   let claimSetter = false;
   let steps = 0;
   while (++steps <= 8) {
-    if (ts.isParenthesizedExpression(receiver)) {
+    if (erasedExpression(receiver)) {
       receiver = receiver.expression;
       continue;
     }
@@ -1236,12 +1236,16 @@ function destructuredKeyGeneration(context, key, role) {
   return declaration.initializer;
 }
 
+function erasedExpression(node) {
+  return ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ||
+    ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) ||
+    ts.isSatisfiesExpression(node);
+}
+
 function unwrapKeyExpression(key) {
   if (!key) return;
   let wrappers = 0;
-  while (ts.isParenthesizedExpression(key) || ts.isAsExpression(key) ||
-      ts.isTypeAssertionExpression(key) || ts.isNonNullExpression(key) ||
-      ts.isSatisfiesExpression(key)) {
+  while (erasedExpression(key)) {
     if (++wrappers > 8) return;
     key = key.expression;
   }

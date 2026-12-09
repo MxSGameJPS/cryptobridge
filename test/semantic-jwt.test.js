@@ -486,3 +486,44 @@ test('JOSE erased TypeScript wrappers preserve closed literal header evidence', 
   assert.equal(result.status, 'parsed');
   assert.deepEqual(result.operations.map(item => item.algorithm), ['P-384', 'AES-KW', 'AES-GCM', null]);
 });
+
+
+test('JOSE builder receiver normalization preserves only bounded underlying evidence', () => {
+  const source = "import { SignJWT, CompactEncrypt } from 'jose';\n";
+  const signing = "new SignJWT(p).setProtectedHeader({ alg: 'PS512' })";
+  const encrypting = "new CompactEncrypt(p).setProtectedHeader({ alg: 'A128KW', enc: 'A256GCM' })";
+  for (const body of [
+    "(" + signing + " as SignJWT).sign(k);",
+    "(<SignJWT>" + signing + ").sign(k);",
+    "(" + signing + "!).sign(k);",
+    "(" + signing + " satisfies SignJWT).sign(k);",
+    "const b = " + signing + "; (b as SignJWT).sign(k);",
+    "const b = (" + signing + " as SignJWT); b.sign(k);"
+  ]) {
+    const result = analyzeSource('auth.mts', source + body);
+    assert.equal(result.status, 'parsed', body);
+    assert.deepEqual(result.operations.map(item => [item.algorithm, item.parameters?.joseAlgorithm]), [['RSA', 'PS512']], body);
+  }
+  for (const body of [
+    "(" + encrypting + " as CompactEncrypt).encrypt(k);",
+    "const b = " + encrypting + "; (b!).encrypt(k);"
+  ]) {
+    const result = analyzeSource('auth.mts', source + body);
+    assert.equal(result.status, 'parsed', body);
+    assert.deepEqual(result.operations.map(item => [item.algorithm, item.purpose]), [
+      ['AES-KW', 'key-management'], ['AES-GCM', 'encryption']
+    ], body);
+  }
+  for (const body of [
+    "(dynamic as SignJWT).sign(k);",
+    "const b = dynamic as SignJWT; b.sign(k);",
+    "const b = " + signing + "; escape(b); (b as SignJWT).sign(k);",
+    "const b = " + signing + "; function f() { return (b as SignJWT).sign(k); }",
+    "(" + signing + " as SignJWT)?.sign(k);",
+    "(".repeat(9) + signing + ")".repeat(9) + ".sign(k);"
+  ]) {
+    const result = analyzeSource('auth.mts', source + body);
+    assert.equal(result.status, 'parsed', body);
+    assert.deepEqual(result.operations, [], body);
+  }
+});
