@@ -166,6 +166,28 @@ export async function checkFixedWidthEd25519(vectors) {
         row[name] = { status: 'failed', stage, error: error.name, message: error.message };
       }
     }
+    row.alternateFormats = {};
+    for (const [format, encoded] of [['raw', Uint8Array.from(vector.raw)], ['jwk', vector.jwk]]) {
+      let stage = 'import';
+      try {
+        const key = await subtle.importKey(format, encoded, 'Ed25519', true, ['verify']);
+        check(key.type === 'public' && key.algorithm.name === 'Ed25519' && key.extractable &&
+          key.usages.length === 1 && key.usages[0] === 'verify', 'Public key contract mismatch');
+        stage = 'raw export';
+        const raw = new Uint8Array(await subtle.exportKey('raw', key));
+        check(raw.length === vector.raw.length && raw.every((value, index) => value === vector.raw[index]), 'Raw key mismatch');
+        stage = 'SPKI export';
+        const exported = new Uint8Array(await subtle.exportKey('spki', key));
+        check(exported.length === spki.length && exported.every((value, index) => value === spki[index]), 'SPKI mismatch');
+        stage = 'verify';
+        check(await subtle.verify('Ed25519', key, signature, message) === true, 'Valid signature rejected');
+        stage = 'changed message';
+        check(await subtle.verify('Ed25519', key, signature, changed) === false, 'Changed message accepted');
+        row.alternateFormats[format] = { status: 'passed' };
+      } catch (error) {
+        row.alternateFormats[format] = { status: 'failed', stage, error: error.name, message: error.message };
+      }
+    }
     results.push(row);
   }
   return results;

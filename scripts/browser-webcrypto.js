@@ -26,8 +26,13 @@ const fixedVectors = fixed.vectors.map(row => {
   const message = Buffer.from(fixed.message, 'hex');
   const spki = Buffer.from(row.spki, 'hex');
   const signature = Buffer.from(row.signature, 'hex');
-  assert.equal(crypto.verify(null, message, crypto.createPublicKey({ key: spki, type: 'spki', format: 'der' }), signature), true);
-  return { id: row.id, message: [...message], spki: [...spki], signature: [...signature] };
+  const key = crypto.createPublicKey({ key: spki, type: 'spki', format: 'der' });
+  assert.equal(crypto.verify(null, message, key, signature), true);
+  const jwk = key.export({ format: 'jwk' });
+  const raw = Buffer.from(jwk.x, 'base64url');
+  assert.equal(raw.length, 32);
+  assert.deepEqual(raw, spki.subarray(12));
+  return { id: row.id, message: [...message], spki: [...spki], signature: [...signature], raw: [...raw], jwk };
 });
 const sampleCount = engine === 'webkit' ? 16 : 4;
 const routes = new Map([

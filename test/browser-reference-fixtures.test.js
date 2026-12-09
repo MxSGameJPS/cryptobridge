@@ -19,6 +19,16 @@ test('fixed-width browser Ed25519 vectors reproduce with native Node crypto', as
     assert.equal(spki.length, 44);
     assert.equal(signature.length, 64);
     assert.deepEqual(publicKey.export({ format: 'der', type: 'spki' }), spki);
+    const jwk = publicKey.export({ format: 'jwk' });
+    assert.deepEqual(Object.keys(jwk).sort(), ['crv', 'kty', 'x']);
+    assert.equal(jwk.crv, 'Ed25519');
+    assert.equal(jwk.kty, 'OKP');
+    const raw = Buffer.from(jwk.x, 'base64url');
+    assert.equal(raw.length, 32);
+    assert.deepEqual(raw, spki.subarray(12));
+    const imported = createPublicKey({ key: jwk, format: 'jwk' });
+    assert.deepEqual(imported.export({ format: 'der', type: 'spki' }), spki);
+    assert.equal(verify(null, message, imported, signature), true);
     assert.deepEqual(sign(null, message, privateKey), signature);
     assert.equal(verify(null, message, publicKey, signature), true);
     const changed = Buffer.from(message);
