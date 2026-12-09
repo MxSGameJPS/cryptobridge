@@ -144,8 +144,8 @@
       "id": "CB-12",
       "status": "partial",
       "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
-      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence.",
-      "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or positive unmodified upstream Bun graph support.",
+      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace.",
+      "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or a positive upstream reachable cryptographic path in Bun.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -589,10 +589,25 @@
   },
   "pendingBunNextAuthGraphReference": {
     "finding": "CB-12",
-    "status": "pending-ci",
+    "status": "validated",
     "scope": "A separate Bun reference uses the unmodified NextAuth integration fixture from oven-sh/bun revision 6bafe2602e9a24ad9072664115bc7fd195cf3211, directory test/js/third_party/next-auth/fixture. The original manifest and lockfile are checked against pinned Git blob identities and their SHA-256 digests are recorded. The test requires a nonempty partial flat graph, preserves jose 5.10.0 as package evidence and requires its trace to remain unreachable under the supported exact-version and peer-context restrictions. The root requests next-auth 5.0.0-beta.25; the existing resolver does not establish this prerelease or peer-dependent path. This is a positive graph-admission control and a negative cryptographic reachability control, not evidence of a reachable upstream cryptographic path or installed graph. No parser criteria are relaxed and no upstream software is installed or executed. Fresh CI is required.",
     "revision": "6bafe2602e9a24ad9072664115bc7fd195cf3211",
     "manifestBlob": "2246398a0891a0b2c42189ffda6c5721d29071d5",
-    "lockfileBlob": "a51bb49de197e8a17fc7ebd858ee1b48837bad62"
+    "lockfileBlob": "a51bb49de197e8a17fc7ebd858ee1b48837bad62",
+    "cryptobridgeRevision": "0215cbc7f411ceb9f6872230d658f4d8d39eaf1d",
+    "runId": 48374078246,
+    "jobId": 148553931935,
+    "manifestSha256": "4faeb50ef3ffdadee773cb4f84641d01e9d9cd6315caca2f22f734d62b068d15",
+    "lockfileSha256": "106011f8c7f83d1af4bd48059f09e430f659d99a7a632a678f5a1fa977a003f1",
+    "recordCount": 321,
+    "edgeCount": 25,
+    "unresolvedCount": 652,
+    "unsupportedCount": 131,
+    "joseReachable": false
+  },
+  "pendingResolvedCbomLocationCoverage": {
+    "finding": "CB-11",
+    "status": "pending-ci",
+    "scope": "Opt-in CBOM location evidence for resolved algorithm groups now includes the cryptobridge:location-coverage property with counts of input evidence rows with a valid line, file-only rows and omitted locations. These counts sum to the occurrence count before location deduplication. The existing omitted-location-count property remains compatible. The same property is emitted in native JSON and XML; default exports, asset identity, minimized MCP exports and candidate-group limits are unchanged. Regression and schema fixtures cover duplicates, invalid line values, invalid paths, deterministic ordering and loss of the new property in conversion. The pinned external converter remains unsupported. Fresh CI is required."
   }
 }

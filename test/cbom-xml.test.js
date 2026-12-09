@@ -51,3 +51,33 @@ test('CBOM JSON and XML omit unrepresentable locations without losing asset evid
   assert.equal(invalidOnly.components[0].evidence, undefined);
   assert.ok(invalidOnly.components[0].properties.some(item => item.name === 'cryptobridge:omitted-location-count' && item.value === '5'));
 });
+
+
+test('CBOM resolved groups account for location quality independently of unique sites', () => {
+  const input = report(Array(8).fill('SHA-256'));
+  const sites = [
+    ['src/a.js', 4], ['src/a.js', 4], ['src/a.js', undefined],
+    ['src/a.js', 0], ['src/b.js', 1.5], ['src/c.js', -1],
+    ['../private.js', 2], ['src/invalid-\uFFFE.js', 3]
+  ];
+  input.operations.forEach((operation, i) => Object.assign(operation, { file: sites[i][0], line: sites[i][1] }));
+  const options = { includeLocations: true };
+  const bom = toCbom(input, options);
+  const component = bom.components[0];
+  const properties = Object.fromEntries(component.properties.map(({ name, value }) => [name, value]));
+  assert.equal(properties['cryptobridge:occurrence-count'], '8');
+  assert.equal(properties['cryptobridge:omitted-location-count'], '2');
+  assert.deepEqual(JSON.parse(properties['cryptobridge:location-coverage']), { withLine: 2, fileOnly: 4, omitted: 2 });
+  assert.deepEqual(component.evidence.occurrences, [
+    { location: 'src/a.js' }, { location: 'src/a.js', line: 4 },
+    { location: 'src/b.js' }, { location: 'src/c.js' }
+  ]);
+  assert.deepEqual(toCbom({ ...input, operations: [...input.operations].reverse() }, options), bom);
+  const xml = toCbomXml(input, options);
+  assert.match(xml, /name="cryptobridge:location-coverage">\{&quot;withLine&quot;:2,&quot;fileOnly&quot;:4,&quot;omitted&quot;:2\}<\/property>/);
+  assert.doesNotMatch(xml, /private\.js|invalid-/);
+  const plain = toCbom(input);
+  assert.equal(plain.components[0]['bom-ref'], component['bom-ref']);
+  assert.ok(!plain.components[0].properties.some(item => item.name === 'cryptobridge:location-coverage'));
+  assert.equal(plain.components[0].evidence, undefined);
+});

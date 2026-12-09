@@ -52,6 +52,13 @@ test('external CBOM fixture includes grouped candidates, uncertainty and locatio
   const properties = Object.fromEntries(original.properties.map(({ name, value }) => [name, value]));
   const groups = JSON.parse(properties['cryptobridge:candidate-groups']);
   assert.equal(original.components.length, 22);
+  const resolved = original.components.find(item => item.name === 'SHA-256');
+  const locationCoverage = resolved.properties.find(item => item.name === 'cryptobridge:location-coverage');
+  assert.deepEqual(JSON.parse(locationCoverage.value), { withLine: 2, fileOnly: 1, omitted: 1 });
+  const lost = structuredClone(original);
+  const lostComponent = lost.components.find(item => item.name === 'SHA-256');
+  lostComponent.properties = lostComponent.properties.filter(item => item.name !== 'cryptobridge:location-coverage');
+  assert.throws(() => assertCbomRoundtrip(original, lost), /CBOM semantic content changed/);
   assert.equal(properties['cryptobridge:unresolved-operations'], '7');
   assert.equal(properties['cryptobridge:partial-alternative-operations'], '5');
   assert.deepEqual(JSON.parse(properties['cryptobridge:possible-algorithm-counts']),

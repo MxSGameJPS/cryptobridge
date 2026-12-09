@@ -45,13 +45,15 @@ function sortedOccurrences(values) {
 
 function occurrences(operations) {
   const seen = new Map();
-  let omitted = 0;
+  const coverage = { withLine: 0, fileOnly: 0, omitted: 0 };
   for (const operation of operations) {
     const occurrence = sourceOccurrence(operation);
-    if (occurrence) seen.set(JSON.stringify([occurrence.location, occurrence.line]), occurrence);
-    else omitted++;
+    if (occurrence) {
+      coverage[occurrence.line === undefined ? 'fileOnly' : 'withLine']++;
+      seen.set(JSON.stringify([occurrence.location, occurrence.line]), occurrence);
+    } else coverage.omitted++;
   }
-  return { locations: sortedOccurrences(seen.values()), omitted };
+  return { locations: sortedOccurrences(seen.values()), coverage };
 }
 
 export function toCbom(report, options = {}) {
@@ -169,8 +171,11 @@ export function toCbom(report, options = {}) {
       else if (name === 'RSA' && ['encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap'].includes(purpose)) primitive = 'pke';
     }
     const algorithmProperties = { ...(primitive ? { primitive } : {}), ...known };
-    const { locations, omitted } = options.includeLocations ? occurrences(operations) : { locations: [], omitted: 0 };
-    if (omitted) properties.push({ name: 'cryptobridge:omitted-location-count', value: String(omitted) });
+    const { locations, coverage: locationCoverage } = options.includeLocations ? occurrences(operations) : { locations: [] };
+    if (locationCoverage) {
+      properties.push({ name: 'cryptobridge:location-coverage', value: JSON.stringify(locationCoverage) });
+      if (locationCoverage.omitted) properties.push({ name: 'cryptobridge:omitted-location-count', value: String(locationCoverage.omitted) });
+    }
     return {
       type: 'cryptographic-asset',
       'bom-ref': 'crypto:' + createHash('sha256').update(key).digest('hex'),

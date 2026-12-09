@@ -15,6 +15,11 @@ operations.push(
   { file: 'src/b.js', line: 7, algorithm: 'RSA', confidence: 'static-call', purpose: 'key-generation', parameters: { modulusLength: 2048 } },
   { file: 'src/b.js', line: 8, algorithm: 'RSA', confidence: 'static-call', purpose: 'key-generation', parameters: { modulusLength: 3072 } }
 );
+operations.push(
+  { file: 'fixture.js', line: 1, algorithm: 'SHA-256', confidence: 'static-call' },
+  { file: 'fixture.js', algorithm: 'SHA-256', confidence: 'static-call' },
+  { file: '../private.js', line: 1, algorithm: 'SHA-256', confidence: 'static-call' }
+);
 const candidate = (file, line, purpose = 'signature', extra = {}) => ({
   file, line, algorithm: null, confidence: 'static-call', purpose,
   possibleAlgorithms: ['Ed25519', 'ML-DSA'], possibleAlgorithmsIncomplete: true, ...extra
