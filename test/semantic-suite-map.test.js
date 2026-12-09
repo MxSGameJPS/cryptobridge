@@ -455,3 +455,37 @@ test('BigInt declaration allowance rejects unknown operands, coercion, unsafe sh
     assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), prefix);
   }
 });
+
+const keyGuard = "function requireKey(key,suite,role) { if (!(key instanceof c.KeyObject) || key.type !== role || " +
+  "key.asymmetricKeyType !== suite.type || (suite.curve && key.asymmetricKeyDetails?.namedCurve !== suite.curve)) " +
+  "throw new Error('mismatch'); } ";
+const kemProvider = "export const provider = Object.freeze({ encapsulate(id,key) { const suite = pick(id,'kem'); " +
+  "requireKey(key,suite,'public'); return c.encapsulate(key); }, decapsulate(id,key,data) { const suite = pick(id,'kem'); " +
+  "requireKey(key,suite,'private'); return c.decapsulate(key,data); } });";
+
+test('guarded native KEM methods preserve suite family candidates without claiming key provenance', () => {
+  const operations = scanMethods(keyGuard + kemProvider);
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['ML-KEM'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('KEM guard recognition rejects weakened checks, role mismatches and escaped records', () => {
+  for (const body of [
+    keyGuard.replace('!== role','=== role') + kemProvider,
+    keyGuard.replace('c.KeyObject','OtherKey') + kemProvider,
+    keyGuard.replace('suite.type','suite.purpose') + kemProvider,
+    keyGuard.replace('throw new Error','return new Error') + kemProvider,
+    keyGuard.replace('suite.curve &&','suite.curve ||') + kemProvider,
+    keyGuard + kemProvider.replace("'public'", "'private'"),
+    keyGuard + kemProvider.replace("pick(id,'kem')", "pick(id,'signature')"),
+    keyGuard + kemProvider.replace('requireKey(key,suite,','requireKey(other,suite,'),
+    keyGuard + kemProvider.replace('return c.encapsulate(key);','unknown(suite); return c.encapsulate(key);'),
+    keyGuard + kemProvider.replace('return c.decapsulate(key,data);','return c.decapsulate(key,key);'),
+    keyGuard + kemProvider + ' unknown(requireKey);'
+  ]) {
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});

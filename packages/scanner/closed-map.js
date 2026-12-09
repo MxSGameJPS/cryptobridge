@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { checkedKeyHelper, nativeNamespaceMember } from './closed-key-guard.js';
 
 function literal(node) {
   return node && ts.isStringLiteral(node) && node.text.length <= 128 ? node.text : undefined;
@@ -254,7 +255,47 @@ function curveOptionUses(context, declaration, call, references, fieldNode) {
   return uses;
 }
 
+function kemMethodShape(context, method, references) {
+  const statements = method.body?.statements;
+  if (!statements || statements.length !== 3 || method.parameters.some(p => !ts.isIdentifier(p.name) ||
+      p.initializer || p.dotDotDotToken || p.questionToken)) return;
+  const [binding, validation, returned] = statements;
+  if (!ts.isReturnStatement(returned) || !returned.expression ||
+      !ts.isCallExpression(returned.expression) || returned.expression.questionDotToken ||
+      returned.expression.arguments.some(ts.isSpreadElement) || !ts.isExpressionStatement(validation)) return;
+  const call = returned.expression;
+  const native = nativeNamespaceMember(context, call.expression);
+  if (!['encapsulate', 'decapsulate'].includes(native)) return;
+  const arity = native === 'encapsulate' ? 1 : 2;
+  const role = native === 'encapsulate' ? 'public' : 'private';
+  if (call.arguments.length !== arity || method.parameters.length !== arity + 1) return;
+  const names = method.parameters.map(p => p.name);
+  if (new Set(names.map(p => p.text)).size !== names.length) return;
+  const variable = constBinding(binding);
+  const init = variable?.initializer;
+  const guard = validation.expression;
+  if (!init || !ts.isCallExpression(init) || init.questionDotToken || !ts.isIdentifier(init.expression) ||
+      init.arguments.length !== 2 || literal(init.arguments[1]) !== 'kem' ||
+      !ts.isIdentifier(init.arguments[0]) || !singleUse(context, references, init.arguments[0], names[0]) ||
+      context.checker.getSymbolAtLocation(init.arguments[0]) !== context.checker.getSymbolAtLocation(names[0]) ||
+      !ts.isCallExpression(guard) || literal(guard.arguments[2]) !== role) return;
+  const helper = checkedKeyHelper(context, guard, references);
+  if (!helper || !ts.isIdentifier(guard.arguments[0]) || !ts.isIdentifier(guard.arguments[1]) ||
+      !ts.isIdentifier(call.arguments[0]) ||
+      context.checker.getSymbolAtLocation(guard.arguments[0]) !== context.checker.getSymbolAtLocation(names[1]) ||
+      context.checker.getSymbolAtLocation(call.arguments[0]) !== context.checker.getSymbolAtLocation(names[1]) ||
+      context.checker.getSymbolAtLocation(guard.arguments[1]) !== context.checker.getSymbolAtLocation(variable.name) ||
+      !exactUses(context, references, names[1], [guard.arguments[0], call.arguments[0]]) ||
+      !singleUse(context, references, guard.arguments[1], variable.name)) return;
+  if (arity === 2 && (!ts.isIdentifier(call.arguments[1]) ||
+      context.checker.getSymbolAtLocation(call.arguments[1]) !== context.checker.getSymbolAtLocation(names[2]) ||
+      !singleUse(context, references, call.arguments[1], names[2]))) return;
+  return { node: call.arguments[0], field: 'type', init, keyMethod: native, keyHelper: helper, keyUse: guard.expression };
+}
+
 function methodShape(context, method, references) {
+  const kem = kemMethodShape(context, method, references);
+  if (kem) return kem;
   const body = method.body;
   if (!body || ![2, 3].includes(body.statements.length) || !method.parameters.length || method.parameters.length > 8 ||
       method.parameters.some(item => !ts.isIdentifier(item.name) || item.initializer ||
@@ -331,6 +372,11 @@ function methodLookup(context, node, references, state) {
   }
   const current = shapes.find(shape => shape.node === node);
   if (!current) return;
+  const keyShapes = shapes.filter(shape => shape.keyHelper);
+  for (const helper of new Set(keyShapes.map(shape => shape.keyHelper))) {
+    const keyUses = keyShapes.filter(shape => shape.keyHelper === helper).map(shape => shape.keyUse);
+    if (!exactUses(context, references, helper.name, keyUses)) return;
+  }
   const helperSymbol = context.checker.getSymbolAtLocation(current.init.expression);
   if (!helperSymbol || shapes.some(shape =>
     context.checker.getSymbolAtLocation(shape.init.expression) !== helperSymbol)) return;
@@ -340,7 +386,7 @@ function methodLookup(context, node, references, state) {
   if (metadataUses.some(use => context.checker.getSymbolAtLocation(use) !==
       context.checker.getSymbolAtLocation(lookup.receiver))) return;
   return { ...lookup, field: current.field, methodStatement: statement, openSelector: true,
-    metadataUses, curveOptions: current.curveOptions };
+    metadataUses, curveOptions: current.curveOptions, keyMethod: current.keyMethod };
 }
 
 function boundedBigInt(node) {
@@ -388,7 +434,7 @@ function suiteTypeWithCurve(fields, value) {
   return ['prime256v1', 'secp256r1', 'secp384r1', 'secp521r1'].includes(curve) ? curve : undefined;
 }
 
-export function closedMapLiteral(context, node, state, referencesFor, nativeGeneration = false) {
+export function closedMapLiteral(context, node, state, referencesFor, nativeGeneration = false, keyMethod) {
   const parent = node.parent;
   if (!ts.isCallExpression(parent) || parent.questionDotToken || !parent.arguments.includes(node) ||
       parent.arguments.some(ts.isSpreadElement) || !ts.isExternalModule(context.parsed)) return;
@@ -398,7 +444,7 @@ export function closedMapLiteral(context, node, state, referencesFor, nativeGene
   if (!references) return;
   const lookup = topLevel ? directLookup(node) ?? helperLookup(context, node, references)
     : methodLookup(context, node, references, state);
-  if (!lookup || (lookup.curveOptions && !nativeGeneration)) return;
+  if (!lookup || (lookup.curveOptions && !nativeGeneration) || lookup.keyMethod !== keyMethod) return;
   const { field, receiver, key, helper, guarded, purpose, purposeGuarded, openSelector } = lookup;
   const symbol = context.checker.getSymbolAtLocation(receiver);
   const declaration = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
@@ -443,7 +489,9 @@ export function closedMapLiteral(context, node, state, referencesFor, nativeGene
       }
       const value = fields.get(field);
       if (typeof value !== 'string') return;
-      values.set(key, lookup.curveOptions ? suiteTypeWithCurve(fields, value) : value);
+      const candidate = lookup.curveOptions ? suiteTypeWithCurve(fields, value) : value;
+      values.set(key, keyMethod && (!/^ml-kem-(?:512|768|1024)$/.test(candidate ?? '') || fields.get('curve'))
+        ? undefined : candidate);
     } else {
       const value = field === undefined ? literal(entry.elements[1]) : recordField(entry.elements[1], field);
       if (value === undefined || (guarded && field === undefined && value.length === 0)) return;

@@ -1492,6 +1492,8 @@ function generatedKeyEvidence(context, binding, call) {
     const role = encapsulating ? 'publicKey' : 'privateKey';
     const type = generatedKeyType(context, args[0], role, true, 3, true, undefined, sources, true);
     if (type?.startsWith('ml-kem-')) return evidenceFor(type);
+    const candidates = closedMapLiteral(context, args[0], evidenceState(), recordReferences, false, binding.method);
+    if (candidates?.alternatives) return algorithmEvidence(candidates);
   }
 }
 
