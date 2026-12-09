@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { checkedBytesHelper, checkedKeyHelper, nativeAvailabilityGuard, nativeNamespaceMember, readOnlySignatureHelper } from './closed-key-guard.js';
+import { checkedBytesHelper, checkedKeyHasCurve, checkedKeyHelper, identitySignatureHelper, nativeAvailabilityGuard, nativeNamespaceMember, readOnlySignatureHelper } from './closed-key-guard.js';
 
 function literal(node) {
   return node && ts.isStringLiteral(node) && node.text.length <= 128 ? node.text : undefined;
@@ -303,6 +303,74 @@ function kemMethodShape(context, method, references) {
   return { node: call.arguments[0], field: 'type', init, keyMethod: native, keyHelper: helper, keyUse: guard.expression };
 }
 
+function sameIdentifier(context, node, declaration) {
+  return !!node && ts.isIdentifier(node) &&
+    context.checker.getSymbolAtLocation(node) === context.checker.getSymbolAtLocation(declaration);
+}
+
+function signatureKeyUse(context, argument, key, ec, references, suite, options) {
+  if (sameIdentifier(context, argument, key)) return argument;
+  if (ec && ts.isObjectLiteralExpression(argument) && argument.properties.length === 2) {
+    const [keyProperty, encoding] = argument.properties;
+    if (ts.isPropertyAssignment(keyProperty) && ts.isIdentifier(keyProperty.name) &&
+        keyProperty.name.text === 'key' && sameIdentifier(context, keyProperty.initializer, key) &&
+        ts.isShorthandPropertyAssignment(encoding) && encoding.name.text === 'dsaEncoding' &&
+        !encoding.objectAssignmentInitializer) return keyProperty.initializer;
+  }
+  if (!ec && ts.isCallExpression(argument) && argument.arguments.length === 3 &&
+      sameIdentifier(context, argument.arguments[0], suite) &&
+      sameIdentifier(context, argument.arguments[1], key) &&
+      sameIdentifier(context, argument.arguments[2], options) &&
+      identitySignatureHelper(context, argument, references)) return argument.arguments[1];
+}
+
+function signatureSites(context, method, references, names, variable, guard, keyHelper, native, digestNodes) {
+  const statements = method.body.statements;
+  const verifying = native === 'verify';
+  const ecIndex = verifying ? 4 : 3;
+  if (statements.length !== ecIndex + 2 || digestNodes.length !== 2 ||
+      !checkedKeyHasCurve(context, keyHelper)) return [];
+  for (let i = 2; i < ecIndex; i++) {
+    const statement = statements[i];
+    if (!ts.isExpressionStatement(statement) ||
+        !checkedBytesHelper(context, statement.expression, references) ||
+        !sameIdentifier(context, statement.expression.arguments[0], names[i])) return [];
+  }
+  const branch = statements[ecIndex];
+  if (!ts.isIfStatement(branch) || branch.elseStatement ||
+      !ts.isBinaryExpression(branch.expression) ||
+      branch.expression.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken ||
+      !ts.isPropertyAccessExpression(branch.expression.left) || branch.expression.left.questionDotToken ||
+      branch.expression.left.name.text !== 'type' ||
+      !sameIdentifier(context, branch.expression.left.expression, variable.name) ||
+      literal(branch.expression.right) !== 'ec') return [];
+  const ecStatements = ts.isBlock(branch.thenStatement) ? branch.thenStatement.statements : [branch.thenStatement];
+  if (!ecStatements.length || ecStatements.length > 8 ||
+      !ts.isReturnStatement(ecStatements[ecStatements.length - 1]) ||
+      ecStatements.some(item => !ts.isVariableStatement(item) && !ts.isIfStatement(item) && !ts.isReturnStatement(item))) return [];
+  const final = statements[statements.length - 1];
+  if (!ts.isReturnStatement(final) || !final.expression || !ts.isCallExpression(final.expression)) return [];
+  const tail = digestNodes.find(node => node.parent === final.expression);
+  const head = digestNodes.find(node => node !== tail);
+  if (!tail || !head) return [];
+  const ecCall = head.parent;
+  const ecReturn = ecStatements[ecStatements.length - 1];
+  const local = ecStatements.find(item => constBinding(item)?.initializer === ecCall);
+  if (ecReturn.expression !== ecCall && (!local || verifying)) return [];
+  const keyUses = [guard.arguments[0]];
+  for (const [node, ec] of [[head, true], [tail, false]]) {
+    const call = node.parent;
+    if (!sameIdentifier(context, call.arguments[1], names[2]) ||
+        (verifying && !sameIdentifier(context, call.arguments[3], names[3]))) return [];
+    const use = signatureKeyUse(context, call.arguments[2], names[1], ec, references,
+      variable.name, names[names.length - 1]);
+    if (!use) return [];
+    keyUses.push(use);
+  }
+  if (!exactUses(context, references, names[1], keyUses)) return [];
+  return [{ node: head, signatureBranch: 'ec' }, { node: tail, signatureBranch: 'non-ec' }];
+}
+
 function signatureSibling(context, method, references) {
   const statements = method.body?.statements;
   if (!statements || statements.length < 3 || statements.length > 8 ||
@@ -327,7 +395,7 @@ function signatureSibling(context, method, references) {
       context.checker.getSymbolAtLocation(guard.arguments[1]) !== context.checker.getSymbolAtLocation(variable.name)) return;
   const refs = references.get(context.checker.getSymbolAtLocation(variable.name));
   if (!refs || refs.length > 16 || !refs.includes(variable.name) || !refs.includes(guard.arguments[1])) return;
-  let nativeCalls = 0;
+  const digestNodes = [];
   for (const ref of refs) {
     if (ref === variable.name || ref === guard.arguments[1]) continue;
     if (ref.getStart() <= guard.getEnd()) return;
@@ -341,7 +409,7 @@ function signatureSibling(context, method, references) {
           !parent.questionDotToken && !parent.arguments.some(ts.isSpreadElement) &&
           nativeNamespaceMember(context, parent.expression) === native &&
           parent.arguments.length === (native === 'sign' ? 3 : 4)) {
-        nativeCalls++;
+        digestNodes.push(use);
         continue;
       }
       return;
@@ -350,8 +418,9 @@ function signatureSibling(context, method, references) {
         readOnlySignatureHelper(context, use, references)) continue;
     return;
   }
-  if (!nativeCalls) return;
-  return { init, keyHelper, keyUse: guard.expression };
+  if (!digestNodes.length) return;
+  return { init, keyHelper, keyUse: guard.expression, keyMethod: native, field: 'type',
+    signatureSites: signatureSites(context, method, references, names, variable, guard, keyHelper, native, digestNodes) };
 }
 
 function methodShape(context, method, references) {
@@ -412,10 +481,9 @@ function methodShape(context, method, references) {
 
 function methodLookup(context, node, references, state) {
   const call = node.parent;
-  if (!ts.isCallExpression(call) || call.arguments[0] !== node ||
-      !ts.isReturnStatement(call.parent) || !ts.isBlock(call.parent.parent)) return;
-  const method = call.parent.parent.parent;
-  if (!ts.isMethodDeclaration(method)) return;
+  if (!ts.isCallExpression(call) || call.arguments[0] !== node) return;
+  const method = ts.findAncestor(call, ts.isMethodDeclaration);
+  if (!method) return;
   const statement = methodStatement(context, method);
   if (!statement) return;
   const shapes = [];
@@ -433,8 +501,9 @@ function methodLookup(context, node, references, state) {
     if (!shape) return;
     shapes.push(shape);
   }
-  const current = shapes.find(shape => shape.node === node);
+  const current = shapes.find(shape => shape.node === node || shape.signatureSites?.some(site => site.node === node));
   if (!current) return;
+  const signatureBranch = current.signatureSites?.find(site => site.node === node)?.signatureBranch;
   const keyShapes = shapes.filter(shape => shape.keyHelper);
   for (const helper of new Set(keyShapes.map(shape => shape.keyHelper))) {
     const keyUses = keyShapes.filter(shape => shape.keyHelper === helper).map(shape => shape.keyUse);
@@ -449,7 +518,7 @@ function methodLookup(context, node, references, state) {
   if (metadataUses.some(use => context.checker.getSymbolAtLocation(use) !==
       context.checker.getSymbolAtLocation(lookup.receiver))) return;
   return { ...lookup, field: current.field, methodStatement: statement, openSelector: true,
-    metadataUses, curveOptions: current.curveOptions, keyMethod: current.keyMethod };
+    metadataUses, curveOptions: current.curveOptions, keyMethod: current.keyMethod, signatureBranch };
 }
 
 function boundedBigInt(node) {
@@ -502,7 +571,7 @@ export function closedMapLiteral(context, node, state, referencesFor, nativeGene
   if (!ts.isCallExpression(parent) || parent.questionDotToken || !parent.arguments.includes(node) ||
       parent.arguments.some(ts.isSpreadElement) || !ts.isExternalModule(context.parsed)) return;
   const topLevel = ts.isExpressionStatement(parent.parent) && parent.parent.parent === context.parsed;
-  if (!topLevel && !ts.isReturnStatement(parent.parent)) return;
+  if (!topLevel && !ts.isReturnStatement(parent.parent) && !['sign', 'verify'].includes(keyMethod)) return;
   const references = referencesFor(context);
   if (!references) return;
   const lookup = topLevel ? directLookup(node) ?? helperLookup(context, node, references)
@@ -552,9 +621,17 @@ export function closedMapLiteral(context, node, state, referencesFor, nativeGene
       }
       const value = fields.get(field);
       if (typeof value !== 'string') return;
-      const candidate = lookup.curveOptions ? suiteTypeWithCurve(fields, value) : value;
-      values.set(key, keyMethod && (!/^ml-kem-(?:512|768|1024)$/.test(candidate ?? '') || fields.get('curve'))
-        ? undefined : candidate);
+      if (lookup.signatureBranch) {
+        const digest = fields.get('digest');
+        const candidate = lookup.signatureBranch === 'ec'
+          ? value === 'ec' && ['sha256', 'sha384', 'sha512'].includes(digest) ? suiteTypeWithCurve(fields, value) : undefined
+          : digest === null && !fields.get('curve') && /^(?:ed25519|ml-dsa-(?:44|65|87))$/.test(value) ? value : undefined;
+        values.set(key, candidate);
+      } else {
+        const candidate = lookup.curveOptions ? suiteTypeWithCurve(fields, value) : value;
+        values.set(key, keyMethod && (!/^ml-kem-(?:512|768|1024)$/.test(candidate ?? '') || fields.get('curve'))
+          ? undefined : candidate);
+      }
     } else {
       const value = field === undefined ? literal(entry.elements[1]) : recordField(entry.elements[1], field);
       if (value === undefined || (guarded && field === undefined && value.length === 0)) return;

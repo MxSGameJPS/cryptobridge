@@ -182,3 +182,50 @@ export function readOnlySignatureHelper(context, call, references) {
     comparison.parent.expression === comparison &&
     throwsError(context, comparison.parent.thenStatement, 'Error');
 }
+
+export function checkedKeyHasCurve(context, fn) {
+  const guard = fn.body.statements[0];
+  const chain = binary(guard.expression, ts.SyntaxKind.BarBarToken);
+  return !!chain && !!curveComparison(context, chain.right, fn.parameters[0].name, fn.parameters[1].name);
+}
+
+export function identitySignatureHelper(context, call, references) {
+  const fn = directLocalHelper(context, call, references, 3);
+  if (!fn || !readOnlySignatureHelper(context, call, references)) return false;
+  const [suite, key, options] = fn.parameters.map(p => p.name);
+  const statements = fn.body.statements;
+  if (statements.length < 3 || statements.length > 8) return false;
+  const first = statements[0];
+  const condition = ts.isIfStatement(first) && !first.elseStatement &&
+    binary(first.expression, ts.SyntaxKind.EqualsEqualsEqualsToken);
+  if (!condition || !identifier(context, condition.left, options) ||
+      !unboundIdentifier(context, condition.right, 'undefined') ||
+      !ts.isReturnStatement(first.thenStatement) ||
+      !identifier(context, first.thenStatement.expression, key)) return false;
+  const second = statements[1];
+  const rejection = ts.isIfStatement(second) && !second.elseStatement &&
+    binary(second.expression, ts.SyntaxKind.ExclamationEqualsEqualsToken);
+  if (!rejection || !field(context, rejection.left, suite, 'type') ||
+      !ts.isStringLiteral(rejection.right) || rejection.right.text !== 'ml-dsa-65' ||
+      !throwsError(context, second.thenStatement, 'Error')) return false;
+  const last = statements[statements.length - 1];
+  if (!ts.isReturnStatement(last) || !last.expression || !ts.isObjectLiteralExpression(last.expression) ||
+      last.expression.properties.length !== 2) return false;
+  const [keyProperty, contextProperty] = last.expression.properties;
+  if (!ts.isShorthandPropertyAssignment(keyProperty) || keyProperty.name.text !== 'key' ||
+      keyProperty.objectAssignmentInitializer ||
+      context.checker.getShorthandAssignmentValueSymbol(keyProperty) !== context.checker.getSymbolAtLocation(key) ||
+      !ts.isShorthandPropertyAssignment(contextProperty) || contextProperty.name.text !== 'context' ||
+      contextProperty.objectAssignmentInitializer ||
+      context.checker.getShorthandAssignmentValueSymbol(contextProperty) !== context.checker.getSymbolAtLocation(options)) return false;
+  if (!exactReferences(context, references, key, [first.thenStatement.expression, keyProperty.name])) return false;
+  const pending = [...statements.slice(2, -1)];
+  let visited = 0;
+  while (pending.length) {
+    const node = pending.pop();
+    if (++visited > 256 || ts.isReturnStatement(node) || ts.isFunctionLike(node) ||
+        ts.isTryStatement(node) || ts.isWithStatement(node)) return false;
+    ts.forEachChild(node, child => { pending.push(child); });
+  }
+  return true;
+}

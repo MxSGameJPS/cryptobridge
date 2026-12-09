@@ -1465,7 +1465,10 @@ function generatedKeyEvidence(context, binding, call) {
   }
   if (['sign', 'verify'].includes(binding.method)) {
     const signing = binding.method === 'sign';
-    if (args.length !== (signing ? 3 : 4) || args[0].kind !== ts.SyntaxKind.NullKeyword) return;
+    if (args.length !== (signing ? 3 : 4)) return;
+    const candidates = closedMapLiteral(context, args[0], evidenceState(), recordReferences, false, binding.method);
+    if (candidates?.alternatives) return algorithmEvidence(candidates);
+    if (args[0].kind !== ts.SyntaxKind.NullKeyword) return;
     let key = unwrapKeyExpression(args[2]);
     if (!key) return;
     const candidate = unwrapKeyExpression(ts.isIdentifier(key) ? singleUseBuilder(context, key) : key);

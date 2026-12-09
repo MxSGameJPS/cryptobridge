@@ -549,3 +549,41 @@ test('signature sibling isolation rejects record mutation, escape and helper rea
     assert.ok(kem.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
   }
 });
+
+const branchKeyHelper = "function signatureKey(suite,key,context) { if (context === undefined) return key; " +
+  "if (suite.type !== 'ml-dsa-65') throw new Error('context'); return {key,context}; } ";
+const signatureBranches = "export const provider = Object.freeze({ " +
+  "sign(id,key,message,context) { const suite = pick(id,'signature'); requireKey(key,suite,'private'); requireBytes(message); " +
+  "if (suite.type === 'ec') return c.sign(suite.digest,message,key); return c.sign(suite.digest,message,signatureKey(suite,key,context)); }, " +
+  "verify(id,key,message,signature,context) { const suite = pick(id,'signature'); requireKey(key,suite,'public'); requireBytes(message); requireBytes(signature); " +
+  "if (suite.type === 'ec') return c.verify(suite.digest,message,key,signature); return c.verify(suite.digest,message,signatureKey(suite,key,context),signature); } });";
+
+function scanSignatureBranches(body, table = curveTable) {
+  const result = analyzeSource('signature-branches.mjs', "import * as c from 'node:crypto';\n" +
+    table + purposeHelper + keyGuard + bytesGuard + body);
+  assert.equal(result.status, 'parsed');
+  assert.equal(result.operations.length, 4);
+  return result.operations;
+}
+
+test('guarded signature branches separate EC from null-digest native family candidates', () => {
+  const operations = scanSignatureBranches(branchKeyHelper + signatureBranches);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [
+    ['P-256'], ['Ed25519','ML-DSA'], ['P-256'], ['Ed25519','ML-DSA']
+  ]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('signature candidates reject different keys, helper substitution and unchecked flow', () => {
+  for (const body of [
+    branchKeyHelper + signatureBranches.replace('suite.digest,message,key','suite.digest,message,other'),
+    branchKeyHelper.replace('return key;', 'return other;') + signatureBranches,
+    branchKeyHelper.replace('return {key,context};', 'return {key:other,context};') + signatureBranches,
+    branchKeyHelper + signatureBranches.replace('requireBytes(message); ', ''),
+    branchKeyHelper + signatureBranches.replace('if (suite.type === \'ec\')', 'if (suite.type !== \'ec\')'),
+    branchKeyHelper + signatureBranches.replace('signatureKey(suite,key,context)', 'signatureKey(suite,other,context)')
+  ]) {
+    const operations = scanSignatureBranches(body);
+    assert.ok(operations.slice(0,2).every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});
