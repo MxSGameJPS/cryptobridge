@@ -18,10 +18,12 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/webkitgtk-evidence"
           mkdir -p "$out"
-          docker pull debian:13-slim
-          base="$(docker image inspect --format '{{index .RepoDigests 0}}' debian:13-slim)"
+          base="debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
           printf '%s\n' "$base" > "$out/base-image.txt"
-          docker build --build-arg BASE="$base" -f reference/browser/webkitgtk.Dockerfile -t cb-webkitgtk-reference .
+          docker build --build-arg REFERENCE_UID="$(id -u)" --build-arg REFERENCE_GID="$(id -g)" \
+            -f reference/browser/webkitgtk.Dockerfile -t cb-webkitgtk-reference reference/browser
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            cb-webkitgtk-reference sh -eu -c 'test "$(id -u)" -gt 0; test "$(id -un)" = reference; test -d "$HOME"; test -w "$HOME"; dbus-run-session -- true'
           docker run --rm --network none --cap-drop ALL cb-webkitgtk-reference dpkg-query -W > "$out/packages.txt"
       - name: Require native fixed-width and full interoperability evidence
         shell: bash
@@ -29,7 +31,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/webkitgtk-evidence"
           docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges \
-            --user "$(id -u):$(id -g)" -e HOME=/tmp -e GITHUB_SHA="$GITHUB_SHA" \
+            -e GITHUB_SHA="$GITHUB_SHA" \
             -v "$GITHUB_WORKSPACE:/checkout:ro" -v "$out:/evidence:rw" \
             cb-webkitgtk-reference dbus-run-session -- xvfb-run -a node /checkout/scripts/webkitgtk-reference.js /evidence/report.json
       - if: always()
