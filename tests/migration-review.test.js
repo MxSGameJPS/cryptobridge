@@ -106,3 +106,21 @@ test('noncanonical root lockfile evidence cannot be treated as confirmed invento
   }
   assert.deepEqual(migrationWorklist(report([base], { lockfilePackages: [] })), migrationWorklist(report()));
 });
+
+test('uncertain lockfile status independently requires path review even without warnings', () => {
+  for (const lockfiles of [null, {}, [null], [{ file: '', status: 'parsed' }],
+    ...['partial', 'unsupported', 'unreadable', 'unknown', undefined].map(status => [{ file: 'private.lock', status }])]) {
+    const r = report();
+    r.inventory.lockfiles = lockfiles;
+    const result = migrationWorklist(r);
+    assert.equal(result.review.state, 'investigation-required');
+    assert.ok(result.review.reasons.includes('lockfile-path-review-required'));
+    assert.equal(result.review.executionAuthorized, false);
+  }
+  for (const lockfiles of [[], [{ file: 'npm-shrinkwrap.json', status: 'parsed' },
+    { file: 'package-lock.json', status: 'superseded' }]]) {
+    const r = report();
+    r.inventory.lockfiles = lockfiles;
+    assert.equal(migrationWorklist(r).review.state, 'review-required');
+  }
+});

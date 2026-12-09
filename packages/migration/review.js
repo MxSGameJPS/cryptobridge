@@ -70,7 +70,13 @@ export function worklistReview({ operations, lexicalContexts, dependencies, cove
   if (dependencies.some(item => !item.usageDetected)) reasons.push('dependency-usage-unconfirmed');
   const rootLockfileEvidence = Object.hasOwn(report, 'lockfilePackages') &&
     (!Array.isArray(report.lockfilePackages) || report.lockfilePackages.length > 0);
-  if (rootLockfileEvidence || report.inventory?.lockfilePackages?.length) reasons.push('lockfile-path-review-required');
+  const lockfiles = report.inventory?.lockfiles;
+  const uncertainLockfiles = report.inventory != null && Object.hasOwn(report.inventory, 'lockfiles') &&
+    (!Array.isArray(lockfiles) || lockfiles.some(item => !item || typeof item.file !== 'string' ||
+      !item.file.trim() || !['parsed', 'superseded'].includes(item.status)));
+  if (rootLockfileEvidence || report.inventory?.lockfilePackages?.length || uncertainLockfiles) {
+    reasons.push('lockfile-path-review-required');
+  }
   if (typeof report.policyVersion !== 'string' || !report.policyVersion.trim()) reasons.push('missing-policy-version');
   return {
     schemaVersion: '1.0',

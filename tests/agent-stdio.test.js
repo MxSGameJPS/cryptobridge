@@ -894,13 +894,20 @@ test('real stdio preserves migration decision status and privacy across all prot
   const next = prepareMigrationReview(changed);
   const missingInventory = { ...report, inventory: {} };
   const missing = prepareMigrationReview(missingInventory);
+  const rootLockfile = { ...report, lockfilePackages: [{ name: 'private-lockfile-package', version: '1.2.3', file: 'yarn.lock' }] };
+  const rootPlan = prepareMigrationReview(rootLockfile);
+  const partialLockfile = { ...report, inventory: { ...report.inventory,
+    lockfiles: [{ file: 'private.lock', status: 'partial' }] } };
+  const partialPlan = prepareMigrationReview(partialLockfile);
   const cases = [
     ['current', report, worklist, snapshot, current, 'current'],
     ['legacy', report, worklist, snapshot, legacy, 'invalid'],
     ['forged', report, worklist, snapshot, { ...current, executionAuthorized: true }, 'invalid'],
     ['stale', changed, next.worklist, next.snapshot, current, 'stale'],
     ['absent', report, worklist, snapshot, undefined, 'not-provided'],
-    ['missing-inventory', missingInventory, missing.worklist, missing.snapshot, undefined, 'not-provided']
+    ['missing-inventory', missingInventory, missing.worklist, missing.snapshot, undefined, 'not-provided'],
+    ['root-lockfile', rootLockfile, rootPlan.worklist, rootPlan.snapshot, current, 'stale'],
+    ['partial-lockfile', partialLockfile, partialPlan.worklist, partialPlan.snapshot, current, 'stale']
   ];
   const args = ['--workspace', root];
   for (const [id, evidence, list, bound, record] of cases) {
@@ -928,13 +935,15 @@ test('real stdio preserves migration decision status and privacy across all prot
       const summary = decode(response);
       assert.deepEqual(summary, summarizeMigrationReview(evidence, list, bound, record));
       assert.equal(summary.status, 'available');
-      assert.equal(summary.reviewState, id === 'missing-inventory' ? 'investigation-required' : 'review-required');
+      const lockfileInvestigation = ['root-lockfile', 'partial-lockfile'].includes(id);
+      assert.equal(summary.reviewState, id === 'missing-inventory' || lockfileInvestigation ? 'investigation-required' : 'review-required');
+      assert.equal(summary.reasons.includes('lockfile-path-review-required'), lockfileInvestigation);
       assert.equal(summary.reasons.includes('missing-dependency-inventory'), id === 'missing-inventory');
       assert.equal(summary.decisionStatus, status);
       assert.equal(summary.approvalRequired, true);
       assert.equal(summary.executionAuthorized, false);
     }
-    for (const privateValue of [root, 'private-marker.js', 'private-reviewer', '2026-01-01T00:00:00.000Z',
+    for (const privateValue of [root, 'private-marker.js', 'private-lockfile-package', 'private.lock', 'yarn.lock', 'private-reviewer', '2026-01-01T00:00:00.000Z',
       report.scannerBuild, current.recordSha256, legacy.recordSha256, snapshot.evidenceSha256,
       snapshot.worklistSha256, next.snapshot.evidenceSha256, ...artifacts.flatMap(item => [item.id, item.sha256])]) {
       assert.equal(result.stdout.includes(privateValue), false, privateValue);

@@ -192,3 +192,23 @@ test('root lockfile evidence invalidates a prior recommendation and requires inv
   r.lockfilePackages[0].version = '2.0.0';
   assert.equal(assess(prepare(r), deferred).status, 'stale');
 });
+
+test('lockfile status cannot be concealed by omitting its warning', () => {
+  const r = report();
+  r.inventory.lockfiles = [{ file: 'private.lock', status: 'parsed' }];
+  const prior = prepare(r);
+  const recommendation = record(prior);
+  const changed = structuredClone(r);
+  changed.inventory.lockfiles[0].status = 'partial';
+  const next = prepare(changed);
+  assert.equal(assess(next, recommendation).status, 'stale');
+  assert.throws(() => record(next), /recommendation requires/);
+  const deferred = record(next, { ...input(), decision: 'defer', artifacts: [] });
+  const summary = summarizeMigrationReview(changed, next.worklist, next.snapshot, deferred);
+  assert.equal(summary.status, 'available');
+  assert.equal(summary.reviewState, 'investigation-required');
+  assert.equal(summary.decisionStatus, 'current');
+  assert.ok(summary.reasons.includes('lockfile-path-review-required'));
+  assert.equal(summary.executionAuthorized, false);
+  assert.ok(!JSON.stringify(summary).includes('private.lock'));
+});
