@@ -120,7 +120,7 @@
       "id": "CB-09",
       "status": "partial",
       "probe": "B-01–09; native signature and browser references",
-      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts. WebKitGTK research #2 and mandatory CI #1394 passed 8192 native generations in total, with all fixed-width vectors; CI #1394 passed 28 full samples and 56 browser-to-Node verifications. CI #1415 verified primitive boolean Web Crypto verification contracts and bounded capability diagnostics.",
+      "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts. WebKitGTK research #2 and mandatory CI #1394 passed 8192 native generations in total, with all fixed-width vectors; CI #1394 passed 28 full samples and 56 browser-to-Node verifications. CI #1415 verified primitive boolean Web Crypto verification contracts and bounded capability diagnostics. CI #1443 validated indexed authorization capture before provider inspection and single-read provider metadata.",
       "residual": "The leading-zero defect is resolved in the tested WebKitGTK 2.54.3 reference, not in all WebKit or Safari builds. Trusted custom providers, Node key extractability, lifecycle and hybrid protocols remain limitations; no universal provider guarantee.",
       "maintainerAcceptance": "pending"
     },
@@ -663,7 +663,16 @@
   },
   "pendingBridgeAuthorizationSnapshot": {
     "finding": "CB-09",
+    "status": "validated",
+    "scope": "Capture indexed allowlist entries before provider inspection and read provider identity and indexed suite metadata once. Sparse arrays are rejected; custom iterators cannot replace authorized entries. Provider code remains trusted. CI #1443 validated both regressions; post-integration Runtime packaging remains pending.",
+    "revision": "445a856c22fd5c90ec55f7c83f3ca2d048a12fc3",
+    "runId": 48388782874,
+    "node24JobId": 148606477960,
+    "node22JobId": 148606478012
+  },
+  "pendingGuardianDuplicateProperties": {
+    "finding": "CB-10",
     "status": "pending-ci",
-    "scope": "Capture indexed allowlist entries before provider inspection and read provider identity and indexed suite metadata once. Sparse arrays are rejected; custom iterators cannot replace authorized entries. Provider code remains trusted. Fresh CI and Runtime packaging checks required."
+    "scope": "Reject duplicate JSON object member names, including equivalent Unicode escapes, and bound nesting at 64 using the pinned TypeScript scanner after strict JSON parsing. Preserve rule precedence and source hash. Fresh CI required."
   }
 }

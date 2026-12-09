@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import ts from 'typescript';
 import { readSource } from '../core/read-source.js';
 import { policy } from './index.js';
 
@@ -17,6 +18,28 @@ function family(name) {
     !['constructor', 'prototype', '__proto__'].includes(name);
 }
 
+function rejectDuplicateProperties(source) {
+  const kinds = ts.SyntaxKind;
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, source);
+  const stack = [];
+  let previousString;
+  for (let kind = scanner.scan(); kind !== kinds.EndOfFileToken; kind = scanner.scan()) {
+    if (kind === kinds.OpenBraceToken || kind === kinds.OpenBracketToken) {
+      if (stack.length >= 64) throw new Error('Policy nesting limit exceeded');
+      stack.push(kind === kinds.OpenBraceToken ? new Set() : null);
+    } else if (kind === kinds.CloseBraceToken || kind === kinds.CloseBracketToken) {
+      stack.pop();
+    } else if (kind === kinds.ColonToken) {
+      const names = stack.at(-1);
+      if (!names || previousString === undefined) throw new Error('Invalid policy property');
+      const name = JSON.parse(previousString);
+      if (names.has(name)) throw new Error('Duplicate policy property');
+      names.add(name);
+    }
+    previousString = kind === kinds.StringLiteral ? scanner.getTokenText() : undefined;
+  }
+}
+
 export async function loadPolicy(path) {
   return parsePolicySource(await readSource(path, 64 * 1024));
 }
@@ -26,6 +49,7 @@ export function parsePolicySource(source) {
     throw new Error('Invalid policy source');
   }
   const input = JSON.parse(source);
+  rejectDuplicateProperties(source);
   if (!input || Array.isArray(input) || typeof input !== 'object' ||
       !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families'].includes(key)) ||
       typeof input.version !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(input.version) ||

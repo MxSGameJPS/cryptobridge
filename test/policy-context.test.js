@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evaluate, policy } from '../packages/policy/index.js';
-import { loadPolicy, blockedOperations } from '../packages/policy/custom.js';
+import { loadPolicy, blockedOperations, parsePolicySource } from '../packages/policy/custom.js';
 import { analyzeSource } from '../packages/scanner/semantic.js';
 import { migrationWorklist } from '../packages/migration/evidence.js';
 
@@ -124,4 +124,21 @@ test('Guardian does not coerce unresolved null into a custom family named null',
     assert.deepEqual(candidate.possibleAlgorithmStatuses, [{ algorithm: 'null', status: 'blocked', risk: 'high' }]);
     assert.deepEqual(blockedOperations([unresolved, known, candidate]), [known]);
   });
+});
+
+test('Guardian rejects duplicate JSON properties before accepting policy semantics', () => {
+  for (const source of [
+    '{"version":"first","version":"second","statuses":{}}',
+    '{"version":"fixture","statuses":{},"statuses":{"MD5":"blocked"}}',
+    '{"version":"fixture","statuses":{"MD5":"blocked","MD5":"review"}}',
+    '{"version":"fixture","statuses":{"MD5":"blocked","\\u004dD5":"review"}}',
+    '{"version":"fixture","statuses":{},"risks":{"MD5":"high","MD5":"unknown"}}',
+    '{"version":"fixture","statuses":{},"rules":[{"algorithm":"MD5","purpose":"hash","status":"blocked","status":"review"}]}'
+  ]) assert.throws(() => parsePolicySource(source), /Duplicate policy property/);
+  const valid = parsePolicySource('{"version":"fixture","statuses":{"\\u004dD5":"blocked"},"rules":[{"algorithm":"MD5","purpose":"hash","status":"review"},{"algorithm":"MD5","purpose":"signature","status":"blocked"}]}');
+  assert.equal(valid.statuses.MD5, 'blocked');
+  assert.equal(valid.rules.filter(rule => rule.algorithm === 'MD5').length, 2);
+  assert.equal(valid.rules.filter(rule => rule.algorithm === 'SHA-1').length, 4);
+  assert.throws(() => parsePolicySource('{"version":"fixture","statuses":{},}'), SyntaxError);
+  assert.throws(() => parsePolicySource('{"version":"fixture","statuses":{},"rules":' + '['.repeat(65) + '0' + ']'.repeat(65) + '}'), /nesting limit/);
 });
