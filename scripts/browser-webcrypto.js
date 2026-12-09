@@ -4,12 +4,17 @@ import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { release } from 'node:os';
+import { browserReferenceIdentity } from '../reference/browser/identity.js';
 import { classifyFixedWidth } from '../reference/browser/outcomes.js';
 
 const [engine, packageEntry, output] = process.argv.slice(2);
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine) && packageEntry && output,
   'Usage: node scripts/browser-webcrypto.js <engine> <playwright-core entry> <report path>');
-const playwright = await import(pathToFileURL(resolve(packageEntry)).href);
+const entryUrl = pathToFileURL(resolve(packageEntry));
+const playwright = await import(entryUrl.href);
+const installedPackage = JSON.parse(await readFile(new URL('./package.json', entryUrl), 'utf8'));
+const browserManifest = JSON.parse(await readFile(new URL('./browsers.json', entryUrl), 'utf8'));
 const suites = [
   ['ed25519', 'ed25519', { name: 'Ed25519' }, null],
   ['ecdsa-p256-sha256', 'ec', { name: 'ECDSA', namedCurve: 'P-256' }, 'sha256']
@@ -51,7 +56,9 @@ const server = createServer((req, res) => {
 });
 let browser;
 const report = { engine, node: process.version, platform: process.platform,
-  revision: process.env.GITHUB_SHA ?? null, fixtures, status: 'failed' };
+  revision: process.env.GITHUB_SHA ?? null, fixtures, status: 'failed',
+  architecture: process.arch, kernel: release(),
+  referenceIdentity: browserReferenceIdentity(engine, installedPackage, browserManifest) };
 try {
   await new Promise((done, reject) => {
     server.once('error', reject);
@@ -60,13 +67,22 @@ try {
   const origin = 'http://127.0.0.1:' + server.address().port;
   browser = await playwright[engine].launch({ headless: true });
   report.browserVersion = browser.version();
-  const context = await browser.newContext({ serviceWorkers: 'block' });
-  await context.route('**/*', route => {
-    if (new URL(route.request().url()).origin === origin) return route.continue();
-    return route.abort();
-  });
-  const page = await context.newPage();
-  await page.goto(origin, { timeout: 30000 });
+  async function openContext() {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    try {
+      await context.route('**/*', route => {
+        if (new URL(route.request().url()).origin === origin) return route.continue();
+        return route.abort();
+      });
+      const page = await context.newPage();
+      await page.goto(origin, { timeout: 30000 });
+      return { context, page };
+    } catch (error) {
+      await context.close();
+      throw error;
+    }
+  }
+  const { page } = await openContext();
   report.fixedWidth = await page.evaluate(async vectors =>
     (await import('/checks.js')).checkFixedWidthEd25519(vectors), fixedVectors);
   report.samples = [];
@@ -99,7 +115,18 @@ try {
   report.nativeGeneration = await page.evaluate(async count =>
     (await import('/generation.js')).observeNativeGeneration(globalThis.crypto.subtle, count),
     engine === 'webkit' ? 128 : 16);
-  console.log(JSON.stringify({ engine, nativeGeneration: report.nativeGeneration }));
+  console.log(JSON.stringify({ engine, referenceIdentity: report.referenceIdentity,
+    architecture: report.architecture, kernel: report.kernel, nativeGeneration: report.nativeGeneration }));
+  if (engine === 'webkit') {
+    const fresh = await openContext();
+    try {
+      report.freshContextGeneration = await fresh.page.evaluate(async () =>
+        (await import('/generation.js')).observeNativeGeneration(globalThis.crypto.subtle, 128));
+      console.log(JSON.stringify({ engine, freshContextGeneration: report.freshContextGeneration }));
+    } finally {
+      await fresh.context.close();
+    }
+  }
   const first = report.samples[0];
   for (const field of ['secureContext', 'results', 'inventory', 'capabilities']) report[field] = first[field];
   const failures = report.samples.filter(sample => sample.status !== 'passed').map(({ index, error }) => ({ index, error }));
