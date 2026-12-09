@@ -489,3 +489,63 @@ test('KEM guard recognition rejects weakened checks, role mismatches and escaped
     assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
   }
 });
+
+const bytesGuard = "function requireBytes(value) { if (!Buffer.isBuffer(value) && !(value instanceof Uint8Array)) throw new TypeError('bytes'); } ";
+const availableKem = kemProvider.replace("return c.encapsulate(key);",
+  "if (typeof c.encapsulate !== 'function') throw new Error('unavailable'); return c.encapsulate(key);")
+  .replace("return c.decapsulate(key,data);",
+    "requireBytes(data); if (typeof c.decapsulate !== 'function') throw new Error('unavailable'); return c.decapsulate(key,data);");
+
+test('guarded KEM methods admit native availability and byte-validation checks', () => {
+  const operations = scanMethods(keyGuard + bytesGuard + availableKem);
+  assert.equal(operations.length, 2);
+  assert.deepEqual(operations.map(op => op.possibleAlgorithms), [['ML-KEM'], ['ML-KEM']]);
+  assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+});
+
+test('KEM byte and availability checks reject incorrect guards or data references', () => {
+  for (const body of [
+    keyGuard + bytesGuard.replace('&&', '||') + availableKem,
+    keyGuard + bytesGuard.replace('Uint8Array', 'OtherBytes') + availableKem,
+    keyGuard + bytesGuard + availableKem.replace('typeof c.encapsulate', 'typeof c.decapsulate'),
+    keyGuard + bytesGuard + availableKem.replace('requireBytes(data)', 'requireBytes(key)'),
+    keyGuard + bytesGuard + availableKem.replace('!== \'function\'', '=== \'function\''),
+    keyGuard + bytesGuard + availableKem.replace("throw new Error('unavailable')", "return false"),
+    keyGuard + bytesGuard + availableKem.replace('requireBytes(data);', 'unknown(suite);')
+  ]) {
+    const operations = scanMethods(body);
+    assert.equal(operations.length, 2, body);
+    assert.ok(operations.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});
+
+const signatureSiblingProvider = availableKem.replace('Object.freeze({', "Object.freeze({ sign(id,key,message,context) { " +
+  "const suite = pick(id,'signature'); requireKey(key,suite,'private'); " +
+  "if (suite.type === 'ec') return c.sign(suite.digest,message,key); " +
+  "return c.sign(suite.digest,message,signatureKey(suite,key,context)); },");
+const signatureKeyHelper = "function signatureKey(suite,key,context) { if (suite.type !== 'ml-dsa-65') throw new Error('context'); return {key,context}; } ";
+
+test('read-only signature siblings no longer suppress guarded KEM candidates', () => {
+  const operations = scanMethods(keyGuard + bytesGuard + signatureKeyHelper + signatureSiblingProvider);
+  const kem = operations.filter(op => ['encapsulate','decapsulate'].includes(op.method));
+  const signature = operations.filter(op => op.method === 'sign');
+  assert.equal(kem.length, 2);
+  assert.equal(signature.length, 2);
+  assert.deepEqual(kem.map(op => op.possibleAlgorithms), [['ML-KEM'], ['ML-KEM']]);
+  assert.ok(kem.every(op => op.algorithm === null && op.possibleAlgorithmsIncomplete === true));
+  assert.ok(signature.every(op => op.algorithm === null && op.possibleAlgorithms === undefined));
+});
+
+test('signature sibling isolation rejects record mutation, escape and helper reassignment', () => {
+  for (const body of [
+    keyGuard + bytesGuard + signatureKeyHelper.replace('return {key,context};', 'return suite;') + signatureSiblingProvider,
+    keyGuard + bytesGuard + signatureKeyHelper + signatureSiblingProvider.replace("if (suite.type === 'ec')", "if (suite.type = 'ec')"),
+    keyGuard + bytesGuard + signatureKeyHelper + signatureSiblingProvider.replace('signatureKey(suite,key,context)', 'unknown(suite,key,context)'),
+    keyGuard + bytesGuard + signatureKeyHelper + signatureSiblingProvider + ' signatureKey = other;',
+    keyGuard + bytesGuard + signatureKeyHelper + signatureSiblingProvider.replace("requireKey(key,suite,'private');", "requireKey(key,suite,'public');")
+  ]) {
+    const kem = scanMethods(body).filter(op => ['encapsulate','decapsulate'].includes(op.method));
+    assert.equal(kem.length, 2, body);
+    assert.ok(kem.every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
+  }
+});

@@ -101,3 +101,84 @@ export function checkedKeyHelper(context, call, references) {
       !exactReferences(context, references, role, [roleCheck.role])) return;
   return fn;
 }
+
+function directLocalHelper(context, call, references, arity) {
+  if (!ts.isCallExpression(call) || call.questionDotToken || !ts.isIdentifier(call.expression) ||
+      call.arguments.length !== arity || call.arguments.some(ts.isSpreadElement)) return;
+  const symbol = context.checker.getSymbolAtLocation(call.expression);
+  const fn = symbol?.declarations?.length === 1 ? symbol.declarations[0] : undefined;
+  if (!fn || !ts.isFunctionDeclaration(fn) || fn.parent !== context.parsed ||
+      fn.modifiers?.length || fn.asteriskToken || !fn.body || fn.parameters.length !== arity ||
+      fn.parameters.some(p => !ts.isIdentifier(p.name) || p.initializer || p.dotDotDotToken || p.questionToken) ||
+      new Set(fn.parameters.map(p => p.name.text)).size !== arity) return;
+  const uses = references.get(symbol);
+  if (!uses || uses.length > 32 || !uses.includes(fn.name) || !uses.includes(call.expression) ||
+      uses.some(use => use !== fn.name && (!ts.isCallExpression(use.parent) ||
+        use.parent.expression !== use || use.parent.questionDotToken))) return;
+  return fn;
+}
+
+function unboundIdentifier(context, node, name) {
+  return node && ts.isIdentifier(node) && node.text === name &&
+    !context.checker.getSymbolAtLocation(node)?.declarations?.length;
+}
+
+function negated(node) {
+  node = unwrap(node);
+  if (node && ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken)
+    return unwrap(node.operand);
+}
+
+function throwsError(context, statement, name) {
+  const rejection = ts.isBlock(statement) && statement.statements.length === 1
+    ? statement.statements[0] : statement;
+  return ts.isThrowStatement(rejection) && rejection.expression &&
+    ts.isNewExpression(rejection.expression) && unboundIdentifier(context, rejection.expression.expression, name) &&
+    rejection.expression.arguments?.length === 1 && ts.isStringLiteral(rejection.expression.arguments[0]);
+}
+
+export function checkedBytesHelper(context, call, references) {
+  const fn = directLocalHelper(context, call, references, 1);
+  if (!fn || fn.body.statements.length !== 1) return false;
+  const guard = fn.body.statements[0];
+  if (!ts.isIfStatement(guard) || guard.elseStatement ||
+      !throwsError(context, guard.thenStatement, 'TypeError')) return false;
+  const condition = binary(guard.expression, ts.SyntaxKind.AmpersandAmpersandToken);
+  const buffer = condition && negated(condition.left);
+  const bytes = condition && binary(negated(condition.right), ts.SyntaxKind.InstanceOfKeyword);
+  const parameter = fn.parameters[0].name;
+  if (!buffer || !ts.isCallExpression(buffer) || buffer.questionDotToken || buffer.arguments.length !== 1 ||
+      !ts.isPropertyAccessExpression(buffer.expression) || buffer.expression.questionDotToken ||
+      buffer.expression.name.text !== 'isBuffer' || !unboundIdentifier(context, buffer.expression.expression, 'Buffer') ||
+      !identifier(context, buffer.arguments[0], parameter) || !bytes ||
+      !identifier(context, bytes.left, parameter) || !unboundIdentifier(context, bytes.right, 'Uint8Array')) return false;
+  return exactReferences(context, references, parameter, [buffer.arguments[0], bytes.left]);
+}
+
+export function nativeAvailabilityGuard(context, statement, nativeCall) {
+  if (!ts.isIfStatement(statement) || statement.elseStatement ||
+      !throwsError(context, statement.thenStatement, 'Error')) return false;
+  const condition = binary(statement.expression, ts.SyntaxKind.ExclamationEqualsEqualsToken);
+  const test = condition?.left;
+  if (!test || !ts.isTypeOfExpression(test) || !ts.isStringLiteral(condition.right) ||
+      condition.right.text !== 'function' || !nativeNamespaceMember(context, test.expression) ||
+      nativeNamespaceMember(context, test.expression) !== nativeNamespaceMember(context, nativeCall.expression)) return false;
+  return context.checker.getSymbolAtLocation(test.expression.expression) ===
+    context.checker.getSymbolAtLocation(nativeCall.expression.expression);
+}
+
+export function readOnlySignatureHelper(context, call, references) {
+  const fn = directLocalHelper(context, call, references, 3);
+  if (!fn) return false;
+  const parameter = fn.parameters[0].name;
+  const refs = references.get(context.checker.getSymbolAtLocation(parameter));
+  if (refs?.length !== 2 || !refs.includes(parameter)) return false;
+  const use = refs.find(ref => ref !== parameter);
+  const member = use.parent;
+  if (!field(context, member, parameter, 'type')) return false;
+  const comparison = binary(member.parent, ts.SyntaxKind.ExclamationEqualsEqualsToken);
+  return !!comparison && comparison.left === member && ts.isStringLiteral(comparison.right) &&
+    comparison.right.text === 'ml-dsa-65' && ts.isIfStatement(comparison.parent) &&
+    comparison.parent.expression === comparison &&
+    throwsError(context, comparison.parent.thenStatement, 'Error');
+}

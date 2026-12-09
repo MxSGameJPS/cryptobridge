@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { checkedKeyHelper, nativeNamespaceMember } from './closed-key-guard.js';
+import { checkedBytesHelper, checkedKeyHelper, nativeAvailabilityGuard, nativeNamespaceMember, readOnlySignatureHelper } from './closed-key-guard.js';
 
 function literal(node) {
   return node && ts.isStringLiteral(node) && node.text.length <= 128 ? node.text : undefined;
@@ -257,9 +257,11 @@ function curveOptionUses(context, declaration, call, references, fieldNode) {
 
 function kemMethodShape(context, method, references) {
   const statements = method.body?.statements;
-  if (!statements || statements.length !== 3 || method.parameters.some(p => !ts.isIdentifier(p.name) ||
+  if (!statements || statements.length < 3 || statements.length > 5 || method.parameters.some(p => !ts.isIdentifier(p.name) ||
       p.initializer || p.dotDotDotToken || p.questionToken)) return;
-  const [binding, validation, returned] = statements;
+  const [binding, validation] = statements;
+  const returned = statements[statements.length - 1];
+  const intervening = statements.slice(2, -1);
   if (!ts.isReturnStatement(returned) || !returned.expression ||
       !ts.isCallExpression(returned.expression) || returned.expression.questionDotToken ||
       returned.expression.arguments.some(ts.isSpreadElement) || !ts.isExpressionStatement(validation)) return;
@@ -287,15 +289,76 @@ function kemMethodShape(context, method, references) {
       context.checker.getSymbolAtLocation(guard.arguments[1]) !== context.checker.getSymbolAtLocation(variable.name) ||
       !exactUses(context, references, names[1], [guard.arguments[0], call.arguments[0]]) ||
       !singleUse(context, references, guard.arguments[1], variable.name)) return;
+  const dataUses = [];
+  if (arity === 2 && intervening.length && ts.isExpressionStatement(intervening[0])) {
+    const check = intervening.shift().expression;
+    if (!checkedBytesHelper(context, check, references) || !ts.isIdentifier(check.arguments[0]) ||
+        context.checker.getSymbolAtLocation(check.arguments[0]) !== context.checker.getSymbolAtLocation(names[2])) return;
+    dataUses.push(check.arguments[0]);
+  }
+  if (intervening.length > 1 || (intervening.length && !nativeAvailabilityGuard(context, intervening[0], call))) return;
   if (arity === 2 && (!ts.isIdentifier(call.arguments[1]) ||
       context.checker.getSymbolAtLocation(call.arguments[1]) !== context.checker.getSymbolAtLocation(names[2]) ||
-      !singleUse(context, references, call.arguments[1], names[2]))) return;
+      !exactUses(context, references, names[2], [...dataUses, call.arguments[1]]))) return;
   return { node: call.arguments[0], field: 'type', init, keyMethod: native, keyHelper: helper, keyUse: guard.expression };
+}
+
+function signatureSibling(context, method, references) {
+  const statements = method.body?.statements;
+  if (!statements || statements.length < 3 || statements.length > 8 ||
+      ![4, 5].includes(method.parameters.length) || method.parameters.some(p => !ts.isIdentifier(p.name) ||
+        p.initializer || p.dotDotDotToken || p.questionToken)) return;
+  const names = method.parameters.map(p => p.name);
+  if (new Set(names.map(name => name.text)).size !== names.length) return;
+  const variable = constBinding(statements[0]);
+  const init = variable?.initializer;
+  const guard = ts.isExpressionStatement(statements[1]) ? statements[1].expression : undefined;
+  if (!init || !ts.isCallExpression(init) || init.questionDotToken || !ts.isIdentifier(init.expression) ||
+      init.arguments.length !== 2 || literal(init.arguments[1]) !== 'signature' ||
+      !ts.isIdentifier(init.arguments[0]) || !singleUse(context, references, init.arguments[0], names[0]) ||
+      context.checker.getSymbolAtLocation(init.arguments[0]) !== context.checker.getSymbolAtLocation(names[0]) ||
+      !guard || !ts.isCallExpression(guard)) return;
+  const role = names.length === 4 ? 'private' : 'public';
+  const native = role === 'private' ? 'sign' : 'verify';
+  const keyHelper = checkedKeyHelper(context, guard, references);
+  if (!keyHelper || literal(guard.arguments[2]) !== role ||
+      !ts.isIdentifier(guard.arguments[0]) || !ts.isIdentifier(guard.arguments[1]) ||
+      context.checker.getSymbolAtLocation(guard.arguments[0]) !== context.checker.getSymbolAtLocation(names[1]) ||
+      context.checker.getSymbolAtLocation(guard.arguments[1]) !== context.checker.getSymbolAtLocation(variable.name)) return;
+  const refs = references.get(context.checker.getSymbolAtLocation(variable.name));
+  if (!refs || refs.length > 16 || !refs.includes(variable.name) || !refs.includes(guard.arguments[1])) return;
+  let nativeCalls = 0;
+  for (const ref of refs) {
+    if (ref === variable.name || ref === guard.arguments[1]) continue;
+    if (ref.getStart() <= guard.getEnd()) return;
+    const use = ref.parent;
+    if (ts.isPropertyAccessExpression(use) && !use.questionDotToken && use.expression === ref) {
+      const parent = use.parent;
+      if (use.name.text === 'type' && ts.isBinaryExpression(parent) && parent.left === use &&
+          parent.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken && literal(parent.right) === 'ec' &&
+          ts.isIfStatement(parent.parent) && parent.parent.expression === parent) continue;
+      if (use.name.text === 'digest' && ts.isCallExpression(parent) && parent.arguments[0] === use &&
+          !parent.questionDotToken && !parent.arguments.some(ts.isSpreadElement) &&
+          nativeNamespaceMember(context, parent.expression) === native &&
+          parent.arguments.length === (native === 'sign' ? 3 : 4)) {
+        nativeCalls++;
+        continue;
+      }
+      return;
+    }
+    if (ts.isCallExpression(use) && use.arguments[0] === ref &&
+        readOnlySignatureHelper(context, use, references)) continue;
+    return;
+  }
+  if (!nativeCalls) return;
+  return { init, keyHelper, keyUse: guard.expression };
 }
 
 function methodShape(context, method, references) {
   const kem = kemMethodShape(context, method, references);
   if (kem) return kem;
+  const signature = signatureSibling(context, method, references);
+  if (signature) return signature;
   const body = method.body;
   if (!body || ![2, 3].includes(body.statements.length) || !method.parameters.length || method.parameters.length > 8 ||
       method.parameters.some(item => !ts.isIdentifier(item.name) || item.initializer ||

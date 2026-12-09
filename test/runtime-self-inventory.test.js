@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { buildRuntimePackage } from '../scripts/runtime-package.js';
 import { scan } from '../packages/scanner/index.js';
 
-test('packaged Runtime self-inventory retains native call sites and unresolved suite attribution', async () => {
+test('packaged Runtime self-inventory retains native call sites and bounded generation and KEM candidates', async () => {
   const temp = await mkdtemp(join(tmpdir(), 'cryptobridge-self-inventory-'));
   const target = join(temp, 'package');
   try {
@@ -32,7 +32,10 @@ test('packaged Runtime self-inventory retains native call sites and unresolved s
     for (const item of operations) {
       assert.equal(item.confidence, 'static-call');
       assert.equal(item.algorithm, null);
-      assert.equal(item.possibleAlgorithms?.length ?? 0, 0);
+      const expected = item.method === 'generateKeyPairSync' ? ['Ed25519','ML-DSA','ML-KEM','P-256']
+        : ['encapsulate','decapsulate'].includes(item.method) ? ['ML-KEM'] : undefined;
+      assert.deepEqual(item.possibleAlgorithms, expected);
+      if (expected) assert.equal(item.possibleAlgorithmsIncomplete, true);
       assert.ok(lines[item.line - 1].slice(item.column - 1).startsWith('crypto.' + item.method + '('));
     }
     const lexical = new Set(result.findings.filter(item => item.file === file && item.context === 'string').map(item => item.algorithm));
