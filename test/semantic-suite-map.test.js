@@ -587,3 +587,49 @@ test('signature candidates reject different keys, helper substitution and unchec
     assert.ok(operations.slice(0,2).every(op => op.algorithm === null && op.possibleAlgorithms === undefined), body);
   }
 });
+
+const unfilteredCurveHelper = "function pick(id) { const suite = suites.get(id); if (!suite) throw new Error('unsupported'); return suite; } ";
+const unfilteredCurveTable = "const suites = new Map([['a',{type:'ed25519',digest:null}],['b',{type:'ec',curve:'prime256v1',digest:'sha256'}],['c',{type:'ml-kem-768'}]]);";
+
+test('native generation correlates curve options even without a purpose filter in JS and TS', () => {
+  for (const file of ['unfiltered.mjs', 'unfiltered.ts']) {
+    const helper = file.endsWith('.ts') ? unfilteredCurveHelper.replace('pick(id)', 'pick(id: string)') : unfilteredCurveHelper;
+    const provider = file.endsWith('.ts') ? curveProvider.replace('generate(id)', 'generate(id: string)') : curveProvider;
+    const result = analyzeSource(file, "import * as c from 'node:crypto';\n" + unfilteredCurveTable + helper + provider);
+    assert.equal(result.status, 'parsed');
+    assert.equal(result.operations.length, 1);
+    const op = result.operations[0];
+    assert.equal(op.algorithm, null);
+    assert.deepEqual(op.possibleAlgorithms, ['Ed25519','ML-KEM','P-256']);
+    assert.equal(op.possibleAlgorithmsIncomplete, true);
+  }
+});
+
+test('unfiltered native generation rejects uncorrelated and invalid type-curve pairs', () => {
+  for (const entry of [
+    "{type:'prime256v1'}",
+    "{type:'ec',curve:'unsupported-curve'}",
+    "{type:'ec'}",
+    "{type:'ed25519',curve:'prime256v1'}",
+    "{type:'md5'}",
+    "{type:'ec',curve:null}"
+  ]) {
+    const table = "const suites = new Map([['a',{type:'ml-kem-768'}],['b'," + entry + "]]);";
+    const op = scan(table + unfilteredCurveHelper + curveProvider);
+    assert.equal(op.algorithm, null, entry);
+    assert.deepEqual(op.possibleAlgorithms, ['ML-KEM'], entry);
+    assert.equal(op.possibleAlgorithmsIncomplete, true, entry);
+  }
+});
+
+test('unfiltered native curve recognition still rejects escaped or mutated records', () => {
+  for (const body of [
+    curveProvider.replace('return c.generateKeyPairSync', 'unknown(suite); return c.generateKeyPairSync'),
+    curveProvider.replace('return c.generateKeyPairSync', "suite.curve = 'prime256v1'; return c.generateKeyPairSync"),
+    curveProvider + ' unknown(suites);'
+  ]) {
+    const op = scan(unfilteredCurveTable + unfilteredCurveHelper + body);
+    assert.equal(op.algorithm, null, body);
+    assert.equal(op.possibleAlgorithms, undefined, body);
+  }
+});

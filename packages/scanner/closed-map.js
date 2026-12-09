@@ -610,14 +610,17 @@ export function closedMapLiteral(context, node, state, referencesFor, nativeGene
     if (--state.remaining < 0 || !ts.isArrayLiteralExpression(entry) || entry.elements.length !== 2) return;
     const key = literal(entry.elements[0]);
     if (key === undefined || values.has(key)) return;
-    if (purposeGuarded) {
+    if (purposeGuarded || lookup.curveOptions) {
       if (field === undefined) return;
       const fields = recordFields(entry.elements[1], true);
-      const entryPurpose = fields?.get('purpose');
-      if (typeof entryPurpose !== 'string' || !entryPurpose) return;
-      if (purpose !== undefined && entryPurpose !== purpose) {
-        values.set(key, undefined);
-        continue;
+      if (!fields) return;
+      if (purposeGuarded) {
+        const entryPurpose = fields.get('purpose');
+        if (typeof entryPurpose !== 'string' || !entryPurpose) return;
+        if (purpose !== undefined && entryPurpose !== purpose) {
+          values.set(key, undefined);
+          continue;
+        }
       }
       const value = fields.get(field);
       if (typeof value !== 'string') return;
