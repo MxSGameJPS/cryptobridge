@@ -142,3 +142,15 @@ test('Guardian rejects duplicate JSON properties before accepting policy semanti
   assert.throws(() => parsePolicySource('{"version":"fixture","statuses":{},}'), SyntaxError);
   assert.throws(() => parsePolicySource('{"version":"fixture","statuses":{},"rules":' + '['.repeat(65) + '0' + ']'.repeat(65) + '}'), /nesting limit/);
 });
+
+test('Guardian duplicate check treats escaped string punctuation as data', () => {
+  const value = 'invalid"\\{[}:name';
+  const source = JSON.stringify({ version: 'fixture', statuses: {}, rules: [], families: [value] });
+  assert.throws(() => parsePolicySource(source), /Invalid custom family declaration/);
+  const duplicate = '{"version":"fixture","statuses":{},"rules":[{"algorithm":"MD5","purpose":"hash","status":"review","extra":' +
+    JSON.stringify(value) + ',"status":"blocked"}]}';
+  assert.doesNotThrow(() => JSON.parse(duplicate));
+  assert.throws(() => parsePolicySource(duplicate), /Duplicate policy property/);
+  const long = JSON.stringify({ version: 'fixture', statuses: {}, families: ['\\'.repeat(30000)] });
+  assert.throws(() => parsePolicySource(long), /Invalid custom family declaration/);
+});

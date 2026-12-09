@@ -668,11 +668,33 @@
     "revision": "445a856c22fd5c90ec55f7c83f3ca2d048a12fc3",
     "runId": 48388782874,
     "node24JobId": 148606477960,
-    "node22JobId": 148606478012
+    "node22JobId": 148606478012,
+    "runtimePackaging": {
+      "runId": 48389392213,
+      "jobId": 148610494345,
+      "archiveBytes": 16989,
+      "unpackedBytes": 51292,
+      "packageFiles": 14,
+      "installedDependencyCount": 0
+    }
   },
   "pendingGuardianDuplicateProperties": {
     "finding": "CB-10",
     "status": "pending-ci",
-    "scope": "Reject duplicate JSON object member names, including equivalent Unicode escapes, and bound nesting at 64 using the pinned TypeScript scanner after strict JSON parsing. Preserve rule precedence and source hash. Fresh CI required."
+    "scope": "Reject duplicate JSON object member names including equivalent Unicode escapes; use a linear structural scan only after native JSON.parse validates syntax, with nesting bound 64 and native key decoding. Preserve rule precedence and source hash. Full CI required.",
+    "failedRevision": "7fad16671006220169c76db7e8121388bb12021f",
+    "failedRunId": 48389771199,
+    "failedJobs": [
+      148610044457,
+      148610044631,
+      148610044875
+    ],
+    "node24Passed": 646,
+    "localControl": {
+      "node": "22.16.0",
+      "assertions": 10,
+      "scope": "isolated lexical check, not repository suite"
+    },
+    "diagnosis": "Eager TypeScript import is a plausible contributor to worker startup/resource regressions; root cause unconfirmed. Revised implementation removes import and preserves existing timeouts and test expectations."
   }
 }

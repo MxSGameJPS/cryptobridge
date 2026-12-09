@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import ts from 'typescript';
 import { readSource } from '../core/read-source.js';
 import { policy } from './index.js';
 
@@ -19,24 +18,33 @@ function family(name) {
 }
 
 function rejectDuplicateProperties(source) {
-  const kinds = ts.SyntaxKind;
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, source);
   const stack = [];
   let previousString;
-  for (let kind = scanner.scan(); kind !== kinds.EndOfFileToken; kind = scanner.scan()) {
-    if (kind === kinds.OpenBraceToken || kind === kinds.OpenBracketToken) {
+  for (let i = 0; i < source.length; i++) {
+    const token = source[i];
+    if (token === '"') {
+      const start = i;
+      while (++i < source.length && source[i] !== '"') {
+        if (source[i] === '\\') i++;
+      }
+      previousString = source.slice(start, i + 1);
+      continue;
+    }
+    if (token === '{' || token === '[') {
       if (stack.length >= 64) throw new Error('Policy nesting limit exceeded');
-      stack.push(kind === kinds.OpenBraceToken ? new Set() : null);
-    } else if (kind === kinds.CloseBraceToken || kind === kinds.CloseBracketToken) {
+      stack.push(token === '{' ? new Set() : null);
+    } else if (token === '}' || token === ']') {
       stack.pop();
-    } else if (kind === kinds.ColonToken) {
+    } else if (token === ':') {
       const names = stack.at(-1);
       if (!names || previousString === undefined) throw new Error('Invalid policy property');
       const name = JSON.parse(previousString);
       if (names.has(name)) throw new Error('Duplicate policy property');
       names.add(name);
+    } else if (token === ' ' || token === '\n' || token === '\r' || token === '\t') {
+      continue;
     }
-    previousString = kind === kinds.StringLiteral ? scanner.getTokenText() : undefined;
+    previousString = undefined;
   }
 }
 
