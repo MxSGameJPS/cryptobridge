@@ -47,7 +47,7 @@ export function exportRegisteredCbom(report) {
       lexicalSkipped: report.lexicalSkipped, inventory: report.inventory
     }, { includeLocations: false });
     cbom.properties = cbom.properties.filter(property =>
-      !['cryptobridge:candidate-groups', 'cryptobridge:candidate-group-detail'].includes(property.name));
+      !['cryptobridge:candidate-groups', 'cryptobridge:candidate-group-detail', 'cryptobridge:candidate-location-detail'].includes(property.name));
     const result = {
       schemaVersion: '1.0', status: 'available', format: 'cyclonedx-json',
       cbom, reportAuthenticityVerified: false, sourceRevalidated: false,

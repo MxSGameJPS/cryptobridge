@@ -429,6 +429,7 @@ test('CBOM worker response rejects unauthorized nested metadata and invalid cano
     value => { value.cbom.properties.push({ name: 'cryptobridge:scanner-build', value: 'a'.repeat(64) }); },
     value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-groups', value: '[]' }); },
     value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-group-detail', value: 'omitted: group or family limit exceeded' }); },
+    value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-location-detail', value: 'omitted: location limit exceeded' }); },
     value => { value.cbom.properties.find(p => p.name === 'cryptobridge:lexical-findings').value = '4096'; },
     value => { value.cbom.properties.find(p => p.name === 'cryptobridge:unresolved-operations').value = '1'; },
     value => { value.sourceRevalidated = true; }

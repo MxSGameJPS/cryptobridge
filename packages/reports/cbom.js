@@ -31,22 +31,25 @@ function parameters(operation) {
   return result;
 }
 
+function sourceOccurrence(operation) {
+  const file = operation.file;
+  if (!file || file.length > 1024 || /[\\:\x00-\x1f]/.test(file) ||
+      file.split('/').some(part => !part || part === '.' || part === '..')) return;
+  const line = Number.isSafeInteger(operation.line) && operation.line > 0 ? operation.line : undefined;
+  return { location: file, ...(line !== undefined ? { line } : {}) };
+}
+
+function sortedOccurrences(values) {
+  return [...values].sort((a,b) => a.location < b.location ? -1 : a.location > b.location ? 1 : (a.line ?? 0) - (b.line ?? 0));
+}
+
 function occurrences(operations) {
-  const result = [];
-  const seen = new Set();
+  const seen = new Map();
   for (const operation of operations) {
-    const file = operation.file;
-    if (!file || file.length > 1024 || /[\\:\x00-\x1f]/.test(file) ||
-        file.split('/').some(part => !part || part === '.' || part === '..')) continue;
-    const location = file;
-    const line = Number.isSafeInteger(operation.line) && operation.line > 0 ? operation.line : undefined;
-    const key = JSON.stringify([location, line]);
-    if (!seen.has(key)) {
-      seen.add(key);
-      result.push({ location, ...(line !== undefined ? { line } : {}) });
-    }
+    const occurrence = sourceOccurrence(operation);
+    if (occurrence) seen.set(JSON.stringify([occurrence.location, occurrence.line]), occurrence);
   }
-  return result.sort((a,b) => a.location < b.location ? -1 : a.location > b.location ? 1 : (a.line ?? 0) - (b.line ?? 0));
+  return sortedOccurrences(seen.values());
 }
 
 export function toCbom(report, options = {}) {
@@ -69,6 +72,9 @@ export function toCbom(report, options = {}) {
   let partiallyKnown = 0;
   const candidateGroups = new Map();
   let candidateGroupLimit = false;
+  const candidateLocations = new Map();
+  let candidateLocationCount = 0;
+  let candidateLocationLimit = false;
   for (const operation of report.operations) {
     if (operation?.confidence !== 'static-call' || typeof operation.file !== 'string') {
       throw new Error('Invalid operation evidence');
@@ -93,8 +99,26 @@ export function toCbom(report, options = {}) {
           if (families.length > 32 || (!candidateGroups.has(identity) && candidateGroups.size >= 256)) {
             candidateGroupLimit = true;
             candidateGroups.clear();
+            candidateLocations.clear();
           } else {
             candidateGroups.set(identity, (candidateGroups.get(identity) ?? 0) + 1);
+            if (options.includeLocations && !candidateLocationLimit) {
+              const occurrence = sourceOccurrence(operation);
+              if (occurrence) {
+                const locations = candidateLocations.get(identity) ?? new Map();
+                const key = JSON.stringify([occurrence.location, occurrence.line]);
+                if (!locations.has(key)) {
+                  if (candidateLocationCount >= 256) {
+                    candidateLocationLimit = true;
+                    candidateLocations.clear();
+                  } else {
+                    locations.set(key, occurrence);
+                    candidateLocations.set(identity, locations);
+                    candidateLocationCount++;
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -180,8 +204,13 @@ export function toCbom(report, options = {}) {
       ] : candidateGroups.size ? [
         { name: 'cryptobridge:candidate-groups', value: JSON.stringify([...candidateGroups.keys()].sort().map(key => {
           const [purpose, role, possibleAlgorithms, incomplete] = JSON.parse(key);
-          return { purpose, role, possibleAlgorithms, incomplete, count: candidateGroups.get(key) };
+          const locations = candidateLocations.get(key);
+          return { purpose, role, possibleAlgorithms, incomplete, count: candidateGroups.get(key),
+            ...(locations?.size ? { occurrences: sortedOccurrences(locations.values()) } : {}) };
         })) }
+      ] : []),
+      ...(!candidateGroupLimit && candidateLocationLimit ? [
+        { name: 'cryptobridge:candidate-location-detail', value: 'omitted: location limit exceeded' }
       ] : []),
       ...(coverage.publicSpkiLimited ? [{ name: 'cryptobridge:analysis-limit', value: 'public-spki' }] : []),
       { name: 'cryptobridge:coverage', value: !coverage.analysisIncomplete &&
