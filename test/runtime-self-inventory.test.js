@@ -127,6 +127,27 @@ function assertCandidateConsumers(result, operations, file) {
   assert.deepEqual(diff.operationChanges.map(item => item.change).sort(), [-1, 1]);
 }
 
+async function assertCandidateExports(cli, temp, report, expectedExit) {
+  const expected = assertLocatedCandidates(report, 'node.mjs');
+  const plain = toCbom(report);
+  const coverage = plain.properties.find(item => item.name === 'cryptobridge:coverage').value;
+  assert.equal(coverage === 'incomplete or unknown', expectedExit === 2);
+  const reportPath = join(temp, 'candidate-report.json');
+  await writeFile(reportPath, JSON.stringify(report));
+  for (const flags of [[], ['--include-locations'], ['--xml', '--include-locations'], ['--xml']]) {
+    const exported = spawnSync(process.execPath, [cli, 'cbom', reportPath, ...flags], {
+      encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
+    });
+    assert.ifError(exported.error);
+    assert.equal(exported.status, expectedExit, exported.stderr || coverage);
+    if (flags.includes('--xml')) {
+      assert.equal(exported.stdout, flags.includes('--include-locations') ? expected.xml : toCbomXml(report));
+    } else {
+      assert.deepEqual(JSON.parse(exported.stdout), flags.includes('--include-locations') ? expected.bom : plain);
+    }
+  }
+}
+
 async function assertCandidateGate(temp, source) {
   const root = join(temp, 'provider-only');
   await mkdir(root);
@@ -134,34 +155,26 @@ async function assertCandidateGate(temp, source) {
   const policyPath = join(temp, 'candidate-policy.json');
   await writeFile(policyPath, policySource);
   const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
-  for (const mode of ['--strict', '--investigative']) {
-    const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, mode], {
-      encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
-    });
-    assert.ifError(run.error);
-    assert.equal(run.status, 2, run.stderr);
-    const report = JSON.parse(run.stdout);
-    assert.equal(report.check.outcome, 'inconclusive');
-    assert.equal(report.check.unresolvedOperations, 7);
-    assert.deepEqual(report.blockedOperations, []);
-    assert.deepEqual(report.possibleBlockedOperations.map(item => item.method), ['sign', 'decapsulate']);
-    assert.equal(report.operations.length, 7);
-    assert.ok(report.operations.every(item => item.algorithm === null && item.possibleAlgorithmsIncomplete === true));
-    if (mode === '--strict') {
-      const expected = assertLocatedCandidates(report, 'node.mjs');
-      const reportPath = join(temp, 'candidate-report.json');
-      await writeFile(reportPath, run.stdout);
-      for (const flags of [[], ['--include-locations'], ['--xml', '--include-locations'], ['--xml']]) {
-        const exported = spawnSync(process.execPath, [cli, 'cbom', reportPath, ...flags], {
-          encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
-        });
-        assert.ifError(exported.error);
-        assert.equal(exported.status, 0, exported.stderr);
-        if (flags.includes('--xml')) {
-          assert.equal(exported.stdout, flags.includes('--include-locations') ? expected.xml : toCbomXml(report));
-        } else {
-          assert.deepEqual(JSON.parse(exported.stdout), flags.includes('--include-locations') ? expected.bom : toCbom(report));
-        }
+  for (const withManifest of [false, true]) {
+    if (withManifest) {
+      await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'runtime-candidate-fixture', version: '0.0.0', private: true, type: 'module' }));
+    }
+    for (const mode of ['--strict', '--investigative']) {
+      const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, mode], {
+        encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
+      });
+      assert.ifError(run.error);
+      assert.equal(run.status, 2, run.stderr);
+      const report = JSON.parse(run.stdout);
+      assert.equal(report.check.outcome, 'inconclusive');
+      assert.equal(report.check.unresolvedOperations, 7);
+      assert.deepEqual(report.blockedOperations, []);
+      assert.deepEqual(report.possibleBlockedOperations.map(item => item.method), ['sign', 'decapsulate']);
+      assert.equal(report.operations.length, 7);
+      assert.ok(report.operations.every(item => item.algorithm === null && item.possibleAlgorithmsIncomplete === true));
+      assert.deepEqual(report.inventory.warnings, withManifest ? [] : ['No root package.json']);
+      if (mode === '--strict') {
+        await assertCandidateExports(cli, temp, report, withManifest ? 0 : 2);
       }
     }
   }
