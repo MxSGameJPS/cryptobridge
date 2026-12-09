@@ -242,3 +242,62 @@ test('unconfirmed operation metadata cannot support a migration recommendation',
   assert.equal(previous.worklist.review.state, 'review-required');
   assert.ok(!previous.worklist.review.reasons.includes('unconfirmed-operation-evidence'));
 });
+
+test('decision captures validated metadata and artifact fields once', () => {
+  const p = prepare();
+  const metadata = input();
+  const expected = record(p, metadata);
+  const reads = [];
+  const capture = (object, field, first, second) => {
+    let count = 0;
+    Object.defineProperty(object, field, {
+      get() { reads.push(field); return ++count === 1 ? first : second; }
+    });
+  };
+  capture(metadata, 'reviewerId', metadata.reviewerId, '../invalid');
+  capture(metadata, 'reviewedAt', metadata.reviewedAt, 'invalid');
+  capture(metadata, 'decision', metadata.decision, 'approved');
+  const artifacts = metadata.artifacts;
+  capture(metadata, 'artifacts', artifacts, []);
+  const first = artifacts[0];
+  capture(artifacts, '0', first, null);
+  capture(first, 'kind', first.kind, 'arbitrary');
+  capture(first, 'id', first.id, '../invalid');
+  capture(first, 'sha256', first.sha256, 'invalid');
+  const value = record(p, metadata);
+  assert.deepEqual(value, expected);
+  assert.deepEqual(reads, ['reviewerId', 'reviewedAt', 'decision', 'artifacts', '0', 'kind', 'id', 'sha256']);
+  assert.equal(assess(p, JSON.parse(JSON.stringify(value))).status, 'current');
+  assert.equal(value.executionAuthorized, false);
+});
+
+test('decision bounds indexed artifact references independently of custom iterators', () => {
+  const p = prepare();
+  const metadata = input();
+  const expected = record(p, metadata);
+  metadata.artifacts[Symbol.iterator] = function* () {
+    throw new Error('Unexpected caller iterator');
+  };
+  assert.deepEqual(record(p, metadata), expected);
+
+  const empty = [];
+  empty[Symbol.iterator] = function* () { yield* input().artifacts; };
+  assert.throws(() => record(p, { ...input(), artifacts: empty }), /recommendation requires/);
+  const deferred = record(p, { ...input(), decision: 'defer', artifacts: empty });
+  assert.deepEqual(deferred.artifacts, []);
+  assert.equal(assess(p, deferred).status, 'current');
+
+  const inherited = Array(1);
+  Object.setPrototypeOf(inherited, Object.assign(Object.create(Array.prototype), { 0: input().artifacts[0] }));
+  const oversized = Array.from({ length: 33 }, (_, index) => ({ ...input().artifacts[0], id: 'test-' + index }));
+  oversized[Symbol.iterator] = function* () {};
+  for (const artifacts of [Array(1), inherited, oversized]) {
+    assert.throws(() => record(p, { ...input(), decision: 'defer', artifacts }), TypeError);
+  }
+
+  const maximum = Array.from({ length: 32 }, (_, index) => ({ ...input().artifacts[0], id: 'test-' + index }));
+  const bounded = record(p, { ...input(), decision: 'defer', artifacts: maximum });
+  assert.equal(bounded.artifacts.length, 32);
+  assert.equal(assess(p, bounded).status, 'current');
+  assert.equal(bounded.executionAuthorized, false);
+});

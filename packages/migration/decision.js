@@ -25,24 +25,34 @@ function timestamp(value) {
 }
 
 function normalizeInput(input) {
-  if (!exactFields(input, inputFields) || !matches(input.reviewerId, identifier) ||
-      !timestamp(input.reviewedAt) || !decisions.has(input.decision) ||
-      !Array.isArray(input.artifacts) || input.artifacts.length > 32) {
+  if (!exactFields(input, inputFields)) throw new TypeError('Invalid migration decision metadata');
+  const { reviewerId, reviewedAt, decision, artifacts: source } = input;
+  if (!matches(reviewerId, identifier) || !timestamp(reviewedAt) ||
+      !decisions.has(decision) || !Array.isArray(source)) {
+    throw new TypeError('Invalid migration decision metadata');
+  }
+  const count = source.length;
+  if (!Number.isSafeInteger(count) || count < 0 || count > 32) {
     throw new TypeError('Invalid migration decision metadata');
   }
   const seen = new Set();
   const artifacts = [];
-  for (const artifact of input.artifacts) {
-    if (!exactFields(artifact, ['kind', 'id', 'sha256']) || !kinds.has(artifact.kind) ||
-        !matches(artifact.id, identifier) || !matches(artifact.sha256, sha256)) {
+  for (let index = 0; index < count; index++) {
+    if (!Object.hasOwn(source, index)) throw new TypeError('Invalid migration artifact reference');
+    const artifact = source[index];
+    if (!exactFields(artifact, ['kind', 'id', 'sha256'])) {
       throw new TypeError('Invalid migration artifact reference');
     }
-    const identity = JSON.stringify([artifact.kind, artifact.id]);
+    const { kind, id, sha256: hash } = artifact;
+    if (!kinds.has(kind) || !matches(id, identifier) || !matches(hash, sha256)) {
+      throw new TypeError('Invalid migration artifact reference');
+    }
+    const identity = JSON.stringify([kind, id]);
     if (seen.has(identity)) throw new TypeError('Duplicate migration artifact reference');
     seen.add(identity);
-    artifacts.push({ kind: artifact.kind, id: artifact.id, sha256: artifact.sha256 });
+    artifacts.push({ kind, id, sha256: hash });
   }
-  return { reviewerId: input.reviewerId, reviewedAt: input.reviewedAt, decision: input.decision, artifacts };
+  return { reviewerId, reviewedAt, decision, artifacts };
 }
 
 function eligible(input, worklist, snapshot) {

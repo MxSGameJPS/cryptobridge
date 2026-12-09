@@ -709,13 +709,40 @@
     "mainCi": {
       "number": 1447,
       "runId": 48423633118,
-      "status": "queued-at-preparation"
+      "status": "success",
+      "passedJobs": 16,
+      "runtimePackaging": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      }
     }
   },
   "pendingBenchmarkSelection": {
     "finding": "CB-14",
+    "status": "bounded-regression-validated",
+    "scope": "The fresh-key benchmark now captures a dense indexed list of distinct supported suite identifiers before constructing the workload. Sparse and inherited entries are rejected, caller-provided iterators and map methods are not used, and each indexed identifier is read once. The same captured list controls execution and report configuration. Regression tests also reconstruct pooled timing and size summaries from retained samples, including the nearest-rank p95 and the exclusion of warmup samples. The timing procedure and report schema remain unchanged. Rotating order need not balance every position if the number of rounds is not a multiple of the selected suite count. This does not establish a dedicated-host baseline or cryptographic security. CI #1449 validated both bounded regression groups.",
+    "localControl": "Eight isolated selection assertions passed on Node 22.16.0; not a repository test run.",
+    "validatedRevision": "a11349238f9943e50f529319b014bb1047544b56",
+    "branchCi": {
+      "number": 1449,
+      "runId": 48423977881,
+      "requiredJobs": 15,
+      "passedJobs": 15,
+      "node24Passed": 649,
+      "node22Passed": 646,
+      "node22Skipped": 3
+    },
+    "mainCi": {
+      "number": 1450,
+      "runId": 48424409983,
+      "status": "queued-at-preparation"
+    }
+  },
+  "pendingMigrationDecisionArtifactSnapshot": {
+    "finding": "CB-04",
     "status": "pending-ci",
-    "scope": "The fresh-key benchmark now captures a dense indexed list of distinct supported suite identifiers before constructing the workload. Sparse and inherited entries are rejected, caller-provided iterators and map methods are not used, and each indexed identifier is read once. The same captured list controls execution and report configuration. Regression tests also reconstruct pooled timing and size summaries from retained samples, including the nearest-rank p95 and the exclusion of warmup samples. The timing procedure and report schema remain unchanged. Rotating order need not balance every position if the number of rounds is not a multiple of the selected suite count. This does not establish a dedicated-host baseline or cryptographic security. Fresh CI is required.",
-    "localControl": "Eight isolated selection assertions passed on Node 22.16.0; not a repository test run."
+    "scope": "Migration decision normalization now snapshots each validated metadata and artifact field once and reads a bounded dense array of at most 32 own indexed artifact references. Custom iterators do not supply or replace references, inherited and sparse entries are rejected, and the values checked are the values included in the record digest. The existing four-kind recommendation rule, empty deferral references, JSON-compatible record schema and digest domains remain unchanged. This is a consistency boundary for caller-provided data, not isolation from hostile JavaScript or authentication of reviewer identity and artifacts. No migration or execution is authorized. Fresh CI is required."
   }
 }
