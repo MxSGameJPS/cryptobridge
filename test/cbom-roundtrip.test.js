@@ -34,6 +34,9 @@ test('CBOM round-trip comparison detects lost assets, metadata and references', 
     bom => bom.components[0].properties.pop(),
     bom => bom.components[0]['bom-ref'] = 'other',
     bom => bom.properties.pop(),
+    bom => { delete bom.metadata; },
+    bom => { bom.components.push(structuredClone(bom.components[0])); },
+    bom => { bom.components[0].cryptoProperties.algorithmProperties = { primitive: 'hash' }; },
     bom => bom.specVersion = '1.7'
   ]) {
     const converted = structuredClone(original);
