@@ -87,3 +87,66 @@ test('missing verification method is distinguished from an untested one', async 
   const report = await webCryptoCapabilities({ probeSuites: true });
   assert.deepEqual(report.suites.map(row => row.operations), ids.map(() => ({ ...available, verify: 'unavailable' })));
 });
+
+
+test('opt-in diagnostics distinguish native generation rejection from key contract rejection', async t => {
+  let calls = 0;
+  installCrypto(t, {
+    async generateKey(algorithm) {
+      calls++;
+      if (algorithm.name === 'Ed25519') throw new DOMException('secret provider message', 'OperationError');
+      return { privateKey: { type: 'private', algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, usages: ['sign'], extractable: true },
+        publicKey: { type: 'public', algorithm: { name: 'ECDSA', namedCurve: 'P-256' }, usages: ['verify'] } };
+    },
+    sign() { throw new Error('must not sign'); }, verify() { throw new Error('must not verify'); }
+  });
+  const report = await webCryptoCapabilities({ probeSuites: true, includeProbeDiagnostics: true });
+  assert.deepEqual(report.suites.map(row => row.operations), [unknown, unknown]);
+  assert.deepEqual(report.suites.map(row => row.probeFailure), [
+    { operation: 'generate', stage: 'native', error: 'OperationError' },
+    { operation: 'generate', stage: 'key-contract', error: 'Error' }
+  ]);
+  assert.equal(calls, 2);
+  assert.ok(!JSON.stringify(report).includes('secret provider message'));
+});
+
+test('diagnostics are opt-in, bounded and never initiate passive probes', async t => {
+  let calls = 0;
+  installCrypto(t, {
+    generateKey() { calls++; throw { name: 'secret custom name', message: 'secret provider message' }; },
+    sign() {}, verify() {}
+  });
+  const passive = await webCryptoCapabilities({ includeProbeDiagnostics: true });
+  assert.equal(calls, 0);
+  assert.ok(passive.suites.every(row => !Object.hasOwn(row, 'probeFailure')));
+  const ordinary = await webCryptoCapabilities({ probeSuites: true });
+  assert.ok(ordinary.suites.every(row => !Object.hasOwn(row, 'probeFailure')));
+  const diagnostic = await webCryptoCapabilities({ probeSuites: true, includeProbeDiagnostics: true });
+  assert.deepEqual(diagnostic.suites.map(row => row.probeFailure),
+    ids.map(() => ({ operation: 'generate', stage: 'native', error: 'OtherError' })));
+  assert.equal(calls, 4);
+  assert.ok(!JSON.stringify(diagnostic).includes('secret'));
+  await assert.rejects(webCryptoCapabilities({ includeProbeDiagnostics: 'yes' }), TypeError);
+});
+
+test('diagnostics retain signature and verification failures without claiming support', async t => {
+  const native = globalThis.crypto.subtle;
+  installCrypto(t, {
+    generateKey: native.generateKey.bind(native),
+    sign(algorithm, ...args) {
+      if (algorithm.name === 'Ed25519') throw new DOMException('private diagnostic', 'DataError');
+      return native.sign(algorithm, ...args);
+    },
+    verify: async () => true
+  });
+  const report = await webCryptoCapabilities({ probeSuites: true, includeProbeDiagnostics: true });
+  assert.deepEqual(report.suites.map(row => row.operations), [
+    { generate: 'available', sign: 'unknown', verify: 'unknown' },
+    { ...available, verify: 'unknown' }
+  ]);
+  assert.deepEqual(report.suites.map(row => row.probeFailure), [
+    { operation: 'sign', stage: 'operation', error: 'DataError' },
+    { operation: 'verify', stage: 'operation', error: 'VerificationMismatch' }
+  ]);
+  assert.ok(!JSON.stringify(report).includes('private diagnostic'));
+});

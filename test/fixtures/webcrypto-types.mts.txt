@@ -30,3 +30,9 @@ await bridge.importPublicKey('ecdsa-p256-sha256', spki);
 await bridge.importPublicKey('ed25519', 'PEM text');
 // @ts-expect-error
 await bridge.exportPublicKey('ed25519', spki);
+
+const diagnostic = await webCryptoCapabilities({ probeSuites: true, includeProbeDiagnostics: true });
+const failureStage: 'native' | 'key-contract' | 'operation' | undefined = diagnostic.suites[0].probeFailure?.stage;
+void failureStage;
+// @ts-expect-error
+webCryptoCapabilities({ includeProbeDiagnostics: 'yes' });

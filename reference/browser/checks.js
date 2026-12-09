@@ -28,7 +28,7 @@ export async function checkBrowser(fixtures) {
     check(inventory.suites.length === fixtures.length && inventory.suites.every(row =>
       Object.values(row.operations).every(status => status === 'unknown')), 'No inferred algorithm availability');
     stage = 'active capability probe';
-    const capabilities = await webCryptoCapabilities({ probeSuites: true });
+    const capabilities = await webCryptoCapabilities({ probeSuites: true, includeProbeDiagnostics: true });
     observedCapabilities = capabilities.suites;
     check(capabilities.probed && capabilities.secureContext === true, 'Active capabilities');
     const results = [];

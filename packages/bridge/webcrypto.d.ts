@@ -15,6 +15,14 @@ export function createWebCryptoBridge<const Allowed extends WebCryptoSuite>(opti
 
 export type WebCryptoOperationStatus = 'available' | 'unavailable' | 'unknown';
 
+export interface WebCryptoProbeFailure {
+  operation: 'generate' | 'sign' | 'verify';
+  stage: 'native' | 'key-contract' | 'operation';
+  error: 'Error' | 'TypeError' | 'NotSupportedError' | 'OperationError' | 'DataError' |
+    'InvalidAccessError' | 'SyntaxError' | 'InvalidStateError' | 'AbortError' |
+    'SecurityError' | 'OtherError' | 'VerificationMismatch';
+}
+
 export interface WebCryptoCapabilities {
   provider: 'web-crypto';
   webCrypto: boolean;
@@ -24,7 +32,8 @@ export interface WebCryptoCapabilities {
     id: WebCryptoSuite;
     purpose: 'signature';
     operations: Record<'generate' | 'sign' | 'verify', WebCryptoOperationStatus>;
+    probeFailure?: WebCryptoProbeFailure;
   }[];
 }
 
-export function webCryptoCapabilities(options?: { probeSuites?: boolean }): Promise<WebCryptoCapabilities>;
+export function webCryptoCapabilities(options?: { probeSuites?: boolean; includeProbeDiagnostics?: boolean }): Promise<WebCryptoCapabilities>;

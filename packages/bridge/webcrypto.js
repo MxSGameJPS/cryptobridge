@@ -59,7 +59,7 @@ export function createWebCryptoBridge({ allowedSuites } = {}) {
   return buildBridge(permitted, subtle);
 }
 
-function buildBridge(permitted, subtle) {
+function buildBridge(permitted, subtle, generationStage) {
   function authorize(id) {
     if (!permitted.has(id)) throw new Error('Suite not authorized for this operation');
     return suites.get(id);
@@ -69,7 +69,9 @@ function buildBridge(permitted, subtle) {
     provider: 'web-crypto',
     async generate(id) {
       const suite = authorize(id);
+      generationStage?.('native');
       const pair = await subtle.generateKey(keyAlgorithm(suite), false, ['sign', 'verify']);
+      generationStage?.('key-contract');
       requireKey(pair.privateKey, suite, 'private', 'sign');
       requireKey(pair.publicKey, suite, 'public', 'verify');
       if (pair.privateKey.extractable !== false) throw new Error('Expected a non-extractable private key');
@@ -122,16 +124,26 @@ function failureStatus(error) {
   return error?.name === 'NotSupportedError' ? 'unavailable' : 'unknown';
 }
 
+const probeErrorNames = new Set([
+  'Error', 'TypeError', 'NotSupportedError', 'OperationError', 'DataError',
+  'InvalidAccessError', 'SyntaxError', 'InvalidStateError', 'AbortError', 'SecurityError'
+]);
+
+function probeFailure(operation, stage, error) {
+  return { operation, stage, error: probeErrorNames.has(error?.name) ? error.name : 'OtherError' };
+}
+
 async function probeSignature(subtle, id, operations) {
   if (operations.generate === 'unavailable') return;
-  const bridge = buildBridge(new Set([id]), subtle);
+  let stage = 'native';
+  const bridge = buildBridge(new Set([id]), subtle, value => { stage = value; });
   let pair;
   try {
     pair = await bridge.generate(id);
     operations.generate = 'available';
   } catch (error) {
     operations.generate = failureStatus(error);
-    return;
+    return probeFailure('generate', stage, error);
   }
   if (operations.sign === 'unavailable') return;
   const message = new Uint8Array([67, 66, 1]);
@@ -141,7 +153,7 @@ async function probeSignature(subtle, id, operations) {
     operations.sign = 'available';
   } catch (error) {
     operations.sign = failureStatus(error);
-    return;
+    return probeFailure('sign', 'operation', error);
   }
   if (operations.verify === 'unavailable') return;
   try {
@@ -149,14 +161,19 @@ async function probeSignature(subtle, id, operations) {
     if (await bridge.verify(id, pair.publicKey, message, signature) === true &&
         await bridge.verify(id, pair.publicKey, changed, signature) === false) {
       operations.verify = 'available';
+    } else {
+      return { operation: 'verify', stage: 'operation', error: 'VerificationMismatch' };
     }
   } catch (error) {
     operations.verify = failureStatus(error);
+    return probeFailure('verify', 'operation', error);
   }
 }
 
-export async function webCryptoCapabilities({ probeSuites = false } = {}) {
-  if (typeof probeSuites !== 'boolean') throw new TypeError('Expected a boolean probeSuites option');
+export async function webCryptoCapabilities({ probeSuites = false, includeProbeDiagnostics = false } = {}) {
+  if (typeof probeSuites !== 'boolean' || typeof includeProbeDiagnostics !== 'boolean') {
+    throw new TypeError('Expected boolean capability options');
+  }
   const subtle = globalThis.crypto?.subtle;
   const secureContext = typeof globalThis.isSecureContext === 'boolean' ? globalThis.isSecureContext : null;
   const results = [];
@@ -166,8 +183,9 @@ export async function webCryptoCapabilities({ probeSuites = false } = {}) {
       sign: initialStatus(subtle, 'sign'),
       verify: initialStatus(subtle, 'verify')
     };
-    if (probeSuites && subtle) await probeSignature(subtle, id, operations);
-    results.push({ id, purpose: 'signature', operations });
+    const failure = probeSuites && subtle ? await probeSignature(subtle, id, operations) : undefined;
+    results.push({ id, purpose: 'signature', operations,
+      ...(includeProbeDiagnostics && failure ? { probeFailure: failure } : {}) });
   }
   return { provider: 'web-crypto', webCrypto: !!subtle, secureContext, probed: probeSuites, suites: results };
 }
