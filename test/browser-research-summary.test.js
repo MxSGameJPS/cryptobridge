@@ -28,3 +28,14 @@ test('WebKit research summary rejects invalid counts and does not mask failed ma
     assert.throws(() => summarizeWebkitObservation(invalid), /Invalid observation count/);
   }
 });
+
+test('second WebKit experiment retains failed candidate suite and successful baseline', async () => {
+  const second = JSON.parse(await readFile(new URL('../reference/browser/webkit-research-2.json', import.meta.url), 'utf8'));
+  const [baseline, candidate] = second.observations.map(summarizeWebkitObservation);
+  assert.equal(baseline.requiredPassed, true);
+  assert.equal(baseline.nativeGenerationFailuresObserved, false);
+  assert.equal(candidate.requiredPassed, false);
+  assert.deepEqual(candidate.ed25519, { passed: 254, total: 256, failed: 2 });
+  assert.equal(candidate.nativeGenerationFailuresObserved, true);
+  assert.equal(candidate.nativeSpkiLimitationObserved, true);
+});

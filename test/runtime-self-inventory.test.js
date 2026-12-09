@@ -23,6 +23,34 @@ const policySource = JSON.stringify({
   ]
 });
 
+function assertLocatedCandidates(report, file) {
+  const options = { includeLocations: true };
+  const bom = toCbom(report, options);
+  const plain = toCbom(report);
+  const property = value => value.properties.find(item => item.name === 'cryptobridge:candidate-groups').value;
+  const groups = JSON.parse(property(bom));
+  const operations = report.operations;
+  assert.equal(groups.length, 7);
+  assert.deepEqual(bom.components, []);
+  assert.ok(!JSON.stringify(plain).includes(file));
+  assert.ok(!toCbomXml(report).includes(file));
+  for (const operation of operations) {
+    const group = groups.find(item => item.purpose === operation.purpose &&
+      JSON.stringify(item.possibleAlgorithms) === JSON.stringify(operation.possibleAlgorithms));
+    assert.ok(group);
+    assert.deepEqual(group.locationCoverage, { withLine: 1, fileOnly: 0, omitted: 0 });
+    assert.deepEqual(group.occurrences, [{ location: file, line: operation.line }]);
+  }
+  const withoutLocations = groups.map(({ locationCoverage, occurrences, ...group }) => group);
+  assert.deepEqual(withoutLocations, JSON.parse(property(plain)));
+  assert.deepEqual(toCbom({ ...report, operations: [...operations].reverse() }, options), bom);
+  const xml = toCbomXml(report, options);
+  assert.ok(xml.includes('<property name="cryptobridge:candidate-groups">' +
+    property(bom).replaceAll('"', '&quot;') + '</property>'));
+  assert.ok(!xml.includes('type="cryptographic-asset"'));
+  return { bom, xml };
+}
+
 function assertCandidateConsumers(result, operations, file) {
   const active = parsePolicySource(policySource);
   const assessed = evaluate(operations, active);
@@ -64,6 +92,7 @@ function assertCandidateConsumers(result, operations, file) {
   assert.ok(!xml.includes('type="cryptographic-asset"'));
   assert.ok(!xml.includes(file));
   assert.deepEqual(toCbom(report), bom);
+  assertLocatedCandidates(report, file);
   const { worklist, snapshot } = prepareMigrationReview(report);
   assert.equal(worklist.operations.length, 7);
   assert.equal(worklist.review.state, 'investigation-required');
@@ -118,6 +147,23 @@ async function assertCandidateGate(temp, source) {
     assert.deepEqual(report.possibleBlockedOperations.map(item => item.method), ['sign', 'decapsulate']);
     assert.equal(report.operations.length, 7);
     assert.ok(report.operations.every(item => item.algorithm === null && item.possibleAlgorithmsIncomplete === true));
+    if (mode === '--strict') {
+      const expected = assertLocatedCandidates(report, 'node.mjs');
+      const reportPath = join(temp, 'candidate-report.json');
+      await writeFile(reportPath, run.stdout);
+      for (const flags of [[], ['--include-locations'], ['--xml', '--include-locations'], ['--xml']]) {
+        const exported = spawnSync(process.execPath, [cli, 'cbom', reportPath, ...flags], {
+          encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
+        });
+        assert.ifError(exported.error);
+        assert.equal(exported.status, 0, exported.stderr);
+        if (flags.includes('--xml')) {
+          assert.equal(exported.stdout, flags.includes('--include-locations') ? expected.xml : toCbomXml(report));
+        } else {
+          assert.deepEqual(JSON.parse(exported.stdout), flags.includes('--include-locations') ? expected.bom : toCbom(report));
+        }
+      }
+    }
   }
 }
 

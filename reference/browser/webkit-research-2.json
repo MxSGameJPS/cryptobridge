@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "sourceRevision": "e8a21315bfee788bf6ff60362d82d54211343128",
+  "runId": 48220928024,
+  "observations": [
+    {
+      "jobId": 148020613982,
+      "playwrightVersion": "1.56.1",
+      "declaredRevision": "2215",
+      "browserVersion": "26.0",
+      "kernel": "7.0.0-1018-aws",
+      "requiredSamples": {
+        "passed": 16,
+        "total": 16
+      },
+      "fixedBridge": {
+        "passed": 4,
+        "total": 4
+      },
+      "shared": {
+        "ed25519": {
+          "passed": 128,
+          "total": 128
+        },
+        "p256": {
+          "passed": 128,
+          "total": 128
+        }
+      },
+      "fresh": {
+        "ed25519": {
+          "passed": 128,
+          "total": 128
+        },
+        "p256": {
+          "passed": 128,
+          "total": 128
+        }
+      },
+      "nativeErrors": [],
+      "nativeSpkiLimitation": "DataError"
+    },
+    {
+      "jobId": 148020614353,
+      "playwrightVersion": "1.57.0",
+      "declaredRevision": "2227",
+      "browserVersion": "26.0",
+      "kernel": "7.0.0-1018-aws",
+      "requiredSamples": {
+        "passed": 15,
+        "total": 16
+      },
+      "fixedBridge": {
+        "passed": 4,
+        "total": 4
+      },
+      "shared": {
+        "ed25519": {
+          "passed": 126,
+          "total": 128
+        },
+        "p256": {
+          "passed": 128,
+          "total": 128
+        }
+      },
+      "fresh": {
+        "ed25519": {
+          "passed": 128,
+          "total": 128
+        },
+        "p256": {
+          "passed": 128,
+          "total": 128
+        }
+      },
+      "nativeErrors": [
+        {
+          "context": "shared",
+          "indices": [
+            16,
+            68
+          ],
+          "name": "OperationError"
+        }
+      ],
+      "sampleErrors": [
+        {
+          "index": 3,
+          "stage": "key-generation",
+          "name": "OperationError"
+        }
+      ],
+      "nativeSpkiLimitation": "DataError"
+    }
+  ]
+}
