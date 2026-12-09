@@ -367,13 +367,32 @@
     "mainCi": {
       "number": 1409,
       "runId": 48310563065,
-      "status": "pending-at-preparation"
+      "status": "success",
+      "passedJobs": 16
     }
   },
   "pendingYarnClassicRootBoundary": {
     "finding": "CB-12",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "basedOn": "b36a6b249a47651497346a20107020d76f0e32d6",
-    "scope": "Decline root workspaces and unsupported peer dependency or dependency metadata maps; no peer resolution."
+    "scope": "Decline root workspaces and unsupported peer dependency or dependency metadata maps; no peer resolution.",
+    "validatedRevision": "2df7393455abb240ef0c1774c96850fc306cfcf2",
+    "branchCi": {
+      "number": 1410,
+      "runId": 48310851060,
+      "requiredJobs": 15,
+      "passedJobs": 15
+    },
+    "mainCi": {
+      "number": 1411,
+      "runId": 48311230629,
+      "status": "pending-at-preparation"
+    }
+  },
+  "pendingLaboratoryNegativeChecks": {
+    "finding": "CB-14",
+    "status": "pending-ci",
+    "basedOn": "2df7393455abb240ef0c1774c96850fc306cfcf2",
+    "scope": "Same-length negative signature and ML-KEM implicit rejection checks in each Laboratory round trip including warmup; counts, unchanged timing samples and secret cleanup."
   }
 }

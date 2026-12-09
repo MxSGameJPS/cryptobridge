@@ -25,6 +25,9 @@ test('native laboratory checks classical and supported post-quantum round trips'
   for (const id of ['ed25519', 'ecdsa-p256-sha256']) {
     assert.equal(report.results.find(item => item.id === id).status, 'passed', id);
   }
+  for (const result of report.results.filter(item => item.status === 'passed')) {
+    assert.deepEqual(result.negativeChecks, { attempted: 3, passed: 3 }, result.id);
+  }
   if (Number(process.versions.node.split('.')[0]) === 24) {
     for (const id of ['ml-dsa-65', 'ml-kem-768']) {
       assert.equal(report.results.find(item => item.id === id).status, 'passed', id);
@@ -73,4 +76,18 @@ test('unsupported signature context is rejected rather than ignored', () => {
   const bridge = createBridge({ allowedSuites: ['ed25519'] });
   const pair = bridge.generate('ed25519');
   assert.throws(() => bridge.sign('ed25519', pair.privateKey, Buffer.from('fixture'), Buffer.from('context')), /not supported/);
+});
+
+test('laboratory negative checks include warmup without adding timing samples', () => {
+  const report = laboratory(1);
+  for (const result of report.results) {
+    if (result.status === 'unavailable-or-error') {
+      assert.equal(result.negativeChecks, undefined);
+      continue;
+    }
+    assert.equal(result.negativeChecks.attempted, 2);
+    assert.equal(result.negativeChecks.passed, 2);
+    for (const stats of Object.values(result.timingsMs)) assert.equal(stats.count, 1);
+  }
+  assert.match(report.note, /implicit rejection/);
 });
