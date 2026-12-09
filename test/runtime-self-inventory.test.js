@@ -47,11 +47,20 @@ function assertCandidateConsumers(result, operations, file) {
     { Ed25519: 3, 'ML-DSA': 3, 'ML-KEM': 3, 'P-256': 3 });
   assert.deepEqual(JSON.parse(properties['cryptobridge:unresolved-by-purpose']),
     { 'key-generation': 1, signature: 2, verification: 2, encapsulation: 1, decapsulation: 1 });
+  const candidateGroups = JSON.parse(properties['cryptobridge:candidate-groups']);
+  assert.equal(candidateGroups.length, 7);
+  for (const operation of assessed) {
+    assert.ok(candidateGroups.some(group => group.purpose === operation.purpose &&
+      group.role === 'operation' && group.incomplete && group.count === 1 &&
+      JSON.stringify(group.possibleAlgorithms) === JSON.stringify(operation.possibleAlgorithms)));
+  }
   const xml = toCbomXml(report);
   assert.ok(xml.includes('<property name="cryptobridge:partial-alternative-operations">7</property>'));
   assert.ok(xml.includes('<property name="cryptobridge:unresolved-operations">7</property>'));
   assert.ok(xml.includes('<property name="cryptobridge:possible-algorithm-counts">' +
     properties['cryptobridge:possible-algorithm-counts'].replaceAll('"', '&quot;') + '</property>'));
+  assert.ok(xml.includes('<property name="cryptobridge:candidate-groups">' +
+    properties['cryptobridge:candidate-groups'].replaceAll('"', '&quot;') + '</property>'));
   assert.ok(!xml.includes('type="cryptographic-asset"'));
   assert.ok(!xml.includes(file));
   assert.deepEqual(toCbom(report), bom);

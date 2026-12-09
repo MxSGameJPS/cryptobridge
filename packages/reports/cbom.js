@@ -67,6 +67,8 @@ export function toCbom(report, options = {}) {
   const unresolvedPurposes = new Map();
   const possibleCounts = new Map();
   let partiallyKnown = 0;
+  const candidateGroups = new Map();
+  let candidateGroupLimit = false;
   for (const operation of report.operations) {
     if (operation?.confidence !== 'static-call' || typeof operation.file !== 'string') {
       throw new Error('Invalid operation evidence');
@@ -76,13 +78,25 @@ export function toCbom(report, options = {}) {
       unresolved++;
       unresolvedPurposes.set(purpose, (unresolvedPurposes.get(purpose) ?? 0) + 1);
       if (operation.algorithm === null && Array.isArray(operation.possibleAlgorithms)) {
-        for (const family of new Set(operation.possibleAlgorithms)) {
+        const families = [...new Set(operation.possibleAlgorithms)];
+        for (const family of families) {
           if (typeof family !== 'string' || !family.length || family.length > 128) {
             throw new Error('Invalid possible algorithm evidence');
           }
           possibleCounts.set(family, (possibleCounts.get(family) ?? 0) + 1);
         }
-        if (operation.possibleAlgorithmsIncomplete === true) partiallyKnown++;
+        const incomplete = operation.possibleAlgorithmsIncomplete === true;
+        if (incomplete) partiallyKnown++;
+        if (families.length && !candidateGroupLimit) {
+          const role = operation.algorithmRole === 'allowlist' ? 'allowlist' : 'operation';
+          const identity = JSON.stringify([purpose, role, families.sort(), incomplete]);
+          if (families.length > 32 || (!candidateGroups.has(identity) && candidateGroups.size >= 256)) {
+            candidateGroupLimit = true;
+            candidateGroups.clear();
+          } else {
+            candidateGroups.set(identity, (candidateGroups.get(identity) ?? 0) + 1);
+          }
+        }
       }
       continue;
     }
@@ -160,6 +174,14 @@ export function toCbom(report, options = {}) {
       ...(possibleCounts.size ? [
         { name: 'cryptobridge:possible-algorithm-counts', value: JSON.stringify(Object.fromEntries([...possibleCounts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))) },
         { name: 'cryptobridge:partial-alternative-operations', value: String(partiallyKnown) }
+      ] : []),
+      ...(candidateGroupLimit ? [
+        { name: 'cryptobridge:candidate-group-detail', value: 'omitted: group or family limit exceeded' }
+      ] : candidateGroups.size ? [
+        { name: 'cryptobridge:candidate-groups', value: JSON.stringify([...candidateGroups.keys()].sort().map(key => {
+          const [purpose, role, possibleAlgorithms, incomplete] = JSON.parse(key);
+          return { purpose, role, possibleAlgorithms, incomplete, count: candidateGroups.get(key) };
+        })) }
       ] : []),
       ...(coverage.publicSpkiLimited ? [{ name: 'cryptobridge:analysis-limit', value: 'public-spki' }] : []),
       { name: 'cryptobridge:coverage', value: !coverage.analysisIncomplete &&
