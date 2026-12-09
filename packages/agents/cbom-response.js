@@ -96,7 +96,7 @@ export function validateCbomResponse(value) {
     }
     const props = properties(cbom.properties, ['scope', 'unresolved-operations', 'unresolved-by-purpose',
       'lexical-findings', 'unsigned-jose-evidence', 'possible-algorithm-counts',
-      'partial-alternative-operations', 'analysis-limit', 'coverage']);
+      'partial-alternative-operations', 'candidate-group-disclosure', 'analysis-limit', 'coverage']);
     if (props.get('scope') !== 'partial static discovery; not a complete cryptographic inventory' ||
         !['partial: excluded or unsupported sources', 'no reported read or parse errors',
           'incomplete or unknown'].includes(props.get('coverage')) ||
@@ -109,10 +109,12 @@ export function validateCbomResponse(value) {
         (props.has('unsigned-jose-evidence') && unsigned === 0) ||
         props.has('unresolved-by-purpose') !== (unresolved > 0) ||
         (unresolved > 0 && countMap(props.get('unresolved-by-purpose'), key => purposes.has(key), unresolved) !== unresolved) ||
-        props.has('possible-algorithm-counts') !== props.has('partial-alternative-operations')) return unavailable();
+        props.has('possible-algorithm-counts') !== props.has('partial-alternative-operations') ||
+        props.has('possible-algorithm-counts') !== props.has('candidate-group-disclosure')) return unavailable();
     if (props.has('possible-algorithm-counts')) {
-      countMap(props.get('possible-algorithm-counts'), knownFamily, unresolved);
-      if (countProperty(props, 'partial-alternative-operations') > unresolved) return unavailable();
+      const occurrences = countMap(props.get('possible-algorithm-counts'), knownFamily, unresolved);
+      if (props.get('candidate-group-disclosure') !== 'omitted: minimized export' ||
+          countProperty(props, 'partial-alternative-operations') > Math.min(unresolved, occurrences)) return unavailable();
     }
     return value;
   } catch {

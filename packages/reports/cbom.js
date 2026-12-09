@@ -97,7 +97,7 @@ export function toCbom(report, options = {}) {
           possibleCounts.set(family, (possibleCounts.get(family) ?? 0) + 1);
         }
         const incomplete = operation.possibleAlgorithmsIncomplete === true;
-        if (incomplete) partiallyKnown++;
+        if (incomplete && families.length) partiallyKnown++;
         if (families.length && !candidateGroupLimit) {
           const role = operation.algorithmRole === 'allowlist' ? 'allowlist' : 'operation';
           const identity = JSON.stringify([purpose, role, families.sort(), incomplete]);

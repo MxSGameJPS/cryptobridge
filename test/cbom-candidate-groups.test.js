@@ -157,3 +157,24 @@ test('CBOM candidate location coverage excludes invalid XML Unicode consistently
   assert.doesNotMatch(JSON.stringify(bom), /invalid-/);
   assert.doesNotMatch(toCbomXml(input, options), /invalid-/);
 });
+
+test('empty candidate sets remain unresolved but do not count as partial alternatives', () => {
+  const operations = [
+    operation([]), operation([], { possibleAlgorithmsIncomplete: false }),
+    operation(['Ed25519', 'Ed25519']), operation(['ML-DSA'], { possibleAlgorithmsIncomplete: false }),
+    operation(undefined)
+  ];
+  const input = report(operations);
+  const bom = toCbom(input);
+  const props = properties(bom);
+  assert.equal(props['cryptobridge:unresolved-operations'], '5');
+  assert.equal(props['cryptobridge:partial-alternative-operations'], '1');
+  assert.deepEqual(JSON.parse(props['cryptobridge:possible-algorithm-counts']), { Ed25519: 1, 'ML-DSA': 1 });
+  const groups = JSON.parse(props['cryptobridge:candidate-groups']);
+  assert.equal(groups.filter(group => group.incomplete).reduce((sum, group) => sum + group.count, 0), 1);
+  assert.deepEqual(toCbom(report([...operations].reverse())), bom);
+  assert.match(toCbomXml(input), /name="cryptobridge:partial-alternative-operations">1<\/property>/);
+  const empty = properties(toCbom(report([operation([])])));
+  assert.equal(empty['cryptobridge:unresolved-operations'], '1');
+  assert.equal(empty['cryptobridge:partial-alternative-operations'], undefined);
+});

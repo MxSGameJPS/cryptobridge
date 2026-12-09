@@ -430,6 +430,7 @@ test('CBOM worker response rejects unauthorized nested metadata and invalid cano
     value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-groups', value: '[]' }); },
     value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-group-detail', value: 'omitted: group or family limit exceeded' }); },
     value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-location-detail', value: 'omitted: location limit exceeded' }); },
+    value => { value.cbom.properties.push({ name: 'cryptobridge:candidate-group-disclosure', value: 'omitted: minimized export' }); },
     value => { value.cbom.properties.find(p => p.name === 'cryptobridge:lexical-findings').value = '4096'; },
     value => { value.cbom.properties.find(p => p.name === 'cryptobridge:unresolved-operations').value = '1'; },
     value => { value.sourceRevalidated = true; }
@@ -468,6 +469,17 @@ test('CBOM parent validation retains canonical parameterized assets and unresolv
       assert.deepEqual(JSON.parse(properties['cryptobridge:possible-algorithm-counts']), { Ed25519: 1, RSA: 1 });
       assert.equal(properties['cryptobridge:partial-alternative-operations'], '1');
       assert.equal(properties['cryptobridge:unresolved-operations'], '1');
+      assert.equal(properties['cryptobridge:candidate-group-disclosure'], 'omitted: minimized export');
+      for (const mutate of [
+        value => { value.cbom.properties = value.cbom.properties.filter(p => p.name !== 'cryptobridge:candidate-group-disclosure'); },
+        value => { value.cbom.properties.find(p => p.name === 'cryptobridge:candidate-group-disclosure').value = 'private'; }
+      ]) {
+        const forged = structuredClone(result);
+        mutate(forged);
+        assert.deepEqual(await runReportWorker(responseWorker(forged), { operation: 'cbom' }, 10000), unavailable);
+      }
+    } else {
+      assert.equal(properties['cryptobridge:candidate-group-disclosure'], undefined);
     }
     assert.deepEqual(await runReportWorker(responseWorker(result), { operation: 'cbom' }, 10000), result);
   }

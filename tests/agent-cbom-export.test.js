@@ -74,3 +74,24 @@ test('CBOM refuses an oversized response without truncating the inventory', () =
   const operations = Object.keys(policy.statuses).map(algorithm => op(algorithm));
   assert.deepEqual(exportRegisteredCbom(report(operations)), unavailable);
 });
+
+test('minimized CBOM explicitly marks candidate group omission without revealing grouping', () => {
+  const input = report([
+    op(null, { possibleAlgorithms: [], possibleAlgorithmsIncomplete: true }),
+    op(null, { possibleAlgorithms: ['AES-GCM'], possibleAlgorithmsIncomplete: true }),
+    op(null, { possibleAlgorithms: ['AES-CBC'], possibleAlgorithmsIncomplete: false, algorithmRole: 'allowlist' })
+  ]);
+  const result = exportRegisteredCbom(input);
+  assert.equal(result.status, 'available');
+  assert.equal(prop(result.cbom, 'unresolved-operations'), '3');
+  assert.equal(prop(result.cbom, 'partial-alternative-operations'), '1');
+  assert.equal(prop(result.cbom, 'candidate-group-disclosure'), 'omitted: minimized export');
+  for (const name of ['candidate-groups', 'candidate-group-detail', 'candidate-location-detail']) {
+    assert.equal(prop(result.cbom, name), undefined);
+  }
+  assert.ok(!JSON.stringify(result).includes('private-source.js'));
+  assert.ok(Buffer.byteLength(JSON.stringify(result), 'utf8') <= 4096);
+  const empty = exportRegisteredCbom(report([op(null, { possibleAlgorithms: [] })]));
+  assert.equal(empty.status, 'available');
+  assert.equal(prop(empty.cbom, 'candidate-group-disclosure'), undefined);
+});

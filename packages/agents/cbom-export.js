@@ -48,6 +48,9 @@ export function exportRegisteredCbom(report) {
     }, { includeLocations: false });
     cbom.properties = cbom.properties.filter(property =>
       !['cryptobridge:candidate-groups', 'cryptobridge:candidate-group-detail', 'cryptobridge:candidate-location-detail'].includes(property.name));
+    if (cbom.properties.some(property => property.name === 'cryptobridge:possible-algorithm-counts')) {
+      cbom.properties.push({ name: 'cryptobridge:candidate-group-disclosure', value: 'omitted: minimized export' });
+    }
     const result = {
       schemaVersion: '1.0', status: 'available', format: 'cyclonedx-json',
       cbom, reportAuthenticityVerified: false, sourceRevalidated: false,
