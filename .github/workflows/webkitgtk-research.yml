@@ -1,7 +1,6 @@
 name: Patched WebKitGTK research
 on:
-  push:
-    branches: [test/mcp-migration-decision-status]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

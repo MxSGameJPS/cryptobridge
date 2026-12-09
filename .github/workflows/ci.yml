@@ -342,7 +342,7 @@ jobs:
       - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js tests/report-workspace.test.js tests/report-executor.test.js tests/agent-stdio.test.js tests/restricted-scan.test.js tests/project-workspace.test.js tests/scan-executor.test.js tests/scan-summary.test.js tests/mcp-setup.test.js
   browser-webcrypto:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -355,6 +355,7 @@ jobs:
         with:
           node-version: 24
       - name: Install isolated browser reference
+        if: matrix.engine != 'webkit'
         shell: bash
         run: |
           set -euo pipefail
@@ -368,12 +369,44 @@ jobs:
             node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"
           fi
       - name: Verify real browser Web Crypto
+        if: matrix.engine != 'webkit'
         run: node scripts/browser-webcrypto.js "${{ matrix.engine }}" "$RUNNER_TEMP/browser-reference/node_modules/playwright-core/index.mjs" "$RUNNER_TEMP/browser-webcrypto.json"
-      - if: always()
+      - name: Install isolated Debian reference
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/webkitgtk-evidence"
+          mkdir -p "$out"
+          base="debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+          printf '%s\n' "$base" > "$out/base-image.txt"
+          docker build --build-arg REFERENCE_UID="$(id -u)" --build-arg REFERENCE_GID="$(id -g)" \
+            -f reference/browser/webkitgtk.Dockerfile -t cb-webkitgtk-reference reference/browser
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            cb-webkitgtk-reference sh -eu -c 'test "$(id -u)" -gt 0; test "$(id -un)" = reference; test -d "$HOME"; test -w "$HOME"; dbus-run-session -- true'
+          docker run --rm --network none --cap-drop ALL cb-webkitgtk-reference dpkg-query -W > "$out/packages.txt"
+      - name: Require native fixed-width and full interoperability evidence
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/webkitgtk-evidence"
+          docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges \
+            -e GITHUB_SHA="$GITHUB_SHA" \
+            -v "$GITHUB_WORKSPACE:/checkout:ro" -v "$out:/evidence:rw" \
+            cb-webkitgtk-reference dbus-run-session -- xvfb-run -a node /checkout/scripts/webkitgtk-reference.js /evidence/report.json
+      - if: always() && matrix.engine != 'webkit'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cryptobridge-browser-${{ matrix.engine }}-${{ github.sha }}
           path: ${{ runner.temp }}/browser-webcrypto.json
+          if-no-files-found: warn
+          retention-days: 14
+      - if: always() && matrix.engine == 'webkit'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-browser-webkit-${{ github.sha }}
+          path: ${{ runner.temp }}/webkitgtk-evidence/
           if-no-files-found: warn
           retention-days: 14
   mcp-reference:

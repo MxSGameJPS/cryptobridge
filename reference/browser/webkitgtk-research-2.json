@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.0",
+  "sourceRevision": "a722d909fc41e945ca133061dcdc59ef7dec2510",
+  "runId": 48228339409,
+  "jobId": 148045565336,
+  "artifactId": 16249260543,
+  "artifactSha256": "2ec374201d6ec3eba178e75327c5e443c562a2d7535abb06bec6a35ef08f8313",
+  "packageVersion": "2.54.3-1~deb13u1",
+  "sourceFix": "e6eb9ebd41d6a54df8db2dc86603c3a8139abf5b",
+  "result": "success",
+  "observations": [
+    {
+      "contextIndex": 0,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    },
+    {
+      "contextIndex": 1,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    },
+    {
+      "contextIndex": 2,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    },
+    {
+      "contextIndex": 3,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    }
+  ],
+  "gateRequirementsAtSource": {
+    "fullSamples": 16,
+    "nativeFixedVectors": 4,
+    "bridgeFixedVectors": 4,
+    "alternateFormatsPerVector": 2,
+    "browserToNodeComparisons": 32
+  },
+  "note": "Generation rows transcribed from the job logs. Other counts are the requirements enforced by the successful source revision's assertion gate; the archived report is the original evidence."
+}

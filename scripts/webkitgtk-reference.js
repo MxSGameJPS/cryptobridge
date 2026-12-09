@@ -106,8 +106,8 @@ try {
         script: 'return globalThis.isSecureContext && Boolean(globalThis.crypto?.subtle);', args: [] });
       assert.equal(state, true);
       if (contextIndex === 0) report.fixedWidth = await evaluate('/checks.js', 'checkFixedWidthEd25519', [vectors]);
-      for (let i = 0; i < 4; i++) {
-        const sample = { index: contextIndex * 4 + i, status: 'failed' };
+      for (let i = 0; i < (contextIndex === 0 ? 16 : 4); i++) {
+        const sample = { index: report.samples.length, contextIndex, status: 'failed' };
         report.samples.push(sample);
         try {
           const source = fixtures();
@@ -131,6 +131,10 @@ try {
       console.log(JSON.stringify({ contextIndex, rows }));
     } finally { await closeSession(); }
   }
+  console.log(JSON.stringify({ packageVersion: report.packageVersion, enginePackage: report.enginePackage,
+    browserVersion: report.browserVersion, fixedWidth: report.fixedWidth,
+    samples: report.samples.map(({ index, contextIndex, status, results, error }) => ({ index, contextIndex, status,
+      results: results?.map(({ id, status, browserToNodeVerified }) => ({ id, status, browserToNodeVerified })), error })) }));
   assertPatchedWebKitEvidence(report);
   report.status = 'passed';
 } catch (error) {

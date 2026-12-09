@@ -4,10 +4,10 @@ import { assertPatchedWebKitEvidence } from '../reference/browser/patched-gate.j
 
 function fixture() {
   const passed = { status: 'passed' };
-  return { packageVersion: '2.54.3-1~deb13u1', browserVersion: '2.54.3',
+  return { packageVersion: '2.54.3-1~deb13u1', enginePackage: '2.54.3-1~deb13u1', browserVersion: '2.54.3',
     fixedWidth: ['control', 'signature-s-leading-zero', 'public-leading-zero', 'signature-r-leading-zero']
       .map(id => ({ id, native: { ...passed }, bridge: { ...passed }, alternateFormats: { raw: { ...passed }, jwk: { ...passed } } })),
-    samples: Array.from({ length: 16 }, (_, index) => ({ index, status: 'passed',
+    samples: Array.from({ length: 28 }, (_, index) => ({ index, contextIndex: index < 16 ? 0 : 1 + Math.floor((index - 16) / 4), status: 'passed',
       results: ['ed25519', 'ecdsa-p256-sha256'].map(id => ({ id, status: 'passed', browserToNodeVerified: true })) })),
     observations: Array.from({ length: 4 }, (_, contextIndex) => ({ contextIndex,
       rows: [['ed25519', false], ['ed25519', true], ['p256', false], ['p256', true]]
@@ -20,6 +20,8 @@ test('patched WebKit candidate gate requires every generation, native vector and
   for (const mutate of [
     r => { r.packageVersion = '2.54.0'; },
     r => { r.browserVersion = '26.0'; },
+    r => { r.enginePackage = '2.54.0'; },
+    r => { r.samples[15].contextIndex = 1; },
     r => { r.fixedWidth[2].native.status = 'failed'; },
     r => { r.fixedWidth[0].alternateFormats.raw.status = 'failed'; },
     r => { r.samples.pop(); },
