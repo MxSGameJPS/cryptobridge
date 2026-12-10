@@ -16,7 +16,7 @@ export interface MigrationSummaryAvailable {
   provenance: 'reported' | 'incomplete';
   reviewState: 'review-required' | 'investigation-required';
   decisionStatus: 'not-provided' | 'current' | 'stale' | 'invalid';
-  coverage: { analysisIncomplete: boolean; scopeLimited: boolean };
+  coverage: { analysisIncomplete: boolean; scopeLimited: boolean; rootManifestReviewOnly?: true };
   reasons: ('analysis-incomplete' | 'scope-limited' | 'lexical-only-evidence' |
     'operation-investigation-required' | 'no-operation-evidence' | 'missing-evidence-collections' |
     'missing-dependency-inventory' | 'dependency-usage-unconfirmed' | 'lockfile-path-review-required' |

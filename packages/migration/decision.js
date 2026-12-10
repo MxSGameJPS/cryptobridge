@@ -119,17 +119,20 @@ export function verifyMigrationArtifacts(report, worklist, snapshot, record, sup
       supplied.length === 0 || supplied.length > 32) return result('unverified');
   const references = new Map(record.artifacts.map(item => [JSON.stringify([item.kind, item.id]), item.sha256]));
   let total = 0;
-  for (const item of supplied) {
-    if (!exactFields(item, ['kind', 'id', 'bytes']) ||
-        !matches(item.id, identifier) || !kinds.has(item.kind) ||
-        !(item.bytes instanceof Uint8Array) || !(item.bytes.buffer instanceof ArrayBuffer) ||
-        item.bytes.byteLength > 4 * 1024 * 1024) return result('invalid');
-    const key = JSON.stringify([item.kind, item.id]);
+  for (let index = 0; index < supplied.length; index++) {
+    if (!Object.hasOwn(supplied, index)) return result('invalid');
+    const item = supplied[index];
+    if (!exactFields(item, ['kind', 'id', 'bytes'])) return result('invalid');
+    const { kind, id, bytes } = item;
+    if (!matches(id, identifier) || !kinds.has(kind) ||
+        !(bytes instanceof Uint8Array) || !(bytes.buffer instanceof ArrayBuffer) ||
+        bytes.byteLength > 4 * 1024 * 1024) return result('invalid');
+    const key = JSON.stringify([kind, id]);
     const expected = references.get(key);
     if (!expected) return result('invalid');
-    total += item.bytes.byteLength;
+    total += bytes.byteLength;
     if (total > 16 * 1024 * 1024) return result('invalid');
-    const digest = createHash('sha256').update(Buffer.from(item.bytes)).digest('hex');
+    const digest = createHash('sha256').update(Buffer.from(bytes)).digest('hex');
     if (digest !== expected) return result('mismatch');
     references.delete(key);
   }

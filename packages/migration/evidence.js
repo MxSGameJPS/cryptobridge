@@ -104,6 +104,14 @@ export function migrationWorklist(report) {
   ];
   const coverage = coverageEvidence(report);
   const incomplete = coverage.analysisIncomplete || coverage.scopeLimited;
+  const rootManifestReviewOnly = !coverage.analysisIncomplete && !coverage.unreviewedExclusion &&
+    !coverage.excludedScope && Array.isArray(report.unsupportedFiles) &&
+    report.unsupportedFiles.length === 1 &&
+    report.unsupportedFiles[0]?.file === 'package.json' &&
+    report.unsupportedFiles[0]?.kind === 'configuration' &&
+    ['dependencies', 'resolved', 'warnings', 'workspaces', 'lockfiles'].every(field =>
+      Array.isArray(report.inventory?.[field])) &&
+    report.inventory.warnings.length === 0;
 
   return {
     operations,
@@ -116,10 +124,11 @@ export function migrationWorklist(report) {
         action: 'Review lockfile evidence and confirm the actual dependency path before migration.'
       }))
     } : {}),
-    review: worklistReview({ operations, lexicalContexts, dependencies, coverage, report }),
+    review: worklistReview({ operations, lexicalContexts, dependencies, coverage, report, rootManifestReviewOnly }),
     incomplete,
     analysisIncomplete: coverage.analysisIncomplete,
     scopeLimited: coverage.scopeLimited,
+    ...(rootManifestReviewOnly ? { rootManifestReviewOnly: true } : {}),
     note: 'Review worklist only. No automatic replacements, key changes or production deployment. Priority reflects evidence and explicit policy, not vulnerability severity.'
   };
 }

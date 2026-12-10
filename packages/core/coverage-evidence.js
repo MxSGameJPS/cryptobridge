@@ -20,6 +20,6 @@ export function coverageEvidence(report, { ignoreMissingRootManifest = false } =
     unsupportedSource,
     excludedScope,
     unreviewedExclusion,
-    scopeLimited: configurationScope || unsupportedSource || excludedScope
+    scopeLimited: configurationScope || unsupportedSource || excludedScope || unreviewedExclusion
   };
 }

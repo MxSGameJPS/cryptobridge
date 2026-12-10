@@ -55,10 +55,10 @@ export function operationReview(item) {
   };
 }
 
-export function worklistReview({ operations, lexicalContexts, dependencies, coverage, report }) {
+export function worklistReview({ operations, lexicalContexts, dependencies, coverage, report, rootManifestReviewOnly = false }) {
   const reasons = [];
   if (coverage.analysisIncomplete) reasons.push('analysis-incomplete');
-  if (coverage.scopeLimited) reasons.push('scope-limited');
+  if (coverage.scopeLimited && !rootManifestReviewOnly) reasons.push('scope-limited');
   if (lexicalContexts.length) reasons.push('lexical-only-evidence');
   if (operations.some(item => item.review.state === 'investigation-required')) reasons.push('operation-investigation-required');
   if (!operations.length) reasons.push('no-operation-evidence');
@@ -93,6 +93,7 @@ export function worklistReview({ operations, lexicalContexts, dependencies, cove
     reasons,
     requirements: [
       'confirm-scope-and-report-provenance',
+      ...(rootManifestReviewOnly ? ['review-root-manifest-configuration'] : []),
       'review-dependency-paths-and-versions',
       'document-target-and-compatibility',
       'record-test-evidence',

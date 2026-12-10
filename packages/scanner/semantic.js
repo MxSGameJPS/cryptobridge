@@ -1525,7 +1525,10 @@ function webCryptoEcOptions(context, argument) {
 function webCryptoEcKey(context, key, role, name) {
   key = unwrapKeyExpression(key);
   if (!key) return;
-  const generation = destructuredKeyGeneration(context, key, role);
+  const member = memberAccess(key);
+  const pair = member?.name === role && ts.isIdentifier(member.receiver)
+    ? singleUseBuilder(context, member.receiver) : undefined;
+  const generation = destructuredKeyGeneration(context, key, role) ?? pair;
   let initializer = generation ?? (ts.isIdentifier(key) ? singleUseBuilder(context, key) : undefined);
   initializer = unwrapKeyExpression(initializer);
   if (!initializer || !ts.isAwaitExpression(initializer)) return;

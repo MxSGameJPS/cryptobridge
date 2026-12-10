@@ -2107,6 +2107,17 @@
       "N-04: verifyMigrationArtifacts(report, worklist, snapshot, record, supplied) separately checks the current decision and SHA-256 equality of an exact set of explicitly supplied Uint8Array values (at most 32, 4 MiB each, 16 MiB total). It never follows paths or loads files; missing, duplicate, mismatching and stale inputs cannot yield verified. The legacy decision status current describes consistency only, not existence, authenticity, reviewer identity or approval of artifact content. Neither API authorizes execution. Review eligibility for real CLI reports with configuration scope remains open; this change does not weaken the scope gate."
     ],
     "phase2Authorized": false,
-    "publicationAuthorized": false
+    "publicationAuthorized": false,
+    "previousAttempt": {
+      "revision": "996dfbad5968e529fe3b939acb5c2fb5421b7eb2",
+      "ci": 1516,
+      "runId": 48467359955,
+      "conclusion": "failure",
+      "reason": "New Guardian fixture omitted mandatory --policy; both Node jobs failed."
+    },
+    "followUp": {
+      "status": "pending-ci",
+      "scope": "CI #1516 (run 48467359955) failed in both Node test jobs: the new Guardian fixture omitted the mandatory explicit policy argument. The Node 24 log confirms the EC and artifact verification tests passed. The corrected fixture retains the policy requirement. The follow-up adds closed single-use key-pair member evidence and positive/mismatched ECDH controls. Migration review may proceed with only an inventoried root package.json configuration boundary, without claiming full coverage: rootManifestReviewOnly is explicit, scopeLimited and incomplete remain true, and a root manifest configuration review is required. Other configuration files, nested infrastructure, warnings and incomplete evidence still prevent the recommendation. Artifact verification reads bounded own indexed entries instead of a custom iterator. All follow-up results await CI; phase progress remains 95%."
+    }
   }
 }

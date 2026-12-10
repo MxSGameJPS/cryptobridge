@@ -61,7 +61,8 @@ export function summarizeMigrationReview(report, worklist, snapshot, record) {
       decisionStatus: decision,
       coverage: {
         analysisIncomplete: worklist.analysisIncomplete === true,
-        scopeLimited: worklist.scopeLimited === true
+        scopeLimited: worklist.scopeLimited === true,
+        ...(worklist.rootManifestReviewOnly === true ? { rootManifestReviewOnly: true } : {})
       },
       reasons: reasonCodes.filter(code => worklist.review.reasons.includes(code)),
       operations: countOperations(worklist),

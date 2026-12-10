@@ -80,7 +80,10 @@ export function validateMigrationResponse(value) {
     'operations', 'lexical', 'dependencies']) ||
     !['reported', 'incomplete'].includes(value.provenance) ||
     !['not-provided', 'current', 'stale', 'invalid'].includes(value.decisionStatus) ||
-    !exact(value.coverage, ['analysisIncomplete', 'scopeLimited']) ||
+    !exact(value.coverage, Object.hasOwn(value.coverage ?? {}, 'rootManifestReviewOnly')
+      ? ['analysisIncomplete', 'scopeLimited', 'rootManifestReviewOnly'] : ['analysisIncomplete', 'scopeLimited']) ||
+    (Object.hasOwn(value.coverage ?? {}, 'rootManifestReviewOnly') &&
+      (value.coverage.rootManifestReviewOnly !== true || !value.coverage.scopeLimited || value.coverage.analysisIncomplete)) ||
     !Object.values(value.coverage).every(bool) ||
     !Array.isArray(value.reasons) || value.reasons.length > reviewReasons.length ||
     !value.reasons.every((reason, index) => reviewReasons.includes(reason) &&
@@ -107,7 +110,7 @@ export function validateMigrationResponse(value) {
 
   const requiredReasons = {
     'analysis-incomplete': value.coverage.analysisIncomplete,
-    'scope-limited': value.coverage.scopeLimited,
+    'scope-limited': value.coverage.scopeLimited && value.coverage.rootManifestReviewOnly !== true,
     'lexical-only-evidence': lexical.groups > 0,
     'operation-investigation-required': operations.investigationGroups > 0,
     'no-operation-evidence': operations.groups === 0,

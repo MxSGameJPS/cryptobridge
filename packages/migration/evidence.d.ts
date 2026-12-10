@@ -28,6 +28,6 @@ export interface MigrationWorklist {
   )[];
   lockfilePackages?: { name: string; version: string; file: 'yarn.lock' | 'pnpm-lock.yaml' | 'bun.lock'; action: string }[];
   review: WorklistReview;
-  incomplete: boolean; analysisIncomplete: boolean; scopeLimited: boolean; note: string;
+  incomplete: boolean; analysisIncomplete: boolean; scopeLimited: boolean; rootManifestReviewOnly?: true; note: string;
 }
 export function migrationWorklist(report: Partial<Report>): MigrationWorklist;
