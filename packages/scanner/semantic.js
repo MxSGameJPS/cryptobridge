@@ -1886,10 +1886,10 @@ function annotateClosedWrapperBodies(operations, candidates) {
 const literalAttributionMethods = new Set(['createHash', 'hash', 'createHmac', 'createCipheriv', 'createDecipheriv']);
 
 function webCryptoLiteralArgument(value) {
-  const argument = value?.argument;
+  const argument = unwrapKeyExpression(value?.argument);
   if (!argument) return;
   if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) return argument;
-  if (plainOptions(argument)) return property(argument, 'name');
+  if (plainOptions(argument)) return unwrapKeyExpression(property(argument, 'name'));
 }
 
 function directLiteralAttribution(context, binding, value, raw, algorithm, callLine) {
@@ -1898,9 +1898,12 @@ function directLiteralAttribution(context, binding, value, raw, algorithm, callL
   }
   if (binding.library !== 'webcrypto' || typeof raw !== 'string') return {};
   const name = raw.toUpperCase();
+  const aes = /^(?:AES-CBC|AES-CTR|AES-GCM)$/.test(name);
   const supported = binding.method === 'digest'
     ? /^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(name)
-    : ['encrypt', 'decrypt'].includes(binding.method) && /^(?:AES-CBC|AES-CTR|AES-GCM)$/.test(name);
+    : ['encrypt', 'decrypt'].includes(binding.method) ? aes
+      : ['generateKey', 'importKey', 'wrapKey', 'unwrapKey'].includes(binding.method) &&
+        (aes || name === 'AES-KW' || (!value?.webWrapping && name === 'HMAC'));
   if (!supported) return {};
   return literalAlgorithmLocation(context, webCryptoLiteralArgument(value), raw, algorithm, callLine);
 }

@@ -531,10 +531,12 @@ test('WebCrypto attributes direct digest and AES name literals without absorbing
       [4, lines[3].lastIndexOf('SHA-384') + 1],
       [6, lines[5].lastIndexOf('AES-GCM') + 1]
     ]);
-    const serialized = JSON.parse(JSON.stringify(report));
+    const serialized = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...report, inventory: { warnings: [] } }));
     assert.equal(migrationWorklist(serialized).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 3);
     const summary = summarizePolicyCheck(serialized);
+    assert.equal(summary.status, 'available');
     assert.equal(summary.counts.lexicalOnly, 3);
+    assert.equal(summary.reportAuthenticityVerified, false);
     assert.ok(!JSON.stringify(summary).includes('algorithmLocation'));
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -562,6 +564,47 @@ test('WebCrypto attribution does not guess locations for indirect or ambiguous o
     assert.ok(!report.operations.some(item => item.line === 6));
     assert.ok(report.operations.every(item => item.algorithmColumn == null && item.algorithmLocation === undefined));
     assert.equal(unmatchedLexicalFindings(report.findings, report.operations).length, report.findings.length);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('WebCrypto attributes bounded typed options and separates wrapping from imported key names', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-webcrypto-typed-'));
+  const lines = [
+    "import { webcrypto } from 'node:crypto';",
+    "webcrypto.subtle.digest(('SHA-256' as const), data);",
+    "webcrypto.subtle.generateKey(({ name: ('HMAC' as const), hash: 'SHA-256' } as const), true, usages);",
+    "webcrypto.subtle.importKey('raw', bytes, { name: 'AES-GCM' }, false, usages);",
+    "webcrypto.subtle.wrapKey('raw', key, wrapping, { name: 'AES-KW' });",
+    "webcrypto.subtle.unwrapKey('raw', bytes, wrapping,",
+    "  { name: 'AES-KW' }, { name: 'AES-GCM' }, false, usages);",
+    "webcrypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256' }); const label = 'HMAC';"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.ts'), lines.join('\n'));
+    const result = await scan(root);
+    assert.deepEqual(result.operations.map(item => [item.method, item.algorithm, item.algorithmColumn, item.algorithmLocation]), [
+      ['digest', 'SHA-256', lines[1].indexOf('SHA-256') + 1, undefined],
+      ['generateKey', 'HMAC', lines[2].indexOf('HMAC') + 1, undefined],
+      ['importKey', 'AES-GCM', lines[3].indexOf('AES-GCM') + 1, undefined],
+      ['wrapKey', 'AES-KW', lines[4].indexOf('AES-KW') + 1, undefined],
+      ['unwrapKey', 'AES-KW', null, { line: 7, column: lines[6].indexOf('AES-KW') + 1 }],
+      ['unwrapKey', 'AES-GCM', null, { line: 7, column: lines[6].indexOf('AES-GCM') + 1 }],
+      ['generateKey', 'HMAC', lines[7].indexOf('HMAC') + 1, undefined]
+    ]);
+    const unmatched = unmatchedLexicalFindings(result.findings, result.operations);
+    assert.deepEqual(unmatched.map(item => [item.line, item.algorithm, item.column]), [
+      [3, 'SHA-256', lines[2].indexOf('SHA-256') + 1],
+      [8, 'SHA-256', lines[7].indexOf('SHA-256') + 1],
+      [8, 'HMAC', lines[7].lastIndexOf('HMAC') + 1]
+    ]);
+    const report = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...result, inventory: { warnings: [] } }));
+    const summary = summarizePolicyCheck(report);
+    assert.equal(summary.status, 'available');
+    assert.equal(summary.counts.lexicalOnly, 3);
+    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 3);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
