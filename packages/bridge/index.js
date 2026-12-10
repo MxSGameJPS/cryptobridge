@@ -79,13 +79,13 @@ export function createBridge({ allowedSuites, provider = nodeProvider } = {}) {
       }
       return pair;
     },
-    sign(id, privateKey, message, context) {
+    sign(id, privateKey, message, signatureArgument) {
       authorize(id, 'signature');
-      return outputBytes(calls.sign(id, privateKey, bytes(message), context));
+      return outputBytes(calls.sign(id, privateKey, bytes(message), signatureArgument));
     },
-    verify(id, publicKey, message, signature, context) {
+    verify(id, publicKey, message, signature, signatureArgument) {
       authorize(id, 'signature');
-      const verified = calls.verify(id, publicKey, bytes(message), bytes(signature), context);
+      const verified = calls.verify(id, publicKey, bytes(message), bytes(signature), signatureArgument);
       if (typeof verified !== 'boolean') throw new TypeError('Invalid provider verification result');
       return verified;
     },

@@ -182,3 +182,17 @@ if (sourceSummary.status === 'available') {
 sourceExecutor.scanProject({ path: 'project' });
 // @ts-expect-error
 sourceExecutor.scanProject('p1', { timeoutMs: 1 });
+
+const mixed = focused({ allowedSuites: ['ecdsa-p256-sha256','ml-dsa-65','ed25519'] });
+const mixedEc = mixed.generate('ecdsa-p256-sha256');
+const mixedSig = mixed.sign('ecdsa-p256-sha256', mixedEc.privateKey, message, ecOptions);
+mixed.verify('ecdsa-p256-sha256', mixedEc.publicKey, message, mixedSig, ecOptions);
+const mixedPq = mixed.generate('ml-dsa-65');
+mixed.sign('ml-dsa-65', mixedPq.privateKey, message, message);
+// @ts-expect-error
+mixed.sign('ml-dsa-65', mixedPq.privateKey, message, ecOptions);
+// @ts-expect-error
+mixed.verify('ecdsa-p256-sha256', mixedEc.publicKey, message, mixedSig, message);
+// @ts-expect-error
+mixed.sign('ed25519', pair.privateKey, message, ecOptions);
+customBridge.sign('custom-sign', customPair.privateKey, message, message);

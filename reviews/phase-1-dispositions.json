@@ -2390,12 +2390,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "f3095ce48cc4a91c59531bad1bfb079cd20dcff7",
-      "ci": 1547,
-      "runId": 48625421355,
+      "revision": "d88822be912b506d912203a4370502397cd09a59",
+      "ci": 1550,
+      "runId": 48627445174,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "21b72cc88ce824f00688ebae1f0550d4c9be5c4403f0a45850db14386a35a804",
+      "toolkitSha256": "7f69688fd5e64bc21459052e786c152eb3daf1603484096ccea598e46c44067c",
       "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
       "runtime": {
         "archiveBytes": 12494,
@@ -2404,9 +2404,9 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 182265,
-        "unpackedBytes": 730130,
-        "packageFiles": 116
+        "archiveBytes": 183337,
+        "unpackedBytes": 728883,
+        "packageFiles": 120
       }
     },
     "latestDocumentationValidation": {
@@ -2667,18 +2667,49 @@
         "mainCi": {
           "number": 1550,
           "runId": 48627445174,
-          "status": "in-progress-at-checkpoint"
+          "status": "success",
+          "passedJobs": 16,
+          "requiredJobs": 16
         }
       }
     },
     "pendingN11": {
       "finding": "N-11",
-      "status": "bounded-recovery-candidate-pending-ci",
+      "status": "bounded-recovery-validated-and-integrated",
       "basedOn": "d88822be912b506d912203a4370502397cd09a59",
       "scope": "The N-11 transport candidate retains the 16 KiB accepted frame limit. Once per session it may discard a single newline-terminated oversized frame of at most 64 KiB, counting bytes without buffering or parsing the discarded content. It emits a generic JSON-RPC parse error with null ID, counts the frame against the existing session budget, and resumes at the next newline boundary without resetting negotiated state or extending deadlines. Repeated oversized frames, incomplete tails, discard overflow, queue/session exhaustion and deadline failures still terminate the session. The 64 KiB discard ceiling is not a larger accepted request limit. This is bounded availability recovery, not protection against all denial-of-service conditions. Clients may choose to disconnect on a null-ID error. The original external probe remains historical; fresh CI and external acceptance are required.",
       "acceptedFrameBytes": 16384,
       "discardCeilingBytes": 65536,
       "oversizeRecoveriesPerSession": 1,
+      "independentAcceptance": "pending",
+      "validation": {
+        "revision": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
+        "number": 1552,
+        "runId": 48627752401,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 727,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 724,
+          "failed": 0,
+          "skipped": 3
+        },
+        "mainCi": {
+          "number": 1553,
+          "runId": 48633389387,
+          "status": "in-progress-at-checkpoint"
+        }
+      }
+    },
+    "pendingN12": {
+      "finding": "N-12",
+      "status": "signature-argument-candidate-pending-ci",
+      "basedOn": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
+      "scope": "The N-12 candidate clarifies the native sign and verify final argument without changing its position or introducing another signing API. For ECDSA it is an optional EcdsaOptions record; for ML-DSA-65 it is an optional byte context; Ed25519 does not accept either. The internal forwarding argument and the native TypeScript tuple type use a suite-dependent signature argument name. ECDSA options require a plain object with own data properties dsaEncoding and optional lowS; accessors and unexpected string or symbol keys are rejected, and validated values are read from descriptors once before use. Existing DER defaults, IEEE-P1363, explicit low-S behavior, ML-DSA context and custom provider byte-context contracts are preserved. Web Crypto remains option-free. The positional overload deliberately remains for compatibility; this is not a new cryptographic primitive, proxy sandbox or independent API review. Fresh CI is required.",
       "independentAcceptance": "pending"
     }
   }
