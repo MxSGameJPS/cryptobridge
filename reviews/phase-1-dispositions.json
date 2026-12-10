@@ -144,7 +144,7 @@
       "id": "CB-12",
       "status": "partial",
       "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
-      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace. CI #1439 validated retention of four upstream package-version records and refusal of an ambiguous Bun graph with overrides and nested records.",
+      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace. CI #1439 validated retention of four upstream package-version records and refusal of an ambiguous Bun graph with overrides and nested records. CI #1461 validated the source-aware Bun v1 configuration correction and the pinned serverside.chat partial graph; no positive cryptographic path was established.",
       "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or a positive upstream reachable cryptographic path in Bun.",
       "maintainerAcceptance": "pending"
     },
@@ -857,7 +857,7 @@
   },
   "pendingBunConfigVersionReference": {
     "finding": "CB-12",
-    "status": "pending-corrected-ci",
+    "status": "bounded-regression-validated",
     "scope": "Bun text lockfile version 1 now permits absent configVersion or the exact numeric literals 0 and 1 when the root manifest and single root workspace match. Bun documents configVersion as a default linker configuration; both supported values default to hoisted installation in single-package projects. Other values, additional workspace entries, unsupported root fields, nested placement, peer contexts and semver ranges remain outside the trace model. Package evidence is retained when traces are declined. A synthetic regression verifies unchanged exact-version traces, rejection of unsupported configuration and unresolved ranges. A new pinned public reference, bwasti/serverside.chat at e9087a9141846f67421564df07234b9201b5597d, checks the unmodified manifest and lockfile Git blob identities and records SHA-256 digests. It expects partial graph evidence with jose 6.2.12 present but not reachable by the exact-version model because the root request is ^6.1.0. No upstream project code is executed or installed. A positive reachable cryptographic path in an independent Bun reference remains open. Bun lockfile version 2 is not supported by this change. Fresh CI is required.",
     "reference": {
       "repository": "bwasti/serverside.chat",
@@ -886,6 +886,35 @@
       "assertions": 28,
       "passed": 28,
       "scope": "isolated AST literal extraction"
-    }
+    },
+    "validatedRevision": "9bf5367d9dee273ec73a318d26e37289a9c61ff9",
+    "branchCi": {
+      "number": 1461,
+      "runId": 48435190763,
+      "requiredJobs": 15,
+      "passedJobs": 15,
+      "node24Passed": 659,
+      "node22Passed": 656,
+      "node22Skipped": 3,
+      "failed": 0,
+      "referenceExecuted": true
+    },
+    "referenceResult": {
+      "artifactId": 16349069408,
+      "manifestSha256": "e0c46682aa08679ffb94c1b00f5aba964cda80eb5ea04956ff7defa486ee87a2",
+      "lockfileSha256": "aa5391822788cd51840755c79a48f4178ffb43748b2cbaadf57df8f0cb284707",
+      "recordCount": 23,
+      "edgeCount": 11,
+      "unresolvedCount": 18,
+      "unsupportedCount": 0,
+      "coverage": "partial",
+      "reachableCryptographicTrace": false
+    },
+    "mainCi": {
+      "number": 1462,
+      "runId": 48443143811,
+      "status": "in_progress"
+    },
+    "validation": "Branch CI #1461 (run 48435190763) passed all fifteen applicable validation jobs on revision 9bf5367d9dee273ec73a318d26e37289a9c61ff9. Node 24 passed all 659 tests; Node 22 passed 656 with three skips and no failures. The pinned serverside.chat reference ran successfully against the original manifest and lockfile, verifying both Git blob identities and recording SHA-256 digests. Its accepted partial graph contains 23 records, 11 edges and 18 unresolved requests, with no unsupported records. The jose 6.2.12, ssh2 1.17.0 and tweetnacl 0.14.5 traces remain unreachable in this model; this is not evidence that the packages are absent or unreachable at runtime. No upstream code was installed or executed. The validated revision was fast-forwarded to main without force. Main CI #1462 (run 48443143811) was in progress at this checkpoint; its packaging results are not yet established. A positive independent Bun trace and Bun lockfile version 2 remain open. CB-12 remains partial and independent acceptance remains pending."
   }
 }
