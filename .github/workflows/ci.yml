@@ -590,7 +590,8 @@ jobs:
           mkdir -p "$preview" "$consumer"
           npm pack --ignore-scripts --json --pack-destination "$preview" > "$preview/pack.json"
           archive="$preview/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
-          npm install --prefix "$consumer" --offline --ignore-scripts --no-audit --no-fund "$archive"
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
+          node scripts/preview-provenance.js "$consumer" "$archive" "$RUNNER_TEMP/mcp-preview-provenance.json"
           installed="$consumer/node_modules/cryptobridge-research"
           node -e "const m=require(process.argv[1]); if(m.private!==true || m.publishConfig!==undefined) process.exit(1)" "$installed/package.json"
           node "$dir/check.js" "$installed" "$RUNNER_TEMP/mcp-modern-installed-result.json" "$archive"
@@ -602,6 +603,7 @@ jobs:
             ${{ runner.temp }}/mcp-modern-reference/package-lock.json
             ${{ runner.temp }}/mcp-modern-result.json
             ${{ runner.temp }}/mcp-modern-installed-result.json
+            ${{ runner.temp }}/mcp-preview-provenance.json
           if-no-files-found: warn
           retention-days: 14
   package-preview:
@@ -631,6 +633,7 @@ jobs:
             exit 1
           fi
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
+          node scripts/preview-provenance.js "$consumer" "$archive" "$out/preview-provenance.json"
           cd "$consumer"
           node --input-type=module -e "import {createBridge} from 'cryptobridge-research'; const bridge = createBridge({allowedSuites:['ed25519']}); const {privateKey,publicKey}=bridge.generate('ed25519'); const message=Buffer.from('package smoke test'); if(!bridge.verify('ed25519',publicKey,message,bridge.sign('ed25519',privateKey,message))) process.exit(1);"
           ./node_modules/.bin/cryptobridge capabilities > "$out/capabilities.json"

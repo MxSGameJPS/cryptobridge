@@ -1726,6 +1726,25 @@
       "CB-16"
     ],
     "scope": "The next acceptance priority is installed-artifact MCP interoperability (CB-13). The modern official client reference, locked at 2.4.0, is now also required to run against a separately installed private Toolkit archive, not just the source checkout. On main, the same reference must pass against the exact archive retained by package-preview, with its SHA-256 recorded beside the SDK evidence. All three existing negotiation modes and their positive and negative checks are retained; no new runtime dependency, public installation promise, coding-agent acceptance, sandbox claim or publication authorization is introduced. The installed-artifact tests await CI.",
+    "independentAcceptance": "pending",
+    "failedAttempt": {
+      "number": 1506,
+      "runId": 48458997263,
+      "revision": "500ea354ed88600f61f3e19ff06cfd8ff03dccc6",
+      "job": "mcp-modern-reference",
+      "reason": "ENOTCACHED: TypeScript registry metadata unavailable in offline mode",
+      "checkoutReference": "passed",
+      "installedReference": "not-executed"
+    },
+    "correctiveScope": "CI #1506 (run 48458997263) failed the modern SDK job during offline installation: npm reported ENOTCACHED for TypeScript registry metadata. The checkout reference had passed all three negotiation modes (29 checks each). Installed-package interoperability was not exercised by that run. The corrective revision permits registry retrieval of the exact declared dependency with lifecycle scripts disabled, and checks the consumer lock against the repository lock before executing the SDK. The new gate also binds the installed Toolkit lock entry to the actual local archive SHA-512 and checks package identity, the exact dependency graph, installed TypeScript manifest and its license. Evidence includes the archive SHA-256 and declared upstream integrity, not an independent signature or complete installed-file attestation. The same gate applies to the main preview archive."
+  },
+  "pendingPreviewProvenance": {
+    "status": "pending-ci",
+    "findings": [
+      "CB-16",
+      "CB-13"
+    ],
+    "scope": "CI #1506 (run 48458997263) failed the modern SDK job during offline installation: npm reported ENOTCACHED for TypeScript registry metadata. The checkout reference had passed all three negotiation modes (29 checks each). Installed-package interoperability was not exercised by that run. The corrective revision permits registry retrieval of the exact declared dependency with lifecycle scripts disabled, and checks the consumer lock against the repository lock before executing the SDK. The new gate also binds the installed Toolkit lock entry to the actual local archive SHA-512 and checks package identity, the exact dependency graph, installed TypeScript manifest and its license. Evidence includes the archive SHA-256 and declared upstream integrity, not an independent signature or complete installed-file attestation. The same gate applies to the main preview archive.",
     "independentAcceptance": "pending"
   }
 }
