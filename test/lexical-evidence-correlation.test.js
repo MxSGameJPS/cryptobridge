@@ -332,11 +332,11 @@ test('direct hash literal attribution survives reports and preserves unrelated e
     ]);
     const report = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...direct, inventory: { warnings: [] } }));
     const unmatched = unmatchedLexicalFindings(report.findings, report.operations);
-    assert.deepEqual(unmatched.map(item => item.line), [2, 4, 5, 8, 9]);
-    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 5);
+    assert.deepEqual(unmatched.map(item => item.line), [2, 4, 5, 9]);
+    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 4);
     const summary = summarizePolicyCheck(report);
     assert.equal(summary.status, 'available');
-    assert.equal(summary.counts.lexicalOnly, 5);
+    assert.equal(summary.counts.lexicalOnly, 4);
     assert.equal(summary.reportAuthenticityVerified, false);
     assert.ok(!JSON.stringify(summary).includes('a.mjs'));
     assert.ok(!JSON.stringify(summary).includes('algorithmColumn'));
@@ -436,4 +436,68 @@ test('raw and escaped lexical coordinates agree with parser line endings and UTF
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('multiline native literal attribution keeps call and argument locations distinct', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-multiline-attribution-'));
+  const lines = [
+    "import { createHash, createHmac } from 'node:crypto';",
+    "createHash( // MD5",
+    "  'md5'); const label = 'MD5';",
+    "createHmac(",
+    "  '\\u0073ha256', 'SHA256');",
+    "const algorithm = 'md5';",
+    "createHash(",
+    "  algorithm); const later = 'MD5';",
+    "createHash('md5');"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), lines.join('\r\n'));
+    const result = await scan(root);
+    assert.deepEqual(result.operations.map(item => [item.line, item.algorithmColumn, item.algorithmLocation]), [
+      [2, null, { line: 3, column: 4 }],
+      [4, null, { line: 5, column: 4 }],
+      [7, null, undefined],
+      [9, 13, undefined]
+    ]);
+    const report = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...result, inventory: { warnings: [] } }));
+    const unmatched = unmatchedLexicalFindings(report.findings, report.operations);
+    assert.deepEqual(unmatched.map(item => [item.line, item.column]), [
+      [2, lines[1].indexOf('MD5') + 1],
+      [3, lines[2].indexOf('MD5') + 1],
+      [5, lines[4].indexOf('SHA256') + 1],
+      [6, lines[5].indexOf('md5') + 1],
+      [8, lines[7].indexOf('MD5') + 1]
+    ]);
+    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 5);
+    const summary = summarizePolicyCheck(report);
+    assert.equal(summary.counts.lexicalOnly, 5);
+    assert.equal(summary.reportAuthenticityVerified, false);
+    assert.ok(!JSON.stringify(summary).includes('algorithmLocation'));
+    const legacy = report.operations.map(({ algorithmLocation, ...item }) => item);
+    assert.equal(unmatchedLexicalFindings(report.findings, legacy).length, 7);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('multiline correlation rejects invalid locations and duplicate evidence', () => {
+  const call = { ...operation, column: 10, algorithmColumn: null, algorithmLocation: { line: 3, column: 4 } };
+  const exact = { ...finding, line: 3, column: 4 };
+  const sameLine = { ...finding, column: 15 };
+  const later = { ...exact, column: 20 };
+  assert.deepEqual(unmatchedLexicalFindings([sameLine, exact, later], [call]), [sameLine, later]);
+  assert.deepEqual(unmatchedLexicalFindings([exact, exact], [call]), [exact, exact]);
+  for (const algorithmLocation of [null, undefined, {}, { line: 2, column: 15 },
+    { line: 1, column: 4 }, { line: 3, column: 0 }, { line: '3', column: 4 },
+    { line: 3, column: '4' }, { line: Infinity, column: 4 }]) {
+    assert.deepEqual(unmatchedLexicalFindings([sameLine, exact], [{ ...call, algorithmLocation }]), [sameLine, exact]);
+  }
+  assert.deepEqual(unmatchedLexicalFindings([sameLine, exact], [{ ...call, algorithmColumn: 15 }]), [sameLine, exact]);
+  assert.deepEqual(unmatchedLexicalFindings([exact], [{ ...call, column: undefined }]), [exact]);
+  const oldCall = { ...operation, line: 3, column: 1 };
+  assert.deepEqual(unmatchedLexicalFindings([later], [oldCall, call]), [later]);
+  const unknown = { ...exact, context: 'unknown' };
+  assert.deepEqual(unmatchedLexicalFindings([unknown], [call]), [unknown]);
 });

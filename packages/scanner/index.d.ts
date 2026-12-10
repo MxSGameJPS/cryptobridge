@@ -10,6 +10,7 @@ export interface Finding extends SourceLocation {
 export interface Operation extends SourceLocation {
   algorithm: string | null;
   algorithmColumn?: number | null;
+  algorithmLocation?: { line: number; column: number };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   confidence: 'static-call';

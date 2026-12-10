@@ -28,6 +28,11 @@ function evidence(item) {
     ...(Object.hasOwn(item, 'algorithmColumn') ? {
       algorithmColumn: Number.isSafeInteger(item.algorithmColumn) && item.algorithmColumn > 0 ? item.algorithmColumn : null
     } : {}),
+    ...(Object.hasOwn(item, 'algorithmLocation') ? {
+      algorithmLocation: item.algorithmLocation && Number.isSafeInteger(item.algorithmLocation.line) &&
+        Number.isSafeInteger(item.algorithmLocation.column)
+        ? { line: item.algorithmLocation.line, column: item.algorithmLocation.column } : null
+    } : {}),
     ...(item.algorithm === null && Array.isArray(item.possibleAlgorithms)
       ? { possibleAlgorithms: item.possibleAlgorithms } : {}) };
 }

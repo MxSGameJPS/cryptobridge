@@ -1885,21 +1885,25 @@ function annotateClosedWrapperBodies(operations, candidates) {
 
 const literalAttributionMethods = new Set(['createHash', 'hash', 'createHmac', 'createCipheriv', 'createDecipheriv']);
 
-function literalAlgorithmColumn(context, value, raw, algorithm, callLine) {
+function literalAlgorithmLocation(context, value, raw, algorithm, callLine) {
   if (typeof raw !== 'string' || !value ||
-      (!ts.isStringLiteral(value) && !ts.isNoSubstitutionTemplateLiteral(value))) return null;
+      (!ts.isStringLiteral(value) && !ts.isNoSubstitutionTemplateLiteral(value))) return { algorithmColumn: null };
   const start = value.getStart(context.parsed) + 1;
-  if (value.end - start + 1 > 1024) return null;
+  if (value.end - start + 1 > 1024) return { algorithmColumn: null };
   const position = context.parsed.getLineAndCharacterOfPosition(start);
-  if (position.line !== callLine) return null;
+  if (position.line < callLine) return { algorithmColumn: null };
   const source = context.parsed.text.slice(start, value.end - 1);
-  if (/[\r\n\u2028\u2029]/.test(source)) return null;
+  if (/[\r\n\u2028\u2029]/.test(source)) return { algorithmColumn: null };
   const rule = rules.find(item => item.algorithm === algorithm);
-  if (!rule) return null;
+  if (!rule) return { algorithmColumn: null };
   const exact = new RegExp('^(?:' + rule.pattern.source + ')$', rule.pattern.flags);
-  if (!exact.test(raw)) return null;
-  return source === raw || (/\\(?:u|x)/.test(source) && !rule.pattern.test(source))
-    ? position.character + 1 : null;
+  if (!exact.test(raw)) return { algorithmColumn: null };
+  if (!(source === raw || (/\\(?:u|x)/.test(source) && !rule.pattern.test(source)))) {
+    return { algorithmColumn: null };
+  }
+  return position.line === callLine
+    ? { algorithmColumn: position.character + 1 }
+    : { algorithmColumn: null, algorithmLocation: { line: position.line + 1, column: position.character + 1 } };
 }
 
 export function analyzeSource(file, source, lookup, maxOperations = 2000) {
@@ -1940,7 +1944,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             ...evidence,
             confidence: 'static-call',
             ...(cryptoBinding(binding) && literalAttributionMethods.has(binding.method) && evidence.algorithm !== null
-              ? { algorithmColumn: literalAlgorithmColumn(context, value, raw, evidence.algorithm, pos.line) } : {}),
+              ? literalAlgorithmLocation(context, value, raw, evidence.algorithm, pos.line) : {}),
             ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
               ? { valueSources: [...state.sources].sort() } : {})
           });

@@ -22,11 +22,23 @@ export function unmatchedLexicalFindings(findings, operations) {
     const key = site(operation);
     if (key === undefined) continue;
     const start = column(operation);
-    if (Object.hasOwn(operation, 'algorithmColumn')) {
+    if (Object.hasOwn(operation, 'algorithmColumn') || Object.hasOwn(operation, 'algorithmLocation')) {
       const positions = anchored.get(key) ?? new Set();
-      const anchor = operation.algorithmColumn;
-      if (start !== undefined && Number.isSafeInteger(anchor) && anchor > start) positions.add(anchor);
       anchored.set(key, positions);
+      if (start === undefined) continue;
+      if (Object.hasOwn(operation, 'algorithmLocation')) {
+        const location = operation.algorithmLocation;
+        if (operation.algorithmColumn !== null || !location ||
+            !Number.isSafeInteger(location.line) || location.line <= operation.line ||
+            column(location) === undefined) continue;
+        const target = site({ ...operation, line: location.line });
+        const targetPositions = anchored.get(target) ?? new Set();
+        targetPositions.add(location.column);
+        anchored.set(target, targetPositions);
+      } else {
+        const anchor = operation.algorithmColumn;
+        if (Number.isSafeInteger(anchor) && anchor > start) positions.add(anchor);
+      }
     } else if (start !== undefined) {
       sites.set(key, Math.min(sites.get(key) ?? start, start));
     }
