@@ -342,9 +342,13 @@ test('N-10 new aliases remain unresolved in other contexts and preserve alternat
     "c.createHmac('sha1WithRSAEncryption', key);",
     "c.createCipheriv('RSA-MD5', key, iv);",
     "c.createSign('sha1WithRSAEncryption-extra');",
+    "let signingDigest; if (flag) signingDigest = 'RSA-MD5'; else signingDigest = 'sha256';",
+    "c.createSign(signingDigest);",
+    "let verificationDigest; if (flag) verificationDigest = 'sha1WithRSAEncryption'; else verificationDigest = dynamic;",
+    "c.createVerify(verificationDigest);",
+    "crypto.subtle.digest('RSA-MD5', bytes);",
     "c.createSign(flag ? 'RSA-MD5' : 'sha256');",
-    "c.createVerify(flag ? 'sha1WithRSAEncryption' : dynamic);",
-    "crypto.subtle.digest('RSA-MD5', bytes);"
+    "c.createVerify(flag ? 'sha1WithRSAEncryption' : dynamic);"
   ].join('\n'));
   assert.ok(result.slice(0, 4).every(item => item.algorithm === null));
   assert.equal(result[4].algorithm, null);
@@ -353,4 +357,13 @@ test('N-10 new aliases remain unresolved in other contexts and preserve alternat
   assert.deepEqual(result[5].possibleAlgorithms, ['SHA-1']);
   assert.equal(result[5].possibleAlgorithmsIncomplete, true);
   assert.equal(result[6].algorithm, null);
+  for (const item of result.slice(7)) {
+    assert.equal(item.algorithm, null);
+    assert.equal(item.possibleAlgorithms, undefined);
+  }
+  const checked = evaluate(result);
+  assert.equal(checked[4].status, 'unknown');
+  assert.deepEqual(checked[4].possibleAlgorithmStatuses.map(({ algorithm, status }) => [algorithm, status]),
+    [['MD5', 'blocked'], ['SHA-256', 'verify-context']]);
+  assert.equal(checked[5].possibleAlgorithmStatuses[0].status, 'blocked');
 });

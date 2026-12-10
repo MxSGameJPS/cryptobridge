@@ -2390,12 +2390,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "02165465645a42f4a3cb694b8b43095209f9587b",
-      "ci": 1535,
-      "runId": 48606533128,
+      "revision": "ed8e3abf1f6476debd5e8ce25924df18e2e8d51d",
+      "ci": 1538,
+      "runId": 48608427951,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "cd62d71e001331f18a01b82a6a973ff21bce6950b3e300b94687d4ee3d570ce3",
+      "toolkitSha256": "40c5bbdbdbfa5a64a1ad37608107fb5299bffaf8cd26ab8cc85129ac8c324751",
       "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
       "runtime": {
         "archiveBytes": 12494,
@@ -2404,9 +2404,9 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 173122,
-        "unpackedBytes": 692481,
-        "packageFiles": 113
+        "archiveBytes": 176492,
+        "unpackedBytes": 706148,
+        "packageFiles": 114
       }
     },
     "latestDocumentationValidation": {
@@ -2500,16 +2500,39 @@
         "mainCi": {
           "number": 1538,
           "runId": 48608427951,
-          "status": "in-progress-at-checkpoint"
+          "status": "success",
+          "passedJobs": 16,
+          "requiredJobs": 16
         }
       }
     },
     "pendingN10": {
       "finding": "N-10",
-      "status": "first-stage-implementation-pending-ci",
+      "status": "first-stage-test-correction-pending-ci",
       "basedOn": "ed8e3abf1f6476debd5e8ce25924df18e2e8d51d",
       "scope": "The first N-10 stage recognizes the exact OpenSSL-style signature digest aliases RSA-MD5, md5WithRSAEncryption and sha1WithRSAEncryption in statically identified native Node signature and verification calls. It maps the digest only, never the key type, padding or signature scheme. Matching is case-insensitive as a source-evidence normalization, not a guarantee of provider acceptance. New aliases are not inferred in Web Crypto, JOSE, cipher or generic digest contexts. Existing RSA-SHA aliases retain their established behavior. secp256k1, RSA padding and DSA size evidence require separate review.",
-      "independentAcceptance": "pending"
+      "independentAcceptance": "pending",
+      "failedValidation": {
+        "revision": "8463b4ed2147c8564643dc1b1e7663afccb94ee7",
+        "number": 1540,
+        "runId": 48608659772,
+        "passedJobs": 9,
+        "failedJobs": 6,
+        "requiredJobs": 15,
+        "packagePreview": "skipped",
+        "reason": "Test expected direct ternary string alternatives outside supported flow. Literal aliases test passed. Failed revision not integrated."
+      },
+      "correction": "Direct conditional expressions used as digest arguments remain unresolved. Candidate strings are retained only in supported bounded if/else assignment flows. CI #1540 exposed an incorrect test expectation for direct ternary expressions; the corrected test preserves the unsupported case and separately exercises complete and partial candidate sets. The native alias implementation is unchanged; the revised tests require fresh CI."
+    },
+    "documentationCheckpointArchive": {
+      "revision": "8463b4ed2147c8564643dc1b1e7663afccb94ee7",
+      "paths": [
+        "README.md",
+        "doc/index.html",
+        "doc/roadmap.html",
+        "doc/phase-1-readiness.html"
+      ],
+      "reason": "Consolidate repeated historical checkpoints while retaining pinned original evidence."
     }
   }
 }

@@ -177,3 +177,18 @@ test('third-stage evidence and private reporting remain explicitly bounded', asy
   assert.match(security, /doc\/security\.html#vulnerability-reporting/);
   assert.match(security, /Private vulnerability reporting has not been verified as enabled/);
 });
+
+
+test('N-10 failed validation and archived checkpoints remain visible', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const checkpoint = report.currentVerifiedCheckpoint;
+  const failure = checkpoint.pendingN10.failedValidation;
+  assert.equal(failure.passedJobs + failure.failedJobs, failure.requiredJobs);
+  assert.equal(failure.packagePreview, 'skipped');
+  assert.equal(checkpoint.pendingN10.status, 'first-stage-test-correction-pending-ci');
+  for (const path of checkpoint.documentationCheckpointArchive.paths.filter(path => path.startsWith('doc/'))) {
+    const html = source.get(path.slice(4));
+    assert.ok(html.includes('/actions/runs/' + failure.runId));
+    assert.ok(html.includes('/blob/' + checkpoint.documentationCheckpointArchive.revision + '/' + path));
+  }
+});
