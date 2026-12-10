@@ -17,7 +17,11 @@ export function lexicalFindings(file, source, limit, role, expired = () => false
   const findings = [];
   let line = 0;
   let offset = 0;
-  for (const text of source.split('\n')) {
+  const endings = /\r\n|[\n\r\u2028\u2029]/g;
+  let ending;
+  do {
+    ending = endings.exec(source);
+    const text = source.slice(offset, ending?.index ?? source.length);
     line++;
     if ((line & 127) === 0 && expired()) return { findings, truncated: true, reason: 'time-limit' };
     for (const { algorithm, pattern } of patterns) {
@@ -31,8 +35,8 @@ export function lexicalFindings(file, source, limit, role, expired = () => false
         });
       }
     }
-    offset += text.length + 1;
-  }
+    offset = ending ? endings.lastIndex : source.length;
+  } while (ending);
   return { findings, truncated: false };
 }
 

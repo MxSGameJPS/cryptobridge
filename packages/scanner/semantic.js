@@ -1883,10 +1883,13 @@ function annotateClosedWrapperBodies(operations, candidates) {
   }
 }
 
-function hashAlgorithmColumn(context, value, raw, algorithm, callLine) {
+const literalAttributionMethods = new Set(['createHash', 'hash', 'createHmac', 'createCipheriv', 'createDecipheriv']);
+
+function literalAlgorithmColumn(context, value, raw, algorithm, callLine) {
   if (typeof raw !== 'string' || !value ||
       (!ts.isStringLiteral(value) && !ts.isNoSubstitutionTemplateLiteral(value))) return null;
   const start = value.getStart(context.parsed) + 1;
+  if (value.end - start + 1 > 1024) return null;
   const position = context.parsed.getLineAndCharacterOfPosition(start);
   if (position.line !== callLine) return null;
   const source = context.parsed.text.slice(start, value.end - 1);
@@ -1936,8 +1939,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             ...(operation.algorithmRole ? { algorithmRole: operation.algorithmRole } : {}),
             ...evidence,
             confidence: 'static-call',
-            ...(cryptoBinding(binding) && binding.method === 'createHash' && evidence.algorithm !== null
-              ? { algorithmColumn: hashAlgorithmColumn(context, value, raw, evidence.algorithm, pos.line) } : {}),
+            ...(cryptoBinding(binding) && literalAttributionMethods.has(binding.method) && evidence.algorithm !== null
+              ? { algorithmColumn: literalAlgorithmColumn(context, value, raw, evidence.algorithm, pos.line) } : {}),
             ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
               ? { valueSources: [...state.sources].sort() } : {})
           });

@@ -1273,7 +1273,48 @@
   "pendingDirectHashLiteralAttribution": {
     "finding": "CB-07",
     "basedOn": "5600752425130038eb6269df7da9e93256f0f7c7",
+    "status": "bounded-regression-validated",
+    "scope": "For definite direct Node createHash calls, the scanner now records an optional algorithmColumn: the one-based column of an exact same-line digest literal or null when the literal cannot be located within this subset. Only a unique string-context indicator at that coordinate can correlate; missing, invalid or explicit null attribution never falls back to a line heuristic for that family and line. The field carries a coordinate only, not source text. Legacy reports and other call forms retain the previous conservative singleton heuristic when no explicit attribution exists at the site. Multiline, indirect, wrapped and other API attribution remains limited. Guardian, Migration and the local MCP policy summary share the same correlation; the MCP summary does not disclose the coordinate. The optional TypeScript field preserves schema 1.1. Two new regression groups cover literal and escaped inputs, repeated calls, unrelated strings, ambiguity, invalid coordinates, serialized reports and MCP summary parity. The existing integrated ambiguity regression is refined to expect the single attributed argument to be explained rather than both indicators being retained. Original external probes remain unchanged; fresh CI is required. CB-07 remains partial.",
+    "validatedRevision": "6b378943e7bc2fead19044c7e0369a27a37c87a8",
+    "branchCi": {
+      "number": 1479,
+      "runId": 48449546653,
+      "passedJobs": 15,
+      "requiredJobs": 15,
+      "node24": {
+        "passed": 670,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 667,
+        "failed": 0,
+        "skipped": 3
+      },
+      "integrated": true
+    },
+    "supersededCi": {
+      "number": 1478,
+      "runId": 48449464130,
+      "status": "cancelled",
+      "cause": "source replacement syntax defect"
+    },
+    "packagedAncestor": {
+      "number": 1477,
+      "runId": 48449114289,
+      "revision": "5600752425130038eb6269df7da9e93256f0f7c7",
+      "passedJobs": 16,
+      "archiveBytes": 16989,
+      "unpackedBytes": 51292,
+      "packageFiles": 14,
+      "installedDependencyCount": 0,
+      "medianImportMs": 9.399234
+    }
+  },
+  "pendingNativeLiteralAttribution": {
+    "finding": "CB-07",
+    "basedOn": "6b378943e7bc2fead19044c7e0369a27a37c87a8",
     "status": "pending-ci",
-    "scope": "For definite direct Node createHash calls, the scanner now records an optional algorithmColumn: the one-based column of an exact same-line digest literal or null when the literal cannot be located within this subset. Only a unique string-context indicator at that coordinate can correlate; missing, invalid or explicit null attribution never falls back to a line heuristic for that family and line. The field carries a coordinate only, not source text. Legacy reports and other call forms retain the previous conservative singleton heuristic when no explicit attribution exists at the site. Multiline, indirect, wrapped and other API attribution remains limited. Guardian, Migration and the local MCP policy summary share the same correlation; the MCP summary does not disclose the coordinate. The optional TypeScript field preserves schema 1.1. Two new regression groups cover literal and escaped inputs, repeated calls, unrelated strings, ambiguity, invalid coordinates, serialized reports and MCP summary parity. The existing integrated ambiguity regression is refined to expect the single attributed argument to be explained rather than both indicators being retained. Original external probes remain unchanged; fresh CI is required. CB-07 remains partial."
+    "scope": "The same-line literal attribution subset now includes the direct native Node hash, createHmac, createCipheriv and createDecipheriv methods in addition to createHash. It uses the already resolved algorithm argument, never data, key or IV arguments. Indirect values retain explicit null attribution; shadowed calls are not promoted to native operations. Raw lexical scanning now recognizes LF, CRLF, CR, U+2028 and U+2029 as line terminators and keeps offsets and columns in UTF-16 code units, consistent with the TypeScript parser. This prevents coordinate drift on non-LF sources. Oversized literal spans are not attributed. Two regression groups exercise native calls, aliases, unrelated argument strings, shadowing, five line endings, escaped literals and non-BMP characters. No additional report fields, dependencies or Runtime changes are introduced. Fresh CI is required. Multiline and broader API attribution remain limited; CB-07 remains partial."
   }
 }

@@ -359,3 +359,81 @@ test('explicit missing or invalid literal attribution never falls back to a line
   assert.deepEqual(unmatchedLexicalFindings([other], [operation]), []);
   assert.deepEqual(unmatchedLexicalFindings([other], [operation, call]), [other]);
 });
+
+test('native positional algorithm attribution preserves data and key strings on the same line', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-native-attribution-'));
+  const lines = [
+    "import { hash as digest, createHmac, createCipheriv, createDecipheriv } from 'node:crypto';",
+    "digest('sha256', 'SHA256');",
+    "createHmac('sha256', 'SHA256');",
+    "createCipheriv('aes-256-gcm', 'AES-256-GCM', iv);",
+    "createDecipheriv('aes-256-gcm', 'AES-256-GCM', iv);",
+    "const algorithm = 'sha256';",
+    "createHmac(algorithm, 'SHA256');",
+    "function shadow(createHmac) { createHmac('sha256', 'SHA256'); }"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), lines.join('\n'));
+    const result = await scan(root);
+    assert.deepEqual(result.operations.map(item => [item.method, item.algorithm, item.algorithmColumn]), [
+      ['hash', 'SHA-256', lines[1].indexOf("'") + 2],
+      ['createHmac', 'SHA-256', lines[2].indexOf("'") + 2],
+      ['createCipheriv', 'AES-GCM', lines[3].indexOf("'") + 2],
+      ['createDecipheriv', 'AES-GCM', lines[4].indexOf("'") + 2],
+      ['createHmac', 'SHA-256', null]
+    ]);
+    const unmatched = unmatchedLexicalFindings(result.findings, result.operations);
+    assert.deepEqual(unmatched.map(item => [item.line, item.column]), [
+      ...[1, 2, 3, 4].map(index => [index + 1, lines[index].lastIndexOf("'", lines[index].lastIndexOf("'") - 1) + 2]),
+      [6, lines[5].indexOf("'") + 2],
+      [7, lines[6].indexOf("'") + 2],
+      [8, lines[7].indexOf("'") + 2],
+      [8, lines[7].lastIndexOf("'", lines[7].lastIndexOf("'") - 1) + 2]
+    ]);
+    const report = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...result, inventory: { warnings: [] } }));
+    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 8);
+    assert.equal(summarizePolicyCheck(report).counts.lexicalOnly, 8);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('raw and escaped lexical coordinates agree with parser line endings and UTF-16 columns', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-coordinate-attribution-'));
+  const lines = [
+    "import { createHash } from 'node:crypto';",
+    "const marker = '🙂'; createHash('md5'); const label = 'MD5';",
+    "// MD5",
+    "createHash('\\u006d\\u0064\\u0035');"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    const endings = ['\n', '\r\n', '\r', '\u2028', '\u2029'];
+    for (let index = 0; index < endings.length; index++) {
+      await writeFile(join(root, 'a' + index + '.mjs'), lines.join(endings[index]));
+    }
+    const result = await scan(root);
+    assert.equal(result.operations.length, endings.length * 2);
+    assert.equal(result.semanticSkipped.length, 0);
+    for (let index = 0; index < endings.length; index++) {
+      const file = 'a' + index + '.mjs';
+      const operations = result.operations.filter(item => item.file === file);
+      const findings = result.findings.filter(item => item.file === file);
+      assert.deepEqual(operations.map(item => [item.line, item.algorithmColumn]), [
+        [2, lines[1].indexOf('md5') + 1], [4, 13]
+      ]);
+      assert.deepEqual(findings.map(item => [item.line, item.column, item.context]), [
+        [2, lines[1].indexOf('md5') + 1, 'string'],
+        [2, lines[1].indexOf('MD5') + 1, 'string'],
+        [3, 4, 'comment'],
+        [4, 13, 'string']
+      ]);
+      assert.deepEqual(unmatchedLexicalFindings(findings, operations).map(item => [item.line, item.column]), [
+        [2, lines[1].indexOf('MD5') + 1], [3, 4]
+      ]);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
