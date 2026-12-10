@@ -1168,7 +1168,25 @@
         "package-preview"
       ],
       "cause": "Incomplete shared navigation",
-      "status": "correction-awaiting-ci"
+      "status": "bounded-regression-validated",
+      "correctedBy": {
+        "revision": "773f9d35a3b6422dcd1697728b897d2794d99fd3",
+        "number": 1472,
+        "runId": 48447457199,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 664,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 661,
+          "failed": 0,
+          "skipped": 3
+        },
+        "integrated": true
+      }
     },
     "residualReview": {
       "sourceRunId": 48446544737,
@@ -1176,5 +1194,16 @@
       "report": "doc/phase-1-readiness.html#historical-discovery-residuals",
       "independentAcceptance": "pending"
     }
+  },
+  "pendingMalformedSourceBoundary": {
+    "basedOn": "773f9d35a3b6422dcd1697728b897d2794d99fd3",
+    "findings": [
+      "CB-06",
+      "CB-07",
+      "CB-14"
+    ],
+    "probe": "OK-28",
+    "status": "pending-ci",
+    "scope": "Two regression groups verify lexical evidence, unresolved imports from malformed files, incomplete CBOM and migration coverage, both Guardian modes and confirmed block precedence. No semantic recovery or change to original replay expectations."
   }
 }

@@ -678,3 +678,7 @@ CI #1469 (run 48446104988) passed all fifteen applicable jobs: Node 24 passed 66
 The same branch replay verified the eight original Discovery residuals without changing their verdicts: 63 PASS, 2 PARTIAL, 6 FAIL. Adapted Claude CLI/Bridge comparisons passed 23 of 23 in each mode; Codex comparisons passed 41 of 41 on each Node version. Of the 23 review findings, eleven retain bounded validation and twelve remain partial; independent acceptance is pending. The readiness checkpoint compiles the existing disposition ledger and fresh CI evidence, not a new independent review of each original probe.
 
 [Readiness checkpoint](doc/phase-1-readiness.html) · [CI evidence](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48446104988).
+
+## Malformed source evidence boundary
+
+CI #1472 (run 48447457199) passed all fifteen branch validation jobs, with 664 Node 24 passes and 661 Node 22 passes, three skips and no failures. Revision 773f9d3 was integrated without force. Two new regression groups check malformed source evidence and its propagation through Discovery, Guardian, Migration and CBOM. The historical OK-28 verdict remains lexical-only; no recovered AST is promoted to confirmed evidence. Fresh CI is required. See the readiness report and research documentation.
