@@ -8,6 +8,9 @@ import { summarizePolicyCheck } from '../packages/agents/policy-check.js';
 import { exportRegisteredCbom } from '../packages/agents/cbom-export.js';
 import { validateCbomResponse } from '../packages/agents/cbom-response.js';
 import { toCbom } from '../packages/reports/cbom.js';
+import { toCbomXml } from '../packages/reports/cbom-xml.js';
+import { summarizeReportComparison } from '../packages/agents/comparison.js';
+import { prepareMigrationReview, verifyMigrationReview } from '../packages/migration/snapshot.js';
 import { compareReports } from '../packages/reports/diff.js';
 import { migrationWorklist } from '../packages/migration/evidence.js';
 
@@ -66,4 +69,47 @@ test('KDF configured hash identity survives CBOM and minimized MCP validation', 
     { ...items[0], library: 'node:crypto' }, { ...items[0], algorithm: 'scrypt' },
     { ...items[0], algorithmRole: 'allowlist' }
   ]) assert.equal(staticParameterEvidence(item), undefined);
+});
+
+test('A KDF hash-only transition survives XML, minimized comparison and migration binding', () => {
+  const source = hash => scan([
+    "webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: '" + hash + "', salt, iterations: 100000 }, key, 256);"
+  ]);
+  const before = report(evaluate(source('SHA-1'), policy));
+  const after = report(evaluate(source('SHA-256'), policy));
+  assert.equal(before.operations[0].status, 'blocked');
+  assert.notEqual(after.operations[0].status, 'blocked');
+  const property = 'cryptobridge:configured-hash';
+  for (const [value, hash] of [[before, 'SHA-1'], [after, 'SHA-256']]) {
+    assert.ok(toCbomXml(value).includes('<property name="' + property + '">' + hash + '</property>'));
+    assert.equal(migrationWorklist(value).operations[0].parameters.configuredHash, hash);
+  }
+  const summary = summarizeReportComparison(before, after);
+  assert.equal(summary.status, 'available');
+  assert.deepEqual(summary.operations, { changedGroups: 2, addedOccurrences: 1, removedOccurrences: 1 });
+  assert.equal(summary.executionAuthorized, false);
+  for (const marker of ['app.ts', 'SHA-1', 'SHA-256']) assert.ok(!JSON.stringify(summary).includes(marker));
+  const original = prepareMigrationReview(before);
+  const changed = prepareMigrationReview(after);
+  assert.equal(verifyMigrationReview(before, original.worklist, original.snapshot), true);
+  assert.equal(verifyMigrationReview(after, original.worklist, original.snapshot), false);
+  assert.notEqual(original.snapshot.evidenceSha256, changed.snapshot.evidenceSha256);
+  assert.notEqual(original.snapshot.worklistSha256, changed.snapshot.worklistSha256);
+  assert.equal(changed.snapshot.executionAuthorized, false);
+});
+
+test('Minimized KDF CBOM rejects altered configured-hash evidence without a matching identity', () => {
+  const items = scan(["webcrypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256' }, key, 256);"]);
+  const original = exportRegisteredCbom(report(items));
+  assert.equal(original.status, 'available');
+  assert.deepEqual(validateCbomResponse(original), original);
+  const property = 'cryptobridge:configured-hash';
+  for (const hash of ['SHA-512', 'MD5', 'sha-256']) {
+    const changed = structuredClone(original);
+    changed.cbom.components[0].properties.find(item => item.name === property).value = hash;
+    assert.equal(validateCbomResponse(changed).status, 'unavailable');
+  }
+  const omitted = structuredClone(original);
+  omitted.cbom.components[0].properties = omitted.cbom.components[0].properties.filter(item => item.name !== property);
+  assert.equal(validateCbomResponse(omitted).status, 'unavailable');
 });
