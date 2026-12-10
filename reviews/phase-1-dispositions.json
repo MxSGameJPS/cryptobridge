@@ -1203,7 +1203,42 @@
       "CB-14"
     ],
     "probe": "OK-28",
+    "status": "bounded-regression-validated",
+    "scope": "Two regression groups verify lexical evidence, unresolved imports from malformed files, incomplete CBOM and migration coverage, both Guardian modes and confirmed block precedence. No semantic recovery or change to original replay expectations.",
+    "validatedRevision": "969bbd87917de0e3ac7ac785bd2aad6391d3578d",
+    "branchCi": {
+      "number": 1474,
+      "runId": 48448058656,
+      "passedJobs": 15,
+      "requiredJobs": 15,
+      "node24": {
+        "passed": 666,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 663,
+        "failed": 0,
+        "skipped": 3
+      },
+      "integrated": true
+    },
+    "packagedAncestor": {
+      "number": 1473,
+      "runId": 48447922124,
+      "revision": "773f9d35a3b6422dcd1697728b897d2794d99fd3",
+      "passedJobs": 16,
+      "archiveBytes": 16989,
+      "unpackedBytes": 51292,
+      "packageFiles": 14,
+      "installedDependencyCount": 0,
+      "medianImportMs": 8.402972
+    }
+  },
+  "pendingAmbiguousLexicalCorrelation": {
+    "finding": "CB-07",
+    "basedOn": "969bbd87917de0e3ac7ac785bd2aad6391d3578d",
     "status": "pending-ci",
-    "scope": "Two regression groups verify lexical evidence, unresolved imports from malformed files, incomplete CBOM and migration coverage, both Guardian modes and confirmed block precedence. No semantic recovery or change to original replay expectations."
+    "scope": "The shared Guardian and migration correlation now retains every eligible lexical indicator when more than one occurs at the same file, line and family. A singleton can correlate only with a definite static call at or before its column; missing or invalid columns remain independent. Comments and declaration-file observations remain independent and do not consume the singleton allowance. This intentionally conservative heuristic can retain actual argument mentions on ambiguous lines, including multiple valid calls. It does not establish token-level provenance or change the raw Discovery evidence, CBOM assets or report schema. Two new regression groups cover ambiguity, ordering, missing columns, unchanged singleton behavior and CLI consistency; fresh CI is required. CB-07 remains partial."
   }
 }

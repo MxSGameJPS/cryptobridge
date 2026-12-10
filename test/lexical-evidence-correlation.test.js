@@ -255,3 +255,57 @@ test('Guardian cannot clear exhausted SPKI attribution in either policy mode', a
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('ambiguous same-line lexical indicators remain independent even with multiple static calls', () => {
+  const call = { ...operation, column: 10 };
+  const before = { ...finding, column: 2 };
+  const argument = { ...finding, column: 22 };
+  const after = { ...finding, column: 50 };
+  const comment = { ...finding, column: 60, context: 'comment' };
+  assert.deepEqual(unmatchedLexicalFindings([before, argument, after], [call]), [before, argument, after]);
+  assert.deepEqual(unmatchedLexicalFindings([argument, after], [call, { ...call, column: 40 }]), [argument, after]);
+  assert.deepEqual(unmatchedLexicalFindings([before], [call]), [before]);
+  assert.deepEqual(unmatchedLexicalFindings([argument, comment], [call]), [comment]);
+  assert.deepEqual(unmatchedLexicalFindings([argument], [{ ...call, column: undefined }]), [argument]);
+  assert.deepEqual(unmatchedLexicalFindings([{ ...argument, column: 0 }], [call]), [{ ...argument, column: 0 }]);
+  assert.deepEqual(unmatchedLexicalFindings([argument], [call]), []);
+});
+
+test('Guardian and migration retain ambiguous same-line strings and earlier indicators', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-lexical-ambiguity-'));
+  const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  const run = promisify(execFile);
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), [
+      "import { createHash } from 'node:crypto';",
+      "createHash('md5'); const label = 'MD5';",
+      "const alg = 'md5';",
+      "const earlier = 'MD5'; createHash(alg);",
+      "createHash('md5');"
+    ].join('\n'));
+    const direct = await scan(root);
+    assert.equal(direct.operations.length, 3);
+    assert.ok(direct.operations.every(item => item.algorithm === 'MD5'));
+    assert.deepEqual(unmatchedLexicalFindings(direct.findings, direct.operations).map(item => item.line), [2, 2, 3, 4]);
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'lexical-ambiguity-test', statuses: {} }));
+    let report;
+    try {
+      await run(process.execPath, [cli, 'check', root, '--policy', policy, '--strict']);
+      assert.fail('expected an inconclusive check');
+    } catch (error) {
+      assert.equal(error.code, 2, error.stderr || error.message);
+      report = JSON.parse(error.stdout);
+    }
+    assert.equal(report.check.outcome, 'inconclusive');
+    assert.equal(report.check.lexicalOnlyFindings, 4);
+    assert.equal(report.blockedOperations.length, 0);
+    const plan = JSON.parse((await run(process.execPath, [cli, 'plan', root, '--policy', policy])).stdout);
+    assert.equal(plan.worklist.lexicalContexts.reduce((count, item) => count + item.count, 0), 4);
+    assert.deepEqual(plan.worklist.lexicalOnly, ['MD5']);
+    assert.deepEqual(plan.findings, report.findings);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
