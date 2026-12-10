@@ -2294,14 +2294,50 @@
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "documentationReorganization": {
-      "status": "first-stage-pending-ci",
+      "status": "first-stage-validated-second-stage-pending-ci",
       "historicalRevision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
       "scope": [
         "README.md",
         "doc/index.html",
         "doc/roadmap.html",
         "doc/phase-1-readiness.html"
-      ]
+      ],
+      "firstStage": {
+        "revision": "98b832bd13721cd529b1e0ea191fe494e35c15f9",
+        "ci": 1526,
+        "runId": 48592122274,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 706,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 703,
+          "failed": 0,
+          "skipped": 3
+        },
+        "mainIntegration": "not-confirmed"
+      },
+      "secondStage": {
+        "historicalRevision": "98b832bd13721cd529b1e0ea191fe494e35c15f9",
+        "scope": [
+          "doc/architecture.html",
+          "doc/research.html",
+          "doc/compatibility.html"
+        ],
+        "status": "pending-ci"
+      }
+    },
+    "latestMainPreview": {
+      "revision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
+      "ci": 1524,
+      "runId": 48591626289,
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "toolkitSha256": "4991d21e57154b1eb8fc497ceb94d4a149d7882c9dc824b8f84b0223986b79a9",
+      "runtimeSha256": "24d408f9ddb730ced20c22f583fa2be6e73d73db0029adce51fc49a8cb71d820"
     }
   }
 }
