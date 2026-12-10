@@ -59,7 +59,28 @@ try {
     jose.operacoes[1].some(op => op.parameters?.joseAlgorithm === 'PS512'),
     oldCorpus.transicaoJOSE, jose);
   for (const [name, old] of Object.entries(oldCorpus.gate)) {
-    check('guardian:' + name, corpus.gate[name]?.codigo === old.codigo, old.codigo, corpus.gate[name]?.codigo);
+    const current = corpus.gate[name];
+    if (name === 'lexicalEstrito') {
+      const evidence = current?.check;
+      const historical = old.codigo === 2 && old.check?.mode === 'strict' &&
+        old.check?.lexicalOnlyFindings === 1 && same(old.check?.lexicalOnlyFamilies, ['SHA-256']) &&
+        old.check?.outcome === 'inconclusive';
+      const expected = current?.codigo === 0 && evidence?.mode === 'strict' &&
+        evidence.incomplete === false && evidence.unresolvedOperations === 0 &&
+        evidence.lexicalOnlyFindings === 1 && same(evidence.lexicalOnlyFamilies, ['SHA-256']) &&
+        evidence.advisoryCommentFindings === 1 && evidence.gateLexicalFindings === 0 &&
+        evidence.unreviewedExclusions === 0 && evidence.outcome === 'no-violation-detected';
+      check('guardian:' + name, historical && expected, old.codigo, current?.codigo);
+      Object.assign(checks.at(-1), {
+        historicalMatch: current?.codigo === old.codigo,
+        disposition: 'N-02 intentional comment-only gate contract change',
+        expectedCurrentExit: 0,
+        historicalEvidence: old.check,
+        currentEvidence: evidence
+      });
+    } else {
+      check('guardian:' + name, current?.codigo === old.codigo, old.codigo, current?.codigo);
+    }
   }
   const deps = flow.manifesto.worklist.dependencies;
   check('CX-003', flow.manifesto.codigo === 0 && deps.length === 2 &&

@@ -2117,7 +2117,38 @@
     },
     "followUp": {
       "status": "pending-ci",
-      "scope": "CI #1516 (run 48467359955) failed in both Node test jobs: the new Guardian fixture omitted the mandatory explicit policy argument. The Node 24 log confirms the EC and artifact verification tests passed. The corrected fixture retains the policy requirement. The follow-up adds closed single-use key-pair member evidence and positive/mismatched ECDH controls. Migration review may proceed with only an inventoried root package.json configuration boundary, without claiming full coverage: rootManifestReviewOnly is explicit, scopeLimited and incomplete remain true, and a root manifest configuration review is required. Other configuration files, nested infrastructure, warnings and incomplete evidence still prevent the recommendation. Artifact verification reads bounded own indexed entries instead of a custom iterator. All follow-up results await CI; phase progress remains 95%."
+      "scope": "CI #1516 (run 48467359955) failed in both Node test jobs: the new Guardian fixture omitted the mandatory explicit policy argument. The Node 24 log confirms the EC and artifact verification tests passed. The corrected fixture retains the policy requirement. The follow-up adds closed single-use key-pair member evidence and positive/mismatched ECDH controls. Migration review may proceed with only an inventoried root package.json configuration boundary, without claiming full coverage: rootManifestReviewOnly is explicit, scopeLimited and incomplete remain true, and a root manifest configuration review is required. Other configuration files, nested infrastructure, warnings and incomplete evidence still prevent the recommendation. Artifact verification reads bounded own indexed entries instead of a custom iterator. All follow-up results await CI; phase progress remains 95%.",
+      "validatedUnitTests": {
+        "revision": "e5710b28684a2e6e09ad313ef879e499f4c5b408",
+        "ci": 1517,
+        "runId": 48468712694,
+        "node24": {
+          "passed": 704,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 701,
+          "failed": 0,
+          "skipped": 3
+        },
+        "passedJobs": 13,
+        "requiredJobs": 15,
+        "conclusion": "failure",
+        "codexReplay": {
+          "passed": 40,
+          "failed": 1,
+          "failedId": "guardian:lexicalEstrito"
+        }
+      }
+    },
+    "historicalGateDisposition": {
+      "id": "guardian:lexicalEstrito",
+      "historicalExit": 2,
+      "expectedCurrentExit": 0,
+      "status": "pending-ci",
+      "reason": "N-02 intentional comment-only gate contract change; historical baseline retained.",
+      "scope": "CI #1517 (run 48468712694, revision e5710b28684a2e6e09ad313ef879e499f4c5b408) passed 704 Node 24 tests and 701 Node 22 tests with three skips and no failures, including all seven P0 regression groups. Thirteen of fifteen applicable jobs passed. Both Node jobs subsequently failed the original Codex comparison (40/41), solely guardian:lexicalEstrito: its comment-only SHA-256 fixture historically returned exit 2; N-02 intentionally changes this to exit 0 within analyzed scope. The original corpus and baseline JSON remain unchanged. The comparison now records the historical mismatch separately and requires the exact new contract: one retained SHA-256 lexical indicator, one advisory comment, zero gate lexical findings, no unresolved operations, no incomplete analysis, strict mode and no violation detected. All other historical gate outcomes remain exact. Fresh CI is required; no new independent acceptance is claimed."
     }
   }
 }
