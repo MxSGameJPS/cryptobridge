@@ -172,6 +172,8 @@ export function toCbom(report, options = {}) {
     const role = operation.algorithmRole === 'allowlist' ? 'allowlist' : 'operation';
     const parameterEvidence = staticParameterEvidence(operation);
     const modulusLength = parameterEvidence?.modulusLength;
+    const divisorLength = parameterEvidence?.divisorLength;
+    const rsaPadding = parameterEvidence?.rsaPadding;
     const jweSuite = parameterEvidence?.jweSuite;
     const joseAlgorithm = parameterEvidence?.joseAlgorithm;
     const configuredHash = parameterEvidence?.configuredHash;
@@ -181,20 +183,24 @@ export function toCbom(report, options = {}) {
     if (joseAlgorithm) identity.push(joseAlgorithm);
     if (configuredHash) identity.push(['configured-hash', configuredHash]);
     if (rsaScheme) identity.push(['rsa-scheme', rsaScheme]);
+    if (divisorLength !== undefined) identity.push(['dsa-divisor-length-bits', divisorLength]);
+    if (rsaPadding) identity.push(['rsa-padding', rsaPadding]);
     const key = JSON.stringify(identity);
-    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, configuredHash, rsaScheme, operations: [] };
+    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, configuredHash, rsaScheme, divisorLength, rsaPadding, operations: [] };
     group.operations.push(operation);
     groups.set(key, group);
   }
   const components = [...groups.keys()].sort().map(key => {
-    const { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, configuredHash, rsaScheme, operations } = groups.get(key);
+    const { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, configuredHash, rsaScheme, divisorLength, rsaPadding, operations } = groups.get(key);
     const properties = [
       { name: 'cryptobridge:evidence-kind', value: 'static-call' },
       { name: 'cryptobridge:identity-resolution', value: 'algorithm-family-and-known-context' },
       { name: 'cryptobridge:occurrence-count', value: String(operations.length) },
       ...(purpose !== 'unknown' ? [{ name: 'cryptobridge:purpose', value: purpose }] : [])
     ];
-    if (modulusLength !== undefined) properties.push({ name: 'cryptobridge:rsa-modulus-length-bits', value: String(modulusLength) });
+    if (modulusLength !== undefined) properties.push({ name: name === 'DSA' ? 'cryptobridge:dsa-modulus-length-bits' : 'cryptobridge:rsa-modulus-length-bits', value: String(modulusLength) });
+    if (divisorLength !== undefined) properties.push({ name: 'cryptobridge:dsa-divisor-length-bits', value: String(divisorLength) });
+    if (rsaPadding) properties.push({ name: 'cryptobridge:rsa-padding', value: rsaPadding });
     if (jweSuite) properties.push({ name: 'cryptobridge:jwe-suite', value: jweSuite });
     if (joseAlgorithm) properties.push({ name: 'cryptobridge:jose-algorithm', value: joseAlgorithm });
     if (configuredHash) properties.push({ name: 'cryptobridge:configured-hash', value: configuredHash });

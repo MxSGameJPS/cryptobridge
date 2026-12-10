@@ -12,6 +12,7 @@ import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 import { commonjsTarget, requiredLiteral } from './commonjs-literal.js';
 import { nativeSignatureDigestAlias } from './native-signature-aliases.js';
+import { nativeRsaPadding, nativeDsaParameters } from './native-key-parameters.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 const algorithms = new Map([
@@ -2056,7 +2057,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : value?.nativeCurve ? { ...binding, nativeCurve: true } : binding, value?.jweKind);
           if (value?.purpose) evidence.purpose = value.purpose;
           if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
-            const keyEvidence = generatedKeyEvidence(context, binding, node);
+            const keyEvidence = nativeRsaPadding(context, binding, node, plainOptions, property, memberAccess, importBinding) ??
+              generatedKeyEvidence(context, binding, node);
             if (keyEvidence) Object.assign(evidence, keyEvidence);
           }
           const ec = webCryptoEcEvidence(context, binding, node, value, raw);
@@ -2065,7 +2067,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             if (ec.parameters) evidence.parameters = ec.parameters;
             if (ec.purpose) evidence.purpose = ec.purpose;
           }
-          const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm);
+          const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm) ??
+            nativeDsaParameters(binding, node.arguments, evidence.algorithm, plainOptions, property);
           const hashParameters = webCryptoHashParameters(binding, value, raw);
           if (parameters || hashParameters) evidence.parameters = { ...evidence.parameters, ...parameters, ...hashParameters };
           operations.push({

@@ -11,7 +11,7 @@ export interface OperationReview {
   policyContext?: string;
   configuredHashAssessment?: ConfiguredHashAssessment;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512'; rsaScheme?: 'RSA-PSS' | 'RSA-OAEP' | 'RSASSA-PKCS1-v1_5' };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; divisorLength?: number; rsaPadding?: 'RSA_PKCS1_PADDING' | 'RSA_PKCS1_OAEP_PADDING' | 'RSA_NO_PADDING'; jweSuite?: string; joseAlgorithm?: string; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512'; rsaScheme?: 'RSA-PSS' | 'RSA-OAEP' | 'RSASSA-PKCS1-v1_5' };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];

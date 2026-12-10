@@ -2508,7 +2508,7 @@
     },
     "pendingN10": {
       "finding": "N-10",
-      "status": "first-stage-test-correction-pending-ci",
+      "status": "first-two-stages-validated-and-integrated-third-stage-pending-ci",
       "basedOn": "ed8e3abf1f6476debd5e8ce25924df18e2e8d51d",
       "scope": "The first N-10 stage recognizes the exact OpenSSL-style signature digest aliases RSA-MD5, md5WithRSAEncryption and sha1WithRSAEncryption in statically identified native Node signature and verification calls. It maps the digest only, never the key type, padding or signature scheme. Matching is case-insensitive as a source-evidence normalization, not a guarantee of provider acceptance. New aliases are not inferred in Web Crypto, JOSE, cipher or generic digest contexts. Existing RSA-SHA aliases retain their established behavior. secp256k1, RSA padding and DSA size evidence require separate review.",
       "independentAcceptance": "pending",
@@ -2524,7 +2524,7 @@
       },
       "correction": "Direct conditional expressions used as digest arguments remain unresolved. Candidate strings are retained only in supported bounded if/else assignment flows. CI #1540 exposed an incorrect test expectation for direct ternary expressions; the corrected test preserves the unsupported case and separately exercises complete and partial candidate sets. The native alias implementation is unchanged; the revised tests require fresh CI.",
       "secondStage": {
-        "status": "implementation-pending-ci",
+        "status": "validated-and-integrated",
         "basedOn": "8c340fb18f96ad4453cd33fb0fc10f73404a5bef",
         "scope": "The second N-10 stage extends the three bounded OpenSSL digest aliases to native Node createHash, including original probe R-27. Hashing retains its own policy context. Native literal secp256k1 is a separate family, recognized only in createECDH or the namedCurve field of generateKeyPair/generateKeyPairSync with literal ec. Policy 0.6.1 adds review and context-dependent risk for this family; older policy evidence is not silently treated as a match. CBOM records the distinct secp256k1 curve. Web Crypto, JOSE, JWK import, Bridge/Runtime execution, RSA padding and DSA parameters are not extended. The local Node 22.16.0 provider probe accepted the three aliases in createHash and createSign, but availability is provider-dependent.",
         "policyVersion": "0.6.1",
@@ -2556,6 +2556,51 @@
             "skipped": 3
           }
         },
+        "independentAcceptance": "pending",
+        "validation": {
+          "revision": "5c3e3f15aacdd0f3fcb66d347c0afdaea2ef1216",
+          "number": 1543,
+          "runId": 48610531338,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "passed": 720,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 717,
+            "failed": 0,
+            "skipped": 3
+          },
+          "mainCi": {
+            "number": 1544,
+            "runId": 48613298599,
+            "status": "in-progress-at-checkpoint"
+          }
+        }
+      },
+      "firstStageValidation": {
+        "revision": "8c340fb18f96ad4453cd33fb0fc10f73404a5bef",
+        "number": 1541,
+        "runId": 48609546373,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 718,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 715,
+          "failed": 0,
+          "skipped": 3
+        }
+      },
+      "thirdStage": {
+        "status": "implementation-pending-ci",
+        "basedOn": "5c3e3f15aacdd0f3fcb66d347c0afdaea2ef1216",
+        "scope": "The third N-10 stage records explicit native RSA padding in publicEncrypt and privateDecrypt when a plain inline key-options object contains a recognized named constant from a bound Node crypto import or require binding. RSA_PKCS1_PADDING, RSA_PKCS1_OAEP_PADDING and RSA_NO_PADDING are distinct configured values. No default, numeric constant, opaque options, signing padding, key provenance, provider acceptance or security strength is inferred. Literal native DSA generation records modulusLength and divisorLength independently as positive integers up to 65536, without asserting that the combination is valid or approved. The report, diff, migration and CycloneDX JSON/XML consumers retain these contextual parameters; minimized MCP export reconstructs canonical evidence without source locations. The rule does not execute any cryptographic operation. The Node 22 crypto documentation defines these API options; support for PKCS#1 private decryption depends on the provider.",
         "independentAcceptance": "pending"
       }
     },

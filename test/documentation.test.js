@@ -185,7 +185,9 @@ test('N-10 failed validation and archived checkpoints remain visible', async () 
   const failure = checkpoint.pendingN10.failedValidation;
   assert.equal(failure.passedJobs + failure.failedJobs, failure.requiredJobs);
   assert.equal(failure.packagePreview, 'skipped');
-  assert.equal(checkpoint.pendingN10.status, 'first-stage-test-correction-pending-ci');
+  assert.equal(checkpoint.pendingN10.firstStageValidation.passedJobs, 15);
+  assert.equal(checkpoint.pendingN10.secondStage.validation.passedJobs, 15);
+  assert.equal(checkpoint.pendingN10.thirdStage.status, 'implementation-pending-ci');
   for (const path of checkpoint.documentationCheckpointArchive.paths.filter(path => path.startsWith('doc/'))) {
     const html = source.get(path.slice(4));
     assert.ok(html.includes('/actions/runs/' + failure.runId));

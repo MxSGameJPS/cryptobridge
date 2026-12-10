@@ -26,6 +26,20 @@ export function staticParameterEvidence(operation) {
     name === 'ML-DSA' && ['44', '65', '87'].includes(value)
   )) return { parameterSetIdentifier: value, ...jose };
   const bits = operation.parameters?.modulusLength;
+  const divisor = operation.parameters?.divisorLength;
+  const padding = operation.parameters?.rsaPadding;
+  const native = ['crypto', 'node:crypto'].includes(library) && operation.algorithmRole !== 'allowlist';
+  const validBits = value => Number.isSafeInteger(value) && value > 0 && value <= 65536;
+  if (native && name === 'DSA' && purpose === 'key-generation' &&
+      ['generateKeyPair', 'generateKeyPairSync'].includes(operation.method)) {
+    const sizes = { ...(validBits(bits) ? { modulusLength: bits } : {}),
+      ...(validBits(divisor) ? { divisorLength: divisor } : {}) };
+    if (Object.keys(sizes).length) return sizes;
+  }
+  if (native && name === 'RSA' &&
+      (operation.method === 'publicEncrypt' && purpose === 'encryption' ||
+       operation.method === 'privateDecrypt' && purpose === 'decryption') &&
+      ['RSA_PKCS1_PADDING', 'RSA_PKCS1_OAEP_PADDING', 'RSA_NO_PADDING'].includes(padding)) return { rsaPadding: padding };
   const configuredHash = operation.parameters?.configuredHash;
   const keyHash = ['RSA', 'HMAC'].includes(name) &&
     (operation.method === 'generateKey' && purpose === 'key-generation' ||

@@ -19,6 +19,8 @@ function projectOperation(item) {
   const parameters = record(item.parameters) ? {
     parameterSetIdentifier: item.parameters.parameterSetIdentifier,
     modulusLength: item.parameters.modulusLength,
+    divisorLength: item.parameters.divisorLength,
+    rsaPadding: item.parameters.rsaPadding,
     joseAlgorithm: item.parameters.joseAlgorithm,
     jweSuite: item.parameters.jweSuite,
     configuredHash: item.parameters.configuredHash,
