@@ -1390,7 +1390,8 @@
     "followUp": {
       "status": "pending-ci",
       "scope": "The bounded attribution subset also accepts up to eight erased expression wrappers using the existing normalization helper. Recognized generateKey, importKey, wrapKey and unwrapKey calls now attribute exact AES-CBC, AES-CTR, AES-GCM and AES-KW names; HMAC is included for key generation and import, not the wrapping algorithm. Unwrap operations use their separate existing argument descriptors so that the wrapping and imported key names cannot share an inferred coordinate. A new regression covers TypeScript assertions, separate wrapping/import coordinates and preservation of nested hash indicators. Nested hashes remain lexical evidence and are not promoted to confirmed operations. No algorithm support, report schema or Runtime changes are introduced. Fresh CI is required; CB-07 remains partial.",
-      "fixtureCorrection": "Preserve count assertion and require available status from schema 1.1 report."
+      "fixtureCorrection": "Preserve count assertion and require available status from schema 1.1 report.",
+      "inlineObjectResolution": "For Web Crypto only, resolution of an inline plain options object now uses the same bounded erased-expression normalization as coordinate attribution. Other object forms retain their previous resolution path. This keeps the resolved name and its location consistent for a typed inline object without broadening indirect record inference. The typed-options regression exercises the corrected resolution path."
     }
   }
 }

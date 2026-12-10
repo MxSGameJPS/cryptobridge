@@ -1619,7 +1619,9 @@ function operationValue(context, value, state) {
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
   if (value && Object.hasOwn(value, 'field')) {
     const raw = value.allowString ? constant(context, value.argument, state) : undefined;
-    return raw !== undefined ? raw : recordProperty(context, value.argument, value.field, state);
+    if (raw !== undefined) return raw;
+    const inline = value.allowString ? unwrapKeyExpression(value.argument) : undefined;
+    return recordProperty(context, plainOptions(inline) ? inline : value.argument, value.field, state);
   }
   return constant(context, value, state);
 }
