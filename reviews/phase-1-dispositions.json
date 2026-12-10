@@ -1530,7 +1530,7 @@
     }
   },
   "pendingKdfParameterConsumerParity": {
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "findings": [
       "CB-02",
       "CB-07",
@@ -1538,6 +1538,37 @@
       "CX-001"
     ],
     "scope": "Two additional regression groups check a hash-only transition in the same KDF call across native XML, minimized MCP comparison, Guardian and Migration snapshot binding, and reject inconsistent or unsupported configured-hash properties in minimized CBOM responses. These tests await CI. They do not establish report authenticity, runtime key validity or execution authorization. Existing parameter contracts and Runtime remain unchanged.",
+    "independentAcceptance": "pending",
+    "validatedCi": {
+      "number": 1500,
+      "runId": 48457183142,
+      "revision": "7d280c930101dc601b8fbcdd8a65d120ac3b8865",
+      "passedJobs": 15,
+      "node24": {
+        "passed": 689,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 686,
+        "failed": 0,
+        "skipped": 3
+      },
+      "replay": {
+        "passed": 63,
+        "partial": 2,
+        "failed": 6
+      }
+    }
+  },
+  "pendingWebCryptoRsaScheme": {
+    "status": "pending-ci",
+    "findings": [
+      "CB-02",
+      "CB-11",
+      "CX-001"
+    ],
+    "scope": "The direct Web Crypto RSA key-generation and key-import hash configuration now also retains the canonical RSA scheme identifier (RSA-PSS, RSA-OAEP or RSASSA-PKCS1-v1_5), only when the existing bounded configured-hash evidence is present. Native CBOM JSON/XML and minimized MCP distinguish schemes with otherwise identical parameters; Migration and comparison consume the same validated parameter. Family-level policy remains unchanged. Indirect or ambiguous configurations, RSA operations without a supported configured hash, key provenance and runtime key validity remain outside this extension. New regression groups await CI; no Runtime, dependency, schema version or publication change.",
     "independentAcceptance": "pending"
   }
 }

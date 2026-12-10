@@ -32,9 +32,11 @@ export function staticParameterEvidence(operation) {
       ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import');
   const derivationHash = ['HKDF', 'PBKDF2'].includes(name) && purpose === 'key-derivation' &&
     ['deriveBits', 'deriveKey'].includes(operation.method);
+  const rsaScheme = operation.parameters?.rsaScheme;
   const configured = library === 'webcrypto' && operation.algorithmRole !== 'allowlist' &&
     (keyHash || derivationHash) && ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].includes(configuredHash)
-    ? { configuredHash } : {};
+    ? { configuredHash, ...(name === 'RSA' && keyHash &&
+        ['RSA-PSS', 'RSA-OAEP', 'RSASSA-PKCS1-v1_5'].includes(rsaScheme) ? { rsaScheme } : {}) } : {};
   if (name === 'RSA' && operation.purpose === 'key-generation' &&
       Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits, ...configured };
   if (configured.configuredHash) return configured;

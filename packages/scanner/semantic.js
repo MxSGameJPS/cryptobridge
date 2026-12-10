@@ -1525,7 +1525,10 @@ function webCryptoHashParameters(binding, value, raw) {
   const hash = unwrapKeyExpression(property(options, 'hash'));
   const literal = plainOptions(hash) ? unwrapKeyExpression(property(hash, 'name')) : hash;
   const configuredHash = stringLiteralValue(literal)?.toUpperCase();
-  if (/^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(configuredHash ?? '')) return { configuredHash };
+  if (!/^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(configuredHash ?? '')) return;
+  const rsaScheme = ['RSA-PSS', 'RSA-OAEP', 'RSASSA-PKCS1-v1_5'].find(
+    scheme => scheme.toUpperCase() === raw.toUpperCase());
+  return { configuredHash, ...(keyHash && rsaScheme ? { rsaScheme } : {}) };
 }
 
 function rsaGenerationParameters(binding, args, algorithm) {

@@ -29,7 +29,7 @@ test('Web Crypto configured hashes remain parameters of their key operation', ()
     ['RSA', 'key-generation', 'SHA-256'], ['HMAC', 'key-generation', 'SHA-384'],
     ['HMAC', 'key-import', 'SHA-512'], ['AES-KW', 'key-unwrap', undefined], ['HMAC', 'key-import', 'SHA-1']
   ]);
-  assert.deepEqual(items[0].parameters, { modulusLength: 3072, configuredHash: 'SHA-256' });
+  assert.deepEqual(items[0].parameters, { modulusLength: 3072, configuredHash: 'SHA-256', rsaScheme: 'RSA-PSS' });
   assert.deepEqual(staticParameterEvidence(items[0]), items[0].parameters);
 });
 
@@ -74,4 +74,45 @@ test('Configured hash identity propagates through CBOM, migration, comparison an
     assert.equal(staticParameterEvidence(item), undefined);
     assert.ok(toCbom(report([item])).components.every(component => !component.properties.some(p => p.name === property)));
   }
+});
+
+test('RSA scheme-only changes survive native and minimized report consumers', () => {
+  const items = operations(['RSA-PSS', 'RSA-OAEP', 'RSASSA-PKCS1-v1_5'].map(name =>
+    "webcrypto.subtle.generateKey({ name: '" + name + "', modulusLength: 3072, hash: 'SHA-256' }, false, usages);"));
+  assert.deepEqual(items.map(item => item.parameters.rsaScheme), ['RSA-PSS', 'RSA-OAEP', 'RSASSA-PKCS1-v1_5']);
+  assert.ok(items.every(item => item.algorithm === 'RSA' && item.parameters.configuredHash === 'SHA-256'));
+  const combined = report(items);
+  const bom = toCbom(combined);
+  assert.equal(new Set(bom.components.map(item => item['bom-ref'])).size, 3);
+  for (const name of ['RSA-PSS', 'RSA-OAEP', 'RSASSA-PKCS1-v1_5']) {
+    assert.ok(toCbomXml(combined).includes('<property name="cryptobridge:rsa-scheme">' + name + '</property>'));
+  }
+  assert.equal(migrationWorklist(combined).operations.length, 3);
+  assert.equal(compareReports(report([items[0]]), report([items[1]])).operationChanges.length, 2);
+  const minimized = exportRegisteredCbom(report(items.slice(0, 2)));
+  assert.equal(minimized.status, 'available');
+  assert.deepEqual(validateCbomResponse(minimized), minimized);
+  const altered = structuredClone(minimized);
+  altered.cbom.components[0].properties.find(p => p.name === 'cryptobridge:rsa-scheme').value = 'invalid';
+  assert.equal(validateCbomResponse(altered).status, 'unavailable');
+});
+
+test('RSA scheme evidence remains bounded to supported configured key operations', () => {
+  const items = operations([
+    "webcrypto.subtle.importKey('spki', bytes, { name: 'rsa-pss', hash: 'SHA-256' }, false, usages);",
+    "webcrypto.subtle.unwrapKey('spki', bytes, wrapping, { name: 'RSA-OAEP' }, { name: 'RSA-PSS', hash: 'SHA-256' }, false, usages);",
+    "webcrypto.subtle.generateKey({ name: 'RSA-PSS', hash: digest }, false, usages);",
+    "webcrypto.subtle.generateKey({ name: 'RSA-PSS', hash: 'SHA-256', ...other }, false, usages);",
+    "webcrypto.subtle.sign({ name: 'RSA-PSS', hash: 'SHA-256' }, key, data);"
+  ]);
+  assert.deepEqual(items.map(item => item.parameters?.rsaScheme), ['RSA-PSS', undefined, 'RSA-PSS', undefined, undefined, undefined]);
+  const first = items[0];
+  for (const invalid of [
+    { ...first, library: 'node:crypto' },
+    { ...first, algorithm: 'HMAC' },
+    { ...first, purpose: 'signature' },
+    { ...first, algorithmRole: 'allowlist' },
+    { ...first, parameters: { rsaScheme: 'RSA-PSS' } },
+    { ...first, parameters: { ...first.parameters, rsaScheme: 'invalid' } }
+  ]) assert.equal(staticParameterEvidence(invalid)?.rsaScheme, undefined);
 });

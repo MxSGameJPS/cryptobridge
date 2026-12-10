@@ -21,7 +21,8 @@ function projectOperation(item) {
     modulusLength: item.parameters.modulusLength,
     joseAlgorithm: item.parameters.joseAlgorithm,
     jweSuite: item.parameters.jweSuite,
-    configuredHash: item.parameters.configuredHash
+    configuredHash: item.parameters.configuredHash,
+    rsaScheme: item.parameters.rsaScheme
   } : undefined;
   return {
     file: 'redacted', confidence: 'static-call', algorithm: item.algorithm,

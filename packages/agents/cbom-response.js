@@ -53,7 +53,7 @@ function componentCount(component) {
   if (!exact(component, ['type', 'bom-ref', 'name', 'cryptoProperties', 'properties']) ||
       !knownFamily(component.name) || component.name === 'none') throw new Error('Invalid component');
   const props = properties(component.properties, ['evidence-kind', 'identity-resolution',
-    'occurrence-count', 'purpose', 'rsa-modulus-length-bits', 'jwe-suite', 'jose-algorithm', 'configured-hash', 'allowlist-count']);
+    'occurrence-count', 'purpose', 'rsa-modulus-length-bits', 'jwe-suite', 'jose-algorithm', 'configured-hash', 'rsa-scheme', 'allowlist-count']);
   const n = countProperty(props, 'occurrence-count');
   if (n === 0) throw new Error('Empty component');
   const operation = {
@@ -68,7 +68,7 @@ function componentCount(component) {
       parameterSetIdentifier: component.cryptoProperties?.algorithmProperties?.parameterSetIdentifier,
       modulusLength: Number(props.get('rsa-modulus-length-bits')),
       jweSuite: props.get('jwe-suite'), joseAlgorithm: props.get('jose-algorithm'),
-      configuredHash: props.get('configured-hash')
+      configuredHash: props.get('configured-hash'), rsaScheme: props.get('rsa-scheme')
     }
   };
   const expected = toCbom({ schemaVersion: '1.1', operations: [operation] }).components[0];
