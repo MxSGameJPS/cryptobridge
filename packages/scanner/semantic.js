@@ -1885,6 +1885,26 @@ function annotateClosedWrapperBodies(operations, candidates) {
 
 const literalAttributionMethods = new Set(['createHash', 'hash', 'createHmac', 'createCipheriv', 'createDecipheriv']);
 
+function webCryptoLiteralArgument(value) {
+  const argument = value?.argument;
+  if (!argument) return;
+  if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) return argument;
+  if (plainOptions(argument)) return property(argument, 'name');
+}
+
+function directLiteralAttribution(context, binding, value, raw, algorithm, callLine) {
+  if (cryptoBinding(binding) && literalAttributionMethods.has(binding.method)) {
+    return literalAlgorithmLocation(context, value, raw, algorithm, callLine);
+  }
+  if (binding.library !== 'webcrypto' || typeof raw !== 'string') return {};
+  const name = raw.toUpperCase();
+  const supported = binding.method === 'digest'
+    ? /^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(name)
+    : ['encrypt', 'decrypt'].includes(binding.method) && /^(?:AES-CBC|AES-CTR|AES-GCM)$/.test(name);
+  if (!supported) return {};
+  return literalAlgorithmLocation(context, webCryptoLiteralArgument(value), raw, algorithm, callLine);
+}
+
 function literalAlgorithmLocation(context, value, raw, algorithm, callLine) {
   if (typeof raw !== 'string' || !value ||
       (!ts.isStringLiteral(value) && !ts.isNoSubstitutionTemplateLiteral(value))) return { algorithmColumn: null };
@@ -1943,8 +1963,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             ...(operation.algorithmRole ? { algorithmRole: operation.algorithmRole } : {}),
             ...evidence,
             confidence: 'static-call',
-            ...(cryptoBinding(binding) && literalAttributionMethods.has(binding.method) && evidence.algorithm !== null
-              ? literalAlgorithmLocation(context, value, raw, evidence.algorithm, pos.line) : {}),
+            ...(evidence.algorithm !== null
+              ? directLiteralAttribution(context, binding, value, raw, evidence.algorithm, pos.line) : {}),
             ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
               ? { valueSources: [...state.sources].sort() } : {})
           });

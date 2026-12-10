@@ -1351,5 +1351,22 @@
     "basedOn": "65fa089e3a196d94bedea412f7e2cafffb6be0c8",
     "status": "pending-ci",
     "scope": "The five supported direct native APIs can now attribute an exact literal situated on a later source line. The optional algorithmLocation object contains only the one-based line and UTF-16 column, in the same source file. For cross-line attribution algorithmColumn remains explicitly null, preventing older column-only readers from correlating a different string on the call line. Same-line attribution retains its existing representation. Both exact locations must be internally consistent: the later line must be strictly after the call, and columns must be positive safe integers. Invalid or duplicate coordinates do not establish attribution. An explicit location disables the old line heuristic at the call site; a valid cross-line anchor also takes precedence at the argument site. Guardian, Migration and MCP policy summaries use the same correlation, with neither coordinate nor source text disclosed in the MCP summary. Two regression groups cover multiline arguments, unrelated strings, escaped literals, old-reader behavior, invalid coordinates and mixed reports. The report schema remains 1.1 with optional TypeScript metadata. No Runtime change or dependency is introduced. Fresh CI is required. Multiline literal contents, indirect values, wrappers and broader APIs remain limited; CB-07 remains partial."
+  },
+  "pendingWebCryptoLiteralAttribution": {
+    "status": "pending-ci",
+    "finding": "CB-07",
+    "validatedAncestor": {
+      "revision": "e4a32ae3ef87c7f7268642002513744e991b9bb8",
+      "branchCi": 1483,
+      "runId": 48450795646,
+      "passedJobs": 15,
+      "node22": {
+        "passed": 671,
+        "skipped": 3,
+        "failed": 0
+      }
+    },
+    "scope": "Exact literal attribution now also covers the recognized direct Web Crypto digest calls for SHA-1, SHA-256, SHA-384 and SHA-512, and encrypt/decrypt calls for AES-CBC, AES-CTR and AES-GCM. The scanner uses only the existing resolved algorithm argument: a direct string or the unique name property of an inline plain object. Indirect names within this subset retain null attribution rather than guessing a lexical location. Duplicate or spread properties cannot supply an exact anchor. Other fields, nested hash names, RSA compound names, other methods and wrapper calls are outside this extension. This changes lexical correlation only, not algorithm validity, execution support or key provenance. The optional coordinate fields, report schema, Runtime and MCP disclosure boundary remain unchanged. Two regression groups cover direct and multiline names, unrelated indicators, shadowing, indirect names and ambiguous objects. Fresh CI is required; CB-07 remains partial.",
+    "independentAcceptance": "pending"
   }
 }

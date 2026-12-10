@@ -501,3 +501,68 @@ test('multiline correlation rejects invalid locations and duplicate evidence', (
   const unknown = { ...exact, context: 'unknown' };
   assert.deepEqual(unmatchedLexicalFindings([unknown], [call]), [unknown]);
 });
+
+test('WebCrypto attributes direct digest and AES name literals without absorbing other fields', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-webcrypto-attribution-'));
+  const lines = [
+    "import { webcrypto } from 'node:crypto';",
+    "webcrypto.subtle.digest('SHA-256', data); const label = 'SHA-256';",
+    "webcrypto.subtle.digest({",
+    "  name: 'SHA-384', label: 'SHA-384'",
+    "}, data);",
+    "webcrypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data); const mode = 'AES-GCM';",
+    "webcrypto.subtle.decrypt({",
+    "  'name': 'AES-CBC', iv",
+    "}, key, data);"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), lines.join('\n'));
+    const report = await scan(root);
+    assert.deepEqual(report.operations.map(item => [item.method, item.algorithm, item.algorithmColumn, item.algorithmLocation]), [
+      ['digest', 'SHA-256', lines[1].indexOf('SHA-256') + 1, undefined],
+      ['digest', 'SHA-384', null, { line: 4, column: lines[3].indexOf('SHA-384') + 1 }],
+      ['encrypt', 'AES-GCM', lines[5].indexOf('AES-GCM') + 1, undefined],
+      ['decrypt', 'AES-CBC', null, { line: 8, column: lines[7].indexOf('AES-CBC') + 1 }]
+    ]);
+    const unmatched = unmatchedLexicalFindings(report.findings, report.operations);
+    assert.deepEqual(unmatched.map(item => [item.line, item.column]), [
+      [2, lines[1].lastIndexOf('SHA-256') + 1],
+      [4, lines[3].lastIndexOf('SHA-384') + 1],
+      [6, lines[5].lastIndexOf('AES-GCM') + 1]
+    ]);
+    const serialized = JSON.parse(JSON.stringify(report));
+    assert.equal(migrationWorklist(serialized).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 3);
+    const summary = summarizePolicyCheck(serialized);
+    assert.equal(summary.counts.lexicalOnly, 3);
+    assert.ok(!JSON.stringify(summary).includes('algorithmLocation'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('WebCrypto attribution does not guess locations for indirect or ambiguous options', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-webcrypto-indirect-'));
+  const lines = [
+    "import { webcrypto } from 'node:crypto';",
+    "const digest = 'SHA-256';",
+    "webcrypto.subtle.digest(digest, data); const other = 'SHA-256';",
+    "webcrypto.subtle.digest({ name: 'SHA-1', name: 'SHA-512' }, data);",
+    "webcrypto.subtle.digest({ name: 'SHA-384', ...options }, data);",
+    "function unrelated(webcrypto) { webcrypto.subtle.digest('SHA-256', data); }"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), lines.join('\n'));
+    const report = await scan(root);
+    const indirect = report.operations.find(item => item.line === 3);
+    assert.equal(indirect?.algorithm, 'SHA-256');
+    assert.equal(indirect.algorithmColumn, null);
+    assert.equal(indirect.algorithmLocation, undefined);
+    assert.ok(!report.operations.some(item => item.line === 6));
+    assert.ok(report.operations.every(item => item.algorithmColumn == null && item.algorithmLocation === undefined));
+    assert.equal(unmatchedLexicalFindings(report.findings, report.operations).length, report.findings.length);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
