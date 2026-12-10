@@ -196,13 +196,18 @@ async function assertCandidateExports(cli, temp, report, expectedExit) {
   assert.equal(coverage === 'incomplete or unknown', expectedExit === 2);
   const reportPath = join(temp, 'candidate-report.json');
   await writeFile(reportPath, JSON.stringify(report));
-  for (const flags of [[], ['--include-locations'], ['--xml', '--include-locations'], ['--xml']]) {
+  for (const flags of [[], ['--include-locations'], ['--xml', '--include-locations'], ['--xml'],
+    ['--include-candidate-components'], ['--xml', '--include-locations', '--include-candidate-components']]) {
     const exported = spawnSync(process.execPath, [cli, 'cbom', reportPath, ...flags], {
       encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
     });
     assert.ifError(exported.error);
     assert.equal(exported.status, expectedExit, exported.stderr || coverage);
-    if (flags.includes('--xml')) {
+    if (flags.includes('--include-candidate-components')) {
+      const options = { includeLocations: flags.includes('--include-locations'), includeCandidateComponents: true };
+      if (flags.includes('--xml')) assert.equal(exported.stdout, toCbomXml(report, options));
+      else assert.deepEqual(JSON.parse(exported.stdout), toCbom(report, options));
+    } else if (flags.includes('--xml')) {
       assert.equal(exported.stdout, flags.includes('--include-locations') ? expected.xml : toCbomXml(report));
     } else {
       assert.deepEqual(JSON.parse(exported.stdout), flags.includes('--include-locations') ? expected.bom : plain);

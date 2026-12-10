@@ -57,12 +57,40 @@ function occurrences(operations) {
   return { locations: sortedOccurrences(seen.values()), coverage };
 }
 
+function candidateComponents(counts) {
+  const families = [...counts.keys()].filter(name => name !== 'none').sort();
+  if (families.length > 256) return { components: [], status: 'omitted: candidate family limit exceeded' };
+  const components = families.map(name => {
+    const primitive = primitives.get(name);
+    const known = parameters({ algorithm: name });
+    const algorithmProperties = { ...(primitive ? { primitive } : {}), ...known };
+    return {
+      type: 'cryptographic-asset',
+      'bom-ref': 'crypto-candidate:' + createHash('sha256').update(JSON.stringify(name)).digest('hex'),
+      name,
+      cryptoProperties: {
+        assetType: 'algorithm',
+        ...(Object.keys(algorithmProperties).length ? { algorithmProperties } : {})
+      },
+      properties: [
+        { name: 'cryptobridge:evidence-kind', value: 'unresolved-candidate' },
+        { name: 'cryptobridge:identity-resolution', value: 'possible-algorithm-family' },
+        { name: 'cryptobridge:candidate-operation-count', value: String(counts.get(name)) }
+      ]
+    };
+  });
+  return { components, status: 'included: unresolved candidates only' };
+}
+
 export function toCbom(report, options = {}) {
   if (report?.schemaVersion !== '1.1' || !Array.isArray(report.operations)) {
     throw new Error('Expected a CryptoBridge 1.1 report');
   }
   if (options.includeLocations !== undefined && typeof options.includeLocations !== 'boolean') {
     throw new Error('Expected includeLocations to be boolean');
+  }
+  if (options.includeCandidateComponents !== undefined && typeof options.includeCandidateComponents !== 'boolean') {
+    throw new Error('Expected includeCandidateComponents to be boolean');
   }
   const timestamp = options.timestamp;
   const serialNumber = options.serialNumber;
@@ -196,14 +224,16 @@ export function toCbom(report, options = {}) {
       ...(locations.length ? { evidence: { occurrences: locations } } : {})
     };
   });
+  const projection = options.includeCandidateComponents ? candidateComponents(possibleCounts) : undefined;
   return {
     bomFormat: 'CycloneDX',
     specVersion: '1.6',
     version: 1,
     ...(serialNumber ? { serialNumber } : {}),
     metadata: { ...(timestamp ? { timestamp } : {}), tools: { components: [{ type: 'application', name: 'CryptoBridge', version: manifest.version }] } },
-    components,
+    components: projection ? [...components, ...projection.components] : components,
     properties: [
+      ...(projection ? [{ name: 'cryptobridge:candidate-components', value: projection.status }] : []),
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
       ...(unresolvedPurposes.size ? [{ name: 'cryptobridge:unresolved-by-purpose', value: JSON.stringify(Object.fromEntries([...unresolvedPurposes].sort())) }] : []),

@@ -2419,6 +2419,29 @@
       "repositoryVisibility": "public",
       "reason": "Available GitHub connection rejects the private-vulnerability-reporting endpoint and provides no settings mutation action. Maintainer enablement and confirmation required.",
       "independentAcceptance": "pending"
+    },
+    "pendingN05": {
+      "finding": "N-05",
+      "status": "implementation-pending-ci",
+      "basedOn": "03776ac53f819bf30c259c3a7104d19f27057def",
+      "checkpointCi": {
+        "number": 1532,
+        "runId": 48604377556,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 709,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 706,
+          "failed": 0,
+          "skipped": 3
+        }
+      },
+      "scope": "The optional candidate projection adds one separately identified cryptographic component per unresolved candidate family, with an explicit evidence-kind and candidate-operation count rather than a resolved occurrence count. Candidate components do not inherit source locations, purposes or parameter guesses from unresolved calls. The unsigned JOSE marker is excluded. More than 256 distinct projected families omit the entire projection while retaining aggregate evidence. Default JSON/XML and the restricted MCP export remain unchanged. Consumers that discard custom properties cannot distinguish candidate components reliably; use the default export for those consumers. Schema and independent native XML projection validation are required before acceptance.",
+      "independentAcceptance": "pending"
     }
   }
 }

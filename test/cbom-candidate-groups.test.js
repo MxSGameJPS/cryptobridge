@@ -178,3 +178,54 @@ test('empty candidate sets remain unresolved but do not count as partial alterna
   assert.equal(empty['cryptobridge:unresolved-operations'], '1');
   assert.equal(empty['cryptobridge:partial-alternative-operations'], undefined);
 });
+
+
+test('opt-in candidate components expose family names without claiming resolved operations', () => {
+  const input = report([
+    operation(['P-256', 'ML-KEM', 'P-256'], { line: 2 }),
+    operation(['ML-KEM', 'none'], { algorithmRole: 'allowlist', line: 3 }),
+    operation(['P-256'], { algorithm: 'P-256', possibleAlgorithms: undefined, line: 4 }),
+    operation([])
+  ]);
+  const defaults = toCbom(input);
+  assert.deepEqual(toCbom(input, { includeCandidateComponents: false }), defaults);
+  const options = { includeCandidateComponents: true, includeLocations: true };
+  const bom = toCbom(input, options);
+  const candidates = bom.components.filter(item => item['bom-ref'].startsWith('crypto-candidate:'));
+  assert.deepEqual(candidates.map(item => item.name), ['ML-KEM', 'P-256']);
+  assert.equal(new Set(bom.components.map(item => item['bom-ref'])).size, 3);
+  assert.equal(bom.components.filter(item => item.name === 'P-256').length, 2);
+  assert.deepEqual(candidates[0].cryptoProperties.algorithmProperties, { primitive: 'kem' });
+  assert.deepEqual(candidates[1].cryptoProperties.algorithmProperties, { curve: 'secp256r1' });
+  for (const item of candidates) {
+    const props = properties(item);
+    assert.equal(props['cryptobridge:evidence-kind'], 'unresolved-candidate');
+    assert.equal(props['cryptobridge:identity-resolution'], 'possible-algorithm-family');
+    assert.equal(props['cryptobridge:occurrence-count'], undefined);
+    assert.equal(props['cryptobridge:purpose'], undefined);
+    assert.equal(props['cryptobridge:candidate-operation-count'], item.name === 'ML-KEM' ? '2' : '1');
+    assert.equal(item.evidence, undefined);
+  }
+  assert.equal(properties(bom)['cryptobridge:unresolved-operations'], '3');
+  assert.equal(properties(bom)['cryptobridge:possible-algorithm-counts'], properties(defaults)['cryptobridge:possible-algorithm-counts']);
+  assert.deepEqual(toCbom(report([...input.operations].reverse()), options), bom);
+  const xml = toCbomXml(input, options);
+  assert.match(xml, /<name>ML-KEM<\/name>/);
+  assert.match(xml, /cryptobridge:evidence-kind">unresolved-candidate/);
+  assert.ok(!xml.includes('<name>none</name>'));
+  assert.throws(() => toCbom(input, { includeCandidateComponents: 'true' }), /includeCandidateComponents/);
+});
+
+test('candidate component projection is bounded and does not erase aggregate evidence', () => {
+  const options = { includeCandidateComponents: true };
+  const input = report(Array.from({ length: 256 }, (_, i) => operation(['candidate-' + i])));
+  const bounded = toCbom(input, options);
+  assert.equal(bounded.components.length, 256);
+  input.operations.push(operation(['additional']));
+  const omitted = toCbom(input, options);
+  assert.equal(omitted.components.length, 0);
+  assert.equal(properties(omitted)['cryptobridge:candidate-components'], 'omitted: candidate family limit exceeded');
+  assert.equal(properties(omitted)['cryptobridge:unresolved-operations'], '257');
+  assert.equal(Object.keys(JSON.parse(properties(omitted)['cryptobridge:possible-algorithm-counts'])).length, 257);
+  assert.deepEqual(toCbom(report([...input.operations].reverse()), options), omitted);
+});

@@ -21,7 +21,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
 
 function scanArguments(args) {
   let root = '.';
@@ -75,11 +75,12 @@ try {
     const report = benchmark({ iterations, warmup, rounds, messageBytes });
     print(report);
     if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
-  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 4 && args.slice(1).every(flag => ['--xml', '--include-locations', '--document-metadata'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
+  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 5 && args.slice(1).every(flag => ['--xml', '--include-locations', '--include-candidate-components', '--document-metadata'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
     stage = 'report input';
     const report = await readReport(args[0]);
     stage = 'CBOM export';
     const options = { includeLocations: args.includes('--include-locations'),
+      includeCandidateComponents: args.includes('--include-candidate-components'),
       ...(args.includes('--document-metadata') ? { serialNumber: 'urn:uuid:' + randomUUID(), timestamp: new Date().toISOString() } : {}) };
     if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
     else print(toCbom(report, options));

@@ -32,10 +32,10 @@ operations.push(
   candidate('src/b.js', 10, 'verification', { algorithmRole: 'allowlist', possibleAlgorithmsIncomplete: false }),
   candidate('src/c.js', 11, 'encapsulation', { possibleAlgorithms: ['ML-KEM'] })
 );
-const options = { includeLocations: true, serialNumber: 'urn:uuid:01343282-efec-4e9b-8dd4-8febf3484f31', timestamp: '2026-01-01T00:00:00.000Z' };
+const options = { includeLocations: true, includeCandidateComponents: process.argv.includes('--include-candidate-components'), serialNumber: 'urn:uuid:01343282-efec-4e9b-8dd4-8febf3484f31', timestamp: '2026-01-01T00:00:00.000Z' };
 const report = {
   schemaVersion: '1.1', operations, coverage: { truncated: false },
   skipped: [], semanticSkipped: [], inventory: { warnings: [] }
 };
-if (process.argv[2] === '--xml') process.stdout.write(toCbomXml(report, options));
+if (process.argv.includes('--xml')) process.stdout.write(toCbomXml(report, options));
 else console.log(JSON.stringify(toCbom(report, options), null, 2));

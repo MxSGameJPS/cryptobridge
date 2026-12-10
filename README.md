@@ -12,7 +12,7 @@ CryptoBridge helps developers identify cryptographic dependencies and operations
 | --- | --- |
 | Core and Discovery | Bounded source and dependency inventory; explicit unresolved evidence |
 | Guardian | Versioned policies and conservative checks |
-| CBOM | Native CycloneDX 1.6 JSON/XML exports; incomplete inventory is disclosed |
+| CBOM | Native CycloneDX 1.6 JSON/XML exports; optional explicitly marked candidate components; incomplete inventory is disclosed |
 | Bridge and Runtime | Explicit provider contracts, native signature and KEM operations; independent Node runtime |
 | Migration | Evidence-bound review worklists and artifact verification; no execution authority |
 | Laboratory | Reproducible reference tests and benchmarks |
