@@ -11,6 +11,7 @@ import { closedMapLiteral } from './closed-map.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
 import { commonjsTarget, requiredLiteral } from './commonjs-literal.js';
+import { nativeSignatureDigestAlias } from './native-signature-aliases.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 const algorithms = new Map([
@@ -734,7 +735,7 @@ function familyOf(raw, binding, jweKind) {
       ['aes-ctr', 'AES-CTR'], ['rsa-oaep', 'RSA']]).get(raw.toLowerCase());
   }
   const name = raw.toLowerCase();
-  let family = algorithms.get(name);
+  let family = algorithms.get(name) ?? nativeSignatureDigestAlias(name, binding);
   if (!family) {
     const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
     if (aes) family = 'AES-' + aes[2].toUpperCase();

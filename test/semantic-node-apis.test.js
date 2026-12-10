@@ -314,3 +314,43 @@ test('SPKI memoization isolates encoding and input, caches unknown results and b
   assert.equal(fresh.statistics().publicSpkiMemoEntries, 0);
   assert.equal(fresh.statistics().publicSpkiMemoHits, 0);
 });
+
+
+test('N-10 native signature aliases identify weak digests without claiming a key or scheme', () => {
+  const result = operations([
+    "c.createSign('RSA-MD5');",
+    "c.createVerify('sha1WithRSAEncryption');",
+    "c.sign('md5WithRSAEncryption', msg, key);",
+    "c.verify('SHA1WITHRSAENCRYPTION', msg, key, signature);"
+  ].join('\n'));
+  assert.deepEqual(result.map(item => item.algorithm), ['MD5', 'SHA-1', 'MD5', 'SHA-1']);
+  assert.deepEqual(result.map(item => item.purpose), ['signature-digest', 'verification-digest', 'signature', 'verification']);
+  assert.ok(result.every(item => item.parameters === undefined));
+  const checked = evaluate(result);
+  assert.ok(checked.every(item => item.status === 'blocked'));
+  const bom = toCbom({ schemaVersion: '1.1', operations: checked });
+  assert.deepEqual([...new Set(bom.components.map(item => item.name))].sort(), ['MD5', 'SHA-1']);
+  assert.ok(bom.components.every(item => item.cryptoProperties.algorithmProperties.primitive === 'hash'));
+  assert.ok(!toCbomXml({ schemaVersion: '1.1', operations: checked }).includes('<name>RSA</name>'));
+  const worklist = migrationWorklist({ schemaVersion: '1.1', operations: checked, findings: [] });
+  assert.ok(worklist);
+});
+
+test('N-10 new aliases remain unresolved in other contexts and preserve alternatives', () => {
+  const result = operations([
+    "c.createHash('RSA-MD5');",
+    "c.createHmac('sha1WithRSAEncryption', key);",
+    "c.createCipheriv('RSA-MD5', key, iv);",
+    "c.createSign('sha1WithRSAEncryption-extra');",
+    "c.createSign(flag ? 'RSA-MD5' : 'sha256');",
+    "c.createVerify(flag ? 'sha1WithRSAEncryption' : dynamic);",
+    "crypto.subtle.digest('RSA-MD5', bytes);"
+  ].join('\n'));
+  assert.ok(result.slice(0, 4).every(item => item.algorithm === null));
+  assert.equal(result[4].algorithm, null);
+  assert.deepEqual(result[4].possibleAlgorithms, ['MD5', 'SHA-256']);
+  assert.equal(result[4].possibleAlgorithmsIncomplete, false);
+  assert.deepEqual(result[5].possibleAlgorithms, ['SHA-1']);
+  assert.equal(result[5].possibleAlgorithmsIncomplete, true);
+  assert.equal(result[6].algorithm, null);
+});

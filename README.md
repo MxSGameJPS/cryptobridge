@@ -35,6 +35,8 @@ The example policy is illustrative. A check may return 1 for a definite block, 2
 
 ## Evidence and limits
 
+[CI #1537](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48607008094) validated bounded CommonJS literal evidence and all 15 required jobs; the revision was integrated. [CI #1535](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48606533128) validated the N-05 preview (Runtime 12,494 compressed bytes and zero external dependencies). The N-10 signature digest alias stage awaits fresh CI.
+
 [CI #1534](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48605781107) validated the opt-in candidate projection and all 15 required branch jobs; the revision was integrated without force. [CI #1530](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48603771008) verified the reduced preview archives (Runtime 12,394 compressed bytes, 37,290 unpacked bytes, zero external dependencies). See the readiness report for exact digests and pending evidence.
 
 The three editorial stages passed their branch gates. [CI #1529](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48602595144) passed 15/15 required jobs at `2c980aa86ad18521826d105cb7dd4fa53ec93e06`, now integrated into main. Its [main preview CI #1530](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48603771008) was queued at this checkpoint. Private vulnerability reporting has not been verified; see the [security policy](doc/security.html).

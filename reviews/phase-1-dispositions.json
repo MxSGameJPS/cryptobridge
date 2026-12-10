@@ -2390,22 +2390,22 @@
       }
     },
     "latestMainPreview": {
-      "revision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
-      "ci": 1530,
-      "runId": 48603771008,
+      "revision": "02165465645a42f4a3cb694b8b43095209f9587b",
+      "ci": 1535,
+      "runId": 48606533128,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "7c6526aebae39a4e6887077f8dac3cc469c663d7ccafc1663839b8f455e8db8d",
-      "runtimeSha256": "90c09c8198dbdaeafb3aeec7765c6fdaed235426fc1dbf6e587c087cd80ec89b",
+      "toolkitSha256": "cd62d71e001331f18a01b82a6a973ff21bce6950b3e300b94687d4ee3d570ce3",
+      "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
       "runtime": {
-        "archiveBytes": 12394,
-        "unpackedBytes": 37290,
+        "archiveBytes": 12494,
+        "unpackedBytes": 37570,
         "packageFiles": 14,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 169464,
-        "unpackedBytes": 677940,
+        "archiveBytes": 173122,
+        "unpackedBytes": 692481,
         "packageFiles": 113
       }
     },
@@ -2469,15 +2469,46 @@
         "mainCi": {
           "number": 1535,
           "runId": 48606533128,
-          "status": "queued-at-checkpoint"
+          "status": "success",
+          "passedJobs": 16,
+          "requiredJobs": 16
         }
       }
     },
     "pendingN09": {
       "finding": "N-09",
-      "status": "implementation-pending-ci",
+      "status": "validated-and-integrated-within-source-evidence-scope",
       "basedOn": "02165465645a42f4a3cb694b8b43095209f9587b",
       "scope": "A narrow CommonJS source-evidence rule recognizes top-level const object destructuring of an unshadowed literal relative require without an extension, when a fully enumerated directory establishes an exact .js source target and no extensionless entry can shadow it. The target must contain only a plain module.exports object assignment with unique literal string fields. The scanner never loads the target. Package type, loader hooks, directory index resolution, JSON/native modules, dynamic exports and arbitrary CommonJS execution remain outside this rule. Native ESM extensionless imports remain unresolved. The result is static source evidence, not a guarantee that Node would load the module.",
+      "independentAcceptance": "pending",
+      "validation": {
+        "revision": "ed8e3abf1f6476debd5e8ce25924df18e2e8d51d",
+        "number": 1537,
+        "runId": 48607008094,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 715,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 712,
+          "failed": 0,
+          "skipped": 3
+        },
+        "mainCi": {
+          "number": 1538,
+          "runId": 48608427951,
+          "status": "in-progress-at-checkpoint"
+        }
+      }
+    },
+    "pendingN10": {
+      "finding": "N-10",
+      "status": "first-stage-implementation-pending-ci",
+      "basedOn": "ed8e3abf1f6476debd5e8ce25924df18e2e8d51d",
+      "scope": "The first N-10 stage recognizes the exact OpenSSL-style signature digest aliases RSA-MD5, md5WithRSAEncryption and sha1WithRSAEncryption in statically identified native Node signature and verification calls. It maps the digest only, never the key type, padding or signature scheme. Matching is case-insensitive as a source-evidence normalization, not a guarantee of provider acceptance. New aliases are not inferred in Web Crypto, JOSE, cipher or generic digest contexts. Existing RSA-SHA aliases retain their established behavior. secp256k1, RSA padding and DSA size evidence require separate review.",
       "independentAcceptance": "pending"
     }
   }
