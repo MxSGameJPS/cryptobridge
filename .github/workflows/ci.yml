@@ -311,6 +311,8 @@ jobs:
           npm ls --prefix "$validator" --all
           node scripts/cbom-fixture.js > "$dir/fixture.json"
           node scripts/agent-cbom-fixture.js > "$dir/agent-fixture.json"
+          node scripts/cbom-parameter-fixture.js > "$dir/parameter-fixture.json"
+          node scripts/cbom-parameter-fixture.js --minimized > "$dir/parameter-agent-fixture.json"
           node scripts/validate-cbom-schema.js "$dir" "$validator/node_modules/ajv/dist/ajv.js"
       - name: CycloneDX CLI JSON and XML interoperability
         shell: bash
@@ -327,6 +329,14 @@ jobs:
           }
           cdx validate --input-file /data/original.json --input-version v1_6 --fail-on-errors
           cdx validate --input-file /data/agent.json --input-version v1_6 --fail-on-errors
+          node scripts/cbom-parameter-fixture.js > "$dir/parameters.json"
+          node scripts/cbom-parameter-fixture.js --xml > "$dir/parameters.xml"
+          node scripts/cbom-parameter-fixture.js --minimized > "$dir/parameters-agent.json"
+          for file in parameters.json parameters.xml parameters-agent.json; do
+            cdx validate --input-file "/data/$file" --input-version v1_6 --fail-on-errors
+          done
+          python3 scripts/cbom-xml-projection.py "$dir/parameters.xml" > "$dir/parameters-projection.json"
+          node scripts/cbom-roundtrip.js "$dir/parameters.json" "$dir/parameters-projection.json" | tee "$dir/parameters-result.json"
           node scripts/cbom-fixture.js --xml > "$dir/native.xml"
           cdx validate --input-file /data/native.xml --input-version v1_6 --fail-on-errors
           python3 scripts/cbom-xml-projection.py "$dir/native.xml" > "$dir/native-projection.json"

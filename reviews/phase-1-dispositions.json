@@ -1720,7 +1720,7 @@
     }
   },
   "pendingInstalledMcpReference": {
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "findings": [
       "CB-13",
       "CB-16"
@@ -1736,15 +1736,60 @@
       "checkoutReference": "passed",
       "installedReference": "not-executed"
     },
-    "correctiveScope": "CI #1506 (run 48458997263) failed the modern SDK job during offline installation: npm reported ENOTCACHED for TypeScript registry metadata. The checkout reference had passed all three negotiation modes (29 checks each). Installed-package interoperability was not exercised by that run. The corrective revision permits registry retrieval of the exact declared dependency with lifecycle scripts disabled, and checks the consumer lock against the repository lock before executing the SDK. The new gate also binds the installed Toolkit lock entry to the actual local archive SHA-512 and checks package identity, the exact dependency graph, installed TypeScript manifest and its license. Evidence includes the archive SHA-256 and declared upstream integrity, not an independent signature or complete installed-file attestation. The same gate applies to the main preview archive."
+    "correctiveScope": "CI #1506 (run 48458997263) failed the modern SDK job during offline installation: npm reported ENOTCACHED for TypeScript registry metadata. The checkout reference had passed all three negotiation modes (29 checks each). Installed-package interoperability was not exercised by that run. The corrective revision permits registry retrieval of the exact declared dependency with lifecycle scripts disabled, and checks the consumer lock against the repository lock before executing the SDK. The new gate also binds the installed Toolkit lock entry to the actual local archive SHA-512 and checks package identity, the exact dependency graph, installed TypeScript manifest and its license. Evidence includes the archive SHA-256 and declared upstream integrity, not an independent signature or complete installed-file attestation. The same gate applies to the main preview archive.",
+    "validatedCi": {
+      "number": 1507,
+      "runId": 48459366032,
+      "revision": "adb1b8a9321fb9905cfe6566d6edda4ceb6c7d14",
+      "passedJobs": 15,
+      "node24": {
+        "passed": 694,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 691,
+        "failed": 0,
+        "skipped": 3
+      },
+      "archiveSha256": "e5f74d4577daaf221f02196e568ffdc05c0e124f2579cafb3c47b1e059b36c95",
+      "sdk": "2.4.0",
+      "checks": 87
+    }
   },
   "pendingPreviewProvenance": {
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "findings": [
       "CB-16",
       "CB-13"
     ],
     "scope": "CI #1506 (run 48458997263) failed the modern SDK job during offline installation: npm reported ENOTCACHED for TypeScript registry metadata. The checkout reference had passed all three negotiation modes (29 checks each). Installed-package interoperability was not exercised by that run. The corrective revision permits registry retrieval of the exact declared dependency with lifecycle scripts disabled, and checks the consumer lock against the repository lock before executing the SDK. The new gate also binds the installed Toolkit lock entry to the actual local archive SHA-512 and checks package identity, the exact dependency graph, installed TypeScript manifest and its license. Evidence includes the archive SHA-256 and declared upstream integrity, not an independent signature or complete installed-file attestation. The same gate applies to the main preview archive.",
+    "independentAcceptance": "pending",
+    "validatedCi": {
+      "number": 1507,
+      "runId": 48459366032,
+      "revision": "adb1b8a9321fb9905cfe6566d6edda4ceb6c7d14",
+      "passedJobs": 15,
+      "node24": {
+        "passed": 694,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 691,
+        "failed": 0,
+        "skipped": 3
+      },
+      "archiveSha256": "e5f74d4577daaf221f02196e568ffdc05c0e124f2579cafb3c47b1e059b36c95",
+      "lockConsistency": "verified"
+    }
+  },
+  "pendingCbomParameterInterop": {
+    "status": "pending-ci",
+    "findings": [
+      "CB-11"
+    ],
+    "scope": "CB-11 now has a separate acceptance fixture for recent Web Crypto RSA scheme and KDF hash identities. It uses Discovery output rather than fabricated operation records. Native JSON and XML must pass pinned CycloneDX schema validation, and an independent XML parser must preserve the same identities, parameters, counts and locations. A minimized JSON export must preserve the identities for a two-component subset without revealing source paths. The original external converter defect fixture and its exact diagnostic are unchanged. The new fixture is not evidence of lossless conversion by third-party tools; it awaits CI.",
     "independentAcceptance": "pending"
   }
 }
