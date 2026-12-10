@@ -1701,6 +1701,31 @@
         "finding": "CB-06",
         "maintainerAcceptance": "pending"
       }
-    ]
+    ],
+    "validation": {
+      "number": 1504,
+      "runId": 48458429007,
+      "revision": "05c121dfb59a09b6e17ec80238e6f366101f3cac",
+      "passedJobs": 15,
+      "node24": {
+        "passed": 692,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 689,
+        "failed": 0,
+        "skipped": 3
+      }
+    }
+  },
+  "pendingInstalledMcpReference": {
+    "status": "pending-ci",
+    "findings": [
+      "CB-13",
+      "CB-16"
+    ],
+    "scope": "The next acceptance priority is installed-artifact MCP interoperability (CB-13). The modern official client reference, locked at 2.4.0, is now also required to run against a separately installed private Toolkit archive, not just the source checkout. On main, the same reference must pass against the exact archive retained by package-preview, with its SHA-256 recorded beside the SDK evidence. All three existing negotiation modes and their positive and negative checks are retained; no new runtime dependency, public installation promise, coding-agent acceptance, sandbox claim or publication authorization is introduced. The installed-artifact tests await CI.",
+    "independentAcceptance": "pending"
   }
 }

@@ -580,6 +580,20 @@ jobs:
           cp reference/agents/modern-sdk-check.js "$dir/check.js"
           cp reference/agents/modern-sdk-lock.js "$dir/modern-sdk-lock.js"
           node "$dir/check.js" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/mcp-modern-result.json"
+      - name: Verify modern SDK against installed private archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mcp-modern-reference"
+          preview="$RUNNER_TEMP/mcp-private-preview"
+          consumer="$RUNNER_TEMP/mcp-installed-consumer"
+          mkdir -p "$preview" "$consumer"
+          npm pack --ignore-scripts --json --pack-destination "$preview" > "$preview/pack.json"
+          archive="$preview/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
+          npm install --prefix "$consumer" --offline --ignore-scripts --no-audit --no-fund "$archive"
+          installed="$consumer/node_modules/cryptobridge-research"
+          node -e "const m=require(process.argv[1]); if(m.private!==true || m.publishConfig!==undefined) process.exit(1)" "$installed/package.json"
+          node "$dir/check.js" "$installed" "$RUNNER_TEMP/mcp-modern-installed-result.json" "$archive"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -587,6 +601,7 @@ jobs:
           path: |
             ${{ runner.temp }}/mcp-modern-reference/package-lock.json
             ${{ runner.temp }}/mcp-modern-result.json
+            ${{ runner.temp }}/mcp-modern-installed-result.json
           if-no-files-found: warn
           retention-days: 14
   package-preview:
@@ -692,6 +707,16 @@ jobs:
           cp "$GITHUB_WORKSPACE/test/fixtures/webcrypto-types.mts.txt" "$typed/webcrypto-types.mts"
           cd "$typed"
           ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck false --module NodeNext --moduleResolution NodeNext --target ES2022 runtime-types.mts webcrypto-types.mts
+          cd "$GITHUB_WORKSPACE"
+          sdk="$RUNNER_TEMP/preview-mcp-sdk"
+          mkdir -p "$sdk"
+          cp reference/agents/modern-sdk-package.json "$sdk/package.json"
+          cp reference/agents/modern-sdk-package-lock.json "$sdk/package-lock.json"
+          npm ci --prefix "$sdk" --ignore-scripts --no-audit --no-fund
+          cmp reference/agents/modern-sdk-package-lock.json "$sdk/package-lock.json"
+          cp reference/agents/modern-sdk-check.js "$sdk/check.js"
+          cp reference/agents/modern-sdk-lock.js "$sdk/modern-sdk-lock.js"
+          node "$sdk/check.js" "$consumer/node_modules/cryptobridge-research" "$out/mcp-installed-result.json" "$archive"
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt

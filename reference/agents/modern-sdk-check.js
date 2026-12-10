@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -7,9 +8,17 @@ import { verifyModernSdkLock } from './modern-sdk-lock.js';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
-const [checkout, output] = process.argv.slice(2);
+const [checkout, output, archive] = process.argv.slice(2);
 if (!checkout || !output) throw new Error('Expected checkout and evidence output');
 const entry = resolve(checkout, 'packages/agents/stdio.js');
+const target = archive ? 'installed-private-preview' : 'source-checkout';
+const archiveSha256 = archive ? createHash('sha256').update(await readFile(archive)).digest('hex') : undefined;
+if (archive) {
+  const installed = JSON.parse(await readFile(resolve(checkout, 'package.json'), 'utf8'));
+  assert.equal(installed.name, 'cryptobridge-research');
+  assert.equal(installed.private, true);
+  assert.equal(installed.publishConfig, undefined);
+}
 const { prepareMigrationReview } = await import(pathToFileURL(resolve(checkout, 'packages/migration/snapshot.js')));
 const manifest = JSON.parse(await readFile(new URL('./node_modules/@modelcontextprotocol/client/package.json', import.meta.url)));
 assert.equal(manifest.version, '2.4.0');
@@ -211,7 +220,8 @@ try {
   }
   const evidence = { sdk: manifest.name, sdkVersion: manifest.version, node: process.version,
     revision: process.env.GITHUB_SHA ?? null, lockSha256: lock.sha256,
-    packageCount: lock.packageCount, resolution: 'locked', results, status: 'passed' };
+    packageCount: lock.packageCount, resolution: 'locked', target,
+    ...(archiveSha256 ? { archiveSha256 } : {}), results, status: 'passed' };
   await writeFile(output, JSON.stringify(evidence, null, 2) + '\n');
   console.log(JSON.stringify(evidence));
 } finally {
