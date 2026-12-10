@@ -861,7 +861,7 @@ test('bytewise framing preserves multibyte text and accepts the exact frame limi
 
 test('fragmented frame limits reject overflow and incomplete tails without reusing stale bytes', async () => {
   const full = Buffer.alloc(16 * 1024, 32);
-  for (const [tail, error] of [[Buffer.from('x\n'), /Frame limit/], [Buffer.alloc(0), /Incomplete frame/]]) {
+  for (const [tail, error] of [[Buffer.alloc(48 * 1024 + 1, 120), /Frame limit/], [Buffer.alloc(0), /Incomplete frame/]]) {
     const { output, messages } = captureOutput();
     const chunks = [Buffer.from(lines([rpc(1, 'ping')])), full.subarray(0, 8192),
       full.subarray(8192), tail];
@@ -949,4 +949,54 @@ test('real stdio preserves migration decision status and privacy across all prot
       assert.equal(result.stdout.includes(privateValue), false, privateValue);
     }
   }
+});
+
+
+test('N-11 recovers one complete oversized frame without parsing or dispatching its contents', async () => {
+  const oversized = Buffer.from(JSON.stringify(call('private-id', 'plan_migration', {reportId:'private-marker'}))
+    + ' '.repeat(20 * 1024) + '\n');
+  const calls = [];
+  const dispatch = async value => { calls.push(value); return {jsonrpc:'2.0',id:value.id,result:{}}; };
+  const valid = Buffer.from(lines([rpc(2,'ping')]));
+  for (const chunks of [[Buffer.concat([oversized,valid])],
+    [oversized.subarray(0,16384),oversized.subarray(16384,oversized.length-1),
+      Buffer.concat([oversized.subarray(oversized.length-1),valid])]]) {
+    calls.length = 0;
+    const {output,messages} = captureOutput();
+    await serveReportProtocol(Readable.from(chunks),output,dispatch);
+    assert.deepEqual(calls,[rpc(2,'ping')]);
+    assert.deepEqual(messages.map(value=>value.id),[null,2]);
+    assert.equal(messages[0].error.code,-32700);
+    assert.doesNotMatch(JSON.stringify(messages),/private-id|private-marker/);
+  }
+});
+
+test('N-11 preserves fail-closed limits for repeated, incomplete and excessive oversized input', async () => {
+  const frame = Buffer.concat([Buffer.alloc(64 * 1024,32),Buffer.from('\n')]);
+  const {output,messages} = captureOutput();
+  await serveReportProtocol(Readable.from([frame]),output,createReportProtocol({}));
+  assert.equal(messages[0].error.code,-32700);
+  assert.equal(messages.length,1);
+  for (const [chunks,error] of [
+    [[frame,frame],/Frame limit/],
+    [[Buffer.alloc(64 * 1024 + 1,32),Buffer.from('\n')],/Frame limit/],
+    [[Buffer.alloc(20 * 1024,32)],/Incomplete frame/]
+  ]) {
+    const {output,messages} = captureOutput();
+    let dispatched = 0;
+    await assert.rejects(serveReportProtocol(Readable.from(chunks),output,async()=>{dispatched++;}),error);
+    assert.equal(dispatched,0);
+    assert.ok(messages.every(message=>message.id===null && message.error.code===-32700));
+  }
+});
+
+test('N-11 real stdio recovers a single oversized line and retains negotiated state', async t => {
+  const root = await fixture(t);
+  const result = run(root,lines([init(),ready]) + 'x'.repeat(20 * 1024) + '\n' + lines([rpc(2,'ping'),rpc(3,'tools/list')]));
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(result.stderr,'');
+  assert.deepEqual(result.messages.map(message=>message.id),[1,null,2,3]);
+  assert.equal(result.messages[1].error.code,-32700);
+  assert.deepEqual(result.messages[2].result,{});
+  assert.equal(result.messages[3].result.tools.length,4);
 });

@@ -11,3 +11,5 @@ Use a separate reviewed checkout at the approved full SHA, verify HEAD and clean
 Prefer source-only sessions when only Discovery is needed. Grant each project by ID and relative child directory. Do not add report or CBOM access merely to initialize the server. Do not access secrets or read real source without permission. Verify tools/list, get_capabilities, rejection of unauthorized calls and a permitted count-only scan, preferably using synthetic source first. Record actual results and client version; SDK reference success is not client validation.
 
 Stop and disable the new entry on failure. Do not broaden permissions to resolve an error. Ask before removing configuration or the separate checkout; never delete user projects or reports.
+
+The transport candidate permits at most one bounded oversized-line discard per session. Treat a null-ID parse error as a protocol failure for the current request; do not retry automatically, broaden grants or assume that the client recovered. Check the exact approved revision and its CI before installation.

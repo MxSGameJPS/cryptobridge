@@ -3,6 +3,7 @@ import { rpcError, isReportRequest, requestIdentity } from './protocol.js';
 import { hasModernEnvelope, inspectModernParams } from './modern.js';
 
 const frameLimit = 16 * 1024;
+const discardLimit = 64 * 1024;
 const responseLimit = 16 * 1024;
 const sessionLimit = 256;
 const queueLimit = 16;
@@ -70,6 +71,8 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
   const session = new AbortController();
   const pending = Buffer.alloc(frameLimit);
   let pendingLength = 0;
+  let discardedLength = 0;
+  let recoveredOversize = false;
   let frames = 0;
   const queue = [];
   const admittedIds = new Set();
@@ -154,20 +157,34 @@ export async function serveReportProtocol(input, output, dispatch, options = {})
         const newline = chunk.indexOf(10, start);
         const end = newline < 0 ? chunk.length : newline;
         const length = end - start;
-        if (pendingLength + length > frameLimit) throw new Error('Frame limit');
-        chunk.copy(pending, pendingLength, start, end);
-        pendingLength += length;
-        if (newline < 0) break;
-        if (++frames > sessionLimit) throw new Error('Session limit');
-        const parsed = parseFrame(pending.subarray(0, pendingLength));
-        pendingLength = 0;
-        enqueue(parsed);
+        if (discardedLength || pendingLength + length > frameLimit) {
+          if (!discardedLength) {
+            if (recoveredOversize) throw new Error('Frame limit');
+            discardedLength = pendingLength;
+            pendingLength = 0;
+          }
+          discardedLength += length;
+          if (discardedLength > discardLimit) throw new Error('Frame limit');
+          if (newline < 0) break;
+          if (++frames > sessionLimit) throw new Error('Session limit');
+          recoveredOversize = true;
+          discardedLength = 0;
+          enqueue({ error: rpcError(null, -32700) });
+        } else {
+          chunk.copy(pending, pendingLength, start, end);
+          pendingLength += length;
+          if (newline < 0) break;
+          if (++frames > sessionLimit) throw new Error('Session limit');
+          const parsed = parseFrame(pending.subarray(0, pendingLength));
+          pendingLength = 0;
+          enqueue(parsed);
+        }
         start = newline + 1;
       }
     }
     ended = true;
     clearTimeout(idleTimer);
-    if (pendingLength && !failure) stop(new Error('Incomplete frame'));
+    if ((pendingLength || discardedLength) && !failure) stop(new Error('Incomplete frame'));
   } catch (error) {
     stop(error);
   } finally {
