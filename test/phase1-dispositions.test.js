@@ -76,3 +76,30 @@ test('Latest readiness checkpoint preserves residual verdicts and pending accept
   assert.ok(html.includes(latest.revision));
   assert.ok(roadmap.includes('phase-1-readiness.html#latest-readiness-checkpoint'));
 });
+
+test('Candidate acceptance records all original findings without granting approval', async () => {
+  const [source, html, brief] = await Promise.all([
+    read('../reviews/phase-1-dispositions.json'), read('../doc/phase-1-readiness.html'),
+    read('../ai-validation/phase-1-review.md')
+  ]);
+  const report = JSON.parse(source);
+  const candidate = report.candidateAcceptance;
+  assert.match(candidate.revision, /^[a-f0-9]{40}$/);
+  assert.deepEqual(candidate.findings.map(item => [item.id, item.engineeringStatus]),
+    report.findings.map(item => [item.id, item.status]));
+  assert.equal(candidate.findings.length, 23);
+  assert.equal(candidate.maintainerAcceptance, 'pending');
+  assert.equal(candidate.independentAcceptance, 'pending');
+  assert.equal(candidate.publicationAuthorized, false);
+  assert.equal(candidate.phase2Authorized, false);
+  for (const item of candidate.findings) {
+    assert.ok(['bounded-scope', 'scope-decision', 'security-review'].includes(item.category));
+    assert.equal(item.maintainerAcceptance, 'pending');
+    assert.equal(item.independentAcceptance, 'pending');
+    assert.ok(item.recommendedDisposition.length > 0);
+    assert.ok(html.includes('<th scope="row">' + item.id + '</th><td>' + item.engineeringStatus + '</td><td>' + item.category + '</td>'));
+  }
+  assert.ok(brief.includes(candidate.revision));
+  assert.ok(brief.includes('not a professional security audit'));
+  assert.ok(html.includes('/actions/runs/' + candidate.branchCi.runId));
+});
