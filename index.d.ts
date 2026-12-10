@@ -28,7 +28,7 @@ export type * from './packages/laboratory/index.js';
 export type * from './packages/laboratory/benchmark.js';
 export { prepareMigrationReview, verifyMigrationReview } from './packages/migration/snapshot.js';
 export type * from './packages/migration/snapshot.js';
-export { recordMigrationDecision, assessMigrationDecision } from './packages/migration/decision.js';
+export { recordMigrationDecision, assessMigrationDecision, verifyMigrationArtifacts } from './packages/migration/decision.js';
 export type * from './packages/migration/decision.js';
 export { summarizeMigrationReview } from './packages/migration/summary.js';
 export type * from './packages/migration/summary.js';

@@ -27,6 +27,9 @@ export interface Report {
     unresolvedOperations: number;
     explainedWrapperBodies?: number;
     lexicalOnlyFindings: number;
+    advisoryCommentFindings?: number;
+    gateLexicalFindings?: number;
+    unreviewedExclusions?: number;
     lexicalOnlyFamilies: string[];
     outcome: 'blocked' | 'inconclusive' | 'no-violation-detected';
   };

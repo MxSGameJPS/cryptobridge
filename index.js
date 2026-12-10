@@ -14,7 +14,7 @@ export { migrationWorklist } from './packages/migration/evidence.js';
 export { benchmark } from './packages/laboratory/benchmark.js';
 export { toCbomXml } from './packages/reports/cbom-xml.js';
 export { prepareMigrationReview, verifyMigrationReview } from './packages/migration/snapshot.js';
-export { recordMigrationDecision, assessMigrationDecision } from './packages/migration/decision.js';
+export { recordMigrationDecision, assessMigrationDecision, verifyMigrationArtifacts } from './packages/migration/decision.js';
 export { summarizeMigrationReview } from './packages/migration/summary.js';
 export { createReportWorkspace } from './packages/agents/workspace.js';
 export { createReportExecutor } from './packages/agents/executor.js';

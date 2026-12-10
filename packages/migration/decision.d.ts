@@ -34,3 +34,18 @@ export function recordMigrationDecision(report: Report, worklist: MigrationWorkl
   snapshot: MigrationReviewSnapshot, input: MigrationDecisionInput): MigrationDecisionRecord;
 export function assessMigrationDecision(report: Report, worklist: MigrationWorklist,
   snapshot: MigrationReviewSnapshot, record: MigrationDecisionRecord): MigrationDecisionAssessment;
+
+export interface MigrationArtifactBytes {
+  kind: MigrationArtifactKind;
+  id: string;
+  bytes: Uint8Array;
+}
+export interface MigrationArtifactVerification {
+  status: 'verified' | 'unverified' | 'mismatch' | 'stale' | 'invalid';
+  verified: number;
+  approvalRequired: true;
+  executionAuthorized: false;
+}
+export function verifyMigrationArtifacts(report: Report, worklist: MigrationWorklist,
+  snapshot: MigrationReviewSnapshot, record: MigrationDecisionRecord,
+  supplied: readonly MigrationArtifactBytes[]): MigrationArtifactVerification;

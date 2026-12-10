@@ -108,3 +108,30 @@ export function assessMigrationDecision(report, worklist, snapshot, record) {
     return assessment('invalid');
   }
 }
+
+export function verifyMigrationArtifacts(report, worklist, snapshot, record, supplied) {
+  const decision = assessMigrationDecision(report, worklist, snapshot, record);
+  const result = (status, verified = 0) => ({
+    status, verified, approvalRequired: true, executionAuthorized: false
+  });
+  if (decision.status !== 'current') return result(decision.status);
+  if (!Array.isArray(supplied) || supplied.length !== record.artifacts.length ||
+      supplied.length === 0 || supplied.length > 32) return result('unverified');
+  const references = new Map(record.artifacts.map(item => [JSON.stringify([item.kind, item.id]), item.sha256]));
+  let total = 0;
+  for (const item of supplied) {
+    if (!exactFields(item, ['kind', 'id', 'bytes']) ||
+        !matches(item.id, identifier) || !kinds.has(item.kind) ||
+        !(item.bytes instanceof Uint8Array) || !(item.bytes.buffer instanceof ArrayBuffer) ||
+        item.bytes.byteLength > 4 * 1024 * 1024) return result('invalid');
+    const key = JSON.stringify([item.kind, item.id]);
+    const expected = references.get(key);
+    if (!expected) return result('invalid');
+    total += item.bytes.byteLength;
+    if (total > 16 * 1024 * 1024) return result('invalid');
+    const digest = createHash('sha256').update(Buffer.from(item.bytes)).digest('hex');
+    if (digest !== expected) return result('mismatch');
+    references.delete(key);
+  }
+  return references.size ? result('unverified') : result('verified', supplied.length);
+}

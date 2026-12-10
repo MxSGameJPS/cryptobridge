@@ -2064,5 +2064,49 @@
         "independentAcceptance": "pending"
       }
     ]
+  },
+  "secondClaudeRemediation": {
+    "reviewRevision": "81294aa52b690d0bd5fba0697bab5c5e9ea73ca7",
+    "assessedRevision": "e384cbf823054cdd2312a40618d3180a0d985746",
+    "reviewCi": {
+      "number": 1515,
+      "runId": 48465178893,
+      "status": "success"
+    },
+    "phase1EstimatedPercent": 95,
+    "previousEstimate": 99,
+    "independentAcceptance": "conditional",
+    "maintainerAcceptance": "pending",
+    "priority": {
+      "P0": [
+        "N-01",
+        "N-02",
+        "N-08",
+        "N-04"
+      ],
+      "P1": [
+        "N-03",
+        "N-06",
+        "N-07",
+        "N-05"
+      ],
+      "P2": [
+        "N-09",
+        "N-10",
+        "N-13"
+      ],
+      "P3": [
+        "N-11",
+        "N-12"
+      ]
+    },
+    "implementationStatus": "pending-ci",
+    "scope": [
+      "N-01: bounded ECDSA/ECDH Web Crypto key generation and import recognize literal P-256, P-384 and P-521 configurations, including supported stable local option records. Signature/verification inference is restricted to closed same-scope awaited generation destructuring or explicit PKCS#8/SPKI imports, with literal signature hash; ECDH derivation requires both roles to resolve to the same curve. The evidence describes source configuration, not actual imported key contents or runtime success. Escaped, mutable, unsupported or ambiguous inputs remain unresolved. Native CBOM, policy and worklist consumers retain the curve identity; configured signature hashes are assessed separately. The scheme of key generation/import is not yet represented as a distinct CBOM identity.",
+      "N-02/N-08: the CLI check reports all unmatched lexical indicators, separately counting parser-classified source/test/declaration comments as advisory. Comments alone no longer prevent exit 0 within the analyzed scope; strings, identifiers, code, unknown context, unresolved operations, truncation and unreviewed scope remain conservative. Nested infrastructure exclusions are unreviewed and prevent a no-violation result in either check mode; explicit exclusions remain reported. Definite policy blocks take precedence. Report-only MCP policy evaluation remains inconclusive when no block is confirmed.",
+      "N-04: verifyMigrationArtifacts(report, worklist, snapshot, record, supplied) separately checks the current decision and SHA-256 equality of an exact set of explicitly supplied Uint8Array values (at most 32, 4 MiB each, 16 MiB total). It never follows paths or loads files; missing, duplicate, mismatching and stale inputs cannot yield verified. The legacy decision status current describes consistency only, not existence, authenticity, reviewer identity or approval of artifact content. Neither API authorizes execution. Review eligibility for real CLI reports with configuration scope remains open; this change does not weaken the scope gate."
+    ],
+    "phase2Authorized": false,
+    "publicationAuthorized": false
   }
 }

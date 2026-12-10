@@ -1512,6 +1512,71 @@ function generatedKeyEvidence(context, binding, call) {
   }
 }
 
+function webCryptoEcOptions(context, argument) {
+  const options = localRecord(context, unwrapKeyExpression(argument), evidenceState());
+  if (!plainOptions(options)) return;
+  const name = stringLiteralValue(unwrapKeyExpression(property(options, 'name')))?.toUpperCase();
+  const curve = stringLiteralValue(unwrapKeyExpression(property(options, 'namedCurve')));
+  if (['ECDSA', 'ECDH'].includes(name) && ['P-256', 'P-384', 'P-521'].includes(curve)) {
+    return { name, curve, literal: unwrapKeyExpression(property(options, 'namedCurve')) };
+  }
+}
+
+function webCryptoEcKey(context, key, role, name) {
+  key = unwrapKeyExpression(key);
+  if (!key) return;
+  const generation = destructuredKeyGeneration(context, key, role);
+  let initializer = generation ?? (ts.isIdentifier(key) ? singleUseBuilder(context, key) : undefined);
+  initializer = unwrapKeyExpression(initializer);
+  if (!initializer || !ts.isAwaitExpression(initializer)) return;
+  const call = unwrapKeyExpression(initializer.expression);
+  if (!call || !ts.isCallExpression(call) || call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
+  const binding = callee(context, call.expression);
+  if (binding?.library !== 'webcrypto') return;
+  if (generation) {
+    if (binding.method !== 'generateKey' || call.arguments.length !== 3) return;
+  } else {
+    if (binding.method !== 'importKey' || call.arguments.length !== 5 ||
+        stringLiteralValue(call.arguments[0]) !== (role === 'privateKey' ? 'pkcs8' : 'spki')) return;
+  }
+  const result = webCryptoEcOptions(context, call.arguments[generation ? 0 : 2]);
+  if (result?.name === name) return result.curve;
+}
+
+function webCryptoEcEvidence(context, binding, call, value, raw) {
+  if (binding.library !== 'webcrypto' || value?.webWrapping ||
+      call.questionDotToken || call.arguments.some(ts.isSpreadElement) ||
+      typeof raw !== 'string' || !['ECDSA', 'ECDH'].includes(raw.toUpperCase())) return;
+  const name = raw.toUpperCase();
+  const method = binding.method;
+  if (['generateKey', 'importKey', 'unwrapKey'].includes(method)) {
+    if (call.arguments.length !== ({ generateKey: 3, importKey: 5, unwrapKey: 7 })[method]) return;
+    const result = webCryptoEcOptions(context, value.argument);
+    if (result?.name === name) return { algorithm: result.curve, literal: result.literal };
+    return;
+  }
+  const args = call.arguments;
+  if (name === 'ECDSA' && ['sign', 'verify'].includes(method) &&
+      args.length === (method === 'sign' ? 3 : 4)) {
+    const options = localRecord(context, unwrapKeyExpression(value.argument), evidenceState());
+    if (!plainOptions(options)) return;
+    const hash = unwrapKeyExpression(property(options, 'hash'));
+    const literal = plainOptions(hash) ? unwrapKeyExpression(property(hash, 'name')) : hash;
+    const configuredHash = stringLiteralValue(literal)?.toUpperCase();
+    if (!['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].includes(configuredHash)) return;
+    const curve = webCryptoEcKey(context, args[1], method === 'sign' ? 'privateKey' : 'publicKey', name);
+    if (curve) return { algorithm: curve, parameters: { configuredHash } };
+  }
+  if (name === 'ECDH' && ['deriveBits', 'deriveKey'].includes(method) &&
+      args.length === (method === 'deriveBits' ? 3 : 5)) {
+    const options = unwrapKeyExpression(value.argument);
+    if (!plainOptions(options)) return;
+    const privateCurve = webCryptoEcKey(context, args[1], 'privateKey', name);
+    const publicCurve = webCryptoEcKey(context, property(options, 'public'), 'publicKey', name);
+    if (privateCurve && privateCurve === publicCurve) return { algorithm: privateCurve, purpose: 'key-agreement' };
+  }
+}
+
 function webCryptoHashParameters(binding, value, raw) {
   if (binding.library !== 'webcrypto' || value?.webWrapping || typeof raw !== 'string') return;
   const keyHash = ['generateKey', 'importKey', 'unwrapKey'].includes(binding.method) &&
@@ -1986,6 +2051,12 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             const keyEvidence = generatedKeyEvidence(context, binding, node);
             if (keyEvidence) Object.assign(evidence, keyEvidence);
           }
+          const ec = webCryptoEcEvidence(context, binding, node, value, raw);
+          if (ec) {
+            evidence.algorithm = ec.algorithm;
+            if (ec.parameters) evidence.parameters = ec.parameters;
+            if (ec.purpose) evidence.purpose = ec.purpose;
+          }
           const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm);
           const hashParameters = webCryptoHashParameters(binding, value, raw);
           if (parameters || hashParameters) evidence.parameters = { ...evidence.parameters, ...parameters, ...hashParameters };
@@ -1996,7 +2067,9 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             ...evidence,
             confidence: 'static-call',
             ...(evidence.algorithm !== null
-              ? directLiteralAttribution(context, binding, value, raw, evidence.algorithm, pos.line) : {}),
+              ? ec?.literal
+                ? literalAlgorithmLocation(context, ec.literal, ec.algorithm, ec.algorithm, pos.line)
+                : directLiteralAttribution(context, binding, value, raw, evidence.algorithm, pos.line) : {}),
             ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
               ? { valueSources: [...state.sources].sort() } : {})
           });

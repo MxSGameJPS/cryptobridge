@@ -113,6 +113,9 @@ try {
     const explained = operations.filter(item => item.algorithm === null && item.closedWrapperCaller);
     const unresolved = operations.filter(item => !item.closedWrapperCaller && (item.algorithm === null || item.status === 'unknown'));
     const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
+    const advisoryComments = lexicalOnly.filter(item => item.context === 'comment' &&
+      ['source', 'test', 'declaration'].includes(item.fileRole));
+    const gateLexical = lexicalOnly.length - advisoryComments.length;
     const coverage = coverageEvidence({ ...result, inventory: dependencies }, {
       ignoreMissingRootManifest: command === 'check'
     });
@@ -146,9 +149,14 @@ try {
           unresolvedOperations: unresolved.length,
           explainedWrapperBodies: explained.length,
           lexicalOnlyFindings: lexicalOnly.length,
+          advisoryCommentFindings: advisoryComments.length,
+          gateLexicalFindings: gateLexical,
+          unreviewedExclusions: result.scopeExclusions.filter(item =>
+            item.reason === 'generated-directory' || item.reason === 'symbolic-link' ||
+            item.reason === 'infrastructure' && item.path.includes('/')).length,
           lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
           outcome: blocked.length ? 'blocked'
-            : incomplete || possibleBlocked.length || (strict && (unresolved.length || lexicalOnly.length))
+            : incomplete || possibleBlocked.length || (strict && (unresolved.length || gateLexical))
               ? 'inconclusive' : 'no-violation-detected'
         }
       } : {}),
