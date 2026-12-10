@@ -60,7 +60,9 @@ function componentCount(component) {
     file: 'redacted', confidence: 'static-call', algorithm: component.name,
     purpose: props.get('purpose') ?? 'unknown',
     library: props.has('configured-hash') ? 'webcrypto' : 'jose',
-    method: props.has('configured-hash') ? (props.get('purpose') === 'key-generation' ? 'generateKey' : 'importKey') : undefined,
+    method: props.has('configured-hash') ? ({
+      'key-generation': 'generateKey', 'key-import': 'importKey', 'key-derivation': 'deriveBits'
+    })[props.get('purpose')] : undefined,
     algorithmRole: props.has('allowlist-count') ? 'allowlist' : 'operation',
     parameters: {
       parameterSetIdentifier: component.cryptoProperties?.algorithmProperties?.parameterSetIdentifier,

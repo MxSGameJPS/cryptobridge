@@ -27,11 +27,13 @@ export function staticParameterEvidence(operation) {
   )) return { parameterSetIdentifier: value, ...jose };
   const bits = operation.parameters?.modulusLength;
   const configuredHash = operation.parameters?.configuredHash;
-  const configured = library === 'webcrypto' && ['RSA', 'HMAC'].includes(name) &&
-    operation.algorithmRole !== 'allowlist' &&
+  const keyHash = ['RSA', 'HMAC'].includes(name) &&
     (operation.method === 'generateKey' && purpose === 'key-generation' ||
-      ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import') &&
-    ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].includes(configuredHash)
+      ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import');
+  const derivationHash = ['HKDF', 'PBKDF2'].includes(name) && purpose === 'key-derivation' &&
+    ['deriveBits', 'deriveKey'].includes(operation.method);
+  const configured = library === 'webcrypto' && operation.algorithmRole !== 'allowlist' &&
+    (keyHash || derivationHash) && ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].includes(configuredHash)
     ? { configuredHash } : {};
   if (name === 'RSA' && operation.purpose === 'key-generation' &&
       Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits, ...configured };

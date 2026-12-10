@@ -1513,9 +1513,11 @@ function generatedKeyEvidence(context, binding, call) {
 }
 
 function webCryptoHashParameters(binding, value, raw) {
-  if (binding.library !== 'webcrypto' || value?.webWrapping ||
-      !['generateKey', 'importKey', 'unwrapKey'].includes(binding.method) ||
-      typeof raw !== 'string' || !/^(?:RSA-OAEP|RSA-PSS|RSASSA-PKCS1-v1_5|HMAC)$/i.test(raw)) return;
+  if (binding.library !== 'webcrypto' || value?.webWrapping || typeof raw !== 'string') return;
+  const keyHash = ['generateKey', 'importKey', 'unwrapKey'].includes(binding.method) &&
+    /^(?:RSA-OAEP|RSA-PSS|RSASSA-PKCS1-v1_5|HMAC)$/i.test(raw);
+  const derivationHash = ['deriveBits', 'deriveKey'].includes(binding.method) && /^(?:HKDF|PBKDF2)$/i.test(raw);
+  if (!keyHash && !derivationHash) return;
   const options = unwrapKeyExpression(value.argument);
   if (!plainOptions(options)) return;
   const name = stringLiteralValue(unwrapKeyExpression(property(options, 'name')));
@@ -1919,8 +1921,9 @@ function directLiteralAttribution(context, binding, value, raw, algorithm, callL
   const rsaEncryption = name === 'RSA-OAEP';
   const supported = binding.method === 'digest'
     ? /^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(name)
-    : ['encrypt', 'decrypt'].includes(binding.method) ? aes || rsaEncryption
-      : ['sign', 'verify'].includes(binding.method) ? rsaSignature
+    : ['deriveBits', 'deriveKey'].includes(binding.method) ? /^(?:HKDF|PBKDF2)$/.test(name)
+      : ['encrypt', 'decrypt'].includes(binding.method) ? aes || rsaEncryption
+        : ['sign', 'verify'].includes(binding.method) ? rsaSignature
         : ['generateKey', 'importKey', 'wrapKey', 'unwrapKey'].includes(binding.method) &&
           (aes || name === 'AES-KW' || rsaEncryption ||
             (!value?.webWrapping && (name === 'HMAC' || rsaSignature)));
