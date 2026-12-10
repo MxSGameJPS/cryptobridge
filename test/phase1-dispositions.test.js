@@ -40,3 +40,39 @@ test('research-only register is linked online while packaged documentation remai
   assert.ok(files.includes('doc/'));
   assert.ok(!files.some(path => path === 'reviews' || path.startsWith('reviews/')));
 });
+
+test('Latest readiness checkpoint preserves residual verdicts and pending acceptance', async () => {
+  const [source, html, roadmap, probes] = await Promise.all([
+    read('../reviews/phase-1-dispositions.json'), read('../doc/phase-1-readiness.html'),
+    read('../doc/roadmap.html'), read('../reviews/claude-opus-evidence/discovery-probes.mjs')
+  ]);
+  const report = JSON.parse(source);
+  const latest = report.latestReadiness;
+  assert.match(latest.revision, /^[a-f0-9]{40}$/);
+  assert.equal(latest.bounded, report.findings.filter(item => item.status === 'bounded').length);
+  assert.equal(latest.partial, report.findings.filter(item => item.status === 'partial').length);
+  assert.equal(latest.bounded + latest.partial, 23);
+  for (const key of ['independentAcceptance', 'maintainerAcceptance']) assert.equal(latest[key], 'pending');
+  for (const key of ['phase2Authorized', 'publicationAuthorized']) assert.equal(latest[key], false);
+  for (const ci of [latest.branchCi, latest.packagedAncestor]) {
+    assert.equal(ci.passedJobs, ci.requiredJobs);
+    assert.ok(Number.isSafeInteger(ci.runId) && ci.runId > 0);
+    assert.ok(html.includes('/actions/runs/' + ci.runId));
+  }
+  const { node22, node24 } = latest.branchCi;
+  assert.equal(node22.failed + node24.failed, 0);
+  assert.equal(node22.passed + node22.skipped, node24.passed + node24.skipped);
+  const replay = report.replay.claudeDiscovery;
+  assert.deepEqual(latest.residuals.map(item => item.id), replay.residualIds);
+  assert.equal(latest.residuals.filter(item => item.verdict === 'PARTIAL').length, replay.partial);
+  assert.equal(latest.residuals.filter(item => item.verdict === 'FAIL').length, replay.failed);
+  for (const item of latest.residuals) {
+    assert.ok(probes.includes("id: '" + item.id + "'"));
+    assert.ok(report.findings.some(finding => finding.id === item.finding && finding.status === 'partial'));
+    assert.equal(item.maintainerAcceptance, 'pending');
+    assert.ok(item.recommendation.length > 0);
+    assert.ok(html.includes('<th scope="row">' + item.id + '</th><td>' + item.verdict + '</td><td>' + item.category + '</td>'));
+  }
+  assert.ok(html.includes(latest.revision));
+  assert.ok(roadmap.includes('phase-1-readiness.html#latest-readiness-checkpoint'));
+});

@@ -1562,13 +1562,145 @@
     }
   },
   "pendingWebCryptoRsaScheme": {
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "findings": [
       "CB-02",
       "CB-11",
       "CX-001"
     ],
     "scope": "The direct Web Crypto RSA key-generation and key-import hash configuration now also retains the canonical RSA scheme identifier (RSA-PSS, RSA-OAEP or RSASSA-PKCS1-v1_5), only when the existing bounded configured-hash evidence is present. Native CBOM JSON/XML and minimized MCP distinguish schemes with otherwise identical parameters; Migration and comparison consume the same validated parameter. Family-level policy remains unchanged. Indirect or ambiguous configurations, RSA operations without a supported configured hash, key provenance and runtime key validity remain outside this extension. New regression groups await CI; no Runtime, dependency, schema version or publication change.",
-    "independentAcceptance": "pending"
+    "independentAcceptance": "pending",
+    "validatedCi": {
+      "number": 1502,
+      "runId": 48457898939,
+      "revision": "024be22378f92457c3c9f7d069fb647c79be85c3",
+      "passedJobs": 15,
+      "node24": {
+        "passed": 691,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 688,
+        "failed": 0,
+        "skipped": 3
+      },
+      "replay": {
+        "passed": 63,
+        "partial": 2,
+        "failed": 6
+      }
+    }
+  },
+  "latestReadiness": {
+    "revision": "024be22378f92457c3c9f7d069fb647c79be85c3",
+    "branchCi": {
+      "number": 1502,
+      "runId": 48457898939,
+      "passedJobs": 15,
+      "requiredJobs": 15,
+      "node24": {
+        "passed": 691,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 688,
+        "failed": 0,
+        "skipped": 3
+      }
+    },
+    "packagedAncestor": {
+      "revision": "7d280c930101dc601b8fbcdd8a65d120ac3b8865",
+      "number": 1501,
+      "runId": 48457555311,
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "runtime": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0,
+        "medianImportMs": 9.835005
+      }
+    },
+    "mainCiAtPreparation": {
+      "number": 1503,
+      "runId": 48458216216,
+      "status": "in_progress"
+    },
+    "bounded": 11,
+    "partial": 12,
+    "phase1EstimatedPercent": 97,
+    "independentAcceptance": "pending",
+    "maintainerAcceptance": "pending",
+    "phase2Authorized": false,
+    "publicationAuthorized": false,
+    "residuals": [
+      {
+        "id": "FN-06",
+        "verdict": "PARTIAL",
+        "category": "taxonomy",
+        "recommendation": "Retain distinct 3DES operation identity; do not relabel it DES.",
+        "finding": "CB-02",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "FN-36",
+        "verdict": "FAIL",
+        "category": "taxonomy",
+        "recommendation": "Retain distinct 3DES, RC4 and Blowfish lexical families.",
+        "finding": "CB-02",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "FP-01",
+        "verdict": "FAIL",
+        "category": "lexical-context",
+        "recommendation": "Keep comment evidence separate from runtime operation evidence.",
+        "finding": "CB-07",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "FP-02",
+        "verdict": "FAIL",
+        "category": "lexical-context",
+        "recommendation": "Keep UI string evidence separate; do not infer cryptographic execution.",
+        "finding": "CB-07",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "FP-04",
+        "verdict": "FAIL",
+        "category": "lexical-context",
+        "recommendation": "Retain declaration-file role and lexical context without inferring runtime use.",
+        "finding": "CB-07",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "FP-05",
+        "verdict": "FAIL",
+        "category": "scan-scope",
+        "recommendation": "Retain actual hash calls in included tests; explicit exclusion must remain reported.",
+        "finding": "CB-07",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "OK-24",
+        "verdict": "PARTIAL",
+        "category": "module-resolution",
+        "recommendation": "Do not guess extensionless native ESM resolution; document unsupported bundler semantics.",
+        "finding": "CB-06",
+        "maintainerAcceptance": "pending"
+      },
+      {
+        "id": "OK-28",
+        "verdict": "FAIL",
+        "category": "malformed-source",
+        "recommendation": "Preserve incomplete coverage and lexical evidence; do not promote malformed source to definite semantic evidence.",
+        "finding": "CB-06",
+        "maintainerAcceptance": "pending"
+      }
+    ]
   }
 }
