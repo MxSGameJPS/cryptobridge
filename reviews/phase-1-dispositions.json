@@ -1129,6 +1129,52 @@
         "node24": 41
       }
     },
-    "phase1EstimatedPercent": 97
+    "phase1EstimatedPercent": 97,
+    "mainCi": {
+      "number": 1470,
+      "runId": 48446544737,
+      "revision": "e2208bef075cb56f80b8768c2525535e19faab47",
+      "status": "success",
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "node24": {
+        "passed": 664,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 661,
+        "failed": 0,
+        "skipped": 3
+      },
+      "runtime": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0,
+        "medianImportMs": 9.489107
+      }
+    },
+    "documentationRegression": {
+      "number": 1471,
+      "runId": 48446768717,
+      "revision": "3469d5cfa5a163f22c0dc3ec6d34b9031a666af2",
+      "passedJobs": 13,
+      "failedJobs": [
+        "test (22)",
+        "test (24)"
+      ],
+      "skippedJobs": [
+        "package-preview"
+      ],
+      "cause": "Incomplete shared navigation",
+      "status": "correction-awaiting-ci"
+    },
+    "residualReview": {
+      "sourceRunId": 48446544737,
+      "originalVerdictsPreserved": true,
+      "report": "doc/phase-1-readiness.html#historical-discovery-residuals",
+      "independentAcceptance": "pending"
+    }
   }
 }
