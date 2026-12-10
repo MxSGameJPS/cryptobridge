@@ -27,7 +27,7 @@ Before every npm publication (including first releases, patches, prereleases, di
 
 ## Conversation continuity
 
-At each development checkpoint, assess whether the accessible conversation is becoming too long to reliably preserve the project state. Do not invent an exact remaining context percentage. When a new conversation is advisable, provide a self-contained handover with the canonical repository, exact main and pending revisions, verified CI evidence, implemented scope, limitations, unresolved review dispositions, next priority and release/phase authorization boundaries. Continue from repository evidence rather than treating a new conversation as a new project.
+At each development checkpoint, assess whether the accessible conversation is becoming too long to reliably preserve the project state. Do not invent an exact remaining context percentage. Proactively provide the handover before the conversation becomes overloaded; do not wait for a context-limit error. When a new conversation is advisable, provide a self-contained handover with the canonical repository, exact main and pending revisions, verified CI evidence, implemented scope, limitations, unresolved review dispositions, next priority and release/phase authorization boundaries. Continue from repository evidence rather than treating a new conversation as a new project.
 
 ## Mandatory Phase 1 progress reporting and handovers
 

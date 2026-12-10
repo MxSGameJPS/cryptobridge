@@ -2073,8 +2073,8 @@
       "runId": 48465178893,
       "status": "success"
     },
-    "phase1EstimatedPercent": 97,
-    "previousEstimate": 95,
+    "phase1EstimatedPercent": 98,
+    "previousEstimate": 97,
     "independentAcceptance": "conditional",
     "maintainerAcceptance": "pending",
     "priority": {
@@ -2100,7 +2100,7 @@
         "N-12"
       ]
     },
-    "implementationStatus": "p0-bounded-regressions-validated",
+    "implementationStatus": "p0-validated-p1-portability-matrix-validated",
     "scope": [
       "N-01: bounded ECDSA/ECDH Web Crypto key generation and import recognize literal P-256, P-384 and P-521 configurations, including supported stable local option records. Signature/verification inference is restricted to closed same-scope awaited generation destructuring or explicit PKCS#8/SPKI imports, with literal signature hash; ECDH derivation requires both roles to resolve to the same curve. The evidence describes source configuration, not actual imported key contents or runtime success. Escaped, mutable, unsupported or ambiguous inputs remain unresolved. Native CBOM, policy and worklist consumers retain the curve identity; configured signature hashes are assessed separately. The scheme of key generation/import is not yet represented as a distinct CBOM identity.",
       "N-02/N-08: the CLI check reports all unmatched lexical indicators, separately counting parser-classified source/test/declaration comments as advisory. Comments alone no longer prevent exit 0 within the analyzed scope; strings, identifiers, code, unknown context, unresolved operations, truncation and unreviewed scope remain conservative. Nested infrastructure exclusions are unreviewed and prevent a no-violation result in either check mode; explicit exclusions remain reported. Definite policy blocks take precedence. Report-only MCP policy evaluation remains inconclusive when no block is confirmed.",
@@ -2170,7 +2170,7 @@
       "independentAcceptance": "pending"
     },
     "p1Portability": {
-      "status": "correction-pending-ci",
+      "status": "matrix-validated-linux-digest-pending",
       "finding": "N-03",
       "scope": "N-03 adds Git LF checkout attributes for text files while preserving original review evidence bytes, replaces the tar fixture's absolute archive filename with binary stdout written using Node, and runs the complete npm test suite on Windows and macOS with Node 22 and 24. The Windows job explicitly exercises a checkout with autocrlf=true. Each platform also packs both private previews without lifecycle scripts, recording npm pack metadata; no registry publication occurs. Cross-platform test and archive evidence awaits CI; matching archive digests must be checked before claiming reproducibility.",
       "previousAttempt": {
@@ -2187,7 +2187,40 @@
         "reason": "CRLF tar listing rejected by archiveMembers",
         "packagePreview": "skipped"
       },
-      "correction": "Main CI #1519 (run 48470042862) passed all sixteen jobs, including private preview packaging. Branch CI #1520 (run 48470240293, revision 168ad102f94dd2f98b2bae6ae88166c6f4d6492c) passed thirteen of fifteen required jobs. The full suites on macOS Node 22 and 24 passed; both Windows suites failed at preview archive member validation because the native tar listing returned CRLF. Private preview packaging was skipped. The correction accepts consistent CRLF delimiters only when Windows compatibility is enabled, also accepting LF; mixed delimiters, embedded carriage returns, traversal and duplicate names remain rejected. It does not normalize archive or installed file bytes or change integrity checks. A local isolated Node 22.16.0 parser reproduction passed two test groups; the complete repository and actual Windows tar extraction require fresh CI. Cross-platform archive digest equality remains unverified."
+      "correction": "Main CI #1519 (run 48470042862) passed all sixteen jobs, including private preview packaging. Branch CI #1520 (run 48470240293, revision 168ad102f94dd2f98b2bae6ae88166c6f4d6492c) passed thirteen of fifteen required jobs. The full suites on macOS Node 22 and 24 passed; both Windows suites failed at preview archive member validation because the native tar listing returned CRLF. Private preview packaging was skipped. The correction accepts consistent CRLF delimiters only when Windows compatibility is enabled, also accepting LF; mixed delimiters, embedded carriage returns, traversal and duplicate names remain rejected. It does not normalize archive or installed file bytes or change integrity checks. No retained local test log was available for verification at this checkpoint; the complete repository and actual Windows tar extraction required fresh CI. Cross-platform archive digest equality remains unverified.",
+      "validated": {
+        "revision": "6f5ee2501a183ad4a6f405e898ef3da18965b3d4",
+        "ci": 1521,
+        "runId": 48562845343,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 705,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 702,
+          "failed": 0,
+          "skipped": 3
+        },
+        "platforms": [
+          "windows-22",
+          "windows-24",
+          "macos-22",
+          "macos-24"
+        ],
+        "npmPackIntegrity": {
+          "toolkit": "sha512-5Q+I78z+JGtXNMZUp2T2Ifbjds+CneWo4fLxADbY1dseNAfTxzPmi1ewLJLo3seXn83Cc1Ac7m781JAXoNB7pw==",
+          "runtime": "sha512-xNDFaDEcDq4jIcgr+Oto5ZzxDynxH0Yhikws6CpvQMB/Emmj0UgjRseXOBUGIgWvIk+hBmBIB3sr3gWNH18rCA=="
+        },
+        "mainCi": {
+          "number": 1522,
+          "runId": 48582839499,
+          "status": "pending-verification"
+        },
+        "independentAcceptance": "pending"
+      }
     },
     "mainP0Validated": {
       "revision": "6eba17e585b69d5d67bf0f67c7dd99e043894068",
@@ -2195,6 +2228,40 @@
       "runId": 48470042862,
       "passedJobs": 16,
       "conclusion": "success"
+    },
+    "p0Consolidation": {
+      "status": "validated-within-scope",
+      "findings": [
+        {
+          "id": "N-01",
+          "validatedBoundary": "Literal P-256, P-384 and P-521 configuration and bounded key provenance",
+          "residual": "Dynamic or ambiguous provenance remains unresolved; CBOM does not yet distinguish the scheme of key creation.",
+          "independentAcceptance": "pending"
+        },
+        {
+          "id": "N-02",
+          "validatedBoundary": "Comment-only lexical evidence is advisory; definite blocks and incomplete scope retain their gate behavior",
+          "residual": "Historical Codex expectation for the comment-only fixture is retained with an explicit intentional disposition.",
+          "independentAcceptance": "pending"
+        },
+        {
+          "id": "N-08",
+          "validatedBoundary": "Nested infrastructure exclusions prevent a no-violation outcome",
+          "residual": "Excluded content is not analyzed; no claim of complete repository coverage.",
+          "independentAcceptance": "pending"
+        },
+        {
+          "id": "N-04",
+          "validatedBoundary": "Review artifacts are verified against explicitly supplied bytes; root-manifest-only scope can enter review",
+          "residual": "No authenticated reviewer, filesystem artifact discovery or execution authorization.",
+          "independentAcceptance": "pending"
+        }
+      ],
+      "ci": [
+        1518,
+        1519,
+        1521
+      ]
     }
   }
 }
