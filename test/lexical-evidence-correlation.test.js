@@ -595,7 +595,8 @@ test('WebCrypto attributes bounded typed options and separates wrapping from imp
       ['generateKey', 'HMAC', lines[7].indexOf('HMAC') + 1, undefined]
     ]);
     const unmatched = unmatchedLexicalFindings(result.findings, result.operations);
-    assert.deepEqual(unmatched.map(item => [item.line, item.algorithm, item.column]), [
+    assert.deepEqual(unmatched.map(item => [item.line, item.algorithm, item.column])
+      .sort((a, b) => a[0] - b[0] || a[2] - b[2]), [
       [3, 'SHA-256', lines[2].indexOf('SHA-256') + 1],
       [8, 'SHA-256', lines[7].indexOf('SHA-256') + 1],
       [8, 'HMAC', lines[7].lastIndexOf('HMAC') + 1]
@@ -605,6 +606,54 @@ test('WebCrypto attributes bounded typed options and separates wrapping from imp
     assert.equal(summary.status, 'available');
     assert.equal(summary.counts.lexicalOnly, 3);
     assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 3);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('WebCrypto RSA compound names attribute only an existing literal lexical indicator', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-webcrypto-rsa-'));
+  const lines = [
+    "import { webcrypto } from 'node:crypto';",
+    "webcrypto.subtle.generateKey({ name: 'RSA-PSS', hash: 'SHA-256' }); const label = 'RSA';",
+    "webcrypto.subtle.sign({ name: 'RSA-PSS', saltLength: 32 }, key, data);",
+    "webcrypto.subtle.encrypt({",
+    "  name: 'RSA-OAEP'",
+    "}, key, data);",
+    "webcrypto.subtle.verify('RSASSA-PKCS1-v1_5', key, signature, data); const other = 'RSA';",
+    "const algorithm = 'RSA-OAEP';",
+    "webcrypto.subtle.encrypt(algorithm, key, data); const hint = 'RSA';",
+    "webcrypto.subtle.decrypt('\\u0052SA-OAEP', key, data); const escapedHint = 'RSA';"
+  ];
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), lines.join('\n'));
+    const result = await scan(root);
+    assert.deepEqual(result.operations.map(item => [item.method, item.algorithm, item.algorithmColumn, item.algorithmLocation]), [
+      ['generateKey', 'RSA', lines[1].indexOf('RSA-PSS') + 1, undefined],
+      ['sign', 'RSA', lines[2].indexOf('RSA-PSS') + 1, undefined],
+      ['encrypt', 'RSA', null, { line: 5, column: lines[4].indexOf('RSA-OAEP') + 1 }],
+      ['verify', 'RSA', null, undefined],
+      ['encrypt', 'RSA', null, undefined],
+      ['decrypt', 'RSA', null, undefined]
+    ]);
+    const remaining = unmatchedLexicalFindings(result.findings, result.operations)
+      .map(item => [item.line, item.algorithm, item.column])
+      .sort((a, b) => a[0] - b[0] || a[2] - b[2]);
+    assert.deepEqual(remaining, [
+      [2, 'SHA-256', lines[1].indexOf('SHA-256') + 1],
+      [2, 'RSA', lines[1].lastIndexOf('RSA') + 1],
+      [7, 'RSA', lines[6].lastIndexOf('RSA') + 1],
+      [8, 'RSA', lines[7].indexOf('RSA-OAEP') + 1],
+      [9, 'RSA', lines[8].lastIndexOf('RSA') + 1],
+      [10, 'RSA', lines[9].lastIndexOf('RSA') + 1]
+    ]);
+    const report = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...result, inventory: { warnings: [] } }));
+    const summary = summarizePolicyCheck(report);
+    assert.equal(summary.status, 'available');
+    assert.equal(summary.counts.lexicalOnly, 6);
+    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 6);
+    assert.ok(!JSON.stringify(summary).includes('algorithmLocation'));
   } finally {
     await rm(root, { recursive: true, force: true });
   }

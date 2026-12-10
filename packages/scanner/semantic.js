@@ -1901,11 +1901,15 @@ function directLiteralAttribution(context, binding, value, raw, algorithm, callL
   if (binding.library !== 'webcrypto' || typeof raw !== 'string') return {};
   const name = raw.toUpperCase();
   const aes = /^(?:AES-CBC|AES-CTR|AES-GCM)$/.test(name);
+  const rsaSignature = /^(?:RSA-PSS|RSASSA-PKCS1-V1_5)$/.test(name);
+  const rsaEncryption = name === 'RSA-OAEP';
   const supported = binding.method === 'digest'
     ? /^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(name)
-    : ['encrypt', 'decrypt'].includes(binding.method) ? aes
-      : ['generateKey', 'importKey', 'wrapKey', 'unwrapKey'].includes(binding.method) &&
-        (aes || name === 'AES-KW' || (!value?.webWrapping && name === 'HMAC'));
+    : ['encrypt', 'decrypt'].includes(binding.method) ? aes || rsaEncryption
+      : ['sign', 'verify'].includes(binding.method) ? rsaSignature
+        : ['generateKey', 'importKey', 'wrapKey', 'unwrapKey'].includes(binding.method) &&
+          (aes || name === 'AES-KW' || rsaEncryption ||
+            (!value?.webWrapping && (name === 'HMAC' || rsaSignature)));
   if (!supported) return {};
   return literalAlgorithmLocation(context, webCryptoLiteralArgument(value), raw, algorithm, callLine);
 }
@@ -1922,7 +1926,9 @@ function literalAlgorithmLocation(context, value, raw, algorithm, callLine) {
   const rule = rules.find(item => item.algorithm === algorithm);
   if (!rule) return { algorithmColumn: null };
   const exact = new RegExp('^(?:' + rule.pattern.source + ')$', rule.pattern.flags);
-  if (!exact.test(raw)) return { algorithmColumn: null };
+  const rsaPrefix = algorithm === 'RSA' && /^(?:RSA-PSS|RSA-OAEP)$/i.test(raw) &&
+    source === raw && rule.pattern.exec(source)?.index === 0;
+  if (!exact.test(raw) && !rsaPrefix) return { algorithmColumn: null };
   if (!(source === raw || (/\\(?:u|x)/.test(source) && !rule.pattern.test(source)))) {
     return { algorithmColumn: null };
   }

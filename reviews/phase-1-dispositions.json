@@ -1391,7 +1391,30 @@
       "status": "pending-ci",
       "scope": "The bounded attribution subset also accepts up to eight erased expression wrappers using the existing normalization helper. Recognized generateKey, importKey, wrapKey and unwrapKey calls now attribute exact AES-CBC, AES-CTR, AES-GCM and AES-KW names; HMAC is included for key generation and import, not the wrapping algorithm. Unwrap operations use their separate existing argument descriptors so that the wrapping and imported key names cannot share an inferred coordinate. A new regression covers TypeScript assertions, separate wrapping/import coordinates and preservation of nested hash indicators. Nested hashes remain lexical evidence and are not promoted to confirmed operations. No algorithm support, report schema or Runtime changes are introduced. Fresh CI is required; CB-07 remains partial.",
       "fixtureCorrection": "Preserve count assertion and require available status from schema 1.1 report.",
-      "inlineObjectResolution": "For Web Crypto only, resolution of an inline plain options object now uses the same bounded erased-expression normalization as coordinate attribution. Other object forms retain their previous resolution path. This keeps the resolved name and its location consistent for a typed inline object without broadening indirect record inference. The typed-options regression exercises the corrected resolution path."
+      "inlineObjectResolution": "For Web Crypto only, resolution of an inline plain options object now uses the same bounded erased-expression normalization as coordinate attribution. Other object forms retain their previous resolution path. This keeps the resolved name and its location consistent for a typed inline object without broadening indirect record inference. The typed-options regression exercises the corrected resolution path.",
+      "failedCi": {
+        "number": 1488,
+        "runId": 48452242572,
+        "revision": "c7bc67bdf056fa3de1bcf1a09afba08291146bc3",
+        "passedJobs": 13,
+        "failedJobs": 2,
+        "skippedJobs": 1,
+        "node24": {
+          "passed": 676,
+          "failed": 1,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 673,
+          "failed": 1,
+          "skipped": 3
+        },
+        "cause": "Typed-options fixture expected coordinate order instead of report order."
+      }
+    },
+    "rsaExtension": {
+      "status": "pending-ci",
+      "scope": "For recognized Web Crypto calls, RSA-PSS and RSA-OAEP now support bounded coordinate attribution of their existing raw RSA lexical prefix in the appropriate signature, encryption or key argument. The complete resolved name must be one of the supported compound names and the original literal text must match it. No new lexical rules or semantic operation families are introduced. RSASSA-PKCS1-v1_5 and escaped compound literals without a matching raw prefix remain explicitly unattributed, as do indirect names. Independent RSA indicators and nested hash names remain visible. The regression exercises multiline coordinates, signature and encryption calls, indirect names, escaped compound names and the summary boundary. Fresh CI is required; CB-07 remains partial."
     }
   }
 }
