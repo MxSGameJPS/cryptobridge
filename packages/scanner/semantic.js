@@ -1893,77 +1893,7 @@ function hashAlgorithmColumn(context, value, raw, algorithm, callLine) {
   if (/[\r\n\u2028\u2029]/.test(source)) return null;
   const rule = rules.find(item => item.algorithm === algorithm);
   if (!rule) return null;
-  const exact = new RegExp('^(?:' + rule.pattern.source + ')file, source, lookup, maxOperations = 2000) {
-  const context = lookup ? lookup(file) : createContext(file, source);
-  if (lookup?.expired?.()) return { operations: [], status: 'time-limit' };
-  if (!context) return { operations: [], status: 'parse-error' };
-  const { parsed, checker } = context;
-  const operations = [];
-  const closedCandidates = [];
-  const pending = [parsed];
-  let visited = 0;
-  while (pending.length) {
-    const node = pending.pop();
-    if (++visited > 100000) return { operations, status: 'node-limit' };
-    if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
-    if (ts.isCallExpression(node)) {
-      const binding = callee(context, node.expression);
-      const operation = binding && argumentsFor(context, binding, node.arguments);
-      if (operation) {
-        const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
-        for (const value of operation.values.length ? operation.values : [undefined]) {
-          if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
-          if (lookup?.expired?.()) return { operations, status: 'time-limit' };
-          const state = evidenceState();
-          const raw = operationValue(context, value, state);
-          const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : binding, value?.jweKind);
-          if (value?.purpose) evidence.purpose = value.purpose;
-          if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
-            const keyEvidence = generatedKeyEvidence(context, binding, node);
-            if (keyEvidence) Object.assign(evidence, keyEvidence);
-          }
-          const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm);
-          if (parameters) evidence.parameters = { ...evidence.parameters, ...parameters };
-          operations.push({
-            file, line: pos.line + 1, column: pos.character + 1,
-            library: binding.library, method: binding.method, purpose: operation.purpose,
-            ...(operation.algorithmRole ? { algorithmRole: operation.algorithmRole } : {}),
-            ...evidence,
-            confidence: 'static-call',
-            ...(cryptoBinding(binding) && binding.method === 'createHash' && evidence.algorithm !== null
-              ? { algorithmColumn: hashAlgorithmColumn(context, value, raw, evidence.algorithm, pos.line) } : {}),
-            ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
-              ? { valueSources: [...state.sources].sort() } : {})
-          });
-        }
-      } else if (!binding) {
-        const wrapped = wrapperOperation(context, node, evidenceState(), [], 0, maxOperations - operations.length + 1);
-        if (wrapped) {
-          const candidate = closedWrapperCall(context, node, wrapped);
-          if (candidate) closedCandidates.push(candidate);
-          for (const value of wrapped.values) {
-            if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
-            operations.push({
-              ...sourcePosition(context, node),
-              library: wrapped.binding.library, method: wrapped.binding.method,
-              purpose: wrapped.purpose, ...value,
-              ...(wrapped.algorithmRole ? { algorithmRole: wrapped.algorithmRole } : {}),
-              confidence: 'static-call', wrapperTrace: wrapped.trace
-            });
-          }
-        }
-      }
-    }
-    const children = [];
-    const unreachable = literalUnreachableBranch(node);
-    ts.forEachChild(node, child => { if (child !== unreachable) children.push(child); });
-    pending.push(...children.reverse());
-  }
-  if (lookup?.expired?.()) return { operations, status: 'time-limit' };
-  if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
-  return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed' };
-}
-, rule.pattern.flags);
+  const exact = new RegExp('^(?:' + rule.pattern.source + ')$', rule.pattern.flags);
   if (!exact.test(raw)) return null;
   return source === raw || (/\\(?:u|x)/.test(source) && !rule.pattern.test(source))
     ? position.character + 1 : null;
@@ -2006,6 +1936,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             ...(operation.algorithmRole ? { algorithmRole: operation.algorithmRole } : {}),
             ...evidence,
             confidence: 'static-call',
+            ...(cryptoBinding(binding) && binding.method === 'createHash' && evidence.algorithm !== null
+              ? { algorithmColumn: hashAlgorithmColumn(context, value, raw, evidence.algorithm, pos.line) } : {}),
             ...((typeof raw === 'string' || evidence.possibleAlgorithms?.length) && state.sources.size
               ? { valueSources: [...state.sources].sort() } : {})
           });
