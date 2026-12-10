@@ -602,6 +602,10 @@ jobs:
           archive="$preview/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
           node scripts/preview-provenance.js "$consumer" "$archive" "$RUNNER_TEMP/mcp-preview-provenance.json"
+          parser_archive="$preview/typescript.tgz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].resolved")" -o "$parser_archive"
+          node scripts/preview-files.js "$archive" "$consumer/node_modules/cryptobridge-research" "$(node -p 'require(process.argv[1])[0].integrity' "$preview/pack.json")" "$RUNNER_TEMP/mcp-toolkit-files.json"
+          node scripts/preview-files.js "$parser_archive" "$consumer/node_modules/typescript" "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].integrity")" "$RUNNER_TEMP/mcp-typescript-files.json"
           installed="$consumer/node_modules/cryptobridge-research"
           node -e "const m=require(process.argv[1]); if(m.private!==true || m.publishConfig!==undefined) process.exit(1)" "$installed/package.json"
           node "$dir/check.js" "$installed" "$RUNNER_TEMP/mcp-modern-installed-result.json" "$archive"
@@ -614,6 +618,8 @@ jobs:
             ${{ runner.temp }}/mcp-modern-result.json
             ${{ runner.temp }}/mcp-modern-installed-result.json
             ${{ runner.temp }}/mcp-preview-provenance.json
+            ${{ runner.temp }}/mcp-toolkit-files.json
+            ${{ runner.temp }}/mcp-typescript-files.json
           if-no-files-found: warn
           retention-days: 14
   package-preview:
@@ -644,6 +650,10 @@ jobs:
           fi
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
           node scripts/preview-provenance.js "$consumer" "$archive" "$out/preview-provenance.json"
+          parser_archive="$RUNNER_TEMP/preview-typescript.tgz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].resolved")" -o "$parser_archive"
+          node scripts/preview-files.js "$archive" "$consumer/node_modules/cryptobridge-research" "$(node -p 'require(process.argv[1])[0].integrity' "$out/pack.json")" "$out/toolkit-files.json"
+          node scripts/preview-files.js "$parser_archive" "$consumer/node_modules/typescript" "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].integrity")" "$out/typescript-files.json"
           cd "$consumer"
           node --input-type=module -e "import {createBridge} from 'cryptobridge-research'; const bridge = createBridge({allowedSuites:['ed25519']}); const {privateKey,publicKey}=bridge.generate('ed25519'); const message=Buffer.from('package smoke test'); if(!bridge.verify('ed25519',publicKey,message,bridge.sign('ed25519',privateKey,message))) process.exit(1);"
           ./node_modules/.bin/cryptobridge capabilities > "$out/capabilities.json"
@@ -687,6 +697,7 @@ jobs:
             exit 1
           fi
           npm install --prefix "$runtime_consumer" --offline --ignore-scripts --no-audit --no-fund "$runtime_archive"
+          node scripts/preview-files.js "$runtime_archive" "$runtime_consumer/node_modules/cryptobridge-runtime-research" "$(node -p 'require(process.argv[1])[0].integrity' "$out/runtime-pack.json")" "$out/runtime-files.json"
           cd "$runtime_consumer"
           node --input-type=module -e "import {createBridge,nodeProvider,capabilities} from 'cryptobridge-runtime-research'; import {createBridge as focused} from 'cryptobridge-runtime-research/bridge'; if(focused!==createBridge || !capabilities().runtime) process.exit(1); for(const suite of nodeProvider.suites){const bridge=createBridge({allowedSuites:[suite.id]});const {privateKey,publicKey}=bridge.generate(suite.id);const msg=Buffer.from('runtime smoke test');if(suite.purpose==='signature'){const sig=bridge.sign(suite.id,privateKey,msg);if(!bridge.verify(suite.id,publicKey,msg,sig)||bridge.verify(suite.id,publicKey,Buffer.from('different'),sig))process.exit(1);}else{const {sharedKey,ciphertext}=bridge.encapsulate(suite.id,publicKey);let received;try{received=bridge.decapsulate(suite.id,privateKey,ciphertext);if(!sharedKey.equals(received))process.exit(1);}finally{sharedKey.fill(0);received?.fill(0);}}}"
           python3 - "$out" "$runtime_consumer" <<'PY'

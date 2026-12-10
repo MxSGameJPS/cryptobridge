@@ -1755,6 +1755,13 @@
       "archiveSha256": "e5f74d4577daaf221f02196e568ffdc05c0e124f2579cafb3c47b1e059b36c95",
       "sdk": "2.4.0",
       "checks": 87
+    },
+    "mainCi": {
+      "number": 1508,
+      "runId": 48459683374,
+      "passedJobs": 16,
+      "checks": 87,
+      "archiveSha256": "e5f74d4577daaf221f02196e568ffdc05c0e124f2579cafb3c47b1e059b36c95"
     }
   },
   "pendingPreviewProvenance": {
@@ -1782,14 +1789,48 @@
       },
       "archiveSha256": "e5f74d4577daaf221f02196e568ffdc05c0e124f2579cafb3c47b1e059b36c95",
       "lockConsistency": "verified"
+    },
+    "mainCi": {
+      "number": 1508,
+      "runId": 48459683374,
+      "passedJobs": 16,
+      "checks": 87,
+      "archiveSha256": "e5f74d4577daaf221f02196e568ffdc05c0e124f2579cafb3c47b1e059b36c95"
     }
   },
   "pendingCbomParameterInterop": {
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "findings": [
       "CB-11"
     ],
     "scope": "CB-11 now has a separate acceptance fixture for recent Web Crypto RSA scheme and KDF hash identities. It uses Discovery output rather than fabricated operation records. Native JSON and XML must pass pinned CycloneDX schema validation, and an independent XML parser must preserve the same identities, parameters, counts and locations. A minimized JSON export must preserve the identities for a two-component subset without revealing source paths. The original external converter defect fixture and its exact diagnostic are unchanged. The new fixture is not evidence of lossless conversion by third-party tools; it awaits CI.",
+    "independentAcceptance": "pending",
+    "validatedCi": {
+      "number": 1509,
+      "runId": 48459836716,
+      "revision": "04222ca55610f3228b36f9172e7c75254591e588",
+      "passedJobs": 15,
+      "node24": {
+        "passed": 694,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 691,
+        "failed": 0,
+        "skipped": 3
+      },
+      "components": 5,
+      "componentProperties": 36,
+      "documentProperties": 4
+    }
+  },
+  "pendingPreviewFileVerification": {
+    "status": "pending-ci",
+    "findings": [
+      "CB-16"
+    ],
+    "scope": "The preview acceptance gate is extended to compare every regular installed file with the corresponding archive member, reject unexpected files and links, and verify the upstream TypeScript archive SHA-512 against the pinned repository lock before reading its members. The local Toolkit and Runtime archive integrity comes from npm pack metadata. The check uses bounded read-only GNU tar operations in the trusted Linux CI environment, without extracting the comparison archives; it is not a general untrusted archive parser or an independent attestation. This verifies content equality at test time, not subsequent filesystem immutability. New positive and negative regressions and actual package checks await CI.",
     "independentAcceptance": "pending"
   }
 }
