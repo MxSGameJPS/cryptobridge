@@ -382,3 +382,28 @@ test('Bun text lockfile partial coverage cannot clear either policy mode', async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('Bun v2 package-only evidence cannot clear either policy mode', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-bun-v2-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'bun.lock'), JSON.stringify({ lockfileVersion: 2, packages: { jose: ['jose@5.1.2', '', {}, 'sha512-' + Buffer.alloc(64).toString('base64')] } }));
+    const source = join(root, 'app.js');
+    await writeFile(source, "require('crypto').createHash('sha256');");
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode);
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.check.outcome, 'inconclusive');
+      assert.equal(report.inventory.lockfilePackages[0].file, 'bun.lock');
+      assert.equal(report.inventory.lockfileGraphs, undefined);
+      assert.deepEqual(report.inventory.resolved, []);
+    }
+    await writeFile(source, "require('crypto').createHash('md5');");
+    assert.equal(run('check', root, '--policy', policy).code, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

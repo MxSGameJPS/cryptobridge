@@ -23,7 +23,7 @@ function requests(node) {
 }
 
 export function bunTraces(parsed, manifest, known) {
-  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
+  if (parsed?.versionLiteral !== '1' || !manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
   const unsupported = ['overrides', 'resolutions', 'patchedDependencies', 'catalog', 'catalogs', 'workspaces', 'installConfig'];
   if (unsupported.some(key => Object.hasOwn(manifest, key))) return undefined;
   const root = fields(parsed.root);

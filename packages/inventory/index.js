@@ -181,7 +181,9 @@ export async function inventory(root) {
       } else {
         result.lockfilePackages = [...(result.lockfilePackages ?? []), ...packages];
         result.lockfiles.push({ file: 'bun.lock', status: 'partial' });
-        result.warnings.push('Bun text v1 lockfile package evidence only; dependency graph unavailable');
+        result.warnings.push(parsed.versionLiteral === '2'
+          ? 'Bun text v2 lockfile package evidence only; dependency graph and integrity verification unavailable'
+          : 'Bun text v1 lockfile package evidence only; dependency graph unavailable');
         try {
           const graph = bunTraces(parsed, manifest, known);
           if (graph) {

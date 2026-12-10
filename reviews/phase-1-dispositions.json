@@ -144,8 +144,8 @@
       "id": "CB-12",
       "status": "partial",
       "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
-      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace. CI #1439 validated retention of four upstream package-version records and refusal of an ambiguous Bun graph with overrides and nested records. CI #1461 validated the source-aware Bun v1 configuration correction and the pinned serverside.chat partial graph; no positive cryptographic path was established.",
-      "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or a positive upstream reachable cryptographic path in Bun.",
+      "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace. CI #1439 validated retention of four upstream package-version records and refusal of an ambiguous Bun graph with overrides and nested records. CI #1461 validated the source-aware Bun v1 configuration correction and the pinned serverside.chat partial graph; no positive cryptographic path was established. CI #1465 and #1466 validated the direct jose 6.2.3 trace against the unmodified Keylab Bun v1 files.",
+      "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage, or cryptographic integrity of package bytes. Bun v2 package evidence awaits validation and v2 graph support remains open.",
       "maintainerAcceptance": "pending"
     },
     {
@@ -927,7 +927,7 @@
   },
   "pendingBunPositiveReference": {
     "finding": "CB-12",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "scope": "Main CI #1462 (run 48443143811) passed all sixteen jobs, including private packaging. The isolated Runtime remained at 16989 archive bytes, 51292 unpacked bytes, fourteen files and zero installed external dependencies; its observed median import time was 7.02 ms. Branch CI #1463 (run 48443398983) passed fifteen applicable jobs, with 659 Node 24 passes and 656 Node 22 passes, three skips and no failures. The documentation checkpoint 54274ae was integrated without force. Main CI #1464 (run 48443806970) was in progress at preparation. The public authdog/keylab repository at b786517d260a36431233107543a1ae0b6d1bc141 supplies an unmodified Bun text v1 lockfile and a single-root manifest declaring jose exactly at 6.2.3. The new reference gate pins both Git blob identities, records SHA-256 digests and requires an exact direct trace with path ['jose'] and reachable true, while preserving partial coverage and keeping the installed dependency graph unavailable. It also checks for remaining unresolved requests and exclusion of registry URLs and integrity metadata from the inventory. Only the two data files are read; no upstream code is installed or executed. This is a proposed positive reference, not a verified result until fresh CI passes. No parser change, semver expansion or Runtime modification is introduced. CB-12 remains partial.",
     "reference": {
       "repository": "authdog/keylab",
@@ -951,6 +951,59 @@
       "node24Passed": 659,
       "node22Passed": 656,
       "node22Skipped": 3
+    },
+    "validatedRevision": "817d90b6d85846aa173332de5042065916d5a6b6",
+    "branchCi": {
+      "number": 1465,
+      "runId": 48444311374,
+      "passedJobs": 15,
+      "node24Passed": 659,
+      "node22Passed": 656,
+      "node22Skipped": 3
+    },
+    "mainCi": {
+      "number": 1466,
+      "runId": 48444783042,
+      "status": "success",
+      "passedJobs": 16,
+      "runtimePackaging": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0,
+        "medianImportMs": 9.791058
+      }
+    },
+    "referenceResult": {
+      "artifactId": 16354091704,
+      "mainArtifactId": 16353738130,
+      "manifestSha256": "9e5307e4726c6a3fefd61ac9dc54f39c605446cd5fdcfc81bf61b583286ea6fc",
+      "lockfileSha256": "29d78d5e398b98cbd0c5d5735d4d53728914da14966dc8d7bca1bcf7986f43e2",
+      "recordCount": 139,
+      "edgeCount": 10,
+      "unresolvedCount": 230,
+      "unsupportedCount": 90,
+      "coverage": "partial",
+      "trace": {
+        "name": "jose",
+        "version": "6.2.3",
+        "descriptor": "jose",
+        "path": [
+          "jose"
+        ],
+        "reachable": true
+      }
+    }
+  },
+  "pendingBunV2PackageEvidence": {
+    "finding": "CB-12",
+    "status": "pending-ci",
+    "scope": "The new Bun text v2 reader admits only supported four-element package tuples with an empty registry field, a recognized name and exact version, matching placement key and a canonical base64 SHA-512 integrity token. The empty field does not authenticate a registry; the token is syntax-checked, not verified against downloaded content. Other locators, explicit registry URLs and malformed or missing integrity tokens are excluded. The v1 graph remains restricted to exact version 1; v2 exposes partial package-version evidence only, not a dependency graph or verified installation. Binary lockfiles and v3 remain unsupported. Existing input limits and v1 behavior are preserved. The pinned tscircuit/cli reference at 4fcddba41bb6d7b939056f805763fda14facf383 requires jose 6.2.19 and jsonwebtoken 9.0.3 evidence without a graph, using only the original manifest and lockfile with pinned Git blob identities and recorded SHA-256 digests. No upstream code is installed or executed. Synthetic regressions cover version boundaries, integrity syntax, trace refusal, Migration incompleteness and both Guardian gate modes. Fresh CI is required; these are proposed changes, not validated v2 results. CB-12 remains partial.",
+    "reference": {
+      "repository": "tscircuit/cli",
+      "revision": "4fcddba41bb6d7b939056f805763fda14facf383",
+      "manifestBlob": "f5cd343a864a552b01b7a6236d37e238dde4402f",
+      "lockfileBlob": "87d8713d29caa1b00f75363eddb0a9ec1a987d99"
     }
   }
 }

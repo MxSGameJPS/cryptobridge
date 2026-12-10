@@ -268,6 +268,21 @@ jobs:
           path: ${{ runner.temp }}/bun-keylab-reference.json
           if-no-files-found: error
           retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream v2 package evidence reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/tscircuit/cli/4fcddba41bb6d7b939056f805763fda14facf383/bun.lock" -o "$RUNNER_TEMP/bun-v2.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/tscircuit/cli/4fcddba41bb6d7b939056f805763fda14facf383/package.json" -o "$RUNNER_TEMP/bun-v2-manifest.json"
+          node scripts/bun-v2-reference.js "$RUNNER_TEMP/bun-v2.lock" "$RUNNER_TEMP/bun-v2-manifest.json" | tee "$RUNNER_TEMP/bun-v2-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-v2-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-v2-reference.json
+          if-no-files-found: error
+          retention-days: 14
   cbom-schema:
     runs-on: ubuntu-latest
     timeout-minutes: 10

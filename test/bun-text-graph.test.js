@@ -150,3 +150,12 @@ test('Bun v1 single-root traces accept only documented config versions without r
     assert.equal(bunTraces(readBunText(source, known), manifest, known), undefined);
   }
 });
+
+test('Bun v2 cannot enter the v1 trace model', () => {
+  const lock = fixture();
+  lock.lockfileVersion = 2;
+  lock.packages.jose[3] = 'sha512-' + Buffer.alloc(64).toString('base64');
+  const parsed = readBunText(JSON.stringify(lock), known);
+  assert.ok(parsed.packages.some(item => item.name === 'jose'));
+  assert.equal(bunTraces(parsed, manifest, known), undefined);
+});

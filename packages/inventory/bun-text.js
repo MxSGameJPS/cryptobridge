@@ -60,13 +60,19 @@ function field(object, name) {
   return object.properties.find(item => item.name.text === name)?.initializer;
 }
 
+function canonicalSha512(value) {
+  if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(value)) return false;
+  const encoded = value.slice(7);
+  return Buffer.from(encoded, 'base64').toString('base64') === encoded;
+}
+
 export function readBunText(source, known) {
   const { root, parsed } = parseJsonc(source);
   if (!ts.isObjectLiteralExpression(root)) return undefined;
   const version = field(root, 'lockfileVersion');
   const mapping = field(root, 'packages');
-  if (!version || !ts.isNumericLiteral(version) || version.getText(parsed) !== '1' ||
-      !mapping || !ts.isObjectLiteralExpression(mapping)) return undefined;
+  const versionLiteral = version && ts.isNumericLiteral(version) ? version.getText(parsed) : undefined;
+  if (!['1', '2'].includes(versionLiteral) || !mapping || !ts.isObjectLiteralExpression(mapping)) return undefined;
   if (mapping.properties.length > 20000) throw new Error('Bun lockfile package limit');
   const packages = new Map();
   const records = new Map();
@@ -78,6 +84,7 @@ export function readBunText(source, known) {
     const [resolution, registry, info, integrity] = tuple.elements;
     if (!ts.isStringLiteral(resolution) || !ts.isStringLiteral(registry) ||
         !ts.isObjectLiteralExpression(info) || !ts.isStringLiteral(integrity)) continue;
+    if (versionLiteral === '2' && (registry.text !== '' || !canonicalSha512(integrity.text))) continue;
     const match = locator.exec(resolution.text);
     if (!match || match[2].length > 100) continue;
     const [name, exact] = [match[1], match[2]];
@@ -93,7 +100,7 @@ export function readBunText(source, known) {
   });
   const config = field(root, 'configVersion');
   const configVersionLiteral = config && ts.isNumericLiteral(config) ? config.getText(parsed) : undefined;
-  return { root, records, packages: evidence, configVersionLiteral };
+  return { root, records, packages: evidence, configVersionLiteral, versionLiteral };
 }
 
 export function bunTextPackages(source, known) {
