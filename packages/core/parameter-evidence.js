@@ -26,7 +26,15 @@ export function staticParameterEvidence(operation) {
     name === 'ML-DSA' && ['44', '65', '87'].includes(value)
   )) return { parameterSetIdentifier: value, ...jose };
   const bits = operation.parameters?.modulusLength;
+  const configuredHash = operation.parameters?.configuredHash;
+  const configured = library === 'webcrypto' && ['RSA', 'HMAC'].includes(name) &&
+    operation.algorithmRole !== 'allowlist' &&
+    (operation.method === 'generateKey' && purpose === 'key-generation' ||
+      ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import') &&
+    ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].includes(configuredHash)
+    ? { configuredHash } : {};
   if (name === 'RSA' && operation.purpose === 'key-generation' &&
-      Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits };
+      Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits, ...configured };
+  if (configured.configuredHash) return configured;
   if (jose.joseAlgorithm) return jose;
 }

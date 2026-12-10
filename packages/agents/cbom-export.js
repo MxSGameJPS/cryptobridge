@@ -20,11 +20,12 @@ function projectOperation(item) {
     parameterSetIdentifier: item.parameters.parameterSetIdentifier,
     modulusLength: item.parameters.modulusLength,
     joseAlgorithm: item.parameters.joseAlgorithm,
-    jweSuite: item.parameters.jweSuite
+    jweSuite: item.parameters.jweSuite,
+    configuredHash: item.parameters.configuredHash
   } : undefined;
   return {
     file: 'redacted', confidence: 'static-call', algorithm: item.algorithm,
-    purpose: item.purpose, library: item.library, algorithmRole: item.algorithmRole,
+    purpose: item.purpose, library: item.library, method: item.method, algorithmRole: item.algorithmRole,
     parameters, possibleAlgorithms: item.possibleAlgorithms,
     possibleAlgorithmsIncomplete: item.possibleAlgorithmsIncomplete
   };

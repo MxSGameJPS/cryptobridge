@@ -5,7 +5,7 @@ export interface EvidenceChange {
   context?: LexicalContext;
   fileRole?: FileRole;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512' };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   previous: number; current: number; change: number;

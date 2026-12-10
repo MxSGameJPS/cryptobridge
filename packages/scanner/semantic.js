@@ -1512,6 +1512,20 @@ function generatedKeyEvidence(context, binding, call) {
   }
 }
 
+function webCryptoHashParameters(binding, value, raw) {
+  if (binding.library !== 'webcrypto' || value?.webWrapping ||
+      !['generateKey', 'importKey', 'unwrapKey'].includes(binding.method) ||
+      typeof raw !== 'string' || !/^(?:RSA-OAEP|RSA-PSS|RSASSA-PKCS1-v1_5|HMAC)$/i.test(raw)) return;
+  const options = unwrapKeyExpression(value.argument);
+  if (!plainOptions(options)) return;
+  const name = stringLiteralValue(unwrapKeyExpression(property(options, 'name')));
+  if (name !== raw) return;
+  const hash = unwrapKeyExpression(property(options, 'hash'));
+  const literal = plainOptions(hash) ? unwrapKeyExpression(property(hash, 'name')) : hash;
+  const configuredHash = stringLiteralValue(literal)?.toUpperCase();
+  if (/^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(configuredHash ?? '')) return { configuredHash };
+}
+
 function rsaGenerationParameters(binding, args, algorithm) {
   if (algorithm !== 'RSA' || args.some(ts.isSpreadElement)) return;
   let options;
@@ -1967,7 +1981,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
             if (keyEvidence) Object.assign(evidence, keyEvidence);
           }
           const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm);
-          if (parameters) evidence.parameters = { ...evidence.parameters, ...parameters };
+          const hashParameters = webCryptoHashParameters(binding, value, raw);
+          if (parameters || hashParameters) evidence.parameters = { ...evidence.parameters, ...parameters, ...hashParameters };
           operations.push({
             file, line: pos.line + 1, column: pos.character + 1,
             library: binding.library, method: binding.method, purpose: operation.purpose,

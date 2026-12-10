@@ -146,16 +146,18 @@ export function toCbom(report, options = {}) {
     const modulusLength = parameterEvidence?.modulusLength;
     const jweSuite = parameterEvidence?.jweSuite;
     const joseAlgorithm = parameterEvidence?.joseAlgorithm;
+    const configuredHash = parameterEvidence?.configuredHash;
     const identity = modulusLength === undefined ? [name, known, purpose, role] : [name, known, purpose, role, modulusLength];
     if (jweSuite) identity.push(jweSuite);
     if (joseAlgorithm) identity.push(joseAlgorithm);
+    if (configuredHash) identity.push(['configured-hash', configuredHash]);
     const key = JSON.stringify(identity);
-    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, operations: [] };
+    const group = groups.get(key) ?? { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, configuredHash, operations: [] };
     group.operations.push(operation);
     groups.set(key, group);
   }
   const components = [...groups.keys()].sort().map(key => {
-    const { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, operations } = groups.get(key);
+    const { name, known, purpose, role, modulusLength, jweSuite, joseAlgorithm, configuredHash, operations } = groups.get(key);
     const properties = [
       { name: 'cryptobridge:evidence-kind', value: 'static-call' },
       { name: 'cryptobridge:identity-resolution', value: 'algorithm-family-and-known-context' },
@@ -165,6 +167,7 @@ export function toCbom(report, options = {}) {
     if (modulusLength !== undefined) properties.push({ name: 'cryptobridge:rsa-modulus-length-bits', value: String(modulusLength) });
     if (jweSuite) properties.push({ name: 'cryptobridge:jwe-suite', value: jweSuite });
     if (joseAlgorithm) properties.push({ name: 'cryptobridge:jose-algorithm', value: joseAlgorithm });
+    if (configuredHash) properties.push({ name: 'cryptobridge:configured-hash', value: configuredHash });
     if (role === 'allowlist') properties.push({ name: 'cryptobridge:allowlist-count', value: String(operations.length) });
     let primitive = primitives.get(name);
     if (name === 'RSA' || curves.has(name)) {

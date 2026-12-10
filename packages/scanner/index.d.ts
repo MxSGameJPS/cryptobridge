@@ -18,7 +18,7 @@ export interface Operation extends SourceLocation {
   method: string;
   purpose: string;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512' };
   valueSources?: string[];
   wrapperTrace?: SourceLocation[];
   closedWrapperCaller?: SourceLocation;
