@@ -1,0 +1,10 @@
+{"node":"v24.18.0","passed":38,"failed":1,"failures":["replay-execution"]}
+<repo>/scripts/revalidate-codex.js:26
+    throw new Error(name + ': ' + (result.error?.message ?? result.status));
+          ^
+
+Error: links-runtime.json: 9009
+    at run (<repo>/scripts/revalidate-codex.js:26:11)
+    at async <repo>/scripts/revalidate-codex.js:85:28
+
+Node.js v24.18.0

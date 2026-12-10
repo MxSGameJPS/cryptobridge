@@ -1,0 +1,6 @@
+263:✖ preview file verification detects modified and unexpected installed content (3105.1946ms)
+705:ℹ tests 697
+707:ℹ pass 696
+708:ℹ fail 1
+714:✖ failing tests:
+717:✖ preview file verification detects modified and unexpected installed content (3105.1946ms)

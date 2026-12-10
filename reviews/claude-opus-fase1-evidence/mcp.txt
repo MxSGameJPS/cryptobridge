@@ -1,0 +1,25 @@
+Notes: junction created; hard link created; swap done
+| ID | Probe | Observed |
+|---|---|---|
+| M-01 | initialize | {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"cryptobridge-local","version":"0.1.0"}}} |
+| M-02 | tools/list names | get_capabilities,scan_project |
+| M-03 | scan_project app (has junction + hard link to outside) | {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"schemaVersion\":\"1.0\",\"status\":\"available\",\"outcome\":\"inconclusive\",\"counts\":{\"lexicalIndicators\":1,\"staticOperations\":1,\"unresolvedOperations\":0,\"operationsWithAlternatives\":0,\"operationsWithIncompleteAlternatives\":0},\"coverage\":{\"filesRead\":1,\"filesParsed\":1,\"entriesVisited\":4,\"entriesEnumerated\":4,\"skippedEntries\":1,\"semanticSkips\":0,\"lexicalSkips\":0,\"excludedEntries\":2,\"unsupportedFiles\":1,\"truncated\":false,\"timeLimitReached\":false,\"entryLimitReached\":false,\"enumerationLi |
+| M-04 | scan_project traversal id | {"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"Invalid params"}} |
+| M-05 | scan_project valid-but-unregistered id | {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"{\"schemaVersion\":\"1.0\",\"status\":\"unavailable\",\"approvalRequired\":true,\"executionAuthorized\":false}"}],"isError":true}} |
+| M-06 | export_cbom without grant | {"jsonrpc":"2.0","id":6,"error":{"code":-32602,"message":"Invalid params"}} |
+| M-07 | additional argument | {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Invalid params"}} |
+| M-08 | JSON-RPC batch array | {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}} |
+| M-09 | malformed JSON | {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}} |
+| M-10 | invalid UTF-8 frame | {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}} |
+| M-11 | unknown method resources/list | {"jsonrpc":"2.0","id":10,"error":{"code":-32601,"message":"Method not found"}} |
+| M-12 | cancel in-flight scan | (no response: cancelled request suppressed) |
+| M-13 | ping after cancel | {"jsonrpc":"2.0","id":12,"result":{}} |
+| M-14 | oversized 20 KB frame | (no response) |
+| M-15 | ping after oversized frame | (no response) |
+| M-16 | exit code after stdin end | 1 |
+| M-17 | stderr | CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M-18 | scan after directory swapped for junction to outside | {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\"schemaVersion\":\"1.0\",\"status\":\"unavailable\",\"approvalRequired\":true,\"executionAuthorized\":false}"}],"isError":true}} |
+| M-19 | registration --project x=projects/app/jlink | (no response) \| exit=1 \| CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M-20 | registration --project x=../outside | (no response) \| exit=1 \| CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M-21 | registration --project x=Windows | (no response) \| exit=1 \| CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M-22 | registration --project x=projects/app --project y=projects/app/sub | (no response) \| exit=1 \| CryptoBridge local MCP stopped: configuration or transport unavailable. |
