@@ -1,5 +1,4 @@
 import ts from 'typescript';
-import { rules } from './rules.js';
 import { posix } from 'node:path';
 import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
@@ -9,119 +8,12 @@ import { closedMethodLiteral } from './class-method.js';
 import { closedDependencyLiteral } from './class-dependency.js';
 import { closedMapLiteral } from './closed-map.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
-import { joseFamily } from '../core/jose-evidence.js';
 import { commonjsTarget, requiredLiteral } from './commonjs-literal.js';
-import { nativeSignatureDigestAlias } from './native-signature-aliases.js';
 import { nativeRsaPadding, nativeDsaParameters } from './native-key-parameters.js';
-
-const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
-const algorithms = new Map([
-  ['es256', 'P-256'], ['p-256', 'P-256'], ['prime256v1', 'P-256'], ['secp256r1', 'P-256'],
-  ['rsa', 'RSA'], ['rsa-pss', 'RSA'], ['rs256', 'RSA'], ['rs384', 'RSA'], ['rs512', 'RSA'],
-  ['ps256', 'RSA'], ['ps384', 'RSA'], ['ps512', 'RSA'],
-  ['ed25519', 'Ed25519'], ['x25519', 'X25519'],
-  ['aes-gcm', 'AES-GCM'], ['aes-cbc', 'AES-CBC'], ['hmac', 'HMAC'],
-  ['rsassa-pkcs1-v1_5', 'RSA'], ['rsa-oaep', 'RSA'],
-  ['md5', 'MD5'], ['sha1', 'SHA-1'], ['sha-1', 'SHA-1'],
-  ['sha256', 'SHA-256'], ['sha-256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha-384', 'SHA-384'], ['sha512', 'SHA-512'], ['sha-512', 'SHA-512'],
-  ['ml-kem-512', 'ML-KEM'], ['ml-kem-768', 'ML-KEM'], ['ml-kem-1024', 'ML-KEM'],
-  ['ml-dsa-44', 'ML-DSA'], ['ml-dsa-65', 'ML-DSA'], ['ml-dsa-87', 'ML-DSA'],
-  ['p-384', 'P-384'], ['secp384r1', 'P-384'], ['p-521', 'P-521'], ['secp521r1', 'P-521'],
-  ['dsa', 'DSA'], ['dh', 'DH'], ['des', 'DES'], ['des3', '3DES'], ['rc4', 'RC4'], ['rc4-40', 'RC4'],
-  ['bf', 'Blowfish'], ['blowfish', 'Blowfish'], ['chacha20', 'ChaCha20'], ['chacha20-poly1305', 'ChaCha20-Poly1305'],
-  ['aes-ecb', 'AES-ECB'], ['aes-ctr', 'AES-CTR'], ['aes-ccm', 'AES-CCM'], ['aes-kw', 'AES-KW'],
-  ['pbkdf2', 'PBKDF2'], ['hkdf', 'HKDF'], ['scrypt', 'scrypt'],
-  ['sha224', 'SHA-224'], ['sha-224', 'SHA-224'], ['sha3-256', 'SHA3-256'], ['sha3-512', 'SHA3-512'],
-  ['rsa-sha1', 'SHA-1'], ['rsa-sha256', 'SHA-256'], ['rsa-sha384', 'SHA-384'], ['rsa-sha512', 'SHA-512']
-]);
-
-function moduleName(node) {
-  const declaration = ts.findAncestor(node, ts.isImportDeclaration);
-  const name = declaration?.moduleSpecifier;
-  return name && ts.isStringLiteral(name) && modules.has(name.text) ? name.text : undefined;
-}
-
-function requireModule(checker, expression) {
-  if (!expression || !ts.isCallExpression(expression) ||
-      !ts.isIdentifier(expression.expression) || expression.expression.text !== 'require' ||
-      checker.getSymbolAtLocation(expression.expression)?.declarations?.length ||
-      expression.questionDotToken || expression.arguments.length !== 1) return;
-  const name = expression.arguments[0];
-  if (ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
-}
-
-function commonBinding(checker, declaration) {
-  if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
-      (declaration.parent.flags & ts.NodeFlags.Const)) {
-    const library = requireModule(checker, declaration.initializer);
-    if (library) return { library };
-  }
-  if (ts.isBindingElement(declaration) && !declaration.initializer && !declaration.dotDotDotToken &&
-      ts.isObjectBindingPattern(declaration.parent)) {
-    const variable = declaration.parent.parent;
-    if (!ts.isVariableDeclaration(variable) || !ts.isVariableDeclarationList(variable.parent) ||
-        !(variable.parent.flags & ts.NodeFlags.Const)) return;
-    const library = requireModule(checker, variable.initializer);
-    const name = declaration.propertyName ?? declaration.name;
-    if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name))) return { library, method: name.text };
-  }
-}
-
-function importBinding(checker, identifier) {
-  const declaration = checker.getSymbolAtLocation(identifier)?.declarations?.[0];
-  if (!declaration) return;
-  const library = moduleName(declaration);
-  if (!library) return commonBinding(checker, declaration);
-  if (ts.isImportSpecifier(declaration) && !declaration.isTypeOnly && !declaration.parent.parent.isTypeOnly) {
-    return { library, method: (declaration.propertyName ?? declaration.name).text };
-  }
-  if (ts.isNamespaceImport(declaration) || ts.isImportClause(declaration)) {
-    if (ts.findAncestor(declaration, ts.isImportClause)?.isTypeOnly || declaration.isTypeOnly) return;
-    return { library };
-  }
-}
-
-function memberAccess(expression) {
-  if (ts.isPropertyAccessExpression(expression) && !expression.questionDotToken) {
-    return { receiver: expression.expression, name: expression.name.text };
-  }
-  if (ts.isElementAccessExpression(expression) && !expression.questionDotToken &&
-      ts.isStringLiteral(expression.argumentExpression)) {
-    return { receiver: expression.expression, name: expression.argumentExpression.text };
-  }
-}
-
-function unbound(checker, expression, names) {
-  return ts.isIdentifier(expression) && names.includes(expression.text) &&
-    !checker.getSymbolAtLocation(expression)?.declarations?.length;
-}
-
-function cryptoBinding(binding) {
-  return binding?.library === 'crypto' || binding?.library === 'node:crypto';
-}
-
-function dynamicModule(expression) {
-  if (!ts.isAwaitExpression(expression) || !ts.isCallExpression(expression.expression)) return;
-  const call = expression.expression;
-  if (call.expression.kind !== ts.SyntaxKind.ImportKeyword || call.arguments.length !== 1) return;
-  const name = call.arguments[0];
-  if (ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
-}
-
-function memberBinding(binding, name) {
-  if (!binding || ['__proto__', 'prototype', 'constructor'].includes(name)) return;
-  if (cryptoBinding(binding) && !binding.method && name === 'webcrypto') return { library: 'webcrypto-root' };
-  if ((cryptoBinding(binding) && !binding.method || binding.library === 'webcrypto-root') &&
-      name === 'subtle') return { library: 'webcrypto' };
-  if (binding.library === 'node-forge' && ['pki', 'pki.rsa'].includes(binding.method)) return { ...binding, method: binding.method + '.' + name };
-  if (!binding.method && binding.library !== 'webcrypto-root') return { ...binding, method: name };
-}
-
-function normalizeBinding(binding) {
-  if (cryptoBinding(binding) && binding.method === 'webcrypto') return { library: 'webcrypto-root' };
-  if (cryptoBinding(binding) && binding.method === 'subtle') return { library: 'webcrypto' };
-  return binding;
-}
+import { requireModule, importBinding, memberAccess, unbound, cryptoBinding, dynamicModule, memberBinding, normalizeBinding } from './module-binding.js';
+import { algorithmEvidence } from './algorithm-evidence.js';
+import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKeyExpression } from './ast-values.js';
+import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 
 function constVariable(declaration) {
   return ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
@@ -728,76 +620,6 @@ function concatenateStrings(left, right, state) {
   return joinedStrings(alternatives[0], alternatives[1]);
 }
 
-function familyOf(raw, binding, jweKind) {
-  if (typeof raw !== 'string') return;
-  if (binding?.library === 'jsonwebtoken' || binding?.library === 'jose') return joseFamily(raw, jweKind);
-  if (binding?.webWrapping) {
-    return new Map([['aes-kw', 'AES-KW'], ['aes-cbc', 'AES-CBC'], ['aes-gcm', 'AES-GCM'],
-      ['aes-ctr', 'AES-CTR'], ['rsa-oaep', 'RSA']]).get(raw.toLowerCase());
-  }
-  const name = raw.toLowerCase();
-  let family = algorithms.get(name) ?? nativeSignatureDigestAlias(name, binding);
-  if (raw === 'secp256k1' && cryptoBinding(binding) &&
-      (binding.method === 'createECDH' || binding.nativeCurve === true)) family = 'secp256k1';
-  if (!family) {
-    const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
-    if (aes) family = 'AES-' + aes[2].toUpperCase();
-    else if (/^des-ede(?:3)?(?:-(?:cbc|ecb|cfb|ofb))?$/.test(name)) family = '3DES';
-    else if (/^des-(?:cbc|ecb|cfb|ofb)$/.test(name)) family = 'DES';
-    else if (/^bf-(?:cbc|ecb|cfb|ofb)$/.test(name)) family = 'Blowfish';
-  }
-  if (cryptoBinding(binding)) {
-    const method = binding.method;
-    const digest = /^(?:MD5|SHA-\d+|SHA3-\d+)$/.test(family ?? '');
-    if (['createHash', 'hash', 'createHmac', 'pbkdf2', 'pbkdf2Sync', 'hkdf', 'hkdfSync', 'createSign', 'createVerify', 'sign', 'verify'].includes(method)) {
-      return digest ? family : undefined;
-    }
-    if (['createCipheriv', 'createDecipheriv', 'createCipher', 'createDecipher'].includes(method)) {
-      return /^(?:AES-|DES$|3DES$|RC4$|Blowfish$|ChaCha20)/.test(family ?? '') ? family : undefined;
-    }
-    if (['generateKeyPair', 'generateKeyPairSync', 'createECDH'].includes(method)) {
-      return /^(?:P-(?:256|384|521)|secp256k1|RSA|Ed25519|X25519|DSA|DH|ML-KEM|ML-DSA|SLH-DSA)$/.test(family ?? '') ? family : undefined;
-    }
-  }
-  return family;
-}
-
-function algorithmEvidence(raw, binding, jweKind) {
-  if (typeof raw === 'string') {
-    const algorithm = familyOf(raw, binding, jweKind) ?? null;
-    if (!algorithm) return { algorithm };
-    const name = raw.toLowerCase();
-    const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
-    const pq = /^ml-(kem|dsa)-(512|768|1024|44|65|87)$/.exec(name);
-    const parameters = {};
-    if (binding?.library === 'jose' || binding?.library === 'jsonwebtoken') parameters.joseAlgorithm = raw;
-    const jweSize = jweKind && /^A(128|192|256)(?:KW|GCM|GCMKW)$/.exec(raw);
-    if (jweSize && ['AES-KW', 'AES-GCM'].includes(algorithm)) parameters.parameterSetIdentifier = jweSize[1];
-    if (aes && algorithm === 'AES-' + aes[2].toUpperCase()) parameters.parameterSetIdentifier = aes[1];
-    if (pq && algorithm === 'ML-' + pq[1].toUpperCase() &&
-        (pq[1] === 'kem' ? ['512', '768', '1024'] : ['44', '65', '87']).includes(pq[2])) {
-      parameters.parameterSetIdentifier = pq[2];
-    }
-    return { algorithm, ...(Object.keys(parameters).length ? { parameters } : {}) };
-  }
-  if (!raw?.alternatives) return { algorithm: null };
-  const families = raw.alternatives.map(value =>
-    familyOf(value, binding, jweKind));
-  const possibleAlgorithms = [...new Set(families.filter(Boolean))].sort();
-  return {
-    algorithm: null,
-    ...(possibleAlgorithms.length ? {
-      possibleAlgorithms,
-      possibleAlgorithmsIncomplete: families.some(value => value === undefined)
-    } : {})
-  };
-}
-
-function stringLiteralValue(node) {
-  return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
-    node.text.length <= 128 ? node.text : undefined;
-}
-
 function directAssignment(context, statement, symbol) {
   if (ts.isBlock(statement)) {
     if (statement.statements.length !== 1) return;
@@ -1050,14 +872,6 @@ function constant(context, node, state, depth = 0) {
   }
 }
 
-function property(object, name) {
-  if (!object || !ts.isObjectLiteralExpression(object)) return;
-  if (object.properties.some(p => (!ts.isPropertyAssignment(p) && !ts.isShorthandPropertyAssignment(p)) || ts.isComputedPropertyName(p.name) || p.name.text === '__proto__')) return;
-  const matches = object.properties.filter(p => p.name.text === name);
-  if (matches.length !== 1) return;
-  return ts.isShorthandPropertyAssignment(matches[0]) ? matches[0].name : matches[0].initializer;
-}
-
 function verificationAllowlist(context, argument, field = 'algorithms') {
   const options = unwrapKeyExpression(argument);
   const record = options && unwrapKeyExpression(ts.isIdentifier(options) ? singleUseBuilder(context, options) : options);
@@ -1192,19 +1006,6 @@ function operationArguments(context, binding, args) {
   return { purpose, values };
 }
 
-function plainOptions(record) {
-  if (!record || !ts.isObjectLiteralExpression(record) || record.properties.length > 64) return false;
-  const names = new Set();
-  for (const item of record.properties) {
-    if ((!ts.isPropertyAssignment(item) && !ts.isShorthandPropertyAssignment(item)) ||
-        (!ts.isIdentifier(item.name) && !ts.isStringLiteral(item.name)) ||
-        ['__proto__', 'constructor', 'prototype'].includes(item.name.text) ||
-        names.has(item.name.text)) return false;
-    names.add(item.name.text);
-  }
-  return true;
-}
-
 function destructuredKeyGeneration(context, key, role) {
   if (!ts.isIdentifier(key) || !ts.isExternalModule(context.parsed)) return;
   const symbol = ts.isShorthandPropertyAssignment(key.parent) && key.parent.name === key
@@ -1240,22 +1041,6 @@ function destructuredKeyGeneration(context, key, role) {
   const references = recordReferences(context)?.get(symbol);
   if (references?.length !== 2 || !references.includes(element.name) || !references.includes(key)) return;
   return declaration.initializer;
-}
-
-function erasedExpression(node) {
-  return ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ||
-    ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) ||
-    ts.isSatisfiesExpression(node);
-}
-
-function unwrapKeyExpression(key) {
-  if (!key) return;
-  let wrappers = 0;
-  while (erasedExpression(key)) {
-    if (++wrappers > 8) return;
-    key = key.expression;
-  }
-  return key;
 }
 
 function conditionalKeyAssignments(context, key) {
@@ -1976,59 +1761,6 @@ function annotateClosedWrapperBodies(operations, candidates) {
         body.purpose !== caller.purpose || body.algorithmRole !== caller.algorithmRole) continue;
     body.closedWrapperCaller = candidate.caller;
   }
-}
-
-const literalAttributionMethods = new Set(['createHash', 'hash', 'createHmac', 'createCipheriv', 'createDecipheriv']);
-
-function webCryptoLiteralArgument(value) {
-  const argument = unwrapKeyExpression(value?.argument);
-  if (!argument) return;
-  if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) return argument;
-  if (plainOptions(argument)) return unwrapKeyExpression(property(argument, 'name'));
-}
-
-function directLiteralAttribution(context, binding, value, raw, algorithm, callLine) {
-  if (cryptoBinding(binding) && literalAttributionMethods.has(binding.method)) {
-    return literalAlgorithmLocation(context, value, raw, algorithm, callLine);
-  }
-  if (binding.library !== 'webcrypto' || typeof raw !== 'string') return {};
-  const name = raw.toUpperCase();
-  const aes = /^(?:AES-CBC|AES-CTR|AES-GCM)$/.test(name);
-  const rsaSignature = /^(?:RSA-PSS|RSASSA-PKCS1-V1_5)$/.test(name);
-  const rsaEncryption = name === 'RSA-OAEP';
-  const supported = binding.method === 'digest'
-    ? /^(?:SHA-1|SHA-256|SHA-384|SHA-512)$/.test(name)
-    : ['deriveBits', 'deriveKey'].includes(binding.method) ? /^(?:HKDF|PBKDF2)$/.test(name)
-      : ['encrypt', 'decrypt'].includes(binding.method) ? aes || rsaEncryption
-        : ['sign', 'verify'].includes(binding.method) ? rsaSignature
-        : ['generateKey', 'importKey', 'wrapKey', 'unwrapKey'].includes(binding.method) &&
-          (aes || name === 'AES-KW' || rsaEncryption ||
-            (!value?.webWrapping && (name === 'HMAC' || rsaSignature)));
-  if (!supported) return {};
-  return literalAlgorithmLocation(context, webCryptoLiteralArgument(value), raw, algorithm, callLine);
-}
-
-function literalAlgorithmLocation(context, value, raw, algorithm, callLine) {
-  if (typeof raw !== 'string' || !value ||
-      (!ts.isStringLiteral(value) && !ts.isNoSubstitutionTemplateLiteral(value))) return { algorithmColumn: null };
-  const start = value.getStart(context.parsed) + 1;
-  if (value.end - start + 1 > 1024) return { algorithmColumn: null };
-  const position = context.parsed.getLineAndCharacterOfPosition(start);
-  if (position.line < callLine) return { algorithmColumn: null };
-  const source = context.parsed.text.slice(start, value.end - 1);
-  if (/[\r\n\u2028\u2029]/.test(source)) return { algorithmColumn: null };
-  const rule = rules.find(item => item.algorithm === algorithm);
-  if (!rule) return { algorithmColumn: null };
-  const exact = new RegExp('^(?:' + rule.pattern.source + ')$', rule.pattern.flags);
-  const rsaPrefix = algorithm === 'RSA' && /^(?:RSA-PSS|RSA-OAEP)$/i.test(raw) &&
-    source === raw && rule.pattern.exec(source)?.index === 0;
-  if (!exact.test(raw) && !rsaPrefix) return { algorithmColumn: null };
-  if (!(source === raw || (/\\(?:u|x)/.test(source) && !rule.pattern.test(source)))) {
-    return { algorithmColumn: null };
-  }
-  return position.line === callLine
-    ? { algorithmColumn: position.character + 1 }
-    : { algorithmColumn: null, algorithmLocation: { line: position.line + 1, column: position.character + 1 } };
 }
 
 export function analyzeSource(file, source, lookup, maxOperations = 2000) {
