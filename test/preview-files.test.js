@@ -24,7 +24,8 @@ test('preview file verification detects modified and unexpected installed conten
   await mkdir(installed);
   for (const dir of [source, installed]) await writeFile(join(dir, 'LICENSE'), 'license text');
   const archive = join(root, 'preview.tgz');
-  execFileSync('tar', ['-czf', archive, '-C', root, 'package/LICENSE']);
+  const archiveBytes = execFileSync('tar', ['-czf', '-', '-C', root, 'package/LICENSE']);
+  await writeFile(archive, archiveBytes);
   const integrity = 'sha512-' + createHash('sha512').update(await readFile(archive)).digest('base64');
   const result = await verifyPreviewFiles(archive, installed, integrity);
   assert.equal(result.fileCount, 1);

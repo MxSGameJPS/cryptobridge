@@ -441,7 +441,7 @@ jobs:
           retention-days: 14
   filesystem-platform:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -454,8 +454,30 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node }}
+      - name: Exercise Windows autocrlf checkout
+        if: runner.os == 'Windows'
+        run: git -c core.autocrlf=true checkout-index --force --all
       - run: npm ci --ignore-scripts
-      - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js tests/report-workspace.test.js tests/report-executor.test.js tests/agent-stdio.test.js tests/restricted-scan.test.js tests/project-workspace.test.js tests/scan-executor.test.js tests/scan-summary.test.js tests/mcp-setup.test.js
+      - run: npm test
+      - name: Pack private platform previews
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'platform-preview'
+          New-Item -ItemType Directory -Path $out | Out-Null
+          $runtime = Join-Path $out 'runtime-source'
+          node scripts/runtime-package.js $runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm pack --ignore-scripts --json --pack-destination $out | Tee-Object -FilePath (Join-Path $out 'toolkit-pack.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm pack $runtime --ignore-scripts --json --pack-destination $out | Tee-Object -FilePath (Join-Path $out 'runtime-pack.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-platform-preview-${{ matrix.os }}-${{ matrix.node }}-${{ github.sha }}
+          path: ${{ runner.temp }}/platform-preview/*-pack.json
+          if-no-files-found: error
+          retention-days: 14
   browser-webcrypto:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

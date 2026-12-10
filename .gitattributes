@@ -1,0 +1,4 @@
+* text=auto eol=lf
+reviews/claude-opus-evidence/** -text
+reviews/codex-astra-evidence/** -text
+reviews/claude-opus-fase1-evidence/** -text

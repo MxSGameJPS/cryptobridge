@@ -2073,8 +2073,8 @@
       "runId": 48465178893,
       "status": "success"
     },
-    "phase1EstimatedPercent": 95,
-    "previousEstimate": 99,
+    "phase1EstimatedPercent": 97,
+    "previousEstimate": 95,
     "independentAcceptance": "conditional",
     "maintainerAcceptance": "pending",
     "priority": {
@@ -2100,7 +2100,7 @@
         "N-12"
       ]
     },
-    "implementationStatus": "pending-ci",
+    "implementationStatus": "p0-bounded-regressions-validated",
     "scope": [
       "N-01: bounded ECDSA/ECDH Web Crypto key generation and import recognize literal P-256, P-384 and P-521 configurations, including supported stable local option records. Signature/verification inference is restricted to closed same-scope awaited generation destructuring or explicit PKCS#8/SPKI imports, with literal signature hash; ECDH derivation requires both roles to resolve to the same curve. The evidence describes source configuration, not actual imported key contents or runtime success. Escaped, mutable, unsupported or ambiguous inputs remain unresolved. Native CBOM, policy and worklist consumers retain the curve identity; configured signature hashes are assessed separately. The scheme of key generation/import is not yet represented as a distinct CBOM identity.",
       "N-02/N-08: the CLI check reports all unmatched lexical indicators, separately counting parser-classified source/test/declaration comments as advisory. Comments alone no longer prevent exit 0 within the analyzed scope; strings, identifiers, code, unknown context, unresolved operations, truncation and unreviewed scope remain conservative. Nested infrastructure exclusions are unreviewed and prevent a no-violation result in either check mode; explicit exclusions remain reported. Definite policy blocks take precedence. Report-only MCP policy evaluation remains inconclusive when no block is confirmed.",
@@ -2146,9 +2146,33 @@
       "id": "guardian:lexicalEstrito",
       "historicalExit": 2,
       "expectedCurrentExit": 0,
-      "status": "pending-ci",
+      "status": "bounded-regression-validated",
       "reason": "N-02 intentional comment-only gate contract change; historical baseline retained.",
       "scope": "CI #1517 (run 48468712694, revision e5710b28684a2e6e09ad313ef879e499f4c5b408) passed 704 Node 24 tests and 701 Node 22 tests with three skips and no failures, including all seven P0 regression groups. Thirteen of fifteen applicable jobs passed. Both Node jobs subsequently failed the original Codex comparison (40/41), solely guardian:lexicalEstrito: its comment-only SHA-256 fixture historically returned exit 2; N-02 intentionally changes this to exit 0 within analyzed scope. The original corpus and baseline JSON remain unchanged. The comparison now records the historical mismatch separately and requires the exact new contract: one retained SHA-256 lexical indicator, one advisory comment, zero gate lexical findings, no unresolved operations, no incomplete analysis, strict mode and no violation detected. All other historical gate outcomes remain exact. Fresh CI is required; no new independent acceptance is claimed."
+    },
+    "p0Validated": {
+      "revision": "6eba17e585b69d5d67bf0f67c7dd99e043894068",
+      "ci": 1518,
+      "runId": 48469665010,
+      "passedJobs": 15,
+      "node24": {
+        "passed": 704,
+        "skipped": 0,
+        "failed": 0
+      },
+      "node22": {
+        "passed": 701,
+        "skipped": 3,
+        "failed": 0
+      },
+      "codexReplay": 41,
+      "cliBridgePerMode": 23,
+      "independentAcceptance": "pending"
+    },
+    "p1Portability": {
+      "status": "pending-ci",
+      "finding": "N-03",
+      "scope": "N-03 adds Git LF checkout attributes for text files while preserving original review evidence bytes, replaces the tar fixture's absolute archive filename with binary stdout written using Node, and runs the complete npm test suite on Windows and macOS with Node 22 and 24. The Windows job explicitly exercises a checkout with autocrlf=true. Each platform also packs both private previews without lifecycle scripts, recording npm pack metadata; no registry publication occurs. Cross-platform test and archive evidence awaits CI; matching archive digests must be checked before claiming reproducibility."
     }
   }
 }
