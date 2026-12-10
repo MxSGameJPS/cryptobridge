@@ -36,13 +36,20 @@ export function migrationWorklist(report) {
           } : {})
         } : {};
     const parameters = staticParameterEvidence(operation);
+    const hash = operation.configuredHashAssessment;
+    const configuredHashAssessment = parameters?.configuredHash && hash?.algorithm === parameters.configuredHash &&
+      ['review', 'verify-context', 'blocked', 'unknown'].includes(hash.status)
+      ? { algorithm: hash.algorithm, status: hash.status,
+          ...(['high', 'elevated', 'context-dependent', 'unknown'].includes(hash.risk) ? { risk: hash.risk } : {}),
+          ...(hash.policyContext === purpose ? { policyContext: purpose } : {}) } : undefined;
     const algorithmRole = operation.confidence === 'static-call' && operation.algorithmRole === 'allowlist'
       ? 'allowlist' : undefined;
-    const key = JSON.stringify([file, library, method, purpose, algorithm, status, risk, policyContext, candidates, parameters, algorithmRole]);
+    const key = JSON.stringify([file, library, method, purpose, algorithm, status, risk, policyContext, candidates, parameters, algorithmRole, configuredHashAssessment]);
     if (!groups.has(key)) {
       groups.set(key, {
         file, library, method, purpose, algorithm, status, ...candidates,
         ...(parameters ? { parameters } : {}),
+        ...(configuredHashAssessment ? { configuredHashAssessment } : {}),
         ...(algorithmRole ? { algorithmRole } : {}),
         ...(risk ? { risk } : {}),
         ...(policyContext ? { policyContext } : {}),

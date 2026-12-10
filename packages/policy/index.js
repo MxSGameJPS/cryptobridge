@@ -1,3 +1,5 @@
+import { staticParameterEvidence } from '../core/parameter-evidence.js';
+
 export const policy = Object.freeze({
   version: '0.6.0',
   statuses: Object.freeze({
@@ -54,10 +56,18 @@ function assessment(algorithm, finding, activePolicy) {
 
 export function evaluate(findings, activePolicy = policy) {
   return findings.map(finding => {
-    const { status, risk, policyContext, possibleAlgorithmStatuses, ...evidence } = finding;
+    const { status, risk, policyContext, possibleAlgorithmStatuses, configuredHashAssessment, ...evidence } = finding;
+    const primary = assessment(evidence.algorithm, evidence, activePolicy);
+    const configuredHash = staticParameterEvidence(evidence)?.configuredHash;
+    const hashAssessment = configuredHash
+      ? { algorithm: configuredHash, ...assessment(configuredHash, evidence, activePolicy) } : undefined;
     return {
       ...evidence,
-      ...assessment(evidence.algorithm, evidence, activePolicy),
+      ...primary,
+      ...(hashAssessment ? {
+        configuredHashAssessment: hashAssessment,
+        ...(hashAssessment.status === 'blocked' ? { status: 'blocked' } : {})
+      } : {}),
       ...(evidence.algorithm === null && Array.isArray(evidence.possibleAlgorithms) ? {
         possibleAlgorithmStatuses: evidence.possibleAlgorithms.map(algorithm => ({
           algorithm,

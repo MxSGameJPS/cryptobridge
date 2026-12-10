@@ -1,5 +1,5 @@
 import type { Finding, Operation, Coverage, ScopeExclusion, UnsupportedFile } from '../scanner/index.js';
-import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk } from '../policy/index.js';
+import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk, ConfiguredHashAssessment } from '../policy/index.js';
 import type { Inventory } from '../inventory/index.js';
 
 export interface Report {
@@ -10,7 +10,7 @@ export interface Report {
   policyBaseVersion?: string;
   policySha256?: string | null;
   findings: (Finding & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string })[];
-  operations: (Operation & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
+  operations: (Operation & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[]; configuredHashAssessment?: ConfiguredHashAssessment })[];
   coverage?: Coverage;
   scopeExclusions?: ScopeExclusion[];
   unsupportedFiles?: UnsupportedFile[];
@@ -18,7 +18,7 @@ export interface Report {
   lexicalSkipped?: { file: string; reason: string }[];
   semanticSkipped?: { file: string; reason: string }[];
   inventory?: Inventory;
-  blockedOperations?: (Operation & { status: 'blocked' })[];
+  blockedOperations?: (Operation & { status: 'blocked'; configuredHashAssessment?: ConfiguredHashAssessment })[];
   possibleBlockedOperations?: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
   check?: {
     mode: 'strict' | 'investigative';

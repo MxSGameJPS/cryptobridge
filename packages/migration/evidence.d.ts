@@ -1,7 +1,7 @@
 import type { FileRole, LexicalContext } from '../scanner/index.js';
 import type { DependencyKind } from '../inventory/graph.js';
 import type { Report } from '../reports/types.js';
-import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk } from '../policy/index.js';
+import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk, ConfiguredHashAssessment } from '../policy/index.js';
 import type { ReviewRequirements, WorklistReview } from './review.js';
 export type { ReviewRequirements, WorklistReview } from './review.js';
 export interface OperationReview {
@@ -9,6 +9,7 @@ export interface OperationReview {
   status: EvidenceStatus | undefined;
   risk?: FamilyRisk;
   policyContext?: string;
+  configuredHashAssessment?: ConfiguredHashAssessment;
   algorithmRole?: 'allowlist';
   parameters?: { parameterSetIdentifier?: string; modulusLength?: number; jweSuite?: string; joseAlgorithm?: string; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512' };
   possibleAlgorithms?: string[];

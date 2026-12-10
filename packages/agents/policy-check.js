@@ -1,3 +1,4 @@
+import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { evaluate, policy } from '../policy/index.js';
 import { blockedOperations } from '../policy/custom.js';
 import { unmatchedLexicalFindings } from '../scanner/evidence.js';
@@ -23,8 +24,10 @@ function validReport(report) {
 }
 
 function evidence(item) {
+  const configuredHash = staticParameterEvidence(item)?.configuredHash;
   return { file: item.file, line: item.line, column: item.column, algorithm: item.algorithm,
     confidence: item.confidence, purpose: item.purpose, context: item.context, fileRole: item.fileRole,
+    ...(configuredHash ? { library: item.library, method: item.method, parameters: { configuredHash } } : {}),
     ...(Object.hasOwn(item, 'algorithmColumn') ? {
       algorithmColumn: Number.isSafeInteger(item.algorithmColumn) && item.algorithmColumn > 0 ? item.algorithmColumn : null
     } : {}),

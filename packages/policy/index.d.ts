@@ -15,8 +15,12 @@ export const policy: Policy;
 export interface PossibleAlgorithmStatus extends Assessment {
   algorithm: string;
 }
+export interface ConfiguredHashAssessment extends Assessment {
+  algorithm: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
+}
 export function evaluate<T extends { algorithm: string | null; possibleAlgorithms?: readonly string[] }>(
   findings: readonly T[], activePolicy?: Policy
-): (Omit<T, 'status' | 'risk' | 'policyContext' | 'possibleAlgorithmStatuses'> & Assessment & {
+): (Omit<T, 'status' | 'risk' | 'policyContext' | 'possibleAlgorithmStatuses' | 'configuredHashAssessment'> & Assessment & {
+  configuredHashAssessment?: ConfiguredHashAssessment;
   possibleAlgorithmStatuses?: PossibleAlgorithmStatus[];
 })[];
