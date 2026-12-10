@@ -2294,7 +2294,7 @@
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "documentationReorganization": {
-      "status": "first-stage-validated-second-stage-pending-ci",
+      "status": "second-stage-validated-third-stage-pending-ci",
       "historicalRevision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
       "scope": [
         "README.md",
@@ -2318,7 +2318,7 @@
           "failed": 0,
           "skipped": 3
         },
-        "mainIntegration": "not-confirmed"
+        "mainIntegration": "integrated-as-ancestor"
       },
       "secondStage": {
         "historicalRevision": "98b832bd13721cd529b1e0ea191fe494e35c15f9",
@@ -2326,6 +2326,39 @@
           "doc/architecture.html",
           "doc/research.html",
           "doc/compatibility.html"
+        ],
+        "status": "validated-and-integrated",
+        "validation": {
+          "revision": "d518e41aabc890a759a3193c4bf3142171ab3a45",
+          "ci": 1527,
+          "runId": 48601252187,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "passed": 707,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 704,
+            "failed": 0,
+            "skipped": 3
+          },
+          "mainCi": {
+            "number": 1528,
+            "runId": 48602198018,
+            "status": "pending-verification"
+          }
+        }
+      },
+      "thirdStage": {
+        "historicalRevision": "d518e41aabc890a759a3193c4bf3142171ab3a45",
+        "scope": [
+          "doc/security.html",
+          "doc/agents.html",
+          "doc/getting-started.html",
+          "doc/runtime.html",
+          "doc/mcp-setup.html"
         ],
         "status": "pending-ci"
       }

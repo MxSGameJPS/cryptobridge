@@ -146,3 +146,14 @@ test('technical documentation separates present contracts from pinned historical
     assert.ok(html.length < 65000, path);
   }
 });
+
+
+test('operator and Runtime documentation retains historical references without growing unbounded', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const stage = report.currentVerifiedCheckpoint.documentationReorganization.thirdStage;
+  for (const path of stage.scope) {
+    const html = source.get(path.slice(4));
+    assert.ok(html.includes('/blob/' + stage.historicalRevision + '/' + path));
+    assert.ok(html.length < 40000, path);
+  }
+});
