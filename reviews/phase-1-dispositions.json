@@ -1238,7 +1238,42 @@
   "pendingAmbiguousLexicalCorrelation": {
     "finding": "CB-07",
     "basedOn": "969bbd87917de0e3ac7ac785bd2aad6391d3578d",
+    "status": "bounded-regression-validated",
+    "scope": "The shared Guardian and migration correlation now retains every eligible lexical indicator when more than one occurs at the same file, line and family. A singleton can correlate only with a definite static call at or before its column; missing or invalid columns remain independent. Comments and declaration-file observations remain independent and do not consume the singleton allowance. This intentionally conservative heuristic can retain actual argument mentions on ambiguous lines, including multiple valid calls. It does not establish token-level provenance or change the raw Discovery evidence, CBOM assets or report schema. Two new regression groups cover ambiguity, ordering, missing columns, unchanged singleton behavior and CLI consistency; fresh CI is required. CB-07 remains partial.",
+    "validatedRevision": "5600752425130038eb6269df7da9e93256f0f7c7",
+    "branchCi": {
+      "number": 1476,
+      "runId": 48448680634,
+      "passedJobs": 15,
+      "requiredJobs": 15,
+      "node24": {
+        "passed": 668,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 665,
+        "failed": 0,
+        "skipped": 3
+      },
+      "integrated": true
+    },
+    "packagedAncestor": {
+      "number": 1475,
+      "runId": 48448452040,
+      "revision": "969bbd87917de0e3ac7ac785bd2aad6391d3578d",
+      "passedJobs": 16,
+      "archiveBytes": 16989,
+      "unpackedBytes": 51292,
+      "packageFiles": 14,
+      "installedDependencyCount": 0,
+      "medianImportMs": 9.487293
+    }
+  },
+  "pendingDirectHashLiteralAttribution": {
+    "finding": "CB-07",
+    "basedOn": "5600752425130038eb6269df7da9e93256f0f7c7",
     "status": "pending-ci",
-    "scope": "The shared Guardian and migration correlation now retains every eligible lexical indicator when more than one occurs at the same file, line and family. A singleton can correlate only with a definite static call at or before its column; missing or invalid columns remain independent. Comments and declaration-file observations remain independent and do not consume the singleton allowance. This intentionally conservative heuristic can retain actual argument mentions on ambiguous lines, including multiple valid calls. It does not establish token-level provenance or change the raw Discovery evidence, CBOM assets or report schema. Two new regression groups cover ambiguity, ordering, missing columns, unchanged singleton behavior and CLI consistency; fresh CI is required. CB-07 remains partial."
+    "scope": "For definite direct Node createHash calls, the scanner now records an optional algorithmColumn: the one-based column of an exact same-line digest literal or null when the literal cannot be located within this subset. Only a unique string-context indicator at that coordinate can correlate; missing, invalid or explicit null attribution never falls back to a line heuristic for that family and line. The field carries a coordinate only, not source text. Legacy reports and other call forms retain the previous conservative singleton heuristic when no explicit attribution exists at the site. Multiline, indirect, wrapped and other API attribution remains limited. Guardian, Migration and the local MCP policy summary share the same correlation; the MCP summary does not disclose the coordinate. The optional TypeScript field preserves schema 1.1. Two new regression groups cover literal and escaped inputs, repeated calls, unrelated strings, ambiguity, invalid coordinates, serialized reports and MCP summary parity. The existing integrated ambiguity regression is refined to expect the single attributed argument to be explained rather than both indicators being retained. Original external probes remain unchanged; fresh CI is required. CB-07 remains partial."
   }
 }

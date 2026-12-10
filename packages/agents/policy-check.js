@@ -25,6 +25,9 @@ function validReport(report) {
 function evidence(item) {
   return { file: item.file, line: item.line, column: item.column, algorithm: item.algorithm,
     confidence: item.confidence, purpose: item.purpose, context: item.context, fileRole: item.fileRole,
+    ...(Object.hasOwn(item, 'algorithmColumn') ? {
+      algorithmColumn: Number.isSafeInteger(item.algorithmColumn) && item.algorithmColumn > 0 ? item.algorithmColumn : null
+    } : {}),
     ...(item.algorithm === null && Array.isArray(item.possibleAlgorithms)
       ? { possibleAlgorithms: item.possibleAlgorithms } : {}) };
 }

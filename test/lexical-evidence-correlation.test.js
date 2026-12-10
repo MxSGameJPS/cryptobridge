@@ -13,6 +13,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { scan } from '../packages/scanner/index.js';
 import { unmatchedLexicalFindings } from '../packages/scanner/evidence.js';
+import { summarizePolicyCheck } from '../packages/agents/policy-check.js';
 import { migrationWorklist } from '../packages/migration/evidence.js';
 
 const operation = { file: 'a.js', line: 2, column: 1, algorithm: 'MD5', confidence: 'static-call' };
@@ -287,7 +288,7 @@ test('Guardian and migration retain ambiguous same-line strings and earlier indi
     const direct = await scan(root);
     assert.equal(direct.operations.length, 3);
     assert.ok(direct.operations.every(item => item.algorithm === 'MD5'));
-    assert.deepEqual(unmatchedLexicalFindings(direct.findings, direct.operations).map(item => item.line), [2, 2, 3, 4]);
+    assert.deepEqual(unmatchedLexicalFindings(direct.findings, direct.operations).map(item => item.line), [2, 3, 4]);
     const policy = join(root, 'policy.json');
     await writeFile(policy, JSON.stringify({ version: 'lexical-ambiguity-test', statuses: {} }));
     let report;
@@ -299,13 +300,62 @@ test('Guardian and migration retain ambiguous same-line strings and earlier indi
       report = JSON.parse(error.stdout);
     }
     assert.equal(report.check.outcome, 'inconclusive');
-    assert.equal(report.check.lexicalOnlyFindings, 4);
+    assert.equal(report.check.lexicalOnlyFindings, 3);
     assert.equal(report.blockedOperations.length, 0);
     const plan = JSON.parse((await run(process.execPath, [cli, 'plan', root, '--policy', policy])).stdout);
-    assert.equal(plan.worklist.lexicalContexts.reduce((count, item) => count + item.count, 0), 4);
+    assert.equal(plan.worklist.lexicalContexts.reduce((count, item) => count + item.count, 0), 3);
     assert.deepEqual(plan.worklist.lexicalOnly, ['MD5']);
     assert.deepEqual(plan.findings, report.findings);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('direct hash literal attribution survives reports and preserves unrelated evidence', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-literal-attribution-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'a.mjs'), [
+      "import { createHash } from 'node:crypto';",
+      "createHash('md5'); const label = 'MD5';",
+      "createHash('md5'); createHash('MD5');",
+      "const alg = 'md5';",
+      "createHash(alg); const later = 'MD5';",
+      "createHash('\\u006d\\u0064\\u0035');",
+      "createHash(",
+      "  'md5');",
+      "createHash('md5', { note: 'MD5' });"
+    ].join('\n'));
+    const direct = await scan(root);
+    assert.deepEqual(direct.operations.map(item => [item.line, item.algorithmColumn]), [
+      [2, 13], [3, 13], [3, 32], [5, null], [6, 13], [7, null], [9, 13]
+    ]);
+    const report = JSON.parse(JSON.stringify({ schemaVersion: '1.1', ...direct, inventory: { warnings: [] } }));
+    const unmatched = unmatchedLexicalFindings(report.findings, report.operations);
+    assert.deepEqual(unmatched.map(item => item.line), [2, 4, 5, 8, 9]);
+    assert.equal(migrationWorklist(report).lexicalContexts.reduce((sum, item) => sum + item.count, 0), 5);
+    const summary = summarizePolicyCheck(report);
+    assert.equal(summary.status, 'available');
+    assert.equal(summary.counts.lexicalOnly, 5);
+    assert.equal(summary.reportAuthenticityVerified, false);
+    assert.ok(!JSON.stringify(summary).includes('a.mjs'));
+    assert.ok(!JSON.stringify(summary).includes('algorithmColumn'));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('explicit missing or invalid literal attribution never falls back to a line heuristic', () => {
+  const call = { ...operation, column: 1, algorithmColumn: 13 };
+  const exact = { ...finding, column: 13 };
+  const other = { ...finding, column: 30 };
+  assert.deepEqual(unmatchedLexicalFindings([exact, other], [call]), [other]);
+  assert.deepEqual(unmatchedLexicalFindings([exact, exact], [call]), [exact, exact]);
+  for (const algorithmColumn of [null, 0, 1, '13', NaN, undefined]) {
+    assert.deepEqual(unmatchedLexicalFindings([exact], [{ ...call, algorithmColumn }]), [exact]);
+  }
+  const unknown = { ...exact, context: 'unknown' };
+  assert.deepEqual(unmatchedLexicalFindings([unknown], [call]), [unknown]);
+  assert.deepEqual(unmatchedLexicalFindings([other], [operation]), []);
+  assert.deepEqual(unmatchedLexicalFindings([other], [operation, call]), [other]);
 });

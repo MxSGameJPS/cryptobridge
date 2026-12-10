@@ -16,22 +16,41 @@ function lexicalSite(finding) {
 
 export function unmatchedLexicalFindings(findings, operations) {
   const sites = new Map();
+  const anchored = new Map();
   for (const operation of operations) {
     if (operation.confidence !== 'static-call') continue;
     const key = site(operation);
+    if (key === undefined) continue;
     const start = column(operation);
-    if (key !== undefined && start !== undefined) {
+    if (Object.hasOwn(operation, 'algorithmColumn')) {
+      const positions = anchored.get(key) ?? new Set();
+      const anchor = operation.algorithmColumn;
+      if (start !== undefined && Number.isSafeInteger(anchor) && anchor > start) positions.add(anchor);
+      anchored.set(key, positions);
+    } else if (start !== undefined) {
       sites.set(key, Math.min(sites.get(key) ?? start, start));
     }
   }
   const counts = new Map();
+  const exactCounts = new Map();
   for (const finding of findings) {
     const key = lexicalSite(finding);
-    if (key !== undefined && sites.has(key)) counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (key === undefined) continue;
+    if (sites.has(key)) counts.set(key, (counts.get(key) ?? 0) + 1);
+    const start = column(finding);
+    if (start !== undefined && anchored.get(key)?.has(start)) {
+      const exact = JSON.stringify([key, start]);
+      exactCounts.set(exact, (exactCounts.get(exact) ?? 0) + 1);
+    }
   }
   return findings.filter(finding => {
     const key = lexicalSite(finding);
     const start = column(finding);
-    return key === undefined || counts.get(key) !== 1 || start === undefined || start < sites.get(key);
+    if (key === undefined || start === undefined) return true;
+    if (anchored.has(key)) {
+      return finding.context !== 'string' || !anchored.get(key).has(start) ||
+        exactCounts.get(JSON.stringify([key, start])) !== 1;
+    }
+    return counts.get(key) !== 1 || start < sites.get(key);
   });
 }
