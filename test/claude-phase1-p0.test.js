@@ -116,7 +116,7 @@ test('N-02 and N-08 preserve lexical evidence and fail closed on unresolved scop
 
 test('N-04 artifact byte verification is explicit and non-authorizing', () => {
   const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-    policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null, findings: [],
+    policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null, findings: [],
     operations: [{ file: 'app.js', line: 1, column: 1, library: 'node:crypto', method: 'sign',
       purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
     coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };

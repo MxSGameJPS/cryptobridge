@@ -8,7 +8,7 @@ const op = (algorithm, purpose = 'signature') => ({
   library: 'node:crypto', method: 'sign', confidence: 'static-call'
 });
 const report = (operations = [], extra = {}) => ({
-  schemaVersion: '1.1', policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null,
+  schemaVersion: '1.1', policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null,
   findings: [], operations, coverage: { truncated: false }, unsupportedFiles: [], scopeExclusions: [],
   skipped: [], semanticSkipped: [], lexicalSkipped: [], inventory: { warnings: [] }, ...extra
 });

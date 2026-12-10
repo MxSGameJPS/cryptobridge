@@ -4,10 +4,10 @@ const aliases = new Map([
   ['sha1withrsaencryption', 'SHA-1']
 ]);
 
-const signatureMethods = new Set(['createSign', 'createVerify', 'sign', 'verify']);
+const digestMethods = new Set(['createHash', 'createSign', 'createVerify', 'sign', 'verify']);
 
 export function nativeSignatureDigestAlias(name, binding) {
   if (!['crypto', 'node:crypto'].includes(binding?.library) ||
-      !signatureMethods.has(binding.method)) return;
+      !digestMethods.has(binding.method)) return;
   return aliases.get(name);
 }

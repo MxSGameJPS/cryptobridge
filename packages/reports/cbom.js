@@ -20,7 +20,7 @@ const primitives = new Map([
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
-const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1']]);
+const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1'], ['secp256k1', 'secp256k1']]);
 
 function parameters(operation) {
   const name = operation.algorithm;

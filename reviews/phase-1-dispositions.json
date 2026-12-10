@@ -2522,7 +2522,42 @@
         "packagePreview": "skipped",
         "reason": "Test expected direct ternary string alternatives outside supported flow. Literal aliases test passed. Failed revision not integrated."
       },
-      "correction": "Direct conditional expressions used as digest arguments remain unresolved. Candidate strings are retained only in supported bounded if/else assignment flows. CI #1540 exposed an incorrect test expectation for direct ternary expressions; the corrected test preserves the unsupported case and separately exercises complete and partial candidate sets. The native alias implementation is unchanged; the revised tests require fresh CI."
+      "correction": "Direct conditional expressions used as digest arguments remain unresolved. Candidate strings are retained only in supported bounded if/else assignment flows. CI #1540 exposed an incorrect test expectation for direct ternary expressions; the corrected test preserves the unsupported case and separately exercises complete and partial candidate sets. The native alias implementation is unchanged; the revised tests require fresh CI.",
+      "secondStage": {
+        "status": "implementation-pending-ci",
+        "basedOn": "8c340fb18f96ad4453cd33fb0fc10f73404a5bef",
+        "scope": "The second N-10 stage extends the three bounded OpenSSL digest aliases to native Node createHash, including original probe R-27. Hashing retains its own policy context. Native literal secp256k1 is a separate family, recognized only in createECDH or the namedCurve field of generateKeyPair/generateKeyPairSync with literal ec. Policy 0.6.1 adds review and context-dependent risk for this family; older policy evidence is not silently treated as a match. CBOM records the distinct secp256k1 curve. Web Crypto, JOSE, JWK import, Bridge/Runtime execution, RSA padding and DSA parameters are not extended. The local Node 22.16.0 provider probe accepted the three aliases in createHash and createSign, but availability is provider-dependent.",
+        "policyVersion": "0.6.1",
+        "localProviderProbe": {
+          "node": "22.16.0",
+          "methods": [
+            "createHash",
+            "createSign"
+          ],
+          "aliases": [
+            "RSA-MD5",
+            "md5WithRSAEncryption",
+            "sha1WithRSAEncryption"
+          ],
+          "acceptedAll": true
+        },
+        "firstStageCi": {
+          "number": 1541,
+          "runId": 48609546373,
+          "status": "14-of-15-confirmed-at-checkpoint",
+          "node24": {
+            "passed": 718,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 715,
+            "failed": 0,
+            "skipped": 3
+          }
+        },
+        "independentAcceptance": "pending"
+      }
     },
     "documentationCheckpointArchive": {
       "revision": "8463b4ed2147c8564643dc1b1e7663afccb94ee7",

@@ -6,7 +6,7 @@ import { migrationWorklist } from '../packages/migration/evidence.js';
 
 const base = () => ({
   schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-  policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null,
+  policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null,
   findings: [], operations: [{ file: 'app.js', line: 1, column: 1, library: 'node:crypto',
     method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call',
     status: 'review', valueSources: ['keys.js'] }],

@@ -8,7 +8,7 @@ const evidence = (file = 'private-source.js', algorithm = 'Ed25519') => ({
 });
 const report = (operations = [], extra = {}) => ({
   schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-  policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null,
+  policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null,
   findings: [], operations, coverage: { truncated: false }, inventory: { warnings: [] }, ...extra
 });
 

@@ -1,9 +1,10 @@
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
 
 export const policy = Object.freeze({
-  version: '0.6.0',
+  version: '0.6.1',
   statuses: Object.freeze({
     'P-256': 'review',
+    secp256k1: 'review',
     RSA: 'review',
     Ed25519: 'review',
     X25519: 'review',
@@ -31,7 +32,7 @@ export const policy = Object.freeze({
     MD5: 'high', 'SHA-1': 'high', none: 'high', DES: 'high', '3DES': 'high',
     RC4: 'high', 'AES-ECB': 'high', Blowfish: 'elevated', DSA: 'elevated',
     'AES-CBC': 'context-dependent', RSA: 'context-dependent',
-    Ed25519: 'context-dependent', 'P-256': 'context-dependent',
+    Ed25519: 'context-dependent', 'P-256': 'context-dependent', secp256k1: 'context-dependent',
     'ML-KEM': 'context-dependent', 'ML-DSA': 'context-dependent'
   }),
   rules: Object.freeze(['MD5', 'SHA-1'].flatMap(algorithm =>

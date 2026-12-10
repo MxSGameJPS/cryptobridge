@@ -35,6 +35,8 @@ The example policy is illustrative. A check may return 1 for a definite block, 2
 
 ## Evidence and limits
 
+N-10 second-stage candidate: native hashing aliases and a distinct secp256k1 inventory family, with versioned policy 0.6.1. The candidate awaits CI; see readiness for the validated boundary.
+
 [Main CI #1538](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48608427951) passed all 16 jobs at `ed8e3abf1f6476debd5e8ce25924df18e2e8d51d`, including private preview packaging and installed-file equality. Runtime remains at 12,494 compressed bytes, 37,570 unpacked bytes and zero external dependencies, with an archive identical to #1535. The N-09 CommonJS boundary passed [CI #1537](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48607008094). [CI #1540](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48608659772) failed the new candidate test for signature aliases; the corrected test is pending CI. The failed revision was not integrated.
 
 The three editorial stages, platform reproducibility and N-05 candidate projection have bounded engineering validation. The [readiness report](doc/phase-1-readiness.html) records exact CI and archive evidence, original probe verdicts and remaining limitations. [Prior README checkpoint](https://github.com/MxSGameJPS/CryptoBridge/blob/8463b4ed2147c8564643dc1b1e7663afccb94ee7/README.md). Private vulnerability reporting has not been verified; see the [security policy](doc/security.html).

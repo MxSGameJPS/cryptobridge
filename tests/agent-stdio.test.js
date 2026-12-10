@@ -27,7 +27,7 @@ async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'cb-mcp-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-    policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null, findings: [],
+    policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null, findings: [],
     operations: [{ file: 'private-marker.js', line: 1, column: 1, library: 'node:crypto',
       method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
     coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };

@@ -736,6 +736,8 @@ function familyOf(raw, binding, jweKind) {
   }
   const name = raw.toLowerCase();
   let family = algorithms.get(name) ?? nativeSignatureDigestAlias(name, binding);
+  if (raw === 'secp256k1' && cryptoBinding(binding) &&
+      (binding.method === 'createECDH' || binding.nativeCurve === true)) family = 'secp256k1';
   if (!family) {
     const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
     if (aes) family = 'AES-' + aes[2].toUpperCase();
@@ -753,7 +755,7 @@ function familyOf(raw, binding, jweKind) {
       return /^(?:AES-|DES$|3DES$|RC4$|Blowfish$|ChaCha20)/.test(family ?? '') ? family : undefined;
     }
     if (['generateKeyPair', 'generateKeyPairSync', 'createECDH'].includes(method)) {
-      return /^(?:P-(?:256|384|521)|RSA|Ed25519|X25519|DSA|DH|ML-KEM|ML-DSA|SLH-DSA)$/.test(family ?? '') ? family : undefined;
+      return /^(?:P-(?:256|384|521)|secp256k1|RSA|Ed25519|X25519|DSA|DH|ML-KEM|ML-DSA|SLH-DSA)$/.test(family ?? '') ? family : undefined;
     }
   }
   return family;
@@ -1179,7 +1181,7 @@ function operationArguments(context, binding, args) {
   const [purpose, index] = positions[method];
   let value = index === null ? undefined : args[index];
   if ((method === 'generateKeyPair' || method === 'generateKeyPairSync') &&
-      value && ts.isStringLiteral(value) && value.text === 'ec') value = { argument: args[1], field: 'namedCurve' };
+      value && ts.isStringLiteral(value) && value.text === 'ec') value = { argument: args[1], field: 'namedCurve', nativeCurve: true };
   const values = [value];
   if (['pbkdf2', 'pbkdf2Sync', 'hkdf', 'hkdfSync'].includes(method)) {
     values.unshift({ fixed: method.startsWith('pbkdf2') ? 'PBKDF2' : 'HKDF' });
@@ -1772,7 +1774,7 @@ function wrapperOperation(context, node, state, trace = [], depth = 0, maxValues
         } finally {
           state.sources = previousSources;
         }
-        const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : binding, value?.jweKind);
+        const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : value?.nativeCurve ? { ...binding, nativeCurve: true } : binding, value?.jweKind);
         if (value?.purpose) evidence.purpose = value.purpose;
         return {
           ...evidence,
@@ -2051,7 +2053,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
           if (lookup?.expired?.()) return { operations, status: 'time-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
-          const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : binding, value?.jweKind);
+          const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : value?.nativeCurve ? { ...binding, nativeCurve: true } : binding, value?.jweKind);
           if (value?.purpose) evidence.purpose = value.purpose;
           if (evidence.algorithm === null && !evidence.possibleAlgorithms?.length) {
             const keyEvidence = generatedKeyEvidence(context, binding, node);

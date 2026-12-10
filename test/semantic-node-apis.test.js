@@ -350,7 +350,10 @@ test('N-10 new aliases remain unresolved in other contexts and preserve alternat
     "c.createSign(flag ? 'RSA-MD5' : 'sha256');",
     "c.createVerify(flag ? 'sha1WithRSAEncryption' : dynamic);"
   ].join('\n'));
-  assert.ok(result.slice(0, 4).every(item => item.algorithm === null));
+  assert.equal(result[0].algorithm, 'MD5');
+  assert.equal(result[0].purpose, 'hash');
+  assert.equal(evaluate([result[0]])[0].status, 'review');
+  assert.ok(result.slice(1, 4).every(item => item.algorithm === null));
   assert.equal(result[4].algorithm, null);
   assert.deepEqual(result[4].possibleAlgorithms, ['MD5', 'SHA-256']);
   assert.equal(result[4].possibleAlgorithmsIncomplete, false);

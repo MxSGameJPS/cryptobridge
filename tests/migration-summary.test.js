@@ -8,7 +8,7 @@ const secret = 'unique-private-project-marker';
 function report() {
   return {
     schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-    policyVersion: secret, policyBaseVersion: '0.6.0', policySha256: 'b'.repeat(64),
+    policyVersion: secret, policyBaseVersion: '0.6.1', policySha256: 'b'.repeat(64),
     findings: [{ algorithm: secret, file: secret + '.js', line: 5, column: 1, confidence: 'lexical' }],
     operations: [
       { file: secret + '.js', library: secret, method: secret, line: 1, column: 1,

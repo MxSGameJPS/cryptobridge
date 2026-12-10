@@ -18,7 +18,7 @@ const { StdioClientTransport } = await import(pathToFileURL(join(sdkRoot, 'dist/
 const root = await mkdtemp(join(tmpdir(), 'cb-sdk-reference-'));
 const entry = fileURLToPath(new URL('../../packages/agents/stdio.js', import.meta.url));
 const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-  policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null, findings: [],
+  policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null, findings: [],
   operations: [{ file: 'reference-private-source.js', line: 1, column: 1, library: 'node:crypto',
     method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
   coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };

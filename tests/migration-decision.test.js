@@ -8,7 +8,7 @@ import { recordMigrationDecision, assessMigrationDecision } from '../packages/mi
 
 function report() {
   return { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
-    policyVersion: '0.6.0', policyBaseVersion: '0.6.0', policySha256: null,
+    policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null,
     findings: [], operations: [{ file: 'app.js', line: 1, column: 1, library: 'node:crypto',
       method: 'sign', purpose: 'signature', algorithm: 'Ed25519', confidence: 'static-call', status: 'review' }],
     coverage: { truncated: false }, inventory: { dependencies: [], resolved: [], warnings: [] } };
