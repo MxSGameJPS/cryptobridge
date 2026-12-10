@@ -157,3 +157,23 @@ test('operator and Runtime documentation retains historical references without g
     assert.ok(html.length < 40000, path);
   }
 });
+
+
+test('third-stage evidence and private reporting remain explicitly bounded', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const checkpoint = report.currentVerifiedCheckpoint;
+  const stage = checkpoint.documentationReorganization.thirdStage.validation;
+  const readiness = source.get('phase-1-readiness.html');
+  assert.equal(stage.passedJobs, stage.requiredJobs);
+  assert.equal(checkpoint.documentationRevision, stage.revision);
+  assert.ok(readiness.includes(stage.revision));
+  assert.ok(readiness.includes('/actions/runs/' + stage.runId));
+  assert.ok(readiness.includes('/actions/runs/' + stage.mainCi.runId));
+  assert.ok(readiness.includes(checkpoint.latestMainPreview.runtimeSha256));
+  assert.ok(readiness.includes(checkpoint.latestMainPreview.toolkitSha256));
+  assert.equal(checkpoint.privateVulnerabilityReporting.status, 'not-verified');
+  assert.match(source.get('security.html'), /Private vulnerability reporting has not been verified as enabled/);
+  const security = await readFile(resolve(root, 'SECURITY.md'), 'utf8');
+  assert.match(security, /doc\/security\.html#vulnerability-reporting/);
+  assert.match(security, /Private vulnerability reporting has not been verified as enabled/);
+});

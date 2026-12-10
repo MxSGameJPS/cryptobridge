@@ -2273,7 +2273,7 @@
   },
   "currentVerifiedCheckpoint": {
     "implementationRevision": "6f5ee2501a183ad4a6f405e898ef3da18965b3d4",
-    "documentationRevision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
+    "documentationRevision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
     "mainCi": {
       "number": 1522,
       "runId": 48582839499,
@@ -2294,7 +2294,7 @@
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "documentationReorganization": {
-      "status": "second-stage-validated-third-stage-pending-ci",
+      "status": "three-stages-validated-and-integrated-final-preview-pending",
       "historicalRevision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
       "scope": [
         "README.md",
@@ -2347,7 +2347,9 @@
           "mainCi": {
             "number": 1528,
             "runId": 48602198018,
-            "status": "pending-verification"
+            "status": "success",
+            "passedJobs": 16,
+            "requiredJobs": 16
           }
         }
       },
@@ -2360,17 +2362,63 @@
           "doc/runtime.html",
           "doc/mcp-setup.html"
         ],
-        "status": "pending-ci"
+        "status": "validated-and-integrated",
+        "validation": {
+          "revision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
+          "ci": 1529,
+          "runId": 48602595144,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "passed": 708,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 705,
+            "failed": 0,
+            "skipped": 3
+          },
+          "mainCi": {
+            "number": 1530,
+            "runId": 48603771008,
+            "status": "queued-at-checkpoint"
+          }
+        }
       }
     },
     "latestMainPreview": {
-      "revision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
-      "ci": 1524,
-      "runId": 48591626289,
+      "revision": "d518e41aabc890a759a3193c4bf3142171ab3a45",
+      "ci": 1528,
+      "runId": 48602198018,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "4991d21e57154b1eb8fc497ceb94d4a149d7882c9dc824b8f84b0223986b79a9",
-      "runtimeSha256": "24d408f9ddb730ced20c22f583fa2be6e73d73db0029adce51fc49a8cb71d820"
+      "toolkitSha256": "60820838b28051bd002c8f864db5db9fc44a70871ecd56a279e8a16ab97d017d",
+      "runtimeSha256": "24d408f9ddb730ced20c22f583fa2be6e73d73db0029adce51fc49a8cb71d820",
+      "runtime": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      },
+      "toolkit": {
+        "unpackedBytes": 878786,
+        "packageFiles": 113
+      }
+    },
+    "latestDocumentationValidation": {
+      "revision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
+      "ci": 1529,
+      "runId": 48602595144,
+      "passedJobs": 15,
+      "requiredJobs": 15
+    },
+    "privateVulnerabilityReporting": {
+      "finding": "N-07",
+      "status": "not-verified",
+      "repositoryVisibility": "public",
+      "reason": "Available GitHub connection rejects the private-vulnerability-reporting endpoint and provides no settings mutation action. Maintainer enablement and confirmation required.",
+      "independentAcceptance": "pending"
     }
   }
 }

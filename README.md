@@ -35,6 +35,8 @@ The example policy is illustrative. A check may return 1 for a definite block, 2
 
 ## Evidence and limits
 
+The three editorial stages passed their branch gates. [CI #1529](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48602595144) passed 15/15 required jobs at `2c980aa86ad18521826d105cb7dd4fa53ec93e06`, now integrated into main. Its [main preview CI #1530](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48603771008) was queued at this checkpoint. Private vulnerability reporting has not been verified; see the [security policy](doc/security.html).
+
 The full test suites passed on Linux, Windows and macOS with Node 22 and 24 in [CI #1522](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48582839499). Private Toolkit and Runtime archive integrity matched the Windows/macOS results in [CI #1521](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/48562845343) for the same revision. Runtime has zero external npm dependencies. The [readiness report](doc/phase-1-readiness.html) records the exact evidence, historical probe verdicts and unresolved review boundaries.
 
 Static analysis is incomplete, provider references are not independent audits, and external CycloneDX conversion is not established as lossless. Migration never authorizes automatic changes. See [security](doc/security.html), [compatibility](doc/compatibility.html), [local MCP setup](doc/mcp-setup.html) and [research](doc/research.html).
