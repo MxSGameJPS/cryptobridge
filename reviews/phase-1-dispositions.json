@@ -136,7 +136,7 @@
       "id": "CB-11",
       "status": "partial",
       "probe": "CBOM schema and Runtime location evidence; CI #1377 and #1382",
-      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts. CI #1436 validated pre-deduplication location quality counts for resolved groups in native JSON/XML and the round-trip loss regression. CI #1441 validated consistent rejection of malformed algorithm and candidate text by native JSON/XML exports.",
+      "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts. CI #1436 validated pre-deduplication location quality counts for resolved groups in native JSON/XML and the round-trip loss regression. CI #1441 validated consistent rejection of malformed algorithm and candidate text by native JSON/XML exports. CI #1469 validated the strict pinned converter failure diagnostic against the actual invalid XML and unrelated-failure regressions.",
       "residual": "Pinned external conversion is unsupported due to observed loss and invalid output; full asset identity and parameter inference remain limited.",
       "maintainerAcceptance": "pending"
     },
@@ -1017,7 +1017,15 @@
     "mainCi": {
       "number": 1468,
       "runId": 48445784154,
-      "status": "queued"
+      "status": "success",
+      "passedJobs": 16,
+      "runtimePackaging": {
+        "archiveBytes": 16989,
+        "unpackedBytes": 51292,
+        "packageFiles": 14,
+        "installedDependencyCount": 0,
+        "medianImportMs": 8.300495
+      }
     },
     "referenceResult": {
       "artifactId": 16354541043,
@@ -1055,7 +1063,7 @@
   },
   "pendingCbomJsonConverterDiagnostic": {
     "finding": "CB-11",
-    "status": "pending-ci",
+    "status": "bounded-regression-validated",
     "scope": "The pinned external CycloneDX converter still removed 22 occurrence line fields, added 38 unclassified security-level values and produced invalid XML with a nil executionEnvironment element in CI #1467. Native JSON and XML validation and the semantic projection passed. The revised diagnostic replaces two independent substring checks with an exact three-line validation report, a bounded reported line and position, and confirmation that the reported XML line contains the expected nil executionEnvironment element. It returns unsupported, not passed; additional or unrelated validation failures are rejected. The workflow retains the raw converter output and records the diagnostic separately. No output is repaired, no evidence is silently removed, and no new Runtime dependency is introduced. Regression tests exercise the observed diagnostic and unrelated failures. Fresh CI is required; CB-11 remains partial. CycloneDX CLI v0.33.1 release notes do not specifically document fixes for these observed conversion defects.",
     "baseline": {
       "number": 1467,
@@ -1063,6 +1071,64 @@
       "removedLines": 22,
       "addedSecurityLevels": 38,
       "invalidNilXml": true
+    },
+    "validatedRevision": "e2208bef075cb56f80b8768c2525535e19faab47",
+    "branchCi": {
+      "number": 1469,
+      "runId": 48446104988,
+      "passedJobs": 15,
+      "node24Passed": 664,
+      "node22Passed": 661,
+      "node22Skipped": 3
+    },
+    "result": {
+      "status": "unsupported",
+      "reason": "pinned-json-to-xml-converter-invalid-nil",
+      "line": 34,
+      "position": 12,
+      "removedLines": 22,
+      "addedSecurityLevels": 38,
+      "artifactId": 16355290613
+    },
+    "mainCi": {
+      "number": 1470,
+      "runId": 48446544737,
+      "status": "in_progress"
     }
+  },
+  "readinessCheckpoint": {
+    "revision": "e2208bef075cb56f80b8768c2525535e19faab47",
+    "report": "doc/phase-1-readiness.html",
+    "runId": 48446104988,
+    "number": 1469,
+    "bounded": 11,
+    "partial": 12,
+    "independentAcceptance": "pending",
+    "replay": {
+      "claudeDiscovery": {
+        "passed": 63,
+        "partial": 2,
+        "failed": 6,
+        "residualIds": [
+          "FN-06",
+          "FN-36",
+          "FP-01",
+          "FP-02",
+          "FP-04",
+          "FP-05",
+          "OK-24",
+          "OK-28"
+        ]
+      },
+      "claudeCliBridge": {
+        "strict": 23,
+        "investigative": 23
+      },
+      "codex": {
+        "node22": 41,
+        "node24": 41
+      }
+    },
+    "phase1EstimatedPercent": 97
   }
 }
