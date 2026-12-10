@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { toCbom } from '../packages/reports/cbom.js';
-import { assertCbomRoundtrip, diagnosePinnedXmlConversion } from '../scripts/cbom-roundtrip.js';
+import { assertCbomRoundtrip, diagnosePinnedXmlConversion, diagnosePinnedJsonConversion } from '../scripts/cbom-roundtrip.js';
 
 function fixture() {
   return toCbom({
@@ -119,4 +119,24 @@ test('pinned XML converter diagnostic recognizes only the reproduced loss and ne
     assert.throws(() => diagnosePinnedXmlConversion(original, changed), /Unexpected external CBOM conversion difference/);
   }
   assert.equal(original.metadata.timestamp, '2026-01-01T00:00:00.000Z');
+});
+
+test('pinned JSON converter diagnostic rejects unrelated validation failures', () => {
+  const xml = '<bom>\n  <executionEnvironment xsi:nil="true" />\n</bom>\n';
+  const diagnostic = "Validation failed at line number 2 and position 4: If the 'nillable' attribute is false in the schema, the 'xsi:nil' attribute must not be present in the instance.";
+  const log = 'Validating XML BOM...\n' + diagnostic + '\nBOM is not valid.\n';
+  assert.deepEqual(diagnosePinnedJsonConversion(log, xml), {
+    status: 'unsupported', reason: 'pinned-json-to-xml-converter-invalid-nil', line: 2, position: 4
+  });
+  for (const changed of [
+    log + 'Unrelated validation failure\n',
+    log.replace('BOM is not valid.', 'BOM is valid.'),
+    log.replace('line number 2', 'line number 1'),
+    log.replace('line number 2', 'line number 900'),
+    log.replace('position 4', 'position 900'),
+    log.replace('nillable', 'other'),
+    log.replace(diagnostic, diagnostic + '\n' + diagnostic)
+  ]) assert.throws(() => diagnosePinnedJsonConversion(changed, xml));
+  assert.throws(() => diagnosePinnedJsonConversion(log, xml.replace('executionEnvironment', 'other')));
+  assert.throws(() => diagnosePinnedJsonConversion(log, xml.replace('true', 'false')));
 });

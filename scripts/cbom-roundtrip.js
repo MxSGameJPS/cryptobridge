@@ -66,14 +66,31 @@ export function diagnosePinnedXmlConversion(original, converted) {
     removedLines, addedSecurityLevels, timestampFormatChanged: true };
 }
 
+export function diagnosePinnedJsonConversion(validation, xml) {
+  const lines = validation.trimEnd().split(/\r?\n/);
+  assert.equal(lines.length, 3, 'Unexpected external XML validation output');
+  assert.equal(lines[0], 'Validating XML BOM...');
+  assert.equal(lines[2], 'BOM is not valid.');
+  const error = /^Validation failed at line number ([1-9]\d*) and position ([1-9]\d*): If the 'nillable' attribute is false in the schema, the 'xsi:nil' attribute must not be present in the instance\.$/.exec(lines[1]);
+  assert.ok(error, 'Unexpected external XML validation failure');
+  const xmlLines = xml.split(/\r?\n/);
+  const line = Number(error[1]);
+  const position = Number(error[2]);
+  assert.ok(Number.isSafeInteger(line) && line <= xmlLines.length &&
+    Number.isSafeInteger(position) && position <= xmlLines[line - 1].length);
+  assert.match(xmlLines[line - 1].trim(), /^<executionEnvironment xsi:nil="true"\s*\/>$/, 'Reported location does not contain the known converter defect');
+  return { status: 'unsupported', reason: 'pinned-json-to-xml-converter-invalid-nil', line, position };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [input, output, mode, ...extra] = process.argv.slice(2);
-  if (!input || !output || extra.length || (mode !== undefined && mode !== '--diagnose-pinned-xml-converter')) {
-    throw new Error('Usage: cbom-roundtrip.js <original.json> <converted.json> [--diagnose-pinned-xml-converter]');
+  if (!input || !output || extra.length || (mode !== undefined && !['--diagnose-pinned-xml-converter', '--diagnose-pinned-json-converter'].includes(mode))) {
+    throw new Error('Usage: cbom-roundtrip.js <input> <output> [--diagnose-pinned-xml-converter | --diagnose-pinned-json-converter]');
   }
-  const original = JSON.parse(await readFile(input, 'utf8'));
-  const converted = JSON.parse(await readFile(output, 'utf8'));
-  const result = mode ? diagnosePinnedXmlConversion(original, converted) :
-    { status: 'passed', ...assertCbomRoundtrip(original, converted) };
+  const source = await readFile(input, 'utf8');
+  const target = await readFile(output, 'utf8');
+  const result = mode === '--diagnose-pinned-json-converter' ? diagnosePinnedJsonConversion(source, target) :
+    mode === '--diagnose-pinned-xml-converter' ? diagnosePinnedXmlConversion(JSON.parse(source), JSON.parse(target)) :
+      { status: 'passed', ...assertCbomRoundtrip(JSON.parse(source), JSON.parse(target)) };
   console.log(JSON.stringify(result, null, 2));
 }

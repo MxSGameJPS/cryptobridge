@@ -344,8 +344,7 @@ jobs:
             node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/roundtrip.json"
           else
             cat "$dir/converter-validation.txt"
-            grep -F "the 'xsi:nil' attribute must not be present" "$dir/converter-validation.txt"
-            grep -F '<executionEnvironment xsi:nil="true"' "$dir/converted.xml"
+            node scripts/cbom-roundtrip.js "$dir/converter-validation.txt" "$dir/converted.xml" --diagnose-pinned-json-converter | tee "$dir/json-conversion-result.json"
             echo '::warning::Known CycloneDX CLI conversion defect reproduced; external round-trip remains unsupported'
           fi
       - if: always()
