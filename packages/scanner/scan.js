@@ -76,6 +76,7 @@ async function scanInternal(root, options, authorizedScope) {
   const skipped = [];
   const operations = [];
   const sources = new Map();
+  const enumeratedDirectories = new Map();
   const lexicalByFile = new Map();
   const scopeExclusions = [];
   const unsupportedFiles = [];
@@ -126,6 +127,7 @@ async function scanInternal(root, options, authorizedScope) {
       skipped.push(display(dir) || '.');
       return;
     }
+    enumeratedDirectories.set(display(dir) || '.', new Set(entries.map(entry => entry.name.toLowerCase().replace(/[. ]+$/, ''))));
     entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     for (const entry of entries) {
       if (stopped) break;
@@ -220,7 +222,7 @@ async function scanInternal(root, options, authorizedScope) {
   }
 
   await walk(root, 0);
-  const lookup = createSourceResolver(sources, expired);
+  const lookup = createSourceResolver(sources, expired, enumeratedDirectories);
   for (const [file, source] of sources) {
     try {
       if (timeLimit()) {

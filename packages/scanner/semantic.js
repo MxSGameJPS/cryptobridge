@@ -10,6 +10,7 @@ import { closedDependencyLiteral } from './class-dependency.js';
 import { closedMapLiteral } from './closed-map.js';
 import { jweSuiteComponents } from '../core/jwe-evidence.js';
 import { joseFamily } from '../core/jose-evidence.js';
+import { commonjsTarget, requiredLiteral } from './commonjs-literal.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 const algorithms = new Map([
@@ -1034,7 +1035,7 @@ function constant(context, node, state, depth = 0) {
       (declaration.parent.flags & ts.NodeFlags.Let)) {
     return straightLineValue(context, node, declaration, symbol, state);
   }
-  const imported = importedConstant(declaration, file, lookup);
+  const imported = requiredLiteral(context, declaration, node) ?? importedConstant(declaration, file, lookup);
   if (imported) {
     state.sources.add(imported.target);
     for (const source of imported.sources ?? []) state.sources.add(source);
@@ -1808,7 +1809,7 @@ function createContext(file, source, lookup) {
   return { file, parsed, checker: program.getTypeChecker(), lookup };
 }
 
-export function createSourceResolver(sources, expired = () => false) {
+export function createSourceResolver(sources, expired = () => false, directories) {
   const cache = new Map();
   const literals = new Map();
   const publicSpkiMemo = new Map();
@@ -1844,6 +1845,7 @@ export function createSourceResolver(sources, expired = () => false) {
     return context;
   }
 
+  lookup.commonjsTarget = (file, specifier) => expired() ? undefined : commonjsTarget(file, specifier, sources, directories);
   lookup.typescriptTarget = (file, target) => {
     if (!/\.(?:ts|tsx|mts|cts)$/i.test(file) || sources.has(target)) return target;
     const extensions = /\.js$/i.test(target) ? ['.ts', '.tsx'] :
