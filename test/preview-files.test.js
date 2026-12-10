@@ -15,6 +15,18 @@ test('preview archive member validation rejects traversal, duplicate and ambiguo
   }
 });
 
+test('preview archive listings accept Windows CRLF without relaxing path checks', () => {
+  assert.deepEqual(archiveMembers('package/z\r\npackage/a\r\n', true), ['package/a', 'package/z']);
+  assert.deepEqual(archiveMembers('package/a\n', true), ['package/a']);
+  assert.throws(() => archiveMembers('package/a\r\n'));
+  for (const listing of ['package/a\r\npackage/b\n', 'package/a\npackage/b\r\n',
+    'package/a\n\r\n', 'package/a\r\r\n', 'package/a\rb\r\n', 'package/a\r\n\r\n',
+    'package/a\r\npackage/a\r\n', 'package/../a\r\n', 'package/a\\b\r\n',
+    '/package/a\r\n', 'package/a//b\r\n', 'package/a\r']) {
+    assert.throws(() => archiveMembers(listing, true), JSON.stringify(listing));
+  }
+});
+
 test('preview file verification detects modified and unexpected installed content', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cb-preview-files-'));
   t.after(() => rm(root, { recursive: true, force: true }));

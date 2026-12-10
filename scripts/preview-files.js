@@ -12,11 +12,13 @@ const maxArchiveBytes = 64 * 1024 * 1024;
 const sha512 = bytes => 'sha512-' + createHash('sha512').update(bytes).digest('base64');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
-export function archiveMembers(listing) {
-  assert.ok(listing.endsWith('\n'), 'Invalid tar listing');
-  const names = listing.slice(0, -1).split('\n');
+export function archiveMembers(listing, allowCrLf = false) {
+  const delimiter = allowCrLf && listing.endsWith('\r\n') ? '\r\n' : '\n';
+  assert.ok(listing.endsWith(delimiter), 'Invalid tar listing');
+  const names = listing.slice(0, -delimiter.length).split(delimiter);
   assert.ok(names.length > 0 && names.length <= maxFiles);
   for (const name of names) {
+    assert.ok(!/[\r\n]/.test(name), 'Invalid archive member delimiter');
     assert.match(name, /^package\/[A-Za-z0-9_@.+/ -]+$/);
     assert.ok(name.split('/').every(part => part && part !== '.' && part !== '..'));
   }
@@ -49,7 +51,7 @@ export async function verifyPreviewFiles(archive, installed, expectedIntegrity) 
   const bytes = await readFile(archive);
   assert.equal(sha512(bytes), expectedIntegrity, 'Archive integrity mismatch');
   const tar = args => execFileSync('tar', args, { input: bytes, maxBuffer: maxFileBytes, timeout: 30000 });
-  const members = archiveMembers(tar(['-tzf', '-']).toString('utf8'));
+  const members = archiveMembers(tar(['-tzf', '-']).toString('utf8'), process.platform === 'win32');
   assert.deepEqual(await installedMembers(installed), members, 'Installed file set differs');
   let total = 0;
   const files = [];
