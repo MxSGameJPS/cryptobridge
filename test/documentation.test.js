@@ -110,3 +110,28 @@ test('research records each original review finding exactly once in its reconcil
     assert.ok(roadmap.includes('research.html#' + section));
   }
 });
+
+
+test('current readiness checkpoint separates verified evidence from historical assessments', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const checkpoint = report.currentVerifiedCheckpoint;
+  const readiness = source.get('phase-1-readiness.html');
+  assert.match(checkpoint.implementationRevision, /^[a-f0-9]{40}$/);
+  assert.notEqual(checkpoint.implementationRevision, checkpoint.historicalResidualRegisterRevision);
+  for (const ci of [checkpoint.mainCi, checkpoint.documentationCi]) {
+    assert.equal(ci.passedJobs, ci.requiredJobs);
+    assert.ok(readiness.includes('/actions/runs/' + ci.runId));
+  }
+  assert.ok(readiness.includes(checkpoint.implementationRevision));
+  assert.ok(readiness.includes(checkpoint.historicalResidualRegisterRevision));
+  assert.equal(checkpoint.independentAcceptance, 'pending');
+  assert.equal(checkpoint.maintainerAcceptance, 'pending');
+  assert.equal(checkpoint.publicationAuthorized, false);
+  assert.equal(checkpoint.phase2Authorized, false);
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  assert.ok(readme.length < 12000);
+  assert.ok(source.get('roadmap.html').length < 20000);
+  assert.ok(readiness.length < 35000);
+  assert.ok(readme.includes(checkpoint.documentationReorganization.historicalRevision));
+  assert.ok(source.get('roadmap.html').includes(checkpoint.documentationReorganization.historicalRevision));
+});

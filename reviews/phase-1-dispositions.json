@@ -2170,7 +2170,7 @@
       "independentAcceptance": "pending"
     },
     "p1Portability": {
-      "status": "matrix-validated-linux-digest-pending",
+      "status": "validated-platform-matrix-and-archive-equality",
       "finding": "N-03",
       "scope": "N-03 adds Git LF checkout attributes for text files while preserving original review evidence bytes, replaces the tar fixture's absolute archive filename with binary stdout written using Node, and runs the complete npm test suite on Windows and macOS with Node 22 and 24. The Windows job explicitly exercises a checkout with autocrlf=true. Each platform also packs both private previews without lifecycle scripts, recording npm pack metadata; no registry publication occurs. Cross-platform test and archive evidence awaits CI; matching archive digests must be checked before claiming reproducibility.",
       "previousAttempt": {
@@ -2217,9 +2217,16 @@
         "mainCi": {
           "number": 1522,
           "runId": 48582839499,
-          "status": "pending-verification"
+          "status": "success",
+          "passedJobs": 16,
+          "requiredJobs": 16,
+          "archiveSha256": {
+            "toolkit": "c9928252cb31266bd0a29d99d853579adf5de32e6e96fdf915b1107b0571a36f",
+            "runtime": "24d408f9ddb730ced20c22f583fa2be6e73d73db0029adce51fc49a8cb71d820"
+          }
         },
-        "independentAcceptance": "pending"
+        "independentAcceptance": "pending",
+        "linuxDigestAgreement": true
       }
     },
     "mainP0Validated": {
@@ -2261,6 +2268,39 @@
         1518,
         1519,
         1521
+      ]
+    }
+  },
+  "currentVerifiedCheckpoint": {
+    "implementationRevision": "6f5ee2501a183ad4a6f405e898ef3da18965b3d4",
+    "documentationRevision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
+    "mainCi": {
+      "number": 1522,
+      "runId": 48582839499,
+      "passedJobs": 16,
+      "requiredJobs": 16
+    },
+    "documentationCi": {
+      "number": 1523,
+      "runId": 48583062452,
+      "passedJobs": 15,
+      "requiredJobs": 15
+    },
+    "historicalAssessmentRevision": "545779ab9e494427adb84fa7583c8283f053bf1e",
+    "historicalResidualRegisterRevision": "024be22378f92457c3c9f7d069fb647c79be85c3",
+    "phase1EstimatedPercent": 98,
+    "independentAcceptance": "pending",
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false,
+    "documentationReorganization": {
+      "status": "first-stage-pending-ci",
+      "historicalRevision": "f7b8938ac871d73217bc0e67dfe0c9da0bc4325a",
+      "scope": [
+        "README.md",
+        "doc/index.html",
+        "doc/roadmap.html",
+        "doc/phase-1-readiness.html"
       ]
     }
   }

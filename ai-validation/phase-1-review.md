@@ -1,10 +1,16 @@
 # CryptoBridge — Phase 1 external AI evaluation brief
 
-Candidate implementation revision: `5732df9ec46dab6f96f3d5e0d65b29b39e39aaed`.
+Historical candidate implementation revision: `5732df9ec46dab6f96f3d5e0d65b29b39e39aaed`.
 
 This is a proposed external AI evaluation, not a professional security audit. Read `instrucao/AGENTS.md`, `README.md`, `doc/phase-1-readiness.html`, `doc/roadmap.html`, and the original Claude and Codex assessments and evidence under `reviews/`. Review the candidate register in `reviews/phase-1-dispositions.json`. Do not treat the proposed dispositions as accepted.
 
-## Revision and evidence
+## Current verified evidence
+
+Main CI #1522 passed all 16 jobs at 6f5ee2501a183ad4a6f405e898ef3da18965b3d4, including private preview packaging. The Linux Toolkit and Runtime SHA-512 integrity values match the four Windows/macOS results from CI #1521 at the same revision. Node 24 passed 705 tests; Node 22 passed 702 with three skips on each tested operating system. Installed files matched the Toolkit (113 files), Runtime (14 files) and pinned TypeScript (130 files) archives. CI #1523 passed all 15 required jobs for the documentation consolidation f7b8938ac871d73217bc0e67dfe0c9da0bc4325a, which was integrated by fast-forward. N-03 is validated within this matrix, not universally reproducible or independently accepted.
+
+Before external evaluation, complete the remaining P1 remediation and verify the exact checkout. This section does not grant acceptance.
+
+## Historical candidate evidence
 
 CI #1510 (run 48460205575) passed all sixteen jobs, including private packaging and 87 installed MCP SDK checks. Runtime retained 16989 archive bytes, 51292 unpacked bytes, fourteen files, zero external dependencies and median import time 9.232741 ms. CI #1511 (run 48460383198) passed all fifteen applicable jobs: Node 24 passed 696 tests, Node 22 passed 693 with three skips and zero failures. The installed Toolkit (113 files, 1968334 bytes) and TypeScript (130 files, 22867703 bytes) matched their respective archives; Toolkit SHA-256 de1111f7e60af588c968761e0e3e413c773b69f83f1e276abefc48cebcbb9f81. The installed MCP reference passed 87 checks. Original Discovery replay remains 63 PASS, 2 PARTIAL, 6 FAIL; adapted CLI/Bridge comparisons passed 23/23 in both modes. Revision 5732df9ec46dab6f96f3d5e0d65b29b39e39aaed was integrated without force. Main CI #1512 (run 48460697888) requires separate verification, including the Runtime installed-file gate.
 
