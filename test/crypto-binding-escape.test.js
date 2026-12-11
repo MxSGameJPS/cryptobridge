@@ -10,6 +10,7 @@ import { scan } from '../packages/scanner/index.js';
 
 const fixtures = new URL('../reviews/claude-opus-fase1-r3-evidence/fixtures/esc/', import.meta.url);
 const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+const policyPath = fileURLToPath(new URL('../policies/example.json', import.meta.url));
 
 test('R3-01 original escaped handles are explicit incomplete coverage, not invented calls', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
@@ -19,7 +20,7 @@ test('R3-01 original escaped handles are explicit incomplete coverage, not inven
       await t.test('e' + i, async () => {
         const source = await readFile(new URL('e' + i + '/a.mjs', fixtures), 'utf8');
         await writeFile(join(root, 'source.mjs'), source);
-        const run = spawnSync(process.execPath, [cli, 'check', root, '--strict'], {
+        const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, '--strict'], {
           encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
         });
         assert.ifError(run.error);
@@ -63,6 +64,34 @@ test('R3-01 retains resolved operations in mixed files and marks the Web Crypto 
     await writeFile(join(root, 'webcrypto.js'), bridge);
     const report = await scan(root);
     assert.deepEqual(report.semanticSkipped, [{ file: 'webcrypto.js', reason: 'crypto-binding-escape' }]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('R3-01 gate preserves definite policy blocks and escaped coverage in both modes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-gate-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{"name":"escape-gate","version":"1.0.0","private":true}');
+    for (const [source, status, outcome] of [
+      ["import * as c from 'node:crypto'; consume(c);", 2, 'inconclusive'],
+      ["import * as c from 'node:crypto'; c.createHash('md5'); consume(c);", 1, 'blocked']
+    ]) {
+      await writeFile(join(root, 'source.mjs'), source);
+      for (const mode of ['strict', 'investigative']) {
+        const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, '--' + mode], {
+          encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
+        });
+        assert.ifError(run.error);
+        assert.equal(run.status, status, run.stderr || run.stdout);
+        const report = JSON.parse(run.stdout);
+        assert.equal(report.check.mode, mode);
+        assert.equal(report.check.outcome, outcome);
+        assert.equal(report.check.incomplete, true);
+        assert.ok(report.semanticSkipped.some(item => item.reason === 'crypto-binding-escape'));
+        assert.deepEqual(report.operations.map(item => item.algorithm), status === 1 ? ['MD5'] : []);
+      }
+    }
   } finally {
     await rm(root, { recursive: true, force: true });
   }
