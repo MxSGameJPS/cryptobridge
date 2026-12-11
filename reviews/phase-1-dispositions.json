@@ -2717,12 +2717,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "0d4f207ca49839e656d3e63624459f4492438533",
-      "ci": 1559,
-      "runId": 48686656392,
+      "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "ci": 1564,
+      "runId": 48694170855,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "5f18ecf0c575b4fe24fec9020496ddfe637ce979659374a0e133d109a763e2b6",
+      "toolkitSha256": "621348e69054f67935dcaf4afb87cd4c35fd5a4014959e1ec83fbd588901fea0",
       "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
       "runtime": {
         "archiveBytes": 13269,
@@ -2732,9 +2732,9 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 187541,
-        "unpackedBytes": 745590,
-        "packageFiles": 120
+        "archiveBytes": 189857,
+        "unpackedBytes": 752431,
+        "packageFiles": 121
       }
     },
     "latestDocumentationValidation": {
@@ -3130,24 +3130,95 @@
       }
     },
     "previousMainPreview": {
-      "revision": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
-      "ci": 1553,
-      "runId": 48633389387,
+      "revision": "0d4f207ca49839e656d3e63624459f4492438533",
+      "ci": 1559,
+      "runId": 48686656392,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "225f4788a647204ca256c0e6ade6b4ef5e07524bbad6dbf3eda48d45059f0c2c",
-      "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
+      "toolkitSha256": "5f18ecf0c575b4fe24fec9020496ddfe637ce979659374a0e133d109a763e2b6",
+      "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
       "runtime": {
-        "archiveBytes": 12494,
-        "unpackedBytes": 37570,
+        "archiveBytes": 13269,
+        "unpackedBytes": 39895,
+        "installedBytes": 40361,
         "packageFiles": 14,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 184730,
-        "unpackedBytes": 734212,
+        "archiveBytes": 187541,
+        "unpackedBytes": 745590,
         "packageFiles": 120
       }
+    }
+  },
+  "thirdClaudeReview": {
+    "reviewedRevision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
+    "reviewRecordRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+    "reviewCi": {
+      "number": 1563,
+      "runId": 48690332490,
+      "passedJobs": 16,
+      "requiredJobs": 16
+    },
+    "verdict": "conditional-technical-approval",
+    "phase1EstimatedPercent": 97,
+    "previousEstimate": 98,
+    "publicationAuthorized": false,
+    "phase2Authorized": false,
+    "independentAcceptance": "pending",
+    "maintainerAcceptance": "pending",
+    "findings": [
+      {
+        "id": "R3-01",
+        "priority": "P1",
+        "status": "candidate-awaits-ci",
+        "scope": "Recognized native and Web Crypto handle escape marks incomplete semantic coverage; no fabricated call. Original fixtures e1-e11 retained. General data flow is not inferred."
+      },
+      {
+        "id": "R3-03",
+        "priority": "P1",
+        "status": "partial",
+        "scope": "Latest packaging evidence refreshed; historical assessment and current register reconciliation remains pending."
+      },
+      {
+        "id": "R3-02",
+        "priority": "P2",
+        "status": "open"
+      },
+      {
+        "id": "R3-04",
+        "priority": "P3",
+        "status": "maintainer-decision"
+      },
+      {
+        "id": "R3-05",
+        "status": "inherent-limitation"
+      },
+      {
+        "id": "R3-06",
+        "status": "inherent-limitation"
+      },
+      {
+        "id": "R3-07",
+        "status": "optional"
+      },
+      {
+        "id": "R3-08",
+        "status": "optional"
+      },
+      {
+        "id": "R3-09",
+        "status": "optional"
+      },
+      {
+        "id": "R3-10",
+        "status": "optional"
+      }
+    ],
+    "privateReporting": {
+      "finding": "N-07",
+      "status": "reported-disabled-by-third-review",
+      "currentOperatorConfirmation": "pending"
     }
   }
 }

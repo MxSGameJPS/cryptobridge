@@ -253,8 +253,10 @@ async function scanInternal(root, options, authorizedScope) {
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
       for (const operation of semantic.operations) operations.push(operation);
-      if (semantic.status === 'parsed') coverage.filesParsed++;
-      else semanticSkipped.push({ file, reason: semantic.status });
+      if (semantic.status === 'parsed') {
+        coverage.filesParsed++;
+        if (semantic.escapedCryptoBinding) semanticSkipped.push({ file, reason: 'crypto-binding-escape' });
+      } else semanticSkipped.push({ file, reason: semantic.status });
     } catch {
       semanticSkipped.push({ file, reason: 'analysis-error' });
     }

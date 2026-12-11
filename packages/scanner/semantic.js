@@ -12,6 +12,7 @@ export { createSourceResolver };
 import { nativeRsaPadding, nativeDsaParameters } from './native-key-parameters.js';
 import { requireModule, importBinding, memberAccess, unbound, cryptoBinding, dynamicModule, memberBinding, normalizeBinding } from './module-binding.js';
 import { algorithmEvidence } from './algorithm-evidence.js';
+import { hasEscapedCryptoBinding } from './crypto-binding-escape.js';
 import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKeyExpression } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 
@@ -40,6 +41,7 @@ function safeReceiverReferences(context, symbol, state = { seen: new Set(), rema
     let depth = 0;
     while (memberAccess(use.parent)?.receiver === use) {
       if (++depth > 8) return false;
+      if (['bind', 'call', 'apply'].includes(memberAccess(use.parent).name)) return false;
       use = use.parent;
     }
     const parent = use.parent;
@@ -1547,12 +1549,20 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const { parsed, checker } = context;
   const operations = [];
   const closedCandidates = [];
+  let escapedCryptoBinding = false;
+  const safeAlias = declaration => constVariable(declaration) && (ts.isIdentifier(declaration.name)
+    ? safeReceiverReferences(context, checker.getSymbolAtLocation(declaration.name))
+    : ts.isObjectBindingPattern(declaration.name) && declaration.name.elements.every(element =>
+      !element.initializer && !element.dotDotDotToken && ts.isIdentifier(element.name) &&
+      ((element.propertyName ?? element.name).text === 'constants' ||
+        safeReceiverReferences(context, checker.getSymbolAtLocation(element.name)))));
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {
     const node = pending.pop();
     if (++visited > 100000) return { operations, status: 'node-limit' };
     if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
+    if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
     if (ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);
       const operation = binding && argumentsFor(context, binding, node.arguments);
@@ -1619,5 +1629,6 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   }
   if (lookup?.expired?.()) return { operations, status: 'time-limit' };
   if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
-  return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed' };
+  return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
+    ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}) };
 }

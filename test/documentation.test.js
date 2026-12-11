@@ -233,7 +233,9 @@ test('second review reconciliation retains every finding and references original
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
   assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1559);
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1564);
+  assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
+  assert.equal(report.thirdClaudeReview.findings.find(f => f.id === 'R3-01').status, 'candidate-awaits-ci');
   assert.equal(report.findings.filter(f => f.status === 'bounded').length, 11);
   assert.equal(report.findings.filter(f => f.status === 'partial').length, 12);
   assert.ok(source.get('roadmap.html').includes('research.html#second-claude-dispositions'));
