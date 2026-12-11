@@ -113,6 +113,7 @@ try {
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
     const explained = operations.filter(item => item.algorithm === null && item.closedWrapperCaller);
     const unresolved = operations.filter(item => !item.closedWrapperCaller && (item.algorithm === null || item.status === 'unknown'));
+    const unresolvedParameters = operations.filter(item => item.parameterAssessment?.status === 'unknown').length;
     const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
     const advisoryComments = lexicalOnly.filter(item => item.context === 'comment' &&
       ['source', 'test', 'declaration'].includes(item.fileRole));
@@ -148,6 +149,7 @@ try {
           incomplete,
           scopeLimited,
           unresolvedOperations: unresolved.length,
+          ...(active.parameterRules?.length ? { unresolvedParameters } : {}),
           explainedWrapperBodies: explained.length,
           lexicalOnlyFindings: lexicalOnly.length,
           advisoryCommentFindings: advisoryComments.length,
@@ -157,7 +159,7 @@ try {
             item.reason === 'infrastructure' && item.path.includes('/')).length,
           lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
           outcome: blocked.length ? 'blocked'
-            : incomplete || possibleBlocked.length || (strict && (unresolved.length || gateLexical))
+            : incomplete || possibleBlocked.length || unresolvedParameters || (strict && (unresolved.length || gateLexical))
               ? 'inconclusive' : 'no-violation-detected'
         }
       } : {}),

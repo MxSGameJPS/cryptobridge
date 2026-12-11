@@ -23,11 +23,16 @@ function validReport(report) {
         item.possibleAlgorithms.length <= 64 && item.possibleAlgorithms.every(label)));
 }
 
-function evidence(item) {
-  const configuredHash = staticParameterEvidence(item)?.configuredHash;
+function evidence(item, parameterPolicy = false) {
+  const parameters = staticParameterEvidence(item);
+  const configuredHash = parameters?.configuredHash;
   return { file: item.file, line: item.line, column: item.column, algorithm: item.algorithm,
     confidence: item.confidence, purpose: item.purpose, context: item.context, fileRole: item.fileRole,
-    ...(configuredHash ? { library: item.library, method: item.method, parameters: { configuredHash } } : {}),
+    ...(parameterPolicy && item.confidence === 'static-call' ? {
+      library: item.library, method: item.method,
+      ...(item.algorithmRole === 'allowlist' ? { algorithmRole: 'allowlist' } : {}),
+      ...(parameters ? { parameters } : {})
+    } : configuredHash ? { library: item.library, method: item.method, parameters: { configuredHash } } : {}),
     ...(Object.hasOwn(item, 'algorithmColumn') ? {
       algorithmColumn: Number.isSafeInteger(item.algorithmColumn) && item.algorithmColumn > 0 ? item.algorithmColumn : null
     } : {}),
@@ -43,12 +48,12 @@ function evidence(item) {
 export function summarizePolicyCheck(report, activePolicy = policy) {
   try {
     if (!validReport(report)) return unavailable();
-    const operations = evaluate(report.operations.map(evidence), activePolicy);
+    const operations = evaluate(report.operations.map(item => evidence(item, Boolean(activePolicy.parameterRules?.length))), activePolicy);
     const blocked = blockedOperations(operations).length;
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked')).length;
     const unresolved = operations.filter(item => item.algorithm === null || item.status === 'unknown').length;
-    const lexicalOnly = unmatchedLexicalFindings(report.findings.map(evidence), operations).length;
+    const lexicalOnly = unmatchedLexicalFindings(report.findings.map(item => evidence(item)), operations).length;
     const coverage = coverageEvidence(report);
     const coverageMetadataMissing = !Array.isArray(report.unsupportedFiles) ||
       !Array.isArray(report.scopeExclusions) || !Array.isArray(report.skipped) ||

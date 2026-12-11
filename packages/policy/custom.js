@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readSource } from '../core/read-source.js';
 import { policy } from './index.js';
+import { parseParameterRules } from './parameters.js';
 
 const allowed = new Set(['review', 'verify-context', 'blocked']);
 const risks = new Set(['high', 'elevated', 'context-dependent', 'unknown']);
@@ -59,7 +60,7 @@ export function parsePolicySource(source) {
   const input = JSON.parse(source);
   rejectDuplicateProperties(source);
   if (!input || Array.isArray(input) || typeof input !== 'object' ||
-      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families'].includes(key)) ||
+      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families', 'parameterRules'].includes(key)) ||
       typeof input.version !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(input.version) ||
       !input.statuses || Array.isArray(input.statuses) || typeof input.statuses !== 'object') {
     throw new Error('Invalid policy document');
@@ -108,7 +109,8 @@ export function parsePolicySource(source) {
     sha256: createHash('sha256').update(source).digest('hex'),
     statuses,
     risks: Object.freeze({ ...policy.risks, ...input.risks }),
-    rules: Object.freeze([...rules.values()])
+    rules: Object.freeze([...rules.values()]),
+    ...(Object.hasOwn(input, 'parameterRules') ? { parameterRules: parseParameterRules(input.parameterRules) } : {})
   });
 }
 

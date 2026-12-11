@@ -3628,6 +3628,12 @@
         "evaluation": {
           "status": "design-reviewed-no-policy-change",
           "scope": "Existing versioned family and purpose rules do not enforce key-size or padding thresholds. An optional separately versioned policy may use confirmed static parameter evidence only; unknown or unsupported parameters cannot establish compliance. Existing policies, precedence and exit contracts remain unchanged. Maintainer decision and implementation validation pending."
+        },
+        "candidate": {
+          "status": "awaits-ci",
+          "baseRevision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
+          "scope": "Opt-in versioned parameterRules; RSA/DSA generation modulus thresholds and native RSA encryption/decryption padding allowlist. Unknown evidence inconclusive in both CLI check modes; definite blocks take precedence. Existing policy documents unchanged. No runtime verification or general key provenance.",
+          "independentAcceptance": "pending"
         }
       },
       {

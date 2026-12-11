@@ -1,4 +1,5 @@
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
+import { assessParameters } from './parameters.js';
 
 export const policy = Object.freeze({
   version: '0.6.1',
@@ -57,9 +58,11 @@ function assessment(algorithm, finding, activePolicy) {
 
 export function evaluate(findings, activePolicy = policy) {
   return findings.map(finding => {
-    const { status, risk, policyContext, possibleAlgorithmStatuses, configuredHashAssessment, ...evidence } = finding;
+    const { status, risk, policyContext, possibleAlgorithmStatuses, configuredHashAssessment, parameterAssessment, ...evidence } = finding;
     const primary = assessment(evidence.algorithm, evidence, activePolicy);
-    const configuredHash = staticParameterEvidence(evidence)?.configuredHash;
+    const parameters = staticParameterEvidence(evidence);
+    const configuredHash = parameters?.configuredHash;
+    const assessedParameters = assessParameters(evidence, activePolicy.parameterRules, parameters);
     const hashAssessment = configuredHash
       ? { algorithm: configuredHash, ...assessment(configuredHash, evidence, activePolicy) } : undefined;
     return {
@@ -68,6 +71,12 @@ export function evaluate(findings, activePolicy = policy) {
       ...(hashAssessment ? {
         configuredHashAssessment: hashAssessment,
         ...(hashAssessment.status === 'blocked' ? { status: 'blocked' } : {})
+      } : {}),
+      ...(assessedParameters ? {
+        parameterAssessment: assessedParameters,
+        ...(assessedParameters.status === 'blocked' ? { status: 'blocked' } :
+          assessedParameters.status === 'unknown' && primary.status !== 'blocked' && hashAssessment?.status !== 'blocked'
+            ? { status: 'unknown' } : {})
       } : {}),
       ...(evidence.algorithm === null && Array.isArray(evidence.possibleAlgorithms) ? {
         possibleAlgorithmStatuses: evidence.possibleAlgorithms.map(algorithm => ({
