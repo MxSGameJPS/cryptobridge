@@ -2717,12 +2717,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
-      "ci": 1570,
-      "runId": 48698833702,
+      "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
+      "ci": 1573,
+      "runId": 48699536166,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "4a13d95926380c3736fe1f337683b46e0a9a68ded99919efaec988a4c07683f5",
+      "toolkitSha256": "1c21ee0624938197a5ff267032a5c2c1a3f531d71a2b96ca83fe85459b910bfd",
       "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
         "archiveBytes": 13305,
@@ -2732,8 +2732,8 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 193739,
-        "unpackedBytes": 765346,
+        "archiveBytes": 194422,
+        "unpackedBytes": 767522,
         "packageFiles": 122
       },
       "installedFileEqualityVerified": true,
@@ -3137,25 +3137,27 @@
       }
     },
     "previousMainPreview": {
-      "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
-      "ci": 1564,
-      "runId": 48694170855,
+      "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
+      "ci": 1570,
+      "runId": 48698833702,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "621348e69054f67935dcaf4afb87cd4c35fd5a4014959e1ec83fbd588901fea0",
-      "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
+      "toolkitSha256": "4a13d95926380c3736fe1f337683b46e0a9a68ded99919efaec988a4c07683f5",
+      "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
-        "archiveBytes": 13269,
-        "unpackedBytes": 39895,
-        "installedBytes": 40361,
+        "archiveBytes": 13305,
+        "unpackedBytes": 39959,
+        "installedBytes": 40425,
         "packageFiles": 14,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 189857,
-        "unpackedBytes": 752431,
-        "packageFiles": 121
-      }
+        "archiveBytes": 193739,
+        "unpackedBytes": 765346,
+        "packageFiles": 122
+      },
+      "installedFileEqualityVerified": true,
+      "independentSignatureVerified": false
     },
     "previousMainPreviews": [
       {
@@ -3199,6 +3201,29 @@
           "unpackedBytes": 752431,
           "packageFiles": 121
         }
+      },
+      {
+        "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
+        "ci": 1570,
+        "runId": 48698833702,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "toolkitSha256": "4a13d95926380c3736fe1f337683b46e0a9a68ded99919efaec988a4c07683f5",
+        "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+        "runtime": {
+          "archiveBytes": 13305,
+          "unpackedBytes": 39959,
+          "installedBytes": 40425,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 193739,
+          "unpackedBytes": 765346,
+          "packageFiles": 122
+        },
+        "installedFileEqualityVerified": true,
+        "independentSignatureVerified": false
       }
     ]
   },
@@ -3387,10 +3412,35 @@
           "mainPreview": {
             "number": 1573,
             "runId": 48699536166,
-            "status": "pending"
+            "status": "passed",
+            "passedJobs": 16,
+            "requiredJobs": 16,
+            "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f"
           }
         },
-        "secondCandidateScope": "Recover only single returned Web Crypto operations in a non-exported top-level local function with one direct top-level invocation, direct unshadowed global subtle argument, bounded simple parameters and no other references to the receiver. Preserve escape markers, reject ambiguous receiver provenance and keep unknown algorithms null. e1 is expected to become a definite SHA-1 policy block. General parameter flows and Bridge self-inventory remain open."
+        "secondCandidateScope": "Recover only single returned Web Crypto operations in a non-exported top-level local function with one direct top-level invocation, direct unshadowed global subtle argument, bounded simple parameters and no other references to the receiver. Preserve escape markers, reject ambiguous receiver provenance and keep unknown algorithms null. e1 is expected to become a definite SHA-1 policy block. General parameter flows and Bridge self-inventory remain open.",
+        "secondStageFailedValidation": {
+          "number": 1575,
+          "runId": 48699916549,
+          "revision": "a1c8dbf39dfbe7a13dfe451f58d1f528f77c9b41",
+          "passedJobs": 9,
+          "failedJobs": 6,
+          "requiredJobs": 15,
+          "packagePreview": "skipped",
+          "node24": {
+            "tests": 752,
+            "passed": 751,
+            "failed": 1,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 752,
+            "passed": 748,
+            "failed": 1,
+            "skipped": 3
+          },
+          "cause": "The negative receiver test exposed false SHA-256 attribution with const globalThis = fake in all six platform/Node combinations. Positive parameter fixture passed. Shared unbound resolution now rejects globalThis in any source with a syntactic declaration of that name; this conservative boundary can omit valid calls in unrelated scopes. Original test retained; fresh CI required."
+        }
       },
       {
         "id": "R3-04",

@@ -236,7 +236,7 @@ test('second review reconciliation retains every finding and references original
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
   assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1570);
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1573);
   assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
   const escape = report.thirdClaudeReview.findings.find(f => f.id === 'R3-01');
   assert.equal(escape.status, 'validated-and-integrated');
@@ -249,6 +249,11 @@ test('second review reconciliation retains every finding and references original
   assert.equal(recovery.status, 'second-candidate-awaits-ci');
   assert.equal(recovery.firstStageValidation.passedJobs, recovery.firstStageValidation.requiredJobs);
   assert.equal(recovery.firstStageValidation.e4Exit, 1);
+  assert.equal(recovery.firstStageValidation.mainPreview.status, 'passed');
+  assert.equal(recovery.secondStageFailedValidation.passedJobs + recovery.secondStageFailedValidation.failedJobs,
+    recovery.secondStageFailedValidation.requiredJobs);
+  assert.equal(recovery.secondStageFailedValidation.packagePreview, 'skipped');
+  assert.ok(source.get('roadmap.html').includes('/actions/runs/' + recovery.secondStageFailedValidation.runId));
   assert.ok(source.get('roadmap.html').includes('/actions/runs/' + recovery.firstStageValidation.runId));
   assert.equal(escape.failedValidation.passedJobs + escape.failedValidation.failedJobs, escape.failedValidation.requiredJobs);
   assert.equal(escape.failedValidation.packagePreview, 'skipped');

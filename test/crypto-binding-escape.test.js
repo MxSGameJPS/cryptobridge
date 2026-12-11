@@ -162,3 +162,28 @@ test('R3-02 parameter receiver rejects open functions and ambiguous provenance',
     assert.deepEqual(report.operations, [], source);
   }
 });
+
+test('R3-02 synthetic globalThis symbol never overrides a local declaration', () => {
+  for (const prefix of [
+    "const globalThis = fake;",
+    "const { globalThis } = fake;",
+    "const { value: globalThis } = fake;",
+    "export {}; const globalThis = fake;",
+    "import globalThis from 'fake';",
+    "function scope(globalThis) {}"
+  ]) {
+    for (const tail of [
+      "globalThis.crypto.subtle.digest('SHA-256', data);",
+      "const s = globalThis.crypto?.subtle; s.digest('SHA-256', data);",
+      "async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);"
+    ]) {
+      const source = prefix + tail;
+      const report = analyzeSource('fixture.mjs', source);
+      assert.equal(report.status, 'parsed', source);
+      assert.deepEqual(report.operations, [], source);
+    }
+  }
+  const native = analyzeSource('fixture.mjs', "globalThis.crypto.subtle.digest('SHA-256', data);");
+  assert.deepEqual(native.operations.map(item => [item.library, item.method, item.algorithm]),
+    [['webcrypto', 'digest', 'SHA-256']]);
+});

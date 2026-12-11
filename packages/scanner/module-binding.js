@@ -57,9 +57,39 @@ export function memberAccess(expression) {
   }
 }
 
+const globalThisDeclarations = new WeakMap();
+
+function hasGlobalThisDeclaration(source) {
+  if (globalThisDeclarations.has(source)) return globalThisDeclarations.get(source);
+  const pending = [source];
+  let visited = 0;
+  let found = false;
+  while (pending.length) {
+    const node = pending.pop();
+    if (++visited > 100000) { found = true; break; }
+    const parent = node.parent;
+    if (ts.isIdentifier(node) && node.text === 'globalThis' && parent?.name === node &&
+        (ts.isVariableDeclaration(parent) || ts.isBindingElement(parent) || ts.isParameter(parent) ||
+         ts.isFunctionDeclaration(parent) || ts.isFunctionExpression(parent) ||
+         ts.isClassDeclaration(parent) || ts.isClassExpression(parent) ||
+         ts.isImportClause(parent) || ts.isImportSpecifier(parent) || ts.isNamespaceImport(parent) ||
+         ts.isImportEqualsDeclaration(parent) || ts.isEnumDeclaration(parent) || ts.isModuleDeclaration(parent))) {
+      found = true;
+      break;
+    }
+    ts.forEachChild(node, child => { pending.push(child); });
+  }
+  globalThisDeclarations.set(source, found);
+  return found;
+}
+
 export function unbound(checker, expression, names) {
-  return ts.isIdentifier(expression) && names.includes(expression.text) &&
-    !checker.getSymbolAtLocation(expression)?.declarations?.length;
+  if (!ts.isIdentifier(expression) || !names.includes(expression.text) ||
+      checker.getSymbolAtLocation(expression)?.declarations?.length) return false;
+  // EN: TypeScript may expose a synthetic globalThis symbol without local declarations.
+  // ES: TypeScript puede exponer un símbolo globalThis sintético sin declaraciones locales.
+  // PT: TypeScript pode expor um símbolo globalThis sintético sem declarações locais.
+  return expression.text !== 'globalThis' || !hasGlobalThisDeclaration(expression.getSourceFile());
 }
 
 export function cryptoBinding(binding) {
