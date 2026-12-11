@@ -171,10 +171,8 @@ jobs:
           path: ${{ runner.temp }}/bun-conflict-reference.json
           if-no-files-found: error
           retention-days: 14
-      - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
-      - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
-      - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
-      - run: node packages/cli/index.js plan . > "$RUNNER_TEMP/cryptobridge-plan.json"
+      - name: Self-inventory escape coverage and downstream contracts
+        run: node scripts/self-inventory-gate.js "$RUNNER_TEMP"
       - if: matrix.node == 24
         name: Discovery resource regressions
         shell: bash

@@ -3234,6 +3234,32 @@
             "failedCheck": "CX-006:toolkit"
           },
           "cause": "README relative link to reviews/claude-opus-fase1-r3.md lies outside package.json files; source review exists. Pinned absolute link replaces relative destination; historical replay unchanged."
+        },
+        "fourthFailedValidation": {
+          "number": 1568,
+          "runId": 48697761345,
+          "revision": "dc9f10d0225bcb0ed87b1952cd95ed03ea749b02",
+          "passedJobs": 13,
+          "failedJobs": 2,
+          "requiredJobs": 15,
+          "packagePreview": "skipped",
+          "node24": {
+            "tests": 747,
+            "passed": 747,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 747,
+            "passed": 744,
+            "failed": 0,
+            "skipped": 3
+          },
+          "codexReplay": {
+            "passed": 41,
+            "failed": 0
+          },
+          "cause": "Both Linux jobs stopped at the full repository scan with exit 2. The run did not print the resulting coverage records, so the exact cause set was not independently observed. The candidate CI gate checks explicit escape evidence, requires the known bridge marker, rejects other incomplete-coverage causes, and verifies CBOM and migration preserve incompleteness. The CLI contract is unchanged."
         }
       },
       {

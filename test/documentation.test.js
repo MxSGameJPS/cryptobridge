@@ -248,6 +248,10 @@ test('second review reconciliation retains every finding and references original
   assert.equal(escape.thirdFailedValidation.passedJobs + escape.thirdFailedValidation.failedJobs, escape.thirdFailedValidation.requiredJobs);
   assert.equal(escape.thirdFailedValidation.packagePreview, 'skipped');
   assert.equal(escape.thirdFailedValidation.codexReplay.failedCheck, 'CX-006:toolkit');
+  assert.equal(escape.fourthFailedValidation.passedJobs + escape.fourthFailedValidation.failedJobs, escape.fourthFailedValidation.requiredJobs);
+  assert.equal(escape.fourthFailedValidation.packagePreview, 'skipped');
+  assert.equal(escape.fourthFailedValidation.codexReplay.passed, 41);
+  assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.fourthFailedValidation.runId));
   assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.thirdFailedValidation.runId));
   const readme = await readFile(resolve(root, 'README.md'), 'utf8');
   assert.ok(readme.includes('/blob/' + report.thirdClaudeReview.reviewRecordRevision + '/reviews/claude-opus-fase1-r3.md'));
