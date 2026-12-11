@@ -24,16 +24,14 @@ test('R3-01 original escape fixtures remain inconclusive or definitively blocked
           encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
         });
         assert.ifError(run.error);
-        // EN: R3-02 recovers the actual blocked digest in e4; the other R3-01 outcomes remain unchanged.
-        // ES: R3-02 recupera el resumen bloqueado real en e4; los demás resultados R3-01 no cambian.
-        // PT: R3-02 recupera o digest bloqueado real em e4; os demais resultados R3-01 não mudam.
-        assert.equal(run.status, i === 4 ? 1 : 2, run.stderr || run.stdout);
+        const recoveredDigest = i === 1 || i === 4;
+        assert.equal(run.status, recoveredDigest ? 1 : 2, run.stderr || run.stdout);
         const report = JSON.parse(run.stdout);
-        assert.equal(report.check.outcome, i === 4 ? 'blocked' : 'inconclusive');
+        assert.equal(report.check.outcome, recoveredDigest ? 'blocked' : 'inconclusive');
         const escaped = report.semanticSkipped.some(item => item.reason === 'crypto-binding-escape');
         assert.equal(escaped, i !== 10);
-        if (i <= 9 && i !== 4) assert.deepEqual(report.operations, []);
-        if (i === 4) {
+        if (i <= 9 && !recoveredDigest) assert.deepEqual(report.operations, []);
+        if (recoveredDigest) {
           assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm]),
             [['webcrypto', 'digest', 'SHA-1']]);
           assert.equal(report.check.incomplete, true);
@@ -126,6 +124,38 @@ test('R3-02 optional alias refuses mutable, escaped and shadowed receivers', () 
     "const s = globalThis.crypto?.subtle; s.digest = replacement; s.digest('SHA-256', data);",
     "function f(globalThis) { const s = globalThis.crypto?.subtle; s.digest('SHA-256', data); }",
     "const crypto = { subtle: fake }; const s = crypto?.subtle; s.digest('SHA-256', data);"
+  ]) {
+    const report = analyzeSource('fixture.mjs', source);
+    assert.equal(report.status, 'parsed', source);
+    assert.deepEqual(report.operations, [], source);
+  }
+});
+
+test('R3-02 closed local parameter receiver recovers original Web Crypto generation', async () => {
+  const source = await readFile(new URL('../wcr-param/a.mjs', fixtures), 'utf8');
+  const report = analyzeSource('fixture.mjs', source);
+  assert.equal(report.status, 'parsed');
+  assert.equal(report.escapedCryptoBinding, true);
+  assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm, item.purpose]),
+    [['webcrypto', 'generateKey', 'P-256', 'key-generation']]);
+  const unknown = analyzeSource('fixture.mjs',
+    "async function make(s, algorithm) { return s.digest(algorithm, data); } await make(globalThis.crypto.subtle, dynamic);");
+  assert.deepEqual(unknown.operations.map(item => [item.method, item.algorithm]), [['digest', null]]);
+  assert.equal(unknown.escapedCryptoBinding, true);
+});
+
+test('R3-02 parameter receiver rejects open functions and ambiguous provenance', () => {
+  for (const source of [
+    "export async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle); await f(fake);",
+    "async function f(s) { return s.digest('SHA-256', data); } const g = f; await f(globalThis.crypto.subtle);",
+    "async function f(s) { s = fake; return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s = fake) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s) { return s.digest('SHA-256', data); } await f(fake.subtle);",
+    "const globalThis = fake; async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s) { return s.digest('SHA-256', data); } async function g() { await f(globalThis.crypto.subtle); }",
+    "async function f(s) { return s.digest('SHA-256', data); } await f(...args);",
+    "async function f(s) { return s.digest('SHA-256', data); } eval(code); await f(globalThis.crypto.subtle);"
   ]) {
     const report = analyzeSource('fixture.mjs', source);
     assert.equal(report.status, 'parsed', source);

@@ -2717,25 +2717,27 @@
       }
     },
     "latestMainPreview": {
-      "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
-      "ci": 1564,
-      "runId": 48694170855,
+      "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
+      "ci": 1570,
+      "runId": 48698833702,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "621348e69054f67935dcaf4afb87cd4c35fd5a4014959e1ec83fbd588901fea0",
-      "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
+      "toolkitSha256": "4a13d95926380c3736fe1f337683b46e0a9a68ded99919efaec988a4c07683f5",
+      "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
-        "archiveBytes": 13269,
-        "unpackedBytes": 39895,
-        "installedBytes": 40361,
+        "archiveBytes": 13305,
+        "unpackedBytes": 39959,
+        "installedBytes": 40425,
         "packageFiles": 14,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 189857,
-        "unpackedBytes": 752431,
-        "packageFiles": 121
-      }
+        "archiveBytes": 193739,
+        "unpackedBytes": 765346,
+        "packageFiles": 122
+      },
+      "installedFileEqualityVerified": true,
+      "independentSignatureVerified": false
     },
     "latestDocumentationValidation": {
       "revision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
@@ -3135,12 +3137,12 @@
       }
     },
     "previousMainPreview": {
-      "revision": "0d4f207ca49839e656d3e63624459f4492438533",
-      "ci": 1559,
-      "runId": 48686656392,
+      "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "ci": 1564,
+      "runId": 48694170855,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "5f18ecf0c575b4fe24fec9020496ddfe637ce979659374a0e133d109a763e2b6",
+      "toolkitSha256": "621348e69054f67935dcaf4afb87cd4c35fd5a4014959e1ec83fbd588901fea0",
       "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
       "runtime": {
         "archiveBytes": 13269,
@@ -3150,11 +3152,55 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 187541,
-        "unpackedBytes": 745590,
-        "packageFiles": 120
+        "archiveBytes": 189857,
+        "unpackedBytes": 752431,
+        "packageFiles": 121
       }
-    }
+    },
+    "previousMainPreviews": [
+      {
+        "revision": "0d4f207ca49839e656d3e63624459f4492438533",
+        "ci": 1559,
+        "runId": 48686656392,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "toolkitSha256": "5f18ecf0c575b4fe24fec9020496ddfe637ce979659374a0e133d109a763e2b6",
+        "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
+        "runtime": {
+          "archiveBytes": 13269,
+          "unpackedBytes": 39895,
+          "installedBytes": 40361,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 187541,
+          "unpackedBytes": 745590,
+          "packageFiles": 120
+        }
+      },
+      {
+        "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+        "ci": 1564,
+        "runId": 48694170855,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "toolkitSha256": "621348e69054f67935dcaf4afb87cd4c35fd5a4014959e1ec83fbd588901fea0",
+        "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
+        "runtime": {
+          "archiveBytes": 13269,
+          "unpackedBytes": 39895,
+          "installedBytes": 40361,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 189857,
+          "unpackedBytes": 752431,
+          "packageFiles": 121
+        }
+      }
+    ]
   },
   "thirdClaudeReview": {
     "reviewedRevision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
@@ -3167,7 +3213,7 @@
     },
     "verdict": "conditional-technical-approval",
     "phase1EstimatedPercent": 98,
-    "previousEstimate": 97,
+    "previousEstimate": 98,
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "independentAcceptance": "pending",
@@ -3295,7 +3341,10 @@
           "mainPreview": {
             "number": 1570,
             "runId": 48698833702,
-            "status": "pending"
+            "status": "passed",
+            "passedJobs": 16,
+            "requiredJobs": 16,
+            "revision": "5867219eb53002f7e12b886bc269c9fe6537d525"
           }
         }
       },
@@ -3308,8 +3357,40 @@
       {
         "id": "R3-02",
         "priority": "P2",
-        "status": "first-candidate-awaits-ci",
-        "scope": "Recover closed constant optional subtle-property aliases on a proven Web Crypto root, preserving the existing safe reference restriction and escape marker. Original wcr-oc and e4 become real static calls; e4 is expected to return exit 1 for SHA-1 under the existing policy, a stronger result than the original R3-01 exit 2. Unknown algorithms remain null. Mutable, escaped and shadowed receivers remain unsupported. Parameter receivers, key provenance, broader optional calls and Bridge operation recovery remain open."
+        "status": "second-candidate-awaits-ci",
+        "scope": "Recover closed constant optional subtle-property aliases on a proven Web Crypto root, preserving the existing safe reference restriction and escape marker. Original wcr-oc and e4 become real static calls; e4 is expected to return exit 1 for SHA-1 under the existing policy, a stronger result than the original R3-01 exit 2. Unknown algorithms remain null. Mutable, escaped and shadowed receivers remain unsupported. Parameter receivers, key provenance, broader optional calls and Bridge operation recovery remain open.",
+        "firstStageValidation": {
+          "number": 1572,
+          "runId": 48699083419,
+          "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "tests": 750,
+            "passed": 750,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 750,
+            "passed": 747,
+            "failed": 0,
+            "skipped": 3
+          },
+          "codexReplay": {
+            "passed": 41,
+            "failed": 0
+          },
+          "integration": "fast-forward verified on main",
+          "e4Exit": 1,
+          "escapeFiles": 20,
+          "mainPreview": {
+            "number": 1573,
+            "runId": 48699536166,
+            "status": "pending"
+          }
+        },
+        "secondCandidateScope": "Recover only single returned Web Crypto operations in a non-exported top-level local function with one direct top-level invocation, direct unshadowed global subtle argument, bounded simple parameters and no other references to the receiver. Preserve escape markers, reject ambiguous receiver provenance and keep unknown algorithms null. e1 is expected to become a definite SHA-1 policy block. General parameter flows and Bridge self-inventory remain open."
       },
       {
         "id": "R3-04",
@@ -3349,18 +3430,18 @@
       "independentVerification": "pending"
     },
     "progressCheckpoint": {
-      "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
-      "runId": 48698429656,
-      "previous": 97,
+      "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
+      "runId": 48699083419,
+      "previous": 98,
       "current": 98,
       "remaining": 2,
-      "delta": 1,
+      "delta": 0,
       "modules": {
         "core": 96,
         "runtime": 98,
         "bridge": 96,
-        "guardian": 95,
-        "discovery": 97,
+        "guardian": 96,
+        "discovery": 98,
         "cbom": 99,
         "migration": 97,
         "laboratory": 93,
@@ -3370,11 +3451,10 @@
         "remediationAcceptance": 96
       },
       "moduleDeltas": {
-        "guardian": 3,
-        "discovery": 1,
-        "remediationAcceptance": 1
+        "guardian": 1,
+        "discovery": 1
       },
-      "basis": "Verified R3-01 branch CI and main integration; no credit for the R3-02 candidate."
+      "basis": "Verified optional alias branch CI and main integration; no credit for second R3-02 candidate."
     }
   }
 }

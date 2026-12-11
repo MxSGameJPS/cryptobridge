@@ -13,6 +13,7 @@ import { nativeRsaPadding, nativeDsaParameters } from './native-key-parameters.j
 import { requireModule, importBinding, memberAccess, unbound, cryptoBinding, dynamicModule, memberBinding, normalizeBinding } from './module-binding.js';
 import { algorithmEvidence } from './algorithm-evidence.js';
 import { hasEscapedCryptoBinding } from './crypto-binding-escape.js';
+import { closedWebCryptoParameterBinding } from './webcrypto-receiver.js';
 import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKeyExpression } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 
@@ -189,7 +190,7 @@ function joseBuilderBinding(context, expression) {
 function callee(context, expression) {
   const binding = directBinding(context, expression);
   if (binding?.method) return binding;
-  return joseBuilderBinding(context, expression);
+  return closedWebCryptoParameterBinding(context, expression) ?? joseBuilderBinding(context, expression);
 }
 
 function arrowHelper(context, expression) {
