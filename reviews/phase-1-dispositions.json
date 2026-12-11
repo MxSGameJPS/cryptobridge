@@ -2598,12 +2598,12 @@
     "implementationRevision": "214533832b983b81312daaa8a8473cb08c6730d6",
     "documentationRevision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
     "mainCi": {
-      "revision": "941455bd9ac25820fc028c448b4a282b922652dd",
-      "number": 1589,
-      "runId": 48704044456,
+      "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+      "number": 1593,
+      "runId": 48705435318,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "scope": "Latest verified packaged main revision at checkpoint; later integrated implementation awaits its own package."
+      "scope": "Verified main packaging of the integrated implementation; subsequent documentation candidate is not yet accepted."
     },
     "documentationCi": {
       "revision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
@@ -2717,12 +2717,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "941455bd9ac25820fc028c448b4a282b922652dd",
-      "ci": 1589,
-      "runId": 48704044456,
+      "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+      "ci": 1593,
+      "runId": 48705435318,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "6c2b0e451443a7942e288d4ed5e9d19e91a57b2e4ff9e48dbd886497dc3a064c",
+      "toolkitSha256": "d87ead02e8923e72a0f5bdb2f102687a69c8383954956ad287e553570afcf5d7",
       "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
         "archiveBytes": 13305,
@@ -2732,8 +2732,8 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 202057,
-        "unpackedBytes": 798392,
+        "archiveBytes": 202924,
+        "unpackedBytes": 801337,
         "packageFiles": 126
       },
       "installedFileEqualityVerified": true,
@@ -3337,11 +3337,39 @@
       "mainIntegration": "verified-fast-forward",
       "independentAcceptance": "pending"
     },
-    "pendingMainPreview": {
-      "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
-      "number": 1593,
-      "runId": 48705435318,
-      "status": "pending-verification-at-checkpoint"
+    "previousMainPreview": {
+      "revision": "941455bd9ac25820fc028c448b4a282b922652dd",
+      "ci": 1589,
+      "runId": 48704044456,
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "toolkitSha256": "6c2b0e451443a7942e288d4ed5e9d19e91a57b2e4ff9e48dbd886497dc3a064c",
+      "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+      "runtime": {
+        "archiveBytes": 13305,
+        "unpackedBytes": 39959,
+        "installedBytes": 40425,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      },
+      "toolkit": {
+        "archiveBytes": 202057,
+        "unpackedBytes": 798392,
+        "packageFiles": 126
+      },
+      "installedFileEqualityVerified": true,
+      "independentSignatureVerified": false
+    },
+    "documentationConsolidationFailedValidation": {
+      "revision": "b101de419e7ffbbc185fbba4bdf9400ce270fccf",
+      "number": 1595,
+      "runId": 48705643903,
+      "passedJobs": 9,
+      "failedJobs": 6,
+      "skippedJobs": 1,
+      "requiredJobs": 16,
+      "reason": "Roadmap omitted eight direct CI links required by historical reconciliation assertions.",
+      "independentAcceptance": "pending"
     },
     "reconciliationHistory": {
       "implementationRevision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",

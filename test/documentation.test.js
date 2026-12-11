@@ -236,7 +236,8 @@ test('second review reconciliation retains every finding and references original
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
   assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1589);
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1593);
+  assert.equal(report.currentVerifiedCheckpoint.previousMainPreview.ci, 1589);
   assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
   const escape = report.thirdClaudeReview.findings.find(f => f.id === 'R3-01');
   assert.equal(escape.status, 'validated-and-integrated');
@@ -297,8 +298,11 @@ test('R3-03 separates assessed, integrated and packaged revisions without upgrad
   assert.equal(checkpoint.documentationRevision, checkpoint.documentationCi.revision);
   assert.equal(checkpoint.mainCi.revision, checkpoint.latestMainPreview.revision);
   assert.equal(checkpoint.mainCi.runId, checkpoint.latestMainPreview.runId);
-  assert.equal(checkpoint.pendingMainPreview.revision, checkpoint.implementationRevision);
-  assert.notEqual(checkpoint.latestMainPreview.revision, checkpoint.implementationRevision);
+  assert.equal(checkpoint.latestMainPreview.revision, checkpoint.implementationRevision);
+  assert.notEqual(checkpoint.previousMainPreview.revision, checkpoint.implementationRevision);
+  const failure = checkpoint.documentationConsolidationFailedValidation;
+  assert.equal(failure.passedJobs + failure.failedJobs + failure.skippedJobs, failure.requiredJobs);
+  assert.ok(source.get('roadmap.html').includes('/actions/runs/' + failure.runId));
   assert.notEqual(checkpoint.latestMainPreview.revision, checkpoint.documentationRevision);
   assert.equal(reconciliation.followupValidation.revision, checkpoint.documentationRevision);
   assert.equal(reconciliation.validation.passedJobs, reconciliation.validation.requiredJobs);
