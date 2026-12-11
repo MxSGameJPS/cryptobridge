@@ -236,7 +236,7 @@ test('second review reconciliation retains every finding and references original
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
   assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1580);
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1589);
   assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
   const escape = report.thirdClaudeReview.findings.find(f => f.id === 'R3-01');
   assert.equal(escape.status, 'validated-and-integrated');
@@ -297,13 +297,13 @@ test('R3-03 separates assessed, integrated and packaged revisions without upgrad
   assert.equal(checkpoint.documentationRevision, checkpoint.documentationCi.revision);
   assert.equal(checkpoint.mainCi.revision, checkpoint.latestMainPreview.revision);
   assert.equal(checkpoint.mainCi.runId, checkpoint.latestMainPreview.runId);
-  assert.equal(checkpoint.pendingMainPreview.revision, checkpoint.documentationRevision);
-  assert.equal(checkpoint.latestMainPreview.revision, checkpoint.implementationRevision);
+  assert.equal(checkpoint.pendingMainPreview.revision, checkpoint.implementationRevision);
+  assert.notEqual(checkpoint.latestMainPreview.revision, checkpoint.implementationRevision);
   assert.notEqual(checkpoint.latestMainPreview.revision, checkpoint.documentationRevision);
-  assert.equal(reconciliation.validation.revision, checkpoint.documentationRevision);
+  assert.equal(reconciliation.followupValidation.revision, checkpoint.documentationRevision);
   assert.equal(reconciliation.validation.passedJobs, reconciliation.validation.requiredJobs);
   assert.equal(reconciliation.validation.independentAcceptance, 'pending');
-  assert.equal(recovery.thirdStageValidation.revision, checkpoint.implementationRevision);
+  assert.equal(recovery.thirdStageValidation.revision, checkpoint.reconciliationHistory.implementationRevision);
   assert.equal(recovery.thirdStageValidation.passedJobs, 15);
   assert.deepEqual(recovery.thirdStageValidation.bridgeOperations, ['generateKey', 'importKey', 'sign', 'verify']);
   assert.equal(recovery.thirdStageValidation.independentAcceptance, 'pending');
@@ -316,6 +316,11 @@ test('R3-03 separates assessed, integrated and packaged revisions without upgrad
     for (const digest of [report.packagedAncestor.toolkitSha256, checkpoint.latestMainPreview.toolkitSha256, checkpoint.latestMainPreview.runtimeSha256]) {
       assert.ok(html.includes(digest), name);
     }
+  }
+  for (const id of ['R3-04', 'R3-08', 'R3-10']) {
+    const item = review.findings.find(f => f.id === id);
+    assert.equal(item.validation.passedJobs, item.validation.requiredJobs);
+    assert.equal(item.validation.independentAcceptance, 'pending');
   }
   assert.equal(checkpoint.independentAcceptance, 'pending');
   assert.equal(checkpoint.publicationAuthorized, false);

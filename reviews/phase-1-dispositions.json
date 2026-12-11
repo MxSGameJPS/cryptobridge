@@ -2595,23 +2595,23 @@
     }
   },
   "currentVerifiedCheckpoint": {
-    "implementationRevision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
-    "documentationRevision": "94ff25b311ae51e356f20511e8a1b5eecbf324e2",
+    "implementationRevision": "214533832b983b81312daaa8a8473cb08c6730d6",
+    "documentationRevision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
     "mainCi": {
-      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
-      "number": 1580,
-      "runId": 48702119380,
+      "revision": "941455bd9ac25820fc028c448b4a282b922652dd",
+      "number": 1589,
+      "runId": 48704044456,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "scope": "latest fully verified packaged main revision, distinct from latest integrated implementation"
+      "scope": "Latest verified packaged main revision at checkpoint; later integrated implementation awaits its own package."
     },
     "documentationCi": {
-      "revision": "94ff25b311ae51e356f20511e8a1b5eecbf324e2",
-      "number": 1582,
-      "runId": 48702403470,
+      "revision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
+      "number": 1584,
+      "runId": 48703071220,
       "passedJobs": 15,
       "requiredJobs": 15,
-      "scope": "validated documentation reconciliation and verified fast-forward integration"
+      "attempt": 2
     },
     "historicalAssessmentRevision": "545779ab9e494427adb84fa7583c8283f053bf1e",
     "historicalResidualRegisterRevision": "024be22378f92457c3c9f7d069fb647c79be85c3",
@@ -2717,12 +2717,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
-      "ci": 1580,
-      "runId": 48702119380,
+      "revision": "941455bd9ac25820fc028c448b4a282b922652dd",
+      "ci": 1589,
+      "runId": 48704044456,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "77de31f97466df03cf74d9ff3bcae08e8517760ba94a5e02da56e6cf6c78ca7d",
+      "toolkitSha256": "6c2b0e451443a7942e288d4ed5e9d19e91a57b2e4ff9e48dbd886497dc3a064c",
       "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
         "archiveBytes": 13305,
@@ -2732,17 +2732,17 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 199561,
-        "unpackedBytes": 788080,
-        "packageFiles": 124
+        "archiveBytes": 202057,
+        "unpackedBytes": 798392,
+        "packageFiles": 126
       },
       "installedFileEqualityVerified": true,
       "independentSignatureVerified": false
     },
     "latestDocumentationValidation": {
-      "revision": "94ff25b311ae51e356f20511e8a1b5eecbf324e2",
-      "ci": 1582,
-      "runId": 48702403470,
+      "revision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
+      "ci": 1584,
+      "runId": 48703071220,
       "passedJobs": 15,
       "requiredJobs": 15
     },
@@ -3137,12 +3137,12 @@
       }
     },
     "previousMainPreview": {
-      "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
-      "ci": 1577,
-      "runId": 48700911473,
+      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "ci": 1580,
+      "runId": 48702119380,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "8c9b9f6888b862e4a56e5f3c6d720f286fd82b7473cabad32f5261d8919892f3",
+      "toolkitSha256": "77de31f97466df03cf74d9ff3bcae08e8517760ba94a5e02da56e6cf6c78ca7d",
       "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
         "archiveBytes": 13305,
@@ -3152,9 +3152,9 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 197301,
-        "unpackedBytes": 778454,
-        "packageFiles": 123
+        "archiveBytes": 199561,
+        "unpackedBytes": 788080,
+        "packageFiles": 124
       },
       "installedFileEqualityVerified": true,
       "independentSignatureVerified": false
@@ -3270,6 +3270,29 @@
         },
         "installedFileEqualityVerified": true,
         "independentSignatureVerified": false
+      },
+      {
+        "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+        "ci": 1580,
+        "runId": 48702119380,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "toolkitSha256": "77de31f97466df03cf74d9ff3bcae08e8517760ba94a5e02da56e6cf6c78ca7d",
+        "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+        "runtime": {
+          "archiveBytes": 13305,
+          "unpackedBytes": 39959,
+          "installedBytes": 40425,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 199561,
+          "unpackedBytes": 788080,
+          "packageFiles": 124
+        },
+        "installedFileEqualityVerified": true,
+        "independentSignatureVerified": false
       }
     ],
     "historicalCheckpoint": {
@@ -3296,18 +3319,43 @@
       }
     },
     "implementationValidation": {
-      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
-      "number": 1579,
-      "runId": 48701427206,
+      "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+      "number": 1592,
+      "runId": 48704995228,
       "passedJobs": 15,
       "requiredJobs": 15,
-      "scope": "branch validation followed by verified main integration"
+      "node24": {
+        "passed": 762,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 759,
+        "failed": 0,
+        "skipped": 3
+      },
+      "mainIntegration": "verified-fast-forward",
+      "independentAcceptance": "pending"
     },
     "pendingMainPreview": {
-      "revision": "94ff25b311ae51e356f20511e8a1b5eecbf324e2",
-      "number": 1583,
-      "runId": 48702839160,
-      "status": "in-progress-at-checkpoint"
+      "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+      "number": 1593,
+      "runId": 48705435318,
+      "status": "pending-verification-at-checkpoint"
+    },
+    "reconciliationHistory": {
+      "implementationRevision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "documentationRevision": "94ff25b311ae51e356f20511e8a1b5eecbf324e2",
+      "mainPreview": {
+        "number": 1583,
+        "runId": 48702839160,
+        "status": "success"
+      },
+      "documentationMainPreview": {
+        "number": 1588,
+        "runId": 48703649483,
+        "status": "success"
+      }
     }
   },
   "thirdClaudeReview": {
@@ -3482,6 +3530,20 @@
           "node22Skipped": 3,
           "mainIntegration": "verified-fast-forward",
           "independentAcceptance": "pending"
+        },
+        "followupValidation": {
+          "revision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
+          "number": 1584,
+          "runId": 48703071220,
+          "attempt": 2,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "mainCi": {
+            "number": 1588,
+            "runId": 48703649483,
+            "passedJobs": 16,
+            "requiredJobs": 16
+          }
         }
       },
       {
@@ -3617,20 +3679,20 @@
             "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
             "number": 1580,
             "runId": 48702119380,
-            "status": "in-progress-at-checkpoint"
+            "status": "success"
           }
         }
       },
       {
         "id": "R3-04",
         "priority": "P3",
-        "status": "maintainer-decision",
+        "status": "validated-and-integrated-opt-in",
         "evaluation": {
           "status": "design-reviewed-no-policy-change",
           "scope": "Existing versioned family and purpose rules do not enforce key-size or padding thresholds. An optional separately versioned policy may use confirmed static parameter evidence only; unknown or unsupported parameters cannot establish compliance. Existing policies, precedence and exit contracts remain unchanged. Maintainer decision and implementation validation pending."
         },
         "candidate": {
-          "status": "awaits-ci",
+          "status": "validated-and-integrated",
           "baseRevision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
           "scope": "Opt-in versioned parameterRules; RSA/DSA generation modulus thresholds and native RSA encryption/decryption padding allowlist. Unknown evidence inconclusive in both CLI check modes; definite blocks take precedence. Existing policy documents unchanged. No runtime verification or general key provenance.",
           "independentAcceptance": "pending"
@@ -3643,8 +3705,15 @@
           "passedJobs": 15,
           "requiredJobs": 15,
           "mainIntegration": "verified-fast-forward",
-          "independentAcceptance": "pending"
-        }
+          "independentAcceptance": "pending",
+          "mainCi": {
+            "number": 1589,
+            "runId": 48704044456,
+            "passedJobs": 16,
+            "requiredJobs": 16
+          }
+        },
+        "maintainerAcceptance": "pending"
       },
       {
         "id": "R3-05",
@@ -3656,13 +3725,20 @@
       },
       {
         "id": "R3-07",
-        "status": "optional"
+        "status": "optional",
+        "disposition": {
+          "status": "deferred-maintenance",
+          "constantLines": 138,
+          "operationArgumentsLines": 104,
+          "reason": "Two prior bounded modularization stages were validated. Further extraction is optional maintenance; avoid new semantic changes before external review.",
+          "maintainerAcceptance": "pending"
+        }
       },
       {
         "id": "R3-08",
-        "status": "optional",
+        "status": "validated-and-integrated-bounded",
         "candidate": {
-          "status": "corrected-awaits-ci",
+          "status": "validated-and-integrated",
           "baseRevision": "941455bd9ac25820fc028c448b4a282b922652dd",
           "scope": "Decision assessment reports artifactsVerified false independently of separate byte verification.",
           "independentAcceptance": "pending",
@@ -3676,17 +3752,45 @@
           "failedJobs": 6,
           "requiredJobs": 15,
           "reason": "Packaged Runtime self-inventory regression expected the previous exact migration assessment shape; new operation-budget test passed. Candidate not integrated."
+        },
+        "validation": {
+          "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+          "number": 1592,
+          "runId": 48704995228,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "passed": 762,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 759,
+            "failed": 0,
+            "skipped": 3
+          },
+          "mainIntegration": "verified-fast-forward",
+          "independentAcceptance": "pending"
         }
       },
       {
         "id": "R3-09",
-        "status": "optional"
+        "status": "optional",
+        "disposition": {
+          "status": "canonical-url-confirmed",
+          "repositoryFullName": "MxSGameJPS/cryptobridge",
+          "cloneUrl": "https://github.com/MxSGameJPS/cryptobridge.git",
+          "manifestUrl": "git+https://github.com/MxSGameJPS/cryptobridge.git",
+          "changeRequired": false,
+          "source": "GitHub repository metadata",
+          "independentAcceptance": "pending"
+        }
       },
       {
         "id": "R3-10",
-        "status": "optional",
+        "status": "validated-and-integrated-bounded",
         "candidate": {
-          "status": "corrected-awaits-ci",
+          "status": "validated-and-integrated",
           "baseRevision": "941455bd9ac25820fc028c448b4a282b922652dd",
           "scope": "Standalone CLI exposes existing maxOperations budget without changing defaults or MCP restrictions.",
           "independentAcceptance": "pending",
@@ -3700,6 +3804,25 @@
           "failedJobs": 6,
           "requiredJobs": 15,
           "reason": "Packaged Runtime self-inventory regression expected the previous exact migration assessment shape; new operation-budget test passed. Candidate not integrated."
+        },
+        "validation": {
+          "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+          "number": 1592,
+          "runId": 48704995228,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "passed": 762,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 759,
+            "failed": 0,
+            "skipped": 3
+          },
+          "mainIntegration": "verified-fast-forward",
+          "independentAcceptance": "pending"
         }
       }
     ],
@@ -3711,6 +3834,33 @@
       "independentVerification": "pending"
     },
     "progressCheckpoint": {
+      "revision": "214533832b983b81312daaa8a8473cb08c6730d6",
+      "runId": 48704995228,
+      "previous": 99,
+      "current": 99,
+      "remaining": 1,
+      "delta": 0,
+      "modules": {
+        "core": 96,
+        "runtime": 98,
+        "bridge": 97,
+        "guardian": 98,
+        "discovery": 99,
+        "cbom": 99,
+        "migration": 98,
+        "laboratory": 93,
+        "mcp": 99,
+        "javascriptTypescript": 98,
+        "documentation": 95,
+        "remediationAcceptance": 99
+      },
+      "moduleDeltas": {
+        "migration": 1,
+        "remediationAcceptance": 1
+      },
+      "basis": "R3-04 previously validated; R3-08 and R3-10 now validated and integrated. Estimates are not coverage or external acceptance. Documentation candidate pending."
+    },
+    "previousProgressCheckpoint": {
       "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
       "runId": 48701427206,
       "previous": 98,
