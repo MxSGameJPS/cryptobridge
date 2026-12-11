@@ -30,7 +30,8 @@ const p256HalfOrder = p256Order >> 1n;
 function ecdsaOptions(options) {
   if (options === undefined) return { dsaEncoding: 'der', lowS: false };
   if (!options || Object.getPrototypeOf(options) !== Object.prototype ||
-      Reflect.ownKeys(options).some(key => !['dsaEncoding', 'lowS'].includes(key))) {
+      Object.getOwnPropertySymbols(options).length !== 0 ||
+      Object.getOwnPropertyNames(options).some(key => !['dsaEncoding', 'lowS'].includes(key))) {
     throw new TypeError('Expected explicit ECDSA encoding options');
   }
   const encoding = Object.getOwnPropertyDescriptor(options, 'dsaEncoding');

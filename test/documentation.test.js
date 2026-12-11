@@ -197,3 +197,12 @@ test('N-10 failed validation and archived checkpoints remain visible', async () 
     assert.ok(html.includes('/blob/' + checkpoint.documentationCheckpointArchive.revision + '/' + path));
   }
 });
+
+
+test('N-12 failed validation remains recorded without claiming candidate acceptance', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const failure = report.currentVerifiedCheckpoint.pendingN12.failedValidation;
+  assert.equal(failure.passedJobs + failure.failedJobs, failure.requiredJobs);
+  assert.equal(failure.packagePreview, 'skipped');
+  assert.ok(source.get('phase-1-readiness.html').includes('/actions/runs/' + failure.runId));
+});

@@ -141,7 +141,11 @@ test('N-12 native ECDSA snapshots explicit data options without invoking accesso
   const lowSAccessor = { dsaEncoding: 'ieee-p1363', get lowS() { reads++; return true; } };
   const inherited = Object.create({ dsaEncoding: 'ieee-p1363' });
   const hidden = Object.defineProperty({ dsaEncoding: 'der' }, 'context', { value: message });
-  const symbol = { dsaEncoding: 'der', [Symbol('context')]: message };
+  const symbol = Object.defineProperty({ dsaEncoding: 'der' }, Symbol('context'), { value: message });
+  const nonEnumerableEncoding = Object.defineProperty({}, 'dsaEncoding', { value: 'ieee-p1363' });
+  const encoded = bridge.sign(suite, privateKey, message, nonEnumerableEncoding);
+  assert.equal(encoded.length, 64);
+  assert.equal(bridge.verify(suite, publicKey, message, encoded, nonEnumerableEncoding), true);
   for (const invalid of [message, null, accessor, lowSAccessor, inherited, hidden, symbol,
     { dsaEncoding: 'ieee-p1363', lowS: 'true' }, { dsaEncoding: 'der', context: message }]) {
     assert.throws(() => bridge.sign(suite, privateKey, message, invalid), /encoding options/);

@@ -2390,12 +2390,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "d88822be912b506d912203a4370502397cd09a59",
-      "ci": 1550,
-      "runId": 48627445174,
+      "revision": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
+      "ci": 1553,
+      "runId": 48633389387,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "7f69688fd5e64bc21459052e786c152eb3daf1603484096ccea598e46c44067c",
+      "toolkitSha256": "225f4788a647204ca256c0e6ade6b4ef5e07524bbad6dbf3eda48d45059f0c2c",
       "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
       "runtime": {
         "archiveBytes": 12494,
@@ -2404,8 +2404,8 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 183337,
-        "unpackedBytes": 728883,
+        "archiveBytes": 184730,
+        "unpackedBytes": 734212,
         "packageFiles": 120
       }
     },
@@ -2701,16 +2701,38 @@
         "mainCi": {
           "number": 1553,
           "runId": 48633389387,
-          "status": "in-progress-at-checkpoint"
+          "status": "success",
+          "passedJobs": 16,
+          "requiredJobs": 16
         }
       }
     },
     "pendingN12": {
       "finding": "N-12",
-      "status": "signature-argument-candidate-pending-ci",
+      "status": "self-inventory-regression-correction-pending-ci",
       "basedOn": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
       "scope": "The N-12 candidate clarifies the native sign and verify final argument without changing its position or introducing another signing API. For ECDSA it is an optional EcdsaOptions record; for ML-DSA-65 it is an optional byte context; Ed25519 does not accept either. The internal forwarding argument and the native TypeScript tuple type use a suite-dependent signature argument name. ECDSA options require a plain object with own data properties dsaEncoding and optional lowS; accessors and unexpected string or symbol keys are rejected, and validated values are read from descriptors once before use. Existing DER defaults, IEEE-P1363, explicit low-S behavior, ML-DSA context and custom provider byte-context contracts are preserved. Web Crypto remains option-free. The positional overload deliberately remains for compatibility; this is not a new cryptographic primitive, proxy sandbox or independent API review. Fresh CI is required.",
-      "independentAcceptance": "pending"
+      "independentAcceptance": "pending",
+      "failedValidation": {
+        "revision": "9497a5efcb6ab7abfaca4814a8a5b295e173006b",
+        "number": 1555,
+        "runId": 48633812792,
+        "passedJobs": 9,
+        "failedJobs": 6,
+        "requiredJobs": 15,
+        "packagePreview": "skipped",
+        "node24": {
+          "passed": 728,
+          "failed": 1,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 725,
+          "failed": 1,
+          "skipped": 3
+        },
+        "reason": "CI #1555 failed six Node matrix jobs on the packaged Runtime self-inventory regression: all seven native sites were still detected, but the first generation operation lost its bounded candidate set. The new ECDSA tests passed. The closed-map analysis rejects source containing Reflect, so the introduction of Reflect.ownKeys caused a conservative loss of inference. The correction uses Object.getOwnPropertyNames and Object.getOwnPropertySymbols, retaining rejection of unexpected own string and symbol keys (including non-enumerable keys), without weakening the scanner or its existing self-inventory assertions. The corrected candidate requires fresh CI."
+      }
     }
   }
 }
