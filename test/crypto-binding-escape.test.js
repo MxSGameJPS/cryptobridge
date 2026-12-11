@@ -12,7 +12,7 @@ const fixtures = new URL('../reviews/claude-opus-fase1-r3-evidence/fixtures/esc/
 const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
 const policyPath = fileURLToPath(new URL('../policies/example.json', import.meta.url));
 
-test('R3-01 original escaped handles are explicit incomplete coverage, not invented calls', async t => {
+test('R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
   try {
     await writeFile(join(root, 'package.json'), '{"name":"escape-fixture","version":"1.0.0","private":true}');
@@ -24,12 +24,21 @@ test('R3-01 original escaped handles are explicit incomplete coverage, not inven
           encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
         });
         assert.ifError(run.error);
-        assert.equal(run.status, 2, run.stderr || run.stdout);
+        // EN: R3-02 recovers the actual blocked digest in e4; the other R3-01 outcomes remain unchanged.
+        // ES: R3-02 recupera el resumen bloqueado real en e4; los demás resultados R3-01 no cambian.
+        // PT: R3-02 recupera o digest bloqueado real em e4; os demais resultados R3-01 não mudam.
+        assert.equal(run.status, i === 4 ? 1 : 2, run.stderr || run.stdout);
         const report = JSON.parse(run.stdout);
-        assert.equal(report.check.outcome, 'inconclusive');
+        assert.equal(report.check.outcome, i === 4 ? 'blocked' : 'inconclusive');
         const escaped = report.semanticSkipped.some(item => item.reason === 'crypto-binding-escape');
         assert.equal(escaped, i !== 10);
-        if (i <= 9) assert.deepEqual(report.operations, []);
+        if (i <= 9 && i !== 4) assert.deepEqual(report.operations, []);
+        if (i === 4) {
+          assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm]),
+            [['webcrypto', 'digest', 'SHA-1']]);
+          assert.equal(report.check.incomplete, true);
+          assert.equal(report.blockedOperations.length, 1);
+        }
         if (i === 10) assert.equal(report.operations[0].algorithm, null);
       });
     }
@@ -94,5 +103,32 @@ test('R3-01 gate preserves definite policy blocks and escaped coverage in both m
     }
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('R3-02 closed optional Web Crypto alias recovers original key generation evidence', async () => {
+  const source = await readFile(new URL('../wcr-oc/a.mjs', fixtures), 'utf8');
+  const report = analyzeSource('fixture.mjs', source);
+  assert.equal(report.status, 'parsed');
+  assert.equal(report.escapedCryptoBinding, true);
+  assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm, item.purpose]),
+    [['webcrypto', 'generateKey', 'P-256', 'key-generation']]);
+  const unknown = analyzeSource('fixture.mjs',
+    "const s = globalThis.crypto?.subtle; await s.digest(algorithm, data);");
+  assert.deepEqual(unknown.operations.map(item => [item.method, item.algorithm]), [['digest', null]]);
+  assert.equal(unknown.escapedCryptoBinding, true);
+});
+
+test('R3-02 optional alias refuses mutable, escaped and shadowed receivers', () => {
+  for (const source of [
+    "let s = globalThis.crypto?.subtle; s.digest('SHA-256', data);",
+    "const s = globalThis.crypto?.subtle; consume(s); s.digest('SHA-256', data);",
+    "const s = globalThis.crypto?.subtle; s.digest = replacement; s.digest('SHA-256', data);",
+    "function f(globalThis) { const s = globalThis.crypto?.subtle; s.digest('SHA-256', data); }",
+    "const crypto = { subtle: fake }; const s = crypto?.subtle; s.digest('SHA-256', data);"
+  ]) {
+    const report = analyzeSource('fixture.mjs', source);
+    assert.equal(report.status, 'parsed', source);
+    assert.deepEqual(report.operations, [], source);
   }
 });

@@ -3166,8 +3166,8 @@
       "requiredJobs": 16
     },
     "verdict": "conditional-technical-approval",
-    "phase1EstimatedPercent": 97,
-    "previousEstimate": 98,
+    "phase1EstimatedPercent": 98,
+    "previousEstimate": 97,
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "independentAcceptance": "pending",
@@ -3176,7 +3176,7 @@
       {
         "id": "R3-01",
         "priority": "P1",
-        "status": "candidate-awaits-ci",
+        "status": "validated-and-integrated",
         "scope": "Recognized native and Web Crypto handle escape marks incomplete semantic coverage; no fabricated call. Original fixtures e1-e11 retained. General data flow is not inferred.",
         "failedValidation": {
           "number": 1565,
@@ -3260,6 +3260,43 @@
             "failed": 0
           },
           "cause": "Both Linux jobs stopped at the full repository scan with exit 2. The run did not print the resulting coverage records, so the exact cause set was not independently observed. The candidate CI gate checks explicit escape evidence, requires the known bridge marker, rejects other incomplete-coverage causes, and verifies CBOM and migration preserve incompleteness. The CLI contract is unchanged."
+        },
+        "validation": {
+          "number": 1569,
+          "runId": 48698429656,
+          "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "tests": 748,
+            "passed": 748,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 748,
+            "passed": 745,
+            "failed": 0,
+            "skipped": 3
+          },
+          "codexReplay": {
+            "passed": 41,
+            "failed": 0
+          },
+          "selfInventory": {
+            "escapeFiles": 20,
+            "otherIncompleteCoverageCauses": 0,
+            "cbomCoverage": "incomplete or unknown",
+            "migrationReview": "investigation-required",
+            "executionAuthorized": false
+          },
+          "integration": "fast-forward verified on main",
+          "independentAcceptance": "pending",
+          "mainPreview": {
+            "number": 1570,
+            "runId": 48698833702,
+            "status": "pending"
+          }
         }
       },
       {
@@ -3271,7 +3308,8 @@
       {
         "id": "R3-02",
         "priority": "P2",
-        "status": "open"
+        "status": "first-candidate-awaits-ci",
+        "scope": "Recover closed constant optional subtle-property aliases on a proven Web Crypto root, preserving the existing safe reference restriction and escape marker. Original wcr-oc and e4 become real static calls; e4 is expected to return exit 1 for SHA-1 under the existing policy, a stronger result than the original R3-01 exit 2. Unknown algorithms remain null. Mutable, escaped and shadowed receivers remain unsupported. Parameter receivers, key provenance, broader optional calls and Bridge operation recovery remain open."
       },
       {
         "id": "R3-04",
@@ -3309,6 +3347,34 @@
       "currentOperatorConfirmation": "enabled-confirmed-by-maintainer",
       "confirmationDate": "2026-12-10",
       "independentVerification": "pending"
+    },
+    "progressCheckpoint": {
+      "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
+      "runId": 48698429656,
+      "previous": 97,
+      "current": 98,
+      "remaining": 2,
+      "delta": 1,
+      "modules": {
+        "core": 96,
+        "runtime": 98,
+        "bridge": 96,
+        "guardian": 95,
+        "discovery": 97,
+        "cbom": 99,
+        "migration": 97,
+        "laboratory": 93,
+        "mcp": 99,
+        "javascriptTypescript": 98,
+        "documentation": 95,
+        "remediationAcceptance": 96
+      },
+      "moduleDeltas": {
+        "guardian": 3,
+        "discovery": 1,
+        "remediationAcceptance": 1
+      },
+      "basis": "Verified R3-01 branch CI and main integration; no credit for the R3-02 candidate."
     }
   }
 }

@@ -76,7 +76,13 @@ function aliasBinding(context, identifier, depth) {
     member = name.text;
   }
   if (!constVariable(variable) || variable.getStart() >= identifier.getStart()) return;
-  const binding = directBinding(context, variable.initializer, depth + 1, true);
+  const initializer = variable.initializer;
+  if (member === undefined && initializer && ts.isPropertyAccessExpression(initializer) &&
+      initializer.questionDotToken && initializer.name.text === 'subtle') {
+    const receiver = directBinding(context, initializer.expression, depth + 1, true);
+    if (receiver?.library === 'webcrypto-root' && !receiver.method) return { library: 'webcrypto' };
+  }
+  const binding = directBinding(context, initializer, depth + 1, true);
   return member === undefined ? binding : memberBinding(binding, member);
 }
 

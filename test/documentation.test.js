@@ -239,7 +239,13 @@ test('second review reconciliation retains every finding and references original
   assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1564);
   assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
   const escape = report.thirdClaudeReview.findings.find(f => f.id === 'R3-01');
-  assert.equal(escape.status, 'candidate-awaits-ci');
+  assert.equal(escape.status, 'validated-and-integrated');
+  assert.equal(escape.validation.passedJobs, escape.validation.requiredJobs);
+  assert.equal(escape.validation.selfInventory.escapeFiles, 20);
+  assert.equal(escape.validation.independentAcceptance, 'pending');
+  assert.equal(escape.validation.mainPreview.status, 'pending');
+  assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.validation.runId));
+  assert.equal(report.thirdClaudeReview.findings.find(f => f.id === 'R3-02').status, 'first-candidate-awaits-ci');
   assert.equal(escape.failedValidation.passedJobs + escape.failedValidation.failedJobs, escape.failedValidation.requiredJobs);
   assert.equal(escape.failedValidation.packagePreview, 'skipped');
   assert.equal(escape.secondFailedValidation.passedJobs + escape.secondFailedValidation.failedJobs, escape.secondFailedValidation.requiredJobs);
