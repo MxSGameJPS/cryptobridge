@@ -172,10 +172,12 @@ test('third-stage evidence and private reporting remain explicitly bounded', asy
   assert.ok(readiness.includes(checkpoint.latestMainPreview.runtimeSha256));
   assert.ok(readiness.includes(checkpoint.latestMainPreview.toolkitSha256));
   assert.equal(checkpoint.privateVulnerabilityReporting.status, 'not-verified');
-  assert.match(source.get('security.html'), /Private vulnerability reporting has not been verified as enabled/);
+  assert.equal(checkpoint.privateVulnerabilityReporting.currentMaintainerConfirmation.status, 'enabled-confirmed-by-maintainer');
+  assert.equal(checkpoint.privateVulnerabilityReporting.currentMaintainerConfirmation.independentVerification, 'pending');
+  assert.match(source.get('security.html'), /maintainer confirmed on 2026-12-10 that private vulnerability reporting is enabled/i);
   const security = await readFile(resolve(root, 'SECURITY.md'), 'utf8');
   assert.match(security, /doc\/security\.html#vulnerability-reporting/);
-  assert.match(security, /Private vulnerability reporting has not been verified as enabled/);
+  assert.match(security, /maintainer confirmed on 2026-12-10 that private vulnerability reporting is enabled/i);
 });
 
 
@@ -228,7 +230,8 @@ test('second review reconciliation retains every finding and references original
     }
   }
   assert.equal(current.findings.filter(f => f.status === 'bounded').length, 11);
-  assert.equal(current.findings.find(f => f.id === 'N-07').status, 'operator-action');
+  assert.equal(current.findings.find(f => f.id === 'N-07').status, 'maintainer-confirmed');
+  assert.equal(report.thirdClaudeReview.privateReporting.independentVerification, 'pending');
   const maintenance = current.findings.find(f => f.id === 'N-13');
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
@@ -239,6 +242,10 @@ test('second review reconciliation retains every finding and references original
   assert.equal(escape.status, 'candidate-awaits-ci');
   assert.equal(escape.failedValidation.passedJobs + escape.failedValidation.failedJobs, escape.failedValidation.requiredJobs);
   assert.equal(escape.failedValidation.packagePreview, 'skipped');
+  assert.equal(escape.secondFailedValidation.passedJobs + escape.secondFailedValidation.failedJobs, escape.secondFailedValidation.requiredJobs);
+  assert.equal(escape.secondFailedValidation.packagePreview, 'skipped');
+  assert.equal(escape.secondFailedValidation.platformNodeCombinationsPassed, 6);
+  assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.secondFailedValidation.runId));
   assert.ok(source.get('phase-1-readiness.html').includes('/actions/runs/' + escape.failedValidation.runId));
   assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.failedValidation.runId));
   assert.equal(report.findings.filter(f => f.status === 'bounded').length, 11);
