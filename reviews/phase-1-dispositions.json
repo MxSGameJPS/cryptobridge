@@ -1,27 +1,23 @@
 {
   "schemaVersion": "1.0",
-  "assessedRevision": "545779ab9e494427adb84fa7583c8283f053bf1e",
+  "assessedRevision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
   "branchCi": {
-    "number": 1383,
-    "runId": 48224395999,
+    "number": 1562,
+    "runId": 48689971210,
+    "revision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
     "requiredJobs": 15,
-    "passedJobs": 15,
-    "node22": {
-      "passed": 605,
-      "skipped": 3,
-      "failed": 0
-    },
-    "node24": {
-      "passed": 608,
-      "skipped": 0,
-      "failed": 0
-    }
+    "passedJobs": 15
   },
   "packagedAncestor": {
-    "revision": "21ad3f05aa0d0ddbb2f55edc85fc56db39c7fd2c",
-    "number": 1382,
-    "runId": 48224269310,
-    "passedJobs": 16
+    "revision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
+    "number": 1563,
+    "runId": 48690332490,
+    "passedJobs": 16,
+    "requiredJobs": 16,
+    "toolkitSha256": "621348e69054f67935dcaf4afb87cd4c35fd5a4014959e1ec83fbd588901fea0",
+    "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
+    "toolkitFiles": 121,
+    "runtimeFiles": 14
   },
   "replay": {
     "claudeDiscovery": {
@@ -2599,23 +2595,27 @@
     }
   },
   "currentVerifiedCheckpoint": {
-    "implementationRevision": "6f5ee2501a183ad4a6f405e898ef3da18965b3d4",
-    "documentationRevision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
+    "implementationRevision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+    "documentationRevision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
     "mainCi": {
-      "number": 1522,
-      "runId": 48582839499,
+      "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
+      "number": 1577,
+      "runId": 48700911473,
       "passedJobs": 16,
-      "requiredJobs": 16
+      "requiredJobs": 16,
+      "scope": "latest fully verified packaged main revision, distinct from latest integrated implementation"
     },
     "documentationCi": {
-      "number": 1523,
-      "runId": 48583062452,
+      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "number": 1579,
+      "runId": 48701427206,
       "passedJobs": 15,
-      "requiredJobs": 15
+      "requiredJobs": 15,
+      "scope": "branch validation followed by verified main integration"
     },
     "historicalAssessmentRevision": "545779ab9e494427adb84fa7583c8283f053bf1e",
     "historicalResidualRegisterRevision": "024be22378f92457c3c9f7d069fb647c79be85c3",
-    "phase1EstimatedPercent": 98,
+    "phase1EstimatedPercent": 99,
     "independentAcceptance": "pending",
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
@@ -2717,12 +2717,12 @@
       }
     },
     "latestMainPreview": {
-      "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
-      "ci": 1573,
-      "runId": 48699536166,
+      "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
+      "ci": 1577,
+      "runId": 48700911473,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "1c21ee0624938197a5ff267032a5c2c1a3f531d71a2b96ca83fe85459b910bfd",
+      "toolkitSha256": "8c9b9f6888b862e4a56e5f3c6d720f286fd82b7473cabad32f5261d8919892f3",
       "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
         "archiveBytes": 13305,
@@ -2732,17 +2732,17 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 194422,
-        "unpackedBytes": 767522,
-        "packageFiles": 122
+        "archiveBytes": 197301,
+        "unpackedBytes": 778454,
+        "packageFiles": 123
       },
       "installedFileEqualityVerified": true,
       "independentSignatureVerified": false
     },
     "latestDocumentationValidation": {
-      "revision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
-      "ci": 1529,
-      "runId": 48602595144,
+      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "ci": 1579,
+      "runId": 48701427206,
       "passedJobs": 15,
       "requiredJobs": 15
     },
@@ -3137,12 +3137,12 @@
       }
     },
     "previousMainPreview": {
-      "revision": "5867219eb53002f7e12b886bc269c9fe6537d525",
-      "ci": 1570,
-      "runId": 48698833702,
+      "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
+      "ci": 1573,
+      "runId": 48699536166,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "4a13d95926380c3736fe1f337683b46e0a9a68ded99919efaec988a4c07683f5",
+      "toolkitSha256": "1c21ee0624938197a5ff267032a5c2c1a3f531d71a2b96ca83fe85459b910bfd",
       "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
       "runtime": {
         "archiveBytes": 13305,
@@ -3152,8 +3152,8 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 193739,
-        "unpackedBytes": 765346,
+        "archiveBytes": 194422,
+        "unpackedBytes": 767522,
         "packageFiles": 122
       },
       "installedFileEqualityVerified": true,
@@ -3224,8 +3224,68 @@
         },
         "installedFileEqualityVerified": true,
         "independentSignatureVerified": false
+      },
+      {
+        "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
+        "ci": 1573,
+        "runId": 48699536166,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "toolkitSha256": "1c21ee0624938197a5ff267032a5c2c1a3f531d71a2b96ca83fe85459b910bfd",
+        "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+        "runtime": {
+          "archiveBytes": 13305,
+          "unpackedBytes": 39959,
+          "installedBytes": 40425,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 194422,
+          "unpackedBytes": 767522,
+          "packageFiles": 122
+        },
+        "installedFileEqualityVerified": true,
+        "independentSignatureVerified": false
       }
-    ]
+    ],
+    "historicalCheckpoint": {
+      "implementationRevision": "6f5ee2501a183ad4a6f405e898ef3da18965b3d4",
+      "documentationRevision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
+      "mainCi": {
+        "number": 1522,
+        "runId": 48582839499,
+        "passedJobs": 16,
+        "requiredJobs": 16
+      },
+      "documentationCi": {
+        "number": 1523,
+        "runId": 48583062452,
+        "passedJobs": 15,
+        "requiredJobs": 15
+      },
+      "latestDocumentationValidation": {
+        "revision": "2c980aa86ad18521826d105cb7dd4fa53ec93e06",
+        "ci": 1529,
+        "runId": 48602595144,
+        "passedJobs": 15,
+        "requiredJobs": 15
+      }
+    },
+    "implementationValidation": {
+      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "number": 1579,
+      "runId": 48701427206,
+      "passedJobs": 15,
+      "requiredJobs": 15,
+      "scope": "branch validation followed by verified main integration"
+    },
+    "pendingMainPreview": {
+      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "number": 1580,
+      "runId": 48702119380,
+      "status": "in-progress-at-checkpoint"
+    }
   },
   "thirdClaudeReview": {
     "reviewedRevision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
@@ -3237,7 +3297,7 @@
       "requiredJobs": 16
     },
     "verdict": "conditional-technical-approval",
-    "phase1EstimatedPercent": 98,
+    "phase1EstimatedPercent": 99,
     "previousEstimate": 98,
     "publicationAuthorized": false,
     "phase2Authorized": false,
@@ -3376,13 +3436,23 @@
       {
         "id": "R3-03",
         "priority": "P1",
-        "status": "partial",
-        "scope": "Latest packaging evidence refreshed; historical assessment and current register reconciliation remains pending."
+        "status": "reconciliation-candidate-awaits-ci",
+        "scope": "Separate historical original assessment, third Claude assessment and exact reviewed preview, latest integrated implementation/documentation and validated branch CI, latest fully verified packaged main and pending main preview. Preserve original review evidence and avoid self-referential revision claims.",
+        "reconciliationEvidence": {
+          "assessedRevision": "7b44e31faf97e768ecba24981c489f3c139d46a4",
+          "reviewCi": 1563,
+          "integratedRevision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+          "implementationCi": 1579,
+          "latestVerifiedPreviewRevision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
+          "previewCi": 1577,
+          "pendingMainCi": 1580,
+          "independentAcceptance": "pending"
+        }
       },
       {
         "id": "R3-02",
         "priority": "P2",
-        "status": "third-candidate-awaits-ci",
+        "status": "validated-and-integrated-bounded",
         "scope": "Recover closed constant optional subtle-property aliases on a proven Web Crypto root, preserving the existing safe reference restriction and escape marker. Original wcr-oc and e4 become real static calls; e4 is expected to return exit 1 for SHA-1 under the existing policy, a stronger result than the original R3-01 exit 2. Unknown algorithms remain null. Mutable, escaped and shadowed receivers remain unsupported. Parameter receivers, key provenance, broader optional calls and Bridge operation recovery remain open.",
         "firstStageValidation": {
           "number": 1572,
@@ -3467,12 +3537,54 @@
           "e1Exit": 1,
           "escapeFiles": 20,
           "mainPreview": {
+            "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
             "number": 1577,
             "runId": 48700911473,
-            "status": "pending"
+            "status": "passed",
+            "passedJobs": 16,
+            "requiredJobs": 16
           }
         },
-        "thirdCandidateScope": "The third R3-02 candidate follows a bounded same-file receiver graph rooted in constant direct Web Crypto aliases. All call sites of non-exported top-level functions and all receiver uses must be closed; recognized method calls, boolean and typeof probes, and forwarding to proven parameters are supported. Cycles, mutation, ambiguous callers and other escapes are refused. Limits: 16 receiver symbols, 128 references, eight call sites and eight parameters per function. The candidate targets four Bridge sites (generation, import, signature and verification), preserving unknown algorithms and escape uncertainty. Key export is outside the current inventory contract. The wc2 operation pair remains covered; key provenance may remain unresolved."
+        "thirdCandidateScope": "The third R3-02 candidate follows a bounded same-file receiver graph rooted in constant direct Web Crypto aliases. All call sites of non-exported top-level functions and all receiver uses must be closed; recognized method calls, boolean and typeof probes, and forwarding to proven parameters are supported. Cycles, mutation, ambiguous callers and other escapes are refused. Limits: 16 receiver symbols, 128 references, eight call sites and eight parameters per function. The candidate targets four Bridge sites (generation, import, signature and verification), preserving unknown algorithms and escape uncertainty. Key export is outside the current inventory contract. The wc2 operation pair remains covered; key provenance may remain unresolved.",
+        "thirdStageValidation": {
+          "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+          "number": 1579,
+          "runId": 48701427206,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "tests": 755,
+            "passed": 755,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 755,
+            "passed": 752,
+            "failed": 0,
+            "skipped": 3
+          },
+          "codexReplay": {
+            "passed": 41,
+            "failed": 0
+          },
+          "bridgeOperations": [
+            "generateKey",
+            "importKey",
+            "sign",
+            "verify"
+          ],
+          "algorithms": "unknown",
+          "escapeFiles": 20,
+          "integration": "fast-forward verified on main",
+          "independentAcceptance": "pending",
+          "mainPreview": {
+            "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+            "number": 1580,
+            "runId": 48702119380,
+            "status": "in-progress-at-checkpoint"
+          }
+        }
       },
       {
         "id": "R3-04",
@@ -3512,30 +3624,84 @@
       "independentVerification": "pending"
     },
     "progressCheckpoint": {
-      "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
-      "runId": 48700467319,
+      "revision": "fa91fd19ad7ae7ce69862f6a4e9260598f9fd89e",
+      "runId": 48701427206,
       "previous": 98,
-      "current": 98,
-      "remaining": 2,
-      "delta": 0,
+      "current": 99,
+      "remaining": 1,
+      "delta": 1,
       "modules": {
         "core": 96,
         "runtime": 98,
-        "bridge": 96,
+        "bridge": 97,
         "guardian": 97,
-        "discovery": 98,
+        "discovery": 99,
         "cbom": 99,
         "migration": 97,
         "laboratory": 93,
         "mcp": 99,
         "javascriptTypescript": 98,
         "documentation": 95,
-        "remediationAcceptance": 96
+        "remediationAcceptance": 97
       },
       "moduleDeltas": {
-        "guardian": 1
+        "bridge": 1,
+        "discovery": 1,
+        "remediationAcceptance": 1
       },
-      "basis": "Verified closed local parameter receiver stage and globalThis correction; no credit for third candidate."
+      "basis": "Verified R3-02 Bridge self-inventory and integration; no credit for unvalidated R3-03 reconciliation."
     }
-  }
+  },
+  "historicalOriginalAssessment": {
+    "assessedRevision": "545779ab9e494427adb84fa7583c8283f053bf1e",
+    "branchCi": {
+      "number": 1383,
+      "runId": 48224395999,
+      "requiredJobs": 15,
+      "passedJobs": 15,
+      "node22": {
+        "passed": 605,
+        "skipped": 3,
+        "failed": 0
+      },
+      "node24": {
+        "passed": 608,
+        "skipped": 0,
+        "failed": 0
+      }
+    },
+    "packagedAncestor": {
+      "revision": "21ad3f05aa0d0ddbb2f55edc85fc56db39c7fd2c",
+      "number": 1382,
+      "runId": 48224269310,
+      "passedJobs": 16
+    },
+    "replay": {
+      "claudeDiscovery": {
+        "passed": 63,
+        "partial": 2,
+        "failed": 6,
+        "residualIds": [
+          "FN-06",
+          "FN-36",
+          "FP-01",
+          "FP-02",
+          "FP-04",
+          "FP-05",
+          "OK-24",
+          "OK-28"
+        ]
+      },
+      "claudeCliBridge": {
+        "strict": 23,
+        "investigative": 23
+      },
+      "codex": {
+        "node22": 41,
+        "node24": 41
+      }
+    },
+    "scope": "Historical original review reconciliation; not the third external AI review."
+  },
+  "assessmentScope": "Third Claude review, conditional technical approval at assessedRevision. Historical finding dispositions and replay counts are preserved; later implementation is not independently accepted."
 }

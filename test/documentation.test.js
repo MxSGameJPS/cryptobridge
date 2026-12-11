@@ -165,7 +165,7 @@ test('third-stage evidence and private reporting remain explicitly bounded', asy
   const stage = checkpoint.documentationReorganization.thirdStage.validation;
   const readiness = source.get('phase-1-readiness.html');
   assert.equal(stage.passedJobs, stage.requiredJobs);
-  assert.equal(checkpoint.documentationRevision, stage.revision);
+  assert.equal(checkpoint.historicalCheckpoint.documentationRevision, stage.revision);
   assert.ok(readiness.includes(stage.revision));
   assert.ok(readiness.includes('/actions/runs/' + stage.runId));
   assert.ok(readiness.includes('/actions/runs/' + stage.mainCi.runId));
@@ -236,7 +236,7 @@ test('second review reconciliation retains every finding and references original
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
   assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1573);
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1577);
   assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
   const escape = report.thirdClaudeReview.findings.find(f => f.id === 'R3-01');
   assert.equal(escape.status, 'validated-and-integrated');
@@ -246,10 +246,10 @@ test('second review reconciliation retains every finding and references original
   assert.equal(escape.validation.mainPreview.status, 'passed');
   assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.validation.runId));
   const recovery = report.thirdClaudeReview.findings.find(f => f.id === 'R3-02');
-  assert.equal(recovery.status, 'third-candidate-awaits-ci');
+  assert.equal(recovery.status, 'validated-and-integrated-bounded');
   assert.equal(recovery.secondStageValidation.passedJobs, recovery.secondStageValidation.requiredJobs);
   assert.equal(recovery.secondStageValidation.e1Exit, 1);
-  assert.equal(recovery.secondStageValidation.mainPreview.status, 'pending');
+  assert.equal(recovery.secondStageValidation.mainPreview.status, 'passed');
   assert.ok(source.get('roadmap.html').includes('/actions/runs/' + recovery.secondStageValidation.runId));
   assert.equal(recovery.firstStageValidation.passedJobs, recovery.firstStageValidation.requiredJobs);
   assert.equal(recovery.firstStageValidation.e4Exit, 1);
@@ -281,4 +281,39 @@ test('second review reconciliation retains every finding and references original
   assert.equal(report.findings.filter(f => f.status === 'bounded').length, 11);
   assert.equal(report.findings.filter(f => f.status === 'partial').length, 12);
   assert.ok(source.get('roadmap.html').includes('research.html#second-claude-dispositions'));
+});
+
+test('R3-03 separates assessed, integrated and packaged revisions without upgrading acceptance', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const checkpoint = report.currentVerifiedCheckpoint;
+  const review = report.thirdClaudeReview;
+  const recovery = review.findings.find(item => item.id === 'R3-02');
+  const reconciliation = review.findings.find(item => item.id === 'R3-03');
+  assert.equal(report.assessedRevision, review.reviewedRevision);
+  assert.notEqual(report.historicalOriginalAssessment.assessedRevision, report.assessedRevision);
+  assert.equal(report.packagedAncestor.revision, report.assessedRevision);
+  assert.equal(report.packagedAncestor.runId, review.reviewCi.runId);
+  assert.equal(checkpoint.implementationRevision, checkpoint.implementationValidation.revision);
+  assert.equal(checkpoint.documentationRevision, checkpoint.documentationCi.revision);
+  assert.equal(checkpoint.mainCi.revision, checkpoint.latestMainPreview.revision);
+  assert.equal(checkpoint.mainCi.runId, checkpoint.latestMainPreview.runId);
+  assert.equal(checkpoint.pendingMainPreview.revision, checkpoint.implementationRevision);
+  assert.notEqual(checkpoint.latestMainPreview.revision, checkpoint.implementationRevision);
+  assert.equal(recovery.thirdStageValidation.revision, checkpoint.implementationRevision);
+  assert.equal(recovery.thirdStageValidation.passedJobs, 15);
+  assert.deepEqual(recovery.thirdStageValidation.bridgeOperations, ['generateKey', 'importKey', 'sign', 'verify']);
+  assert.equal(recovery.thirdStageValidation.independentAcceptance, 'pending');
+  assert.equal(reconciliation.status, 'reconciliation-candidate-awaits-ci');
+  for (const name of ['index.html', 'roadmap.html', 'phase-1-readiness.html']) {
+    const html = source.get(name);
+    for (const revision of [report.assessedRevision, checkpoint.implementationRevision, checkpoint.latestMainPreview.revision]) {
+      assert.ok(html.includes(revision), name);
+    }
+    for (const digest of [report.packagedAncestor.toolkitSha256, checkpoint.latestMainPreview.toolkitSha256, checkpoint.latestMainPreview.runtimeSha256]) {
+      assert.ok(html.includes(digest), name);
+    }
+  }
+  assert.equal(checkpoint.independentAcceptance, 'pending');
+  assert.equal(checkpoint.publicationAuthorized, false);
+  assert.equal(checkpoint.phase2Authorized, false);
 });
