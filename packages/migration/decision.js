@@ -87,7 +87,7 @@ export function recordMigrationDecision(report, worklist, snapshot, input) {
 }
 
 function assessment(status) {
-  return { status, approvalRequired: true, executionAuthorized: false };
+  return { status, artifactsVerified: false, approvalRequired: true, executionAuthorized: false };
 }
 
 export function assessMigrationDecision(report, worklist, snapshot, record) {

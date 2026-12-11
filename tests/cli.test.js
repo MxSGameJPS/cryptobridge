@@ -407,3 +407,34 @@ test('Bun v2 package-only evidence cannot clear either policy mode', async () =>
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('CLI operation budget remains explicit and fail-closed in both check modes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-operation-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), '{}');
+    const first = join(root, 'a.js');
+    await writeFile(first, "require('crypto').createHash('sha256');");
+    await writeFile(join(root, 'z.js'), "require('crypto').createHash('md5');");
+    const check = (...flags) => run('check', root, '--policy', policy, ...flags);
+    for (const mode of ['--strict', '--investigative']) {
+      const limited = check(mode, '--max-operations', '1');
+      assert.equal(limited.code, 2, limited.stderr);
+      const report = JSON.parse(limited.stdout);
+      assert.equal(report.coverage.truncated, true);
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+      assert.equal(report.operations.length, 1);
+      assert.equal(check(mode, '--max-operations', '2').code, 1);
+    }
+    await writeFile(first, "require('crypto').createHash('md5');");
+    const blocked = check('--max-operations', '1');
+    assert.equal(blocked.code, 1, blocked.stderr);
+    assert.equal(JSON.parse(blocked.stdout).check.incomplete, true);
+    for (const value of ['0', '50001', '1.5', '-1']) assert.equal(check('--max-operations', value).code, 3);
+    assert.equal(check('--max-operations', '1', '--max-operations', '2').code, 3);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

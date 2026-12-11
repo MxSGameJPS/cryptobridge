@@ -3634,6 +3634,16 @@
           "baseRevision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
           "scope": "Opt-in versioned parameterRules; RSA/DSA generation modulus thresholds and native RSA encryption/decryption padding allowlist. Unknown evidence inconclusive in both CLI check modes; definite blocks take precedence. Existing policy documents unchanged. No runtime verification or general key provenance.",
           "independentAcceptance": "pending"
+        },
+        "validation": {
+          "status": "validated-and-integrated-bounded",
+          "revision": "941455bd9ac25820fc028c448b4a282b922652dd",
+          "number": 1587,
+          "runId": 48703555884,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "mainIntegration": "verified-fast-forward",
+          "independentAcceptance": "pending"
         }
       },
       {
@@ -3650,7 +3660,13 @@
       },
       {
         "id": "R3-08",
-        "status": "optional"
+        "status": "optional",
+        "candidate": {
+          "status": "awaits-ci",
+          "baseRevision": "941455bd9ac25820fc028c448b4a282b922652dd",
+          "scope": "Decision assessment reports artifactsVerified false independently of separate byte verification.",
+          "independentAcceptance": "pending"
+        }
       },
       {
         "id": "R3-09",
@@ -3658,7 +3674,13 @@
       },
       {
         "id": "R3-10",
-        "status": "optional"
+        "status": "optional",
+        "candidate": {
+          "status": "awaits-ci",
+          "baseRevision": "941455bd9ac25820fc028c448b4a282b922652dd",
+          "scope": "Standalone CLI exposes existing maxOperations budget without changing defaults or MCP restrictions.",
+          "independentAcceptance": "pending"
+        }
       }
     ],
     "privateReporting": {

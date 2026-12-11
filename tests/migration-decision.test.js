@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { validateMigrationResponse } from '../packages/agents/report-response.js';
 import { summarizeMigrationReview } from '../packages/migration/summary.js';
 import { prepareMigrationReview } from '../packages/migration/snapshot.js';
-import { recordMigrationDecision, assessMigrationDecision } from '../packages/migration/decision.js';
+import { recordMigrationDecision, assessMigrationDecision, verifyMigrationArtifacts } from '../packages/migration/decision.js';
 
 function report() {
   return { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
@@ -46,7 +46,7 @@ test('decision references exact snapshot and remains non-authorizing after JSON 
   assert.match(value.recordSha256, /^[a-f0-9]{64}$/);
   assert.deepEqual(value, record(p, metadata));
   assert.deepEqual(assess(p, JSON.parse(JSON.stringify(value))), {
-    status: 'current', approvalRequired: true, executionAuthorized: false
+    status: 'current', artifactsVerified: false, approvalRequired: true, executionAuthorized: false
   });
   metadata.artifacts[0].sha256 = 'e'.repeat(64);
   assert.equal(value.artifacts[0].sha256, 'b'.repeat(64));
@@ -140,7 +140,7 @@ test('a previously consistent recommendation without key lifecycle evidence is n
   const recordSha256 = createHash('sha256').update('cryptobridge-migration-decision-v1')
     .update('\0').update(JSON.stringify(payload)).digest('hex');
   const legacy = JSON.parse(JSON.stringify({ ...payload, recordSha256 }));
-  assert.deepEqual(assess(p, legacy), { status: 'invalid', approvalRequired: true, executionAuthorized: false });
+  assert.deepEqual(assess(p, legacy), { status: 'invalid', artifactsVerified: false, approvalRequired: true, executionAuthorized: false });
   const summary = summarizeMigrationReview(p.r, p.worklist, p.snapshot, legacy);
   assert.equal(summary.status, 'available');
   assert.equal(summary.decisionStatus, 'invalid');
@@ -300,4 +300,29 @@ test('decision bounds indexed artifact references independently of custom iterat
   assert.equal(bounded.artifacts.length, 32);
   assert.equal(assess(p, bounded).status, 'current');
   assert.equal(bounded.executionAuthorized, false);
+});
+
+test('decision currency never asserts that artifact bytes have been verified', () => {
+  const p = prepare();
+  const metadata = input();
+  const supplied = metadata.artifacts.map(({ kind, id }) => ({
+    kind, id, bytes: Buffer.from(kind + ':' + id)
+  }));
+  metadata.artifacts.forEach((item, index) => {
+    item.sha256 = createHash('sha256').update(supplied[index].bytes).digest('hex');
+  });
+  const value = record(p, metadata);
+  assert.equal(assess(p, value).status, 'current');
+  assert.equal(assess(p, value).artifactsVerified, false);
+  assert.equal(verifyMigrationArtifacts(p.r, p.worklist, p.snapshot, value, []).status, 'unverified');
+  assert.equal(verifyMigrationArtifacts(p.r, p.worklist, p.snapshot, value, supplied).status, 'verified');
+  assert.equal(assess(p, value).artifactsVerified, false);
+  const changed = report();
+  changed.operations[0].line = 2;
+  assert.equal(assess(prepare(changed), value).artifactsVerified, false);
+  assert.equal(assess(p, null).artifactsVerified, false);
+  metadata.artifacts[0].sha256 = '0'.repeat(64);
+  const opaque = record(p, metadata);
+  assert.equal(assess(p, opaque).artifactsVerified, false);
+  assert.equal(verifyMigrationArtifacts(p.r, p.worklist, p.snapshot, opaque, supplied).status, 'mismatch');
 });

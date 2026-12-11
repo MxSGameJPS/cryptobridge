@@ -21,7 +21,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
 
 function scanArguments(args) {
   let root = '.';
@@ -34,6 +34,7 @@ function scanArguments(args) {
   let maxDurationMs;
   let maxEntries;
   let maxEnumeratedEntries;
+  let maxOperations;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
       policyPath = args[++i];
@@ -49,6 +50,9 @@ function scanArguments(args) {
     } else if (args[i] === '--max-enumerated-entries' && maxEnumeratedEntries === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
       maxEnumeratedEntries = Number(args[++i]);
       if (!Number.isSafeInteger(maxEnumeratedEntries) || maxEnumeratedEntries < 1 || maxEnumeratedEntries > 50000) throw new Error('Invalid enumeration budget');
+    } else if (args[i] === '--max-operations' && maxOperations === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
+      maxOperations = Number(args[++i]);
+      if (!Number.isSafeInteger(maxOperations) || maxOperations < 1 || maxOperations > 50000) throw new Error('Invalid operation budget');
     } else if (['--strict', '--investigative'].includes(args[i]) && command === 'check' && !modeProvided) {
       strict = args[i] === '--strict';
       modeProvided = true;
@@ -59,7 +63,7 @@ function scanArguments(args) {
       throw new Error('Unexpected scan argument');
     }
   }
-  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs, maxEntries, maxEnumeratedEntries } };
+  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs, maxEntries, maxEnumeratedEntries, maxOperations } };
 }
 
 try {

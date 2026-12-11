@@ -27,6 +27,7 @@ export interface MigrationDecisionRecord extends MigrationDecisionInput {
 }
 export interface MigrationDecisionAssessment {
   status: 'current' | 'stale' | 'invalid';
+  artifactsVerified: false;
   approvalRequired: true;
   executionAuthorized: false;
 }
