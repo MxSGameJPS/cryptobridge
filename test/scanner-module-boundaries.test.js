@@ -18,9 +18,9 @@ test('semantic classifier retains bounded native and JOSE contexts after extract
 
 test('semantic entry point and extracted modules retain one-way dependencies', async () => {
   const root = new URL('../packages/scanner/', import.meta.url);
-  const modules = ['module-binding.js','algorithm-evidence.js','ast-values.js','literal-attribution.js'];
+  const modules = ['module-binding.js','algorithm-evidence.js','ast-values.js','literal-attribution.js','source-resolver.js'];
   const main = await readFile(new URL('semantic.js',root),'utf8');
-  assert.ok(main.split('\n').length < 1900);
+  assert.ok(main.split('\n').length < 1700);
   for (const file of modules) {
     const source = await readFile(new URL(file,root),'utf8');
     assert.ok(main.includes("'./"+file+"'"));
@@ -32,4 +32,26 @@ test('semantic entry point and extracted modules retain one-way dependencies', a
   assert.deepEqual(direct,resolved);
   assert.deepEqual(direct.operations.map(item=>item.algorithm),['MD5','secp256k1']);
   assert.equal(direct.operations[0].algorithmColumn,15);
+});
+
+
+test('extracted source resolver preserves unique targets, reference caching and expiration', () => {
+  let expired = false;
+  const sources = new Map([
+    ['consumer.ts', "import { digest } from './value.js';"],
+    ['value.ts', "export const digest = 'sha256';"],
+    ['broken.js', 'const = ;']
+  ]);
+  const lookup = createSourceResolver(sources, () => expired);
+  assert.equal(lookup.typescriptTarget('consumer.ts','value.js'),'value.ts');
+  assert.equal(lookup.typescriptTarget('consumer.js','value.js'),'value.js');
+  assert.equal(lookup.exported('value.ts','digest').literal,'sha256');
+  assert.equal(lookup.exported('value.ts','digest').literal,'sha256');
+  assert.equal(lookup.statistics().literalHits,1);
+  assert.equal(lookup('broken.js'),null);
+  assert.equal(lookup('broken.js'),null);
+  assert.equal(lookup.statistics().contextHits,1);
+  expired = true;
+  assert.equal(lookup('value.ts'),undefined);
+  assert.equal(lookup.exported('value.ts','digest'),undefined);
 });
