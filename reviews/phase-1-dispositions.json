@@ -2343,7 +2343,7 @@
     },
     "currentDisposition": {
       "status": "eleven-bounded-one-partial-one-operator-action",
-      "verifiedMain": "0d4f207ca49839e656d3e63624459f4492438533",
+      "verifiedMain": "ec6d1477f85b6865e9f263e2c21fd0cb48cf801f",
       "sourceResolverCandidate": "0d5aad75113f0c97a0f154c90d3a83fc1212bb06",
       "findings": [
         {
@@ -2559,7 +2559,7 @@
             "ci": 1549,
             "runId": 48625897331
           },
-          "evidence": "First modularization stage validated; source resolver extraction awaits CI #1558",
+          "evidence": "Both technical modularization stages validated and integrated; residual governance and complexity remain open.",
           "residual": "Residual analyzer complexity and single-stream AI implementation governance require independent review.",
           "relatedOriginalFindings": [
             "CB-08",
@@ -2567,14 +2567,35 @@
             "CB-16"
           ],
           "independentAcceptance": "pending",
-          "maintainerAcceptance": "pending"
+          "maintainerAcceptance": "pending",
+          "secondStageValidation": {
+            "ci": 1558,
+            "runId": 48686624344
+          }
         }
       ],
       "independentAcceptance": "pending",
       "maintainerAcceptance": "pending",
       "originalFindingCount": 23,
       "originalBoundedCount": 11,
-      "originalPartialCount": 12
+      "originalPartialCount": 12,
+      "reconciliationValidation": {
+        "revision": "ec6d1477f85b6865e9f263e2c21fd0cb48cf801f",
+        "ci": 1560,
+        "runId": 48687212888,
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node22": {
+          "passed": 729,
+          "failed": 0,
+          "skipped": 3
+        },
+        "mainCi": {
+          "number": 1561,
+          "runId": 48689756053,
+          "status": "in-progress-at-checkpoint"
+        }
+      }
     }
   },
   "currentVerifiedCheckpoint": {
@@ -2696,22 +2717,23 @@
       }
     },
     "latestMainPreview": {
-      "revision": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
-      "ci": 1553,
-      "runId": 48633389387,
+      "revision": "0d4f207ca49839e656d3e63624459f4492438533",
+      "ci": 1559,
+      "runId": 48686656392,
       "passedJobs": 16,
       "requiredJobs": 16,
-      "toolkitSha256": "225f4788a647204ca256c0e6ade6b4ef5e07524bbad6dbf3eda48d45059f0c2c",
-      "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
+      "toolkitSha256": "5f18ecf0c575b4fe24fec9020496ddfe637ce979659374a0e133d109a763e2b6",
+      "runtimeSha256": "3a916ef6a498f065ba241956c956a8b3f05a548428856d930c83ecc419b0c460",
       "runtime": {
-        "archiveBytes": 12494,
-        "unpackedBytes": 37570,
+        "archiveBytes": 13269,
+        "unpackedBytes": 39895,
+        "installedBytes": 40361,
         "packageFiles": 14,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 184730,
-        "unpackedBytes": 734212,
+        "archiveBytes": 187541,
+        "unpackedBytes": 745590,
         "packageFiles": 120
       }
     },
@@ -2948,7 +2970,7 @@
     },
     "pendingN13": {
       "finding": "N-13",
-      "status": "first-stage-validated-and-integrated-residual-complexity",
+      "status": "both-technical-stages-validated-and-integrated-residual-complexity-and-governance",
       "basedOn": "f3095ce48cc4a91c59531bad1bfb079cd20dcff7",
       "scope": "The first N-13 refactoring stage separates module binding, algorithm classification, AST value helpers and literal attribution into four internal modules. The semantic entry point retains its exports, resource limits and orchestration. The extracted function bodies are unchanged; imports and internal exports establish one-way dependencies. The file falls from 2,115 to 1,847 lines (counting the trailing empty line), a reduction of 268 lines. This is an incremental maintenance improvement, not a proof of correctness or the elimination of all complexity. Fresh CI, including historical probes and packaged entry points, is required.",
       "semanticLinesBefore": 2115,
@@ -2979,7 +3001,7 @@
         }
       },
       "secondStage": {
-        "status": "source-resolver-extraction-pending-ci",
+        "status": "validated-and-integrated",
         "basedOn": "0d4f207ca49839e656d3e63624459f4492438533",
         "scope": "The second N-13 refactoring stage moves source context creation, local module target resolution, exported constant resolution, bounded reference indexing and source resolver caches into source-resolver.js. The semantic entry point re-exports createSourceResolver without changing its public contract. Extracted function bodies and resource budgets are unchanged. The central file decreases from 1,847 to 1,624 lines, compared with 2,115 before N-13 (491 lines redistributed, 23.22%). The new test covers unique TypeScript target selection, literal memoization, cached parse failure and expiration. This is a bounded maintenance improvement, not proof of full analyzability or independent governance. Fresh CI is required.",
         "semanticLinesBefore": 1847,
@@ -2993,6 +3015,18 @@
           "status": "pending",
           "passedJobs": 0,
           "requiredJobs": 15
+        },
+        "validation": {
+          "revision": "0d5aad75113f0c97a0f154c90d3a83fc1212bb06",
+          "number": 1558,
+          "runId": 48686624344,
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node22": {
+            "passed": 728,
+            "failed": 0,
+            "skipped": 3
+          }
         }
       }
     },
@@ -3089,10 +3123,30 @@
         "mainCi": {
           "number": 1559,
           "runId": 48686656392,
-          "status": "validation-jobs-passed-package-preview-pending",
-          "passedJobs": 15,
+          "status": "success",
+          "passedJobs": 16,
           "requiredJobs": 16
         }
+      }
+    },
+    "previousMainPreview": {
+      "revision": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
+      "ci": 1553,
+      "runId": 48633389387,
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "toolkitSha256": "225f4788a647204ca256c0e6ade6b4ef5e07524bbad6dbf3eda48d45059f0c2c",
+      "runtimeSha256": "410f9d4ae6256e46fd8469c3d23da5d2f319d833e956326e546a7359007eaf75",
+      "runtime": {
+        "archiveBytes": 12494,
+        "unpackedBytes": 37570,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      },
+      "toolkit": {
+        "archiveBytes": 184730,
+        "unpackedBytes": 734212,
+        "packageFiles": 120
       }
     }
   }

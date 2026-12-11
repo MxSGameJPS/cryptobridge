@@ -229,7 +229,11 @@ test('second review reconciliation retains every finding and references original
   }
   assert.equal(current.findings.filter(f => f.status === 'bounded').length, 11);
   assert.equal(current.findings.find(f => f.id === 'N-07').status, 'operator-action');
-  assert.equal(current.findings.find(f => f.id === 'N-13').status, 'partial');
+  const maintenance = current.findings.find(f => f.id === 'N-13');
+  assert.equal(maintenance.status, 'partial');
+  assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
+  assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1559);
   assert.equal(report.findings.filter(f => f.status === 'bounded').length, 11);
   assert.equal(report.findings.filter(f => f.status === 'partial').length, 12);
   assert.ok(source.get('roadmap.html').includes('research.html#second-claude-dispositions'));
