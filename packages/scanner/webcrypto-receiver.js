@@ -2,8 +2,10 @@ import ts from 'typescript';
 import { memberAccess, unbound } from './module-binding.js';
 import { recordReferences } from './source-resolver.js';
 
-function directSubtle(checker, expression) {
-  const subtle = memberAccess(expression);
+export function directSubtle(checker, expression, allowOptional = false) {
+  if (!expression) return false;
+  const subtle = allowOptional && ts.isPropertyAccessExpression(expression) && expression.questionDotToken
+    ? { receiver: expression.expression, name: expression.name.text } : memberAccess(expression);
   if (subtle?.name !== 'subtle') return false;
   if (unbound(checker, subtle.receiver, ['crypto'])) return true;
   const root = memberAccess(subtle.receiver);

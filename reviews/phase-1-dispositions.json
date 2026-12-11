@@ -3382,7 +3382,7 @@
       {
         "id": "R3-02",
         "priority": "P2",
-        "status": "second-candidate-awaits-ci",
+        "status": "third-candidate-awaits-ci",
         "scope": "Recover closed constant optional subtle-property aliases on a proven Web Crypto root, preserving the existing safe reference restriction and escape marker. Original wcr-oc and e4 become real static calls; e4 is expected to return exit 1 for SHA-1 under the existing policy, a stronger result than the original R3-01 exit 2. Unknown algorithms remain null. Mutable, escaped and shadowed receivers remain unsupported. Parameter receivers, key provenance, broader optional calls and Bridge operation recovery remain open.",
         "firstStageValidation": {
           "number": 1572,
@@ -3440,7 +3440,39 @@
             "skipped": 3
           },
           "cause": "The negative receiver test exposed false SHA-256 attribution with const globalThis = fake in all six platform/Node combinations. Positive parameter fixture passed. Shared unbound resolution now rejects globalThis in any source with a syntactic declaration of that name; this conservative boundary can omit valid calls in unrelated scopes. Original test retained; fresh CI required."
-        }
+        },
+        "secondStageValidation": {
+          "number": 1576,
+          "runId": 48700467319,
+          "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
+          "passedJobs": 15,
+          "requiredJobs": 15,
+          "node24": {
+            "tests": 753,
+            "passed": 753,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 753,
+            "passed": 750,
+            "failed": 0,
+            "skipped": 3
+          },
+          "codexReplay": {
+            "passed": 41,
+            "failed": 0
+          },
+          "integration": "fast-forward verified on main",
+          "e1Exit": 1,
+          "escapeFiles": 20,
+          "mainPreview": {
+            "number": 1577,
+            "runId": 48700911473,
+            "status": "pending"
+          }
+        },
+        "thirdCandidateScope": "The third R3-02 candidate follows a bounded same-file receiver graph rooted in constant direct Web Crypto aliases. All call sites of non-exported top-level functions and all receiver uses must be closed; recognized method calls, boolean and typeof probes, and forwarding to proven parameters are supported. Cycles, mutation, ambiguous callers and other escapes are refused. Limits: 16 receiver symbols, 128 references, eight call sites and eight parameters per function. The candidate targets four Bridge sites (generation, import, signature and verification), preserving unknown algorithms and escape uncertainty. Key export is outside the current inventory contract. The wc2 operation pair remains covered; key provenance may remain unresolved."
       },
       {
         "id": "R3-04",
@@ -3480,8 +3512,8 @@
       "independentVerification": "pending"
     },
     "progressCheckpoint": {
-      "revision": "e9440f0f734b16a16968c2beab3e1469bfd91e0f",
-      "runId": 48699083419,
+      "revision": "64b9e3349ab07d048517637423d04c21f6b5e1ab",
+      "runId": 48700467319,
       "previous": 98,
       "current": 98,
       "remaining": 2,
@@ -3490,7 +3522,7 @@
         "core": 96,
         "runtime": 98,
         "bridge": 96,
-        "guardian": 96,
+        "guardian": 97,
         "discovery": 98,
         "cbom": 99,
         "migration": 97,
@@ -3501,10 +3533,9 @@
         "remediationAcceptance": 96
       },
       "moduleDeltas": {
-        "guardian": 1,
-        "discovery": 1
+        "guardian": 1
       },
-      "basis": "Verified optional alias branch CI and main integration; no credit for second R3-02 candidate."
+      "basis": "Verified closed local parameter receiver stage and globalThis correction; no credit for third candidate."
     }
   }
 }

@@ -246,7 +246,11 @@ test('second review reconciliation retains every finding and references original
   assert.equal(escape.validation.mainPreview.status, 'passed');
   assert.ok(source.get('roadmap.html').includes('/actions/runs/' + escape.validation.runId));
   const recovery = report.thirdClaudeReview.findings.find(f => f.id === 'R3-02');
-  assert.equal(recovery.status, 'second-candidate-awaits-ci');
+  assert.equal(recovery.status, 'third-candidate-awaits-ci');
+  assert.equal(recovery.secondStageValidation.passedJobs, recovery.secondStageValidation.requiredJobs);
+  assert.equal(recovery.secondStageValidation.e1Exit, 1);
+  assert.equal(recovery.secondStageValidation.mainPreview.status, 'pending');
+  assert.ok(source.get('roadmap.html').includes('/actions/runs/' + recovery.secondStageValidation.runId));
   assert.equal(recovery.firstStageValidation.passedJobs, recovery.firstStageValidation.requiredJobs);
   assert.equal(recovery.firstStageValidation.e4Exit, 1);
   assert.equal(recovery.firstStageValidation.mainPreview.status, 'passed');
