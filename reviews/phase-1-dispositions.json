@@ -3662,10 +3662,20 @@
         "id": "R3-08",
         "status": "optional",
         "candidate": {
-          "status": "awaits-ci",
+          "status": "corrected-awaits-ci",
           "baseRevision": "941455bd9ac25820fc028c448b4a282b922652dd",
           "scope": "Decision assessment reports artifactsVerified false independently of separate byte verification.",
-          "independentAcceptance": "pending"
+          "independentAcceptance": "pending",
+          "correction": "Update exact current and stale decision assertions in the packaged integration regression; preserve all existing seven-site, candidate, coverage and authorization assertions."
+        },
+        "failedValidation": {
+          "revision": "5d3f1dc68ccd32f336f31a060f7646838a181c7a",
+          "number": 1591,
+          "runId": 48704155132,
+          "passedJobs": 9,
+          "failedJobs": 6,
+          "requiredJobs": 15,
+          "reason": "Packaged Runtime self-inventory regression expected the previous exact migration assessment shape; new operation-budget test passed. Candidate not integrated."
         }
       },
       {
@@ -3676,10 +3686,20 @@
         "id": "R3-10",
         "status": "optional",
         "candidate": {
-          "status": "awaits-ci",
+          "status": "corrected-awaits-ci",
           "baseRevision": "941455bd9ac25820fc028c448b4a282b922652dd",
           "scope": "Standalone CLI exposes existing maxOperations budget without changing defaults or MCP restrictions.",
-          "independentAcceptance": "pending"
+          "independentAcceptance": "pending",
+          "correction": "Update exact current and stale decision assertions in the packaged integration regression; preserve all existing seven-site, candidate, coverage and authorization assertions."
+        },
+        "failedValidation": {
+          "revision": "5d3f1dc68ccd32f336f31a060f7646838a181c7a",
+          "number": 1591,
+          "runId": 48704155132,
+          "passedJobs": 9,
+          "failedJobs": 6,
+          "requiredJobs": 15,
+          "reason": "Packaged Runtime self-inventory regression expected the previous exact migration assessment shape; new operation-budget test passed. Candidate not integrated."
         }
       }
     ],

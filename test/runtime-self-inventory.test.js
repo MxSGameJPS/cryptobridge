@@ -149,7 +149,7 @@ function assertCandidateDecisions(report, withManifest) {
   const deferred = recordMigrationDecision(report, worklist, snapshot, { ...metadata, decision: 'defer' });
   const persisted = JSON.parse(JSON.stringify({ report, worklist, snapshot, record: deferred }));
   const current = assessMigrationDecision(persisted.report, persisted.worklist, persisted.snapshot, persisted.record);
-  assert.deepEqual(current, { status: 'current', approvalRequired: true, executionAuthorized: false });
+  assert.deepEqual(current, { status: 'current', artifactsVerified: false, approvalRequired: true, executionAuthorized: false });
   const summary = summarizeMigrationReview(persisted.report, persisted.worklist, persisted.snapshot, persisted.record);
   assert.equal(summary.status, 'available');
   assert.equal(summary.provenance, 'reported');
@@ -180,7 +180,8 @@ function assertCandidateDecisions(report, withManifest) {
   operation.possibleAlgorithms = operation.possibleAlgorithms.filter(item => item !== 'ML-KEM');
   operation.possibleAlgorithmStatuses = operation.possibleAlgorithmStatuses.filter(item => item.algorithm !== 'ML-KEM');
   const next = prepareMigrationReview(changed);
-  assert.equal(assessMigrationDecision(changed, next.worklist, next.snapshot, deferred).status, 'stale');
+  assert.deepEqual(assessMigrationDecision(changed, next.worklist, next.snapshot, deferred),
+    { status: 'stale', artifactsVerified: false, approvalRequired: true, executionAuthorized: false });
   assert.equal(summarizeMigrationReview(changed, next.worklist, next.snapshot, deferred).decisionStatus, 'stale');
   assert.equal(summarizeMigrationReview(report, worklist, snapshot, { ...deferred, executionAuthorized: true }).decisionStatus, 'invalid');
   const edited = structuredClone(worklist);
