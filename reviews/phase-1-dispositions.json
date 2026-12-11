@@ -3207,7 +3207,34 @@
             "skipped": 0
           }
         },
-        "pendingDocumentationCorrection": "Condense historical roadmap content with pinned links; retain size assertion. Full CI required."
+        "pendingDocumentationCorrection": "Condense historical roadmap content with pinned links; retain size assertion. Full CI required.",
+        "thirdFailedValidation": {
+          "number": 1567,
+          "runId": 48697403621,
+          "revision": "bb6eeffec5d6ffa652ff7c92b7a78b2baf7b9ec6",
+          "passedJobs": 13,
+          "failedJobs": 2,
+          "requiredJobs": 15,
+          "packagePreview": "skipped",
+          "node24": {
+            "tests": 747,
+            "passed": 747,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 747,
+            "passed": 744,
+            "failed": 0,
+            "skipped": 3
+          },
+          "codexReplay": {
+            "passed": 40,
+            "failed": 1,
+            "failedCheck": "CX-006:toolkit"
+          },
+          "cause": "README relative link to reviews/claude-opus-fase1-r3.md lies outside package.json files; source review exists. Pinned absolute link replaces relative destination; historical replay unchanged."
+        }
       },
       {
         "id": "R3-03",
