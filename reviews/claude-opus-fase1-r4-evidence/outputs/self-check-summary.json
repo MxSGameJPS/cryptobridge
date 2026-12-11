@@ -1,0 +1,139 @@
+{
+ "check": {
+  "mode": "strict",
+  "incomplete": true,
+  "scopeLimited": true,
+  "unresolvedOperations": 75,
+  "explainedWrapperBodies": 0,
+  "lexicalOnlyFindings": 5631,
+  "advisoryCommentFindings": 11,
+  "gateLexicalFindings": 5620,
+  "unreviewedExclusions": 0,
+  "lexicalOnlyFamilies": [
+   "3DES",
+   "AES-CBC",
+   "AES-CCM",
+   "AES-CFB",
+   "AES-CTR",
+   "AES-ECB",
+   "AES-GCM",
+   "AES-KW",
+   "AES-OFB",
+   "Blowfish",
+   "ChaCha20",
+   "ChaCha20-Poly1305",
+   "DES",
+   "DH",
+   "DSA",
+   "Ed25519",
+   "HKDF",
+   "HMAC",
+   "MD5",
+   "ML-DSA",
+   "ML-KEM",
+   "P-256",
+   "P-384",
+   "P-521",
+   "PBKDF2",
+   "RC4",
+   "RSA",
+   "SHA-1",
+   "SHA-224",
+   "SHA-256",
+   "SHA-384",
+   "SHA-512",
+   "SHA3-256",
+   "SHA3-512",
+   "SLH-DSA",
+   "X25519",
+   "none",
+   "scrypt",
+   "secp256k1"
+  ],
+  "outcome": "blocked"
+ },
+ "operations": 189,
+ "nullAlgorithm": 75,
+ "semanticSkipped": [
+  {
+   "file": "packages/bridge/webcrypto.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reference/browser/checks.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reference/browser/generation-parameters.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e1/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e11/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e2/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e3/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e4/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e5/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e6/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e7/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e8/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e9/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/wcr-oc/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "reviews/claude-opus-fase1-r3-evidence/fixtures/wcr-param/a.mjs",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "scripts/browser-webcrypto.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "scripts/webkit-generation-parameters.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "test/browser-native-generation.test.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "test/webcrypto-capabilities.test.js",
+   "reason": "crypto-binding-escape"
+  },
+  {
+   "file": "test/webcrypto-public-key.test.js",
+   "reason": "crypto-binding-escape"
+  }
+ ]
+}

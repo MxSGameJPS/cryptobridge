@@ -1,0 +1,276 @@
+{
+  "schemaVersion": "1.1",
+  "scannerVersion": "0.1.0",
+  "scannerBuild": "f5041146b27c5085c323fbce676a9f510636e48b15db3475af50e4de92696948",
+  "policyVersion": "example-1",
+  "policyBaseVersion": "0.6.1",
+  "policySha256": "f9f7f164f156d2a84b6198d150b883a3594972c162072238873a0f5ace48b3d0",
+  "findings": [
+    {
+      "file": "a.mjs",
+      "line": 1,
+      "column": 56,
+      "algorithm": "PBKDF2",
+      "confidence": "lexical",
+      "context": "identifier",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 1,
+      "column": 44,
+      "algorithm": "scrypt",
+      "confidence": "lexical",
+      "context": "identifier",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 2,
+      "column": 17,
+      "algorithm": "DES",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "high"
+    },
+    {
+      "file": "a.mjs",
+      "line": 3,
+      "column": 17,
+      "algorithm": "AES-ECB",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "high"
+    },
+    {
+      "file": "a.mjs",
+      "line": 4,
+      "column": 17,
+      "algorithm": "Blowfish",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "elevated"
+    },
+    {
+      "file": "a.mjs",
+      "line": 5,
+      "column": 17,
+      "algorithm": "RC4",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "high"
+    },
+    {
+      "file": "a.mjs",
+      "line": 6,
+      "column": 17,
+      "algorithm": "ChaCha20-Poly1305",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 7,
+      "column": 19,
+      "algorithm": "AES-GCM",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 8,
+      "column": 1,
+      "algorithm": "scrypt",
+      "confidence": "lexical",
+      "context": "identifier",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 9,
+      "column": 33,
+      "algorithm": "SHA-512",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 9,
+      "column": 1,
+      "algorithm": "PBKDF2",
+      "confidence": "lexical",
+      "context": "identifier",
+      "fileRole": "source",
+      "status": "verify-context"
+    },
+    {
+      "file": "a.mjs",
+      "line": 10,
+      "column": 13,
+      "algorithm": "secp256k1",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "context-dependent"
+    },
+    {
+      "file": "a.mjs",
+      "line": 11,
+      "column": 22,
+      "algorithm": "DSA",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "elevated"
+    },
+    {
+      "file": "a.mjs",
+      "line": 12,
+      "column": 22,
+      "algorithm": "X25519",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review"
+    }
+  ],
+  "operations": [
+    {
+      "file": "a.mjs",
+      "line": 2,
+      "column": 1,
+      "library": "node:crypto",
+      "method": "createCipheriv",
+      "purpose": "encryption",
+      "algorithm": "DES",
+      "confidence": "static-call",
+      "algorithmColumn": null,
+      "status": "review",
+      "risk": "high"
+    },
+    {
+      "file": "a.mjs",
+      "line": 3,
+      "column": 1,
+      "library": "node:crypto",
+      "method": "createCipheriv",
+      "purpose": "encryption",
+      "algorithm": "AES-ECB",
+      "parameters": {
+        "parameterSetIdentifier": "128"
+      },
+      "confidence": "static-call",
+      "algorithmColumn": 17,
+      "status": "review",
+      "risk": "high"
+    },
+    {
+      "file": "a.mjs",
+      "line": 4,
+      "column": 1,
+      "library": "node:crypto",
+      "method": "createCipheriv",
+      "purpose": "encryption",
+      "algorithm": "Blowfish",
+      "confidence": "static-call",
+      "algorithmColumn": 17,
+      "status": "review",
+      "risk": "elevated"
+    }
+  ],
+  "semanticSkipped": [
+    {
+      "file": "a.mjs",
+      "reason": "operation-limit"
+    }
+  ],
+  "skipped": [],
+  "lexicalSkipped": [],
+  "coverage": {
+    "filesRead": 1,
+    "filesParsed": 0,
+    "entriesVisited": 1,
+    "excludedDirectories": 0,
+    "symbolicLinks": 0,
+    "truncated": true,
+    "unsupportedSources": 0,
+    "configurationFiles": 0,
+    "otherFiles": 0,
+    "timeLimitReached": false,
+    "entryLimitReached": false,
+    "entriesEnumerated": 1,
+    "enumerationLimitReached": false,
+    "sourceBytes": 667,
+    "resolver": {
+      "contextsBuilt": 1,
+      "contextHits": 1,
+      "literalHits": 0,
+      "literalEntries": 0,
+      "peakCachedContexts": 1,
+      "publicSpkiAttempts": 0,
+      "publicSpkiContextLimitHits": 0,
+      "publicSpkiScanLimitHits": 0,
+      "publicSpkiParserCalls": 0,
+      "publicSpkiMemoHits": 0,
+      "publicSpkiMemoEntries": 0
+    }
+  },
+  "scopeExclusions": [],
+  "unsupportedFiles": [],
+  "inventory": {
+    "dependencies": [],
+    "resolved": [],
+    "warnings": [
+      "No root package.json"
+    ],
+    "graph": null,
+    "workspaces": [],
+    "lockfiles": []
+  },
+  "blockedOperations": [],
+  "possibleBlockedOperations": [],
+  "check": {
+    "mode": "strict",
+    "incomplete": true,
+    "scopeLimited": false,
+    "unresolvedOperations": 0,
+    "explainedWrapperBodies": 0,
+    "lexicalOnlyFindings": 12,
+    "advisoryCommentFindings": 0,
+    "gateLexicalFindings": 12,
+    "unreviewedExclusions": 0,
+    "lexicalOnlyFamilies": [
+      "AES-GCM",
+      "ChaCha20-Poly1305",
+      "DES",
+      "DSA",
+      "PBKDF2",
+      "RC4",
+      "SHA-512",
+      "X25519",
+      "scrypt",
+      "secp256k1"
+    ],
+    "outcome": "inconclusive"
+  },
+  "limitations": "Lexical indicators, selected static call evidence and npm metadata; not a security verdict."
+}

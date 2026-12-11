@@ -1,0 +1,1 @@
+{"version":"bad","statuses":{},"parameterRules":[{"algorithm":"RSA","purpose":"signature","minModulusLength":2048}]}

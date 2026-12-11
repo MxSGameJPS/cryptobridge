@@ -1,0 +1,1 @@
+{"version":"pp-2","statuses":{"MD5":"blocked"},"parameterRules":[{"algorithm":"RSA","purpose":"key-generation","minModulusLength":2048}]}

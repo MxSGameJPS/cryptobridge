@@ -1,0 +1,12 @@
+tools: get_capabilities, plan_migration, compare_reports, check_policy
+policy tool schema: {"type":"object","properties":{"reportId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"}},"required":["reportId"],"additionalProperties":false}
+MCP weak {"content":[{"type":"text","text":"{\"schemaVersion\":\"1.0\",\"status\":\"available\",\"policySource\":\"operator\",\"policyVersion\":\"parameter-example-1\",\"reportedPolicyMatches\":false,\"outcome\":\"blocked\",\"counts\":{\"operations\":1,\"blocked\":1,\"possibleBlocked\":0,\"unresolved\":0,\"lexicalOnly\":0},\"coverage\":{\"analysisIncomplete\":false,\"scopeLimited\":true,\"publicSpkiLimited\":false},\"reportAu
+MCP strong {"content":[{"type":"text","text":"{\"schemaVersion\":\"1.0\",\"status\":\"available\",\"policySource\":\"operator\",\"policyVersion\":\"parameter-example-1\",\"reportedPolicyMatches\":false,\"outcome\":\"inconclusive\",\"counts\":{\"operations\":1,\"blocked\":0,\"possibleBlocked\":0,\"unresolved\":0,\"lexicalOnly\":0},\"coverage\":{\"analysisIncomplete\":false,\"scopeLimited\":true,\"publicSpkiLimited\":false},\"rep
+MCP dyn {"content":[{"type":"text","text":"{\"schemaVersion\":\"1.0\",\"status\":\"available\",\"policySource\":\"operator\",\"policyVersion\":\"parameter-example-1\",\"reportedPolicyMatches\":false,\"outcome\":\"inconclusive\",\"counts\":{\"operations\":1,\"blocked\":0,\"possibleBlocked\":0,\"unresolved\":1,\"lexicalOnly\":0},\"coverage\":{\"analysisIncomplete\":false,\"scopeLimited\":true,\"publicSpkiLimited\":false},\"rep
+stderr: (empty)
+CLI strict weak exit 1
+CLI investigative weak exit 1
+CLI strict strong exit 0
+CLI investigative strong exit 0
+CLI strict dyn exit 2
+CLI investigative dyn exit 2

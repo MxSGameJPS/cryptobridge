@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "1.1",
+  "scannerVersion": "0.1.0",
+  "scannerBuild": "f5041146b27c5085c323fbce676a9f510636e48b15db3475af50e4de92696948",
+  "policyVersion": "parameter-example-1",
+  "policyBaseVersion": "0.6.1",
+  "policySha256": "f90b8edf549d2be409d227765771f5863d81d96eaf167f5ee259ffac40564197",
+  "findings": [],
+  "operations": [
+    {
+      "file": "a.mjs",
+      "line": 2,
+      "column": 1,
+      "library": "node:crypto",
+      "method": "publicEncrypt",
+      "purpose": "encryption",
+      "algorithm": "RSA",
+      "parameters": {
+        "rsaPadding": "RSA_PKCS1_PADDING"
+      },
+      "confidence": "static-call",
+      "status": "blocked",
+      "risk": "context-dependent",
+      "parameterAssessment": {
+        "parameter": "rsaPadding",
+        "status": "blocked"
+      }
+    }
+  ],
+  "semanticSkipped": [],
+  "skipped": [],
+  "lexicalSkipped": [],
+  "coverage": {
+    "filesRead": 2,
+    "filesParsed": 1,
+    "entriesVisited": 2,
+    "excludedDirectories": 0,
+    "symbolicLinks": 0,
+    "truncated": false,
+    "unsupportedSources": 0,
+    "configurationFiles": 1,
+    "otherFiles": 0,
+    "timeLimitReached": false,
+    "entryLimitReached": false,
+    "entriesEnumerated": 2,
+    "enumerationLimitReached": false,
+    "sourceBytes": 197,
+    "resolver": {
+      "contextsBuilt": 1,
+      "contextHits": 1,
+      "literalHits": 0,
+      "literalEntries": 0,
+      "peakCachedContexts": 1,
+      "publicSpkiAttempts": 0,
+      "publicSpkiContextLimitHits": 0,
+      "publicSpkiScanLimitHits": 0,
+      "publicSpkiParserCalls": 0,
+      "publicSpkiMemoHits": 0,
+      "publicSpkiMemoEntries": 0
+    }
+  },
+  "scopeExclusions": [],
+  "unsupportedFiles": [
+    {
+      "file": "package.json",
+      "extension": ".json",
+      "kind": "configuration"
+    }
+  ],
+  "inventory": {
+    "dependencies": [],
+    "resolved": [],
+    "warnings": [],
+    "graph": null,
+    "workspaces": [],
+    "lockfiles": []
+  },
+  "blockedOperations": [
+    {
+      "file": "a.mjs",
+      "line": 2,
+      "column": 1,
+      "library": "node:crypto",
+      "method": "publicEncrypt",
+      "purpose": "encryption",
+      "algorithm": "RSA",
+      "parameters": {
+        "rsaPadding": "RSA_PKCS1_PADDING"
+      },
+      "confidence": "static-call",
+      "status": "blocked",
+      "risk": "context-dependent",
+      "parameterAssessment": {
+        "parameter": "rsaPadding",
+        "status": "blocked"
+      }
+    }
+  ],
+  "possibleBlockedOperations": [],
+  "check": {
+    "mode": "investigative",
+    "incomplete": false,
+    "scopeLimited": true,
+    "unresolvedOperations": 0,
+    "unresolvedParameters": 0,
+    "explainedWrapperBodies": 0,
+    "lexicalOnlyFindings": 0,
+    "advisoryCommentFindings": 0,
+    "gateLexicalFindings": 0,
+    "unreviewedExclusions": 0,
+    "lexicalOnlyFamilies": [],
+    "outcome": "blocked"
+  },
+  "limitations": "Lexical indicators, selected static call evidence and npm metadata; not a security verdict."
+}

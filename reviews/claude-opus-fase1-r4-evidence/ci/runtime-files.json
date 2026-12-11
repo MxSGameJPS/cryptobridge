@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0",
+  "status": "verified-file-equality",
+  "archiveSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+  "archiveIntegrity": "sha512-zK0Lm1NMrdzDwZOhNYIFWlFS452nHYpHYCJyIpxpFTlSuENAlkfZSORzjs9h3AzoqkgviwokrZ7pRAx8lACfAg==",
+  "fileCount": 14,
+  "totalBytes": 39959,
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 11357,
+      "sha256": "e09d69d10aedb6d415b3e1637a6da8971a8b9bddf61e707522a1e0d4e87a152e"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 453,
+      "sha256": "5c461e35b0b17c586d81c1d554471f1adc5bb98e6d2bd7e7ee18feab3e875ee4"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 569,
+      "sha256": "3a71a8f8676196fa583c4d2e043972ace6377204d4952c9afc822e044b48109e"
+    },
+    {
+      "path": "doc/runtime.html",
+      "bytes": 8383,
+      "sha256": "d1d14c089352b4f38117f846979791a81931ef44e054cda64e853dd3e5a688f2"
+    },
+    {
+      "path": "doc/styles.css",
+      "bytes": 1120,
+      "sha256": "cd52d6ce3b9d0310a6dfec46ec10a566987465b6e472e4fd0034d70466df36c7"
+    },
+    {
+      "path": "index.d.ts",
+      "bytes": 265,
+      "sha256": "1a722abaed834ea152b55029de9e488070669810159230a58a48b32cc6a780b3"
+    },
+    {
+      "path": "index.js",
+      "bytes": 182,
+      "sha256": "c2bc1ff8c7c8500e32d6ee33c2aa478bbd10d564b2e4f831c2793b8ba73b778b"
+    },
+    {
+      "path": "package.json",
+      "bytes": 834,
+      "sha256": "a1a1d378d7b6677ac7ee826306f780b39ad26a42997afb4ec7c59bef0f72c1a3"
+    },
+    {
+      "path": "packages/bridge/index.d.ts",
+      "bytes": 2904,
+      "sha256": "70d1de6c7db16b90fb8246dd647723ec0d9de397750b2c9e183833d0ebf86a68"
+    },
+    {
+      "path": "packages/bridge/index.js",
+      "bytes": 4076,
+      "sha256": "08449b2fa2945c31eb0968eb61640f65cc8fc1fb1374dcd11d5f82bc05dbbb72"
+    },
+    {
+      "path": "packages/providers/index.d.ts",
+      "bytes": 762,
+      "sha256": "319043a4d346480963fc73e9d113618f6b12e83f04dbbfec2173427b652c49f0"
+    },
+    {
+      "path": "packages/providers/index.js",
+      "bytes": 3232,
+      "sha256": "8e32342d34b68f53f12231d371259d4907a8410c2edb46278f04a0215311f095"
+    },
+    {
+      "path": "packages/providers/node.d.ts",
+      "bytes": 347,
+      "sha256": "afa479dfa6af2dcf2e2ededa593e91eae3d6a5b18ab86369e83dbe04c7b0a19c"
+    },
+    {
+      "path": "packages/providers/node.js",
+      "bytes": 5475,
+      "sha256": "593ffbf9c156c7ee2be64eef72864c6fa84911a562c8ff63e81e6a27700b9389"
+    }
+  ],
+  "independentSignatureVerified": false,
+  "publicationAuthorized": false
+}
