@@ -206,3 +206,31 @@ test('N-12 failed validation remains recorded without claiming candidate accepta
   assert.equal(failure.packagePreview, 'skipped');
   assert.ok(source.get('phase-1-readiness.html').includes('/actions/runs/' + failure.runId));
 });
+
+
+test('second review reconciliation retains every finding and references original dispositions without upgrading acceptance', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const current = report.secondClaudeRemediation.currentDisposition;
+  const ids = current.findings.map(item => item.id);
+  assert.deepEqual(ids, Array.from({length:13}, (_,i) => 'N-' + String(i+1).padStart(2,'0')));
+  const html = source.get('research.html');
+  const start = html.indexOf('id="second-claude-dispositions"');
+  assert.ok(start >= 0);
+  const table = html.slice(start, html.indexOf('</section>', start));
+  for (const item of current.findings) {
+    assert.ok(table.includes(item.id + ' (' + item.priority + ')'));
+    assert.equal(item.independentAcceptance, 'pending');
+    assert.equal(item.maintainerAcceptance, 'pending');
+    if (item.validation) assert.ok(table.includes('/actions/runs/' + item.validation.runId));
+    for (const related of item.relatedOriginalFindings) {
+      const original = report.findings.find(f => f.id === related);
+      assert.ok(original?.relatedSecondReviewFindings.includes(item.id));
+    }
+  }
+  assert.equal(current.findings.filter(f => f.status === 'bounded').length, 11);
+  assert.equal(current.findings.find(f => f.id === 'N-07').status, 'operator-action');
+  assert.equal(current.findings.find(f => f.id === 'N-13').status, 'partial');
+  assert.equal(report.findings.filter(f => f.status === 'bounded').length, 11);
+  assert.equal(report.findings.filter(f => f.status === 'partial').length, 12);
+  assert.ok(source.get('roadmap.html').includes('research.html#second-claude-dispositions'));
+});

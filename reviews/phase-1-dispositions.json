@@ -58,7 +58,10 @@
       "probe": "FN-01–05, FN-16–19; G-03",
       "evidence": "The nine original receiver probes pass and the inline require policy gate blocks; closed aliases, shadowing and escape controls are covered.",
       "residual": "Arbitrary dynamic receiver and module inference is not established.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-09"
+      ]
     },
     {
       "id": "CB-02",
@@ -66,7 +69,13 @@
       "probe": "FN-06–10, FN-12–14, FN-36–37; packaged Runtime regression",
       "evidence": "The original algorithm/API probes have bounded evidence; all seven native Runtime sites now retain candidate sets and exact source locations across CLI, CBOM, Migration and MCP. FN-06 and FN-36 retain distinct 3DES evidence.",
       "residual": "Dynamic algorithm and key provenance remains unresolved; the two historical DES/3DES discrepancies still require maintainer disposition. No private-content inspection is implied.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-01",
+        "N-05",
+        "N-10",
+        "N-12"
+      ]
     },
     {
       "id": "CB-03",
@@ -74,7 +83,8 @@
       "probe": "FN-23–27; bounded JOSE builder and JWE tests",
       "evidence": "The five original probes pass; unsigned JOSE, HMAC, curves, bounded protected headers and compound JWE algorithm domains have regression evidence. CI #1428 validated bounded JWE protected-header records with literal alg and enc, including closed local builders and conservative negative controls. CI #1430 validated bounded JWS protected-header attribution, exact JOSE identifier preservation and erased TypeScript header expressions. CI #1432 validated bounded erased TypeScript wrapper handling on recognized JOSE receivers, with capture, escape, optional access and exhaustion controls.",
       "residual": "Open builders, dynamic headers and broader JOSE APIs are not comprehensively resolved.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CB-04",
@@ -82,7 +92,12 @@
       "probe": "G-03–09; real Runtime strict and investigative gates",
       "evidence": "The definite blocked probes return 1; G-05 returns 2 in strict mode and 0 in explicitly investigative mode; G-06 and the Runtime candidate fixture remain inconclusive. CI #1417 validated reassessment without stale policy-derived fields and without coercion of unresolved null.",
       "residual": "Unsupported source forms and runtime behavior can still escape static evidence. Investigative mode is not a fail-closed security gate.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-02",
+        "N-04",
+        "N-08"
+      ]
     },
     {
       "id": "CB-05",
@@ -90,7 +105,8 @@
       "probe": "G-00–02, G-10–12",
       "evidence": "Definite blocks take precedence over incomplete analysis, including the missing-manifest and broken-source controls; usage error is 3 and the original missing-directory case remains sanitized exit 2.",
       "residual": "Exit codes are command-specific; incomplete evidence is not safety. G-11 is a documented non-gate analysis error.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CB-06",
@@ -98,7 +114,11 @@
       "probe": "FN-30–34, G-07–08; OK-24 and OK-28 residuals",
       "evidence": "Original nested-directory, TypeScript-extension and supported standalone markup cases pass; exclusions and unsupported files are tracked.",
       "residual": "Native extensionless import, malformed sources, richer component/template semantics, configuration and framework resolution remain limited.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-08",
+        "N-09"
+      ]
     },
     {
       "id": "CB-07",
@@ -106,7 +126,10 @@
       "probe": "FN-35, FN-38, OK-20; FP-01/02/04/05",
       "evidence": "Repeated mentions and escaped literals have bounded replay evidence. Comments, strings, declarations and tests retain contextual lexical evidence separately from static operations.",
       "residual": "Four historical false-positive verdicts are preserved; lexical evidence is not a confirmed operation. Broader signal-to-noise and token-level correlation remain open.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-02"
+      ]
     },
     {
       "id": "CB-08",
@@ -114,7 +137,11 @@
       "probe": "P-01–08; resource limits and SPKI budget tests",
       "evidence": "CI #1383 Node 24 replay measured P-08 at 3,785 ms and 541 MiB peak RSS, with explicit truncation at operation-limit; P-02 likewise signals operation-limit. Worker and scanner resource controls are tested. CI #1421 validated complete P-08 resolution using the explicit expanded standalone profile: 48000/48000 SHA-256 operations, 800/800 files, no truncation, 4735.822 ms and 554352 KiB peak RSS on the recorded runner. Main CI #1424 (run 48316324515) passed all sixteen jobs including private packaging. CI #1426 (run 48316691415, Node 24 job 148348112828) passed all fifteen applicable jobs; revision 8385b94 was integrated without force. On Node v24.22.3, Linux x64, kernel 7.0.0-1018-aws, Intel Xeon 6975P-C, four logical CPUs and 16463388672 bytes of reported memory, the three P-08 baseline runs had elapsed time min/median/max 2568.515/2571.100/2587.099 ms and peak RSS 554348/556244/557348 KiB. Expanded runs had 2912.200/2928.498/2958.875 ms and 554024/554976/555316 KiB. Every expanded run resolved all 48000 calls and parsed all 800 files without truncation. P-02 contained 22716 calls in 1000042 bytes (SHA-256 e9d89d43752c35eb6391d0c3b0d4c2533cc664381e638c0819a41641c76f3694). The default and expanded profiles respectively took 339.564 and 335.917 ms, with peak RSS 253344 and 254952 KiB. Both retained 2000 resolved operations, one semantic and one lexical skip, and explicit truncation. These are descriptive within-run measurements, not a historical speedup or a hard resource bound. CB-08 remains partial.",
       "residual": "P-02 and default P-08 remain intentionally bounded. Repeated within-run P-08 measurements do not establish portable performance or hard OS resource limits. Wider resource validation and maintainer acceptance remain open.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-11",
+        "N-13"
+      ]
     },
     {
       "id": "CB-09",
@@ -122,7 +149,10 @@
       "probe": "B-01–09; native signature and browser references",
       "evidence": "Original adapted comparisons pass, including expected ECDSA malleability, KEM implicit rejection and incomplete-provider rejection. Separate explicit encoding, low-S and public SPKI tests cover supported contracts. WebKitGTK research #2 and mandatory CI #1394 passed 8192 native generations in total, with all fixed-width vectors; CI #1394 passed 28 full samples and 56 browser-to-Node verifications. CI #1415 verified primitive boolean Web Crypto verification contracts and bounded capability diagnostics. CI #1443 validated indexed authorization capture before provider inspection and single-read provider metadata.",
       "residual": "The leading-zero defect is resolved in the tested WebKitGTK 2.54.3 reference, not in all WebKit or Safari builds. Trusted custom providers, Node key extractability, lifecycle and hybrid protocols remain limitations; no universal provider guarantee.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-12"
+      ]
     },
     {
       "id": "CB-10",
@@ -130,7 +160,10 @@
       "probe": "G-12–13; contextual policy tests",
       "evidence": "Original custom policy cases pass; explicit contextual blocking, declared families and override precedence have regression evidence.",
       "residual": "Policy configuration remains trusted; family rules do not establish complete protocol security.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-10"
+      ]
     },
     {
       "id": "CB-11",
@@ -138,7 +171,12 @@
       "probe": "CBOM schema and Runtime location evidence; CI #1377 and #1382",
       "evidence": "Native CycloneDX JSON/XML preserve bounded candidate sets, optional occurrence locations and distinct identities; MCP exposes aggregate data with explicit authorization. CI #1415 verified omission of unrepresentable optional locations while preserving asset and operation counts. CI #1436 validated pre-deduplication location quality counts for resolved groups in native JSON/XML and the round-trip loss regression. CI #1441 validated consistent rejection of malformed algorithm and candidate text by native JSON/XML exports. CI #1469 validated the strict pinned converter failure diagnostic against the actual invalid XML and unrelated-failure regressions.",
       "residual": "Pinned external conversion is unsupported due to observed loss and invalid output; full asset identity and parameter inference remain limited.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-01",
+        "N-05",
+        "N-10"
+      ]
     },
     {
       "id": "CB-12",
@@ -146,7 +184,8 @@
       "probe": "Pinned npm/Yarn Classic/Modern/pnpm v9/Bun text v1 references",
       "evidence": "CI #1383 Node jobs passed the reference steps; manifest-only dependency evidence is also exercised by CX-003. CI #1406 validated three positive selector traces using the unmodified OpenZiti Yarn Modern manifest and lockfile. CI #1408 validated the Yarn dependency metadata exclusion and a real upstream Bun root identity conflict while retaining package evidence. CI #1434 validated the unmodified Bun NextAuth partial graph: 321 records, 25 edges, 652 unresolved requests, 131 unsupported records, and no supported reachable jose 5.10.0 trace. CI #1439 validated retention of four upstream package-version records and refusal of an ambiguous Bun graph with overrides and nested records. CI #1461 validated the source-aware Bun v1 configuration correction and the pinned serverside.chat partial graph; no positive cryptographic path was established. CI #1465 and #1466 validated the direct jose 6.2.3 trace against the unmodified Keylab Bun v1 files. CI #1467 validated restricted Bun v2 package evidence using the unmodified tscircuit/cli files (six package-version records, no graph).",
       "residual": "Selected graph traces do not establish complete installed dependency resolution, peer/workspace graph coverage or cryptographic integrity of package bytes. Bun v2 graph support remains open; v3 and binary lockfiles are unsupported.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CB-13",
@@ -154,7 +193,11 @@
       "probe": "G-11; Windows/macOS filesystem matrix; restricted MCP workers",
       "evidence": "G-11 is sanitized. CI #1383 passed all four platform jobs, including registered workspace and executor controls.",
       "residual": "Portable filesystem checks are not atomic under hostile concurrent writers; workers are not OS sandboxes. Real external client acceptance remains pending.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-03",
+        "N-11"
+      ]
     },
     {
       "id": "CB-14",
@@ -162,7 +205,12 @@
       "probe": "71 Discovery probes; adapted CLI/Bridge; pinned ACVP/Wycheproof; WebKit research",
       "evidence": "CI #1394 passed all 15 required jobs, Node 24 615/615 and Node 22 612 passes with three skips, 41/41 Codex comparisons per Node version, both adapted Claude CLI/Bridge modes 23/23 and the strengthened corrected browser matrix. Historical research #3 observed 16 native failures in 4096 generations; the corrected GTK reference passed 8192 generations across two runs. CI #1412 passed native Laboratory negative round-trip checks, including ML-KEM implicit rejection and preservation of positive timing sample counts.",
       "residual": "Historical Discovery probe residuals, legacy affected WebKit builds, reproducibility of transitive Debian packages, wider fuzzing and independent acceptance remain open. Replays do not establish complete cryptographic coverage.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-03",
+        "N-06",
+        "N-13"
+      ]
     },
     {
       "id": "CB-15",
@@ -170,7 +218,8 @@
       "probe": "CI #555 digest and locked validator records; CI #1383 schema job",
       "evidence": "Pinned schema digests, locked validator dependencies and positive/negative schema checks have engineering evidence.",
       "residual": "Supply chain review must continue; pinned inputs do not prove all upstream components safe.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CB-16",
@@ -178,7 +227,13 @@
       "probe": "Maintainer license decision; CI #1382 private preview packaging",
       "evidence": "Apache-2.0 LICENSE and NOTICE are present; packaging passed, with Runtime 16,404 archive bytes, 49,296 unpacked bytes and zero installed external dependencies.",
       "residual": "Third-party provenance and release-specific artifact review remain open; publication requires separate explicit authorization.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-03",
+        "N-06",
+        "N-07",
+        "N-13"
+      ]
     },
     {
       "id": "CX-001",
@@ -186,7 +241,10 @@
       "probe": "Original JWS identity transition and report-consumer replay",
       "evidence": "RS256 to PS512 changes diff, CBOM and worklist; the expanded functional replay passes.",
       "residual": "Dynamic JOSE identifiers and open dispatch remain uncertain.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-05"
+      ]
     },
     {
       "id": "CX-002",
@@ -194,7 +252,8 @@
       "probe": "Original wrapKey/unwrapKey replay",
       "evidence": "AES-KW wrapping and AES-GCM imported key roles are distinguished.",
       "residual": "Unresolved receivers and algorithms are not promoted to definite evidence.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CX-003",
@@ -202,7 +261,8 @@
       "probe": "Original manifest-only fixture",
       "evidence": "Direct and peer declarations, ranges, source and usage indicators remain without fabricated resolved versions.",
       "residual": "Declaration and usage do not establish installed version or workspace binding.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CX-004",
@@ -210,7 +270,11 @@
       "probe": "Original closed wrapper fixture",
       "evidence": "Strict gate removes only proven redundant uncertainty while preserving body and caller evidence.",
       "residual": "Open, escaped and unsupported callers remain uncertain.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-02",
+        "N-09"
+      ]
     },
     {
       "id": "CX-005",
@@ -218,7 +282,8 @@
       "probe": "Original native suite probes on Node 22/24",
       "evidence": "Explicit per-suite operation availability agrees with the replayed native controls.",
       "residual": "Observations are local to the tested provider and runtime.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": []
     },
     {
       "id": "CX-006",
@@ -226,7 +291,10 @@
       "probe": "Original Runtime link probe and expanded Toolkit link replay",
       "evidence": "CI #1383 passed the original and expanded package-file-list checks. CI #1385 detected an excluded research file link; CI #1386 passed the corrected replay with 41/41 comparisons on both Node versions.",
       "residual": "Online reachability and anchor existence are outside the historical package-file-list replay. The new focused test checks the local research anchor, not external network reachability.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-06"
+      ]
     },
     {
       "id": "CX-007",
@@ -234,7 +302,10 @@
       "probe": "Original scanner build identity replay",
       "evidence": "Deterministic source fingerprint and comparison warnings distinguish revisions with the same version.",
       "residual": "The fingerprint is not authentication or attestation and does not cover every runtime or dependency byte.",
-      "maintainerAcceptance": "pending"
+      "maintainerAcceptance": "pending",
+      "relatedSecondReviewFindings": [
+        "N-04"
+      ]
     }
   ],
   "latestReplayRegression": {
@@ -2269,6 +2340,241 @@
         1519,
         1521
       ]
+    },
+    "currentDisposition": {
+      "status": "eleven-bounded-one-partial-one-operator-action",
+      "verifiedMain": "0d4f207ca49839e656d3e63624459f4492438533",
+      "sourceResolverCandidate": "0d5aad75113f0c97a0f154c90d3a83fc1212bb06",
+      "findings": [
+        {
+          "id": "N-01",
+          "priority": "P0",
+          "status": "bounded",
+          "validation": {
+            "ci": 1518,
+            "runId": 48469665010
+          },
+          "evidence": "Literal Web Crypto EC curves and bounded key provenance",
+          "residual": "No dynamic key identity or universal scheme inference.",
+          "relatedOriginalFindings": [
+            "CB-02",
+            "CB-11"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-02",
+          "priority": "P0",
+          "status": "bounded",
+          "validation": {
+            "ci": 1518,
+            "runId": 48469665010
+          },
+          "evidence": "Comment-only lexical evidence advisory; strict gate retains unresolved and incomplete evidence",
+          "residual": "Comment-only historical Codex outcome deliberately changed; broader lexical ambiguity remains.",
+          "relatedOriginalFindings": [
+            "CB-04",
+            "CB-07",
+            "CX-004"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-03",
+          "priority": "P1",
+          "status": "bounded",
+          "validation": {
+            "ci": 1521,
+            "runId": 48562845343
+          },
+          "evidence": "Full Node platform matrix and cross-platform archive equality",
+          "residual": "Same-revision tested environments only; no signed attestation.",
+          "relatedOriginalFindings": [
+            "CB-13",
+            "CB-14",
+            "CB-16"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-04",
+          "priority": "P0",
+          "status": "bounded",
+          "validation": {
+            "ci": 1518,
+            "runId": 48469665010
+          },
+          "evidence": "Artifact byte verification and root-manifest-only review boundary",
+          "residual": "No artifact discovery, authenticated reviewer or execution approval.",
+          "relatedOriginalFindings": [
+            "CB-04",
+            "CX-007"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-05",
+          "priority": "P1",
+          "status": "bounded",
+          "validation": {
+            "ci": 1534,
+            "runId": 48605781107
+          },
+          "evidence": "Opt-in distinct unresolved-candidate CBOM components",
+          "residual": "Consumers dropping custom properties lose candidate distinction; no universal conversion fidelity.",
+          "relatedOriginalFindings": [
+            "CB-02",
+            "CB-11",
+            "CX-001"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-06",
+          "priority": "P1",
+          "status": "bounded",
+          "validation": {
+            "ci": 1529,
+            "runId": 48602595144
+          },
+          "evidence": "Three editorial consolidation stages; immutable history links",
+          "residual": "Maintain current checkpoint; not an external editorial acceptance.",
+          "relatedOriginalFindings": [
+            "CB-14",
+            "CB-16",
+            "CX-006"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-07",
+          "priority": "P1",
+          "status": "operator-action",
+          "evidence": "Security policy and reporting instructions documented",
+          "residual": "Private vulnerability reporting not verified as enabled; maintainer action required.",
+          "relatedOriginalFindings": [
+            "CB-16"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-08",
+          "priority": "P0",
+          "status": "bounded",
+          "validation": {
+            "ci": 1518,
+            "runId": 48469665010
+          },
+          "evidence": "Nested infrastructure exclusions prevent a no-violation gate result",
+          "residual": "Excluded content remains unanalyzed.",
+          "relatedOriginalFindings": [
+            "CB-04",
+            "CB-06"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-09",
+          "priority": "P2",
+          "status": "bounded",
+          "validation": {
+            "ci": 1537,
+            "runId": 48607008094
+          },
+          "evidence": "Restricted extensionless CommonJS source evidence",
+          "residual": "No native ESM extensionless, directory or runtime loader equivalence.",
+          "relatedOriginalFindings": [
+            "CB-01",
+            "CB-06",
+            "CX-004"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-10",
+          "priority": "P2",
+          "status": "bounded",
+          "validation": {
+            "ci": 1546,
+            "runId": 48613802928
+          },
+          "evidence": "Native digest aliases, secp256k1, explicit RSA padding and literal DSA sizes",
+          "residual": "Dynamic inputs, numeric/default padding, provider execution and broader schemes remain outside scope.",
+          "relatedOriginalFindings": [
+            "CB-02",
+            "CB-10",
+            "CB-11"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-11",
+          "priority": "P3",
+          "status": "bounded",
+          "validation": {
+            "ci": 1552,
+            "runId": 48627752401
+          },
+          "evidence": "One bounded oversized-frame discard; real stdio recovery",
+          "residual": "Client may disconnect; session deadlines and fail-closed abuse limits remain.",
+          "relatedOriginalFindings": [
+            "CB-08",
+            "CB-13"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-12",
+          "priority": "P3",
+          "status": "bounded",
+          "validation": {
+            "ci": 1556,
+            "runId": 48686206513
+          },
+          "evidence": "Suite-dependent signature argument, own data options and restored Runtime candidates",
+          "residual": "Positional overload retained; no proxy sandbox or key custody claim.",
+          "relatedOriginalFindings": [
+            "CB-02",
+            "CB-09"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        },
+        {
+          "id": "N-13",
+          "priority": "P2",
+          "status": "partial",
+          "validation": {
+            "ci": 1549,
+            "runId": 48625897331
+          },
+          "evidence": "First modularization stage validated; source resolver extraction awaits CI #1558",
+          "residual": "Residual analyzer complexity and single-stream AI implementation governance require independent review.",
+          "relatedOriginalFindings": [
+            "CB-08",
+            "CB-14",
+            "CB-16"
+          ],
+          "independentAcceptance": "pending",
+          "maintainerAcceptance": "pending"
+        }
+      ],
+      "independentAcceptance": "pending",
+      "maintainerAcceptance": "pending",
+      "originalFindingCount": 23,
+      "originalBoundedCount": 11,
+      "originalPartialCount": 12
     }
   },
   "currentVerifiedCheckpoint": {
@@ -2679,7 +2985,15 @@
         "semanticLinesBefore": 1847,
         "semanticLinesAfter": 1624,
         "originalLines": 2115,
-        "independentAcceptance": "pending"
+        "independentAcceptance": "pending",
+        "validationAtCheckpoint": {
+          "revision": "0d5aad75113f0c97a0f154c90d3a83fc1212bb06",
+          "number": 1558,
+          "runId": 48686624344,
+          "status": "pending",
+          "passedJobs": 0,
+          "requiredJobs": 15
+        }
       }
     },
     "pendingN11": {
@@ -2718,7 +3032,7 @@
     },
     "pendingN12": {
       "finding": "N-12",
-      "status": "self-inventory-regression-correction-pending-ci",
+      "status": "validated-and-integrated-within-documented-scope",
       "basedOn": "f29db5609cb3305b7c6e83fc425ded7309d84d66",
       "scope": "The N-12 candidate clarifies the native sign and verify final argument without changing its position or introducing another signing API. For ECDSA it is an optional EcdsaOptions record; for ML-DSA-65 it is an optional byte context; Ed25519 does not accept either. The internal forwarding argument and the native TypeScript tuple type use a suite-dependent signature argument name. ECDSA options require a plain object with own data properties dsaEncoding and optional lowS; accessors and unexpected string or symbol keys are rejected, and validated values are read from descriptors once before use. Existing DER defaults, IEEE-P1363, explicit low-S behavior, ML-DSA context and custom provider byte-context contracts are preserved. Web Crypto remains option-free. The positional overload deliberately remains for compatibility; this is not a new cryptographic primitive, proxy sandbox or independent API review. Fresh CI is required.",
       "independentAcceptance": "pending",
@@ -2753,6 +3067,31 @@
           "passed": 727,
           "failed": 0,
           "skipped": 3
+        }
+      },
+      "validation": {
+        "revision": "0d4f207ca49839e656d3e63624459f4492438533",
+        "number": 1556,
+        "runId": 48686206513,
+        "status": "success",
+        "passedJobs": 15,
+        "requiredJobs": 15,
+        "node24": {
+          "passed": 730,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 727,
+          "failed": 0,
+          "skipped": 3
+        },
+        "mainCi": {
+          "number": 1559,
+          "runId": 48686656392,
+          "status": "validation-jobs-passed-package-preview-pending",
+          "passedJobs": 15,
+          "requiredJobs": 16
         }
       }
     }
