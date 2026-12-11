@@ -1,0 +1,10 @@
+Node v24.18.0 win32/x64
+| Scenario | Wall ms | Peak RSS MiB | Files read / parsed | Findings / ops | Truncated | Semantic skip | Error |
+|---|---|---|---|---|---|---|---|
+| P-01 2000 small files | 4476 | 408 | 2000 / 2000 | 4000 / 4000 | false | - | - |
+| P-02 one ~1 MiB file (~30k calls) | 509 | 231 | 1 / 0 | 2000 / 2000 | true | operation-limit | - |
+| P-03 deeply nested parentheses (~0.9 MiB) | 25 | 107 | 1 / 0 | 0 / 0 | false | analysis-error | - |
+| P-04 200 files x 30 cross-imports (resolver cache = 16) | 1213 | 305 | 200 / 200 | 200 / 6000 | false | - | - |
+| P-05 200 files, no cross-imports (baseline for P-04) | 862 | 235 | 200 / 200 | 6200 / 6000 | false | - | - |
+| P-06 40 x ~1 MiB files (32 MiB snapshot cap) | 509 | 148 | 32 / 32 | 0 / 0 | true | - | - |
+| P-07 one minified-style line, 100k declarators + crypto call | 5 | 106 | 0 / 0 | 0 / 0 | false | - | - |

@@ -1,0 +1,145 @@
+{
+  "runtime": "v24.18.0",
+  "openssl": "3.5.7",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics         ",
+  "iterations": 3,
+  "warmupIterations": 1,
+  "messageBytes": 31,
+  "results": [
+    {
+      "id": "ed25519",
+      "purpose": "signature",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 4,
+        "passed": 4
+      },
+      "keygenMs": 2.0837000000000216,
+      "meanRoundTripMs": 0.15869999999999135,
+      "timingsMs": {
+        "sign": {
+          "count": 3,
+          "min": 0.048699999999996635,
+          "median": 0.05469999999996844,
+          "p95": 0.05560000000002674,
+          "max": 0.05560000000002674,
+          "mean": 0.05299999999999727
+        },
+        "verify": {
+          "count": 3,
+          "min": 0.10019999999997253,
+          "median": 0.10560000000003811,
+          "p95": 0.11129999999997153,
+          "max": 0.11129999999997153,
+          "mean": 0.10569999999999406
+        }
+      },
+      "outputBytes": {
+        "min": 64,
+        "max": 64
+      }
+    },
+    {
+      "id": "ecdsa-p256-sha256",
+      "purpose": "signature",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 4,
+        "passed": 4
+      },
+      "keygenMs": 0.16270000000002938,
+      "meanRoundTripMs": 0.23060000000000022,
+      "timingsMs": {
+        "sign": {
+          "count": 3,
+          "min": 0.10039999999997917,
+          "median": 0.10519999999996799,
+          "p95": 0.10720000000003438,
+          "max": 0.10720000000003438,
+          "mean": 0.10426666666666051
+        },
+        "verify": {
+          "count": 3,
+          "min": 0.12340000000000373,
+          "median": 0.12479999999999336,
+          "p95": 0.130800000000022,
+          "max": 0.130800000000022,
+          "mean": 0.1263333333333397
+        }
+      },
+      "outputBytes": {
+        "min": 70,
+        "max": 71
+      }
+    },
+    {
+      "id": "ml-dsa-65",
+      "purpose": "signature",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 4,
+        "passed": 4
+      },
+      "keygenMs": 0.3118000000000052,
+      "meanRoundTripMs": 1.2820000000000011,
+      "timingsMs": {
+        "sign": {
+          "count": 3,
+          "min": 0.4060000000000059,
+          "median": 1.3182999999999652,
+          "p95": 1.5436000000000263,
+          "max": 1.5436000000000263,
+          "mean": 1.089299999999999
+        },
+        "verify": {
+          "count": 3,
+          "min": 0.15440000000000964,
+          "median": 0.20170000000001664,
+          "p95": 0.22199999999998,
+          "max": 0.22199999999998,
+          "mean": 0.1927000000000021
+        }
+      },
+      "outputBytes": {
+        "min": 3309,
+        "max": 3309
+      }
+    },
+    {
+      "id": "ml-kem-768",
+      "purpose": "kem",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 4,
+        "passed": 4
+      },
+      "keygenMs": 0.12559999999996307,
+      "meanRoundTripMs": 0.14259999999999687,
+      "timingsMs": {
+        "encapsulate": {
+          "count": 3,
+          "min": 0.05459999999999354,
+          "median": 0.06639999999998736,
+          "p95": 0.06680000000000064,
+          "max": 0.06680000000000064,
+          "mean": 0.06259999999999384
+        },
+        "decapsulate": {
+          "count": 3,
+          "min": 0.06450000000000955,
+          "median": 0.06909999999999172,
+          "p95": 0.10640000000000782,
+          "max": 0.10640000000000782,
+          "mean": 0.08000000000000303
+        }
+      },
+      "outputBytes": {
+        "min": 1088,
+        "max": 1088
+      }
+    }
+  ],
+  "note": "Single-process local timings using one generated keypair per suite. Same-length altered-message and altered-ciphertext checks include warmup and are not timed. Negative KEM checks require implicit rejection with a different same-length shared secret. Not a cross-provider benchmark, known-answer test, or certification."
+}

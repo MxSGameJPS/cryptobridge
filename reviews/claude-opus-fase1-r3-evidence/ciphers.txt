@@ -1,0 +1,13 @@
+2 createCipheriv DES "" review
+3 createCipheriv AES-ECB {"parameterSetIdentifier":"128"} review
+4 createCipheriv Blowfish "" review
+5 createCipheriv RC4 "" review
+6 createCipheriv ChaCha20-Poly1305 "" verify-context
+7 createDecipheriv AES-GCM {"parameterSetIdentifier":"256"} verify-context
+8 scryptSync scrypt "" verify-context
+9 pbkdf2Sync PBKDF2 "" verify-context
+9 pbkdf2Sync SHA-512 "" verify-context
+10 createECDH secp256k1 "" review
+11 generateKeyPairSync DSA {"modulusLength":1024} review
+12 generateKeyPairSync X25519 "" review
+13 publicEncrypt RSA {"rsaPadding":"RSA_PKCS1_PADDING"} review

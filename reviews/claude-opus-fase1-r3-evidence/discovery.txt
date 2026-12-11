@@ -1,0 +1,75 @@
+| ID | Case | Verdict | Static operations (method:family:status) | Lexical | Read | Excl. | Semantic skip |
+|---|---|---|---|---|---|---|---|
+| FN-01 | inline require(...).createHash | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-02 | namespace alias const c = crypto | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-03 | element access crypto["createHash"] | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-04 | destructuring from default import | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-05 | dynamic import() | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-06 | createCipheriv des-ede3-cbc (3DES) | PARTIAL(op-unresolved) | createCipheriv:3DES:review | 3DES | 1 | 0 | - |
+| FN-07 | createCipheriv aes-128-ecb | PASS | createCipheriv:AES-ECB:review | AES-ECB | 1 | 0 | - |
+| FN-08 | createCipheriv rc4 | PASS | createCipheriv:RC4:review | RC4 | 1 | 0 | - |
+| FN-09 | pbkdf2Sync with md5 and 1 iteration | PASS | pbkdf2Sync:PBKDF2:verify-context, pbkdf2Sync:MD5:review | PBKDF2,MD5 | 1 | 0 | - |
+| FN-10 | one-shot crypto.sign(sha1) | PASS | sign:SHA-1:blocked | SHA-1 | 1 | 0 | - |
+| FN-11 | publicEncrypt (RSA key transport) | PASS | publicEncrypt:null:unknown | - | 1 | 0 | - |
+| FN-12 | generateKeyPairSync dsa | PASS | generateKeyPairSync:DSA:review | DSA | 1 | 0 | - |
+| FN-13 | generateKeyPairSync ec secp384r1 | PASS | generateKeyPairSync:P-384:review | P-384 | 1 | 0 | - |
+| FN-14 | createSign RSA-SHA1 | PASS | createSign:SHA-1:blocked | RSA,SHA-1 | 1 | 0 | - |
+| FN-15 | createDiffieHellman 512-bit | PASS | createDiffieHellman:null:unknown | - | 1 | 0 | - |
+| FN-16 | webcrypto via node:crypto import | PASS | digest:SHA-1:review | SHA-1 | 1 | 0 | - |
+| FN-17 | subtle destructured from node:crypto | PASS | digest:SHA-1:review | SHA-1 | 1 | 0 | - |
+| FN-18 | window.crypto.subtle | PASS | digest:SHA-1:review | SHA-1 | 1 | 0 | - |
+| FN-19 | const subtle = crypto.subtle alias | PASS | digest:SHA-1:review | SHA-1 | 1 | 0 | - |
+| FN-20 | var-declared algorithm | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-21 | function-declaration helper | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-22 | ['m','d5'].join('') | PASS | createHash:MD5:review | - | 1 | 0 | - |
+| FN-23 | JWT algorithm none (sign) | PASS | sign:none:blocked | none | 1 | 0 | - |
+| FN-24 | JWT verify accepting none | PASS | verify:none:blocked, verify:HMAC:verify-context | HMAC | 1 | 0 | - |
+| FN-25 | JWT HS256 (HMAC) explicit | PASS | sign:HMAC:verify-context | HMAC | 1 | 0 | - |
+| FN-26 | JWT ES384 | PASS | sign:P-384:review | P-384 | 1 | 0 | - |
+| FN-27 | jose library | PASS | SignJWT.sign:RSA:review | RSA | 1 | 0 | - |
+| FN-28 | crypto-js MD5 (lexical only) | PASS | MD5:MD5:review | MD5 | 1 | 0 | - |
+| FN-29 | node-forge RSA 1024 | PASS | pki.rsa.generateKeyPair:RSA:review | RSA | 1 | 0 | - |
+| FN-30 | .mts file | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-31 | .cts file | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-32 | source inside src/dist/ | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-33 | source inside lib/coverage/ | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-34 | .vue single-file component | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| FN-35 | lexical: same family twice + SHA1 on one line | PASS | - | SHA-1,MD5 | 1 | 0 | - |
+| FN-36 | lexical: DES/3DES/RC4/Blowfish | FAIL(FN) | - | 3DES,RC4,Blowfish | 1 | 0 | - |
+| FN-37 | lexical: secp384r1 / ES384 / P-521 | PASS | - | P-384,P-521 | 1 | 0 | - |
+| FN-38 | lexical: md5sum / sha1sum identifiers | PASS | - | SHA-1,MD5 | 1 | 0 | - |
+| FP-01 | comment mentions RSA | FAIL(FP) | - | RSA | 1 | 0 | - |
+| FP-02 | string "rsa" in UI label | FAIL(FP) | - | RSA | 1 | 0 | - |
+| FP-03 | dead code if (false) | PASS | - | MD5 | 1 | 0 | - |
+| FP-04 | type declaration file .d.ts | FAIL(FP) | - | P-256,RSA,MD5 | 1 | 0 | - |
+| FP-05 | test fixture directory | FAIL(FP) | createHash:SHA-1:review | SHA-1 | 1 | 0 | - |
+| OK-01 | if without else must not resolve | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-02 | closure write must not resolve | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-03 | record mutated via Object.assign | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-04 | record mutated via alias passed to function | PASS | createHash:null:unknown | SHA-256 | 1 | 0 | - |
+| OK-05 | record mutated in for-in loop | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-06 | loop reassignment of let | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-07 | let read in loop, written after loop | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-08 | getter on record | PASS | createHash:null:unknown | MD5 | 1 | 0 | - |
+| OK-09 | shadowed require | PASS | - | MD5 | 1 | 0 | - |
+| OK-10 | let in try/finally reassigned | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-11 | module-level let written by exported setter | PASS | createHash:null:unknown | SHA-256 | 1 | 0 | - |
+| OK-12 | let written inside nested block then read | PASS | createHash:null:unknown | MD5,SHA-256 | 1 | 0 | - |
+| OK-13 | exported const record mutated in another module | PASS | createHash:null:unknown | SHA-256,MD5 | 3 | 0 | - |
+| OK-14 | imported const string from sibling module | PASS | createHash:MD5:review | MD5 | 2 | 0 | - |
+| OK-15 | imported const via re-export | PASS | createHash:MD5:review | MD5 | 3 | 0 | - |
+| OK-16 | TS enum member | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| OK-17 | TS `as const` | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| OK-18 | non-null assertion | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| OK-19 | JSX file parse | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| OK-20 | Unicode-escaped algorithm string | PASS | createHash:MD5:review | MD5 | 1 | 0 | - |
+| OK-21 | record field overwritten through const alias | PASS | createHash:MD5:review | SHA-256,MD5 | 1 | 0 | - |
+| OK-22 | record write after read (order) | PASS | createHash:MD5:review | MD5,SHA-256 | 1 | 0 | - |
+| OK-23 | TS import of ./c.js that is c.ts on disk | PASS | createHash:MD5:review | MD5 | 2 | 0 | - |
+| OK-24 | extensionless relative import | PARTIAL(op-unresolved) | createHash:null:unknown | MD5 | 2 | 0 | - |
+| OK-25 | helper reading module let written later | PASS | createHash:null:unknown | SHA-256,MD5 | 1 | 0 | - |
+| OK-26 | conditional (ternary) algorithm | PASS | createHash:null:unknown | MD5,SHA-256 | 1 | 0 | - |
+| OK-27 | if/else join gives possible set | PASS | createHash:possible:MD5|SHA-256:unknown | MD5,SHA-256 | 1 | 0 | - |
+| OK-28 | parse error in one file hides its crypto from semantics | FAIL(FN; lexical-only) | - | MD5 | 1 | 0 | parse-error |
+
+Tally: {"PASS":63,"PARTIAL":2,"FAIL":6}

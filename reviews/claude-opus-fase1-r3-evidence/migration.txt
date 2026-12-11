@@ -1,0 +1,10 @@
+M-R01 record recommend-review (real CLI report): recommend-review exec=false
+M-R02 assess: current
+M-R03 verify correct bytes: {"status":"verified","verified":4,"approvalRequired":true,"executionAuthorized":false}
+M-R04 verify tampered bytes: mismatch
+M-R05 verify 3 of 4: unverified
+M-R06 zero-hash record accepted: recommend-review | assess: current | verify(no bytes): unverified
+M-R07 edited reviewerId, old recordSha256: invalid
+M-R08 edited reviewerId, recomputed unkeyed digest: current
+M-R09 tampered report: invalid
+M-R10 record with executionAuthorized:true: invalid
