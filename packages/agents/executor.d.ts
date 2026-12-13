@@ -12,6 +12,9 @@ export interface ReportComparisonCoverage {
   scopeLimited: boolean;
   publicSpkiLimited: boolean;
 }
+export interface ReportComparisonScope extends ReportComparisonCoverage {
+  unreviewedExclusion: boolean;
+}
 export type ReportComparisonSummary = {
   schemaVersion: '1.0';
   approvalRequired: true;
@@ -19,7 +22,7 @@ export type ReportComparisonSummary = {
 } & ({ status: 'unavailable' } | {
   status: 'available';
   provenance: { scanner: 'matching' | 'different' | 'unknown'; policy: 'matching' | 'different' | 'unknown' };
-  coverage: { before: ReportComparisonCoverage; after: ReportComparisonCoverage };
+  coverage: { before: ReportComparisonScope; after: ReportComparisonScope };
   lexical: ReportComparisonCounts;
   operations: ReportComparisonCounts;
   projectIdentityVerified: false;

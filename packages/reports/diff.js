@@ -72,7 +72,7 @@ export function compareReports(before, after) {
   }
   for (const [label, report] of [['before', before], ['after', after]]) {
     const coverage = coverageEvidence(report);
-    if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.excludedScope) {
+    if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.excludedScope || coverage.unreviewedExclusion) {
       warnings.push(label + ' report has incomplete or unknown coverage');
     }
     if (coverage.publicSpkiLimited) warnings.push(label + ' report reached a public SPKI analysis limit');

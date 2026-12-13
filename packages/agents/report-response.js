@@ -21,6 +21,13 @@ function coverage(value) {
     (!value.publicSpkiLimited || value.analysisIncomplete);
 }
 
+function comparisonCoverage(value) {
+  const keys = ['analysisIncomplete', 'scopeLimited', 'publicSpkiLimited', 'unreviewedExclusion'];
+  return exact(value, keys) && keys.every(key => bool(value[key])) &&
+    (!value.publicSpkiLimited || value.analysisIncomplete) &&
+    (!value.unreviewedExclusion || value.scopeLimited);
+}
+
 function changes(value) {
   return exact(value, ['changedGroups', 'addedOccurrences', 'removedOccurrences']) &&
     count(value.changedGroups, maxEvidence * 2) && count(value.addedOccurrences) &&
@@ -34,7 +41,7 @@ export function validateComparisonResponse(value) {
     !exact(value.provenance, ['scanner', 'policy']) ||
     !provenance(value.provenance.scanner) || !provenance(value.provenance.policy) ||
     !exact(value.coverage, ['before', 'after']) ||
-    !coverage(value.coverage.before) || !coverage(value.coverage.after) ||
+    !comparisonCoverage(value.coverage.before) || !comparisonCoverage(value.coverage.after) ||
     !changes(value.lexical) || !changes(value.operations) ||
     value.lexical.addedOccurrences + value.operations.addedOccurrences > maxEvidence ||
     value.lexical.removedOccurrences + value.operations.removedOccurrences > maxEvidence ||

@@ -57,3 +57,19 @@ test('comparison rejects malformed reports and excessive evidence instead of ret
     assert.deepEqual(summarizeReportComparison(report(), invalid), unavailable);
   }
 });
+
+test('comparison distinguishes unreviewed nested infrastructure from generic scope limitations', () => {
+  const base = report([], { unsupportedFiles: [{ kind: 'configuration' }], scopeExclusions: [] });
+  const nested = { ...base, scopeExclusions: [{ reason: 'infrastructure', path: 'private/node_modules' }] };
+  const ordinary = { ...base, scopeExclusions: [{ reason: 'infrastructure', path: 'node_modules' }] };
+  const value = summarizeReportComparison(base, nested);
+  assert.equal(value.status, 'available');
+  assert.equal(value.coverage.before.scopeLimited, true);
+  assert.equal(value.coverage.after.scopeLimited, true);
+  assert.equal(value.coverage.before.unreviewedExclusion, false);
+  assert.equal(value.coverage.after.unreviewedExclusion, true);
+  assert.equal(summarizeReportComparison(nested, base).coverage.before.unreviewedExclusion, true);
+  assert.equal(summarizeReportComparison(base, ordinary).coverage.after.unreviewedExclusion, false);
+  assert.equal(JSON.stringify(value).includes('private/node_modules'), false);
+  assert.equal(value.executionAuthorized, false);
+});

@@ -307,6 +307,9 @@ test('comparison worker response rejects extra fields and inconsistent aggregate
   for (const mutate of [
     value => { value.path = 'private-source.js'; },
     value => { value.coverage.before.path = 'private-source.js'; },
+    value => { delete value.coverage.before.unreviewedExclusion; },
+    value => { value.coverage.before.unreviewedExclusion = 'private-source.js'; },
+    value => { value.coverage.before.unreviewedExclusion = true; value.coverage.before.scopeLimited = false; },
     value => { value.provenance.scanner = 'private-source.js'; },
     value => { delete value.provenance.policy; },
     value => { value.operations.changedGroups = 2; },

@@ -44,7 +44,7 @@ function summarize(changes) {
 function coverage(report) {
   const value = coverageEvidence(report);
   return { analysisIncomplete: value.analysisIncomplete, scopeLimited: value.scopeLimited,
-    publicSpkiLimited: value.publicSpkiLimited };
+    publicSpkiLimited: value.publicSpkiLimited, unreviewedExclusion: value.unreviewedExclusion };
 }
 
 export function summarizeReportComparison(before, after) {
