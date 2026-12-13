@@ -114,7 +114,7 @@ test('research records each original review finding exactly once in its reconcil
 
 test('current readiness checkpoint separates verified evidence from historical assessments', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const checkpoint = report.currentVerifiedCheckpoint;
+  const checkpoint = report.historicalVerifiedCheckpoint;
   const readiness = source.get('phase-1-readiness.html');
   assert.match(checkpoint.implementationRevision, /^[a-f0-9]{40}$/);
   assert.notEqual(checkpoint.implementationRevision, checkpoint.historicalResidualRegisterRevision);
@@ -139,7 +139,7 @@ test('current readiness checkpoint separates verified evidence from historical a
 
 test('technical documentation separates present contracts from pinned historical records', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const stage = report.currentVerifiedCheckpoint.documentationReorganization.secondStage;
+  const stage = report.historicalVerifiedCheckpoint.documentationReorganization.secondStage;
   for (const path of stage.scope) {
     const html = source.get(path.slice(4));
     assert.ok(html.includes('/blob/' + stage.historicalRevision + '/' + path));
@@ -150,7 +150,7 @@ test('technical documentation separates present contracts from pinned historical
 
 test('operator and Runtime documentation retains historical references without growing unbounded', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const stage = report.currentVerifiedCheckpoint.documentationReorganization.thirdStage;
+  const stage = report.historicalVerifiedCheckpoint.documentationReorganization.thirdStage;
   for (const path of stage.scope) {
     const html = source.get(path.slice(4));
     assert.ok(html.includes('/blob/' + stage.historicalRevision + '/' + path));
@@ -161,7 +161,7 @@ test('operator and Runtime documentation retains historical references without g
 
 test('third-stage evidence and private reporting remain explicitly bounded', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const checkpoint = report.currentVerifiedCheckpoint;
+  const checkpoint = report.historicalVerifiedCheckpoint;
   const stage = checkpoint.documentationReorganization.thirdStage.validation;
   const readiness = source.get('phase-1-readiness.html');
   assert.equal(stage.passedJobs, stage.requiredJobs);
@@ -183,7 +183,7 @@ test('third-stage evidence and private reporting remain explicitly bounded', asy
 
 test('N-10 failed validation and archived checkpoints remain visible', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const checkpoint = report.currentVerifiedCheckpoint;
+  const checkpoint = report.historicalVerifiedCheckpoint;
   const failure = checkpoint.pendingN10.failedValidation;
   assert.equal(failure.passedJobs + failure.failedJobs, failure.requiredJobs);
   assert.equal(failure.packagePreview, 'skipped');
@@ -203,7 +203,7 @@ test('N-10 failed validation and archived checkpoints remain visible', async () 
 
 test('N-12 failed validation remains recorded without claiming candidate acceptance', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const failure = report.currentVerifiedCheckpoint.pendingN12.failedValidation;
+  const failure = report.historicalVerifiedCheckpoint.pendingN12.failedValidation;
   assert.equal(failure.passedJobs + failure.failedJobs, failure.requiredJobs);
   assert.equal(failure.packagePreview, 'skipped');
   assert.ok(source.get('phase-1-readiness.html').includes('/actions/runs/' + failure.runId));
@@ -235,9 +235,9 @@ test('second review reconciliation retains every finding and references original
   const maintenance = current.findings.find(f => f.id === 'N-13');
   assert.equal(maintenance.status, 'partial');
   assert.ok(table.includes('/actions/runs/' + maintenance.secondStageValidation.runId));
-  assert.equal(report.currentVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1593);
-  assert.equal(report.currentVerifiedCheckpoint.previousMainPreview.ci, 1589);
+  assert.equal(report.historicalVerifiedCheckpoint.pendingN13.secondStage.validation.passedJobs, 15);
+  assert.equal(report.historicalVerifiedCheckpoint.latestMainPreview.ci, 1593);
+  assert.equal(report.historicalVerifiedCheckpoint.previousMainPreview.ci, 1589);
   assert.equal(report.thirdClaudeReview.verdict, 'conditional-technical-approval');
   const escape = report.thirdClaudeReview.findings.find(f => f.id === 'R3-01');
   assert.equal(escape.status, 'validated-and-integrated');
@@ -286,7 +286,7 @@ test('second review reconciliation retains every finding and references original
 
 test('R3-03 separates assessed, integrated and packaged revisions without upgrading acceptance', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
-  const checkpoint = report.currentVerifiedCheckpoint;
+  const checkpoint = report.historicalVerifiedCheckpoint;
   const review = report.thirdClaudeReview;
   const recovery = review.findings.find(item => item.id === 'R3-02');
   const reconciliation = review.findings.find(item => item.id === 'R3-03');
@@ -329,4 +329,23 @@ test('R3-03 separates assessed, integrated and packaged revisions without upgrad
   assert.equal(checkpoint.independentAcceptance, 'pending');
   assert.equal(checkpoint.publicationAuthorized, false);
   assert.equal(checkpoint.phase2Authorized, false);
+});
+
+test('R5-05 distinguishes current verified preview from historical evidence', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const current = report.currentVerifiedCheckpoint.latestMainPreview;
+  assert.ok(current.ci >= 1617);
+  assert.equal(current.passedJobs, current.requiredJobs);
+  assert.equal(report.historicalVerifiedCheckpoint.latestMainPreview.ci, 1593);
+  assert.equal(report.fifthClaudeReview.historicalDispositions.length, 53);
+  assert.equal(new Set(report.fifthClaudeReview.historicalDispositions.map(item => item.id)).size, 53);
+  assert.deepEqual(report.fifthClaudeReview.findings.filter(item => item.required).map(item => item.id), ['R5-01']);
+  for (const page of ['roadmap.html', 'phase-1-readiness.html']) {
+    const html = source.get(page);
+    assert.ok(html.includes('research.html#claude-r5'));
+    assert.ok(html.includes('/actions/runs/' + current.runId));
+    assert.ok(!html.includes('Latest verified private preview: 21453383'));
+  }
+  const research = source.get('research.html');
+  for (const value of [current.revision, current.toolkitSha256, current.runtimeSha256]) assert.ok(research.includes(value));
 });

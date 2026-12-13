@@ -2594,7 +2594,7 @@
       }
     }
   },
-  "currentVerifiedCheckpoint": {
+  "historicalVerifiedCheckpoint": {
     "implementationRevision": "214533832b983b81312daaa8a8473cb08c6730d6",
     "documentationRevision": "79449201a5df83e356bfd01307bc2590e9dfeaa4",
     "mainCi": {
@@ -5105,6 +5105,332 @@
       "P-01 slower than R3 in all eight series; no speedup claimed"
     ],
     "claudeReassessment": "pending",
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false
+  },
+  "currentVerifiedCheckpoint": {
+    "latestMainPreview": {
+      "revision": "208d44978763b300b654c78f187be5b6131baa58",
+      "ci": 1617,
+      "runId": 49126340887,
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "node24": {
+        "passed": 782,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 779,
+        "failed": 0,
+        "skipped": 3
+      },
+      "toolkitSha256": "b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732",
+      "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+      "runtime": {
+        "archiveBytes": 13347,
+        "unpackedBytes": 40044,
+        "installedBytes": 40510,
+        "packageFiles": 14,
+        "installedDependencyCount": 0
+      },
+      "toolkit": {
+        "archiveBytes": 209680,
+        "unpackedBytes": 823209,
+        "packageFiles": 127
+      },
+      "installedFileEqualityVerified": true,
+      "independentSignatureVerified": false
+    },
+    "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
+    "reportImportRevision": "208d44978763b300b654c78f187be5b6131baa58",
+    "phase1CompletionEstimate": 99,
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false,
+    "validationScope": "Latest completed main preview before R5 remediation; not validation of the new candidate."
+  },
+  "fifthClaudeReview": {
+    "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
+    "reportImportRevision": "208d44978763b300b654c78f187be5b6131baa58",
+    "reportPath": "reviews/claude-opus-fase1-r5.md",
+    "verdict": "conditional-technical-approval",
+    "historicalFindingCount": 53,
+    "classification": {
+      "RI": 16,
+      "RD": 24,
+      "PA": 6,
+      "LI": 5,
+      "MO": 1,
+      "MN": 1,
+      "NR": 0
+    },
+    "historicalDispositions": [
+      {
+        "id": "CB-01",
+        "classification": "PA"
+      },
+      {
+        "id": "CB-02",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-03",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-04",
+        "classification": "PA"
+      },
+      {
+        "id": "CB-05",
+        "classification": "RI"
+      },
+      {
+        "id": "CB-06",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-07",
+        "classification": "LI"
+      },
+      {
+        "id": "CB-08",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-09",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-10",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-11",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-12",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-13",
+        "classification": "LI"
+      },
+      {
+        "id": "CB-14",
+        "classification": "PA"
+      },
+      {
+        "id": "CB-15",
+        "classification": "RD"
+      },
+      {
+        "id": "CB-16",
+        "classification": "RI"
+      },
+      {
+        "id": "CX-001",
+        "classification": "RI"
+      },
+      {
+        "id": "CX-002",
+        "classification": "RD"
+      },
+      {
+        "id": "CX-003",
+        "classification": "RD"
+      },
+      {
+        "id": "CX-004",
+        "classification": "RD"
+      },
+      {
+        "id": "CX-005",
+        "classification": "RI"
+      },
+      {
+        "id": "CX-006",
+        "classification": "RI"
+      },
+      {
+        "id": "CX-007",
+        "classification": "LI"
+      },
+      {
+        "id": "N-01",
+        "classification": "RD"
+      },
+      {
+        "id": "N-02",
+        "classification": "RI"
+      },
+      {
+        "id": "N-03",
+        "classification": "RI"
+      },
+      {
+        "id": "N-04",
+        "classification": "RI"
+      },
+      {
+        "id": "N-05",
+        "classification": "RD"
+      },
+      {
+        "id": "N-06",
+        "classification": "PA"
+      },
+      {
+        "id": "N-07",
+        "classification": "RI"
+      },
+      {
+        "id": "N-08",
+        "classification": "RI"
+      },
+      {
+        "id": "N-09",
+        "classification": "RD"
+      },
+      {
+        "id": "N-10",
+        "classification": "RD"
+      },
+      {
+        "id": "N-11",
+        "classification": "RI"
+      },
+      {
+        "id": "N-12",
+        "classification": "RD"
+      },
+      {
+        "id": "N-13",
+        "classification": "PA"
+      },
+      {
+        "id": "R3-01",
+        "classification": "RD"
+      },
+      {
+        "id": "R3-02",
+        "classification": "RD"
+      },
+      {
+        "id": "R3-03",
+        "classification": "RD"
+      },
+      {
+        "id": "R3-04",
+        "classification": "RD"
+      },
+      {
+        "id": "R3-05",
+        "classification": "LI"
+      },
+      {
+        "id": "R3-06",
+        "classification": "LI"
+      },
+      {
+        "id": "R3-07",
+        "classification": "MO"
+      },
+      {
+        "id": "R3-08",
+        "classification": "RI"
+      },
+      {
+        "id": "R3-09",
+        "classification": "RI"
+      },
+      {
+        "id": "R3-10",
+        "classification": "RI"
+      },
+      {
+        "id": "R4-01",
+        "classification": "RD"
+      },
+      {
+        "id": "R4-02",
+        "classification": "RI"
+      },
+      {
+        "id": "R4-03",
+        "classification": "RD"
+      },
+      {
+        "id": "R4-04",
+        "classification": "MN"
+      },
+      {
+        "id": "D-01",
+        "classification": "RI"
+      },
+      {
+        "id": "D-02",
+        "classification": "PA"
+      },
+      {
+        "id": "D-03",
+        "classification": "RD"
+      }
+    ],
+    "findings": [
+      {
+        "id": "R5-01",
+        "severity": "medium",
+        "required": true,
+        "status": "candidate-pending-validation",
+        "scope": "External literal import-equals symbol resolution; original m1/m2/m8 and benign control; exported runtime binding conservatively incomplete."
+      },
+      {
+        "id": "R5-02",
+        "severity": "low-to-medium",
+        "required": false,
+        "status": "candidate-pending-validation-bounded",
+        "scope": "Direct Node global.crypto and native imported process.getBuiltinModule; arbitrary aliases and other indirect loaders remain outside scope."
+      },
+      {
+        "id": "R5-03",
+        "severity": "low",
+        "required": false,
+        "status": "candidate-pending-validation",
+        "scope": "Normalize modes to 0755 directories and CLI, 0644 other files; compare previews under normal, restrictive and executable source modes."
+      },
+      {
+        "id": "R5-04",
+        "severity": "low",
+        "required": false,
+        "status": "candidate-pending-validation",
+        "scope": "Report comparison and MCP treat missing scopeExclusions metadata as incomplete; counts retained."
+      },
+      {
+        "id": "R5-05",
+        "severity": "low",
+        "required": false,
+        "status": "candidate-pending-validation",
+        "scope": "Separate historical verified checkpoint from current preview and document exact revision and evidence."
+      }
+    ],
+    "performance": {
+      "status": "monitor",
+      "reviewerCorrectedHistoricalMagnitude": true,
+      "localCandidateVsR3Percent": [
+        1.4,
+        1.5
+      ],
+      "ci1616CandidateVsR3Percent": {
+        "linux": 2.6,
+        "windows": 1.4
+      },
+      "speedupClaimed": false
+    },
+    "acceptance": "targeted-recheck-pending",
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false
