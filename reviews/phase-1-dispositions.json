@@ -3417,7 +3417,7 @@
     "findings": [
       {
         "id": "R4-01",
-        "status": "candidate-pending-ci",
+        "status": "validated-and-integrated-bounded",
         "reason": "Unresolved acquisition coverage without fabricated operations."
       },
       {
@@ -3426,17 +3426,40 @@
         "failedRunId": 48806887595,
         "verifiedRunId": 48812751297,
         "closureRevisionValidation": "pending",
-        "ciResilience": "bounded-install-retries-candidate"
+        "ciResilience": "validated-in-branch-ci"
       },
       {
         "id": "R4-03",
-        "status": "candidate-pending-ci",
+        "status": "validated-and-integrated-bounded",
         "reason": "Direct exported native randomBytes/randomUUID references only; opaque transfers retain coverage uncertainty."
       },
       {
         "id": "R4-04",
-        "status": "optimization-candidate-measurement-pending",
-        "reason": "Cache binding resolution by AST declaration; add controlled 2000-file resource scenario, no speedup claimed."
+        "status": "resource-regression-passed-comparison-pending",
+        "reason": "Cache binding resolution by AST declaration; add controlled 2000-file resource scenario, no speedup claimed.",
+        "resourceMeasurement": {
+          "runId": 49056571418,
+          "node": "v24.22.3",
+          "platform": "linux",
+          "cpu": "AMD EPYC 9V45 96-Core Processor",
+          "originalP01": {
+            "scanMs": 1463,
+            "peakRSSMiB": 436
+          },
+          "twoNativeCalls": {
+            "scanMs": 1358.73777,
+            "peakRSSKiB": 453792,
+            "files": 2000,
+            "operations": 4000,
+            "resolved": 4000
+          }
+        },
+        "comparison": {
+          "control": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "reviewed": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "repetitions": 6,
+          "status": "pending"
+        }
       }
     ],
     "independentAcceptance": "pending",
@@ -3444,9 +3467,30 @@
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "typescriptConsumer": {
-      "status": "documentation-candidate",
+      "status": "validated-documentation-integrated",
       "nodeTypes": "22.15.3 reference",
       "scope": "Node-oriented declarations with skipLibCheck false"
+    },
+    "integratedValidation": {
+      "revision": "210bc93e5ada05b0d505ecc722c71d17c3fa9aa8",
+      "ci": 1602,
+      "runId": 49056571418,
+      "passedJobs": 15,
+      "requiredJobs": 15,
+      "node24": {
+        "passed": 779,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 776,
+        "failed": 0,
+        "skipped": 3
+      },
+      "mainPreviewPending": {
+        "ci": 1603,
+        "runId": 49056981931
+      }
     }
   },
   "thirdClaudeReview": {

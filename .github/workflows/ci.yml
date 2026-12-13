@@ -179,6 +179,16 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/discovery-resources.js | tee "$RUNNER_TEMP/cryptobridge-discovery-resources.json"
+          baseline="$RUNNER_TEMP/r4-p01-baselines"
+          mkdir -p "$baseline"
+          for revision in 5a625ccd1341a11fe2834c8159f975869f606c62 3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7; do
+            git fetch --no-tags --depth=1 origin "$revision"
+            mkdir -p "$baseline/$revision"
+            git archive "$revision" packages package.json package-lock.json | tar -x -C "$baseline/$revision"
+            cmp package-lock.json "$baseline/$revision/package-lock.json"
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/$revision/node_modules"
+          done
+          node scripts/compare-discovery-p01.js "$baseline/5a625ccd1341a11fe2834c8159f975869f606c62" "$baseline/3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7" "$GITHUB_WORKSPACE" "$GITHUB_SHA" | tee "$RUNNER_TEMP/cryptobridge-r4-p01-comparison.json"
           node reviews/claude-opus-evidence/perf-probes.mjs | tee "$RUNNER_TEMP/cryptobridge-claude-perf.txt"
           node reviews/claude-opus-evidence/perf-probes.mjs --heavy | tee "$RUNNER_TEMP/cryptobridge-claude-heavy.txt"
           node scripts/discovery-p08.js | tee "$RUNNER_TEMP/cryptobridge-p08-expanded.json"
@@ -189,6 +199,7 @@ jobs:
           name: cryptobridge-discovery-resources-${{ github.sha }}
           path: |
             ${{ runner.temp }}/cryptobridge-discovery-resources.json
+            ${{ runner.temp }}/cryptobridge-r4-p01-comparison.json
             ${{ runner.temp }}/cryptobridge-claude-perf.txt
             ${{ runner.temp }}/cryptobridge-claude-heavy.txt
             ${{ runner.temp }}/cryptobridge-p08-expanded.json
