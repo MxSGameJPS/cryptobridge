@@ -1,0 +1,1446 @@
+{
+  "node": "v24.22.3",
+  "scope": {
+    "base": {
+      "scan": 0,
+      "exclusions": [],
+      "check": [
+        {
+          "exit": 0,
+          "mode": "strict",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        },
+        {
+          "exit": 0,
+          "mode": "investigative",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        }
+      ],
+      "diff": {
+        "exit": 0,
+        "value": {
+          "warnings": [],
+          "scopeWarnings": [
+            "before report includes configuration files without full semantic analysis",
+            "after report includes configuration files without full semantic analysis"
+          ],
+          "lexicalChanges": [],
+          "operationChanges": [],
+          "note": "Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions."
+        }
+      },
+      "comparison": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "provenance": {
+          "scanner": "matching",
+          "policy": "matching"
+        },
+        "coverage": {
+          "before": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          },
+          "after": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          }
+        },
+        "lexical": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "operations": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "projectIdentityVerified": false,
+        "securityRegressionEstablished": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      },
+      "cbom": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "partial static discovery; not a complete cryptographic inventory"
+        },
+        {
+          "name": "cryptobridge:coverage",
+          "value": "partial: excluded or unsupported sources"
+        }
+      ],
+      "migration": {
+        "schemaVersion": "1.0",
+        "state": "investigation-required",
+        "reasons": [
+          "no-operation-evidence"
+        ],
+        "requirements": [
+          "confirm-scope-and-report-provenance",
+          "review-root-manifest-configuration",
+          "review-dependency-paths-and-versions",
+          "document-target-and-compatibility",
+          "record-test-evidence",
+          "document-rollback-and-data-recovery",
+          "obtain-explicit-maintainer-approval"
+        ],
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    },
+    "root": {
+      "scan": 0,
+      "exclusions": [
+        {
+          "path": "node_modules",
+          "reason": "infrastructure"
+        }
+      ],
+      "check": [
+        {
+          "exit": 0,
+          "mode": "strict",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        },
+        {
+          "exit": 0,
+          "mode": "investigative",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        }
+      ],
+      "diff": {
+        "exit": 0,
+        "value": {
+          "warnings": [],
+          "scopeWarnings": [
+            "before report includes configuration files without full semantic analysis",
+            "after report includes configuration files without full semantic analysis"
+          ],
+          "lexicalChanges": [],
+          "operationChanges": [],
+          "note": "Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions."
+        }
+      },
+      "comparison": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "provenance": {
+          "scanner": "matching",
+          "policy": "matching"
+        },
+        "coverage": {
+          "before": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          },
+          "after": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          }
+        },
+        "lexical": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "operations": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "projectIdentityVerified": false,
+        "securityRegressionEstablished": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      },
+      "cbom": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "partial static discovery; not a complete cryptographic inventory"
+        },
+        {
+          "name": "cryptobridge:coverage",
+          "value": "partial: excluded or unsupported sources"
+        }
+      ],
+      "migration": {
+        "schemaVersion": "1.0",
+        "state": "investigation-required",
+        "reasons": [
+          "no-operation-evidence"
+        ],
+        "requirements": [
+          "confirm-scope-and-report-provenance",
+          "review-root-manifest-configuration",
+          "review-dependency-paths-and-versions",
+          "document-target-and-compatibility",
+          "record-test-evidence",
+          "document-rollback-and-data-recovery",
+          "obtain-explicit-maintainer-approval"
+        ],
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    },
+    "nested": {
+      "scan": 0,
+      "exclusions": [
+        {
+          "path": "src/node_modules",
+          "reason": "infrastructure"
+        }
+      ],
+      "check": [
+        {
+          "exit": 2,
+          "mode": "strict",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 1,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": []
+        },
+        {
+          "exit": 2,
+          "mode": "investigative",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 1,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": []
+        }
+      ],
+      "diff": {
+        "exit": 0,
+        "value": {
+          "warnings": [],
+          "scopeWarnings": [
+            "before report includes configuration files without full semantic analysis",
+            "after report includes configuration files without full semantic analysis"
+          ],
+          "lexicalChanges": [],
+          "operationChanges": [],
+          "note": "Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions."
+        }
+      },
+      "comparison": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "provenance": {
+          "scanner": "matching",
+          "policy": "matching"
+        },
+        "coverage": {
+          "before": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          },
+          "after": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          }
+        },
+        "lexical": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "operations": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "projectIdentityVerified": false,
+        "securityRegressionEstablished": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      },
+      "cbom": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "partial static discovery; not a complete cryptographic inventory"
+        },
+        {
+          "name": "cryptobridge:coverage",
+          "value": "partial: excluded or unsupported sources"
+        }
+      ],
+      "migration": {
+        "schemaVersion": "1.0",
+        "state": "investigation-required",
+        "reasons": [
+          "scope-limited",
+          "no-operation-evidence"
+        ],
+        "requirements": [
+          "confirm-scope-and-report-provenance",
+          "review-dependency-paths-and-versions",
+          "document-target-and-compatibility",
+          "record-test-evidence",
+          "document-rollback-and-data-recovery",
+          "obtain-explicit-maintainer-approval"
+        ],
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    },
+    "generated": {
+      "scan": 0,
+      "exclusions": [
+        {
+          "path": "dist",
+          "reason": "generated-directory"
+        }
+      ],
+      "check": [
+        {
+          "exit": 2,
+          "mode": "strict",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 1,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": []
+        },
+        {
+          "exit": 2,
+          "mode": "investigative",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 1,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": []
+        }
+      ],
+      "diff": {
+        "exit": 2,
+        "value": {
+          "warnings": [
+            "after report has incomplete or unknown coverage"
+          ],
+          "scopeWarnings": [
+            "before report includes configuration files without full semantic analysis",
+            "after report includes configuration files without full semantic analysis"
+          ],
+          "lexicalChanges": [],
+          "operationChanges": [],
+          "note": "Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions."
+        }
+      },
+      "comparison": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "provenance": {
+          "scanner": "matching",
+          "policy": "matching"
+        },
+        "coverage": {
+          "before": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          },
+          "after": {
+            "analysisIncomplete": false,
+            "scopeLimited": true,
+            "publicSpkiLimited": false
+          }
+        },
+        "lexical": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "operations": {
+          "changedGroups": 0,
+          "addedOccurrences": 0,
+          "removedOccurrences": 0
+        },
+        "projectIdentityVerified": false,
+        "securityRegressionEstablished": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      },
+      "cbom": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "partial static discovery; not a complete cryptographic inventory"
+        },
+        {
+          "name": "cryptobridge:coverage",
+          "value": "partial: excluded or unsupported sources"
+        }
+      ],
+      "migration": {
+        "schemaVersion": "1.0",
+        "state": "investigation-required",
+        "reasons": [
+          "scope-limited",
+          "no-operation-evidence"
+        ],
+        "requirements": [
+          "confirm-scope-and-report-provenance",
+          "review-dependency-paths-and-versions",
+          "document-target-and-compatibility",
+          "record-test-evidence",
+          "document-rollback-and-data-recovery",
+          "obtain-explicit-maintainer-approval"
+        ],
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    }
+  },
+  "precision": {
+    "ordinary": {
+      "src": "export const title = document.title;",
+      "check": [
+        {
+          "exit": 0,
+          "mode": "strict",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        },
+        {
+          "exit": 0,
+          "mode": "investigative",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        }
+      ],
+      "operations": [],
+      "lexical": []
+    },
+    "alias": {
+      "src": "const view=window; export const title=view.document.title;",
+      "check": [
+        {
+          "exit": 2,
+          "mode": "strict",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": [
+            {
+              "file": "main.mjs",
+              "reason": "crypto-acquisition-unresolved"
+            }
+          ]
+        },
+        {
+          "exit": 2,
+          "mode": "investigative",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": [
+            {
+              "file": "main.mjs",
+              "reason": "crypto-acquisition-unresolved"
+            }
+          ]
+        }
+      ],
+      "operations": [],
+      "lexical": []
+    },
+    "locale": {
+      "src": "export const getLocale = lang => import('./locales/'+lang+'.js');",
+      "check": [
+        {
+          "exit": 2,
+          "mode": "strict",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": [
+            {
+              "file": "main.mjs",
+              "reason": "crypto-acquisition-unresolved"
+            }
+          ]
+        },
+        {
+          "exit": 2,
+          "mode": "investigative",
+          "incomplete": true,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "inconclusive",
+          "skips": [
+            {
+              "file": "main.mjs",
+              "reason": "crypto-acquisition-unresolved"
+            }
+          ]
+        }
+      ],
+      "operations": [],
+      "lexical": []
+    },
+    "literal": {
+      "src": "export const getLocale = () => import('./locales/en.js');",
+      "check": [
+        {
+          "exit": 0,
+          "mode": "strict",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        },
+        {
+          "exit": 0,
+          "mode": "investigative",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 0,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [],
+          "outcome": "no-violation-detected",
+          "skips": []
+        }
+      ],
+      "operations": [],
+      "lexical": []
+    },
+    "text": {
+      "src": "export const label='MD5';",
+      "check": [
+        {
+          "exit": 2,
+          "mode": "strict",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 1,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 1,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [
+            "MD5"
+          ],
+          "outcome": "inconclusive",
+          "skips": []
+        },
+        {
+          "exit": 0,
+          "mode": "investigative",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 1,
+          "advisoryCommentFindings": 0,
+          "gateLexicalFindings": 1,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [
+            "MD5"
+          ],
+          "outcome": "no-violation-detected",
+          "skips": []
+        }
+      ],
+      "operations": [],
+      "lexical": [
+        {
+          "file": "main.mjs",
+          "line": 1,
+          "column": 21,
+          "algorithm": "MD5",
+          "confidence": "lexical",
+          "context": "string",
+          "fileRole": "source",
+          "status": "review",
+          "risk": "high"
+        }
+      ]
+    },
+    "comment": {
+      "src": "// MD5\nexport const label='';",
+      "check": [
+        {
+          "exit": 0,
+          "mode": "strict",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 1,
+          "advisoryCommentFindings": 1,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [
+            "MD5"
+          ],
+          "outcome": "no-violation-detected",
+          "skips": []
+        },
+        {
+          "exit": 0,
+          "mode": "investigative",
+          "incomplete": false,
+          "scopeLimited": true,
+          "unresolvedOperations": 0,
+          "explainedWrapperBodies": 0,
+          "lexicalOnlyFindings": 1,
+          "advisoryCommentFindings": 1,
+          "gateLexicalFindings": 0,
+          "unreviewedExclusions": 0,
+          "lexicalOnlyFamilies": [
+            "MD5"
+          ],
+          "outcome": "no-violation-detected",
+          "skips": []
+        }
+      ],
+      "operations": [],
+      "lexical": [
+        {
+          "file": "main.mjs",
+          "line": 1,
+          "column": 4,
+          "algorithm": "MD5",
+          "confidence": "lexical",
+          "context": "comment",
+          "fileRole": "source",
+          "status": "review",
+          "risk": "high"
+        }
+      ]
+    }
+  },
+  "cbom": {
+    "aes128": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "createCipheriv",
+          "purpose": "encryption",
+          "algorithm": "AES-GCM",
+          "parameters": {
+            "parameterSetIdentifier": "128"
+          },
+          "confidence": "static-call",
+          "algorithmColumn": 17,
+          "status": "verify-context"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:74a1b9e9b23ea6ef2ff647c14fd1da998d25375ab6889acd04007a9e2a4e70c3",
+          "name": "AES-GCM",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "parameterSetIdentifier": "128",
+              "mode": "gcm"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "encryption"
+            }
+          ]
+        }
+      ]
+    },
+    "aes256": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "createCipheriv",
+          "purpose": "encryption",
+          "algorithm": "AES-GCM",
+          "parameters": {
+            "parameterSetIdentifier": "256"
+          },
+          "confidence": "static-call",
+          "algorithmColumn": 17,
+          "status": "verify-context"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:d5d1c6f16e0d38a75351f8e9abcdf455247bb4e67d72149f3b2cb97f86872ea5",
+          "name": "AES-GCM",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "ae",
+              "parameterSetIdentifier": "256",
+              "mode": "gcm"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "encryption"
+            }
+          ]
+        }
+      ]
+    },
+    "rsa1024": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "generateKeyPairSync",
+          "purpose": "key-generation",
+          "algorithm": "RSA",
+          "parameters": {
+            "modulusLength": 1024
+          },
+          "confidence": "static-call",
+          "status": "review",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:4a239bb34d062e7dbf07299c5f84397b5cb863c7c3736563f6df2ddb33215582",
+          "name": "RSA",
+          "cryptoProperties": {
+            "assetType": "algorithm"
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "key-generation"
+            },
+            {
+              "name": "cryptobridge:rsa-modulus-length-bits",
+              "value": "1024"
+            }
+          ]
+        }
+      ]
+    },
+    "rsa4096": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "generateKeyPairSync",
+          "purpose": "key-generation",
+          "algorithm": "RSA",
+          "parameters": {
+            "modulusLength": 4096
+          },
+          "confidence": "static-call",
+          "status": "review",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:15b4350fd33580310898b9704e18e58753a385695afd809d1a3e34516bb9de74",
+          "name": "RSA",
+          "cryptoProperties": {
+            "assetType": "algorithm"
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "key-generation"
+            },
+            {
+              "name": "cryptobridge:rsa-modulus-length-bits",
+              "value": "4096"
+            }
+          ]
+        }
+      ]
+    },
+    "sha1sig": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "createSign",
+          "purpose": "signature-digest",
+          "algorithm": "SHA-1",
+          "confidence": "static-call",
+          "status": "blocked",
+          "risk": "high",
+          "policyContext": "signature-digest"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:4e2188179b7e881ea20856599cb2e8317ee640985c785eeee95bb5dad558d255",
+          "name": "SHA-1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "signature-digest"
+            }
+          ]
+        }
+      ]
+    },
+    "sha1hash": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "createHash",
+          "purpose": "hash",
+          "algorithm": "SHA-1",
+          "confidence": "static-call",
+          "algorithmColumn": 13,
+          "status": "review",
+          "risk": "high"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:4d04d38a84de6cdb3e130de308420c10e35c7a8a24731d4e9ae1906d6206031b",
+          "name": "SHA-1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "hash"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "hash"
+            }
+          ]
+        }
+      ]
+    },
+    "k256": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "generateKeyPairSync",
+          "purpose": "key-generation",
+          "algorithm": "secp256k1",
+          "confidence": "static-call",
+          "status": "review",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:c3dfbc197f3186551ac2520c6907f5da5211771e71df3968e6e90d5194acb20e",
+          "name": "secp256k1",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "curve": "secp256k1"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "key-generation"
+            }
+          ]
+        }
+      ]
+    },
+    "p256": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "generateKeyPairSync",
+          "purpose": "key-generation",
+          "algorithm": "P-256",
+          "confidence": "static-call",
+          "status": "review",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:0f844fc61bba2b75894fd0fcba4eea0574c644cc0cab517732ab55d40f69cc5b",
+          "name": "P-256",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "curve": "secp256r1"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "key-generation"
+            }
+          ]
+        }
+      ]
+    },
+    "mldsa44": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "generateKeyPairSync",
+          "purpose": "key-generation",
+          "algorithm": "ML-DSA",
+          "parameters": {
+            "parameterSetIdentifier": "44"
+          },
+          "confidence": "static-call",
+          "status": "verify-context",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:69a7783c8a89cd77ab148c1aef3da875440232cc5fb77652fc3096b200d0630b",
+          "name": "ML-DSA",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "parameterSetIdentifier": "44"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "key-generation"
+            }
+          ]
+        }
+      ]
+    },
+    "mldsa87": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "generateKeyPairSync",
+          "purpose": "key-generation",
+          "algorithm": "ML-DSA",
+          "parameters": {
+            "parameterSetIdentifier": "87"
+          },
+          "confidence": "static-call",
+          "status": "verify-context",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:a20ea1e17ba1d90902e5d09e0c5cfffa8d28a72eb97ac18a68e88a782e3de0c6",
+          "name": "ML-DSA",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "signature",
+              "parameterSetIdentifier": "87"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "key-generation"
+            }
+          ]
+        }
+      ]
+    },
+    "oaep": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "publicEncrypt",
+          "purpose": "encryption",
+          "algorithm": "RSA",
+          "parameters": {
+            "rsaPadding": "RSA_PKCS1_OAEP_PADDING"
+          },
+          "confidence": "static-call",
+          "status": "review",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:00a814360df97e82dd1804da01bd4ac75843b51757a00f932d01a24454fb1267",
+          "name": "RSA",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "pke"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "encryption"
+            },
+            {
+              "name": "cryptobridge:rsa-padding",
+              "value": "RSA_PKCS1_OAEP_PADDING"
+            }
+          ]
+        }
+      ]
+    },
+    "pkcs1": {
+      "ops": [
+        {
+          "file": "a.mjs",
+          "line": 2,
+          "column": 1,
+          "library": "node:crypto",
+          "method": "publicEncrypt",
+          "purpose": "encryption",
+          "algorithm": "RSA",
+          "parameters": {
+            "rsaPadding": "RSA_PKCS1_PADDING"
+          },
+          "confidence": "static-call",
+          "status": "review",
+          "risk": "context-dependent"
+        }
+      ],
+      "components": [
+        {
+          "type": "cryptographic-asset",
+          "bom-ref": "crypto:8440dc0086388bccc7a9ca7cfbf776cc7668ae87405585cb7221892641648432",
+          "name": "RSA",
+          "cryptoProperties": {
+            "assetType": "algorithm",
+            "algorithmProperties": {
+              "primitive": "pke"
+            }
+          },
+          "properties": [
+            {
+              "name": "cryptobridge:evidence-kind",
+              "value": "static-call"
+            },
+            {
+              "name": "cryptobridge:identity-resolution",
+              "value": "algorithm-family-and-known-context"
+            },
+            {
+              "name": "cryptobridge:occurrence-count",
+              "value": "1"
+            },
+            {
+              "name": "cryptobridge:purpose",
+              "value": "encryption"
+            },
+            {
+              "name": "cryptobridge:rsa-padding",
+              "value": "RSA_PKCS1_PADDING"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "migration": {
+    "state": {
+      "schemaVersion": "1.0",
+      "state": "review-required",
+      "reasons": [],
+      "requirements": [
+        "confirm-scope-and-report-provenance",
+        "review-root-manifest-configuration",
+        "review-dependency-paths-and-versions",
+        "document-target-and-compatibility",
+        "record-test-evidence",
+        "document-rollback-and-data-recovery",
+        "obtain-explicit-maintainer-approval"
+      ],
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "initial": {
+      "status": "current",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "alternate": {
+      "status": "current",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "updatedMetadata": {
+      "status": "invalid",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "reordered": {
+      "status": "verified",
+      "verified": 4,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "changed": {
+      "status": "mismatch",
+      "verified": 0,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "missing": {
+      "status": "unverified",
+      "verified": 0,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "repeated": {
+      "status": "invalid",
+      "verified": 0,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "empty": {
+      "status": "current",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "emptyVerification": {
+      "status": "unverified",
+      "verified": 0,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "placeholder": {
+      "status": "current",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "placeholderVerification": {
+      "status": "mismatch",
+      "verified": 0,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "extraField": {
+      "status": "invalid",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "invalidFlag": {
+      "status": "invalid",
+      "artifactsVerified": false,
+      "approvalRequired": true,
+      "executionAuthorized": false
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "runtime": "v24.22.3",
+  "openssl": "3.5.9",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "iterations": 5,
+  "warmupIterations": 1,
+  "messageBytes": 31,
+  "results": [
+    {
+      "id": "ed25519",
+      "purpose": "signature",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 6,
+        "passed": 6
+      },
+      "keygenMs": 0.6978379999999902,
+      "meanRoundTripMs": 0.27994039999999815,
+      "timingsMs": {
+        "sign": {
+          "count": 5,
+          "min": 0.05827699999997549,
+          "median": 0.07970000000000255,
+          "p95": 0.09103699999997161,
+          "max": 0.09103699999997161,
+          "mean": 0.0752770000000055
+        },
+        "verify": {
+          "count": 5,
+          "min": 0.14197300000000723,
+          "median": 0.22006999999996424,
+          "p95": 0.22951499999999214,
+          "max": 0.22951499999999214,
+          "mean": 0.20466339999999264
+        }
+      },
+      "outputBytes": {
+        "min": 64,
+        "max": 64
+      }
+    },
+    {
+      "id": "ecdsa-p256-sha256",
+      "purpose": "signature",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 6,
+        "passed": 6
+      },
+      "keygenMs": 0.28170299999999315,
+      "meanRoundTripMs": 0.21539359999999308,
+      "timingsMs": {
+        "sign": {
+          "count": 5,
+          "min": 0.05302999999997837,
+          "median": 0.09436199999998962,
+          "p95": 0.1595689999999763,
+          "max": 0.1595689999999763,
+          "mean": 0.09692759999999226
+        },
+        "verify": {
+          "count": 5,
+          "min": 0.09446200000002136,
+          "median": 0.11574400000000651,
+          "p95": 0.15021600000000035,
+          "max": 0.15021600000000035,
+          "mean": 0.1184660000000008
+        }
+      },
+      "outputBytes": {
+        "min": 71,
+        "max": 72
+      }
+    },
+    {
+      "id": "ml-dsa-65",
+      "purpose": "signature",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 6,
+        "passed": 6
+      },
+      "keygenMs": 0.3495149999999967,
+      "meanRoundTripMs": 2.2870463999999973,
+      "timingsMs": {
+        "sign": {
+          "count": 5,
+          "min": 0.8784099999999739,
+          "median": 2.130681999999979,
+          "p95": 2.945114999999987,
+          "max": 2.945114999999987,
+          "mean": 2.0389036000000034
+        },
+        "verify": {
+          "count": 5,
+          "min": 0.18041099999999233,
+          "median": 0.1902249999999981,
+          "p95": 0.38240500000000566,
+          "max": 0.38240500000000566,
+          "mean": 0.24814279999999372
+        }
+      },
+      "outputBytes": {
+        "min": 3309,
+        "max": 3309
+      }
+    },
+    {
+      "id": "ml-kem-768",
+      "purpose": "kem",
+      "status": "passed",
+      "negativeChecks": {
+        "attempted": 6,
+        "passed": 6
+      },
+      "keygenMs": 0.10594900000000962,
+      "meanRoundTripMs": 0.11199659999999767,
+      "timingsMs": {
+        "encapsulate": {
+          "count": 5,
+          "min": 0.03888799999998582,
+          "median": 0.0453080000000341,
+          "p95": 0.07183800000001384,
+          "max": 0.07183800000001384,
+          "mean": 0.05039380000000619
+        },
+        "decapsulate": {
+          "count": 5,
+          "min": 0.04804199999995262,
+          "median": 0.05423200000001316,
+          "p95": 0.08497800000003508,
+          "max": 0.08497800000003508,
+          "mean": 0.06160279999999148
+        }
+      },
+      "outputBytes": {
+        "min": 1088,
+        "max": 1088
+      }
+    }
+  ],
+  "note": "Single-process local timings using one generated keypair per suite. Same-length altered-message and altered-ciphertext checks include warmup and are not timed. Negative KEM checks require implicit rejection with a different same-length shared secret. Not a cross-provider benchmark, known-answer test, or certification."
+}

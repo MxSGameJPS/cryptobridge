@@ -1,0 +1,168 @@
+{
+  "mode": "investigative",
+  "comparisons": [
+    {
+      "id": "G-00",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-01",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-02",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-03",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-04",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-07",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-08",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-09",
+      "expected": "exit 1; blocked=1; possibleBlocked=0",
+      "observed": "exit 1; blocked=1; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-05",
+      "expected": "exit 0; blocked=0; possibleBlocked=0",
+      "observed": "exit 0; blocked=0; possibleBlocked=0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-06",
+      "expected": "exit 2; blocked=0; possibleBlocked=1",
+      "observed": "exit 2; blocked=0; possibleBlocked=1",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-10",
+      "expected": "/^exit 3; stderr=\"CryptoBridge: arguments or operation failed\\.[\\s\\S]*\"$/",
+      "observed": "exit 3; stderr=\"CryptoBridge: arguments or operation failed.\nUsage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]\"",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-11",
+      "expected": "exit 2; stderr=\"CryptoBridge: source analysis failed (ENOENT).\"",
+      "observed": "exit 2; stderr=\"CryptoBridge: source analysis failed (ENOENT).\"",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-12",
+      "expected": "exit 0; stderr=\"\"",
+      "observed": "exit 0; stderr=\"\"",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "G-13",
+      "expected": "exit 0",
+      "observed": "exit 0",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-01",
+      "expected": "original=true; malleated=true; distinctBytes=true",
+      "observed": "original=true; malleated=true; distinctBytes=true",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-02",
+      "expected": "false",
+      "observed": "false",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-03",
+      "expected": "{\"truncated\":false,\"empty\":false,\"flipped\":false,\"nonCanonicalS\":false}",
+      "observed": "{\"truncated\":false,\"empty\":false,\"flipped\":false,\"nonCanonicalS\":false}",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-04",
+      "expected": "no-throw; equal=false; len=32",
+      "observed": "no-throw; equal=false; len=32",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-05",
+      "expected": "/^throws:.+$/",
+      "observed": "throws:ERR_CRYPTO_OPERATION_FAILED",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-06",
+      "expected": "rejected: Missing provider method: encapsulate",
+      "observed": "rejected: Missing provider method: encapsulate",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-07",
+      "expected": "/^[1-9]\\d* bytes$/",
+      "observed": "48 bytes",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-08",
+      "expected": "rejected: Suite not authorized for this operation",
+      "observed": "rejected: Suite not authorized for this operation",
+      "occurrences": 1,
+      "passed": true
+    },
+    {
+      "id": "B-09",
+      "expected": "{\"0\":true,\"255\":true,\"256\":\"throws:RangeError\"}",
+      "observed": "{\"0\":true,\"255\":true,\"256\":\"throws:RangeError\"}",
+      "occurrences": 1,
+      "passed": true
+    }
+  ],
+  "unexpectedIds": [],
+  "passed": true
+}

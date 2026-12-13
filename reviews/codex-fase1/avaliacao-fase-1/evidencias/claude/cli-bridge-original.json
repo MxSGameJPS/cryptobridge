@@ -1,0 +1,5 @@
+{
+  "status": 1,
+  "stdout": "",
+  "stderr": "file:///tmp/cb-final/src/packages/bridge/index.js:41\n    if (typeof method !== 'function') throw new TypeError('Missing provider method: ' + name);\n                                            ^\n\nTypeError: Missing provider method: encapsulate\n    at providerContract (file:///tmp/cb-final/src/packages/bridge/index.js:41:45)\n    at createBridge (file:///tmp/cb-final/src/packages/bridge/index.js:61:48)\n    at file:///tmp/cb-final/src/reviews/claude-opus-evidence/cli-bridge-probes.mjs:111:13\n\nNode.js v24.22.3\n"
+}

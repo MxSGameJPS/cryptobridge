@@ -1,0 +1,942 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "CryptoBridge",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:74a1b9e9b23ea6ef2ff647c14fd1da998d25375ab6889acd04007a9e2a4e70c3",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "encryption"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d5d1c6f16e0d38a75351f8e9abcdf455247bb4e67d72149f3b2cb97f86872ea5",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "encryption"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7f398a9999a70c025d801b04cb2ad297a331e777bf0d8815046f61ecfe4acb1b",
+      "name": "DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        },
+        {
+          "name": "cryptobridge:dsa-modulus-length-bits",
+          "value": "1024"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:a6d92897c148160f90c044f36235ce5860ae7e1750afc6a1c8689350ea8f6f90",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "9"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:005d1f24337f63957b93d75f3e9cca65d2581d7b72a1810bd0625f796fcd3101",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-import"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:eaa37478d5cbdfb05cd49d4e7770f89cddbbd28996ce6bedde57be9d8066552a",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:a5d50eec2983383a9ac72076d5f15cafb4b67c9ab00397227d7984b4e8f67cf7",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "3"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "verification"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:c7abbe2cbf0e9b0a506226e13879f597a4861890cab316032596da4f43b5f451",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "4"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:69a7783c8a89cd77ab148c1aef3da875440232cc5fb77652fc3096b200d0630b",
+      "name": "ML-DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "44"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:811960d778feadc6390bd36274929d16bd8ed5aa7857fd113c615b723aa1f08f",
+      "name": "ML-DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "65"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-import"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:a20ea1e17ba1d90902e5d09e0c5cfffa8d28a72eb97ac18a68e88a782e3de0c6",
+      "name": "ML-DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "87"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:0f844fc61bba2b75894fd0fcba4eea0574c644cc0cab517732ab55d40f69cc5b",
+      "name": "P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "curve": "secp256r1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "7"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:73b0d68e28989e852b03921043219e329029613c54973f29e2cf3e968d24b9e0",
+      "name": "P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "curve": "secp256r1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-import"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:5203da7b7ab21de0e62110006d825a6e79458fecb703d99a1176540ea96558bb",
+      "name": "P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256r1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "signature"
+        },
+        {
+          "name": "cryptobridge:configured-hash",
+          "value": "SHA-1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:218b42a7274210b7dd7c508a45e0eaa416ad3953195efe9d840524648c86b659",
+      "name": "P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256r1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "signature"
+        },
+        {
+          "name": "cryptobridge:configured-hash",
+          "value": "SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d0aeb567a9ec281d4695dddccf8495ecbd33f4237e565b836fe28c202e3637df",
+      "name": "P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "curve": "secp384r1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "4"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:00a814360df97e82dd1804da01bd4ac75843b51757a00f932d01a24454fb1267",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobridge:rsa-padding",
+          "value": "RSA_PKCS1_OAEP_PADDING"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:8440dc0086388bccc7a9ca7cfbf776cc7668ae87405585cb7221892641648432",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "encryption"
+        },
+        {
+          "name": "cryptobridge:rsa-padding",
+          "value": "RSA_PKCS1_PADDING"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:b37296fe047286f31b2622b45662c45f0ba96a97c001245f157b0b9c4bc3d2dc",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        },
+        {
+          "name": "cryptobridge:rsa-modulus-length-bits",
+          "value": "1024"
+        },
+        {
+          "name": "cryptobridge:configured-hash",
+          "value": "SHA-256"
+        },
+        {
+          "name": "cryptobridge:rsa-scheme",
+          "value": "RSA-PSS"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:4a239bb34d062e7dbf07299c5f84397b5cb863c7c3736563f6df2ddb33215582",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        },
+        {
+          "name": "cryptobridge:rsa-modulus-length-bits",
+          "value": "1024"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:15b4350fd33580310898b9704e18e58753a385695afd809d1a3e34516bb9de74",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        },
+        {
+          "name": "cryptobridge:rsa-modulus-length-bits",
+          "value": "4096"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1ef25a476496f8d88712730a9f2caa08c72d78e5671cf009634a78c0365c1e95",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm"
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "3"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:4d04d38a84de6cdb3e130de308420c10e35c7a8a24731d4e9ae1906d6206031b",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "20"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:4e2188179b7e881ea20856599cb2e8317ee640985c785eeee95bb5dad558d255",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "signature-digest"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:44ee3a4c72fc57ede4505bb9bf2f9a7f27097ca0c1cd8b13178b78d8fdbe3501",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "45"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d7cfcc2791073c327da0776678498bc0a761c1e4bbe49f4ef794a869078274af",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "6"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "signature"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:2805bb84bbcac2df2a605d32d4de71f7ef53e679137fa9179033e4da940f7034",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "2"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "verification"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:cf4ba15049c37703992f9b2d0acaab8b6ba739fd0072375a9d0302558ba05f87",
+      "name": "SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "4"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:c3dfbc197f3186551ac2520c6907f5da5211771e71df3968e6e90d5194acb20e",
+      "name": "secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "curve": "secp256k1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "key-generation"
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "cryptobridge:scope",
+      "value": "partial static discovery; not a complete cryptographic inventory"
+    },
+    {
+      "name": "cryptobridge:unresolved-operations",
+      "value": "81"
+    },
+    {
+      "name": "cryptobridge:unresolved-by-purpose",
+      "value": "{\"decapsulation\":2,\"encapsulation\":1,\"encryption\":1,\"hash\":6,\"key-derivation\":1,\"key-generation\":14,\"key-import\":28,\"signature\":12,\"verification\":16}"
+    },
+    {
+      "name": "cryptobridge:lexical-findings",
+      "value": "6208"
+    },
+    {
+      "name": "cryptobridge:scanner-build",
+      "value": "88e10d2aaf1bfbc2e7c2796a0c7c5cdfcde5b341ea3b1b4c7e15da425f1b6bef"
+    },
+    {
+      "name": "cryptobridge:scanner-version",
+      "value": "0.1.0"
+    },
+    {
+      "name": "cryptobridge:policy-version",
+      "value": "0.6.1"
+    },
+    {
+      "name": "cryptobridge:possible-algorithm-counts",
+      "value": "{\"Ed25519\":3,\"ML-DSA\":3,\"ML-KEM\":3,\"P-256\":3}"
+    },
+    {
+      "name": "cryptobridge:partial-alternative-operations",
+      "value": "7"
+    },
+    {
+      "name": "cryptobridge:candidate-groups",
+      "value": "[{\"purpose\":\"decapsulation\",\"role\":\"operation\",\"possibleAlgorithms\":[\"ML-KEM\"],\"incomplete\":true,\"count\":1},{\"purpose\":\"encapsulation\",\"role\":\"operation\",\"possibleAlgorithms\":[\"ML-KEM\"],\"incomplete\":true,\"count\":1},{\"purpose\":\"key-generation\",\"role\":\"operation\",\"possibleAlgorithms\":[\"Ed25519\",\"ML-DSA\",\"ML-KEM\",\"P-256\"],\"incomplete\":true,\"count\":1},{\"purpose\":\"signature\",\"role\":\"operation\",\"possibleAlgorithms\":[\"Ed25519\",\"ML-DSA\"],\"incomplete\":true,\"count\":1},{\"purpose\":\"signature\",\"role\":\"operation\",\"possibleAlgorithms\":[\"P-256\"],\"incomplete\":true,\"count\":1},{\"purpose\":\"verification\",\"role\":\"operation\",\"possibleAlgorithms\":[\"Ed25519\",\"ML-DSA\"],\"incomplete\":true,\"count\":1},{\"purpose\":\"verification\",\"role\":\"operation\",\"possibleAlgorithms\":[\"P-256\"],\"incomplete\":true,\"count\":1}]"
+    },
+    {
+      "name": "cryptobridge:coverage",
+      "value": "incomplete or unknown"
+    }
+  ]
+}

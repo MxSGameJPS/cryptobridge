@@ -1,0 +1,1285 @@
+[
+  {
+    "fixture": "adv/a01",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a02",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a03",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a04",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a05",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a06",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "lib.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a07",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "adv/a08",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a09",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a10",
+    "3dfc9fa": {
+      "exit": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "adv/a11",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 3,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 3,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [
+          "MD5"
+        ],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 3,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 3,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [
+          "MD5"
+        ],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a12",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a13",
+    "3dfc9fa": {
+      "exit": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "adv/a14",
+    "3dfc9fa": {
+      "exit": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "adv/a15",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "adv/a16",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/a17",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/b01",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/b02",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/b03",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "adv/b04",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/b05",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 1,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 1,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [
+          "MD5"
+        ],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 1,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 1,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [
+          "MD5"
+        ],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-acquisition-unresolved"
+        }
+      ],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "adv/b06",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 1,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  },
+  {
+    "fixture": "fp/f01",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "fp/f02",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "fp/f03",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "fp/f04",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "fp/f05",
+    "3dfc9fa": {
+      "exit": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "skips": [
+        {
+          "file": "a.mjs",
+          "reason": "crypto-binding-escape"
+        }
+      ],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "fp/f06",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 0
+    }
+  },
+  {
+    "fixture": "fp/f07",
+    "3dfc9fa": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 1
+    },
+    "7e8502a": {
+      "exit": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": true,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "skips": [],
+      "operations": 1
+    }
+  }
+]

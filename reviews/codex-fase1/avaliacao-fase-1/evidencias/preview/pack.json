@@ -1,0 +1,651 @@
+[
+  {
+    "id": "cryptobridge-research@0.1.0",
+    "name": "cryptobridge-research",
+    "version": "0.1.0",
+    "size": 207922,
+    "unpackedSize": 818277,
+    "shasum": "beeef1182f8c27cafb6b690a7dc5ea4f70c48b77",
+    "integrity": "sha512-SjRyBVPWoy3JTtM49DFLegAeO94mtxU5JAOdwVa/p/fBNn8LefOgF/5k95Tvm2hOKCImCOzVJZtn8h9BvUEKsA==",
+    "filename": "cryptobridge-research-0.1.0.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 11357,
+        "mode": 420
+      },
+      {
+        "path": "NOTICE",
+        "size": 453,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 10637,
+        "mode": 420
+      },
+      {
+        "path": "SECURITY.md",
+        "size": 569,
+        "mode": 420
+      },
+      {
+        "path": "doc/agents.html",
+        "size": 7009,
+        "mode": 420
+      },
+      {
+        "path": "doc/architecture.html",
+        "size": 18042,
+        "mode": 420
+      },
+      {
+        "path": "doc/compatibility.html",
+        "size": 12475,
+        "mode": 420
+      },
+      {
+        "path": "doc/contributing.html",
+        "size": 2426,
+        "mode": 420
+      },
+      {
+        "path": "doc/getting-started.html",
+        "size": 38469,
+        "mode": 420
+      },
+      {
+        "path": "doc/index.html",
+        "size": 18406,
+        "mode": 420
+      },
+      {
+        "path": "doc/mcp-setup.html",
+        "size": 9188,
+        "mode": 420
+      },
+      {
+        "path": "doc/phase-1-readiness.html",
+        "size": 35043,
+        "mode": 420
+      },
+      {
+        "path": "doc/research.html",
+        "size": 51916,
+        "mode": 420
+      },
+      {
+        "path": "doc/roadmap.html",
+        "size": 19855,
+        "mode": 420
+      },
+      {
+        "path": "doc/runtime.html",
+        "size": 8700,
+        "mode": 420
+      },
+      {
+        "path": "doc/security.html",
+        "size": 31358,
+        "mode": 420
+      },
+      {
+        "path": "doc/styles.css",
+        "size": 1120,
+        "mode": 420
+      },
+      {
+        "path": "index.d.ts",
+        "size": 2321,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 1383,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1057,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/cbom-export.js",
+        "size": 3592,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/cbom-response.js",
+        "size": 7933,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/comparison.js",
+        "size": 3173,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/executor.d.ts",
+        "size": 3682,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/executor.js",
+        "size": 8301,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/framing.js",
+        "size": 7354,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/modern.js",
+        "size": 2528,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/policy-check.js",
+        "size": 4907,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/projects.js",
+        "size": 3558,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/protocol.js",
+        "size": 10199,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/registration.js",
+        "size": 857,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/report-response.js",
+        "size": 7634,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/scan-summary.js",
+        "size": 6591,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/scan-worker.js",
+        "size": 723,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/stdio.js",
+        "size": 2386,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/worker.js",
+        "size": 1093,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/workspace.d.ts",
+        "size": 374,
+        "mode": 420
+      },
+      {
+        "path": "packages/agents/workspace.js",
+        "size": 3624,
+        "mode": 420
+      },
+      {
+        "path": "packages/bridge/index.d.ts",
+        "size": 2904,
+        "mode": 420
+      },
+      {
+        "path": "packages/bridge/index.js",
+        "size": 4076,
+        "mode": 420
+      },
+      {
+        "path": "packages/bridge/webcrypto.d.ts",
+        "size": 1680,
+        "mode": 420
+      },
+      {
+        "path": "packages/bridge/webcrypto.js",
+        "size": 8016,
+        "mode": 420
+      },
+      {
+        "path": "packages/cli/index.js",
+        "size": 11114,
+        "mode": 420
+      },
+      {
+        "path": "packages/core/coverage-evidence.js",
+        "size": 1510,
+        "mode": 420
+      },
+      {
+        "path": "packages/core/jose-evidence.js",
+        "size": 834,
+        "mode": 420
+      },
+      {
+        "path": "packages/core/jwe-evidence.js",
+        "size": 807,
+        "mode": 420
+      },
+      {
+        "path": "packages/core/parameter-evidence.js",
+        "size": 3959,
+        "mode": 420
+      },
+      {
+        "path": "packages/core/read-source.js",
+        "size": 3734,
+        "mode": 420
+      },
+      {
+        "path": "packages/core/scanner-build.js",
+        "size": 1223,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/bun-text-graph.js",
+        "size": 5258,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/bun-text.js",
+        "size": 5581,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/graph.d.ts",
+        "size": 748,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/graph.js",
+        "size": 5994,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/index.d.ts",
+        "size": 1741,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/index.js",
+        "size": 13465,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/pnpm-v9-graph.js",
+        "size": 7688,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/pnpm-v9.js",
+        "size": 2669,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/workspaces.js",
+        "size": 1393,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/yarn-classic-graph.js",
+        "size": 4004,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/yarn-classic.js",
+        "size": 4710,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/yarn-modern-graph.js",
+        "size": 1067,
+        "mode": 420
+      },
+      {
+        "path": "packages/inventory/yarn-modern.js",
+        "size": 5606,
+        "mode": 420
+      },
+      {
+        "path": "packages/laboratory/benchmark.d.ts",
+        "size": 1397,
+        "mode": 420
+      },
+      {
+        "path": "packages/laboratory/benchmark.js",
+        "size": 5848,
+        "mode": 420
+      },
+      {
+        "path": "packages/laboratory/index.d.ts",
+        "size": 944,
+        "mode": 420
+      },
+      {
+        "path": "packages/laboratory/index.js",
+        "size": 4858,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/decision.d.ts",
+        "size": 2016,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/decision.js",
+        "size": 6602,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/evidence.d.ts",
+        "size": 2269,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/evidence.js",
+        "size": 8065,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/index.d.ts",
+        "size": 206,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/index.js",
+        "size": 1551,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/review.d.ts",
+        "size": 285,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/review.js",
+        "size": 6008,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/snapshot.d.ts",
+        "size": 697,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/snapshot.js",
+        "size": 2900,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/summary.d.ts",
+        "size": 2084,
+        "mode": 420
+      },
+      {
+        "path": "packages/migration/summary.js",
+        "size": 3844,
+        "mode": 420
+      },
+      {
+        "path": "packages/policy/custom.d.ts",
+        "size": 340,
+        "mode": 420
+      },
+      {
+        "path": "packages/policy/custom.js",
+        "size": 5481,
+        "mode": 420
+      },
+      {
+        "path": "packages/policy/index.d.ts",
+        "size": 1953,
+        "mode": 420
+      },
+      {
+        "path": "packages/policy/index.js",
+        "size": 4039,
+        "mode": 420
+      },
+      {
+        "path": "packages/policy/parameters.js",
+        "size": 2979,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/index.d.ts",
+        "size": 762,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/index.js",
+        "size": 3232,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/node.d.ts",
+        "size": 347,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/node.js",
+        "size": 5475,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/cbom-xml.d.ts",
+        "size": 218,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/cbom-xml.js",
+        "size": 3043,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/cbom.d.ts",
+        "size": 1157,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/cbom.js",
+        "size": 16546,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/diff.d.ts",
+        "size": 1123,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/diff.js",
+        "size": 4942,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/types.d.ts",
+        "size": 1873,
+        "mode": 420
+      },
+      {
+        "path": "packages/reports/xml-text.js",
+        "size": 164,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/algorithm-evidence.js",
+        "size": 5012,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/ast-values.js",
+        "size": 1691,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/class-arguments.js",
+        "size": 1603,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/class-constructor.js",
+        "size": 7031,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/class-dependency.js",
+        "size": 5343,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/class-method.js",
+        "size": 5766,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/class-value.js",
+        "size": 7911,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/closed-key-guard.js",
+        "size": 13541,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/closed-map.js",
+        "size": 38624,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/commonjs-literal.js",
+        "size": 3238,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/crypto-acquisition.js",
+        "size": 4671,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/crypto-binding-escape.js",
+        "size": 5048,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/evidence.js",
+        "size": 2805,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/index.d.ts",
+        "size": 2777,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/index.js",
+        "size": 34,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/lexical.js",
+        "size": 5249,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/literal-attribution.js",
+        "size": 3260,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/markup.js",
+        "size": 4313,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/module-binding.js",
+        "size": 6023,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/native-key-parameters.js",
+        "size": 2125,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/native-signature-aliases.js",
+        "size": 424,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/provider-hierarchy.js",
+        "size": 1849,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/provider-references.js",
+        "size": 1550,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/public-key-metadata.js",
+        "size": 1694,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/rules.js",
+        "size": 2552,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/scan.js",
+        "size": 11789,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/semantic.js",
+        "size": 87552,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/source-resolver.js",
+        "size": 10104,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/webcrypto-flow.js",
+        "size": 7154,
+        "mode": 420
+      },
+      {
+        "path": "packages/scanner/webcrypto-receiver.js",
+        "size": 3694,
+        "mode": 420
+      },
+      {
+        "path": "policies/example.json",
+        "size": 95,
+        "mode": 420
+      },
+      {
+        "path": "policies/parameter-example.json",
+        "size": 433,
+        "mode": 420
+      }
+    ],
+    "entryCount": 127,
+    "bundled": []
+  }
+]

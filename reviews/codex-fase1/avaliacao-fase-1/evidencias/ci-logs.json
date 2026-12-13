@@ -1,0 +1,2923 @@
+{
+  "150905548944": {
+    "resumo": [
+      "ℹ tests 779",
+      "ℹ pass 779",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0"
+    ],
+    "dados": [],
+    "p01": {
+      "scenario": "P-01 original, 2000 files",
+      "node": "v24.23.0",
+      "platform": "win32",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor                ",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 17174360064,
+      "repetitions": 6,
+      "warmupsPerRevision": 1,
+      "changePercentVsR3": 1.4901542626753583,
+      "changePercentVsR4": 0.5340000004702361,
+      "samples": [
+        {
+          "role": "r3-control",
+          "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "measurements": [
+            {
+              "scanMs": 2511.2925999999998,
+              "peakRSSKiB": 394456,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2777.449699999999
+            },
+            {
+              "scanMs": 2503.4281,
+              "peakRSSKiB": 391120,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2764.5393000000004
+            },
+            {
+              "scanMs": 2544.1374,
+              "peakRSSKiB": 393748,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2805.800500000001
+            },
+            {
+              "scanMs": 2528.0233000000003,
+              "peakRSSKiB": 393764,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2801.269800000002
+            },
+            {
+              "scanMs": 2527.7687,
+              "peakRSSKiB": 394664,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2800.729400000004
+            },
+            {
+              "scanMs": 2539.0834,
+              "peakRSSKiB": 393188,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2804.2774000000063
+            }
+          ],
+          "medianScanMs": 2527.896,
+          "medianChildWallMs": 2800.999600000003,
+          "medianPeakRSSKiB": 393756
+        },
+        {
+          "role": "r4-reviewed",
+          "revision": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "measurements": [
+            {
+              "scanMs": 2590.328,
+              "peakRSSKiB": 388756,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2863.5247
+            },
+            {
+              "scanMs": 2519.0296,
+              "peakRSSKiB": 394116,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2783.926800000001
+            },
+            {
+              "scanMs": 2562.4377,
+              "peakRSSKiB": 392104,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2832.609700000001
+            },
+            {
+              "scanMs": 2541.4387,
+              "peakRSSKiB": 393884,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2811.6558000000005
+            },
+            {
+              "scanMs": 2672.6688,
+              "peakRSSKiB": 391584,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2949.912400000001
+            },
+            {
+              "scanMs": 2535.0872000000004,
+              "peakRSSKiB": 390364,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2807.6145000000033
+            }
+          ],
+          "medianScanMs": 2551.9382,
+          "medianChildWallMs": 2822.1327500000007,
+          "medianPeakRSSKiB": 391844
+        },
+        {
+          "role": "r4-candidate",
+          "revision": "1d0bff85fa7617992b08ff6b8834eecd6c8c21c6",
+          "measurements": [
+            {
+              "scanMs": 2562.3707,
+              "peakRSSKiB": 393468,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2825.451699999998
+            },
+            {
+              "scanMs": 2564.3235,
+              "peakRSSKiB": 390048,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2828.9418000000005
+            },
+            {
+              "scanMs": 2545.8346,
+              "peakRSSKiB": 393880,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2808.2635999999984
+            },
+            {
+              "scanMs": 2666.9629,
+              "peakRSSKiB": 395324,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2944.366700000006
+            },
+            {
+              "scanMs": 2566.8076,
+              "peakRSSKiB": 387668,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2846.6103000000003
+            },
+            {
+              "scanMs": 2596.8163999999997,
+              "peakRSSKiB": 393684,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2871.688500000004
+            }
+          ],
+          "medianScanMs": 2565.5655500000003,
+          "medianChildWallMs": 2837.7760500000004,
+          "medianPeakRSSKiB": 393576
+        }
+      ]
+    }
+  },
+  "150905548972": {
+    "resumo": [
+      "ℹ tests 779",
+      "ℹ pass 779",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0"
+    ],
+    "dados": [],
+    "p01": {
+      "scenario": "P-01 original, 2000 files",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 16463388672,
+      "repetitions": 6,
+      "warmupsPerRevision": 1,
+      "changePercentVsR3": 4.203411614416885,
+      "changePercentVsR4": 3.5217538364204604,
+      "samples": [
+        {
+          "role": "r3-control",
+          "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "measurements": [
+            {
+              "scanMs": 1376.3721489999998,
+              "peakRSSKiB": 452040,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1624.4239420000004
+            },
+            {
+              "scanMs": 1489.045261,
+              "peakRSSKiB": 450500,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1730.1505620000007
+            },
+            {
+              "scanMs": 1553.752405,
+              "peakRSSKiB": 451664,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1792.7570790000027
+            },
+            {
+              "scanMs": 1438.5021049999998,
+              "peakRSSKiB": 451760,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1689.2004010000019
+            },
+            {
+              "scanMs": 1539.034797,
+              "peakRSSKiB": 452404,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1786.45824
+            },
+            {
+              "scanMs": 1368.349408,
+              "peakRSSKiB": 452620,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1615.8459220000004
+            }
+          ],
+          "medianScanMs": 1463.773683,
+          "medianChildWallMs": 1709.6754815000013,
+          "medianPeakRSSKiB": 451900
+        },
+        {
+          "role": "r4-reviewed",
+          "revision": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "measurements": [
+            {
+              "scanMs": 1608.03635,
+              "peakRSSKiB": 451608,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1860.1047979999994
+            },
+            {
+              "scanMs": 1350.5923440000001,
+              "peakRSSKiB": 452180,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1600.7874429999993
+            },
+            {
+              "scanMs": 1462.5421840000001,
+              "peakRSSKiB": 450104,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1711.8800609999998
+            },
+            {
+              "scanMs": 1484.2821490000001,
+              "peakRSSKiB": 449124,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1732.7107260000012
+            },
+            {
+              "scanMs": 1488.319481,
+              "peakRSSKiB": 451576,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1738.320194
+            },
+            {
+              "scanMs": 1381.181365,
+              "peakRSSKiB": 451100,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1629.9518180000014
+            }
+          ],
+          "medianScanMs": 1473.4121665000002,
+          "medianChildWallMs": 1722.2953935000005,
+          "medianPeakRSSKiB": 451338
+        },
+        {
+          "role": "r4-candidate",
+          "revision": "1d0bff85fa7617992b08ff6b8834eecd6c8c21c6",
+          "measurements": [
+            {
+              "scanMs": 1726.367113,
+              "peakRSSKiB": 450036,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1975.6332619999994
+            },
+            {
+              "scanMs": 1506.128679,
+              "peakRSSKiB": 450816,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1758.8567940000012
+            },
+            {
+              "scanMs": 1476.240948,
+              "peakRSSKiB": 450240,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1722.4977379999982
+            },
+            {
+              "scanMs": 1428.075432,
+              "peakRSSKiB": 449440,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1675.7861879999982
+            },
+            {
+              "scanMs": 1650.551587,
+              "peakRSSKiB": 451164,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1899.5949919999985
+            },
+            {
+              "scanMs": 1544.475553,
+              "peakRSSKiB": 449648,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1799.893745999998
+            }
+          ],
+          "medianScanMs": 1525.3021159999998,
+          "medianChildWallMs": 1779.3752699999995,
+          "medianPeakRSSKiB": 450138
+        }
+      ]
+    }
+  },
+  "150906864822": {
+    "resumo": [
+      "ℹ tests 779",
+      "ℹ pass 779",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0"
+    ],
+    "dados": [],
+    "p01": {
+      "scenario": "P-01 original, 2000 files",
+      "node": "v24.23.0",
+      "platform": "win32",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor                ",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 17174360064,
+      "repetitions": 6,
+      "warmupsPerRevision": 1,
+      "changePercentVsR3": 2.550565750197431,
+      "changePercentVsR4": 0.7123719483638435,
+      "samples": [
+        {
+          "role": "r3-control",
+          "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "measurements": [
+            {
+              "scanMs": 2451.3950999999997,
+              "peakRSSKiB": 392724,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2712.9956999999995
+            },
+            {
+              "scanMs": 2471.8226,
+              "peakRSSKiB": 392220,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2737.8104999999996
+            },
+            {
+              "scanMs": 2457.7540999999997,
+              "peakRSSKiB": 394452,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2719.8924000000006
+            },
+            {
+              "scanMs": 2465.0988,
+              "peakRSSKiB": 393652,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2732.892899999999
+            },
+            {
+              "scanMs": 2456.6047000000003,
+              "peakRSSKiB": 393004,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2717.9585000000006
+            },
+            {
+              "scanMs": 2506.2308999999996,
+              "peakRSSKiB": 387528,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2769.123900000006
+            }
+          ],
+          "medianScanMs": 2461.42645,
+          "medianChildWallMs": 2726.39265,
+          "medianPeakRSSKiB": 392864
+        },
+        {
+          "role": "r4-reviewed",
+          "revision": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "measurements": [
+            {
+              "scanMs": 2516.2579,
+              "peakRSSKiB": 387800,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2780.1448999999993
+            },
+            {
+              "scanMs": 2519.9364,
+              "peakRSSKiB": 392220,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2784.4588000000003
+            },
+            {
+              "scanMs": 2489.7924,
+              "peakRSSKiB": 393708,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2754.983799999998
+            },
+            {
+              "scanMs": 2483.9505,
+              "peakRSSKiB": 392204,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2752.4245999999985
+            },
+            {
+              "scanMs": 2496.4465,
+              "peakRSSKiB": 392680,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2759.4555000000037
+            },
+            {
+              "scanMs": 2554.3046999999997,
+              "peakRSSKiB": 390784,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2823.6635000000024
+            }
+          ],
+          "medianScanMs": 2506.3522000000003,
+          "medianChildWallMs": 2769.8002000000015,
+          "medianPeakRSSKiB": 392212
+        },
+        {
+          "role": "r4-candidate",
+          "revision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+          "measurements": [
+            {
+              "scanMs": 2495.8682,
+              "peakRSSKiB": 393292,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2778.8112
+            },
+            {
+              "scanMs": 2538.6321,
+              "peakRSSKiB": 389600,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2806.6913000000022
+            },
+            {
+              "scanMs": 2523.8958000000002,
+              "peakRSSKiB": 392420,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2789.7154999999984
+            },
+            {
+              "scanMs": 2524.5177,
+              "peakRSSKiB": 390464,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2785.659099999997
+            },
+            {
+              "scanMs": 2506.7187,
+              "peakRSSKiB": 393832,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2771.1041999999943
+            },
+            {
+              "scanMs": 2542.3997999999997,
+              "peakRSSKiB": 392548,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2804.674300000006
+            }
+          ],
+          "medianScanMs": 2524.2067500000003,
+          "medianChildWallMs": 2787.687299999998,
+          "medianPeakRSSKiB": 392484
+        }
+      ]
+    }
+  },
+  "150906865210": {
+    "resumo": [
+      "ℹ tests 779",
+      "ℹ pass 779",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0"
+    ],
+    "dados": [],
+    "p01": {
+      "scenario": "P-01 original, 2000 files",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 16758390784,
+      "repetitions": 6,
+      "warmupsPerRevision": 1,
+      "changePercentVsR3": 3.7553289407601387,
+      "changePercentVsR4": 0.16056060483484735,
+      "samples": [
+        {
+          "role": "r3-control",
+          "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "measurements": [
+            {
+              "scanMs": 1807.92733,
+              "peakRSSKiB": 451692,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2061.628469
+            },
+            {
+              "scanMs": 1805.182206,
+              "peakRSSKiB": 451152,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2062.3048689999996
+            },
+            {
+              "scanMs": 1862.40574,
+              "peakRSSKiB": 450380,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2120.253408999997
+            },
+            {
+              "scanMs": 1785.4841969999998,
+              "peakRSSKiB": 451428,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2042.2627859999993
+            },
+            {
+              "scanMs": 1900.21679,
+              "peakRSSKiB": 449180,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2163.3461220000027
+            },
+            {
+              "scanMs": 1915.671066,
+              "peakRSSKiB": 452852,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2166.0014660000015
+            }
+          ],
+          "medianScanMs": 1835.1665349999998,
+          "medianChildWallMs": 2091.2791389999984,
+          "medianPeakRSSKiB": 451290
+        },
+        {
+          "role": "r4-reviewed",
+          "revision": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "measurements": [
+            {
+              "scanMs": 1899.324987,
+              "peakRSSKiB": 450336,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2151.9947710000015
+            },
+            {
+              "scanMs": 1868.2981579999998,
+              "peakRSSKiB": 451040,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2125.7587860000003
+            },
+            {
+              "scanMs": 1921.254429,
+              "peakRSSKiB": 448504,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2176.5235759999996
+            },
+            {
+              "scanMs": 1902.73655,
+              "peakRSSKiB": 450256,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2170.939456
+            },
+            {
+              "scanMs": 1879.589757,
+              "peakRSSKiB": 449784,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2142.554811000002
+            },
+            {
+              "scanMs": 1950.66009,
+              "peakRSSKiB": 449184,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2209.728723
+            }
+          ],
+          "medianScanMs": 1901.0307685,
+          "medianChildWallMs": 2161.467113500001,
+          "medianPeakRSSKiB": 450020
+        },
+        {
+          "role": "r4-candidate",
+          "revision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+          "measurements": [
+            {
+              "scanMs": 1886.4562010000002,
+              "peakRSSKiB": 450748,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2143.590333
+            },
+            {
+              "scanMs": 1855.151809,
+              "peakRSSKiB": 448712,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2110.295994
+            },
+            {
+              "scanMs": 1955.986645,
+              "peakRSSKiB": 446860,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2216.5831080000025
+            },
+            {
+              "scanMs": 1921.709949,
+              "peakRSSKiB": 450484,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2179.293286
+            },
+            {
+              "scanMs": 1956.0227550000002,
+              "peakRSSKiB": 449060,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2214.283301999996
+            },
+            {
+              "scanMs": 1875.22509,
+              "peakRSSKiB": 450568,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 2135.7326719999983
+            }
+          ],
+          "medianScanMs": 1904.083075,
+          "medianChildWallMs": 2161.4418095,
+          "medianPeakRSSKiB": 449772
+        }
+      ]
+    }
+  },
+  "150909281483": {
+    "resumo": [
+      "ℹ tests 779",
+      "ℹ pass 779",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0"
+    ],
+    "dados": [],
+    "p01": {
+      "scenario": "P-01 original, 2000 files",
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V45 96-Core Processor",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 16759431168,
+      "repetitions": 6,
+      "warmupsPerRevision": 1,
+      "changePercentVsR3": 3.3073839354768486,
+      "changePercentVsR4": 1.5900117019162163,
+      "samples": [
+        {
+          "role": "r3-control",
+          "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "measurements": [
+            {
+              "scanMs": 1360.819076,
+              "peakRSSKiB": 450740,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1586.9363050000002
+            },
+            {
+              "scanMs": 1353.208788,
+              "peakRSSKiB": 452252,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1574.23682
+            },
+            {
+              "scanMs": 1300.475977,
+              "peakRSSKiB": 451780,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1519.284400999999
+            },
+            {
+              "scanMs": 1338.128164,
+              "peakRSSKiB": 452268,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1554.2875820000008
+            },
+            {
+              "scanMs": 1373.420379,
+              "peakRSSKiB": 451500,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1596.4498340000027
+            },
+            {
+              "scanMs": 1308.492156,
+              "peakRSSKiB": 451892,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1521.538489999999
+            }
+          ],
+          "medianScanMs": 1345.6684759999998,
+          "medianChildWallMs": 1564.2622010000005,
+          "medianPeakRSSKiB": 451836
+        },
+        {
+          "role": "r4-reviewed",
+          "revision": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "measurements": [
+            {
+              "scanMs": 1400.394084,
+              "peakRSSKiB": 451992,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1621.1738779999996
+            },
+            {
+              "scanMs": 1389.636118,
+              "peakRSSKiB": 450356,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1617.2565910000012
+            },
+            {
+              "scanMs": 1379.375218,
+              "peakRSSKiB": 453384,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1601.0015679999997
+            },
+            {
+              "scanMs": 1344.819107,
+              "peakRSSKiB": 451480,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1562.8315690000018
+            },
+            {
+              "scanMs": 1348.936194,
+              "peakRSSKiB": 450792,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1571.696842999998
+            },
+            {
+              "scanMs": 1357.458602,
+              "peakRSSKiB": 452108,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1577.700136000003
+            }
+          ],
+          "medianScanMs": 1368.41691,
+          "medianChildWallMs": 1589.3508520000014,
+          "medianPeakRSSKiB": 451736
+        },
+        {
+          "role": "r4-candidate",
+          "revision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+          "measurements": [
+            {
+              "scanMs": 1425.604715,
+              "peakRSSKiB": 450568,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1655.5501349999995
+            },
+            {
+              "scanMs": 1424.430726,
+              "peakRSSKiB": 450728,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1650.550991
+            },
+            {
+              "scanMs": 1386.155617,
+              "peakRSSKiB": 452948,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1616.4277509999993
+            },
+            {
+              "scanMs": 1392.832729,
+              "peakRSSKiB": 451172,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1616.6308129999998
+            },
+            {
+              "scanMs": 1387.517069,
+              "peakRSSKiB": 451700,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1616.1662789999973
+            },
+            {
+              "scanMs": 1387.064161,
+              "peakRSSKiB": 449072,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 1605.8021539999972
+            }
+          ],
+          "medianScanMs": 1390.174899,
+          "medianChildWallMs": 1616.5292819999995,
+          "medianPeakRSSKiB": 450950
+        }
+      ]
+    }
+  },
+  "150909281571": {
+    "resumo": [
+      "ℹ tests 779",
+      "ℹ pass 779",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0"
+    ],
+    "dados": [],
+    "p01": {
+      "scenario": "P-01 original, 2000 files",
+      "node": "v24.23.0",
+      "platform": "win32",
+      "arch": "x64",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 4,
+      "totalMemoryBytes": 17174360064,
+      "repetitions": 6,
+      "warmupsPerRevision": 1,
+      "changePercentVsR3": 2.1557205898251386,
+      "changePercentVsR4": 0.33274251107606734,
+      "samples": [
+        {
+          "role": "r3-control",
+          "revision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+          "measurements": [
+            {
+              "scanMs": 3038.6201,
+              "peakRSSKiB": 389096,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3394.1618
+            },
+            {
+              "scanMs": 3025.7929,
+              "peakRSSKiB": 391440,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3378.724900000001
+            },
+            {
+              "scanMs": 3068.9750000000004,
+              "peakRSSKiB": 392244,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3427.195599999999
+            },
+            {
+              "scanMs": 3061.91,
+              "peakRSSKiB": 389428,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3410.601300000002
+            },
+            {
+              "scanMs": 3061.532,
+              "peakRSSKiB": 392324,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3412.6821999999956
+            },
+            {
+              "scanMs": 3090.5047,
+              "peakRSSKiB": 391580,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3445.998800000001
+            }
+          ],
+          "medianScanMs": 3061.721,
+          "medianChildWallMs": 3411.641749999999,
+          "medianPeakRSSKiB": 391510
+        },
+        {
+          "role": "r4-reviewed",
+          "revision": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
+          "measurements": [
+            {
+              "scanMs": 3148.1407,
+              "peakRSSKiB": 390220,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3503.4489000000012
+            },
+            {
+              "scanMs": 3116.4706,
+              "peakRSSKiB": 388164,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3474.4555
+            },
+            {
+              "scanMs": 3104.6672,
+              "peakRSSKiB": 392048,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3455.1402000000016
+            },
+            {
+              "scanMs": 3118.2302,
+              "peakRSSKiB": 386684,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3469.5503000000026
+            },
+            {
+              "scanMs": 3146.854,
+              "peakRSSKiB": 388488,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3505.2042
+            },
+            {
+              "scanMs": 3114.1003,
+              "peakRSSKiB": 388292,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3475.913400000005
+            }
+          ],
+          "medianScanMs": 3117.3504000000003,
+          "medianChildWallMs": 3475.1844500000025,
+          "medianPeakRSSKiB": 388390
+        },
+        {
+          "role": "r4-candidate",
+          "revision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+          "measurements": [
+            {
+              "scanMs": 3119.9829999999997,
+              "peakRSSKiB": 392236,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3477.401899999997
+            },
+            {
+              "scanMs": 3138.2524,
+              "peakRSSKiB": 389112,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3490.5566
+            },
+            {
+              "scanMs": 3125.0715,
+              "peakRSSKiB": 387672,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3482.040199999996
+            },
+            {
+              "scanMs": 3125.0843999999997,
+              "peakRSSKiB": 388936,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3477.734700000001
+            },
+            {
+              "scanMs": 3130.3619,
+              "peakRSSKiB": 389740,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3484.9717999999993
+            },
+            {
+              "scanMs": 3139.951,
+              "peakRSSKiB": 388412,
+              "algorithms": {
+                "SHA-256": 2000,
+                "MD5": 2000
+              },
+              "operations": 4000,
+              "findings": 4000,
+              "filesRead": 2000,
+              "filesParsed": 2000,
+              "truncated": false,
+              "skipped": 0,
+              "semanticSkips": 0,
+              "lexicalSkips": 0,
+              "childWallMs": 3498.172399999996
+            }
+          ],
+          "medianScanMs": 3127.72315,
+          "medianChildWallMs": 3483.5059999999976,
+          "medianPeakRSSKiB": 389024
+        }
+      ]
+    }
+  },
+  "150909281698": {
+    "resumo": [
+      "# tests 779",
+      "# pass 776",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 3"
+    ],
+    "dados": []
+  },
+  "150910110769": {
+    "resumo": [],
+    "dados": [
+      {
+        "schemaVersion": "1.0",
+        "status": "verified-file-equality",
+        "archiveSha256": "32bc09ffeb760b4e4a5a5c188733baf3a5c67f3ed9c2f82bc52971d329265856",
+        "archiveIntegrity": "sha512-SjRyBVPWoy3JTtM49DFLegAeO94mtxU5JAOdwVa/p/fBNn8LefOgF/5k95Tvm2hOKCImCOzVJZtn8h9BvUEKsA==",
+        "fileCount": 127,
+        "totalBytes": 818277,
+        "independentSignatureVerified": false,
+        "publicationAuthorized": false
+      },
+      {
+        "schemaVersion": "1.0",
+        "status": "verified-file-equality",
+        "archiveSha256": "72e75dbeb92c2e6eb9a34cb59d74fab5c2ee6f32a0324a89405f6165d5a08374",
+        "archiveIntegrity": "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==",
+        "fileCount": 130,
+        "totalBytes": 22867703,
+        "independentSignatureVerified": false,
+        "publicationAuthorized": false
+      },
+      {
+        "schemaVersion": "1.0",
+        "status": "verified-file-equality",
+        "archiveSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+        "archiveIntegrity": "sha512-zK0Lm1NMrdzDwZOhNYIFWlFS452nHYpHYCJyIpxpFTlSuENAlkfZSORzjs9h3AzoqkgviwokrZ7pRAx8lACfAg==",
+        "fileCount": 14,
+        "totalBytes": 39959,
+        "independentSignatureVerified": false,
+        "publicationAuthorized": false
+      }
+    ]
+  },
+  "150909281568": {
+    "resumo": [],
+    "dados": [
+      {
+        "packageVersion": "2.54.3-1~deb13u1",
+        "enginePackage": "2.54.3-1~deb13u1",
+        "browserVersion": "2.54.3",
+        "fixedWidth": [
+          {
+            "native": {
+              "status": "passed"
+            },
+            "id": "control",
+            "alternateFormats": {
+              "jwk": {
+                "status": "passed"
+              },
+              "raw": {
+                "status": "passed"
+              }
+            },
+            "bridge": {
+              "status": "passed"
+            }
+          },
+          {
+            "native": {
+              "status": "passed"
+            },
+            "id": "signature-s-leading-zero",
+            "alternateFormats": {
+              "jwk": {
+                "status": "passed"
+              },
+              "raw": {
+                "status": "passed"
+              }
+            },
+            "bridge": {
+              "status": "passed"
+            }
+          },
+          {
+            "native": {
+              "status": "passed"
+            },
+            "id": "public-leading-zero",
+            "alternateFormats": {
+              "jwk": {
+                "status": "passed"
+              },
+              "raw": {
+                "status": "passed"
+              }
+            },
+            "bridge": {
+              "status": "passed"
+            }
+          },
+          {
+            "native": {
+              "status": "passed"
+            },
+            "id": "signature-r-leading-zero",
+            "alternateFormats": {
+              "jwk": {
+                "status": "passed"
+              },
+              "raw": {
+                "status": "passed"
+              }
+            },
+            "bridge": {
+              "status": "passed"
+            }
+          }
+        ],
+        "samples": [
+          {
+            "index": 0,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 2,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 3,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 4,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 5,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 6,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 7,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 8,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 9,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 10,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 11,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 12,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 13,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 14,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 15,
+            "contextIndex": 0,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 16,
+            "contextIndex": 1,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 17,
+            "contextIndex": 1,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 18,
+            "contextIndex": 1,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 19,
+            "contextIndex": 1,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 20,
+            "contextIndex": 2,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 21,
+            "contextIndex": 2,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 22,
+            "contextIndex": 2,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 23,
+            "contextIndex": 2,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 24,
+            "contextIndex": 3,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 25,
+            "contextIndex": 3,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 26,
+            "contextIndex": 3,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          },
+          {
+            "index": 27,
+            "contextIndex": 3,
+            "status": "passed",
+            "results": [
+              {
+                "id": "ed25519",
+                "status": "passed",
+                "browserToNodeVerified": true
+              },
+              {
+                "id": "ecdsa-p256-sha256",
+                "status": "passed",
+                "browserToNodeVerified": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "150909281589": {
+    "resumo": [],
+    "dados": [
+      {
+        "engine": "chromium",
+        "browserVersion": "141.0.7390.37",
+        "fixedWidth": [
+          {
+            "id": "control",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          },
+          {
+            "id": "signature-s-leading-zero",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          },
+          {
+            "id": "public-leading-zero",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          },
+          {
+            "id": "signature-r-leading-zero",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          }
+        ],
+        "nativeLimitations": [],
+        "samples": {
+          "total": 4,
+          "passed": 4,
+          "failures": []
+        }
+      }
+    ]
+  },
+  "150909281712": {
+    "resumo": [],
+    "dados": [
+      {
+        "engine": "firefox",
+        "browserVersion": "142.0.1",
+        "fixedWidth": [
+          {
+            "id": "control",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          },
+          {
+            "id": "signature-s-leading-zero",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          },
+          {
+            "id": "public-leading-zero",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          },
+          {
+            "id": "signature-r-leading-zero",
+            "native": {
+              "status": "passed"
+            },
+            "bridge": {
+              "status": "passed"
+            },
+            "alternateFormats": {
+              "raw": {
+                "status": "passed"
+              },
+              "jwk": {
+                "status": "passed"
+              }
+            }
+          }
+        ],
+        "nativeLimitations": [],
+        "samples": {
+          "total": 4,
+          "passed": 4,
+          "failures": []
+        }
+      }
+    ]
+  }
+}

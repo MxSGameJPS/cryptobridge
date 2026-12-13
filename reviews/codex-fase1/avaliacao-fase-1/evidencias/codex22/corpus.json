@@ -1,0 +1,977 @@
+{
+  "cases": [
+    {
+      "id": "esm-alias",
+      "expected": [
+        "SHA-256"
+      ],
+      "observed": [
+        "SHA-256"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-256",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "cjs",
+      "expected": [
+        "SHA-384"
+      ],
+      "observed": [
+        "SHA-384"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-384",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-384",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "dinamico",
+      "expected": [
+        "SHA-512"
+      ],
+      "observed": [
+        "SHA-512"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-512",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-512",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "constante-importada",
+      "expected": [
+        "SHA-384"
+      ],
+      "observed": [
+        "SHA-384"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-384",
+          "purpose": "hash",
+          "method": "createHash",
+          "valueSources": [
+            "b.mts",
+            "c.mts"
+          ],
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-384",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "web-objeto",
+      "expected": [
+        "SHA-256"
+      ],
+      "observed": [
+        "SHA-256"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-256",
+          "purpose": "hash",
+          "method": "digest",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "fechamento",
+      "expected": [
+        "SHA-384"
+      ],
+      "observed": [
+        "SHA-384"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-384",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-384",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "atribuicao",
+      "expected": [
+        "SHA-512"
+      ],
+      "observed": [
+        "SHA-512"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-512",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "string"
+        },
+        {
+          "family": "SHA-512",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "funcao-local",
+      "expected": [
+        "SHA-384"
+      ],
+      "observed": [
+        null,
+        "SHA-384"
+      ],
+      "iguais": false,
+      "operations": [
+        {
+          "algorithm": null,
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        },
+        {
+          "algorithm": "SHA-384",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-384",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "classe",
+      "expected": [
+        "SHA-512"
+      ],
+      "observed": [
+        "SHA-512"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-512",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "string"
+        },
+        {
+          "family": "SHA-512",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "condicional",
+      "expected": [
+        null
+      ],
+      "observed": [
+        null
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": null,
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "string"
+        },
+        {
+          "family": "SHA-384",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "parametro-externo",
+      "expected": [
+        null
+      ],
+      "observed": [
+        null
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": null,
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [],
+      "semanticSkipped": []
+    },
+    {
+      "id": "escopo-negativo",
+      "expected": [],
+      "observed": [],
+      "iguais": true,
+      "operations": [],
+      "lexical": [
+        {
+          "family": "SHA-512",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "texto-negativo",
+      "expected": [],
+      "observed": [],
+      "iguais": true,
+      "operations": [],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "comment"
+        },
+        {
+          "family": "Ed25519",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "vue",
+      "expected": [
+        "SHA-512"
+      ],
+      "observed": [
+        "SHA-512"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-512",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-512",
+          "context": "unknown"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "jsx-backend",
+      "expected": [
+        "SHA-256"
+      ],
+      "observed": [
+        "SHA-256"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "SHA-256",
+          "purpose": "hash",
+          "method": "createHash",
+          "line": 2
+        }
+      ],
+      "lexical": [
+        {
+          "family": "SHA-256",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "jwt",
+      "expected": [
+        "HMAC"
+      ],
+      "observed": [
+        "HMAC"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "HMAC",
+          "purpose": "signature",
+          "method": "sign",
+          "parameters": {
+            "joseAlgorithm": "HS384"
+          },
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "HMAC",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "jws",
+      "expected": [
+        "P-256"
+      ],
+      "observed": [
+        "P-256"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "P-256",
+          "purpose": "signature",
+          "method": "CompactSign.sign",
+          "parameters": {
+            "joseAlgorithm": "ES256"
+          },
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "P-256",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "jwe",
+      "expected": [
+        "AES-KW",
+        "AES-CBC",
+        "HMAC",
+        "SHA-256"
+      ],
+      "observed": [
+        "AES-KW",
+        "AES-CBC",
+        "HMAC",
+        "SHA-256"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "AES-KW",
+          "purpose": "key-management",
+          "method": "CompactEncrypt.encrypt",
+          "parameters": {
+            "joseAlgorithm": "A256KW",
+            "parameterSetIdentifier": "256"
+          },
+          "line": 1
+        },
+        {
+          "algorithm": "AES-CBC",
+          "purpose": "encryption",
+          "method": "CompactEncrypt.encrypt",
+          "parameters": {
+            "parameterSetIdentifier": "128",
+            "jweSuite": "A128CBC-HS256"
+          },
+          "line": 1
+        },
+        {
+          "algorithm": "HMAC",
+          "purpose": "encryption",
+          "method": "CompactEncrypt.encrypt",
+          "parameters": {
+            "jweSuite": "A128CBC-HS256"
+          },
+          "line": 1
+        },
+        {
+          "algorithm": "SHA-256",
+          "purpose": "encryption",
+          "method": "CompactEncrypt.encrypt",
+          "parameters": {
+            "jweSuite": "A128CBC-HS256"
+          },
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "HMAC",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "allowlist",
+      "expected": [
+        "RSA",
+        "P-256"
+      ],
+      "observed": [
+        "RSA",
+        "P-256"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "RSA",
+          "purpose": "verification",
+          "method": "jwtVerify",
+          "parameters": {
+            "joseAlgorithm": "PS256"
+          },
+          "algorithmRole": "allowlist",
+          "line": 1
+        },
+        {
+          "algorithm": "P-256",
+          "purpose": "verification",
+          "method": "jwtVerify",
+          "parameters": {
+            "joseAlgorithm": "ES256"
+          },
+          "algorithmRole": "allowlist",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "P-256",
+          "context": "string"
+        },
+        {
+          "family": "RSA",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "jwk",
+      "expected": [
+        "P-384"
+      ],
+      "observed": [
+        "P-384"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "P-384",
+          "purpose": "key-import",
+          "method": "importJWK",
+          "parameters": {
+            "joseAlgorithm": "ES384"
+          },
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "P-384",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "spki-pem",
+      "expected": [
+        "Ed25519"
+      ],
+      "observed": [
+        "Ed25519"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "Ed25519",
+          "purpose": "key-import",
+          "method": "createPublicKey",
+          "line": 1
+        }
+      ],
+      "lexical": [],
+      "semanticSkipped": []
+    },
+    {
+      "id": "der",
+      "expected": [
+        null
+      ],
+      "observed": [
+        null
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": null,
+          "purpose": "key-import",
+          "method": "createPublicKey",
+          "line": 1
+        }
+      ],
+      "lexical": [],
+      "semanticSkipped": []
+    },
+    {
+      "id": "chave-gerada",
+      "expected": [
+        "Ed25519",
+        "Ed25519"
+      ],
+      "observed": [
+        "Ed25519",
+        "Ed25519"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "Ed25519",
+          "purpose": "key-generation",
+          "method": "generateKeyPairSync",
+          "line": 1
+        },
+        {
+          "algorithm": "Ed25519",
+          "purpose": "signature",
+          "method": "sign",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "Ed25519",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "arquivo-incompleto",
+      "expected": [],
+      "observed": [],
+      "iguais": true,
+      "operations": [],
+      "lexical": [],
+      "semanticSkipped": [
+        {
+          "file": "a.ts",
+          "reason": "parse-error"
+        }
+      ]
+    },
+    {
+      "id": "web-wrap",
+      "expected": [
+        "AES-KW"
+      ],
+      "observed": [
+        "AES-KW"
+      ],
+      "iguais": true,
+      "operations": [
+        {
+          "algorithm": "AES-KW",
+          "purpose": "key-wrap",
+          "method": "wrapKey",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "AES-KW",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    },
+    {
+      "id": "web-unwrap",
+      "expected": [
+        "AES-KW"
+      ],
+      "observed": [
+        "AES-KW",
+        "AES-GCM"
+      ],
+      "iguais": false,
+      "operations": [
+        {
+          "algorithm": "AES-KW",
+          "purpose": "key-unwrap",
+          "method": "unwrapKey",
+          "line": 1
+        },
+        {
+          "algorithm": "AES-GCM",
+          "purpose": "key-import",
+          "method": "unwrapKey",
+          "line": 1
+        }
+      ],
+      "lexical": [
+        {
+          "family": "AES-GCM",
+          "context": "string"
+        },
+        {
+          "family": "AES-KW",
+          "context": "string"
+        }
+      ],
+      "semanticSkipped": []
+    }
+  ],
+  "transicaoJOSE": {
+    "operacoes": [
+      [
+        {
+          "algorithm": "RSA",
+          "purpose": "signature",
+          "method": "CompactSign.sign",
+          "parameters": {
+            "joseAlgorithm": "RS256"
+          },
+          "line": 1
+        }
+      ],
+      [
+        {
+          "algorithm": "RSA",
+          "purpose": "signature",
+          "method": "CompactSign.sign",
+          "parameters": {
+            "joseAlgorithm": "PS512"
+          },
+          "line": 1
+        }
+      ]
+    ],
+    "diff": {
+      "warnings": [],
+      "scopeWarnings": [],
+      "lexicalChanges": [],
+      "operationChanges": [
+        {
+          "file": "index.mjs",
+          "algorithm": "RSA",
+          "library": "jose",
+          "method": "CompactSign.sign",
+          "purpose": "signature",
+          "parameters": {
+            "joseAlgorithm": "PS512"
+          },
+          "previous": 0,
+          "current": 1,
+          "change": 1
+        },
+        {
+          "file": "index.mjs",
+          "algorithm": "RSA",
+          "library": "jose",
+          "method": "CompactSign.sign",
+          "purpose": "signature",
+          "parameters": {
+            "joseAlgorithm": "RS256"
+          },
+          "previous": 1,
+          "current": 0,
+          "change": -1
+        }
+      ],
+      "note": "Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions."
+    },
+    "cbomIgual": false,
+    "worklistIgual": false
+  },
+  "provedor": {
+    "coverage": {
+      "filesRead": 4,
+      "filesParsed": 4,
+      "entriesVisited": 4,
+      "excludedDirectories": 0,
+      "symbolicLinks": 0,
+      "truncated": false,
+      "unsupportedSources": 0,
+      "configurationFiles": 0,
+      "otherFiles": 0,
+      "timeLimitReached": false,
+      "entryLimitReached": false,
+      "entriesEnumerated": 4,
+      "enumerationLimitReached": false,
+      "sourceBytes": 9816,
+      "resolver": {
+        "contextsBuilt": 4,
+        "contextHits": 4,
+        "literalHits": 0,
+        "literalEntries": 0,
+        "peakCachedContexts": 4,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    "operations": [
+      {
+        "algorithm": null,
+        "purpose": "key-generation",
+        "method": "generateKeyPairSync",
+        "possibleAlgorithms": [
+          "Ed25519",
+          "ML-DSA",
+          "ML-KEM",
+          "P-256"
+        ],
+        "line": 83
+      },
+      {
+        "algorithm": null,
+        "purpose": "signature",
+        "method": "sign",
+        "possibleAlgorithms": [
+          "P-256"
+        ],
+        "line": 91
+      },
+      {
+        "algorithm": null,
+        "purpose": "signature",
+        "method": "sign",
+        "possibleAlgorithms": [
+          "Ed25519",
+          "ML-DSA"
+        ],
+        "line": 94
+      },
+      {
+        "algorithm": null,
+        "purpose": "verification",
+        "method": "verify",
+        "possibleAlgorithms": [
+          "P-256"
+        ],
+        "line": 108
+      },
+      {
+        "algorithm": null,
+        "purpose": "verification",
+        "method": "verify",
+        "possibleAlgorithms": [
+          "Ed25519",
+          "ML-DSA"
+        ],
+        "line": 110
+      },
+      {
+        "algorithm": null,
+        "purpose": "encapsulation",
+        "method": "encapsulate",
+        "possibleAlgorithms": [
+          "ML-KEM"
+        ],
+        "line": 116
+      },
+      {
+        "algorithm": null,
+        "purpose": "decapsulation",
+        "method": "decapsulate",
+        "possibleAlgorithms": [
+          "ML-KEM"
+        ],
+        "line": 123
+      }
+    ]
+  },
+  "gate": {
+    "normal": {
+      "codigo": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": false,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "no-violation-detected"
+      },
+      "erro": ""
+    },
+    "lexicalEstrito": {
+      "codigo": 0,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": false,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 1,
+        "advisoryCommentFindings": 1,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [
+          "SHA-256"
+        ],
+        "outcome": "no-violation-detected"
+      },
+      "erro": ""
+    },
+    "lexicalInvestigativo": {
+      "codigo": 0,
+      "check": {
+        "mode": "investigative",
+        "incomplete": false,
+        "scopeLimited": false,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 1,
+        "advisoryCommentFindings": 1,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [
+          "SHA-256"
+        ],
+        "outcome": "no-violation-detected"
+      },
+      "erro": ""
+    },
+    "politicaSintetica": {
+      "codigo": 1,
+      "check": {
+        "mode": "strict",
+        "incomplete": false,
+        "scopeLimited": false,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "blocked"
+      },
+      "erro": ""
+    },
+    "orcamento": {
+      "codigo": 2,
+      "check": {
+        "mode": "strict",
+        "incomplete": true,
+        "scopeLimited": false,
+        "unresolvedOperations": 0,
+        "explainedWrapperBodies": 0,
+        "lexicalOnlyFindings": 0,
+        "advisoryCommentFindings": 0,
+        "gateLexicalFindings": 0,
+        "unreviewedExclusions": 0,
+        "lexicalOnlyFamilies": [],
+        "outcome": "inconclusive"
+      },
+      "erro": ""
+    },
+    "politicaInvalida": {
+      "codigo": 3,
+      "erro": "CryptoBridge: policy input failed."
+    }
+  }
+}

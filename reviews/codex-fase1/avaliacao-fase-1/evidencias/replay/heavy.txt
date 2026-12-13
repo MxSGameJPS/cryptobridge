@@ -1,0 +1,4 @@
+Node v24.22.3 linux/x64
+| Scenario | Wall ms | Peak RSS MiB | Files read / parsed | Findings / ops | Truncated | Semantic skip | Error |
+|---|---|---|---|---|---|---|---|
+| P-08 800 files x 60 cross-imports, ~36 KiB each (~28 MiB, under every cap) | 4079 | 519 | 800 / 166 | 800 / 10000 | true | operation-limit | - |

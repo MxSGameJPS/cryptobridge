@@ -1,0 +1,12 @@
+{
+  "warnings": [
+    "Scanner build identity missing or invalid"
+  ],
+  "scopeWarnings": [
+    "before report includes configuration files without full semantic analysis",
+    "after report includes configuration files without full semantic analysis"
+  ],
+  "lexicalChanges": [],
+  "operationChanges": [],
+  "note": "Compares counts per file and operation; line moves are ignored. Compare the same project and scanner build. Changes are not proof of security regressions."
+}

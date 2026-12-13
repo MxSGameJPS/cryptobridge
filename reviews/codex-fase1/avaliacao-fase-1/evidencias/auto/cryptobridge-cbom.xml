@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">
+  <metadata>
+    <tools>
+      <components>
+        <component type="application">
+          <name>CryptoBridge</name>
+          <version>0.1.0</version>
+        </component>
+      </components>
+    </tools>
+  </metadata>
+  <components>
+    <component type="cryptographic-asset" bom-ref="crypto:74a1b9e9b23ea6ef2ff647c14fd1da998d25375ab6889acd04007a9e2a4e70c3">
+      <name>AES-GCM</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">encryption</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>ae</primitive>
+          <parameterSetIdentifier>128</parameterSetIdentifier>
+          <mode>gcm</mode>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:d5d1c6f16e0d38a75351f8e9abcdf455247bb4e67d72149f3b2cb97f86872ea5">
+      <name>AES-GCM</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">encryption</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>ae</primitive>
+          <parameterSetIdentifier>256</parameterSetIdentifier>
+          <mode>gcm</mode>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:7f398a9999a70c025d801b04cb2ad297a331e777bf0d8815046f61ecfe4acb1b">
+      <name>DSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+        <property name="cryptobridge:dsa-modulus-length-bits">1024</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:a6d92897c148160f90c044f36235ce5860ae7e1750afc6a1c8689350ea8f6f90">
+      <name>Ed25519</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">9</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:005d1f24337f63957b93d75f3e9cca65d2581d7b72a1810bd0625f796fcd3101">
+      <name>Ed25519</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">key-import</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:eaa37478d5cbdfb05cd49d4e7770f89cddbbd28996ce6bedde57be9d8066552a">
+      <name>Ed25519</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">signature</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:a5d50eec2983383a9ac72076d5f15cafb4b67c9ab00397227d7984b4e8f67cf7">
+      <name>Ed25519</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">3</property>
+        <property name="cryptobridge:purpose">verification</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:c7abbe2cbf0e9b0a506226e13879f597a4861890cab316032596da4f43b5f451">
+      <name>MD5</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">4</property>
+        <property name="cryptobridge:purpose">hash</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:69a7783c8a89cd77ab148c1aef3da875440232cc5fb77652fc3096b200d0630b">
+      <name>ML-DSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+          <parameterSetIdentifier>44</parameterSetIdentifier>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:811960d778feadc6390bd36274929d16bd8ed5aa7857fd113c615b723aa1f08f">
+      <name>ML-DSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">key-import</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+          <parameterSetIdentifier>65</parameterSetIdentifier>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:a20ea1e17ba1d90902e5d09e0c5cfffa8d28a72eb97ac18a68e88a782e3de0c6">
+      <name>ML-DSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+          <parameterSetIdentifier>87</parameterSetIdentifier>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:0f844fc61bba2b75894fd0fcba4eea0574c644cc0cab517732ab55d40f69cc5b">
+      <name>P-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">7</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <curve>secp256r1</curve>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:73b0d68e28989e852b03921043219e329029613c54973f29e2cf3e968d24b9e0">
+      <name>P-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">key-import</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <curve>secp256r1</curve>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:5203da7b7ab21de0e62110006d825a6e79458fecb703d99a1176540ea96558bb">
+      <name>P-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">signature</property>
+        <property name="cryptobridge:configured-hash">SHA-1</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+          <curve>secp256r1</curve>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:218b42a7274210b7dd7c508a45e0eaa416ad3953195efe9d840524648c86b659">
+      <name>P-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">signature</property>
+        <property name="cryptobridge:configured-hash">SHA-256</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>signature</primitive>
+          <curve>secp256r1</curve>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:d0aeb567a9ec281d4695dddccf8495ecbd33f4237e565b836fe28c202e3637df">
+      <name>P-384</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">4</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <curve>secp384r1</curve>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:00a814360df97e82dd1804da01bd4ac75843b51757a00f932d01a24454fb1267">
+      <name>RSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">encryption</property>
+        <property name="cryptobridge:rsa-padding">RSA_PKCS1_OAEP_PADDING</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>pke</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:8440dc0086388bccc7a9ca7cfbf776cc7668ae87405585cb7221892641648432">
+      <name>RSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">encryption</property>
+        <property name="cryptobridge:rsa-padding">RSA_PKCS1_PADDING</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>pke</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:b37296fe047286f31b2622b45662c45f0ba96a97c001245f157b0b9c4bc3d2dc">
+      <name>RSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+        <property name="cryptobridge:rsa-modulus-length-bits">1024</property>
+        <property name="cryptobridge:configured-hash">SHA-256</property>
+        <property name="cryptobridge:rsa-scheme">RSA-PSS</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:4a239bb34d062e7dbf07299c5f84397b5cb863c7c3736563f6df2ddb33215582">
+      <name>RSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+        <property name="cryptobridge:rsa-modulus-length-bits">1024</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:15b4350fd33580310898b9704e18e58753a385695afd809d1a3e34516bb9de74">
+      <name>RSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+        <property name="cryptobridge:rsa-modulus-length-bits">4096</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:1ef25a476496f8d88712730a9f2caa08c72d78e5671cf009634a78c0365c1e95">
+      <name>RSA</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">3</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:4d04d38a84de6cdb3e130de308420c10e35c7a8a24731d4e9ae1906d6206031b">
+      <name>SHA-1</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">20</property>
+        <property name="cryptobridge:purpose">hash</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:4e2188179b7e881ea20856599cb2e8317ee640985c785eeee95bb5dad558d255">
+      <name>SHA-1</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">signature-digest</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:44ee3a4c72fc57ede4505bb9bf2f9a7f27097ca0c1cd8b13178b78d8fdbe3501">
+      <name>SHA-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">45</property>
+        <property name="cryptobridge:purpose">hash</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:d7cfcc2791073c327da0776678498bc0a761c1e4bbe49f4ef794a869078274af">
+      <name>SHA-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">6</property>
+        <property name="cryptobridge:purpose">signature</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:2805bb84bbcac2df2a605d32d4de71f7ef53e679137fa9179033e4da940f7034">
+      <name>SHA-256</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">2</property>
+        <property name="cryptobridge:purpose">verification</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:cf4ba15049c37703992f9b2d0acaab8b6ba739fd0072375a9d0302558ba05f87">
+      <name>SHA-512</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">4</property>
+        <property name="cryptobridge:purpose">hash</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+    <component type="cryptographic-asset" bom-ref="crypto:c3dfbc197f3186551ac2520c6907f5da5211771e71df3968e6e90d5194acb20e">
+      <name>secp256k1</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">key-generation</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <curve>secp256k1</curve>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+  </components>
+  <properties>
+    <property name="cryptobridge:scope">partial static discovery; not a complete cryptographic inventory</property>
+    <property name="cryptobridge:unresolved-operations">81</property>
+    <property name="cryptobridge:unresolved-by-purpose">{&quot;decapsulation&quot;:2,&quot;encapsulation&quot;:1,&quot;encryption&quot;:1,&quot;hash&quot;:6,&quot;key-derivation&quot;:1,&quot;key-generation&quot;:14,&quot;key-import&quot;:28,&quot;signature&quot;:12,&quot;verification&quot;:16}</property>
+    <property name="cryptobridge:lexical-findings">6208</property>
+    <property name="cryptobridge:scanner-build">88e10d2aaf1bfbc2e7c2796a0c7c5cdfcde5b341ea3b1b4c7e15da425f1b6bef</property>
+    <property name="cryptobridge:scanner-version">0.1.0</property>
+    <property name="cryptobridge:policy-version">0.6.1</property>
+    <property name="cryptobridge:possible-algorithm-counts">{&quot;Ed25519&quot;:3,&quot;ML-DSA&quot;:3,&quot;ML-KEM&quot;:3,&quot;P-256&quot;:3}</property>
+    <property name="cryptobridge:partial-alternative-operations">7</property>
+    <property name="cryptobridge:candidate-groups">[{&quot;purpose&quot;:&quot;decapsulation&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;ML-KEM&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1},{&quot;purpose&quot;:&quot;encapsulation&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;ML-KEM&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1},{&quot;purpose&quot;:&quot;key-generation&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;Ed25519&quot;,&quot;ML-DSA&quot;,&quot;ML-KEM&quot;,&quot;P-256&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1},{&quot;purpose&quot;:&quot;signature&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;Ed25519&quot;,&quot;ML-DSA&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1},{&quot;purpose&quot;:&quot;signature&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;P-256&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1},{&quot;purpose&quot;:&quot;verification&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;Ed25519&quot;,&quot;ML-DSA&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1},{&quot;purpose&quot;:&quot;verification&quot;,&quot;role&quot;:&quot;operation&quot;,&quot;possibleAlgorithms&quot;:[&quot;P-256&quot;],&quot;incomplete&quot;:true,&quot;count&quot;:1}]</property>
+    <property name="cryptobridge:coverage">incomplete or unknown</property>
+  </properties>
+</bom>

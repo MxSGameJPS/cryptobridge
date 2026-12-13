@@ -1,0 +1,5696 @@
+[
+  {
+    "fixture": "r4/adv/a01",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a01",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a02",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a02",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a03",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a03",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a04",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a04",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a05",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a05",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a06",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "lib.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a06",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "lib.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a07",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "lib.mjs",
+        "line": 2,
+        "column": 34,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a07",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "lib.mjs",
+        "line": 2,
+        "column": 34,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a08",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a08",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a09",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a09",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a10",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "crypto-js",
+        "method": "MD5",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a10",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "crypto-js",
+        "method": "MD5",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a11",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 3,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 3,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a11",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 3,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 3,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a12",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a12",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a13",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 51,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a13",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 51,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a14",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 4,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a14",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 4,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a15",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a15",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a16",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a16",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a17",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/a17",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b01",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b01",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b02",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b02",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b03",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 31,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b03",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 31,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b04",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b04",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b05",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b05",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-acquisition-unresolved"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b06",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.cjs",
+        "line": 2,
+        "column": 26,
+        "library": "crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/adv/b06",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.cjs",
+        "line": 2,
+        "column": 26,
+        "library": "crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f01",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f01",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f02",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f02",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f03",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f03",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f04",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f04",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f05",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f05",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f06",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f06",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f07",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 25,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-256",
+        "confidence": "static-call",
+        "algorithmColumn": 37,
+        "status": "verify-context"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/fp/f07",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 25,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-256",
+        "confidence": "static-call",
+        "algorithmColumn": 37,
+        "status": "verify-context"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p01",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p01",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p02",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 4096
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "meets-rule"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p02",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 4096
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "meets-rule"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p03",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "confidence": "static-call",
+        "status": "unknown",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "unknown"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p03",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "confidence": "static-call",
+        "status": "unknown",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "unknown"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p04",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "DSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "elevated",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p04",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "DSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "elevated",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p05",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "rsaPadding",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p05",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "rsaPadding",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p06",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-256"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_OAEP_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "rsaPadding",
+          "status": "meets-rule"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p06",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-256"
+      ],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_OAEP_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "rsaPadding",
+          "status": "meets-rule"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p07",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p07",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p08",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-256"
+      ],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 1,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024,
+          "configuredHash": "SHA-256",
+          "rsaScheme": "RSA-PSS"
+        },
+        "confidence": "static-call",
+        "algorithmColumn": 42,
+        "status": "blocked",
+        "risk": "context-dependent",
+        "configuredHashAssessment": {
+          "algorithm": "SHA-256",
+          "status": "verify-context"
+        },
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p08",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "unresolvedParameters": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-256"
+      ],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 1,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024,
+          "configuredHash": "SHA-256",
+          "rsaScheme": "RSA-PSS"
+        },
+        "confidence": "static-call",
+        "algorithmColumn": 42,
+        "status": "blocked",
+        "risk": "context-dependent",
+        "configuredHashAssessment": {
+          "algorithm": "SHA-256",
+          "status": "verify-context"
+        },
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "blocked"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p09",
+    "mode": "strict",
+    "policy": "policies/parameter-example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPair",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "confidence": "static-call",
+        "status": "unknown",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "unknown"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p09",
+    "mode": "investigative",
+    "policy": "policies/parameter-example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPair",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "confidence": "static-call",
+        "status": "unknown",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "unknown"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p10",
+    "mode": "strict",
+    "policy": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/md5-param.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "confidence": "static-call",
+        "status": "unknown",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "unknown"
+        }
+      },
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "algorithmColumn": 13,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/pp/p10",
+    "mode": "investigative",
+    "policy": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/md5-param.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "unresolvedParameters": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "confidence": "static-call",
+        "status": "unknown",
+        "risk": "context-dependent",
+        "parameterAssessment": {
+          "parameter": "modulusLength",
+          "status": "unknown"
+        }
+      },
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "MD5",
+        "confidence": "static-call",
+        "algorithmColumn": 13,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e1",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 1,
+        "column": 38,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e1",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 1,
+        "column": 38,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e10",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e10",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e11",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e11",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e2",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e2",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e3",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e3",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e4",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e4",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e5",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e5",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e6",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e6",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e7",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e7",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e8",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e8",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e9",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r4/r3-esc/e9",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/aes128",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createCipheriv",
+        "purpose": "encryption",
+        "algorithm": "AES-GCM",
+        "parameters": {
+          "parameterSetIdentifier": "128"
+        },
+        "confidence": "static-call",
+        "algorithmColumn": 17,
+        "status": "verify-context"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/aes128",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createCipheriv",
+        "purpose": "encryption",
+        "algorithm": "AES-GCM",
+        "parameters": {
+          "parameterSetIdentifier": "128"
+        },
+        "confidence": "static-call",
+        "algorithmColumn": 17,
+        "status": "verify-context"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/aes256",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createCipheriv",
+        "purpose": "encryption",
+        "algorithm": "AES-GCM",
+        "parameters": {
+          "parameterSetIdentifier": "256"
+        },
+        "confidence": "static-call",
+        "algorithmColumn": 17,
+        "status": "verify-context"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/aes256",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createCipheriv",
+        "purpose": "encryption",
+        "algorithm": "AES-GCM",
+        "parameters": {
+          "parameterSetIdentifier": "256"
+        },
+        "confidence": "static-call",
+        "algorithmColumn": 17,
+        "status": "verify-context"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/k256",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "secp256k1",
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/k256",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "secp256k1",
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/mldsa44",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "ML-DSA",
+        "parameters": {
+          "parameterSetIdentifier": "44"
+        },
+        "confidence": "static-call",
+        "status": "verify-context",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/mldsa44",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "ML-DSA",
+        "parameters": {
+          "parameterSetIdentifier": "44"
+        },
+        "confidence": "static-call",
+        "status": "verify-context",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/mldsa87",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "ML-DSA",
+        "parameters": {
+          "parameterSetIdentifier": "87"
+        },
+        "confidence": "static-call",
+        "status": "verify-context",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/mldsa87",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "ML-DSA",
+        "parameters": {
+          "parameterSetIdentifier": "87"
+        },
+        "confidence": "static-call",
+        "status": "verify-context",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/oaep",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-256"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_OAEP_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/oaep",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-256"
+      ],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_OAEP_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/p256",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/p256",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/pkcs1",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/pkcs1",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "publicEncrypt",
+        "purpose": "encryption",
+        "algorithm": "RSA",
+        "parameters": {
+          "rsaPadding": "RSA_PKCS1_PADDING"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/rsa1024",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/rsa1024",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/rsa4096",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 4096
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/rsa4096",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 4096
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/sha1hash",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": 13,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/sha1hash",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": 13,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/sha1sig",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createSign",
+        "purpose": "signature-digest",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/cb/sha1sig",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createSign",
+        "purpose": "signature-digest",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e1",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 1,
+        "column": 38,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e1",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 1,
+        "column": 38,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e10",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e10",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e11",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e11",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "MD5"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e2",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e2",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e3",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e3",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e4",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e4",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "digest",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": null,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e5",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e5",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e6",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e6",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e7",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e7",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e8",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e8",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e9",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/esc/e9",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [],
+    "error": ""
+  },
+  {
+    "fixture": "r3/mig",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": 13,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/mig",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "confidence": "static-call",
+        "algorithmColumn": 13,
+        "status": "blocked",
+        "risk": "high"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wc",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": false,
+      "unresolvedOperations": 7,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 5,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 5,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "P-256",
+        "P-521",
+        "SHA-1",
+        "SHA-256"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 61,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 4,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-384",
+        "confidence": "static-call",
+        "algorithmColumn": 60,
+        "status": "review"
+      },
+      {
+        "file": "a.mjs",
+        "line": 5,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "importKey",
+        "purpose": "key-import",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 86,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 7,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 8,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": "P-256",
+        "parameters": {
+          "configuredHash": "SHA-256"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent",
+        "configuredHashAssessment": {
+          "algorithm": "SHA-256",
+          "status": "verify-context"
+        }
+      },
+      {
+        "file": "a.mjs",
+        "line": 10,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 11,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "importKey",
+        "purpose": "key-import",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 123,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 12,
+        "column": 25,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 13,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "wrapperTrace": [
+          {
+            "file": "a.mjs",
+            "line": 12,
+            "column": 25
+          }
+        ],
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 15,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 16,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "deriveBits",
+        "purpose": "key-derivation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 17,
+        "column": 18,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 62,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 19,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wc",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": false,
+      "unresolvedOperations": 7,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 5,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 5,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "P-256",
+        "P-521",
+        "SHA-1",
+        "SHA-256"
+      ],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 61,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 4,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-384",
+        "confidence": "static-call",
+        "algorithmColumn": 60,
+        "status": "review"
+      },
+      {
+        "file": "a.mjs",
+        "line": 5,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "importKey",
+        "purpose": "key-import",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 86,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 7,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 8,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": "P-256",
+        "parameters": {
+          "configuredHash": "SHA-256"
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent",
+        "configuredHashAssessment": {
+          "algorithm": "SHA-256",
+          "status": "verify-context"
+        }
+      },
+      {
+        "file": "a.mjs",
+        "line": 10,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 11,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "importKey",
+        "purpose": "key-import",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 123,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 12,
+        "column": 25,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 13,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "wrapperTrace": [
+          {
+            "file": "a.mjs",
+            "line": 12,
+            "column": 25
+          }
+        ],
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 15,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 16,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "deriveBits",
+        "purpose": "key-derivation",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      },
+      {
+        "file": "a.mjs",
+        "line": 17,
+        "column": 18,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 62,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 19,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wc2",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-1"
+      ],
+      "outcome": "inconclusive"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 61,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wc2",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 1,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-1"
+      ],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 61,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": null,
+        "confidence": "static-call",
+        "status": "unknown"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wc4",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-1"
+      ],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 61,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 4,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": "P-256",
+        "parameters": {
+          "configuredHash": "SHA-1"
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "context-dependent",
+        "configuredHashAssessment": {
+          "algorithm": "SHA-1",
+          "status": "blocked",
+          "risk": "high"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wc4",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 1,
+    "check": {
+      "mode": "investigative",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 1,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 1,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [
+        "SHA-1"
+      ],
+      "outcome": "blocked"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 3,
+        "column": 17,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 61,
+        "status": "review",
+        "risk": "context-dependent"
+      },
+      {
+        "file": "a.mjs",
+        "line": 4,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "sign",
+        "purpose": "signature",
+        "algorithm": "P-256",
+        "parameters": {
+          "configuredHash": "SHA-1"
+        },
+        "confidence": "static-call",
+        "status": "blocked",
+        "risk": "context-dependent",
+        "configuredHashAssessment": {
+          "algorithm": "SHA-1",
+          "status": "blocked",
+          "risk": "high"
+        }
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wcr-oc",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 56,
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wcr-oc",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 7,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 56,
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wcr-param",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "strict",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 10,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 59,
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "r3/wcr-param",
+    "mode": "investigative",
+    "policy": "policies/example.json",
+    "exit": 2,
+    "check": {
+      "mode": "investigative",
+      "incomplete": true,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "inconclusive"
+    },
+    "skips": [
+      {
+        "file": "a.mjs",
+        "reason": "crypto-binding-escape"
+      }
+    ],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 10,
+        "library": "webcrypto",
+        "method": "generateKey",
+        "purpose": "key-generation",
+        "algorithm": "P-256",
+        "confidence": "static-call",
+        "algorithmColumn": 59,
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  },
+  {
+    "fixture": "bad1",
+    "mode": "strict",
+    "policy": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/bad1.json",
+    "exit": 3,
+    "check": null,
+    "skips": null,
+    "operations": null,
+    "error": "CryptoBridge: policy input failed.\n"
+  },
+  {
+    "fixture": "bad2",
+    "mode": "strict",
+    "policy": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/bad2.json",
+    "exit": 3,
+    "check": null,
+    "skips": null,
+    "operations": null,
+    "error": "CryptoBridge: policy input failed.\n"
+  },
+  {
+    "fixture": "bad3",
+    "mode": "strict",
+    "policy": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/bad3.json",
+    "exit": 3,
+    "check": null,
+    "skips": null,
+    "operations": null,
+    "error": "CryptoBridge: policy input failed.\n"
+  },
+  {
+    "fixture": "policy-legacy",
+    "mode": "strict",
+    "policy": "policies/example.json",
+    "exit": 0,
+    "check": {
+      "mode": "strict",
+      "incomplete": false,
+      "scopeLimited": true,
+      "unresolvedOperations": 0,
+      "explainedWrapperBodies": 0,
+      "lexicalOnlyFindings": 0,
+      "advisoryCommentFindings": 0,
+      "gateLexicalFindings": 0,
+      "unreviewedExclusions": 0,
+      "lexicalOnlyFamilies": [],
+      "outcome": "no-violation-detected"
+    },
+    "skips": [],
+    "operations": [
+      {
+        "file": "a.mjs",
+        "line": 2,
+        "column": 1,
+        "library": "node:crypto",
+        "method": "generateKeyPairSync",
+        "purpose": "key-generation",
+        "algorithm": "RSA",
+        "parameters": {
+          "modulusLength": 1024
+        },
+        "confidence": "static-call",
+        "status": "review",
+        "risk": "context-dependent"
+      }
+    ],
+    "error": ""
+  }
+]

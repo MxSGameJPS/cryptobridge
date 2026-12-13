@@ -1,0 +1,115 @@
+{
+  "historicalTally": {
+    "PASS": 63,
+    "PARTIAL": 2,
+    "FAIL": 6
+  },
+  "residuals": [
+    {
+      "id": "FN-06",
+      "title": "createCipheriv des-ede3-cbc (3DES)",
+      "verdict": "PARTIAL(op-unresolved)",
+      "operations": "createCipheriv:3DES:review",
+      "lexical": "3DES",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Historical expectation groups Triple DES under DES; preserve distinct families.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "FN-36",
+      "title": "lexical: DES/3DES/RC4/Blowfish",
+      "verdict": "FAIL(FN)",
+      "operations": "-",
+      "lexical": "3DES,RC4,Blowfish",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Historical expectation requests DES for Triple DES lexical evidence.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "FP-01",
+      "title": "comment mentions RSA",
+      "verdict": "FAIL(FP)",
+      "operations": "-",
+      "lexical": "RSA",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Retain comment evidence separately from static operations.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "FP-02",
+      "title": "string \"rsa\" in UI label",
+      "verdict": "FAIL(FP)",
+      "operations": "-",
+      "lexical": "RSA",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Retain string evidence without asserting a cryptographic operation.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "FP-04",
+      "title": "type declaration file .d.ts",
+      "verdict": "FAIL(FP)",
+      "operations": "-",
+      "lexical": "P-256,RSA,MD5",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Retain declaration-file lexical evidence with source role.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "FP-05",
+      "title": "test fixture directory",
+      "verdict": "FAIL(FP)",
+      "operations": "createHash:SHA-1:review",
+      "lexical": "SHA-1",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Test code remains in default inventory; explicit test exclusion is available.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "OK-24",
+      "title": "extensionless relative import",
+      "verdict": "PARTIAL(op-unresolved)",
+      "operations": "createHash:null:unknown",
+      "lexical": "MD5",
+      "filesRead": 2,
+      "excluded": 0,
+      "semanticSkipped": "-",
+      "reason": "Native ESM extensionless import remains unresolved; bundler-specific resolution is pending.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    },
+    {
+      "id": "OK-28",
+      "title": "parse error in one file hides its crypto from semantics",
+      "verdict": "FAIL(FN; lexical-only)",
+      "operations": "-",
+      "lexical": "MD5",
+      "filesRead": 1,
+      "excluded": 0,
+      "semanticSkipped": "parse-error",
+      "reason": "Malformed source retains lexical evidence without claiming a resolved semantic operation.",
+      "matches": true,
+      "ownerAcceptance": "pending"
+    }
+  ],
+  "unexpected": [],
+  "note": "Evidence regression check only. Original verdicts remain unchanged; owner acceptance is separate."
+}

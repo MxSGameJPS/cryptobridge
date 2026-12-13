@@ -1,0 +1,9 @@
+[
+  {
+    "job": "signature-reference",
+    "step": "Wycheproof signature verification",
+    "exit": 0,
+    "stdout": "ed25519_test.json: SHA-256 verified\necdsa_secp256r1_sha256_test.json: SHA-256 verified\n{\n  \"node\": \"v22.22.0\",\n  \"openssl\": \"3.5.4\",\n  \"results\": [\n    {\n      \"suite\": \"ed25519\",\n      \"cases\": 210,\n      \"valid\": 117,\n      \"invalid\": 64,\n      \"acceptable\": 29,\n      \"acceptableAccepted\": 29,\n      \"acceptableRejected\": 0,\n      \"failures\": []\n    },\n    {\n      \"suite\": \"ecdsa-p256-sha256\",\n      \"cases\": 484,\n      \"valid\": 174,\n      \"invalid\": 310,\n      \"acceptable\": 0,\n      \"acceptableAccepted\": 0,\n      \"acceptableRejected\": 0,\n      \"failures\": []\n    }\n  ]\n}\n",
+    "stderr": ""
+  }
+]
