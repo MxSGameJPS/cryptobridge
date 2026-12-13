@@ -3425,21 +3425,29 @@
         "status": "subsequent-main-preview-verified",
         "failedRunId": 48806887595,
         "verifiedRunId": 48812751297,
-        "closureRevisionValidation": "pending"
+        "closureRevisionValidation": "pending",
+        "ciResilience": "bounded-install-retries-candidate"
       },
       {
         "id": "R4-03",
-        "status": "open"
+        "status": "candidate-pending-ci",
+        "reason": "Direct exported native randomBytes/randomUUID references only; opaque transfers retain coverage uncertainty."
       },
       {
         "id": "R4-04",
-        "status": "open"
+        "status": "optimization-candidate-measurement-pending",
+        "reason": "Cache binding resolution by AST declaration; add controlled 2000-file resource scenario, no speedup claimed."
       }
     ],
     "independentAcceptance": "pending",
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
-    "phase2Authorized": false
+    "phase2Authorized": false,
+    "typescriptConsumer": {
+      "status": "documentation-candidate",
+      "nodeTypes": "22.15.3 reference",
+      "scope": "Node-oriented declarations with skipLibCheck false"
+    }
   },
   "thirdClaudeReview": {
     "reviewedRevision": "7b44e31faf97e768ecba24981c489f3c139d46a4",

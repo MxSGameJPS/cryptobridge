@@ -510,7 +510,13 @@ jobs:
           if [[ "${{ matrix.engine }}" == "chromium" ]]; then
             node "$dir/node_modules/playwright-core/cli.js" install --only-shell chromium
           else
-            node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"
+            for attempt in 1 2 3; do
+              if node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"; then
+                break
+              fi
+              if [[ "$attempt" == 3 ]]; then exit 1; fi
+              sleep "$((attempt * 5))"
+            done
           fi
       - name: Verify real browser Web Crypto
         if: matrix.engine != 'webkit'

@@ -62,6 +62,18 @@ await measure('8 MiB lexical flood', async root => {
   assert.ok(metrics.jsonBytes < 4 * 1024 * 1024);
 });
 
+await measure('R4-04: 2000 small files with two native calls', async root => {
+  const source = "import { createHash } from 'node:crypto'; createHash('sha256'); createHash('sha512');";
+  for (let index = 0; index < 2000; index++) await writeFile(join(root, 'small' + index + '.mjs'), source);
+}, metrics => {
+  assert.equal(metrics.coverage.filesRead, 2000);
+  assert.equal(metrics.coverage.filesParsed, 2000);
+  assert.equal(metrics.operations, 4000);
+  assert.equal(metrics.resolved, 4000);
+  assert.equal(metrics.coverage.truncated, false);
+  assert.deepEqual(metrics.semanticReasons, []);
+});
+
 const { publicKey: fixtureKey } = generateKeyPairSync('ed25519');
 const pemLiteral = JSON.stringify(fixtureKey.export({ format: 'pem', type: 'spki' }));
 const publicKeyFiles = 24;

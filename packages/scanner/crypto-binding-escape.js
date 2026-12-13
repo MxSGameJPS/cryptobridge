@@ -9,6 +9,34 @@ function member(node) {
   };
 }
 
+const bindingCache = new WeakMap();
+const randomFunctions = new Set(['randomBytes', 'randomUUID']);
+
+function cachedBinding(checker, declaration, node) {
+  if (!declaration) return normalizeBinding(importBinding(checker, node));
+  if (!bindingCache.has(declaration)) {
+    bindingCache.set(declaration, normalizeBinding(importBinding(checker, declaration.name ?? node)));
+  }
+  return bindingCache.get(declaration);
+}
+
+function exportedConst(declaration) {
+  return ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
+    Boolean(declaration.parent.flags & ts.NodeFlags.Const) && ts.isVariableStatement(declaration.parent.parent) &&
+    declaration.parent.parent.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword);
+}
+
+function exportedRandomReference(node, binding) {
+  if (!cryptoBinding(binding) || !randomFunctions.has(binding.method)) return false;
+  const parent = node.parent;
+  if (exportedConst(parent) && parent.initializer === node) return true;
+  if (!(ts.isPropertyAssignment(parent) && parent.initializer === node ||
+        ts.isShorthandPropertyAssignment(parent) && parent.name === node)) return false;
+  const object = parent.parent;
+  return ts.isObjectLiteralExpression(object) && exportedConst(object.parent) &&
+    object.parent.initializer === object;
+}
+
 function nativeBinding(context, node) {
   const { checker } = context;
   if (ts.isIdentifier(node)) {
@@ -20,7 +48,7 @@ function nativeBinding(context, node) {
       : exported ? checker.getExportSpecifierLocalTargetSymbol(parent) : checker.getSymbolAtLocation(node);
     const declaration = symbol?.declarations?.[0];
     if (declaration?.name === node) return;
-    const binding = normalizeBinding(importBinding(checker, declaration?.name ?? node));
+    const binding = cachedBinding(checker, declaration, node);
     if (cryptoBinding(binding) || ['webcrypto', 'webcrypto-root'].includes(binding?.library)) return binding;
     if (node.text === 'crypto' && !symbol?.declarations?.length) return { library: 'webcrypto-root' };
     return;
@@ -65,6 +93,7 @@ export function hasEscapedCryptoBinding(context, node, safeAlias) {
   // ES: Una referencia escapada implica incertidumbre de cobertura, nunca una operación inventada.
   // PT: Uma referência que escapa indica incerteza de cobertura, nunca uma operação inventada.
   if (optional) return true;
+  if (use === node && exportedRandomReference(node, binding)) return false;
   if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === use) {
     return Boolean(parent.questionDotToken || ['bind', 'call', 'apply'].includes(last) || !last);
   }
