@@ -73,3 +73,16 @@ test('comparison distinguishes unreviewed nested infrastructure from generic sco
   assert.equal(JSON.stringify(value).includes('private/node_modules'), false);
   assert.equal(value.executionAuthorized, false);
 });
+
+test('R5-04 missing exclusion metadata does not mean complete coverage', () => {
+  const legacy = report();
+  const current = { ...legacy, scopeExclusions: [] };
+  for (const [before, after, side, other] of [[legacy, current, 'before', 'after'], [current, legacy, 'after', 'before']]) {
+    const value = summarizeReportComparison(before, after);
+    assert.equal(value.status, 'available');
+    assert.equal(value.coverage[side].analysisIncomplete, true);
+    assert.equal(value.coverage[other].analysisIncomplete, false);
+    assert.equal(value.executionAuthorized, false);
+    assert.equal(value.securityRegressionEstablished, false);
+  }
+});

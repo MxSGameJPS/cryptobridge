@@ -90,3 +90,24 @@ test('CLI diff retains the Codex D-01 exclusion warning and exit contract', asyn
     assert.deepEqual(diff.value.lexicalChanges, []);
   }
 });
+
+test('R5-04 legacy report without exclusions is inconclusive in either comparison direction', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-legacy-diff-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const legacy = { schemaVersion: '1.1', coverage: { truncated: false }, findings: [], operations: [] };
+  const current = { ...legacy, scopeExclusions: [] };
+  const oldFile = join(root, 'legacy.json');
+  const newFile = join(root, 'current.json');
+  await writeFile(oldFile, JSON.stringify(legacy));
+  await writeFile(newFile, JSON.stringify(current));
+  const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+  assert.deepEqual(compareReports(current, current).warnings, []);
+  for (const [before, after, side] of [[oldFile, newFile, 'before'], [newFile, oldFile, 'after']]) {
+    const run = spawnSync(process.execPath, [cli, 'diff', before, after], { encoding: 'utf8', timeout: 30000 });
+    assert.ifError(run.error);
+    assert.equal(run.status, 2, run.stderr || run.stdout);
+    const value = JSON.parse(run.stdout);
+    assert.deepEqual(value.warnings, [side + ' report has incomplete or unknown coverage']);
+    assert.deepEqual(value.operationChanges, []);
+  }
+});

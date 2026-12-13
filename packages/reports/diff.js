@@ -53,6 +53,11 @@ function compareSection(before, after, section) {
   return changes;
 }
 
+export function comparisonCoverageEvidence(report) {
+  const coverage = coverageEvidence(report);
+  return { ...coverage, analysisIncomplete: coverage.analysisIncomplete || !Array.isArray(report.scopeExclusions) };
+}
+
 export function compareReports(before, after) {
   if (!before || !after || before.schemaVersion !== '1.1' || after.schemaVersion !== '1.1') {
     throw new Error('Both reports must use schema 1.1');
@@ -71,7 +76,7 @@ export function compareReports(before, after) {
     }
   }
   for (const [label, report] of [['before', before], ['after', after]]) {
-    const coverage = coverageEvidence(report);
+    const coverage = comparisonCoverageEvidence(report);
     if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.excludedScope || coverage.unreviewedExclusion) {
       warnings.push(label + ' report has incomplete or unknown coverage');
     }

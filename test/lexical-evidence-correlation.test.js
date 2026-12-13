@@ -117,7 +117,7 @@ test('report comparison distinguishes lexical contexts and source roles without 
 });
 
 test('report comparison warns about scanner changes and limitations even without changed counts', () => {
-  const base = { schemaVersion: '1.1', scannerVersion: 'fixture-1', coverage: { truncated: false }, operations: [], findings: [] };
+  const base = { schemaVersion: '1.1', scannerVersion: 'fixture-1', coverage: { truncated: false }, scopeExclusions: [], operations: [], findings: [] };
   assert.deepEqual(compareReports(base, { ...base, scopeExclusions: [{ reason: 'infrastructure' }] }).warnings, []);
   for (const extra of [
     { unsupportedFiles: [{ file: 'a.py' }] },
@@ -135,7 +135,7 @@ test('report comparison warns about scanner changes and limitations even without
 
 
 test('configuration scope advisories remain separate from incomplete source coverage', () => {
-  const base = { schemaVersion: '1.1', scannerVersion: 'fixture', coverage: { truncated: false }, operations: [], findings: [] };
+  const base = { schemaVersion: '1.1', scannerVersion: 'fixture', coverage: { truncated: false }, scopeExclusions: [], operations: [], findings: [] };
   const configured = { ...base, unsupportedFiles: [{ file: 'package.json', kind: 'configuration' }] };
   const same = compareReports(configured, configured);
   assert.deepEqual(same.warnings, []);
@@ -177,7 +177,7 @@ test('coverage classification preserves analysis failures separately from limite
 
 
 test('SPKI admission limits make report coverage incomplete even when all operations were inventoried', () => {
-  const base = { schemaVersion: '1.1', coverage: { truncated: false }, skipped: [], semanticSkipped: [], lexicalSkipped: [], inventory: { warnings: [] }, findings: [], operations: [] };
+  const base = { schemaVersion: '1.1', coverage: { truncated: false }, scopeExclusions: [], skipped: [], semanticSkipped: [], lexicalSkipped: [], inventory: { warnings: [] }, findings: [], operations: [] };
   for (const resolver of [
     { publicSpkiContextLimitHits: 1, publicSpkiScanLimitHits: 0 },
     { publicSpkiContextLimitHits: 0, publicSpkiScanLimitHits: 1 },

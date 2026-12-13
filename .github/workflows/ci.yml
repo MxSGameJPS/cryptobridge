@@ -25,7 +25,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - if: matrix.node == 24
-        name: Reproduce private previews under restrictive source permissions
+        name: Reproduce private previews under restrictive and executable source permissions
         shell: bash
         run: |
           set -euo pipefail
@@ -35,8 +35,12 @@ jobs:
           bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$first" "$normal"
           chmod -R go-rwx "$first"
           (umask 077; bash scripts/preview-pack.sh "$first" "$RUNNER_TEMP/preview-restricted-source" "$restricted")
+          executable="$RUNNER_TEMP/preview-executable"
+          chmod -R 0777 "$first"
+          bash scripts/preview-pack.sh "$first" "$RUNNER_TEMP/preview-executable-source" "$executable"
           for archive in "$normal"/*.tgz; do
             cmp "$archive" "$restricted/$(basename "$archive")"
+            cmp "$archive" "$executable/$(basename "$archive")"
             sha256sum "$archive"
           done
       - name: Restricted source worker resources

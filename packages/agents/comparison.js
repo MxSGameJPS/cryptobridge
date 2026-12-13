@@ -1,5 +1,4 @@
-import { compareReports } from '../reports/diff.js';
-import { coverageEvidence } from '../core/coverage-evidence.js';
+import { compareReports, comparisonCoverageEvidence } from '../reports/diff.js';
 import { unavailable } from './workspace.js';
 
 const maxEvidence = 4096;
@@ -42,7 +41,7 @@ function summarize(changes) {
 }
 
 function coverage(report) {
-  const value = coverageEvidence(report);
+  const value = comparisonCoverageEvidence(report);
   return { analysisIncomplete: value.analysisIncomplete, scopeLimited: value.scopeLimited,
     publicSpkiLimited: value.publicSpkiLimited, unreviewedExclusion: value.unreviewedExclusion };
 }
