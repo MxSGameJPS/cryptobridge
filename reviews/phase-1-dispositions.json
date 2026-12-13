@@ -4841,5 +4841,272 @@
     },
     "scope": "Historical original review reconciliation; not the third external AI review."
   },
-  "assessmentScope": "Third Claude review, conditional technical approval at assessedRevision. Historical finding dispositions and replay counts are preserved; later implementation is not independently accepted."
+  "assessmentScope": "Third Claude review, conditional technical approval at assessedRevision. Historical finding dispositions and replay counts are preserved; later implementation is not independently accepted.",
+  "finalCodexReview": {
+    "reviewedRevision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+    "reportImportRevision": "df6b74b1ac3d8bec6d77e022dca0f9fde77824e0",
+    "reportPath": "reviews/codex-fase1/avaliacao-fase-1/parecer.md",
+    "verdict": "technical-approval-research-preview",
+    "historicalFindingCount": 50,
+    "classification": {
+      "resolved": 16,
+      "delimited": 23,
+      "partial": 7,
+      "inherent": 2,
+      "improvement": 1,
+      "monitoring": 1
+    },
+    "historicalDispositions": [
+      {
+        "id": "CB-01",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-02",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-03",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-04",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-05",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "CB-06",
+        "classification": "Parcial"
+      },
+      {
+        "id": "CB-07",
+        "classification": "Parcial"
+      },
+      {
+        "id": "CB-08",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-09",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-10",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-11",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-12",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-13",
+        "classification": "Limite"
+      },
+      {
+        "id": "CB-14",
+        "classification": "Parcial"
+      },
+      {
+        "id": "CB-15",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CB-16",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "CX-001",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "CX-002",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CX-003",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CX-004",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "CX-005",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "CX-006",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "CX-007",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-01",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-02",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "N-03",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "N-04",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-05",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-06",
+        "classification": "Parcial"
+      },
+      {
+        "id": "N-07",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "N-08",
+        "classification": "Resolvida no gate"
+      },
+      {
+        "id": "N-09",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-10",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-11",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "N-12",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "N-13",
+        "classification": "Parcial"
+      },
+      {
+        "id": "R3-01",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "R3-02",
+        "classification": "Parcial"
+      },
+      {
+        "id": "R3-03",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "R3-04",
+        "classification": "Delimitada"
+      },
+      {
+        "id": "R3-05",
+        "classification": "Limite"
+      },
+      {
+        "id": "R3-06",
+        "classification": "Parcial"
+      },
+      {
+        "id": "R3-07",
+        "classification": "Melhoria"
+      },
+      {
+        "id": "R3-08",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "R3-09",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "R3-10",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "R4-01",
+        "classification": "Resolvida nas rotas reportadas"
+      },
+      {
+        "id": "R4-02",
+        "classification": "Resolvida"
+      },
+      {
+        "id": "R4-03",
+        "classification": "Resolvida nas fixtures"
+      },
+      {
+        "id": "R4-04",
+        "classification": "Monitorar"
+      }
+    ],
+    "externalMaturityEstimatePercent": 95,
+    "coverage": {
+      "filter": "packages/**/*.js",
+      "lines": 98.77,
+      "functions": 98.38,
+      "branches": 93.68
+    },
+    "privateReporting": {
+      "settingVerifiedByReviewer": true,
+      "responseTested": false
+    },
+    "importValidation": {
+      "ci": 1612,
+      "runId": 49064718826,
+      "passedJobs": 16,
+      "requiredJobs": 16,
+      "toolkitSha256": "32bc09ffeb760b4e4a5a5c188733baf3a5c67f3ed9c2f82bc52971d329265856",
+      "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef"
+    },
+    "findings": [
+      {
+        "id": "D-01",
+        "severity": "medium automated diff; low supervised",
+        "status": "candidate-pending-validation",
+        "scope": "CLI coverage warnings and minimized MCP per-report unreviewedExclusion flag; preserve ordinary root infrastructure and no security verdict."
+      },
+      {
+        "id": "D-02",
+        "severity": "low",
+        "status": "candidate-pending-validation",
+        "scope": "Current Codex verdict and private reporting setting, historical CI states distinguished from current status."
+      },
+      {
+        "id": "D-03",
+        "severity": "low",
+        "status": "candidate-pending-validation",
+        "scope": "Fresh preview staging with umask 022 and normalized file modes, private manifests unchanged."
+      }
+    ],
+    "residualRisks": [
+      "bounded static analysis and lexical noise",
+      "external CBOM converter loses evidence",
+      "non-atomic filesystem and trusted providers",
+      "review record does not authenticate reviewer",
+      "P-01 slower than R3 in all eight series; no speedup claimed"
+    ],
+    "claudeReassessment": "pending",
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false
+  }
 }
