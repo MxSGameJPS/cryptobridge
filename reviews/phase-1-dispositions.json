@@ -3437,6 +3437,18 @@
       {
         "id": "R4-04",
         "status": "linux-measured-no-speedup-windows-comparison-pending",
+        "windowsSetupFailure": {
+          "ci": 1608,
+          "runId": 49058550045,
+          "jobId": 150904520991,
+          "revision": "55655e618c8b7f380ed96317930a138319cbc934",
+          "stage": "archive extraction before timing",
+          "reason": "tar could not open the Windows drive-letter destination",
+          "testFailures": 0,
+          "windowsMeasurementObtained": false,
+          "correction": "Extract from within the destination directory; preserve pinned revisions, dependency checks and benchmark assertions.",
+          "correctionValidation": "pending"
+        },
         "reason": "Cache binding resolution by AST declaration; add controlled 2000-file resource scenario, no speedup claimed.",
         "resourceMeasurement": {
           "runId": 49056571418,
