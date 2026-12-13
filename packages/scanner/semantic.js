@@ -13,6 +13,7 @@ import { nativeRsaPadding, nativeDsaParameters } from './native-key-parameters.j
 import { requireModule, importBinding, memberAccess, unbound, cryptoBinding, dynamicModule, memberBinding, normalizeBinding } from './module-binding.js';
 import { algorithmEvidence } from './algorithm-evidence.js';
 import { hasEscapedCryptoBinding } from './crypto-binding-escape.js';
+import { hasUnresolvedCryptoAcquisition } from './crypto-acquisition.js';
 import { closedWebCryptoParameterBinding } from './webcrypto-receiver.js';
 import { closedWebCryptoFlowBinding } from './webcrypto-flow.js';
 import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKeyExpression } from './ast-values.js';
@@ -1559,6 +1560,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const operations = [];
   const closedCandidates = [];
   let escapedCryptoBinding = false;
+  let unresolvedCryptoAcquisition = false;
   const safeAlias = declaration => constVariable(declaration) && (ts.isIdentifier(declaration.name)
     ? safeReceiverReferences(context, checker.getSymbolAtLocation(declaration.name))
     : ts.isObjectBindingPattern(declaration.name) && declaration.name.elements.every(element =>
@@ -1572,6 +1574,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     if (++visited > 100000) return { operations, status: 'node-limit' };
     if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
     if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
+    if (!unresolvedCryptoAcquisition && hasUnresolvedCryptoAcquisition(context, node)) unresolvedCryptoAcquisition = true;
     if (ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);
       const operation = binding && argumentsFor(context, binding, node.arguments);
@@ -1639,5 +1642,6 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   if (lookup?.expired?.()) return { operations, status: 'time-limit' };
   if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
   return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
-    ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}) };
+    ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}),
+    ...(unresolvedCryptoAcquisition ? { unresolvedCryptoAcquisition: true } : {}) };
 }

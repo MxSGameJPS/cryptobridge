@@ -15,6 +15,9 @@ test('self-inventory CI gate requires explicit escape-only incompleteness', () =
   const report = fixture();
   assert.deepEqual(escapeCoverage(report), ['packages/bridge/webcrypto.js']);
   assert.equal(report.semanticSkipped.length, 1);
+  const acquisition = { file: 'other.js', reason: 'crypto-acquisition-unresolved' };
+  assert.deepEqual(escapeCoverage({ ...report, semanticSkipped: [...report.semanticSkipped, acquisition] }),
+    ['other.js', 'packages/bridge/webcrypto.js']);
   for (const change of [
     { semanticSkipped: [] },
     { semanticSkipped: [{ file: 'other.js', reason: 'crypto-binding-escape' }] },

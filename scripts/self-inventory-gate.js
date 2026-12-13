@@ -17,7 +17,7 @@ export function escapeCoverage(report) {
   assert.ok(Array.isArray(report.inventory?.warnings), 'Missing inventory warnings collection');
   assert.equal(report.coverage?.truncated, false);
   assert.equal(coverageEvidence(report).analysisIncomplete, true);
-  assert.ok(report.semanticSkipped.every(item => item?.reason === 'crypto-binding-escape' &&
+  assert.ok(report.semanticSkipped.every(item => ['crypto-binding-escape', 'crypto-acquisition-unresolved'].includes(item?.reason) &&
     typeof item.file === 'string' && item.file.length > 0), 'Unexpected semantic coverage reason');
   const paths = report.semanticSkipped.map(item => item.file).sort();
   assert.equal(new Set(paths).size, paths.length, 'Duplicate escape coverage records');

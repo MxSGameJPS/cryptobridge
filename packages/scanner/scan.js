@@ -255,7 +255,8 @@ async function scanInternal(root, options, authorizedScope) {
       for (const operation of semantic.operations) operations.push(operation);
       if (semantic.status === 'parsed') {
         coverage.filesParsed++;
-        if (semantic.escapedCryptoBinding) semanticSkipped.push({ file, reason: 'crypto-binding-escape' });
+        if (semantic.unresolvedCryptoAcquisition) semanticSkipped.push({ file, reason: 'crypto-acquisition-unresolved' });
+        else if (semantic.escapedCryptoBinding) semanticSkipped.push({ file, reason: 'crypto-binding-escape' });
       } else semanticSkipped.push({ file, reason: semantic.status });
     } catch {
       semanticSkipped.push({ file, reason: 'analysis-error' });
