@@ -1,7 +1,7 @@
 import ts from 'typescript';
-import { unbound } from './module-binding.js';
+import { importEqualsModule, unbound } from './module-binding.js';
 
-const roots = ['globalThis', 'window', 'self'];
+const roots = ['globalThis', 'window', 'self', 'global'];
 const cryptoModules = new Set(['crypto', 'node:crypto']);
 const moduleModules = new Set(['module', 'node:module']);
 const loaders = new WeakMap();
@@ -66,6 +66,17 @@ function globalValue(checker, node) {
   return true;
 }
 
+function processBinding(checker, node) {
+  if (unbound(checker, node, ['process'])) return true;
+  if (!ts.isIdentifier(node)) return false;
+  const declaration = checker.getSymbolAtLocation(node)?.declarations?.[0];
+  if (!declaration || !(ts.isImportClause(declaration) || ts.isNamespaceImport(declaration))) return false;
+  const imported = ts.findAncestor(declaration, ts.isImportDeclaration);
+  const name = imported?.moduleSpecifier;
+  return Boolean(name && ts.isStringLiteral(name) && ['process', 'node:process'].includes(name.text) &&
+    !imported.importClause?.isTypeOnly);
+}
+
 function uncertainCall(context, node) {
   const { checker } = context;
   const callee = node.expression;
@@ -83,13 +94,15 @@ function uncertainCall(context, node) {
     return moduleImport(context, callee, 'createRequire');
   }
   const name = memberName(callee);
-  if (name === 'getBuiltinModule' && unbound(checker, callee.expression, ['process'])) return true;
+  if (name === 'getBuiltinModule' && processBinding(checker, callee.expression)) return true;
   return name === 'createRequire' && moduleImport(context, callee.expression);
 }
 
 export function hasUnresolvedCryptoAcquisition(context, node) {
   if (ts.isIdentifier(node)) return globalValue(context.checker, node);
   if (ts.isCallExpression(node)) return uncertainCall(context, node);
+  if (ts.isImportEqualsDeclaration(node) && importEqualsModule(node) &&
+      node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) return true;
   if (ts.isExportDeclaration(node) && !node.isTypeOnly && node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier) && cryptoModules.has(node.moduleSpecifier.text)) {
     return !node.exportClause || !ts.isNamedExports(node.exportClause) ||

@@ -33,9 +33,18 @@ function commonBinding(checker, declaration) {
   }
 }
 
+export function importEqualsModule(declaration) {
+  if (!ts.isImportEqualsDeclaration(declaration) || declaration.isTypeOnly ||
+      !ts.isExternalModuleReference(declaration.moduleReference)) return;
+  const name = declaration.moduleReference.expression;
+  if (name && ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
+}
+
 export function importBinding(checker, identifier) {
   const declaration = checker.getSymbolAtLocation(identifier)?.declarations?.[0];
   if (!declaration) return;
+  const external = importEqualsModule(declaration);
+  if (external) return { library: external };
   const library = moduleName(declaration);
   if (!library) return commonBinding(checker, declaration);
   if (ts.isImportSpecifier(declaration) && !declaration.isTypeOnly && !declaration.parent.parent.isTypeOnly) {

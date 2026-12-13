@@ -9,7 +9,7 @@ export function directSubtle(checker, expression, allowOptional = false) {
   if (subtle?.name !== 'subtle') return false;
   if (unbound(checker, subtle.receiver, ['crypto'])) return true;
   const root = memberAccess(subtle.receiver);
-  return root?.name === 'crypto' && unbound(checker, root.receiver, ['globalThis', 'window', 'self']);
+  return root?.name === 'crypto' && unbound(checker, root.receiver, ['globalThis', 'window', 'self', 'global']);
 }
 
 export function closedWebCryptoParameterBinding(context, expression) {

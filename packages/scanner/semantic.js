@@ -106,7 +106,7 @@ function directBinding(context, expression, depth = 0, checked = false) {
   }
   const member = memberAccess(expression);
   if (!member) return;
-  if (member.name === 'crypto' && unbound(checker, member.receiver, ['globalThis', 'window', 'self'])) {
+  if (member.name === 'crypto' && unbound(checker, member.receiver, ['globalThis', 'window', 'self', 'global'])) {
     return { library: 'webcrypto-root' };
   }
   return memberBinding(directBinding(context, member.receiver, depth + 1, checked), member.name);
@@ -709,7 +709,7 @@ function constant(context, node, state, depth = 0) {
         member.receiver.elements.length <= 16 && node.arguments.length === 1 &&
         ts.isStringLiteral(node.arguments[0]) && node.arguments[0].text.length <= 16 &&
         member.receiver.elements.every(ts.isStringLiteral) &&
-        !/\b(?:Array|Object|Reflect|eval|globalThis|window|self)\b/.test(context.parsed.text)) {
+        !/\b(?:Array|Object|Reflect|eval|globalThis|window|self|global)\b/.test(context.parsed.text)) {
       const elements = member.receiver.elements;
       state.remaining -= elements.length;
       const joined = elements.map(element => element.text).join(node.arguments[0].text);

@@ -54,7 +54,7 @@ function nativeBinding(context, node) {
     return;
   }
   const access = member(node);
-  if (access?.name === 'crypto' && unbound(checker, access.receiver, ['globalThis', 'window', 'self'])) {
+  if (access?.name === 'crypto' && unbound(checker, access.receiver, ['globalThis', 'window', 'self', 'global'])) {
     return { library: 'webcrypto-root' };
   }
   const library = requireModule(checker, node) ?? dynamicModule(node);
