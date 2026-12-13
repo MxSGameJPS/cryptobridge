@@ -1,0 +1,6 @@
+pacote instalado m1_dynamic-ts strict exit 2
+pacote instalado m1_dynamic-ts investigative exit 0
+pacote instalado m2_concat-ts strict exit 1
+pacote instalado m2_concat-ts investigative exit 1
+pacote instalado m8_jwt-ts strict exit 2
+pacote instalado m8_jwt-ts investigative exit 0

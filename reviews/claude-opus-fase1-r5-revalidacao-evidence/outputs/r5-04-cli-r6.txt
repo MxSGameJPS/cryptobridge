@@ -1,0 +1,20 @@
+atual -> atual: exit 0 []
+vazio -> vazio: exit 0 []
+atual -> ausente: exit 2 ["after report has incomplete or unknown coverage"]
+ausente -> atual: exit 2 ["before report has incomplete or unknown coverage"]
+ausente -> ausente: exit 2 ["before report has incomplete or unknown coverage","after report has incomplete or unknown coverage"]
+atual -> nulo: exit 2 ["after report has incomplete or unknown coverage"]
+nulo -> atual: exit 2 ["before report has incomplete or unknown coverage"]
+nulo -> nulo: exit 2 ["before report has incomplete or unknown coverage","after report has incomplete or unknown coverage"]
+atual -> objeto: exit 2 CryptoBridge: report comparison failed.
+objeto -> atual: exit 2 CryptoBridge: report comparison failed.
+objeto -> objeto: exit 2 CryptoBridge: report comparison failed.
+atual -> texto: exit 2 CryptoBridge: report comparison failed.
+texto -> atual: exit 2 CryptoBridge: report comparison failed.
+texto -> texto: exit 2 CryptoBridge: report comparison failed.
+atual -> item_invalido: exit 2 CryptoBridge: report comparison failed.
+item_invalido -> atual: exit 2 CryptoBridge: report comparison failed.
+item_invalido -> item_invalido: exit 2 CryptoBridge: report comparison failed.
+atual -> item_sem_motivo: exit 2 ["after report has incomplete or unknown coverage"]
+item_sem_motivo -> atual: exit 2 ["before report has incomplete or unknown coverage"]
+item_sem_motivo -> item_sem_motivo: exit 2 ["before report has incomplete or unknown coverage","after report has incomplete or unknown coverage"]

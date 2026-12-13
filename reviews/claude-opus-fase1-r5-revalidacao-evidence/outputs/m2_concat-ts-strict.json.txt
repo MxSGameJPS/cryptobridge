@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "1.1",
+  "scannerVersion": "0.1.0",
+  "scannerBuild": "ed52bfac65b79a9a79e8d092f771f194452e7d5798326773f16530c56ed23cd0",
+  "policyVersion": "example-1",
+  "policyBaseVersion": "0.6.1",
+  "policySha256": "f9f7f164f156d2a84b6198d150b883a3594972c162072238873a0f5ace48b3d0",
+  "findings": [],
+  "operations": [
+    {
+      "file": "a.ts",
+      "line": 3,
+      "column": 33,
+      "library": "crypto",
+      "method": "createHash",
+      "purpose": "hash",
+      "algorithm": "SHA-1",
+      "confidence": "static-call",
+      "algorithmColumn": null,
+      "status": "blocked",
+      "risk": "high"
+    }
+  ],
+  "semanticSkipped": [],
+  "skipped": [],
+  "lexicalSkipped": [],
+  "coverage": {
+    "filesRead": 2,
+    "filesParsed": 1,
+    "entriesVisited": 2,
+    "excludedDirectories": 0,
+    "symbolicLinks": 0,
+    "truncated": false,
+    "unsupportedSources": 0,
+    "configurationFiles": 1,
+    "otherFiles": 0,
+    "timeLimitReached": false,
+    "entryLimitReached": false,
+    "entriesEnumerated": 2,
+    "enumerationLimitReached": false,
+    "sourceBytes": 173,
+    "resolver": {
+      "contextsBuilt": 1,
+      "contextHits": 1,
+      "literalHits": 0,
+      "literalEntries": 0,
+      "peakCachedContexts": 1,
+      "publicSpkiAttempts": 0,
+      "publicSpkiContextLimitHits": 0,
+      "publicSpkiScanLimitHits": 0,
+      "publicSpkiParserCalls": 0,
+      "publicSpkiMemoHits": 0,
+      "publicSpkiMemoEntries": 0
+    }
+  },
+  "scopeExclusions": [],
+  "unsupportedFiles": [
+    {
+      "file": "package.json",
+      "extension": ".json",
+      "kind": "configuration"
+    }
+  ],
+  "inventory": {
+    "dependencies": [],
+    "resolved": [],
+    "warnings": [],
+    "graph": null,
+    "workspaces": [],
+    "lockfiles": []
+  },
+  "blockedOperations": [
+    {
+      "file": "a.ts",
+      "line": 3,
+      "column": 33,
+      "library": "crypto",
+      "method": "createHash",
+      "purpose": "hash",
+      "algorithm": "SHA-1",
+      "confidence": "static-call",
+      "algorithmColumn": null,
+      "status": "blocked",
+      "risk": "high"
+    }
+  ],
+  "possibleBlockedOperations": [],
+  "check": {
+    "mode": "strict",
+    "incomplete": false,
+    "scopeLimited": true,
+    "unresolvedOperations": 0,
+    "explainedWrapperBodies": 0,
+    "lexicalOnlyFindings": 0,
+    "advisoryCommentFindings": 0,
+    "gateLexicalFindings": 0,
+    "unreviewedExclusions": 0,
+    "lexicalOnlyFamilies": [],
+    "outcome": "blocked"
+  },
+  "limitations": "Lexical indicators, selected static call evidence and npm metadata; not a security verdict."
+}

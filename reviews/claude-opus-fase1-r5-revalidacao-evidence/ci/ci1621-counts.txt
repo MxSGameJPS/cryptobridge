@@ -1,0 +1,32 @@
+mcp-reference | ℹ tests 2
+mcp-reference | ℹ pass 2
+mcp-reference | ℹ fail 0
+mcp-reference | ℹ skipped 0
+test (22) | # tests 791
+test (22) | # pass 788
+test (22) | # fail 0
+test (22) | # skipped 3
+filesystem-platform (macos-latest, 24) | ℹ tests 791
+filesystem-platform (macos-latest, 24) | ℹ pass 791
+filesystem-platform (macos-latest, 24) | ℹ fail 0
+filesystem-platform (macos-latest, 24) | ℹ skipped 0
+filesystem-platform (windows-latest, 24) | ℹ tests 791
+filesystem-platform (windows-latest, 24) | ℹ pass 791
+filesystem-platform (windows-latest, 24) | ℹ fail 0
+filesystem-platform (windows-latest, 24) | ℹ skipped 0
+filesystem-platform (macos-latest, 22) | # tests 791
+filesystem-platform (macos-latest, 22) | # pass 788
+filesystem-platform (macos-latest, 22) | # fail 0
+filesystem-platform (macos-latest, 22) | # skipped 3
+mcp-modern-reference | ℹ tests 2
+mcp-modern-reference | ℹ pass 2
+mcp-modern-reference | ℹ fail 0
+mcp-modern-reference | ℹ skipped 0
+test (24) | ℹ tests 791
+test (24) | ℹ pass 791
+test (24) | ℹ fail 0
+test (24) | ℹ skipped 0
+filesystem-platform (windows-latest, 22) | # tests 791
+filesystem-platform (windows-latest, 22) | # pass 788
+filesystem-platform (windows-latest, 22) | # fail 0
+filesystem-platform (windows-latest, 22) | # skipped 3
