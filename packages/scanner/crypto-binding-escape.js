@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { possibleNativeName } from './native-binding-names.js';
 import { cryptoBinding, dynamicModule, importBinding, normalizeBinding, requireModule, unbound } from './module-binding.js';
 
 function member(node) {
@@ -44,6 +45,7 @@ function nativeBinding(context, node) {
     const shorthand = ts.isShorthandPropertyAssignment(parent) && parent.name === node;
     const exported = ts.isExportSpecifier(parent) && (parent.propertyName ?? parent.name) === node;
     if (!shorthand && !exported && (parent.name === node || parent.propertyName === node)) return;
+    if (!possibleNativeName(context.parsed, node.text)) return;
     const symbol = shorthand ? checker.getShorthandAssignmentValueSymbol(parent)
       : exported ? checker.getExportSpecifierLocalTargetSymbol(parent) : checker.getSymbolAtLocation(node);
     const declaration = symbol?.declarations?.[0];

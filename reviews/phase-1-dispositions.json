@@ -3435,7 +3435,7 @@
       },
       {
         "id": "R4-04",
-        "status": "resource-regression-passed-comparison-pending",
+        "status": "second-optimization-pending-ci",
         "reason": "Cache binding resolution by AST declaration; add controlled 2000-file resource scenario, no speedup claimed.",
         "resourceMeasurement": {
           "runId": 49056571418,
@@ -3458,8 +3458,24 @@
           "control": "5a625ccd1341a11fe2834c8159f975869f606c62",
           "reviewed": "3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7",
           "repetitions": 6,
-          "status": "pending"
-        }
+          "status": "measured-no-speedup",
+          "ci": 1605,
+          "runId": 49057133215,
+          "candidate": "2a9bc16cc49dd724750550d4c72a089dc287433e",
+          "medianScanMs": [
+            2021.3581215,
+            2100.42569,
+            2107.234757
+          ],
+          "medianPeakRSSKiB": [
+            450128,
+            450882,
+            450990
+          ],
+          "changePercentVsControl": 4.248462189187596,
+          "changePercentVsReviewed": 0.32417557223840543
+        },
+        "nextCandidate": "Bounded AST identifier-name prefilter; native binding resolution remains authoritative; exhaustion disables the filter."
       }
     ],
     "independentAcceptance": "pending",
@@ -3487,9 +3503,28 @@
         "failed": 0,
         "skipped": 3
       },
-      "mainPreviewPending": {
+      "mainPreview": {
+        "revision": "210bc93e5ada05b0d505ecc722c71d17c3fa9aa8",
         "ci": 1603,
-        "runId": 49056981931
+        "runId": 49056981931,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "toolkitSha256": "93692d24f0d05e926c56902be11a9804cf7693c3b1aab6d37de39e271ea2808a",
+        "runtimeSha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+        "toolkit": {
+          "archiveBytes": 205944,
+          "unpackedBytes": 812172,
+          "packageFiles": 127
+        },
+        "runtime": {
+          "archiveBytes": 13305,
+          "unpackedBytes": 39959,
+          "packageFiles": 14,
+          "installedBytes": 40425,
+          "installedDependencyCount": 0
+        },
+        "installedFileEqualityVerified": true,
+        "independentSignatureVerified": false
       }
     }
   },
