@@ -1,0 +1,26 @@
+| ID | Probe | Observed | Expected / note |
+|---|---|---|---|
+| G-00 | static createHash("md5"), NO root package.json | exit 1; blocked=1; possibleBlocked=0 | exit 1 |
+| G-01 | static createHash("md5"), MD5 blocked | exit 1; blocked=1; possibleBlocked=0 | exit 1 |
+| G-02 | same + one unparsable .js file | exit 1; blocked=1; possibleBlocked=0 | exit 1 (blocked evidence must dominate) |
+| G-03 | inline require("crypto").createHash("md5") | exit 1; blocked=1; possibleBlocked=0 | exit 1 |
+| G-04 | crypto-js MD5 (lexical only) | exit 1; blocked=1; possibleBlocked=0 | exit 1 or 2 |
+| G-05 | algorithm from env (unknown) | exit 2; blocked=0; possibleBlocked=0 | non-zero (unknown should not pass a blocking gate) |
+| G-06 | possible md5|sha256 via if/else | exit 2; blocked=0; possibleBlocked=1 | exit 2 |
+| G-07 | md5 in src/dist/ | exit 1; blocked=1; possibleBlocked=0 | non-zero |
+| G-08 | md5 in .mts file | exit 1; blocked=1; possibleBlocked=0 | non-zero |
+| G-09 | pbkdf2Sync(..., "md5") | exit 1; blocked=1; possibleBlocked=0 | exit 1 |
+| G-10 | usage error (missing --policy) | exit 3; stderr="CryptoBridge: arguments or operation failed.
+Usage: scan\|plan\|check [directory] [--policy file] [--strict\|--investigative (check only)] [--exclude relative/path] [--include-tests\|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]" | distinct from coverage-incomplete exit code |
+| G-11 | scan of missing directory | exit 2; stderr="CryptoBridge: source analysis failed (ENOENT)." | distinct error code |
+| G-12 | custom policy blocking DES | exit 0; stderr="" | expressible |
+| G-13 | custom policy downgrading MD5 to verify-context | exit 0 | trusted config; accepted (documented) |
+| B-01 | ECDSA P-256: (r, n-s) accepted by verify | original=true; malleated=true; distinctBytes=true | documented if accepted (signature malleability) |
+| B-02 | ECDSA IEEE-P1363 (JOSE/WebCrypto) encoding accepted? | false | documented encoding contract |
+| B-03 | Ed25519 malformed / non-canonical signatures | {"truncated":false,"empty":false,"flipped":false,"nonCanonicalS":false} | all false; no throw |
+| B-04 | ML-KEM-768 tampered ciphertext (implicit rejection) | no-throw; equal=false; len=32 | no throw, different key (FIPS 203); caller must not treat as authenticated |
+| B-05 | ML-KEM-768 wrong-length ciphertext | throws:ERR_CRYPTO_OPERATION_FAILED | throws |
+| B-06 | createBridge with incomplete always-true provider | rejected: Missing provider method: encapsulate | documented |
+| B-07 | private KeyObject export (no non-extractable mode) | 48 bytes | informational |
+| B-08 | sign() with a KEM suite | rejected: Suite not authorized for this operation | rejected |
+| B-09 | ML-DSA-65 context lengths 0/255/256 (sig bound to ctx) | {"0":true,"255":true,"256":"throws:RangeError"} | 0,255 true; 256 RangeError |

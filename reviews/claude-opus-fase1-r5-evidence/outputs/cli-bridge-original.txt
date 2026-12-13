@@ -1,0 +1,10 @@
+file:///<tmp>/r5/packages/bridge/index.js:41
+    if (typeof method !== 'function') throw new TypeError('Missing provider method: ' + name);
+                                            ^
+
+TypeError: Missing provider method: encapsulate
+    at providerContract (file:///<tmp>/r5/packages/bridge/index.js:41:45)
+    at createBridge (file:///<tmp>/r5/packages/bridge/index.js:61:48)
+    at file:///<tmp>/r5/reviews/claude-opus-evidence/cli-bridge-probes.mjs:111:13
+
+Node.js v24.18.0

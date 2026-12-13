@@ -1,0 +1,10 @@
+review state review-required provenance reported
+M01 {"status":"current","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M02 {"status":"verified","verified":4,"approvalRequired":true,"executionAuthorized":false}
+M03 tamper {"status":"mismatch","verified":0,"approvalRequired":true,"executionAuthorized":false}
+M03b missing {"status":"unverified","verified":0,"approvalRequired":true,"executionAuthorized":false}
+M04 zero hash {"status":"current","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M05 forged reviewer, digest recomputed {"status":"current","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M05b forged, old digest {"status":"invalid","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M06 {"status":"invalid","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M07 {"status":"invalid","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}

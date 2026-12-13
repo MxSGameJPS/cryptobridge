@@ -1,0 +1,7 @@
+{"packages":139,"files":797,"acqFiles":9,"escFiles":3,"acqPkgs":6,"acqPkgsNoCryptoText":5,"incompletePkgs":8,"pkgsWithOps":8}
+@npmcli/arborist: bin/index.js
+@npmcli/config: lib/index.js
+chalk: source/vendor/supports-color/browser.js
+node-gyp: lib/node-gyp.js
+supports-color: browser.js
+undici [menciona crypto]: lib/global.js, lib/web/fetch/global.js, lib/web/fetch/index.js

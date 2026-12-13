@@ -1,0 +1,32 @@
+mcp-modern-reference	Install locked isolated modern SDK reference	2026-12-13T04:49:15.0905096Z ℹ tests 2
+mcp-modern-reference	Install locked isolated modern SDK reference	2026-12-13T04:49:15.0906398Z ℹ pass 2
+mcp-modern-reference	Install locked isolated modern SDK reference	2026-12-13T04:49:15.0906816Z ℹ fail 0
+mcp-modern-reference	Install locked isolated modern SDK reference	2026-12-13T04:49:15.0907813Z ℹ skipped 0
+filesystem-platform (windows-latest, 22)	Run npm test	2026-12-13T04:50:57.7767189Z # tests 782
+filesystem-platform (windows-latest, 22)	Run npm test	2026-12-13T04:50:57.7767473Z # pass 779
+filesystem-platform (windows-latest, 22)	Run npm test	2026-12-13T04:50:57.7767612Z # fail 0
+filesystem-platform (windows-latest, 22)	Run npm test	2026-12-13T04:50:57.7767905Z # skipped 3
+filesystem-platform (macos-latest, 22)	Run npm test	2026-12-13T04:50:26.5998420Z # tests 782
+filesystem-platform (macos-latest, 22)	Run npm test	2026-12-13T04:50:26.5998770Z # pass 779
+filesystem-platform (macos-latest, 22)	Run npm test	2026-12-13T04:50:26.5998910Z # fail 0
+filesystem-platform (macos-latest, 22)	Run npm test	2026-12-13T04:50:26.5999270Z # skipped 3
+test (24)	Run npm test	2026-12-13T04:49:55.4410727Z ℹ tests 782
+test (24)	Run npm test	2026-12-13T04:49:55.4411029Z ℹ pass 782
+test (24)	Run npm test	2026-12-13T04:49:55.4411199Z ℹ fail 0
+test (24)	Run npm test	2026-12-13T04:49:55.4411560Z ℹ skipped 0
+filesystem-platform (macos-latest, 24)	Run npm test	2026-12-13T04:50:17.3382370Z ℹ tests 782
+filesystem-platform (macos-latest, 24)	Run npm test	2026-12-13T04:50:17.3382940Z ℹ pass 782
+filesystem-platform (macos-latest, 24)	Run npm test	2026-12-13T04:50:17.3383180Z ℹ fail 0
+filesystem-platform (macos-latest, 24)	Run npm test	2026-12-13T04:50:17.3383780Z ℹ skipped 0
+test (22)	Run npm test	2026-12-13T04:50:41.2124718Z # tests 782
+test (22)	Run npm test	2026-12-13T04:50:41.2125094Z # pass 779
+test (22)	Run npm test	2026-12-13T04:50:41.2125277Z # fail 0
+test (22)	Run npm test	2026-12-13T04:50:41.2125651Z # skipped 3
+filesystem-platform (windows-latest, 24)	Run npm test	2026-12-13T04:50:44.4255440Z ℹ tests 782
+filesystem-platform (windows-latest, 24)	Run npm test	2026-12-13T04:50:44.4255851Z ℹ pass 782
+filesystem-platform (windows-latest, 24)	Run npm test	2026-12-13T04:50:44.4256046Z ℹ fail 0
+filesystem-platform (windows-latest, 24)	Run npm test	2026-12-13T04:50:44.4256444Z ℹ skipped 0
+mcp-reference	Install isolated MCP client reference	2026-12-13T04:49:21.7608538Z ℹ tests 2
+mcp-reference	Install isolated MCP client reference	2026-12-13T04:49:21.7609390Z ℹ pass 2
+mcp-reference	Install isolated MCP client reference	2026-12-13T04:49:21.7609669Z ℹ fail 0
+mcp-reference	Install isolated MCP client reference	2026-12-13T04:49:21.7610246Z ℹ skipped 0

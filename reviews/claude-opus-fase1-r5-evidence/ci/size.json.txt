@@ -1,0 +1,8 @@
+{
+  "archiveBytes": 209680,
+  "unpackedBytes": 823209,
+  "packageFiles": 127,
+  "installedPackageBytes": 823209,
+  "typescriptBytes": 22867703,
+  "installedNodeModulesBytes": 23691932
+}
