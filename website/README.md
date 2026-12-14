@@ -5,12 +5,12 @@ Isolated Next.js application, not a library dependency and not part of either np
 Node.js 22 or later. From this directory, run:
 
 ```bash
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm test
 npm run dev
 ```
 
-Build: npm run build (static export to out/). The separate website CI installs and builds, checks all three HTML language attributes and retains the generated lockfile for review. Once reviewed, commit that lock and switch to npm ci. No root dependency or publication workflow is introduced. Vercel: create a separate website project with website as Root Directory, Next.js framework, static export, Node 22/24. Review a preview before production. Do not create paid resources or change deployment protection without approval.
+Build: npm run build (static export to out/). The website uses the committed lockfile from the successful [Website #7](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49354319825) build of revision `1504346cdb7ceb35d62e20e0ee4d996a9532373d`. The artifact SHA-256 is `360f9f1549d7ce6ed1023cf8dbeea349ebc6a19661cc21f57cc8cc0397d540a5`; the lockfile SHA-256 is `4cd5841bca1868316d3b021702f436c418c3f3a04d01e6f1f56e5a8682120da9`. CI uses `npm ci`, checks for lockfile changes and gates on high or critical npm advisories. An audit is not security certification. No root dependency or publication workflow is introduced.
 
 The walkthrough uses a synthetic fixture run locally against the authorized Toolkit 0.1.0 tarball (SHA-256 in content/evidence.js), Node 22.16.0. It displays selected actual scan, CBOM and migration fields; it is not a browser scanner. Place the downloaded file inside an otherwise empty fixture directory and use the displayed commands. The published package's CI and consumer evidence have different scopes; L01–L07 remain. No user input execution, upload, analytics, credentials, server APIs or external font requests.
 
@@ -25,3 +25,11 @@ The second design replaces the original dark dashboard treatment with a light ed
 The canonical 13 semantic HTML guides remain in the repository's /doc directory. The website generator reads them before dev, test and build; it preserves original main content, existing anchors, tables, code and external references, adding only portal navigation, heading anchors, scroll containers and a local full-text section index. Generated public/docs files are ignored in Git. The documentation is available at /docs/index.html; links preserve the chosen reading locale. English is canonical. The existing local Translator API is used only on explicit language selection; on navigation, localized headings/navigation/summaries are available without initiating model downloads. Search is local, indexed from the canonical text plus existing multilingual summaries, not from machine-translated output. No database, accounts, API, upload or remote search. Rebuild or restart the dev server after source HTML changes (npm run docs:build also regenerates the files). Vercel must have access to the parent /doc directory when using website as its root; do not deploy a detached website-only checkout. The docs and landing page remain preview/noindex until release review.
 
 Validation: tests compare every generated main body with its original, verify all page/fragment targets, source hashes and search cases. Browser CI checks the documentation entry link, language selection, local search, deep linking and responsive layout at 1440/360 px. The experimental online laboratory is outside this change; do not introduce arbitrary visitor code execution, secret handling or server-side scanning without a separate threat model and authorization.
+
+## Static hosting and release gate
+
+The website is an export of HTML, CSS and JavaScript, not a server application. Configure a separate Vercel project for this repository with Root Directory `website`, Node 24, and enable **Include source files outside of the Root Directory in the Build Step** so the generator can read `/doc`. The local `vercel.json` pins the install command, build command and output directory (`out`). No Lambda, Vercel Function, credentials or database are needed. Do not connect a deployment target that would publish unreviewed commits automatically to production.
+
+After CI passes on the candidate revision, build a preview and check all three locale routes, the 13 documentation pages, search, deep links, mobile layout, developer console and deployment response headers. Verify that no server functions are deployed. Keep noindex until a separate production release decision. Do not create paid resources or change deployment protection without authorization. A future browser-only Playground must preserve these boundaries; any server component requires a separate threat model and approval.
+
+Official hosting references: [Vercel monorepos FAQ](https://vercel.com/docs/monorepos/monorepo-faq), [Next.js static exports](https://nextjs.org/docs/app/guides/static-exports).

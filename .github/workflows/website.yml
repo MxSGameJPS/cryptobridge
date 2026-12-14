@@ -25,7 +25,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
-      - run: npm install --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - name: Verify dependency lock remains unchanged
+        run: git diff --exit-code -- package-lock.json
+      - name: Audit website dependencies
+        run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
         env:
