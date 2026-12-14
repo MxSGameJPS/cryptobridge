@@ -79,7 +79,7 @@ The [phase-1-dispositions.json](https://github.com/MxSGameJPS/CryptoBridge/blob/
 
 ## Governance
 
-Formal Phase 1 closure has been initiated after [main CI #1641](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49200584066), with maintainer acceptance of [the closure dossier and residual limitations](doc/external-evaluations.html#formal-closure) pending. Phase 2 requires separate explicit authorization from Saulo Pavanello. Before every npm publication, explicitly request Saulo Pavanello's approval for the exact package names, versions, tags, revision, verified CI results, residual limitations and archive digests. Both manifests remain private. See the [publication approval rule](doc/roadmap.html#npm-publication-approval).
+Formal Phase 1 closure has been initiated after [main CI #1641](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49200584066), and Saulo Pavanello explicitly accepted [the residual limitations L01–L07](doc/external-evaluations.html#formal-closure), conditional on protected integration and successful CI of the closure documentation. This is not publication authorization. Phase 2 requires separate explicit authorization from Saulo Pavanello. Before every npm publication, explicitly request Saulo Pavanello's approval for the exact package names, versions, tags, revision, verified CI results, residual limitations and archive digests. Both manifests remain private. See the [publication approval rule](doc/roadmap.html#npm-publication-approval).
 
 Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [SECURITY.md](SECURITY.md) for responsible disclosure.
 
