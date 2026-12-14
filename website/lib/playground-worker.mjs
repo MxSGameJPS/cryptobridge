@@ -1,4 +1,4 @@
-import { runExperiment } from './experiment.mjs';
+import { runExperiment } from '../public/playground/experiment.mjs';
 
 self.addEventListener('message', async event => {
   const result = await runExperiment(event.data);

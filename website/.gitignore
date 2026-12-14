@@ -10,3 +10,6 @@ browser-evidence/
 public/docs/
 
 public/playground/bridge.mjs
+
+public/playground/worker.mjs
+public/playground/build-record.json

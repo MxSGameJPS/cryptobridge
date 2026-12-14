@@ -178,7 +178,7 @@ try {
       }
       evidence.cases.push({ locale, width, results, clipboard: engine === 'chromium' ? 'verified' : 'not-tested', jsonDownload: width === 1440 && locale === 'en' ? 'verified' : 'not-tested' });
       context.off('request', observeRequest);
-      const assets = new Set(['/playground/worker.mjs', '/playground/experiment.mjs', '/playground/protocol.mjs', '/playground/bridge.mjs']);
+      const assets = new Set(['/playground/worker.mjs']);
       for (const request of observedRequests) {
         const url = new URL(request.url);
         assert.equal(url.origin, origin);
