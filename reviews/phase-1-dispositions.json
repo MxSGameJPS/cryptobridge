@@ -5111,34 +5111,34 @@
   },
   "currentVerifiedCheckpoint": {
     "latestMainPreview": {
-      "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
-      "ci": 1625,
-      "runId": 49190003555,
+      "revision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
+      "ci": 1633,
+      "runId": 49194055219,
       "passedJobs": 17,
       "requiredJobs": 17,
       "node24": {
-        "passed": 792,
+        "passed": 793,
         "failed": 0,
         "skipped": 0
       },
       "node22": {
-        "passed": 789,
+        "passed": 790,
         "failed": 0,
         "skipped": 3
       },
-      "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
-      "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+      "toolkitSha256": "23c2695b1b1a186f282b2a350d94afae6f01e6d6eca7834000324e728460f960",
+      "runtimeSha256": "0546ec83a884ef768299b9bb40d786b9f4fbc92123dee007cccce29a0351f2bd",
       "runtime": {
-        "archiveBytes": 13347,
-        "unpackedBytes": 40044,
-        "installedBytes": 40510,
+        "archiveBytes": 13397,
+        "unpackedBytes": 40146,
+        "installedBytes": 40612,
         "packageFiles": 14,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 212102,
-        "unpackedBytes": 831484,
-        "packageFiles": 127
+        "archiveBytes": 214739,
+        "unpackedBytes": 841153,
+        "packageFiles": 128
       },
       "installedFileEqualityVerified": true,
       "independentSignatureVerified": false,
@@ -5150,7 +5150,50 @@
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false,
-    "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
+    "validationScope": "Latest completed main preview at the editorial revision; scientific consolidation candidate requires its own CI.",
+    "previousVerifiedCheckpoint": {
+      "latestMainPreview": {
+        "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
+        "ci": 1625,
+        "runId": 49190003555,
+        "passedJobs": 17,
+        "requiredJobs": 17,
+        "node24": {
+          "passed": 792,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 789,
+          "failed": 0,
+          "skipped": 3
+        },
+        "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
+        "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+        "runtime": {
+          "archiveBytes": 13347,
+          "unpackedBytes": 40044,
+          "installedBytes": 40510,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 212102,
+          "unpackedBytes": 831484,
+          "packageFiles": 127
+        },
+        "installedFileEqualityVerified": true,
+        "independentSignatureVerified": false,
+        "platformDigestEqualityVerified": true
+      },
+      "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+      "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "phase1CompletionEstimate": 99,
+      "maintainerAcceptance": "pending",
+      "publicationAuthorized": false,
+      "phase2Authorized": false,
+      "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
+    }
   },
   "fifthClaudeReview": {
     "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
@@ -5644,9 +5687,9 @@
       "skippedJobs": 2,
       "reason": "README label for research-only disposition register changed; URL unchanged. Restore exact label without weakening assertion."
     },
-    "repositoryAdministration": "Branch deletion and protection require owner-side access; not executed by the available connector.",
+    "repositoryAdministration": "Six branches observed through GitHub; owner-supplied gh API output confirms classic main protection and automatic branch deletion after merge. No administrative write performed by the connector.",
     "launchPage": "After formal Phase 1 acceptance and before npm preparation",
-    "acceptance": "candidate-pending-ci",
+    "acceptance": "internally-validated-and-integrated",
     "publicationAuthorized": false,
     "phase2Authorized": false,
     "secondFailedValidation": {
@@ -5659,6 +5702,501 @@
         "success": 9,
         "skipped": 2
       }
+    },
+    "validatedMainCi": {
+      "number": 1633,
+      "runId": 49194055219,
+      "revision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
+      "passedJobs": 17,
+      "requiredJobs": 17
     }
+  },
+  "scientificConsolidation": {
+    "status": "candidate-pending-validation",
+    "baseRevision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
+    "scope": "Traceability index and checkpoint update, not a new external evaluation or a complete manual semantic re-audit of individual findings.",
+    "historicalFindingCount": 59,
+    "entries": [
+      {
+        "id": "CB-01",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "PA",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-02",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-03",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-04",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "PA",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-05",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-06",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-07",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "LI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-08",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-09",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-10",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-11",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-12",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-13",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "LI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-14",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "PA",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-15",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CB-16",
+        "originalReport": "reviews/claude-opus.md",
+        "record": "findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-001",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-002",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-003",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-004",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-005",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-006",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "CX-007",
+        "originalReport": "reviews/codex-astra.md",
+        "record": "findings",
+        "externalClassification": "LI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-01",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-02",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-03",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-04",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-05",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-06",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "PA",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-07",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-08",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-09",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-10",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-11",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-12",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "N-13",
+        "originalReport": "reviews/claude-opus-fase1.md",
+        "record": "secondClaudeRemediation.currentDisposition.findings",
+        "externalClassification": "PA",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-01",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-02",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-03",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-04",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-05",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "LI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-06",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "LI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-07",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "MO",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-08",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-09",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R3-10",
+        "originalReport": "reviews/claude-opus-fase1-r3.md",
+        "record": "thirdClaudeReview.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R4-01",
+        "originalReport": "reviews/claude-opus-fase1-r4.md",
+        "record": "fourthClaudeReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R4-02",
+        "originalReport": "reviews/claude-opus-fase1-r4.md",
+        "record": "fourthClaudeReview.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R4-03",
+        "originalReport": "reviews/claude-opus-fase1-r4.md",
+        "record": "fourthClaudeReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R4-04",
+        "originalReport": "reviews/claude-opus-fase1-r4.md",
+        "record": "fourthClaudeReview.findings",
+        "externalClassification": "MN",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "D-01",
+        "originalReport": "reviews/codex-fase1/avaliacao-fase-1/parecer.md",
+        "record": "finalCodexReview.findings",
+        "externalClassification": "RI",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "D-02",
+        "originalReport": "reviews/codex-fase1/avaliacao-fase-1/parecer.md",
+        "record": "finalCodexReview.findings",
+        "externalClassification": "PA",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "D-03",
+        "originalReport": "reviews/codex-fase1/avaliacao-fase-1/parecer.md",
+        "record": "finalCodexReview.findings",
+        "externalClassification": "RD",
+        "assessmentRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc"
+      },
+      {
+        "id": "R5-01",
+        "originalReport": "reviews/claude-opus-fase1-r5.md",
+        "record": "targetedClaudeRevalidation.dispositions",
+        "externalClassification": "resolved",
+        "assessmentRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f"
+      },
+      {
+        "id": "R5-02",
+        "originalReport": "reviews/claude-opus-fase1-r5.md",
+        "record": "targetedClaudeRevalidation.dispositions",
+        "externalClassification": "resolved-bounded",
+        "assessmentRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f"
+      },
+      {
+        "id": "R5-03",
+        "originalReport": "reviews/claude-opus-fase1-r5.md",
+        "record": "targetedClaudeRevalidation.dispositions",
+        "externalClassification": "resolved-linux-with-r5-06-residual",
+        "assessmentRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f"
+      },
+      {
+        "id": "R5-04",
+        "originalReport": "reviews/claude-opus-fase1-r5.md",
+        "record": "targetedClaudeRevalidation.dispositions",
+        "externalClassification": "resolved",
+        "assessmentRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f"
+      },
+      {
+        "id": "R5-05",
+        "originalReport": "reviews/claude-opus-fase1-r5.md",
+        "record": "targetedClaudeRevalidation.dispositions",
+        "externalClassification": "partial-home-page",
+        "assessmentRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+        "internalFollowup": {
+          "status": "internally-validated-home-page",
+          "ci": 1625,
+          "runId": 49190003555,
+          "reconfirmationCi": 1633,
+          "independentReassessment": "not-performed"
+        }
+      },
+      {
+        "id": "R5-06",
+        "originalReport": "reviews/claude-opus-fase1-r5-revalidacao.md",
+        "record": "targetedClaudeRevalidation.dispositions",
+        "externalClassification": "new-low-severity-nonblocking",
+        "assessmentRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+        "internalFollowup": {
+          "status": "internally-validated-five-platform-builds",
+          "ci": 1625,
+          "runId": 49190003555,
+          "reconfirmationCi": 1633,
+          "independentReassessment": "not-performed"
+        }
+      }
+    ],
+    "repositoryAdministration": {
+      "source": "maintainer-supplied GitHub CLI output and connector branch listing",
+      "branchCount": 6,
+      "retainedDivergentBranches": [
+        "docs/mcp-assisted-setup",
+        "fix/discovery-entry-budget",
+        "fix/lexical-evidence-correlation",
+        "review/codex-astra",
+        "test/r4-performance-reconciliation"
+      ],
+      "mainProtected": true,
+      "requiredStatusChecks": 16,
+      "strict": true,
+      "enforceAdmins": true,
+      "linearHistory": true,
+      "forcePushesAllowed": false,
+      "deletionsAllowed": false,
+      "deleteBranchOnMerge": true,
+      "commitSignaturesRequired": false,
+      "rulesets": "none returned by connector",
+      "protectionIndependentVerification": "connector access denied"
+    },
+    "runtimeArchiveDelta": {
+      "fromCi": 1625,
+      "toCi": 1633,
+      "compressedBytes": 50,
+      "unpackedBytes": 102,
+      "installedBytes": 102,
+      "files": [
+        {
+          "path": "doc/runtime.html",
+          "unpackedBytes": 26
+        },
+        {
+          "path": "SECURITY.md",
+          "unpackedBytes": 76
+        }
+      ],
+      "sourceModulesChanged": false
+    },
+    "selfInventory": {
+      "runId": 49194055219,
+      "exitCode": 2,
+      "truncated": false,
+      "escapeFiles": 97,
+      "cbomCoverage": "incomplete or unknown",
+      "migrationReview": "investigation-required",
+      "executionAuthorized": false,
+      "exactFindingCount": "not verified"
+    },
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false
   }
 }
