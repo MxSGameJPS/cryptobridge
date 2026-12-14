@@ -13,7 +13,7 @@ export default function CodeBlock({ code, label, t }) {
       setStatus(t.copyFailed);
     }
   }
-  return <div className={styles.block}>
+  return <div className={styles.block} translate="no">
     <div className={styles.bar}><span>{label}</span><button type="button" onClick={copyText}>{t.copy}</button></div>
     <pre tabIndex={0}><code>{code}</code></pre>
     <span className={styles.status} role="status">{status}</span>

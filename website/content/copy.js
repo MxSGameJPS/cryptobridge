@@ -1,6 +1,6 @@
 export const copy = {
   "en": {
-    "title": "Cryptographic agility, grounded in evidence.",
+    "title": "Find the cryptography in your code.",
     "description": "Explore CryptoBridge, an open-source research toolkit for cryptographic discovery, policy evaluation, CBOM, native cryptography and assisted migration in JavaScript and Node.js.",
     "skip": "Skip to content",
     "nav": [
@@ -10,12 +10,12 @@ export const copy = {
       "Roadmap"
     ],
     "language": "Language",
-    "eyebrow": "OPEN RESEARCH · APACHE-2.0",
-    "lead": "Know what your software uses. Understand where cryptographic decisions need review. Plan transitions without losing control.",
-    "heroText": "CryptoBridge brings bounded discovery, versioned security policy, interoperable evidence and explicit native provider contracts into one modular JavaScript research ecosystem.",
-    "primary": "Start experimenting",
-    "secondary": "Read the evidence",
-    "status": "0.1.0 · Published on npm",
+    "eyebrow": "Research Preview / December 2026",
+    "lead": "Discover algorithms and dependencies. Evaluate their use. Prepare migrations for human review.",
+    "heroText": "A modular, open-source research toolkit for JavaScript and Node.js. Built for teams investigating cryptographic agility, including the transition to post-quantum algorithms.",
+    "primary": "Install from npm",
+    "secondary": "Inspect the evidence",
+    "status": "v0.1.0 — Apache-2.0",
     "consoleLabel": "CAPTURED TERMINAL OUTPUT",
     "consoleHint": "Real synthetic fixture · Node.js 22.16.0",
     "metrics": [
@@ -37,10 +37,10 @@ export const copy = {
       ]
     ],
     "problemKicker": "01 / THE PROBLEM",
-    "problemTitle": "Cryptography changes. Evidence should travel with it.",
+    "problemTitle": "Inventory comes before migration.",
     "problem": "Replacing an algorithm is not the same as migrating a system. Dependencies, protocol constraints, unknown key provenance and existing consumers matter. CryptoBridge helps turn uncertainty into a documented review process rather than an automatic replacement.",
     "flowKicker": "02 / THE ARCHITECTURE",
-    "flowTitle": "One workflow. Separate responsibilities.",
+    "flowTitle": "The path from code to review.",
     "flowIntro": "From source evidence to decisions that a human can review. Execution remains independent of the scanner.",
     "modules": [
       [
@@ -73,7 +73,7 @@ export const copy = {
       ]
     ],
     "demoKicker": "03 / REPRODUCE THE EXAMPLE",
-    "demoTitle": "Follow a cryptographic finding.",
+    "demoTitle": "Examine a real scan.",
     "demoIntro": "This is an interactive walkthrough of a real captured output from the exact approved Toolkit 0.1.0 archive. The browser does not execute or upload user code.",
     "demoTabs": [
       "01 · Source",
@@ -92,7 +92,7 @@ export const copy = {
     "runCommands": "Reproduce locally",
     "captureLabel": "Captured fields · not a live scan",
     "installKicker": "04 / INSTALL",
-    "installTitle": "Choose only what you need.",
+    "installTitle": "Two independent distributions.",
     "installIntro": "Node.js 22 or newer. Use isolated projects and exact versions when reproducing results. The Runtime does not install the parser.",
     "packageLabels": [
       [
@@ -111,7 +111,7 @@ export const copy = {
     "signatureTitle": "Sign and verify with an explicit suite",
     "signatureNote": "Run this example locally after installing the Runtime. Ephemeral test keys; no key custody or protocol assurance is implied.",
     "evidenceKicker": "05 / VERIFY THE CLAIMS",
-    "evidenceTitle": "Research that can be challenged.",
+    "evidenceTitle": "What has been verified.",
     "evidenceIntro": "The 0.1.0 release was prepared from source CI #1649, then independently of the working tree. Both public archives matched their authorized digests in maintainer-run Windows installations. The original CI matrix did not rerun on the transformed tarballs.",
     "evidenceCards": [
       [
@@ -137,7 +137,7 @@ export const copy = {
       "L01–L07 remain accepted. No human audit, certification or production assurance; no independent package signature."
     ],
     "roadmapKicker": "06 / WHAT COMES NEXT",
-    "roadmapTitle": "A research roadmap, not a promise.",
+    "roadmapTitle": "Research roadmap.",
     "roadmap": [
       [
         "01",
@@ -155,16 +155,23 @@ export const copy = {
         "Planned professional audits, corporate pilots, broader MCP validation and PWA."
       ]
     ],
-    "contributeTitle": "Help make cryptographic transitions more verifiable.",
-    "contribute": "Test in a disposable project. Report reproducible false positives, false negatives, compatibility gaps or performance findings. For security issues, follow the responsible disclosure guidance.",
+    "contributeTitle": "Review the work. Challenge the results.",
+    "contribute": "Try CryptoBridge in a disposable project. Reproduce findings, report missed operations, and help validate interoperability. Security issues should follow the responsible disclosure guidance.",
     "github": "Explore GitHub",
     "security": "Security reporting",
     "documentation": "Technical documentation",
     "footer": "Saulo Pavanello — Founder and maintainer. AI-assisted engineering with documented attribution.",
-    "disclaimer": "Experimental research software. Not audited for production use. No file uploads, accounts or analytics on this site."
+    "disclaimer": "Experimental research software. Not audited for production use. No file uploads, accounts or analytics on this site.",
+    "specimen": "Example 01 / synthetic source",
+    "report": "Discovery and policy result",
+    "sourceLabel": "Source excerpt",
+    "contributionLabel": "Community review",
+    "integrityLabel": "Archive integrity",
+    "navLabel": "Main navigation",
+    "figureCaption": "Selected fields from a captured scan. Not a live scanner."
   },
   "pt-br": {
-    "title": "Agilidade criptográfica fundamentada em evidências.",
+    "title": "Encontre a criptografia no seu código.",
     "description": "Conheça o CryptoBridge, toolkit de pesquisa aberto para descoberta criptográfica, políticas, CBOM, criptografia nativa e migração assistida em JavaScript e Node.js.",
     "skip": "Ir para o conteúdo",
     "nav": [
@@ -174,12 +181,12 @@ export const copy = {
       "Roadmap"
     ],
     "language": "Idioma",
-    "eyebrow": "PESQUISA ABERTA · APACHE-2.0",
-    "lead": "Saiba o que seu software utiliza. Entenda onde decisões criptográficas exigem revisão. Planeje transições sem perder o controle.",
-    "heroText": "O CryptoBridge reúne descoberta delimitada, políticas de segurança versionadas, evidências interoperáveis e contratos explícitos com provedores nativos em um ecossistema modular de pesquisa JavaScript.",
-    "primary": "Começar a experimentar",
+    "eyebrow": "Research Preview / dezembro de 2026",
+    "lead": "Descubra algoritmos e dependências. Avalie seu uso. Prepare migrações para revisão humana.",
+    "heroText": "Toolkit modular de pesquisa e código aberto para JavaScript e Node.js. Voltado a equipes que investigam agilidade criptográfica, incluindo a transição para algoritmos pós-quânticos.",
+    "primary": "Instalar pelo NPM",
     "secondary": "Consultar evidências",
-    "status": "0.1.0 · Publicado no NPM",
+    "status": "v0.1.0 — Apache-2.0",
     "consoleLabel": "SAÍDA REAL CAPTURADA DO TERMINAL",
     "consoleHint": "Fixture sintética real · Node.js 22.16.0",
     "metrics": [
@@ -201,10 +208,10 @@ export const copy = {
       ]
     ],
     "problemKicker": "01 / O PROBLEMA",
-    "problemTitle": "A criptografia muda. As evidências precisam acompanhar.",
+    "problemTitle": "O inventário vem antes da migração.",
     "problem": "Trocar um algoritmo não é o mesmo que migrar um sistema. Dependências, restrições de protocolos, proveniência desconhecida de chaves e consumidores existentes importam. O CryptoBridge ajuda a transformar incerteza em um processo documentado de revisão, em vez de substituição automática.",
     "flowKicker": "02 / A ARQUITETURA",
-    "flowTitle": "Um fluxo. Responsabilidades separadas.",
+    "flowTitle": "Do código à revisão.",
     "flowIntro": "Da evidência no código à decisão revisável por uma pessoa. A execução permanece independente do scanner.",
     "modules": [
       [
@@ -237,7 +244,7 @@ export const copy = {
       ]
     ],
     "demoKicker": "03 / REPRODUZA O EXEMPLO",
-    "demoTitle": "Acompanhe um achado criptográfico.",
+    "demoTitle": "Examine um scan real.",
     "demoIntro": "Esta é uma demonstração interativa de uma saída real capturada com o artefato exato aprovado do Toolkit 0.1.0. O navegador não executa nem envia código do visitante.",
     "demoTabs": [
       "01 · Código-fonte",
@@ -256,7 +263,7 @@ export const copy = {
     "runCommands": "Reproduzir localmente",
     "captureLabel": "Campos capturados · não é scan ao vivo",
     "installKicker": "04 / INSTALAÇÃO",
-    "installTitle": "Escolha apenas o necessário.",
+    "installTitle": "Duas distribuições independentes.",
     "installIntro": "Node.js 22 ou superior. Use projetos isolados e versões exatas ao reproduzir resultados. O Runtime não instala o analisador.",
     "packageLabels": [
       [
@@ -275,7 +282,7 @@ export const copy = {
     "signatureTitle": "Assine e verifique com uma suite explícita",
     "signatureNote": "Execute localmente após instalar o Runtime. Chaves de teste efêmeras; não implica custódia de chaves nem garantia de protocolo.",
     "evidenceKicker": "05 / VERIFIQUE AS AFIRMAÇÕES",
-    "evidenceTitle": "Pesquisa que pode ser questionada.",
+    "evidenceTitle": "O que foi verificado.",
     "evidenceIntro": "A versão 0.1.0 foi preparada a partir do CI #1649 de origem, separadamente da árvore de trabalho. Os dois artefatos públicos conferiram com os digests autorizados nas instalações Windows executadas pelo mantenedor. A matriz de origem não foi repetida nos novos tarballs.",
     "evidenceCards": [
       [
@@ -301,7 +308,7 @@ export const copy = {
       "L01–L07 continuam aceitas. Sem auditoria humana, certificação, garantia de produção ou assinatura independente do pacote."
     ],
     "roadmapKicker": "06 / PRÓXIMAS ETAPAS",
-    "roadmapTitle": "Um roadmap de pesquisa, não uma promessa.",
+    "roadmapTitle": "Roadmap de pesquisa.",
     "roadmap": [
       [
         "01",
@@ -319,16 +326,23 @@ export const copy = {
         "Planejadas auditorias profissionais, pilotos corporativos, validação MCP ampliada e PWA."
       ]
     ],
-    "contributeTitle": "Ajude a tornar as transições criptográficas mais verificáveis.",
-    "contribute": "Teste em um projeto descartável. Relate falsos positivos, falsos negativos, incompatibilidades ou resultados de desempenho reproduzíveis. Para problemas de segurança, siga a orientação de divulgação responsável.",
+    "contributeTitle": "Revise o trabalho. Questione os resultados.",
+    "contribute": "Experimente o CryptoBridge em um projeto descartável. Reproduza achados, relate operações não identificadas e ajude a validar a interoperabilidade. Problemas de segurança devem seguir a orientação de divulgação responsável.",
     "github": "Explorar GitHub",
     "security": "Relatar segurança",
     "documentation": "Documentação técnica",
     "footer": "Saulo Pavanello — Idealizador e mantenedor. Engenharia assistida por IA com atribuição documentada.",
-    "disclaimer": "Software experimental de pesquisa. Não auditado para produção. Este site não recebe arquivos, não tem contas nem analytics."
+    "disclaimer": "Software experimental de pesquisa. Não auditado para produção. Este site não recebe arquivos, não tem contas nem analytics.",
+    "specimen": "Exemplo 01 / fonte sintética",
+    "report": "Resultado de descoberta e política",
+    "sourceLabel": "Trecho de código",
+    "contributionLabel": "Revisão da comunidade",
+    "integrityLabel": "Integridade do artefato",
+    "navLabel": "Navegação principal",
+    "figureCaption": "Campos selecionados de uma execução capturada. Não é um scanner ao vivo."
   },
   "es": {
-    "title": "Agilidad criptográfica fundamentada en evidencias.",
+    "title": "Encuentra la criptografía en tu código.",
     "description": "Conoce CryptoBridge, un toolkit abierto de investigación para descubrimiento criptográfico, políticas, CBOM, criptografía nativa y migración asistida en JavaScript y Node.js.",
     "skip": "Ir al contenido",
     "nav": [
@@ -338,12 +352,12 @@ export const copy = {
       "Hoja de ruta"
     ],
     "language": "Idioma",
-    "eyebrow": "INVESTIGACIÓN ABIERTA · APACHE-2.0",
-    "lead": "Conoce qué utiliza tu software. Comprende dónde revisar decisiones criptográficas. Planifica transiciones sin perder el control.",
-    "heroText": "CryptoBridge reúne descubrimiento acotado, políticas de seguridad versionadas, evidencias interoperables y contratos explícitos de proveedores nativos en un ecosistema modular de investigación JavaScript.",
-    "primary": "Empezar a experimentar",
+    "eyebrow": "Research Preview / diciembre de 2026",
+    "lead": "Descubre algoritmos y dependencias. Evalúa su uso. Prepara migraciones para revisión humana.",
+    "heroText": "Toolkit modular de investigación y código abierto para JavaScript y Node.js. Dirigido a equipos que investigan la agilidad criptográfica, incluida la transición a algoritmos poscuánticos.",
+    "primary": "Instalar desde npm",
     "secondary": "Consultar evidencias",
-    "status": "0.1.0 · Publicado en npm",
+    "status": "v0.1.0 — Apache-2.0",
     "consoleLabel": "SALIDA REAL CAPTURADA",
     "consoleHint": "Fixture sintética real · Node.js 22.16.0",
     "metrics": [
@@ -365,10 +379,10 @@ export const copy = {
       ]
     ],
     "problemKicker": "01 / EL PROBLEMA",
-    "problemTitle": "La criptografía cambia. Las evidencias deben acompañarla.",
+    "problemTitle": "El inventario precede a la migración.",
     "problem": "Sustituir un algoritmo no equivale a migrar un sistema. Importan las dependencias, restricciones de protocolos, procedencia desconocida de claves y consumidores existentes. CryptoBridge ayuda a convertir la incertidumbre en un proceso documentado de revisión, no en una sustitución automática.",
     "flowKicker": "02 / LA ARQUITECTURA",
-    "flowTitle": "Un flujo. Responsabilidades separadas.",
+    "flowTitle": "Del código a la revisión.",
     "flowIntro": "De la evidencia en el código a decisiones revisables por una persona. La ejecución sigue siendo independiente del escáner.",
     "modules": [
       [
@@ -401,7 +415,7 @@ export const copy = {
       ]
     ],
     "demoKicker": "03 / REPRODUCE EL EJEMPLO",
-    "demoTitle": "Sigue un hallazgo criptográfico.",
+    "demoTitle": "Examina un escaneo real.",
     "demoIntro": "Este recorrido interactivo muestra una salida real capturada con el artefacto exacto aprobado del Toolkit 0.1.0. El navegador no ejecuta ni envía código del visitante.",
     "demoTabs": [
       "01 · Código fuente",
@@ -420,7 +434,7 @@ export const copy = {
     "runCommands": "Reproducir localmente",
     "captureLabel": "Campos capturados · no es un escaneo en vivo",
     "installKicker": "04 / INSTALACIÓN",
-    "installTitle": "Elige solo lo que necesitas.",
+    "installTitle": "Dos distribuciones independientes.",
     "installIntro": "Node.js 22 o posterior. Usa proyectos aislados y versiones exactas para reproducir resultados. Runtime no instala el analizador.",
     "packageLabels": [
       [
@@ -439,7 +453,7 @@ export const copy = {
     "signatureTitle": "Firma y verifica con una suite explícita",
     "signatureNote": "Ejecuta localmente tras instalar Runtime. Claves de prueba efímeras; no implica custodia de claves ni garantía de protocolo.",
     "evidenceKicker": "05 / VERIFICA LAS AFIRMACIONES",
-    "evidenceTitle": "Investigación que puede cuestionarse.",
+    "evidenceTitle": "Qué se ha verificado.",
     "evidenceIntro": "La versión 0.1.0 se preparó a partir del CI #1649 de origen, por separado del árbol de trabajo. Ambos artefactos públicos coincidieron con los digests autorizados en instalaciones Windows del mantenedor. La matriz de origen no se repitió en los nuevos tarballs.",
     "evidenceCards": [
       [
@@ -465,7 +479,7 @@ export const copy = {
       "L01–L07 siguen aceptadas. Sin auditoría humana, certificación, garantía de producción ni firma independiente del paquete."
     ],
     "roadmapKicker": "06 / PRÓXIMOS PASOS",
-    "roadmapTitle": "Una hoja de ruta de investigación, no una promesa.",
+    "roadmapTitle": "Hoja de ruta de investigación.",
     "roadmap": [
       [
         "01",
@@ -483,12 +497,19 @@ export const copy = {
         "Planificadas auditorías profesionales, pilotos corporativos, validación MCP ampliada y PWA."
       ]
     ],
-    "contributeTitle": "Ayuda a que las transiciones criptográficas sean más verificables.",
-    "contribute": "Prueba en un proyecto desechable. Informa falsos positivos, falsos negativos, incompatibilidades o resultados de rendimiento reproducibles. Para problemas de seguridad, sigue la guía de divulgación responsable.",
+    "contributeTitle": "Revisa el trabajo. Cuestiona los resultados.",
+    "contribute": "Prueba CryptoBridge en un proyecto desechable. Reproduce hallazgos, informa operaciones omitidas y ayuda a validar la interoperabilidad. Los problemas de seguridad deben seguir la guía de divulgación responsable.",
     "github": "Explorar GitHub",
     "security": "Informar de seguridad",
     "documentation": "Documentación técnica",
     "footer": "Saulo Pavanello — Fundador y mantenedor. Ingeniería asistida por IA con atribución documentada.",
-    "disclaimer": "Software experimental de investigación. No auditado para producción. Este sitio no recibe archivos, no tiene cuentas ni analítica."
+    "disclaimer": "Software experimental de investigación. No auditado para producción. Este sitio no recibe archivos, no tiene cuentas ni analítica.",
+    "specimen": "Ejemplo 01 / fuente sintética",
+    "report": "Resultado de descubrimiento y política",
+    "sourceLabel": "Fragmento de código",
+    "contributionLabel": "Revisión de la comunidad",
+    "integrityLabel": "Integridad del artefacto",
+    "navLabel": "Navegación principal",
+    "figureCaption": "Campos seleccionados de una ejecución capturada. No es un escáner en vivo."
   }
 };

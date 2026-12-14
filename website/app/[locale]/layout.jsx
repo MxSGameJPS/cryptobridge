@@ -11,11 +11,11 @@ export async function generateMetadata({ params }) {
   const { locale } = await params;
   const t = copy[locale];
   if (!t || locale === 'en') notFound();
-  return { title: 'CryptoBridge — ' + t.title, description: t.description, robots: { index: false, follow: true } };
+  return { title: 'CryptoBridge — ' + t.title, description: t.description, robots: { index: false, follow: true }, other: { google: 'notranslate' }, icons: { icon: '/icon.svg' } };
 }
 
 export default async function Layout({ children, params }) {
   const { locale } = await params;
   if (!['pt-br', 'es'].includes(locale)) notFound();
-  return <html lang={locale === 'pt-br' ? 'pt-BR' : 'es'}><body>{children}</body></html>;
+  return <html lang={locale === 'pt-br' ? 'pt-BR' : 'es'} translate="no" className="notranslate"><body>{children}</body></html>;
 }

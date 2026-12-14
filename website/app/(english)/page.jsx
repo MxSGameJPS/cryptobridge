@@ -2,7 +2,9 @@ import Landing from '../../components/Landing.jsx';
 import { copy } from '../../content/copy.js';
 
 export const metadata = {
-  title: 'CryptoBridge — Cryptographic agility, grounded in evidence',
+  title: 'CryptoBridge — ' + copy.en.title,
+  other: { google: 'notranslate' },
+  icons: { icon: '/icon.svg' },
   description: copy.en.description,
   robots: { index: false, follow: true }
 };
