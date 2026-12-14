@@ -26,8 +26,8 @@
       'O inglês é canônico. A tradução automática é opcional e pode conter erros.',
       'Traduzindo neste dispositivo. O navegador pode precisar baixar um modelo de idioma.',
       'Somente a navegação, o título e o resumo estão traduzidos. A tradução local completa está indisponível ou falhou; use a tradução de páginas do navegador, se disponível.',
-      'Tradução automática; o inglês é canônico. Código e resumos existentes em português permanecem inalterados.',
-      'Tradução automática parcial: alguns trechos foram mantidos em inglês para preservar valores técnicos. O inglês é canônico.'
+      'Tradução automática em português; a variante brasileira não é garantida pelo modelo. O inglês é canônico. Código e resumos existentes permanecem inalterados.',
+      'Tradução automática parcial: alguns trechos foram mantidos em inglês. A variante brasileira não é garantida pelo modelo. O inglês é canônico.'
     ],
     es: [
       'El inglés es canónico. La traducción automática es opcional y puede contener errores.',
@@ -54,10 +54,10 @@
   control.setAttribute('role', 'group');
   control.setAttribute('aria-label', 'Language / Idioma');
   const buttons = new Map();
-  for (const [lang, label] of [['en', 'English'], ['pt', 'Português'], ['es', 'Español']]) {
+  for (const [lang, label] of [['en', 'English'], ['pt', 'Português (Brasil)'], ['es', 'Español']]) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.lang = lang;
+    button.lang = lang === 'pt' ? 'pt-BR' : lang;
     button.textContent = label;
     button.dataset.language = lang;
     button.setAttribute('aria-pressed', String(lang === 'en'));
@@ -90,9 +90,9 @@
   function localizeShell(lang) {
     const index = lang === 'pt' ? 0 : 1;
     heading.textContent = page[index];
-    heading.lang = lang;
+    heading.lang = lang === 'pt' ? 'pt-BR' : lang;
     document.title = page[index] + ' | CryptoBridge';
-    if (nav) nav.lang = lang;
+    if (nav) nav.lang = lang === 'pt' ? 'pt-BR' : lang;
     for (const { node, value } of links) {
       const href = node.getAttribute('href');
       const labels = href === 'index.html' ? ['Início', 'Inicio']
@@ -101,7 +101,7 @@
         : pages[href];
       node.textContent = labels?.[index] ?? value;
     }
-    summary.lang = lang;
+    summary.lang = lang === 'pt' ? 'pt-BR' : lang;
     summary.textContent = page[index + 2];
     summary.hidden = false;
   }
@@ -120,7 +120,7 @@
     active = undefined;
     restore();
     for (const [key, button] of buttons) button.setAttribute('aria-pressed', String(key === lang));
-    status.lang = lang;
+    status.lang = lang === 'pt' ? 'pt-BR' : lang;
     status.textContent = messages[lang][0];
     if (lang === 'en') return;
     localizeShell(lang);
