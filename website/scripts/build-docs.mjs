@@ -38,7 +38,7 @@ function extract(raw, page) {
   const matches = [...raw.matchAll(/<main\s+id="main">([\s\S]*?)<\/main>/gi)];
   assert.equal(matches.length, 1, page + ': expected exactly one canonical main');
   const body = matches[0][1];
-  assert.doesNotMatch(body, /<(?:script|iframe|object|embed|form|base|style|link|meta)\b|\son[a-z]+\s*=|(?:href|src)\s*=\s*["']\s*(?:javascript|data):/i, page + ': unexpected executable document markup');
+  assert.doesNotMatch(body, /<(?:script|iframe|object|embed|form|base|style|link|meta)\b|\son[a-z]+\s*=|<[^>]+\sstyle\s*=|(?:href|src)\s*=\s*["']\s*(?:javascript|data):/i, page + ': unexpected executable document markup');
   const used = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   let serial = 0;
   const headings = [];

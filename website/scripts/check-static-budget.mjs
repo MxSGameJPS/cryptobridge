@@ -18,6 +18,8 @@ async function walk(directory) {
 }
 await walk(root);
 const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0);
+const exportBudget = 2 * 1024 * 1024;
+assert.ok(totalBytes <= exportBudget, 'Static export exceeds 2 MiB uncompressed budget');
 const byExtension = {};
 for (const file of files) {
   const ext = extname(file.path) || '(none)';
@@ -28,8 +30,8 @@ const record = JSON.parse(await readFile(resolve(root, 'playground/build-record.
 assert.equal(worker.length, record.workerBytes);
 assert.equal(createHash('sha256').update(worker).digest('hex'), record.workerSha256);
 assert.ok(worker.length <= 24 * 1024, 'Worker exceeds 24 KiB');
-assert.ok(!files.some(file => file.path.includes('__diagnostic-worker') || file.path.startsWith('__test__/')), 'CI-only diagnostics must not be exported');
-const report = { fileCount: files.length, totalBytes, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
+assert.ok(!files.some(file => file.path.includes('__diagnostic-worker') || file.path.split('/').includes('__test__')), 'CI-only diagnostics must not be exported');
+const report = { fileCount: files.length, totalBytes, exportBudget, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
 await mkdir('browser-evidence', { recursive: true });
 await writeFile('browser-evidence/static-size.json', JSON.stringify(report, null, 2) + '\n');
 console.log('Static export inventory:', JSON.stringify(report));

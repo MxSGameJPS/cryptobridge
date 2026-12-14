@@ -16,6 +16,9 @@ const deployment = JSON.parse(await readFile(new URL('../vercel.json', import.me
 const headerMap = source => Object.fromEntries(deployment.headers.find(rule => rule.source === source).headers.map(({ key, value }) => [key, value]));
 const commonHeaders = headerMap('/(.*)');
 const workerHeaders = headerMap('/playground/worker.mjs');
+const docsHeaders = headerMap('/docs/(.*)');
+assert.match(docsHeaders['Content-Security-Policy'], /connect-src 'self'/);
+assert.doesNotMatch(docsHeaders['Content-Security-Policy'], /unsafe-inline|unsafe-eval/);
 assert.match(workerHeaders['Content-Security-Policy'], /connect-src 'none'/);
 const serverRequests = [];
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json' };
@@ -23,6 +26,29 @@ const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     serverRequests.push({ pathname, method: req.method });
+    if (pathname === '/docs/__test__/policy.html') {
+      res.writeHead(200, { ...commonHeaders, ...docsHeaders, 'Content-Type': types['.html'] });
+      res.end('<!doctype html><html lang="en"><head><title>CSP reference</title></head><body><script src="policy.js"></script></body></html>');
+      return;
+    }
+    if (pathname === '/docs/__test__/policy.js') {
+      res.writeHead(200, { ...commonHeaders, ...docsHeaders, 'Content-Type': types['.js'] });
+      res.end(`(async () => {
+        const violations = [];
+        document.addEventListener('securitypolicyviolation', event => violations.push(event.effectiveDirective));
+        const inline = document.createElement('script');
+        inline.textContent = 'window.__inlineRan = true';
+        document.body.append(inline);
+        let evalBlocked = false;
+        try { new Function('return 1')(); } catch { evalBlocked = true; }
+        const local = await fetch('/docs/build-record.json');
+        const indexAllowed = local.ok && Array.isArray((await local.json()).pages);
+        let externalBlocked = false;
+        try { await fetch('http://localhost:' + location.port + '/__test__/docs-blocked'); } catch { externalBlocked = true; }
+        window.__docsPolicy = { inlineBlocked: window.__inlineRan !== true, evalBlocked, indexAllowed, externalBlocked, violations };
+      })().catch(() => { window.__docsPolicy = { probeFailed: true }; });`);
+      return;
+    }
     if (pathname === '/playground/__diagnostic-worker.mjs') {
       const data = await readFile(resolve(root, 'playground/worker.mjs'));
       res.writeHead(200, { ...commonHeaders, 'Content-Type': types['.mjs'] }).end(data);
@@ -36,7 +62,7 @@ const server = createServer(async (req, res) => {
     const file = resolve(root, '.' + (pathname.endsWith('/') ? pathname + 'index.html' : pathname));
     if (!file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     const data = await readFile(file);
-    res.writeHead(200, { ...commonHeaders, ...(pathname === '/playground/worker.mjs' ? workerHeaders : {}), 'Content-Type': types[extname(file)] || 'application/octet-stream' }).end(data);
+    res.writeHead(200, { ...commonHeaders, ...(pathname === '/playground/worker.mjs' ? workerHeaders : {}), ...(pathname.startsWith('/docs/') ? docsHeaders : {}), 'Content-Type': types[extname(file)] || 'application/octet-stream' }).end(data);
   } catch { res.writeHead(404).end(); }
 });
 await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
@@ -246,6 +272,27 @@ try {
     await context.close();
     console.log('Documentation ' + width + 'px: portal navigation, local search, language state, fragments and layout PASS');
   }
+  const docsContext = await browser.newContext();
+  const docsPage = await docsContext.newPage();
+  const docsRecord = JSON.parse(await readFile(resolve(root, 'docs/build-record.json'), 'utf8'));
+  for (const { page } of docsRecord.pages) {
+    const response = await docsContext.request.get(origin + '/docs/' + page + '.html?lang=pt');
+    assert.ok(response.ok(), 'Document unavailable: ' + page);
+    assert.equal(response.headers()['content-security-policy'], docsHeaders['Content-Security-Policy']);
+  }
+  await docsPage.goto(origin + '/docs/__test__/policy.html');
+  await docsPage.waitForFunction(() => window.__docsPolicy !== undefined, null, { timeout: 10000 });
+  await docsPage.waitForFunction(() => window.__docsPolicy?.violations?.includes('connect-src'), null, { timeout: 5000 });
+  const docsProbe = await docsPage.evaluate(() => window.__docsPolicy);
+  assert.equal(docsProbe.inlineBlocked, true);
+  assert.equal(docsProbe.evalBlocked, true);
+  assert.equal(docsProbe.indexAllowed, true);
+  assert.equal(docsProbe.externalBlocked, true);
+  assert.ok(docsProbe.violations.some(value => value.startsWith('script-src')));
+  assert.ok(!serverRequests.some(request => request.pathname === '/__test__/docs-blocked'));
+  evidence.docsPolicy = { ...docsProbe, pages: docsRecord.pages.length };
+  await docsContext.close();
+  console.log(engine + ' documentation CSP: 13 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
   const probeContext = await browser.newContext();
   const probePage = await probeContext.newPage();
   await probePage.goto(origin, { waitUntil: 'networkidle' });
