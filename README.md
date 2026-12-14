@@ -14,9 +14,21 @@
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
-Version 0.1.0 is an experimental Research Preview. Packages remain private and unpublished. No professional human security audit or certification has been completed.
+Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-## Quick start
+## Install from npm
+
+Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
+
+```bash
+npm install --save-exact --ignore-scripts cryptobridge-research@0.1.0
+# Or, for native signature and KEM operations only:
+npm install --save-exact --ignore-scripts cryptobridge-runtime-research@0.1.0
+```
+
+The Toolkit provides the installed CLI: `npx --no-install cryptobridge capabilities`. See the [public release evidence](doc/contributing.html#public-release) for exact archive digests, test scope and limitations. Both tags resolve to 0.1.0 at the recorded checkpoint. This is not production assurance.
+
+## Quick start from source
 
 Clone the repository and select a reviewed revision. Use an isolated snapshot for untrusted source.
 
@@ -79,13 +91,13 @@ The [phase-1-dispositions.json](https://github.com/MxSGameJPS/CryptoBridge/blob/
 
 ## Governance
 
-[Phase 1 formally closed](https://github.com/MxSGameJPS/CryptoBridge/pull/4#issuecomment-7686185495) after [main CI #1646](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49202302312), 17/17 checks, satisfying the maintainer's conditional acceptance of L01–L07. Private release preparation and verified npm publication precede the launch page. See the [release checklist](doc/contributing.html#release-preparation). This is not publication authorization. Phase 2 requires separate explicit authorization from Saulo Pavanello. Before every npm publication, explicitly request Saulo Pavanello's approval for the exact package names, versions, tags, revision, verified CI results, residual limitations and archive digests. Both manifests remain private. See the [publication approval rule](doc/roadmap.html#npm-publication-approval).
+[Phase 1 formally closed](https://github.com/MxSGameJPS/CryptoBridge/pull/4#issuecomment-7686185495) after [main CI #1646](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49202302312), 17/17 checks, satisfying the maintainer's conditional acceptance of L01–L07. Initial npm publication and public consumer checks are complete; the trilingual launch page and coordinated outreach follow. See the [release checklist](doc/contributing.html#release-preparation). This is not publication authorization. Phase 2 requires separate explicit authorization from Saulo Pavanello. Before every npm publication, explicitly request Saulo Pavanello's approval for the exact package names, versions, tags, revision, verified CI results, residual limitations and archive digests. Both source manifests remain private; future releases require renewed approval. See the [publication approval rule](doc/roadmap.html#npm-publication-approval).
 
 Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [SECURITY.md](SECURITY.md) for responsible disclosure.
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. A publicação e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. A versão 0.1.0 está publicada no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 
