@@ -54,7 +54,7 @@ test('documentation home agrees with package version, license and release status
   assert.ok(home.includes('v' + manifest.version));
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
-  assert.match(home, /private and unpublished/i);
+  assert.match(home, /0\.1\.0 is published on npm; source manifests remain private/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
 
@@ -361,7 +361,7 @@ test('README presents every HTML guide and accurately identifies the research pr
   const readme = await readFile(resolve(root, 'README.md'), 'utf8');
   for (const page of pages) assert.ok(readme.includes('(doc/' + page + ')'), page);
   assert.match(readme, /Founder and maintainer/);
-  assert.match(readme, /packages remain private and unpublished/i);
+  assert.match(readme, /Both npm packages were published on 2026-12-14/i);
   assert.match(readme, /No professional human security audit or certification/);
   for (const technology of ['JavaScript', 'TypeScript', 'Node.js', 'Web Crypto', 'CycloneDX', 'MCP']) {
     assert.ok(readme.includes(technology), technology);
@@ -463,4 +463,39 @@ test('private release preparation preserves closure evidence and revised release
   assert.equal(manifest.bugs.url, 'https://github.com/MxSGameJPS/CryptoBridge/issues');
   assert.ok(source.get('contributing.html').includes('id="release-preparation"'));
   assert.ok(source.get('external-evaluations.html').includes(closure.recordUrl));
+});
+
+test('initial npm release evidence separates public artifacts from private CI previews', async () => {
+  const release = JSON.parse(await readFile(resolve(root, 'reviews', 'npm-publication-0.1.0.json'), 'utf8'));
+  assert.equal(release.status, 'published-and-consumer-smoke-tested');
+  assert.equal(release.sourceCi.passedJobs, release.sourceCi.requiredJobs);
+  assert.equal(release.sourceManifestsPrivate, manifest.private);
+  assert.equal(release.futurePublicationAuthorized, false);
+  assert.equal(release.phase2Authorized, false);
+  assert.equal(release.independentRegistryVerification, false);
+  assert.equal(release.professionalHumanAuditCompleted, false);
+  assert.equal(release.fullPublicArtifactMatrixRerun, false);
+  assert.deepEqual(release.residualLimitations, ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07']);
+  const guide = source.get('contributing.html');
+  assert.ok(guide.includes('id="public-release"'));
+  assert.ok(guide.includes(release.consumerRecord));
+  assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
+  for (const item of release.packages) {
+    assert.equal(item.version, manifest.version);
+    assert.equal(item.distTags.latest, item.version);
+    assert.equal(item.distTags['research-preview'], item.version);
+    assert.match(item.sha256, /^[a-f0-9]{64}$/);
+    assert.match(item.integrity, /^sha512-/);
+    assert.ok(guide.includes(item.sha256));
+    assert.ok(guide.includes(item.integrity));
+    assert.equal(item.registryMetadataIntegrityMatched, true);
+    assert.equal(item.downloadSha256Matched, true);
+    assert.equal(item.cleanInstallPassed, true);
+    assert.equal(item.ed25519ValidSignaturePassed, true);
+    assert.equal(item.ed25519ModifiedMessageRejected, true);
+  }
+  assert.deepEqual(release.packages[0].dependencies, manifest.dependencies);
+  assert.deepEqual(release.packages[1].dependencies, {});
+  assert.equal(release.toolkitCli.probeSuites, false);
+  assert.equal(release.toolkitCli.suiteStates, 'unknown');
 });
