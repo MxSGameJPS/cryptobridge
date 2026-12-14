@@ -75,3 +75,33 @@ for (const suite of suites) {
 }
 assert.deepEqual(await executeWorker({ experiment: 'signature', suite: 'rsa' }), { status: 'invalid-request' });
 console.log('Generated worker integrity, both signature suites and rejected request: PASS');
+
+const subtle = globalThis.crypto.subtle;
+const nativeGenerate = subtle.generateKey;
+const previousGenerate = Object.getOwnPropertyDescriptor(subtle, 'generateKey');
+let generationCalls = 0;
+let failGeneration = false;
+Object.defineProperty(subtle, 'generateKey', { configurable: true, value(...args) {
+  generationCalls++;
+  if (failGeneration) return Promise.reject(new DOMException('Synthetic failure', 'OperationError'));
+  return nativeGenerate.apply(this, args);
+} });
+try {
+  for (const suite of suites) {
+    generationCalls = 0;
+    const result = await executeWorker({ experiment: 'signature', suite });
+    assert.equal(result.status, 'passed');
+    assert.equal(result.wrongKey, false);
+    assert.equal(result.nonExtractable, true);
+    assert.equal(generationCalls, 1, 'Only the signing key pair needs generation');
+    generationCalls = 0;
+    failGeneration = true;
+    assert.deepEqual(await executeWorker({ experiment: 'signature', suite }), { status: 'unknown', stage: 'generate', error: 'OperationError' });
+    assert.equal(generationCalls, 1, 'Native generation failure must never trigger a retry');
+    failGeneration = false;
+  }
+} finally {
+  if (previousGenerate) Object.defineProperty(subtle, 'generateKey', previousGenerate);
+  else delete subtle.generateKey;
+}
+console.log('Single generation, distinct public-key negative case and fail-closed native error: PASS');

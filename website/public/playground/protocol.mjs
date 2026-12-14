@@ -15,7 +15,7 @@ const resultFields = ['status', 'revision', 'suite', 'provider', 'fixture', 'ori
 const booleanFields = ['original', 'tampered', 'wrongKey', 'nonExtractable'];
 const failureStatuses = ['invalid-request', 'unavailable', 'unknown'];
 
-const stages = Object.freeze(['context', 'bridge', 'generate', 'generate-other', 'sign', 'export', 'import', 'verify-original', 'verify-altered', 'verify-wrong-key']);
+const stages = Object.freeze(['context', 'bridge', 'generate', 'import-other', 'sign', 'export', 'import', 'verify-original', 'verify-altered', 'verify-wrong-key']);
 const errorCodes = Object.freeze(['Error', 'TypeError', 'NotSupportedError', 'OperationError', 'DataError', 'InvalidAccessError', 'SyntaxError', 'InvalidStateError', 'AbortError', 'SecurityError', 'OtherError', 'WebCryptoUnavailable']);
 
 export function operationFailure(stage, error) {
