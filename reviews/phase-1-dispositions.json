@@ -5648,6 +5648,17 @@
     "launchPage": "After formal Phase 1 acceptance and before npm preparation",
     "acceptance": "candidate-pending-ci",
     "publicationAuthorized": false,
-    "phase2Authorized": false
+    "phase2Authorized": false,
+    "secondFailedValidation": {
+      "revision": "004836dc4a1239103a8e031f60823ce7f4d4e7c1",
+      "ci": 1631,
+      "runId": 49193061560,
+      "reason": "The research summary anchor also must remain in README. Restore link; all original assertions preserved.",
+      "observedJobs": {
+        "failure": 6,
+        "success": 9,
+        "skipped": 2
+      }
+    }
   }
 }
