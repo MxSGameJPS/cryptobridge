@@ -43,6 +43,15 @@ jobs:
             cmp "$archive" "$executable/$(basename "$archive")"
             sha256sum "$archive"
           done
+          cp "$normal/pack.json" "$normal/toolkit-pack.json"
+          node scripts/preview-digests.js "$normal"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-platform-preview-ubuntu-latest-24-${{ github.sha }}
+          path: ${{ runner.temp }}/preview-normal/archive-digests.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Restricted source worker resources
         shell: bash
         run: |
@@ -518,22 +527,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Pack private platform previews
-        shell: pwsh
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          $out = Join-Path $env:RUNNER_TEMP 'platform-preview'
-          New-Item -ItemType Directory -Path $out | Out-Null
-          $runtime = Join-Path $out 'runtime-source'
-          node scripts/runtime-package.js $runtime
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm pack --ignore-scripts --json --pack-destination $out | Tee-Object -FilePath (Join-Path $out 'toolkit-pack.json')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm pack $runtime --ignore-scripts --json --pack-destination $out | Tee-Object -FilePath (Join-Path $out 'runtime-pack.json')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          set -euo pipefail
+          out="$RUNNER_TEMP/platform-preview"
+          bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/platform-preview-source" "$out"
+          cp "$out/pack.json" "$out/toolkit-pack.json"
+          node scripts/preview-digests.js "$out"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cryptobridge-platform-preview-${{ matrix.os }}-${{ matrix.node }}-${{ github.sha }}
-          path: ${{ runner.temp }}/platform-preview/*-pack.json
+          path: |
+            ${{ runner.temp }}/platform-preview/*-pack.json
+            ${{ runner.temp }}/platform-preview/archive-digests.json
           if-no-files-found: error
           retention-days: 14
   browser-webcrypto:
@@ -708,8 +714,26 @@ jobs:
             ${{ runner.temp }}/mcp-typescript-files.json
           if-no-files-found: warn
           retention-days: 14
+  preview-reproducibility:
+    needs: [test, filesystem-platform]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: cryptobridge-platform-preview-*-${{ github.sha }}
+          path: ${{ runner.temp }}/platform-digests
+      - name: Require identical SHA-256 on all five platform builds
+        shell: bash
+        run: node scripts/preview-digests.js --compare "$RUNNER_TEMP/platform-digests" "$GITHUB_SHA"
   package-preview:
-    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference]
+    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference, preview-reproducibility]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -730,6 +754,7 @@ jobs:
           mkdir -p "$consumer"
           umask 022
           bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$source" "$out"
+          node scripts/preview-digests.js "$out"
           archive="$out/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
           tar -tzf "$archive" > "$out/package-files.txt"
           if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|README\.md|SECURITY\.md|LICENSE|NOTICE|packages/[^/]+/[^/]+\.(js|d\.ts)|policies/[^/]+\.json|doc/[^/]+\.(html|css))$' "$out/package-files.txt"; then
