@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'website/**'
+      - 'doc/**'
       - '.github/workflows/website.yml'
   pull_request:
     paths:
       - 'website/**'
+      - 'doc/**'
       - '.github/workflows/website.yml'
 permissions:
   contents: read
@@ -40,7 +42,14 @@ jobs:
             assert.match(html, /<meta\b[^>]*name="google"[^>]*content="notranslate"/i, path);
             for (const id of ['architecture','demo','install','evidence','roadmap']) assert.ok(html.includes('id="' + id + '"'), path + ': ' + id);
           }
-          console.log('Three static locale routes: PASS');
+          const docs = JSON.parse(await readFile('out/docs/build-record.json','utf8'));
+          assert.equal(docs.pages.length,13);
+          for (const record of docs.pages) {
+            const page = await readFile('out/docs/' + record.page + '.html','utf8');
+            assert.ok(page.includes('id="docs-search"'));
+            assert.ok(page.includes('class="toc"'));
+          }
+          console.log('Three static locale routes and 13 documentation pages: PASS');
           JS
       - name: Install isolated Chromium reference
         shell: bash

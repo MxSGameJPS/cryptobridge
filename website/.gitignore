@@ -6,3 +6,5 @@ out/
 !.env.example
 
 browser-evidence/
+
+public/docs/

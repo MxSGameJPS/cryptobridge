@@ -168,7 +168,42 @@ export const copy = {
     "contributionLabel": "Community review",
     "integrityLabel": "Archive integrity",
     "navLabel": "Main navigation",
-    "figureCaption": "Selected fields from a captured scan. Not a live scanner."
+    "figureCaption": "Selected fields from a captured scan. Not a live scanner.",
+    "docsKicker": "Technical documentation / 13 guides",
+    "docsTitle": "Read the engineering behind the release.",
+    "docsIntro": "The official documentation is available directly here, with searchable content, original evidence and reproducible examples. English remains canonical; Portuguese and Spanish reading controls are available.",
+    "docsLinks": [
+      [
+        "getting-started",
+        "Getting started",
+        "Install and reproduce the examples."
+      ],
+      [
+        "architecture",
+        "Architecture",
+        "Understand modules and trust boundaries."
+      ],
+      [
+        "runtime",
+        "Runtime",
+        "Explore native provider contracts."
+      ],
+      [
+        "research",
+        "Research",
+        "Methods, references and experimental results."
+      ],
+      [
+        "security",
+        "Security",
+        "Threat model and responsible disclosure."
+      ],
+      [
+        "external-evaluations",
+        "External evaluations",
+        "Read the AI assessments and their limitations."
+      ]
+    ]
   },
   "pt-br": {
     "title": "Encontre a criptografia no seu código.",
@@ -339,7 +374,42 @@ export const copy = {
     "contributionLabel": "Revisão da comunidade",
     "integrityLabel": "Integridade do artefato",
     "navLabel": "Navegação principal",
-    "figureCaption": "Campos selecionados de uma execução capturada. Não é um scanner ao vivo."
+    "figureCaption": "Campos selecionados de uma execução capturada. Não é um scanner ao vivo.",
+    "docsKicker": "Documentação técnica / 13 guias",
+    "docsTitle": "Conheça a engenharia por trás da versão.",
+    "docsIntro": "A documentação oficial está disponível aqui, com busca, evidências originais e exemplos reproduzíveis. O inglês permanece canônico; há controles de leitura em português e espanhol.",
+    "docsLinks": [
+      [
+        "getting-started",
+        "Primeiros passos",
+        "Instale e reproduza os exemplos."
+      ],
+      [
+        "architecture",
+        "Arquitetura",
+        "Entenda os módulos e fronteiras de confiança."
+      ],
+      [
+        "runtime",
+        "Runtime",
+        "Explore os contratos dos provedores nativos."
+      ],
+      [
+        "research",
+        "Pesquisa",
+        "Métodos, referências e resultados experimentais."
+      ],
+      [
+        "security",
+        "Segurança",
+        "Modelo de ameaças e divulgação responsável."
+      ],
+      [
+        "external-evaluations",
+        "Avaliações externas",
+        "Leia as avaliações por IA e seus limites."
+      ]
+    ]
   },
   "es": {
     "title": "Encuentra la criptografía en tu código.",
@@ -510,6 +580,41 @@ export const copy = {
     "contributionLabel": "Revisión de la comunidad",
     "integrityLabel": "Integridad del artefacto",
     "navLabel": "Navegación principal",
-    "figureCaption": "Campos seleccionados de una ejecución capturada. No es un escáner en vivo."
+    "figureCaption": "Campos seleccionados de una ejecución capturada. No es un escáner en vivo.",
+    "docsKicker": "Documentación técnica / 13 guías",
+    "docsTitle": "Conoce la ingeniería detrás de la versión.",
+    "docsIntro": "La documentación oficial está disponible aquí, con búsqueda, evidencias originales y ejemplos reproducibles. El inglés sigue siendo canónico; hay controles de lectura en portugués y español.",
+    "docsLinks": [
+      [
+        "getting-started",
+        "Primeros pasos",
+        "Instala y reproduce los ejemplos."
+      ],
+      [
+        "architecture",
+        "Arquitectura",
+        "Comprende módulos y límites de confianza."
+      ],
+      [
+        "runtime",
+        "Runtime",
+        "Explora contratos de proveedores nativos."
+      ],
+      [
+        "research",
+        "Investigación",
+        "Métodos, referencias y resultados experimentales."
+      ],
+      [
+        "security",
+        "Seguridad",
+        "Modelo de amenazas y divulgación responsable."
+      ],
+      [
+        "external-evaluations",
+        "Evaluaciones externas",
+        "Lee las evaluaciones por IA y sus límites."
+      ]
+    ]
   }
 };

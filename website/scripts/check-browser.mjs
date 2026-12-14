@@ -7,7 +7,7 @@ import { copy } from '../content/copy.js';
 
 const { chromium } = await import(pathToFileURL(process.argv[2]).href);
 const root = resolve('out');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -53,6 +53,36 @@ try {
       await context.close();
       console.log(locale + ' ' + width + 'px: hydration, navigation markup, demo, clipboard and layout PASS');
     }
+  }
+  for (const width of [1440, 360]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+    await page.goto(origin + '/pt-br/', { waitUntil: 'networkidle' });
+    await page.locator('header a[href="/docs/index.html?lang=pt"]').click();
+    await page.waitForURL('**/docs/index.html?lang=pt');
+    await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Documentação');
+    assert.equal(await page.locator('.language-control button[data-language="pt"]').getAttribute('aria-pressed'),'true');
+    await page.screenshot({ path: 'browser-evidence/docs-' + width + '.png', fullPage: true });
+    await page.locator('#docs-search').fill('Ed25519');
+    await page.locator('#search-results a').first().waitFor({ state: 'visible' });
+    assert.ok(await page.locator('#search-results a').count());
+    const href = await page.locator('#search-results a').first().getAttribute('href');
+    assert.ok(href.includes('?lang=pt#'));
+    await page.locator('#search-results a').first().click();
+    await page.waitForFunction(() => Boolean(document.getElementById(decodeURIComponent(location.hash.slice(1)))));
+    await page.locator('.language-control button[data-language="en"]').click();
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && !location.search.includes('lang='));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),'docs overflow ' + width);
+    await page.goto(origin + '/docs/research.html?lang=es', { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('h1').innerText(),'Investigación');
+    assert.equal(await page.locator('.language-control button[data-language="es"]').getAttribute('aria-pressed'),'true');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),'research overflow ' + width);
+    assert.deepEqual(errors,[],'docs browser errors ' + width);
+    await context.close();
+    console.log('Documentation ' + width + 'px: portal navigation, local search, language state, fragments and layout PASS');
   }
 } finally {
   if (browser) await browser.close();
