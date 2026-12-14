@@ -367,3 +367,26 @@ test('README presents every HTML guide and accurately identifies the research pr
     assert.ok(readme.includes(technology), technology);
   }
 });
+
+test('scientific consolidation preserves all 59 finding identities and evidence boundaries', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const record = report.scientificConsolidation;
+  const expected = [...report.fifthClaudeReview.historicalDispositions.map(item => item.id),
+    ...report.targetedClaudeRevalidation.dispositions.map(item => item.id)];
+  assert.equal(expected.length, 59);
+  assert.equal(new Set(expected).size, 59);
+  assert.deepEqual(record.entries.map(item => item.id), expected);
+  for (const item of record.entries) {
+    const origin = item.record.split('.').reduce((value, key) => value[key], report);
+    assert.ok(origin.some(entry => entry.id === item.id), item.id);
+    assert.ok(source.get('external-evaluations.html').includes('<td>' + item.id + '</td>'), item.id);
+    if (item.internalFollowup) assert.equal(item.internalFollowup.independentReassessment, 'not-performed');
+  }
+  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1633);
+  assert.equal(report.currentVerifiedCheckpoint.previousVerifiedCheckpoint.latestMainPreview.ci, 1625);
+  assert.equal(record.runtimeArchiveDelta.files.reduce((sum, item) => sum + item.unpackedBytes, 0), record.runtimeArchiveDelta.unpackedBytes);
+  assert.equal(record.selfInventory.executionAuthorized, false);
+  assert.equal(record.maintainerAcceptance, 'pending');
+  assert.equal(record.publicationAuthorized, false);
+  assert.equal(record.phase2Authorized, false);
+});
