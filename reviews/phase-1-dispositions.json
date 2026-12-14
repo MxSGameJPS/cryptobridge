@@ -6545,6 +6545,86 @@
       "requiredMainJobs": 17,
       "publicationAuthorized": false,
       "phase2Authorized": false
+    },
+    "effectiveRecord": {
+      "status": "closed-research-preview",
+      "revision": "a5b6c8314d684d044c5766920e3b3b5180d92fa4",
+      "tree": "5c011ef820f47d0329620cabd1d243941523be95",
+      "ci": 1646,
+      "runId": 49202302312,
+      "passedJobs": 17,
+      "requiredJobs": 17,
+      "recordUrl": "https://github.com/MxSGameJPS/CryptoBridge/pull/4#issuecomment-7686185495",
+      "node24": {
+        "passed": 796,
+        "failed": 0,
+        "skipped": 0
+      },
+      "node22": {
+        "passed": 793,
+        "failed": 0,
+        "skipped": 3
+      },
+      "toolkit": {
+        "archiveBytes": 225003,
+        "unpackedBytes": 883389,
+        "packageFiles": 129,
+        "sha256": "836d753f0ed71befc166b2c1a658b2298d456bfda27bd5a7ff6ae8cfffffb6db"
+      },
+      "runtime": {
+        "archiveBytes": 17157,
+        "unpackedBytes": 51560,
+        "installedBytes": 52026,
+        "packageFiles": 15,
+        "installedDependencyCount": 0,
+        "sha256": "96fa3e8a9cbb779479f5411f30afee5b95ec9c0f176cf0dad6e01b7f66efb712"
+      },
+      "inventory": {
+        "findings": 9458,
+        "operations": 265,
+        "semanticUncertaintyFiles": 98,
+        "truncated": false,
+        "remainingFindingBudget": 542,
+        "executionAuthorized": false
+      },
+      "publicationAuthorized": false,
+      "phase2Authorized": false
     }
+  },
+  "releasePreparation": {
+    "status": "private-candidate-pending-validation",
+    "approvedOrder": [
+      "private-preparation",
+      "private-validation",
+      "specific-authorization",
+      "publishable-artifact-validation",
+      "renewed-publication-authorization",
+      "npm-publication",
+      "registry-verification",
+      "trilingual-vercel-launch-page",
+      "coordinated-outreach"
+    ],
+    "baseRevision": "a5b6c8314d684d044c5766920e3b3b5180d92fa4",
+    "baseCi": 1646,
+    "packages": [
+      {
+        "name": "cryptobridge-research",
+        "version": "0.1.0",
+        "tag": "research-preview",
+        "registryAvailability": "unverified"
+      },
+      {
+        "name": "cryptobridge-runtime-research",
+        "version": "0.1.0",
+        "tag": "research-preview",
+        "registryAvailability": "unverified"
+      }
+    ],
+    "tagDecision": "proposed-for-release-specific-approval",
+    "privateManifests": true,
+    "publicationAuthorized": false,
+    "phase2Authorized": false,
+    "launchPageStatus": "deferred-until-verified-npm-publication",
+    "releaseCandidateDigests": "pending-validation"
   }
 }

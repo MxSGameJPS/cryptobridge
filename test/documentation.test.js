@@ -441,3 +441,26 @@ test('formal closure keeps validated baseline and maintainer decisions separate 
   assert.ok(source.get('external-evaluations.html').includes(closure.scientificRecordUrl));
   assert.equal(report.documentationLanguages.translationQualityValidated, false);
 });
+
+test('private release preparation preserves closure evidence and revised release order', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const closure = report.phase1FormalClosure.effectiveRecord;
+  const release = report.releasePreparation;
+  assert.equal(closure.status, 'closed-research-preview');
+  assert.equal(closure.passedJobs, closure.requiredJobs);
+  assert.equal(closure.revision, release.baseRevision);
+  assert.equal(closure.ci, release.baseCi);
+  assert.equal(release.privateManifests, true);
+  assert.equal(release.publicationAuthorized, false);
+  assert.equal(release.phase2Authorized, false);
+  assert.ok(release.approvedOrder.indexOf('registry-verification') < release.approvedOrder.indexOf('trilingual-vercel-launch-page'));
+  assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
+  assert.ok(release.packages.every(item => item.version === manifest.version && item.registryAvailability === 'unverified'));
+  assert.equal(manifest.private, true);
+  assert.equal(manifest.publishConfig, undefined);
+  assert.match(manifest.description, /Experimental/);
+  assert.equal(manifest.homepage, 'https://github.com/MxSGameJPS/CryptoBridge#readme');
+  assert.equal(manifest.bugs.url, 'https://github.com/MxSGameJPS/CryptoBridge/issues');
+  assert.ok(source.get('contributing.html').includes('id="release-preparation"'));
+  assert.ok(source.get('external-evaluations.html').includes(closure.recordUrl));
+});

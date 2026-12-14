@@ -18,6 +18,15 @@ test('runtime preview contains shared implementation and no package dependencies
     assert.equal(generated.publishConfig, undefined);
     assert.equal(manifest.license, 'Apache-2.0');
     assert.equal(manifest.author, 'Saulo Pavanello');
+    assert.equal(manifest.homepage, 'https://github.com/MxSGameJPS/CryptoBridge#readme');
+    assert.equal(manifest.bugs.url, 'https://github.com/MxSGameJPS/CryptoBridge/issues');
+    assert.match(manifest.description, /Experimental/);
+    assert.ok(manifest.files.includes('README.md'));
+    const readme = await readFile(join(target, 'README.md'), 'utf8');
+    assert.match(readme, /zero external npm dependencies/);
+    assert.match(readme, /not a registry release/);
+    assert.ok(readme.includes(manifest.name));
+    for (const [, href] of readme.matchAll(/\]\(([^)]+)\)/g)) await access(resolve(target, href));
     for (const file of ['LICENSE', 'NOTICE']) {
       assert.deepEqual(await readFile(join(target, file)), await readFile(new URL('../' + file, import.meta.url)));
     }

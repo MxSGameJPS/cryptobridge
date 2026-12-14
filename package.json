@@ -42,5 +42,19 @@
     "LICENSE",
     "NOTICE"
   ],
-  "types": "./index.d.ts"
+  "types": "./index.d.ts",
+  "description": "Experimental cryptographic agility toolkit: bounded discovery, policy evaluation, CBOM, migration review and local MCP for JavaScript and Node.js.",
+  "homepage": "https://github.com/MxSGameJPS/CryptoBridge#readme",
+  "bugs": {
+    "url": "https://github.com/MxSGameJPS/CryptoBridge/issues"
+  },
+  "keywords": [
+    "cryptographic-agility",
+    "cryptography",
+    "cbom",
+    "cyclonedx",
+    "post-quantum",
+    "mcp",
+    "security-research"
+  ]
 }
