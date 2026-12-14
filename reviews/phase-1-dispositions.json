@@ -5111,22 +5111,22 @@
   },
   "currentVerifiedCheckpoint": {
     "latestMainPreview": {
-      "revision": "208d44978763b300b654c78f187be5b6131baa58",
-      "ci": 1617,
-      "runId": 49126340887,
+      "revision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "ci": 1622,
+      "runId": 49130027489,
       "passedJobs": 16,
       "requiredJobs": 16,
       "node24": {
-        "passed": 782,
+        "passed": 791,
         "failed": 0,
         "skipped": 0
       },
       "node22": {
-        "passed": 779,
+        "passed": 788,
         "failed": 0,
         "skipped": 3
       },
-      "toolkitSha256": "b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732",
+      "toolkitSha256": "c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d",
       "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
       "runtime": {
         "archiveBytes": 13347,
@@ -5136,20 +5136,20 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 209680,
-        "unpackedBytes": 823209,
+        "archiveBytes": 211281,
+        "unpackedBytes": 828376,
         "packageFiles": 127
       },
       "installedFileEqualityVerified": true,
       "independentSignatureVerified": false
     },
-    "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
-    "reportImportRevision": "208d44978763b300b654c78f187be5b6131baa58",
+    "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+    "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
     "phase1CompletionEstimate": 99,
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false,
-    "validationScope": "Latest completed main preview before R5 remediation; not validation of the new candidate."
+    "validationScope": "Latest completed main preview before R5-05 and R5-06 residual remediation; new candidate validation pending."
   },
   "fifthClaudeReview": {
     "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
@@ -5431,6 +5431,97 @@
       "speedupClaimed": false
     },
     "acceptance": "targeted-recheck-pending",
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false
+  },
+  "targetedClaudeRevalidation": {
+    "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+    "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+    "reportPath": "reviews/claude-opus-fase1-r5-revalidacao.md",
+    "verdict": "technical-approval-research-preview",
+    "requiredConditionMet": true,
+    "reviewedFindings": [
+      "R5-01",
+      "R5-02",
+      "R5-03",
+      "R5-04",
+      "R5-05"
+    ],
+    "cumulativeFindingCount": 59,
+    "dispositions": [
+      {
+        "id": "R5-01",
+        "status": "resolved"
+      },
+      {
+        "id": "R5-02",
+        "status": "resolved-bounded"
+      },
+      {
+        "id": "R5-03",
+        "status": "resolved-linux-with-r5-06-residual"
+      },
+      {
+        "id": "R5-04",
+        "status": "resolved"
+      },
+      {
+        "id": "R5-05",
+        "status": "partial-home-page",
+        "followup": "candidate-pending-validation"
+      },
+      {
+        "id": "R5-06",
+        "severity": "low",
+        "required": false,
+        "status": "candidate-pending-validation",
+        "scope": "0644 CLI archive member and platform archive digest equality gate."
+      }
+    ],
+    "previousVerifiedCheckpoint": {
+      "latestMainPreview": {
+        "revision": "208d44978763b300b654c78f187be5b6131baa58",
+        "ci": 1617,
+        "runId": 49126340887,
+        "passedJobs": 16,
+        "requiredJobs": 16,
+        "node24": {
+          "passed": 782,
+          "failed": 0,
+          "skipped": 0
+        },
+        "node22": {
+          "passed": 779,
+          "failed": 0,
+          "skipped": 3
+        },
+        "toolkitSha256": "b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732",
+        "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+        "runtime": {
+          "archiveBytes": 13347,
+          "unpackedBytes": 40044,
+          "installedBytes": 40510,
+          "packageFiles": 14,
+          "installedDependencyCount": 0
+        },
+        "toolkit": {
+          "archiveBytes": 209680,
+          "unpackedBytes": 823209,
+          "packageFiles": 127
+        },
+        "installedFileEqualityVerified": true,
+        "independentSignatureVerified": false
+      },
+      "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
+      "reportImportRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "phase1CompletionEstimate": 99,
+      "maintainerAcceptance": "pending",
+      "publicationAuthorized": false,
+      "phase2Authorized": false,
+      "validationScope": "Latest completed main preview before R5 remediation; not validation of the new candidate."
+    },
+    "correctionToHistoricalEvidence": "autocrlf=true with enforced LF, not an actual CRLF checkout",
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false

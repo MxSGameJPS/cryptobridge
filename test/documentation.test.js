@@ -334,17 +334,18 @@ test('R3-03 separates assessed, integrated and packaged revisions without upgrad
 test('R5-05 distinguishes current verified preview from historical evidence', async () => {
   const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
   const current = report.currentVerifiedCheckpoint.latestMainPreview;
-  assert.ok(current.ci >= 1617);
+  assert.ok(current.ci >= 1622);
   assert.equal(current.passedJobs, current.requiredJobs);
   assert.equal(report.historicalVerifiedCheckpoint.latestMainPreview.ci, 1593);
   assert.equal(report.fifthClaudeReview.historicalDispositions.length, 53);
   assert.equal(new Set(report.fifthClaudeReview.historicalDispositions.map(item => item.id)).size, 53);
   assert.deepEqual(report.fifthClaudeReview.findings.filter(item => item.required).map(item => item.id), ['R5-01']);
-  for (const page of ['roadmap.html', 'phase-1-readiness.html']) {
+  for (const page of ['index.html', 'roadmap.html', 'phase-1-readiness.html']) {
     const html = source.get(page);
-    assert.ok(html.includes('research.html#claude-r5'));
+    assert.ok(html.includes('research.html#r5-targeted-revalidation'));
     assert.ok(html.includes('/actions/runs/' + current.runId));
     assert.ok(!html.includes('Latest verified private preview: 21453383'));
+    assert.ok(!html.includes('<h2>Current reconciliation checkpoint</h2>'));
   }
   const research = source.get('research.html');
   for (const value of [current.revision, current.toolkitSha256, current.runtimeSha256]) assert.ok(research.includes(value));

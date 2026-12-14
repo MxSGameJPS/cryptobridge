@@ -718,6 +718,8 @@ jobs:
     needs: [test, filesystem-platform]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      digests: ${{ steps.compare.outputs.digests }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -730,8 +732,13 @@ jobs:
           pattern: cryptobridge-platform-preview-*-${{ github.sha }}
           path: ${{ runner.temp }}/platform-digests
       - name: Require identical SHA-256 on all five platform builds
+        id: compare
         shell: bash
-        run: node scripts/preview-digests.js --compare "$RUNNER_TEMP/platform-digests" "$GITHUB_SHA"
+        run: |
+          set -euo pipefail
+          digests=$(node scripts/preview-digests.js --compare "$RUNNER_TEMP/platform-digests" "$GITHUB_SHA")
+          printf '%s\n' "$digests"
+          printf 'digests=%s\n' "$digests" >> "$GITHUB_OUTPUT"
   package-preview:
     needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference, preview-reproducibility]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -746,6 +753,8 @@ jobs:
           node-version: 24
       - name: Build and install preview package
         shell: bash
+        env:
+          EXPECTED_PREVIEW: ${{ needs.preview-reproducibility.outputs.digests }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/package-preview"
@@ -755,6 +764,7 @@ jobs:
           umask 022
           bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$source" "$out"
           node scripts/preview-digests.js "$out"
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; const expected=JSON.parse(process.env.EXPECTED_PREVIEW); assert.equal(expected.revision,process.env.GITHUB_SHA); assert.deepEqual(JSON.parse(readFileSync(process.argv[1],'utf8')),expected.packages);" "$out/archive-digests.json"
           archive="$out/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
           tar -tzf "$archive" > "$out/package-files.txt"
           if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|README\.md|SECURITY\.md|LICENSE|NOTICE|packages/[^/]+/[^/]+\.(js|d\.ts)|policies/[^/]+\.json|doc/[^/]+\.(html|css))$' "$out/package-files.txt"; then

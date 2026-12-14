@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const packageNames = ['cryptobridge-research', 'cryptobridge-runtime-research'];
-const version = '0.1.0';
+const version = readJson(new URL('../package.json', import.meta.url)).version;
 const platformBuilds = ['ubuntu-latest-24', 'windows-latest-22', 'windows-latest-24', 'macos-latest-22', 'macos-latest-24'];
 
 function readJson(path) {
