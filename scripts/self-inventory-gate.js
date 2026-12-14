@@ -45,7 +45,7 @@ function invoke(args, output) {
 function validateReport(report) {
   console.log(JSON.stringify({ semanticSkipped: report.semanticSkipped, skipped: report.skipped,
     lexicalSkipped: report.lexicalSkipped, inventoryWarnings: report.inventory?.warnings,
-    truncated: report.coverage?.truncated, resolver: report.coverage?.resolver }));
+    truncated: report.coverage?.truncated, findingCount: report.findings.length, operationCount: report.operations.length, resolver: report.coverage?.resolver }));
   return escapeCoverage(report);
 }
 

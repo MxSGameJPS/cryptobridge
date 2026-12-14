@@ -28,6 +28,8 @@ test('runtime preview contains shared implementation and no package dependencies
       assert.deepEqual(await readFile(join(target, file)), await readFile(new URL('../' + file, import.meta.url)));
     }
     const html = await readFile(join(target, 'doc/runtime.html'), 'utf8');
+    assert.match(html, /<script defer src="language.js"><\/script>/);
+    assert.deepEqual(await readFile(join(target, 'doc/language.js')), await readFile(new URL('../doc/language.js', import.meta.url)));
     for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
       if (!href.startsWith('#') && !/^[a-z]+:/i.test(href)) await access(resolve(dirname(join(target, 'doc/runtime.html')), href));
     }
