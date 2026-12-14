@@ -5111,34 +5111,35 @@
   },
   "currentVerifiedCheckpoint": {
     "latestMainPreview": {
-      "revision": "d312f9917873d661fc27c8786bedecd6e6958d7f",
-      "ci": 1636,
-      "runId": 49198625768,
+      "revision": "b999f2ba3b0abef5c48a4c123833622d6973b1ed",
+      "ci": 1641,
+      "runId": 49200584066,
       "passedJobs": 17,
       "requiredJobs": 17,
       "node24": {
-        "passed": 794,
+        "passed": 795,
         "failed": 0,
         "skipped": 0
       },
       "node22": {
-        "passed": 791,
+        "passed": 792,
         "failed": 0,
         "skipped": 3
       },
-      "toolkitSha256": "0163f2d0cbf46c0feeffa15b1eb7c98545d0be71ea6adc6302529784c7a049b2",
-      "runtimeSha256": "0546ec83a884ef768299b9bb40d786b9f4fbc92123dee007cccce29a0351f2bd",
+      "toolkitSha256": "d471596e03cce955ea2261070c8d52ada2b0bb30e0137f8622df6b28c2012ceb",
+      "runtimeSha256": "96fa3e8a9cbb779479f5411f30afee5b95ec9c0f176cf0dad6e01b7f66efb712",
       "runtime": {
-        "archiveBytes": 13397,
-        "unpackedBytes": 40146,
-        "installedBytes": 40612,
-        "packageFiles": 14,
+        "archiveBytes": 17157,
+        "unpackedBytes": 51560,
+        "installedBytes": 52026,
+        "packageFiles": 15,
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 217541,
-        "unpackedBytes": 860890,
-        "packageFiles": 128
+        "archiveBytes": 222846,
+        "unpackedBytes": 876309,
+        "packageFiles": 129,
+        "installedDependencyCount": 1
       },
       "installedFileEqualityVerified": true,
       "independentSignatureVerified": false,
@@ -5150,25 +5151,25 @@
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false,
-    "validationScope": "Latest completed main preview after scientific traceability integration; multilingual follow-up requires its own CI.",
+    "validationScope": "Verified main preview after multilingual integration. Technical closure dossier prepared; formal acceptance remains pending. Subsequent documentation changes need their own validation.",
     "previousVerifiedCheckpoint": {
       "latestMainPreview": {
-        "revision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
-        "ci": 1633,
-        "runId": 49194055219,
+        "revision": "d312f9917873d661fc27c8786bedecd6e6958d7f",
+        "ci": 1636,
+        "runId": 49198625768,
         "passedJobs": 17,
         "requiredJobs": 17,
         "node24": {
-          "passed": 793,
+          "passed": 794,
           "failed": 0,
           "skipped": 0
         },
         "node22": {
-          "passed": 790,
+          "passed": 791,
           "failed": 0,
           "skipped": 3
         },
-        "toolkitSha256": "23c2695b1b1a186f282b2a350d94afae6f01e6d6eca7834000324e728460f960",
+        "toolkitSha256": "0163f2d0cbf46c0feeffa15b1eb7c98545d0be71ea6adc6302529784c7a049b2",
         "runtimeSha256": "0546ec83a884ef768299b9bb40d786b9f4fbc92123dee007cccce29a0351f2bd",
         "runtime": {
           "archiveBytes": 13397,
@@ -5178,8 +5179,8 @@
           "installedDependencyCount": 0
         },
         "toolkit": {
-          "archiveBytes": 214739,
-          "unpackedBytes": 841153,
+          "archiveBytes": 217541,
+          "unpackedBytes": 860890,
           "packageFiles": 128
         },
         "installedFileEqualityVerified": true,
@@ -5192,37 +5193,37 @@
       "maintainerAcceptance": "pending",
       "publicationAuthorized": false,
       "phase2Authorized": false,
-      "validationScope": "Latest completed main preview at the editorial revision; scientific consolidation candidate requires its own CI.",
+      "validationScope": "Latest completed main preview after scientific traceability integration; multilingual follow-up requires its own CI.",
       "previousVerifiedCheckpoint": {
         "latestMainPreview": {
-          "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
-          "ci": 1625,
-          "runId": 49190003555,
+          "revision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
+          "ci": 1633,
+          "runId": 49194055219,
           "passedJobs": 17,
           "requiredJobs": 17,
           "node24": {
-            "passed": 792,
+            "passed": 793,
             "failed": 0,
             "skipped": 0
           },
           "node22": {
-            "passed": 789,
+            "passed": 790,
             "failed": 0,
             "skipped": 3
           },
-          "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
-          "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+          "toolkitSha256": "23c2695b1b1a186f282b2a350d94afae6f01e6d6eca7834000324e728460f960",
+          "runtimeSha256": "0546ec83a884ef768299b9bb40d786b9f4fbc92123dee007cccce29a0351f2bd",
           "runtime": {
-            "archiveBytes": 13347,
-            "unpackedBytes": 40044,
-            "installedBytes": 40510,
+            "archiveBytes": 13397,
+            "unpackedBytes": 40146,
+            "installedBytes": 40612,
             "packageFiles": 14,
             "installedDependencyCount": 0
           },
           "toolkit": {
-            "archiveBytes": 212102,
-            "unpackedBytes": 831484,
-            "packageFiles": 127
+            "archiveBytes": 214739,
+            "unpackedBytes": 841153,
+            "packageFiles": 128
           },
           "installedFileEqualityVerified": true,
           "independentSignatureVerified": false,
@@ -5234,7 +5235,50 @@
         "maintainerAcceptance": "pending",
         "publicationAuthorized": false,
         "phase2Authorized": false,
-        "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
+        "validationScope": "Latest completed main preview at the editorial revision; scientific consolidation candidate requires its own CI.",
+        "previousVerifiedCheckpoint": {
+          "latestMainPreview": {
+            "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
+            "ci": 1625,
+            "runId": 49190003555,
+            "passedJobs": 17,
+            "requiredJobs": 17,
+            "node24": {
+              "passed": 792,
+              "failed": 0,
+              "skipped": 0
+            },
+            "node22": {
+              "passed": 789,
+              "failed": 0,
+              "skipped": 3
+            },
+            "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
+            "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+            "runtime": {
+              "archiveBytes": 13347,
+              "unpackedBytes": 40044,
+              "installedBytes": 40510,
+              "packageFiles": 14,
+              "installedDependencyCount": 0
+            },
+            "toolkit": {
+              "archiveBytes": 212102,
+              "unpackedBytes": 831484,
+              "packageFiles": 127
+            },
+            "installedFileEqualityVerified": true,
+            "independentSignatureVerified": false,
+            "platformDigestEqualityVerified": true
+          },
+          "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+          "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+          "phase1CompletionEstimate": 99,
+          "maintainerAcceptance": "pending",
+          "publicationAuthorized": false,
+          "phase2Authorized": false,
+          "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
+        }
       }
     }
   },
@@ -6281,10 +6325,50 @@
       "migrationReview": "investigation-required",
       "executionAuthorized": false,
       "disposition": "Monitor remaining headroom; do not raise the configured limit without measured justification."
+    },
+    "finalIntegratedVerification": {
+      "revision": "b999f2ba3b0abef5c48a4c123833622d6973b1ed",
+      "tree": "17ff7aa7d5c43df9b72a9bd747697be37f4a203b",
+      "candidateRevision": "22a9d4197c9f9937fd2baa774358e0df7d0e8b02",
+      "sameCandidateTree": true,
+      "ci": 1641,
+      "runId": 49200584066,
+      "recordUrl": "https://github.com/MxSGameJPS/CryptoBridge/pull/3#issuecomment-7685935713",
+      "reviewIdentifiers": 59,
+      "unchangedOriginalEvidenceFiles": 795,
+      "packageSourceChanges": 0,
+      "inventory": {
+        "findings": 9457,
+        "operations": 265,
+        "semanticUncertaintyFiles": 98,
+        "skipped": 0,
+        "lexicalSkipped": 0,
+        "inventoryWarnings": 0,
+        "truncated": false,
+        "configuredFindingLimit": 10000,
+        "remainingFindingBudget": 543,
+        "exitCode": 2,
+        "cbomCoverage": "incomplete or unknown",
+        "migrationReview": "investigation-required",
+        "executionAuthorized": false,
+        "additionalMarker": "scripts/documentation-language-reference.js"
+      },
+      "codexReplay": {
+        "node22": {
+          "passed": 41,
+          "failed": 0
+        },
+        "node24": {
+          "passed": 41,
+          "failed": 0
+        }
+      },
+      "status": "completed-internal-verification",
+      "independentReassessment": "not-performed"
     }
   },
   "documentationLanguages": {
-    "status": "candidate-pending-validation",
+    "status": "internally-validated-and-integrated",
     "canonicalLanguage": "en",
     "interfaceLanguages": [
       "en",
@@ -6312,6 +6396,130 @@
     },
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
-    "phase2Authorized": false
+    "phase2Authorized": false,
+    "integration": {
+      "revision": "b999f2ba3b0abef5c48a4c123833622d6973b1ed",
+      "pullRequest": 3,
+      "branchCi": {
+        "number": 1639,
+        "runId": 49199582339,
+        "passedJobs": 16,
+        "requiredJobs": 16
+      },
+      "pullRequestCi": {
+        "number": 1640,
+        "runId": 49199586623,
+        "passedJobs": 16,
+        "requiredJobs": 16
+      },
+      "mainCi": {
+        "number": 1641,
+        "runId": 49200584066,
+        "passedJobs": 17,
+        "requiredJobs": 17
+      },
+      "chromiumJob": 151356958676,
+      "firefoxJob": 151356958434,
+      "pages": 13,
+      "unsupportedFallback": "passed",
+      "mockedTranslation": "passed",
+      "mockedFailure": "passed",
+      "nativeModelQuality": "not-tested",
+      "webkitLanguageControls": "not-tested"
+    }
+  },
+  "phase1FormalClosure": {
+    "status": "initiated-awaiting-maintainer-acceptance",
+    "scope": "JavaScript ecosystem Research Preview 0.1.0",
+    "maintainer": "Saulo Pavanello",
+    "initiationAuthorized": true,
+    "maintainerAcceptance": "pending",
+    "technicalRecommendation": "favorable-with-documented-limitations",
+    "baselineRevision": "b999f2ba3b0abef5c48a4c123833622d6973b1ed",
+    "baselineTree": "17ff7aa7d5c43df9b72a9bd747697be37f4a203b",
+    "baselineCi": {
+      "number": 1641,
+      "runId": 49200584066,
+      "passedJobs": 17,
+      "requiredJobs": 17
+    },
+    "scientificRecordUrl": "https://github.com/MxSGameJPS/CryptoBridge/pull/3#issuecomment-7685935713",
+    "externalVerdicts": [
+      {
+        "reviewer": "OpenAI Codex",
+        "revision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+        "verdict": "technical-approval-research-preview"
+      },
+      {
+        "reviewer": "Claude",
+        "revision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+        "verdict": "technical-approval-research-preview"
+      }
+    ],
+    "residualDecisions": [
+      {
+        "id": "L01",
+        "area": "Discovery and policy",
+        "limit": "Bounded static analysis, lexical noise, unsupported dynamic acquisitions, incomplete inventory, false positives and negatives. Exit 0 is not security approval.",
+        "disposition": "Retain conservative unknowns; supervised review and targeted follow-up. Monitor 543 finding slots without raising limits arbitrarily.",
+        "maintainerDecision": "pending"
+      },
+      {
+        "id": "L02",
+        "area": "CBOM",
+        "limit": "External converters may lose evidence or introduce unsupported defaults; native schema and reference validation are not universal inventory completeness.",
+        "disposition": "Use native JSON/XML exports, preserve unknown coverage and compare evidence before relying on converted artifacts.",
+        "maintainerDecision": "pending"
+      },
+      {
+        "id": "L03",
+        "area": "Runtime and Bridge",
+        "limit": "Trusted providers, native capability dependence and non-atomic filesystem boundaries; no protocol, key custody or production assurance.",
+        "disposition": "Use supported native contracts and reviewed snapshots; require independent security review for production use.",
+        "maintainerDecision": "pending"
+      },
+      {
+        "id": "L04",
+        "area": "Migration and MCP",
+        "limit": "Digest-bound records do not authenticate reviewers; migration never authorizes execution; local MCP grants are not a general sandbox.",
+        "disposition": "Require human authorization, evidence review and workspace isolation; no automatic replacement or remote MCP expansion.",
+        "maintainerDecision": "pending"
+      },
+      {
+        "id": "L05",
+        "area": "Performance and resources",
+        "limit": "No speedup claim; R4 measurements did not establish improvement. Runtime and scanner budgets are finite.",
+        "disposition": "Retain existing limits and continue measurement; no performance or universal platform guarantee.",
+        "maintainerDecision": "pending"
+      },
+      {
+        "id": "L06",
+        "area": "Evaluation and provenance",
+        "limit": "AI opinions apply only to assessed revisions; no professional human audit, certification or independently verified package signature.",
+        "disposition": "Research Preview only; retain all original findings and pursue separate specialist review and provenance validation.",
+        "maintainerDecision": "pending"
+      },
+      {
+        "id": "L07",
+        "area": "Documentation languages",
+        "limit": "The browser-local model is not linguistically validated and generic pt is not guaranteed pt-BR; unsupported browsers receive localized navigation, title and summary.",
+        "disposition": "English remains canonical for technical decisions; human-reviewed full translations remain a future improvement.",
+        "maintainerDecision": "pending"
+      }
+    ],
+    "closureConditions": [
+      "Explicit maintainer acceptance of listed residual limitations",
+      "Validate and integrate closure documentation through protected main",
+      "Preserve exact revision and validation evidence"
+    ],
+    "publicationAuthorized": false,
+    "phase2Authorized": false,
+    "publicationPrerequisites": [
+      "Formal Phase 1 acceptance",
+      "Launch page",
+      "Private package preparation and candidate validation",
+      "Separate release-specific maintainer authorization"
+    ],
+    "professionalHumanAuditCompleted": false
   }
 }

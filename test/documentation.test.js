@@ -385,9 +385,11 @@ test('scientific consolidation preserves all 59 finding identities and evidence 
   assert.equal(record.integration.mainCi.number, 1636);
   assert.equal(record.integration.mainCi.passedJobs, record.integration.mainCi.requiredJobs);
   assert.ok(report.currentVerifiedCheckpoint.latestMainPreview.ci >= record.integration.mainCi.number);
-  const prior = report.currentVerifiedCheckpoint.previousVerifiedCheckpoint;
-  assert.equal(prior.latestMainPreview.ci, 1633);
-  assert.equal(prior.previousVerifiedCheckpoint.latestMainPreview.ci, 1625);
+  const checkpoints = [];
+  for (let entry = report.currentVerifiedCheckpoint; entry; entry = entry.previousVerifiedCheckpoint) {
+    checkpoints.push(entry.latestMainPreview.ci);
+  }
+  assert.deepEqual(checkpoints.slice(-3), [1636, 1633, 1625]);
   const inventory = record.selfInventoryFollowup;
   assert.equal(inventory.configuredFindingLimit - inventory.findings, inventory.remainingFindingBudget);
   assert.equal(inventory.truncated, false);
@@ -407,4 +409,28 @@ test('all guides load only the local documentation language controller', async (
   const controller = await readFile(resolve(doc, 'language.js'), 'utf8');
   assert.doesNotMatch(controller, /\bfetch\s*\(|XMLHttpRequest|\.innerHTML\s*=/);
   assert.match(source.get('contributing.html'), /Automatic translation is not a reviewed technical edition/);
+});
+
+test('formal closure keeps validated baseline and maintainer decisions separate from publication', async () => {
+  const report = JSON.parse(await readFile(resolve(root, 'reviews', 'phase-1-dispositions.json'), 'utf8'));
+  const closure = report.phase1FormalClosure;
+  const verification = report.scientificConsolidation.finalIntegratedVerification;
+  const baseline = report.currentVerifiedCheckpoint.latestMainPreview;
+  assert.equal(closure.baselineRevision, verification.revision);
+  assert.equal(closure.baselineRevision, baseline.revision);
+  assert.equal(closure.baselineTree, verification.tree);
+  assert.equal(closure.baselineCi.passedJobs, closure.baselineCi.requiredJobs);
+  assert.equal(closure.baselineCi.runId, baseline.runId);
+  assert.equal(closure.status, 'initiated-awaiting-maintainer-acceptance');
+  assert.equal(closure.maintainerAcceptance, 'pending');
+  assert.deepEqual(closure.residualDecisions.map(item => item.id), ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07']);
+  assert.ok(closure.residualDecisions.every(item => item.maintainerDecision === 'pending'));
+  assert.equal(closure.publicationAuthorized, false);
+  assert.equal(closure.phase2Authorized, false);
+  assert.equal(closure.professionalHumanAuditCompleted, false);
+  assert.equal(verification.inventory.configuredFindingLimit - verification.inventory.findings, verification.inventory.remainingFindingBudget);
+  assert.equal(verification.inventory.executionAuthorized, false);
+  assert.ok(source.get('external-evaluations.html').includes('id="formal-closure"'));
+  assert.ok(source.get('external-evaluations.html').includes(closure.scientificRecordUrl));
+  assert.equal(report.documentationLanguages.translationQualityValidated, false);
 });
