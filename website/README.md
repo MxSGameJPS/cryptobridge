@@ -33,3 +33,7 @@ The website is an export of HTML, CSS and JavaScript, not a server application. 
 After CI passes on the candidate revision, build a preview and check all three locale routes, the 13 documentation pages, search, deep links, mobile layout, developer console and deployment response headers. Verify that no server functions are deployed. Keep noindex until a separate production release decision. Do not create paid resources or change deployment protection without authorization. A future browser-only Playground must preserve these boundaries; any server component requires a separate threat model and approval.
 
 Official hosting references: [Vercel monorepos FAQ](https://vercel.com/docs/monorepos/monorepo-faq), [Next.js static exports](https://nextjs.org/docs/app/guides/static-exports).
+
+## Playground design checkpoint
+
+The proposed threat model is maintained in the canonical [security guide](../doc/security.html#playground), not duplicated here. Website #9 and #10 succeeded; general CI #1661 and #1662 failed the roadmap length budget after the portal checkpoint was added. This candidate preserves that budget and the historical roadmap body and records the new design in the security guide. New CI is required. The Playground is not yet implemented. Production remains unapproved.
