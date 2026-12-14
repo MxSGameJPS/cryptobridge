@@ -29,6 +29,7 @@ export const ui = {
   search: ['Search documentation', 'Buscar na documentação', 'Buscar en documentación'],
   placeholder: ['e.g. Ed25519, CBOM', 'Ex.: Ed25519, CBOM', 'Ej.: Ed25519, CBOM'],
   hint: ['Searches canonical English and existing Portuguese/Spanish text. Runs in your browser.', 'Busca no inglês canônico e nos textos existentes em português/espanhol. Executada no navegador.', 'Busca en inglés canónico y los textos existentes en portugués/español. Se ejecuta en el navegador.'],
+  resultCount: ['Sections found:', 'Seções encontradas:', 'Secciones encontradas:'],
   noResults: ['No matching sections.', 'Nenhuma seção encontrada.', 'No se encontraron secciones.'],
   unavailable: ['Search could not load. Use the navigation.', 'Não foi possível carregar a busca. Use a navegação.', 'No se pudo cargar la búsqueda. Usa la navegación.'],
   loading: ['Loading local index…', 'Carregando índice local…', 'Cargando índice local…'],

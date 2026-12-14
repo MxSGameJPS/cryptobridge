@@ -45,12 +45,12 @@ export default function Landing({ locale }) {
         <a className={styles.brand} href={languages.find(item => item[0] === locale)[1]}><Brand/></a>
         <nav className={styles.nav} aria-label={t.navLabel}>{t.nav.map((label, i) => <a key={ids[i]} href={'#' + ids[i]}>{label}</a>)}<a href={docs()} className={styles.docsNav}>{t.documentation}</a></nav>
         <div className={styles.navEnd}>
-          <nav className={styles.languages} aria-label={t.language}>{languages.map(([key, path, label, name]) => <a key={key} href={path} hrefLang={key} lang={key} title={name} aria-label={name} aria-current={locale === key ? 'page' : undefined}>{label}</a>)}</nav>
+          <nav className={styles.languages} aria-label={t.language}>{languages.map(([key, path, label, name]) => <a key={key} href={path} hrefLang={key === 'pt-br' ? 'pt-BR' : key} lang={key === 'pt-br' ? 'pt-BR' : key} title={name} aria-label={name} aria-current={locale === key ? 'page' : undefined}>{label}</a>)}</nav>
           <a className={styles.github} href={repo}>GitHub ↗</a>
         </div>
       </div>
     </header>
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <div className={styles.main}>
         <section className={styles.hero}>
           <div className={styles.heroCopy}><div className={styles.issue}><span>{t.eyebrow}</span><span>{t.status}</span></div>

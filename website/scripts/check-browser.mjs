@@ -108,6 +108,19 @@ try {
       assert.equal(await page.locator('html').getAttribute('translate'), 'no');
       assert.equal(await page.locator('meta[name="google"]').getAttribute('content'), 'notranslate');
       assert.equal(await page.locator('h1').innerText(), copy[locale].title);
+      assert.equal(await page.locator('h1').count(), 1);
+      assert.equal(await page.locator('main').count(), 1);
+      assert.equal(await page.locator('main').getAttribute('tabindex'), '-1');
+      const robots = (await page.locator('meta[name="robots"]').getAttribute('content')).split(',').map(value => value.trim());
+      assert.ok(robots.includes('noindex') && robots.includes('nofollow'));
+      assert.equal(await page.locator('a[hreflang="pt-BR"]').count(), 1);
+      assert.equal(await page.locator('nav a[aria-current="page"]').count(), 1);
+      const skip = page.locator('a[href="#main"]').first();
+      await skip.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement?.id === 'main' && location.hash === '#main');
+      assert.equal(await page.locator('label[for="playground-suite"]').count(), 1);
+      assert.equal(await page.locator('#demo [role="group"]').count(), 1);
       await page.screenshot({ path: evidenceDir + '/' + locale + '-' + width + '.png', fullPage: true });
       const tab = page.getByRole('button', { name: copy[locale].demoTabs[1], exact: true });
       await tab.click();
@@ -117,6 +130,9 @@ try {
       assert.ok((await page.locator('#demo').innerText()).includes('CycloneDX'));
       await page.getByRole('button', { name: copy[locale].demoTabs[3], exact: true }).click();
       assert.ok((await page.locator('#demo').innerText()).includes('approvalRequired'));
+      const codeLabel = await page.locator('#demo pre').first().getAttribute('aria-labelledby');
+      assert.ok(codeLabel);
+      assert.ok(await page.evaluate(id => Boolean(document.getElementById(id)?.textContent.trim()), codeLabel));
       if (engine === 'chromium') {
         await page.locator('#demo').getByRole('button', { name: copy[locale].copy, exact: true }).first().click();
         await page.waitForFunction(label => [...document.querySelectorAll('[role="status"]')].some(node => node.textContent === label), copy[locale].copied);
@@ -205,10 +221,16 @@ try {
     await page.waitForURL('**/docs/index.html?lang=pt');
     await page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Documentação');
     assert.equal(await page.locator('.language-control button[data-language="pt"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('main').getAttribute('tabindex'), '-1');
+    const skip = page.locator('a[href="#main"]').first();
+    await skip.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.id === 'main' && location.hash === '#main');
     await page.screenshot({ path: evidenceDir + '/docs-' + width + '.png', fullPage: true });
     await page.locator('#docs-search').fill('Ed25519');
     await page.locator('#search-results a').first().waitFor({ state: 'visible' });
     assert.ok(await page.locator('#search-results a').count());
+    assert.match(await page.locator('#search-status').innerText(), /^Seções encontradas: \d+$/);
     const href = await page.locator('#search-results a').first().getAttribute('href');
     assert.ok(href.includes('?lang=pt#'));
     await page.locator('#search-results a').first().click();

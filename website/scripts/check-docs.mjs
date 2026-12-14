@@ -18,7 +18,7 @@ for (const page of pages) {
   const raw = await readFile(new URL(page + '.html',source),'utf8');
   const built = await readFile(new URL(page + '.html',output),'utf8');
   const body = raw.match(/<main\s+id="main">([\s\S]*?)<\/main>/i)[1];
-  const actual = built.match(/<main\s+id="main">([\s\S]*?)<\/main>/i)[1];
+  const actual = built.match(/<main\s+id="main" tabindex="-1">([\s\S]*?)<\/main>/i)[1];
   const extracted = actual.slice(actual.indexOf('</div>')+6,actual.indexOf('<div class="page-links"'))
     .replace(/ id="portal-heading-\d+"/g,'')
     .replace(/<div class="table-scroll" tabindex="0" role="region" aria-label="Table">(<table\b[\s\S]*?<\/table>)<\/div>/gi,'$1');
@@ -28,6 +28,8 @@ for (const page of pages) {
   assert.ok(built.includes('aria-current="page"'));
   assert.ok(built.includes('href="' + page + '.html" aria-current="page"'));
   assert.ok(built.includes('id="docs-search"'));
+  assert.ok(built.includes('<meta name="robots" content="noindex,nofollow">'));
+  assert.ok(built.includes('<main id="main" tabindex="-1">'));
   assert.ok(built.includes('class="toc"'));
   html.set(page,built);
   original.set(page,body);

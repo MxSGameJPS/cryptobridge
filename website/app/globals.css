@@ -5,7 +5,7 @@ body { margin: 0; min-width: 280px; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-a:focus-visible, button:focus-visible, summary:focus-visible, pre:focus-visible { outline: 3px solid #c57935; outline-offset: 4px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, pre:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid #c57935; outline-offset: 4px; }
 ::selection { background: #d7e5e8; color: #182b39; }
 pre, code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

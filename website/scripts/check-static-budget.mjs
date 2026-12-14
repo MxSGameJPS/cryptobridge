@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { resolve, relative, extname } from 'node:path';
+
+const root = resolve('out');
+const files = [];
+async function walk(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) await walk(path);
+    else {
+      assert.ok(entry.isFile(), 'Unexpected non-file export: ' + path);
+      const bytes = await readFile(path);
+      files.push({ path: relative(root, path).replaceAll('\\', '/'), bytes: bytes.length });
+    }
+  }
+}
+await walk(root);
+const totalBytes = files.reduce((sum, file) => sum + file.bytes, 0);
+const byExtension = {};
+for (const file of files) {
+  const ext = extname(file.path) || '(none)';
+  byExtension[ext] = (byExtension[ext] || 0) + file.bytes;
+}
+const worker = await readFile(resolve(root, 'playground/worker.mjs'));
+const record = JSON.parse(await readFile(resolve(root, 'playground/build-record.json'), 'utf8'));
+assert.equal(worker.length, record.workerBytes);
+assert.equal(createHash('sha256').update(worker).digest('hex'), record.workerSha256);
+assert.ok(worker.length <= 24 * 1024, 'Worker exceeds 24 KiB');
+assert.ok(!files.some(file => file.path.includes('__diagnostic-worker') || file.path.startsWith('__test__/')), 'CI-only diagnostics must not be exported');
+const report = { fileCount: files.length, totalBytes, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
+await mkdir('browser-evidence', { recursive: true });
+await writeFile('browser-evidence/static-size.json', JSON.stringify(report, null, 2) + '\n');
+console.log('Static export inventory:', JSON.stringify(report));

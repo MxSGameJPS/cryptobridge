@@ -63,7 +63,7 @@ async function search() {
     const index = await indexPromise;
     if (current !== request) return;
     const matches = findSections(index, query);
-    status.textContent = matches.length ? '' : t('noResults');
+    status.textContent = matches.length ? t('resultCount') + ' ' + matches.length : t('noResults');
     for (const entry of matches) {
       const li = document.createElement('li');
       const link = document.createElement('a');

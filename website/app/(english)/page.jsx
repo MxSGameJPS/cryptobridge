@@ -6,7 +6,7 @@ export const metadata = {
   other: { google: 'notranslate' },
   icons: { icon: '/icon.svg' },
   description: copy.en.description,
-  robots: { index: false, follow: true }
+  robots: { index: false, follow: false }
 };
 
 export default function Page() {

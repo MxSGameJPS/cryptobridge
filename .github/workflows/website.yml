@@ -55,6 +55,8 @@ jobs:
           }
           console.log('Three static locale routes and 13 documentation pages: PASS');
           JS
+      - name: Record static export size and integrity
+        run: node scripts/check-static-budget.mjs
       - name: Install isolated Chromium reference
         shell: bash
         run: |
