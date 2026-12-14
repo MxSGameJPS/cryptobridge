@@ -1,0 +1,10 @@
+.shell { display: grid; gap: 18px; padding: 24px; border: 1px solid #243a4a; border-radius: 18px; background: #0d1622; }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.steps button { padding: 12px 15px; border: 1px solid #31485b; border-radius: 8px; background: #111f2d; color: #a9bacb; font-weight: 600; font-size: 13px; }
+.steps button[aria-pressed=true] { background: #19473f; border-color: #60c7af; color: #e2fff7; }
+.panel { display: grid; gap: 14px; }
+.panel p { margin: 0; color: #b2c3d2; line-height: 1.7; }
+.reproduce { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; }
+.reproduce h3 { font-size: 17px; margin: 0; }
+.reproduce a { color: #7ce9cd; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 550px) { .shell { padding: 14px; } .steps button { flex: 1 1 42%; text-align: left; } }
