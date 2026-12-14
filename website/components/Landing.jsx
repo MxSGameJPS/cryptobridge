@@ -2,6 +2,7 @@ import { copy } from '../content/copy.js';
 import { release, repo, capture, signatureExample } from '../content/evidence.js';
 import CodeBlock from './CodeBlock.jsx';
 import DemoPanel from './DemoPanel.jsx';
+import Playground from './Playground.jsx';
 import styles from './Landing.module.css';
 
 const ids = ['architecture', 'demo', 'evidence', 'roadmap'];
@@ -67,8 +68,9 @@ export default function Landing({ locale }) {
           </div>
         </section>
       </div>
-      <section id="demo" className={styles.darkSection}><div className={styles.main}><SectionHead kicker={t.demoKicker} title={t.demoTitle} description={t.demoIntro}/><DemoPanel t={t}/></div></section>
+      <section id="demo" className={styles.darkSection}><div className={styles.main}><SectionHead kicker={t.demoKicker} title={t.demoTitle} description={t.demoIntro}/><DemoPanel t={t}/><a className={styles.secondary} href="#playground">CryptoBridge Playground ↗</a></div></section>
       <div className={styles.main}>
+        <Playground locale={locale}/>
         <section className={styles.docsEntry} aria-labelledby="docs-entry-title"><div><p className={styles.kicker}>{t.docsKicker}</p><h2 id="docs-entry-title">{t.docsTitle}</h2><p>{t.docsIntro}</p><a className={styles.primary} href={docs()}>{t.documentation} ↗</a></div><div className={styles.docsLinks}>{t.docsLinks.map(([name,label,description]) => <a key={name} href={docs(name)}><strong>{label}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div></section>
         <section id="install" className={styles.section}><SectionHead kicker={t.installKicker} title={t.installTitle} description={t.installIntro}/>
           <div className={styles.packageGrid}>{release.packages.map((p,i) => <article key={p.id} className={styles.package}>

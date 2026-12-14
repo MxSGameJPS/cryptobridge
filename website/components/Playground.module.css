@@ -1,0 +1,10 @@
+.section { padding-block: clamp(36px, 6vw, 75px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kicker { color: var(--accent); font: 12px/1.5 ui-monospace, monospace; text-transform: uppercase; }
+.section h2 { font: 400 clamp(32px, 4vw, 56px)/1.12 Georgia, serif; margin: 15px 0; }
+.section p { color: var(--muted); line-height: 1.7; max-width: 72ch; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 24px; }
+.controls select, .section button { padding: 10px 14px; border: 1px solid var(--line); font: inherit; max-width: 100%; background: var(--paper); color: var(--ink); }
+.section button:not(:disabled) { background: var(--navy); color: white; cursor: pointer; }
+.section button:disabled { opacity: .55; cursor: default; }
+.controls select:focus-visible { outline: 3px solid #c57935; outline-offset: 4px; }
+.section pre { padding: 18px; background: var(--navy); color: white; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; font-size: 12px; line-height: 1.6; }

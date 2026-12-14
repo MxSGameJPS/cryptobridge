@@ -47,6 +47,17 @@ try {
       await page.locator('#demo').getByRole('button', { name: copy[locale].copy, exact: true }).first().click();
       await page.waitForFunction(label => [...document.querySelectorAll('[role="status"]')].some(node => node.textContent === label), copy[locale].copied);
       assert.ok((await page.evaluate(() => navigator.clipboard.readText())).includes('approvalRequired'));
+      await page.locator('#playground-run').click();
+      await page.locator('#playground-status[data-status="passed"]').waitFor({ timeout: 15000 });
+      const signatureResult = JSON.parse(await page.locator('#playground-result').innerText());
+      assert.equal(signatureResult.original, true);
+      assert.equal(signatureResult.tampered, false);
+      assert.equal(signatureResult.wrongKey, false);
+      assert.equal(signatureResult.nonExtractable, true);
+      await page.locator('#playground-suite').selectOption('ecdsa-p256-sha256');
+      await page.locator('#playground-run').click();
+      await page.locator('#playground-status[data-status="passed"]').waitFor({ timeout: 15000 });
+      assert.equal(JSON.parse(await page.locator('#playground-result').innerText()).suite, 'ecdsa-p256-sha256');
       for (const details of await page.locator('#evidence details summary').all()) await details.click();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), locale + ' ' + width + ' overflow');
       assert.deepEqual(errors, [], locale + ' ' + width + ' browser errors');

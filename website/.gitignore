@@ -8,3 +8,5 @@ out/
 browser-evidence/
 
 public/docs/
+
+public/playground/bridge.mjs
