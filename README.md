@@ -73,7 +73,7 @@ Claude Opus 5.5 and OpenAI Codex issued favorable technical opinions on their re
 
 Static analysis can omit operations or require manual investigation. External CBOM conversion is not established as lossless. Migration does not authorize or execute replacements.
 
-The [disposition register](https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json), [third review](https://github.com/MxSGameJPS/CryptoBridge/blob/5a625ccd1341a11fe2834c8159f975869f606c62/reviews/claude-opus-fase1-r3.md), [historical README](https://github.com/MxSGameJPS/CryptoBridge/blob/f7b8938ac871d73217bc0e67dfe0c9da0bc4325a/README.md) and [pre-editorial README](https://github.com/MxSGameJPS/CryptoBridge/blob/9f0231c0fe0e75979de4b908fdab60aa3c53a0a7/README.md) preserve the development record.
+The [phase-1-dispositions.json](https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json), [third review](https://github.com/MxSGameJPS/CryptoBridge/blob/5a625ccd1341a11fe2834c8159f975869f606c62/reviews/claude-opus-fase1-r3.md), [historical README](https://github.com/MxSGameJPS/CryptoBridge/blob/f7b8938ac871d73217bc0e67dfe0c9da0bc4325a/README.md) and [pre-editorial README](https://github.com/MxSGameJPS/CryptoBridge/blob/9f0231c0fe0e75979de4b908fdab60aa3c53a0a7/README.md) preserve the development record.
 
 ## Governance
 

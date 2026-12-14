@@ -5595,5 +5595,59 @@
       "independentReassessment": "not-performed",
       "maintainerAcceptance": "pending"
     }
+  },
+  "editorialReview": {
+    "baseRevision": "9f0231c0fe0e75979de4b908fdab60aa3c53a0a7",
+    "scope": "README, HTML documentation, maintainer attribution, package source structure and repository hygiene",
+    "sourceFilesInspectedStructurally": 105,
+    "commentMarkerLines": 12,
+    "commentBlocks": 4,
+    "limitations": "Structural extraction of function declarations, comment markers and obvious debug markers in packages; selected helpers reviewed in detail. Not a manual semantic review of every line, proof of no dead code or professional audit. No package source changes. Keep test and tests paths for replay compatibility.",
+    "branchDispositions": [
+      {
+        "name": "docs/mcp-assisted-setup",
+        "tip": "1b26b4435c57e6a3058d10e2d48e5948a9f6dfbc",
+        "exclusiveCommits": 1,
+        "disposition": "retain; all 11 changed paths exist on main with later content, exact equivalence not established"
+      },
+      {
+        "name": "fix/discovery-entry-budget",
+        "tip": "0645f3e8ac22089e66b2ec0ed8a9beb16c4ae109",
+        "exclusiveCommits": 5,
+        "disposition": "retain; five changed paths differ, no blanket merge or deletion"
+      },
+      {
+        "name": "fix/lexical-evidence-correlation",
+        "tip": "725d1c1b60e480062f4af5baa4d7d1eda31f3e11",
+        "exclusiveCommits": 25,
+        "disposition": "retain; one of 13 changed paths identical, others evolved"
+      },
+      {
+        "name": "review/codex-astra",
+        "tip": "a8dd59e0e3920ea22c2499b3fcbc7a2abd46503d",
+        "exclusiveCommits": 1,
+        "disposition": "retain pending archive decision; all 19 changed blobs identical to main"
+      },
+      {
+        "name": "test/r4-performance-reconciliation",
+        "tip": "2f2af733d2ec506b4f99c0e3ec08da9f5259d8db",
+        "exclusiveCommits": 1,
+        "disposition": "retain as rejected performance experiment; two source/test paths not present in main"
+      }
+    ],
+    "initialFailedValidation": {
+      "revision": "575cbab5097e1a9ab492840b752d1e0424e7285a",
+      "ci": 1630,
+      "runId": 49192590043,
+      "passedJobs": 9,
+      "failedJobs": 6,
+      "skippedJobs": 2,
+      "reason": "README label for research-only disposition register changed; URL unchanged. Restore exact label without weakening assertion."
+    },
+    "repositoryAdministration": "Branch deletion and protection require owner-side access; not executed by the available connector.",
+    "launchPage": "After formal Phase 1 acceptance and before npm preparation",
+    "acceptance": "candidate-pending-ci",
+    "publicationAuthorized": false,
+    "phase2Authorized": false
   }
 }

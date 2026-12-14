@@ -23,6 +23,7 @@ test('documentation pages have semantic landmarks and shared navigation', () => 
     assert.match(html, /<main\b[^>]*\bid="main"/i, name);
     assert.equal([...html.matchAll(/<h1\b/gi)].length, 1, name);
     assert.match(html, /<footer\b/i, name);
+    assert.match(html, /<footer>[^<]*Saulo Pavanello[^<]*Founder and maintainer/i, name);
     assert.match(html, /lang="pt-BR"/i, name);
     const nav = html.match(/<nav\s+aria-label="Documentation">([\s\S]*?)<\/nav>/i);
     assert.ok(nav, name);
@@ -353,4 +354,16 @@ test('R5-05 distinguishes current verified preview from historical evidence', as
   assert.ok(evaluations.includes('59'));
   assert.match(evaluations, /not a professional human security audit/);
   assert.match(evaluations, /could not be authenticated/);
+});
+
+
+test('README presents every HTML guide and accurately identifies the research preview', async () => {
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  for (const page of pages) assert.ok(readme.includes('(doc/' + page + ')'), page);
+  assert.match(readme, /Founder and maintainer/);
+  assert.match(readme, /packages remain private and unpublished/i);
+  assert.match(readme, /No professional human security audit or certification/);
+  for (const technology of ['JavaScript', 'TypeScript', 'Node.js', 'Web Crypto', 'CycloneDX', 'MCP']) {
+    assert.ok(readme.includes(technology), technology);
+  }
 });
