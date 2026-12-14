@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import styles from './Playground.module.css';
+import { createPlaygroundController } from '../lib/playground-controller.mjs';
 
 const content = {
   en: { title: 'Digital signature laboratory', intro: 'Run CryptoBridge with synthetic messages in a dedicated browser worker. No private key or message is uploaded. Experimental, not a security assessment.', suite: 'Signature suite', run: 'Run experiment', cancel: 'Cancel', download: 'Export result (JSON)', status: { idle: 'Ready', running: 'Running', passed: 'Expected outcomes confirmed', failed: 'Unexpected verification outcome', unavailable: 'Unavailable in this browser', unknown: 'Operation failed or is inconclusive', timeout: 'Time limit reached', cancelled: 'Cancelled', 'invalid-request': 'Invalid request' } },
@@ -13,36 +14,23 @@ export default function Playground({ locale }) {
   const t = content[locale];
   const [suite, setSuite] = useState('ed25519');
   const [result, setResult] = useState({ status: 'idle' });
-  const active = useRef(null);
-  function dispose() {
-    const run = active.current;
-    if (!run) return;
-    active.current = null;
-    clearTimeout(run.timer);
-    run.worker.terminate();
-  }
-  useEffect(() => () => dispose(), []);
+  const controller = useRef(null);
+  useEffect(() => {
+    const runner = createPlaygroundController({
+      createWorker: () => new Worker('/playground/worker.mjs', { type: 'module' }),
+      onResult: setResult
+    });
+    controller.current = runner;
+    const onPageHide = () => runner.cancel();
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      runner.dispose();
+      controller.current = null;
+    };
+  }, []);
   function start() {
-    if (active.current) return;
-    setResult({ status: 'running' });
-    try {
-      const worker = new Worker('/playground/worker.mjs', { type: 'module' });
-      const run = { worker, timer: null };
-      active.current = run;
-      function finish(value) {
-        if (active.current !== run) return;
-        dispose();
-        setResult(value);
-      }
-      worker.onmessage = event => finish(event.data);
-      worker.onerror = event => { event.preventDefault(); finish({ status: 'unknown' }); };
-      worker.onmessageerror = () => finish({ status: 'unknown' });
-      run.timer = setTimeout(() => finish({ status: 'timeout' }), 10000);
-      worker.postMessage({ experiment: 'signature', suite });
-    } catch {
-      dispose();
-      setResult({ status: 'unknown' });
-    }
+    controller.current?.start(suite);
   }
   function download() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2) + '\n'], { type: 'application/json' }));
@@ -64,7 +52,7 @@ export default function Playground({ locale }) {
         <option value="ecdsa-p256-sha256">ECDSA P-256 / SHA-256</option>
       </select>
       <button id="playground-run" onClick={start} disabled={running}>{t.run}</button>
-      <button id="playground-cancel" disabled={!running} onClick={() => { dispose(); setResult({ status: 'cancelled' }); }}>{t.cancel}</button>
+      <button id="playground-cancel" disabled={!running} onClick={() => controller.current?.cancel()}>{t.cancel}</button>
     </div>
     <p id="playground-status" role="status" data-status={result.status}>{t.status[result.status] ?? t.status.unknown}</p>
     {result.revision && <><pre id="playground-result" tabIndex={0}>{JSON.stringify(result, null, 2)}</pre><button id="playground-download" onClick={download}>{t.download}</button></>}
