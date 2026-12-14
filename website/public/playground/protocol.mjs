@@ -15,7 +15,20 @@ const resultFields = ['status', 'revision', 'suite', 'provider', 'fixture', 'ori
 const booleanFields = ['original', 'tampered', 'wrongKey', 'nonExtractable'];
 const failureStatuses = ['invalid-request', 'unavailable', 'unknown'];
 
+const stages = Object.freeze(['context', 'bridge', 'generate', 'generate-other', 'sign', 'export', 'import', 'verify-original', 'verify-altered', 'verify-wrong-key']);
+const errorCodes = Object.freeze(['Error', 'TypeError', 'NotSupportedError', 'OperationError', 'DataError', 'InvalidAccessError', 'SyntaxError', 'InvalidStateError', 'AbortError', 'SecurityError', 'OtherError', 'WebCryptoUnavailable']);
+
+export function operationFailure(stage, error) {
+  const code = errorCodes.includes(error) ? error : 'OtherError';
+  return { status: code === 'NotSupportedError' || code === 'WebCryptoUnavailable' ? 'unavailable' : 'unknown', stage: stages.includes(stage) ? stage : 'bridge', error: code };
+}
+
 export function validateResult(value, suite) {
+  if (hasFields(value, ['status', 'stage', 'error']) &&
+      ['unknown', 'unavailable'].includes(value.status) && stages.includes(value.stage) && errorCodes.includes(value.error)) {
+    const diagnostic = operationFailure(value.stage, value.error);
+    return diagnostic.status === value.status ? diagnostic : { status: 'unknown' };
+  }
   if (hasFields(value, ['status']) && failureStatuses.includes(value.status)) return { status: value.status };
   if (!suites.includes(suite) || !hasFields(value, resultFields) ||
       value.suite !== suite || value.revision !== revision || value.provider !== 'web-crypto' ||

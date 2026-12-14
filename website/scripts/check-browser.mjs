@@ -23,6 +23,11 @@ const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     serverRequests.push({ pathname, method: req.method });
+    if (pathname === '/playground/__diagnostic-worker.mjs') {
+      const data = await readFile(resolve(root, 'playground/worker.mjs'));
+      res.writeHead(200, { ...commonHeaders, 'Content-Type': types['.mjs'] }).end(data);
+      return;
+    }
     if (pathname === '/__test__/network-worker.mjs') {
       res.writeHead(200, { ...commonHeaders, ...workerHeaders, 'Content-Type': types['.mjs'] });
       res.end("self.onmessage = async () => { let blocked = false; let evalBlocked = false; try { await fetch('/__test__/blocked'); } catch { blocked = true; } try { new Function('return 1')(); } catch { evalBlocked = true; } self.postMessage({ blocked, evalBlocked }); };");
@@ -36,6 +41,56 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
 const origin = 'http://127.0.0.1:' + server.address().port;
+async function diagnose(page) {
+  return page.evaluate(async () => {
+    const summarize = value => ({ status: value?.status ?? 'unknown', stage: value?.stage ?? null, error: value?.error ?? null });
+    function runWorker(path, request) {
+      return new Promise(resolve => {
+        let worker;
+        let timer;
+        function finish(value) {
+          clearTimeout(timer);
+          worker?.terminate();
+          resolve(value);
+        }
+        try {
+          worker = new Worker(path, { type: 'module' });
+          timer = setTimeout(() => finish({ status: 'timeout' }), 11000);
+          worker.onmessage = event => finish(summarize(event.data));
+          worker.onerror = event => { event.preventDefault(); finish({ status: 'worker-error', error: String(event.message ?? '').slice(0, 240) }); };
+          worker.onmessageerror = () => finish({ status: 'message-error' });
+          worker.postMessage(request);
+        } catch (error) {
+          finish({ status: 'construction-error', error: String(error.name).slice(0, 80) });
+        }
+      });
+    }
+    async function runWindow(request) {
+      let timer;
+      try {
+        return await Promise.race([
+          import('/playground/experiment.mjs').then(module => module.runExperiment(request)).then(summarize),
+          new Promise(resolve => { timer = setTimeout(() => resolve({ status: 'timeout' }), 11000); })
+        ]);
+      } catch (error) {
+        return { status: 'window-error', error: String(error.name).slice(0, 80) };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    const results = [];
+    for (const suite of ['ed25519', 'ecdsa-p256-sha256']) {
+      const request = { experiment: 'signature', suite };
+      const [protectedWorker, diagnosticWorker, windowReference] = await Promise.all([
+        runWorker('/playground/worker.mjs', request),
+        runWorker('/playground/__diagnostic-worker.mjs', request),
+        runWindow(request)
+      ]);
+      results.push({ suite, protectedWorker, diagnosticWorker, windowReference });
+    }
+    return { secureContext: isSecureContext, subtle: Boolean(globalThis.crypto?.subtle), results };
+  });
+}
 let browser;
 try {
   browser = await browserType.launch({ headless: true });
@@ -75,7 +130,30 @@ try {
       for (const suite of ['ed25519', 'ecdsa-p256-sha256']) {
         await page.locator('#playground-suite').selectOption(suite);
         await page.locator('#playground-run').click();
-        await page.locator('#playground-status[data-status="passed"]').waitFor({ timeout: 15000 });
+        const status = page.locator('#playground-status');
+        let terminal;
+        try {
+          await page.waitForFunction(() => {
+            const state = document.querySelector('#playground-status')?.dataset.status;
+            return state && !['idle', 'running'].includes(state);
+          }, null, { timeout: 15000 });
+          terminal = await status.getAttribute('data-status');
+        } catch {
+          terminal = await status.getAttribute('data-status');
+        }
+        if (terminal !== 'passed') {
+          context.off('request', observeRequest);
+          const failure = { engine, version: evidence.version, locale, width, suite, terminal,
+            diagnostic: await page.locator('#playground-diagnostic').textContent({ timeout: 500 }).catch(() => null),
+            errors: errors.slice(0, 20).map(message => message.slice(0, 400)),
+            requests: serverRequests.slice(requestStart, requestStart + 50),
+            differential: await diagnose(page) };
+          evidence.failure = failure;
+          await writeFile(evidenceDir + '/failure.json', JSON.stringify(failure, null, 2) + '\n');
+          await page.screenshot({ path: evidenceDir + '/failure.png', fullPage: true });
+          console.error(JSON.stringify(failure));
+          assert.fail(engine + ' ' + suite + ': terminal status ' + terminal);
+        }
         const result = JSON.parse(await page.locator('#playground-result').innerText());
         assert.equal(result.suite, suite);
         assert.equal(result.original, true);
@@ -165,6 +243,10 @@ try {
   await writeFile(evidenceDir + '/report.json', JSON.stringify(evidence, null, 2) + '\n');
   console.log(engine + ' Playground worker CSP: blocked network and dynamic evaluation; local static assets only');
 } finally {
+  if (browser) {
+    await mkdir(evidenceDir, { recursive: true });
+    await writeFile(evidenceDir + '/report.json', JSON.stringify(evidence, null, 2) + '\n');
+  }
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
 }

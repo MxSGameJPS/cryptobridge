@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPlaygroundController, timeoutMs } from '../lib/playground-controller.mjs';
-import { fixtureText, revision, validateResult } from '../public/playground/protocol.mjs';
+import { fixtureText, revision, validateResult, operationFailure } from '../public/playground/protocol.mjs';
 
 const suite = 'ed25519';
 const valid = { status: 'passed', revision, suite, provider: 'web-crypto', fixture: fixtureText, original: true, tampered: false, wrongKey: false, nonExtractable: true, signature: '00'.repeat(64), publicSpki: '00'.repeat(44) };
@@ -109,5 +109,15 @@ test('worker creation and postMessage failures are bounded', () => {
     controller.start(suite);
     assert.deepEqual(states, [{ status: 'running' }, { status: 'unknown' }]);
     assert.equal(controller.cancel(), false);
+  }
+});
+
+test('operation diagnostics preserve only bounded codes and consistent status', () => {
+  const diagnostic = operationFailure('generate', 'NotSupportedError');
+  assert.deepEqual(diagnostic, { status: 'unavailable', stage: 'generate', error: 'NotSupportedError' });
+  assert.deepEqual(validateResult(diagnostic, suite), diagnostic);
+  assert.deepEqual(operationFailure('import', 'arbitrary internal error'), { status: 'unknown', stage: 'import', error: 'OtherError' });
+  for (const invalid of [{ ...diagnostic, stage: 'unexpected' }, { ...diagnostic, error: 'private details' }, { ...diagnostic, status: 'unknown' }, { ...diagnostic, details: 'extra' }]) {
+    assert.deepEqual(validateResult(invalid, suite), { status: 'unknown' });
   }
 });

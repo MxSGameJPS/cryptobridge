@@ -55,6 +55,7 @@ export default function Playground({ locale }) {
       <button id="playground-cancel" disabled={!running} onClick={() => controller.current?.cancel()}>{t.cancel}</button>
     </div>
     <p id="playground-status" role="status" data-status={result.status}>{t.status[result.status] ?? t.status.unknown}</p>
+    {result.stage && <p id="playground-diagnostic"><code>{result.stage}: {result.error}</code></p>}
     {result.revision && <><pre id="playground-result" tabIndex={0}>{JSON.stringify(result, null, 2)}</pre><button id="playground-download" onClick={download}>{t.download}</button></>}
   </section>;
 }
