@@ -10,7 +10,7 @@ const engine = process.argv[3] ?? 'chromium';
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine');
 const browserType = (await import(pathToFileURL(process.argv[2]).href))[engine];
 const evidenceDir = 'browser-evidence/' + engine;
-const evidence = { engine, version: null, cases: [], workerPolicy: null };
+const evidence = { engine, version: null, cases: [], workerPolicy: null, screenshots: engine === 'webkit' ? 'omitted: Playwright 1.56.1 injects inline style for WebKit screenshot synchronization' : 'enabled' };
 const root = resolve('out');
 const deployment = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
 const headerMap = source => Object.fromEntries(deployment.headers.find(rule => rule.source === source).headers.map(({ key, value }) => [key, value]));
@@ -133,6 +133,9 @@ try {
       assert.equal(await page.locator('html').getAttribute('lang'), lang);
       assert.equal(await page.locator('html').getAttribute('translate'), 'no');
       assert.equal(await page.locator('meta[name="google"]').getAttribute('content'), 'notranslate');
+      const landingPolicy = await page.locator('meta[data-cb-csp="1"]').getAttribute('content');
+      assert.match(landingPolicy, /script-src 'self' 'sha256-/);
+      assert.doesNotMatch(landingPolicy, /unsafe-inline|unsafe-eval/);
       assert.equal(await page.locator('h1').innerText(), copy[locale].title);
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.locator('main').count(), 1);
@@ -147,7 +150,7 @@ try {
       await page.waitForFunction(() => document.activeElement?.id === 'main' && location.hash === '#main');
       assert.equal(await page.locator('label[for="playground-suite"]').count(), 1);
       assert.equal(await page.locator('#demo [role="group"]').count(), 1);
-      await page.screenshot({ path: evidenceDir + '/' + locale + '-' + width + '.png', fullPage: true });
+      if (engine !== 'webkit') await page.screenshot({ path: evidenceDir + '/' + locale + '-' + width + '.png', fullPage: true, caret: 'initial' });
       const tab = page.getByRole('button', { name: copy[locale].demoTabs[1], exact: true });
       await tab.click();
       await page.waitForFunction(label => [...document.querySelectorAll('button')].some(button => button.textContent === label && button.getAttribute('aria-pressed') === 'true'), copy[locale].demoTabs[1]);
@@ -192,7 +195,7 @@ try {
             differential: await diagnose(page) };
           evidence.failure = failure;
           await writeFile(evidenceDir + '/failure.json', JSON.stringify(failure, null, 2) + '\n');
-          await page.screenshot({ path: evidenceDir + '/failure.png', fullPage: true });
+          if (engine !== 'webkit') await page.screenshot({ path: evidenceDir + '/failure.png', fullPage: true, caret: 'initial' });
           console.error(JSON.stringify(failure));
           assert.fail(engine + ' ' + suite + ': terminal status ' + terminal);
         }
@@ -252,7 +255,7 @@ try {
     await skip.focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.activeElement?.id === 'main' && location.hash === '#main');
-    await page.screenshot({ path: evidenceDir + '/docs-' + width + '.png', fullPage: true });
+    if (engine !== 'webkit') await page.screenshot({ path: evidenceDir + '/docs-' + width + '.png', fullPage: true, caret: 'initial' });
     await page.locator('#docs-search').fill('Ed25519');
     await page.locator('#search-results a').first().waitFor({ state: 'visible' });
     assert.ok(await page.locator('#search-results a').count());
@@ -293,6 +296,29 @@ try {
   evidence.docsPolicy = { ...docsProbe, pages: docsRecord.pages.length };
   await docsContext.close();
   console.log(engine + ' documentation CSP: 13 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
+  const landingContext = await browser.newContext();
+  const landingPage = await landingContext.newPage();
+  evidence.landingPolicy = [];
+  for (const path of ['/', '/pt-br/', '/es/']) {
+    await landingPage.goto(origin + path, { waitUntil: 'networkidle' });
+    await landingPage.evaluate(() => {
+      const script = document.createElement('script');
+      script.src = '/docs/__test__/policy.js';
+      document.head.append(script);
+    });
+    await landingPage.waitForFunction(() => window.__docsPolicy !== undefined, null, { timeout: 10000 });
+    await landingPage.waitForFunction(() => window.__docsPolicy?.violations?.includes('connect-src'), null, { timeout: 5000 });
+    const result = await landingPage.evaluate(() => window.__docsPolicy);
+    assert.equal(result.inlineBlocked, true);
+    assert.equal(result.evalBlocked, true);
+    assert.equal(result.indexAllowed, true);
+    assert.equal(result.externalBlocked, true);
+    assert.ok(result.violations.some(value => value.startsWith('script-src')));
+    evidence.landingPolicy.push({ path, ...result });
+  }
+  assert.ok(!serverRequests.some(request => request.pathname === '/__test__/docs-blocked'));
+  await landingContext.close();
+  console.log(engine + ' landing CSP: all 3 locale routes block unlisted inline scripts/eval/cross-origin fetch');
   const probeContext = await browser.newContext();
   const probePage = await probeContext.newPage();
   await probePage.goto(origin, { waitUntil: 'networkidle' });
