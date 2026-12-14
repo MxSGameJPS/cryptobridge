@@ -5111,22 +5111,22 @@
   },
   "currentVerifiedCheckpoint": {
     "latestMainPreview": {
-      "revision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
-      "ci": 1622,
-      "runId": 49130027489,
-      "passedJobs": 16,
-      "requiredJobs": 16,
+      "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
+      "ci": 1625,
+      "runId": 49190003555,
+      "passedJobs": 17,
+      "requiredJobs": 17,
       "node24": {
-        "passed": 791,
+        "passed": 792,
         "failed": 0,
         "skipped": 0
       },
       "node22": {
-        "passed": 788,
+        "passed": 789,
         "failed": 0,
         "skipped": 3
       },
-      "toolkitSha256": "c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d",
+      "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
       "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
       "runtime": {
         "archiveBytes": 13347,
@@ -5136,12 +5136,13 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 211281,
-        "unpackedBytes": 828376,
+        "archiveBytes": 212102,
+        "unpackedBytes": 831484,
         "packageFiles": 127
       },
       "installedFileEqualityVerified": true,
-      "independentSignatureVerified": false
+      "independentSignatureVerified": false,
+      "platformDigestEqualityVerified": true
     },
     "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
     "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
@@ -5149,7 +5150,7 @@
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false,
-    "validationScope": "Latest completed main preview before R5-05 and R5-06 residual remediation; new candidate validation pending."
+    "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
   },
   "fifthClaudeReview": {
     "reviewedRevision": "60eedbacee86621a123419b4d1e786feb64d2dcc",
@@ -5524,6 +5525,75 @@
     "correctionToHistoricalEvidence": "autocrlf=true with enforced LF, not an actual CRLF checkout",
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
-    "phase2Authorized": false
+    "phase2Authorized": false,
+    "residualValidation": {
+      "previousVerifiedCheckpoint": {
+        "latestMainPreview": {
+          "revision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+          "ci": 1622,
+          "runId": 49130027489,
+          "passedJobs": 16,
+          "requiredJobs": 16,
+          "node24": {
+            "passed": 791,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 788,
+            "failed": 0,
+            "skipped": 3
+          },
+          "toolkitSha256": "c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d",
+          "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+          "runtime": {
+            "archiveBytes": 13347,
+            "unpackedBytes": 40044,
+            "installedBytes": 40510,
+            "packageFiles": 14,
+            "installedDependencyCount": 0
+          },
+          "toolkit": {
+            "archiveBytes": 211281,
+            "unpackedBytes": 828376,
+            "packageFiles": 127
+          },
+          "installedFileEqualityVerified": true,
+          "independentSignatureVerified": false
+        },
+        "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+        "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+        "phase1CompletionEstimate": 99,
+        "maintainerAcceptance": "pending",
+        "publicationAuthorized": false,
+        "phase2Authorized": false,
+        "validationScope": "Latest completed main preview before R5-05 and R5-06 residual remediation; new candidate validation pending."
+      },
+      "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
+      "branchCi": {
+        "number": 1624,
+        "runId": 49189460025,
+        "passedJobs": 16,
+        "requiredJobs": 16
+      },
+      "mainCi": {
+        "number": 1625,
+        "runId": 49190003555,
+        "passedJobs": 17,
+        "requiredJobs": 17
+      },
+      "findings": [
+        {
+          "id": "R5-05",
+          "status": "internally-validated-home-page"
+        },
+        {
+          "id": "R5-06",
+          "status": "internally-validated-five-platform-builds"
+        }
+      ],
+      "independentReassessment": "not-performed",
+      "maintainerAcceptance": "pending"
+    }
   }
 }

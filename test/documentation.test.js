@@ -342,11 +342,15 @@ test('R5-05 distinguishes current verified preview from historical evidence', as
   assert.deepEqual(report.fifthClaudeReview.findings.filter(item => item.required).map(item => item.id), ['R5-01']);
   for (const page of ['index.html', 'roadmap.html', 'phase-1-readiness.html']) {
     const html = source.get(page);
-    assert.ok(html.includes('research.html#r5-targeted-revalidation'));
+    assert.ok(html.includes('external-evaluations.html'));
     assert.ok(html.includes('/actions/runs/' + current.runId));
     assert.ok(!html.includes('Latest verified private preview: 21453383'));
     assert.ok(!html.includes('<h2>Current reconciliation checkpoint</h2>'));
   }
-  const research = source.get('research.html');
-  for (const value of [current.revision, current.toolkitSha256, current.runtimeSha256]) assert.ok(research.includes(value));
+  const evaluations = source.get('external-evaluations.html');
+  for (const value of [current.revision, current.toolkitSha256, current.runtimeSha256]) assert.ok(evaluations.includes(value));
+  assert.ok(evaluations.includes('/actions/runs/' + current.runId));
+  assert.ok(evaluations.includes('59'));
+  assert.match(evaluations, /not a professional human security audit/);
+  assert.match(evaluations, /could not be authenticated/);
 });
