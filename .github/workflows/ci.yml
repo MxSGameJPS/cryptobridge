@@ -816,7 +816,7 @@ jobs:
             tar -xOf "$archive" "package/$file" | cmp - "$GITHUB_WORKSPACE/$file"
             tar -xOf "$runtime_archive" "package/$file" | cmp - "$GITHUB_WORKSPACE/$file"
           done
-          if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|SECURITY\.md|LICENSE|NOTICE|packages/bridge/index\.(js|d\.ts)|packages/providers/(index|node)\.(js|d\.ts)|doc/(runtime\.html|styles\.css|language\.js))$' "$out/runtime-package-files.txt"; then
+          if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|README\.md|SECURITY\.md|LICENSE|NOTICE|packages/bridge/index\.(js|d\.ts)|packages/providers/(index|node)\.(js|d\.ts)|doc/(runtime\.html|styles\.css|language\.js))$' "$out/runtime-package-files.txt"; then
             echo 'Unexpected files in runtime package'
             exit 1
           fi
