@@ -67,9 +67,11 @@ The independent Node Runtime has zero external npm dependencies. The Toolkit use
 | [Roadmap](doc/roadmap.html) | Development and release gates |
 | [Contributing](doc/contributing.html) | Reproducibility and contribution practices |
 
+All HTML guides provide English, Brazilian Portuguese and Spanish controls. English is canonical; automatic local translation depends on browser support and is not a reviewed edition. See the [language support notes](doc/contributing.html#documentation-languages).
+
 ## Evidence and limitations
 
-Claude Opus 5.5 and OpenAI Codex issued favorable technical opinions on their respective assessed revisions within the JavaScript Research Preview scope. These external AI assessments are not a professional audit. The [evaluation chronology](doc/external-evaluations.html) records 59 historical findings and their progression. The residual documentation and packaging corrections passed [CI #1625](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49190003555), including identical archive digests across five platform builds. The editorial revision passed [CI #1633](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49194055219), 17/17 jobs; see the [consolidation checkpoint](doc/external-evaluations.html#consolidation).
+Claude Opus 5.5 and OpenAI Codex issued favorable technical opinions on their respective assessed revisions within the JavaScript Research Preview scope. These external AI assessments are not a professional audit. The [evaluation chronology](doc/external-evaluations.html) records 59 historical findings and their progression. The residual documentation and packaging corrections passed [CI #1625](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49190003555), including identical archive digests across five platform builds. The editorial revision passed [CI #1633](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49194055219), 17/17 jobs. The consolidation passed [main CI #1636](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49198625768), 17/17 jobs; see the [consolidation checkpoint](doc/external-evaluations.html#consolidation).
 
 Static analysis can omit operations or require manual investigation. External CBOM conversion is not established as lossless. Migration does not authorize or execute replacements.
 

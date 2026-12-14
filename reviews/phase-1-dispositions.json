@@ -5111,22 +5111,22 @@
   },
   "currentVerifiedCheckpoint": {
     "latestMainPreview": {
-      "revision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
-      "ci": 1633,
-      "runId": 49194055219,
+      "revision": "d312f9917873d661fc27c8786bedecd6e6958d7f",
+      "ci": 1636,
+      "runId": 49198625768,
       "passedJobs": 17,
       "requiredJobs": 17,
       "node24": {
-        "passed": 793,
+        "passed": 794,
         "failed": 0,
         "skipped": 0
       },
       "node22": {
-        "passed": 790,
+        "passed": 791,
         "failed": 0,
         "skipped": 3
       },
-      "toolkitSha256": "23c2695b1b1a186f282b2a350d94afae6f01e6d6eca7834000324e728460f960",
+      "toolkitSha256": "0163f2d0cbf46c0feeffa15b1eb7c98545d0be71ea6adc6302529784c7a049b2",
       "runtimeSha256": "0546ec83a884ef768299b9bb40d786b9f4fbc92123dee007cccce29a0351f2bd",
       "runtime": {
         "archiveBytes": 13397,
@@ -5136,8 +5136,8 @@
         "installedDependencyCount": 0
       },
       "toolkit": {
-        "archiveBytes": 214739,
-        "unpackedBytes": 841153,
+        "archiveBytes": 217541,
+        "unpackedBytes": 860890,
         "packageFiles": 128
       },
       "installedFileEqualityVerified": true,
@@ -5150,37 +5150,37 @@
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,
     "phase2Authorized": false,
-    "validationScope": "Latest completed main preview at the editorial revision; scientific consolidation candidate requires its own CI.",
+    "validationScope": "Latest completed main preview after scientific traceability integration; multilingual follow-up requires its own CI.",
     "previousVerifiedCheckpoint": {
       "latestMainPreview": {
-        "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
-        "ci": 1625,
-        "runId": 49190003555,
+        "revision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
+        "ci": 1633,
+        "runId": 49194055219,
         "passedJobs": 17,
         "requiredJobs": 17,
         "node24": {
-          "passed": 792,
+          "passed": 793,
           "failed": 0,
           "skipped": 0
         },
         "node22": {
-          "passed": 789,
+          "passed": 790,
           "failed": 0,
           "skipped": 3
         },
-        "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
-        "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+        "toolkitSha256": "23c2695b1b1a186f282b2a350d94afae6f01e6d6eca7834000324e728460f960",
+        "runtimeSha256": "0546ec83a884ef768299b9bb40d786b9f4fbc92123dee007cccce29a0351f2bd",
         "runtime": {
-          "archiveBytes": 13347,
-          "unpackedBytes": 40044,
-          "installedBytes": 40510,
+          "archiveBytes": 13397,
+          "unpackedBytes": 40146,
+          "installedBytes": 40612,
           "packageFiles": 14,
           "installedDependencyCount": 0
         },
         "toolkit": {
-          "archiveBytes": 212102,
-          "unpackedBytes": 831484,
-          "packageFiles": 127
+          "archiveBytes": 214739,
+          "unpackedBytes": 841153,
+          "packageFiles": 128
         },
         "installedFileEqualityVerified": true,
         "independentSignatureVerified": false,
@@ -5192,7 +5192,50 @@
       "maintainerAcceptance": "pending",
       "publicationAuthorized": false,
       "phase2Authorized": false,
-      "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
+      "validationScope": "Latest completed main preview at the editorial revision; scientific consolidation candidate requires its own CI.",
+      "previousVerifiedCheckpoint": {
+        "latestMainPreview": {
+          "revision": "c38e57634a7cf2edf25d94f428529bcccce22f8b",
+          "ci": 1625,
+          "runId": 49190003555,
+          "passedJobs": 17,
+          "requiredJobs": 17,
+          "node24": {
+            "passed": 792,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "passed": 789,
+            "failed": 0,
+            "skipped": 3
+          },
+          "toolkitSha256": "095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8",
+          "runtimeSha256": "8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37",
+          "runtime": {
+            "archiveBytes": 13347,
+            "unpackedBytes": 40044,
+            "installedBytes": 40510,
+            "packageFiles": 14,
+            "installedDependencyCount": 0
+          },
+          "toolkit": {
+            "archiveBytes": 212102,
+            "unpackedBytes": 831484,
+            "packageFiles": 127
+          },
+          "installedFileEqualityVerified": true,
+          "independentSignatureVerified": false,
+          "platformDigestEqualityVerified": true
+        },
+        "reviewedRevision": "3204f40600dd0d6e38f1f21af2a28c2826334f3f",
+        "reportImportRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+        "phase1CompletionEstimate": 99,
+        "maintainerAcceptance": "pending",
+        "publicationAuthorized": false,
+        "phase2Authorized": false,
+        "validationScope": "Latest completed main preview; residual corrections R5-05 and R5-06 internally validated. Editorial candidate requires its own CI."
+      }
     }
   },
   "fifthClaudeReview": {
@@ -5712,7 +5755,7 @@
     }
   },
   "scientificConsolidation": {
-    "status": "candidate-pending-validation",
+    "status": "internally-validated-and-integrated",
     "baseRevision": "7f2e2848a61cbc8b8de0d10815ad01f85789f75c",
     "scope": "Traceability index and checkpoint update, not a new external evaluation or a complete manual semantic re-audit of individual findings.",
     "historicalFindingCount": 59,
@@ -6194,6 +6237,78 @@
       "migrationReview": "investigation-required",
       "executionAuthorized": false,
       "exactFindingCount": "not verified"
+    },
+    "maintainerAcceptance": "pending",
+    "publicationAuthorized": false,
+    "phase2Authorized": false,
+    "integration": {
+      "revision": "d312f9917873d661fc27c8786bedecd6e6958d7f",
+      "pullRequest": 2,
+      "branchCi": {
+        "number": 1634,
+        "runId": 49197878629,
+        "passedJobs": 16,
+        "requiredJobs": 16
+      },
+      "pullRequestCi": {
+        "number": 1635,
+        "runId": 49197893048,
+        "passedJobs": 16,
+        "requiredJobs": 16
+      },
+      "mainCi": {
+        "number": 1636,
+        "runId": 49198625768,
+        "passedJobs": 17,
+        "requiredJobs": 17
+      },
+      "runtimeDigestUnchanged": true
+    },
+    "selfInventoryFollowup": {
+      "revision": "f5ec0ab224c69df03bb088aad62d3413b63a6815",
+      "ci": 1637,
+      "runId": 49199184428,
+      "job": "test (22)",
+      "jobId": 151352414875,
+      "scope": "Measured branch candidate; job passed, not final main packaging.",
+      "findings": 9455,
+      "operations": 265,
+      "configuredFindingLimit": 10000,
+      "remainingFindingBudget": 545,
+      "truncated": false,
+      "exitCode": 2,
+      "cbomCoverage": "incomplete or unknown",
+      "migrationReview": "investigation-required",
+      "executionAuthorized": false,
+      "disposition": "Monitor remaining headroom; do not raise the configured limit without measured justification."
+    }
+  },
+  "documentationLanguages": {
+    "status": "candidate-pending-validation",
+    "canonicalLanguage": "en",
+    "interfaceLanguages": [
+      "en",
+      "pt-BR",
+      "es"
+    ],
+    "automaticTranslationTargets": [
+      "pt",
+      "es"
+    ],
+    "regionalPortugueseGuaranteed": false,
+    "translationQualityValidated": false,
+    "externalTranslationServiceConfigured": false,
+    "priorCandidate": {
+      "revision": "f5ec0ab224c69df03bb088aad62d3413b63a6815",
+      "ci": 1637,
+      "runId": 49199184428,
+      "chromiumJob": 151352415056,
+      "firefoxJob": 151352415009,
+      "pages": 13,
+      "unsupportedFallback": "passed",
+      "mockedTranslation": "passed",
+      "mockedFailure": "passed",
+      "nativeModelQuality": "not-tested"
     },
     "maintainerAcceptance": "pending",
     "publicationAuthorized": false,

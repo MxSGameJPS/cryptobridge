@@ -382,8 +382,16 @@ test('scientific consolidation preserves all 59 finding identities and evidence 
     assert.ok(source.get('external-evaluations.html').includes('<td>' + item.id + '</td>'), item.id);
     if (item.internalFollowup) assert.equal(item.internalFollowup.independentReassessment, 'not-performed');
   }
-  assert.equal(report.currentVerifiedCheckpoint.latestMainPreview.ci, 1633);
-  assert.equal(report.currentVerifiedCheckpoint.previousVerifiedCheckpoint.latestMainPreview.ci, 1625);
+  assert.equal(record.integration.mainCi.number, 1636);
+  assert.equal(record.integration.mainCi.passedJobs, record.integration.mainCi.requiredJobs);
+  assert.ok(report.currentVerifiedCheckpoint.latestMainPreview.ci >= record.integration.mainCi.number);
+  const prior = report.currentVerifiedCheckpoint.previousVerifiedCheckpoint;
+  assert.equal(prior.latestMainPreview.ci, 1633);
+  assert.equal(prior.previousVerifiedCheckpoint.latestMainPreview.ci, 1625);
+  const inventory = record.selfInventoryFollowup;
+  assert.equal(inventory.configuredFindingLimit - inventory.findings, inventory.remainingFindingBudget);
+  assert.equal(inventory.truncated, false);
+  assert.equal(inventory.executionAuthorized, false);
   assert.equal(record.runtimeArchiveDelta.files.reduce((sum, item) => sum + item.unpackedBytes, 0), record.runtimeArchiveDelta.unpackedBytes);
   assert.equal(record.selfInventory.executionAuthorized, false);
   assert.equal(record.maintainerAcceptance, 'pending');

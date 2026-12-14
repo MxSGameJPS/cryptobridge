@@ -16,7 +16,12 @@ try {
   for (const name of (await readdir(doc)).filter(name => name.endsWith('.html'))) {
     await unsupported.goto(pathToFileURL(resolve(doc, name)).href);
     assert.equal(await unsupported.locator('.language-control button').count(), 3, name);
+    assert.equal(await unsupported.locator('[data-language="pt"]').textContent(), 'Português (Brasil)');
+    assert.equal(await unsupported.locator('[data-language="pt"]').getAttribute('lang'), 'pt-BR');
     const original = await unsupported.locator('main h1').textContent();
+    await unsupported.locator('[data-language="pt"]').click();
+    assert.equal(await unsupported.locator('main h1').getAttribute('lang'), 'pt-BR');
+    assert.match(await unsupported.locator('.language-status').textContent(), /Somente a navegação/);
     await unsupported.locator('[data-language="es"]').click();
     assert.match(await unsupported.locator('.language-status').textContent(), /Solo se han traducido/);
     assert.equal(await unsupported.locator('html').getAttribute('lang'), 'en');

@@ -1,6 +1,6 @@
 # Engineering guidelines
 
-Use JavaScript ESM, modular responsibilities and node:test. Keep technical documentation in semantic HTML under /doc with separate CSS, shared navigation, English technical prose and Brazilian Portuguese summaries. Keep identifiers conventional and comments limited to important invariants, security decisions and compatibility constraints; write necessary comments in English, Spanish and Brazilian Portuguese. Preserve third-party notices and accurate contributor attribution.
+Use JavaScript ESM, modular responsibilities and node:test. Keep technical documentation in semantic HTML under /doc with separate CSS, shared navigation, English technical prose and Brazilian Portuguese summaries. Keep English canonical; provide Brazilian Portuguese and Spanish language controls and disclose automatic translation limitations. Keep identifiers conventional and comments limited to important invariants, security decisions and compatibility constraints; write necessary comments in English, Spanish and Brazilian Portuguese. Preserve third-party notices and accurate contributor attribution.
 
 Never invent cryptographic primitives, fabricate findings or claim certification. Require explicit approval for migrations and key changes. Preserve uncertainty and original review evidence. Maintain Runtime independence and versioned policies.
 
