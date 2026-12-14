@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>External evaluations | CryptoBridge</title><link rel="stylesheet" href="styles.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header><p class="brand">CryptoBridge <span>v0.1.0 · Research preview</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="compatibility.html">Compatibility</a> <a href="runtime.html">Runtime</a> <a href="agents.html">Agent integration</a> <a href="mcp-setup.html">MCP setup</a> <a href="security.html">Security</a> <a href="research.html">Research</a> <a href="external-evaluations.html">External evaluations</a> <a href="roadmap.html">Roadmap</a> <a href="phase-1-readiness.html">Phase 1 readiness</a> <a href="contributing.html">Contributing</a></nav></header><main id="main"><h1>External evaluations</h1>
+<section>
+  <h2>Independent AI review process</h2>
+  <p>CryptoBridge commissioned external technical evaluations using Anthropic Claude Opus 5.5 through Claude Code and OpenAI Codex. The first Codex report records GPT-6.2 Astra with Extra High (xhigh) reasoning. The final Codex report identifies the GPT-6 family but states that its exact model identifier and reasoning level could not be authenticated. The distinction is retained here rather than inferred.</p>
+  <p>The reviewers examined pinned revisions, ran adversarial fixtures and tests, challenged earlier conclusions, and issued technical recommendations independently of the implementation workflow. Their reports and evidence are preserved in the repository. This is external AI-assisted technical assessment, not a professional human security audit, certification, FIPS validation or assurance of production safety.</p>
+  <p>The recorded evaluation cycle ran from 6 to 13 December 2026, before the first official package distribution. Both reviewers ultimately accepted the JavaScript Research Preview scope. The project is prepared to seek a separate specialist-led human audit; none has yet been performed.</p>
+</section>
+<section>
+  <h2>Progression from initial findings to technical acceptance</h2>
+  <p>The cumulative count tracks distinct review identifiers, not unresolved vulnerabilities. Findings may describe limitations, documentation, performance, compatibility or governance as well as security-relevant behavior.</p>
+  <table>
+    <thead><tr><th scope="col">Evaluation and assessed revision</th><th scope="col">New findings</th><th scope="col">Result and focus</th></tr></thead>
+    <tbody>
+          <tr><td>2026-12-06<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/claude-opus.md">Claude Opus 5.5 — initial review</a><br><code>0c7e200d078e</code></td><td>16 (CB-01–16)<br>Total: 16</td><td>Research prototype only; inadequate as a reliable security gate or complete inventory. Native call recognition, algorithm coverage, unknown evidence and resource limits.</td></tr>
+          <tr><td>2026-12-08<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/codex-astra.md">OpenAI Codex — first review</a><br><code>fe7c82c0e05a</code></td><td>7 (CX-001–007)<br>Total: 23</td><td>Keep Phase 1 open. Loss of signing scheme and digest context (RS256 to PS512); incomplete static analysis, duplicate evidence and Web Crypto key transport omissions.</td></tr>
+          <tr><td>2026-12-10<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/claude-opus-fase1.md">Claude — second review</a><br><code>e384cbf82305</code></td><td>13 (N-01–13)<br>Total: 36</td><td>Conditional technical approval. Web Crypto curves, conservative lexical gate, Windows portability, migration evidence, documentation and maintainability.</td></tr>
+          <tr><td>2026-12-10<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/claude-opus-fase1-r3.md">Claude — third review</a><br><code>7b44e31faf97</code></td><td>10 (R3-01–10)<br>Total: 46</td><td>Conditional technical approval. Escaped crypto handles could produce a favorable strict check; Bridge coverage, parameter policy and governance evidence.</td></tr>
+          <tr><td>2026-12-11<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/claude-opus-fase1-r4.md">Claude — fourth review</a><br><code>3dfc9fa032ca</code></td><td>4 (R4-01–04)<br>Total: 50</td><td>Conditional technical approval. Unresolved acquisition paths, package and reference evidence, and performance measurements.</td></tr>
+          <tr><td>2026-12-13<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/codex-fase1/avaliacao-fase-1/parecer.md">OpenAI Codex — closure review</a><br><code>7e8502ad4444</code></td><td>3 (D-01–03)<br>Total: 53</td><td>A — technical approval for the Research Preview scope. Comparison coverage, documentation consistency and package modes. These findings were not mandatory closure blockers.</td></tr>
+          <tr><td>2026-12-13<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/claude-opus-fase1-r5.md">Claude — fifth review</a><br><code>60eedbacee86</code></td><td>5 (R5-01–05)<br>Total: 58</td><td>B — conditional approval. TypeScript external import-equals required correction. Direct global/process acquisition, package modes, legacy report metadata and documentation recommended.</td></tr>
+          <tr><td>2026-12-13<br><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/claude-opus-fase1-r5-revalidacao.md">Claude — targeted revalidation</a><br><code>3204f40600dd</code></td><td>1 (R5-06)<br>Total: 59</td><td>A — technical approval for closure within Research Preview. R5-01 met the mandatory criteria. R5-05 and R5-06 remained minor non-blocking documentation and package-mode issues.</td></tr>
+    </tbody>
+  </table>
+  <p>The fifth Claude review reclassified the 53 earlier findings as 16 resolved, 24 resolved within stated bounds, six partial, five inherent limitations, one optional improvement and one monitoring item. It added five findings. The final targeted recheck assessed those five and their effects; it did not repeat all 58 historical findings. R5-06 brought the cumulative record to 59. The structured <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/c38e57634a7cf2edf25d94f428529bcccce22f8b/reviews/phase-1-dispositions.json">disposition register</a> retains the individual identifiers and original evidence.</p>
+</section>
+<section>
+  <h2>Selected reproducible changes</h2>
+  <table>
+    <thead><tr><th scope="col">Case</th><th scope="col">Earlier observation</th><th scope="col">Later evidence</th></tr></thead>
+    <tbody>
+      <tr><td>R3-01</td><td>Escaped cryptographic handles could yield a favorable strict outcome.</td><td>The fourth review reproduced definite SHA-1 blocks and incomplete coverage for the original escaped-handle fixtures.</td></tr>
+      <tr><td>R5-01, m1</td><td>Strict/investigative exits 0/0.</td><td>2/0; createHash operation, unknown algorithm.</td></tr>
+      <tr><td>R5-01, m2</td><td>0/0.</td><td>1/1; SHA-1 detected and blocked.</td></tr>
+      <tr><td>R5-01, m8</td><td>0/0.</td><td>2/0; JWT signing operation, unknown algorithm.</td></tr>
+      <tr><td>Benign TypeScript import</td><td>No cryptographic operation.</td><td>0/0, no fabricated evidence.</td></tr>
+      <tr><td>R5-04</td><td>Missing exclusion metadata could yield exit 0 without warning.</td><td>Exit 2 in CLI; incomplete analysis on the affected side in MCP.</td></tr>
+      <tr><td>R5-06</td><td>Toolkit archive mode differed on Windows.</td><td>Internally corrected; five platform builds matched both archive digests in <a href="https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49189460025">#1624</a> and <a href="https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49190003555">#1625</a>.</td></tr>
+    </tbody>
+  </table>
+  <p>The Codex closure review recorded 98.77% line, 93.68% branch and 98.38% function coverage of packages JavaScript in its environment. These are execution coverage measurements, not Discovery precision or a security score. The original adversarial Discovery replay still had 63 pass, two partial and six fail outcomes. The final Claude recheck explicitly retained unsupported acquisition forms and the limitations of static analysis.</p>
+</section>
+<section>
+  <h2>Verified checkpoint</h2>
+  <p>Codex verdict A applies to revision 7e8502a. Claude verdict A applies to revision 3204f40. After importing the latter report, <a href="https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49130027489">#1622</a> passed 16/16 with unchanged package digests. The subsequent residual corrections are internally validated by <a href="https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49189460025">#1624</a> and <a href="https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49190003555">#1625</a>, not separately re-reviewed by the two models.</p>
+  <p>Latest verified private preview before this editorial change: <code>c38e57634a7cf2edf25d94f428529bcccce22f8b</code>. Main CI #1625 passed 17/17, including the new five-build reproducibility gate. Node 24: 792 passed; Node 22: 789 passed and three expected skips. The private archive file-equality checks passed.</p>
+  <table><thead><tr><th scope="col">Package</th><th scope="col">Compressed bytes</th><th scope="col">SHA-256</th></tr></thead><tbody>
+    <tr><td>cryptobridge-research 0.1.0</td><td>212102</td><td><code>095ee49f454c107f4414b1fc4ad8851f41399329b7f94386cd90043e5a2c13a8</code></td></tr>
+    <tr><td>cryptobridge-runtime-research 0.1.0</td><td>13347</td><td><code>8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37</code></td></tr>
+  </tbody></table>
+  <p>These hashes identify the previous validated revision, not the new documentation revision or publishable artifacts. The Runtime has 14 files and zero external npm dependencies. No independent signature or publication is authorized.</p>
+</section>
+<section>
+  <h2>Next step: human review</h2>
+  <p>A qualified independent human reviewer should examine the threat model, cryptographic provider contracts, static-analysis failure modes, migration authorization boundaries, local MCP access controls, package provenance and reproducible evidence. Scope, test selection and acceptance criteria should be agreed before the review. AI assessments cannot rule out shared blind spots, unseen vulnerabilities or incomplete coverage. The project remains experimental; human audit and formal release authorization are separate milestones.</p>
+  <p>Read the <a href="security.html">security model</a>, <a href="phase-1-readiness.html">Phase 1 readiness report</a> and <a href="research.html">research evidence</a> for detailed limitations. No automatic migration, production security guarantee or certification is claimed.</p>
+</section>
+<section lang="pt-BR">
+  <h2>Resumo em português</h2>
+  <p>Entre 6 e 13 de dezembro de 2026, o Claude Opus 5.5 e o OpenAI Codex realizaram avaliações técnicas externas por IA em revisões identificadas do CryptoBridge. O primeiro relatório do Codex registra GPT-6.2 Astra com raciocínio Extra High; o relatório final identifica a família GPT-6, sem autenticar a configuração exata. As avaliações acumularam 59 constatações e chegaram a dois pareceres técnicos favoráveis ao encerramento da Fase 1 no escopo Research Preview. As correções residuais receberam validação interna nos CIs #1624 e #1625. Os relatórios originais, resultados negativos e limitações permanecem preservados.</p>
+  <p>O projeto está preparado para buscar uma auditoria humana independente. Nenhuma avaliação por IA equivale a auditoria profissional, certificação ou garantia de segurança. O aceite formal da fase e a publicação dependem de decisão específica do mantenedor.</p>
+</section>
+</main><footer>CryptoBridge · Saulo Pavanello · Founder and maintainer / Idealizador e mantenedor · Experimental, unaudited software</footer></body>
+</html>
