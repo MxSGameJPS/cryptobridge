@@ -390,3 +390,13 @@ test('scientific consolidation preserves all 59 finding identities and evidence 
   assert.equal(record.publicationAuthorized, false);
   assert.equal(record.phase2Authorized, false);
 });
+
+test('all guides load only the local documentation language controller', async () => {
+  for (const [name, html] of source) {
+    assert.deepEqual([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match => match[1]), ['language.js'], name);
+    assert.ok(html.includes('<script defer src="language.js"></script>'), name);
+  }
+  const controller = await readFile(resolve(doc, 'language.js'), 'utf8');
+  assert.doesNotMatch(controller, /\bfetch\s*\(|XMLHttpRequest|\.innerHTML\s*=/);
+  assert.match(source.get('contributing.html'), /Automatic translation is not a reviewed technical edition/);
+});

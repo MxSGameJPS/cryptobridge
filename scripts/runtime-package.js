@@ -12,6 +12,7 @@ const files = [
   'packages/providers/index.d.ts',
   'doc/runtime.html',
   'doc/styles.css',
+  'doc/language.js',
   'SECURITY.md',
   'LICENSE',
   'NOTICE'
