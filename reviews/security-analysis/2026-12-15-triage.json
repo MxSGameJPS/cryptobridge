@@ -1072,6 +1072,26 @@
           "failed": 0
         },
         "scope": "Previous 0.1.0 private previews reproduced across five environments; these digests do not describe the 0.1.1 candidate."
+      },
+      "candidateFailure": {
+        "revision": "f8968844f9fe7618019bdbcf026b0971bf740027",
+        "prCi": {
+          "number": 1745,
+          "runId": 49639189262,
+          "conclusion": "failure",
+          "failedJobs": [
+            "test (24)",
+            "filesystem-platform (windows-latest, 24)",
+            "mcp-reference",
+            "mcp-modern-reference"
+          ],
+          "skippedJobs": [
+            "preview-reproducibility",
+            "package-preview"
+          ]
+        },
+        "cause": "MCP reference assertions hard-coded the initial version; historical dependency lock comparison included root project release version.",
+        "followUp": "Compare server version to tested package manifest; preserve SDK pins and private installed artifact checks. Compare all historical lock fields except the two validated matching root release version fields. Add deterministic rejection tests for dependency changes. Pending CI."
       }
     }
   }
