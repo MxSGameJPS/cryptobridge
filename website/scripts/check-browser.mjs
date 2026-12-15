@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { copy } from '../content/copy.js';
+import { errorPolicy } from '../lib/error-page.mjs';
 
 const engine = process.argv[3] ?? 'chromium';
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine');
@@ -63,7 +64,13 @@ const server = createServer(async (req, res) => {
     if (!file.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     const data = await readFile(file);
     res.writeHead(200, { ...commonHeaders, ...(pathname === '/playground/worker.mjs' ? workerHeaders : {}), ...(pathname.startsWith('/docs/') ? docsHeaders : {}), 'Content-Type': types[extname(file)] || 'application/octet-stream' }).end(data);
-  } catch { res.writeHead(404).end(); }
+  } catch (error) {
+    if (!['ENOENT', 'ENOTDIR', 'EISDIR'].includes(error.code)) { res.writeHead(500).end(); return; }
+    try {
+      const html = await readFile(resolve(root, '404.html'));
+      res.writeHead(404, { ...commonHeaders, 'Content-Type': types['.html'] }).end(html);
+    } catch { res.writeHead(500).end(); }
+  }
 });
 await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
 const origin = 'http://127.0.0.1:' + server.address().port;
@@ -275,6 +282,42 @@ try {
     await context.close();
     console.log('Documentation ' + width + 'px: portal navigation, local search, language state, fragments and layout PASS');
   }
+  evidence.errorPage = [];
+  for (const width of [1440, 360]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    const requested = '/__test__/missing-' + width + '/?marker=untrusted-request-marker';
+    const response = await page.goto(origin + requested, { waitUntil: 'networkidle' });
+    assert.equal(response.status(), 404);
+    assert.equal(response.headers()['x-robots-tag'], 'noindex, nofollow');
+    assert.equal(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'), errorPolicy);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
+    assert.equal(await page.locator('h1').innerText(), '404 — Page not found');
+    assert.equal(await page.locator('main').count(), 1);
+    assert.equal(await page.locator('script').count(), 0);
+    assert.equal(await page.locator('main a').count(), 6);
+    assert.ok(!(await page.content()).includes('untrusted-request-marker'));
+    for (const lang of ['en', 'pt-BR', 'es']) assert.equal(await page.locator('section[lang="' + lang + '"]').count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.languages')).display), 'grid');
+    const result = await page.evaluate(async () => {
+      const inline = document.createElement('script');
+      inline.textContent = 'window.__errorPageRan = true';
+      document.body.append(inline);
+      let fetchBlocked = false;
+      try { await fetch('/__test__/404-blocked'); } catch { fetchBlocked = true; }
+      return { inlineBlocked: window.__errorPageRan !== true, fetchBlocked };
+    });
+    assert.deepEqual(result, { inlineBlocked: true, fetchBlocked: true });
+    assert.ok(!serverRequests.some(request => request.pathname === '/__test__/404-blocked'));
+    const home = page.locator('a[href="/pt-br/"]');
+    await home.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(origin + '/pt-br/');
+    evidence.errorPage.push({ width, status: 404, ...result, navigation: true, noOverflow: true });
+    await context.close();
+  }
+  console.log(engine + ' error page: real 404, local stylesheet, three languages, no request reflection, script/network denied, keyboard navigation');
   const docsContext = await browser.newContext();
   const docsPage = await docsContext.newPage();
   const docsRecord = JSON.parse(await readFile(resolve(root, 'docs/build-record.json'), 'utf8'));

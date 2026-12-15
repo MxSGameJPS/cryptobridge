@@ -3,8 +3,10 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, relative, extname } from 'node:path';
 import { landingPages, verifyLandingPolicy } from '../lib/static-csp.mjs';
+import { verifyErrorExport } from '../lib/error-page.mjs';
 
 const root = resolve('out');
+const errorPages = await verifyErrorExport(root);
 const files = [];
 async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -51,7 +53,7 @@ for (const page of landingPages) {
   const result = verifyLandingPolicy(html);
   landingCsp.push({ page, inlineHashes: result.inlineHashes });
 }
-const report = { landingCsp, fileCount: files.length, totalBytes, exportBudget, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
+const report = { errorPages, landingCsp, fileCount: files.length, totalBytes, exportBudget, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
 await mkdir('browser-evidence', { recursive: true });
 await writeFile('browser-evidence/static-size.json', JSON.stringify(report, null, 2) + '\n');
 console.log('Static export inventory:', JSON.stringify(report));
