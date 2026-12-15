@@ -69,6 +69,7 @@ jobs:
       - name: Chromium smoke test
         run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" chromium
       - name: Install isolated Firefox and WebKit references
+        id: multi-browser-reference
         shell: bash
         run: |
           set -euo pipefail
@@ -77,7 +78,7 @@ jobs:
       - name: Firefox smoke test
         run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" firefox
       - name: WebKit smoke test
-        if: success() || failure()
+        if: ${{ !cancelled() && steps.multi-browser-reference.outcome == 'success' }}
         run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" webkit
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

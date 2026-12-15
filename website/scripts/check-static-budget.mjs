@@ -4,9 +4,12 @@ import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, relative, extname } from 'node:path';
 import { landingPages, verifyLandingPolicy } from '../lib/static-csp.mjs';
 import { verifyErrorExport } from '../lib/error-page.mjs';
+import { verifyShareCard } from '../lib/verify-share-card.mjs';
+import { verifyPreviewSharing } from '../lib/preview-sharing-policy.mjs';
 
 const root = resolve('out');
 const errorPages = await verifyErrorExport(root);
+const shareImage = verifyShareCard(await readFile(resolve(root, 'share-card.png')));
 const files = [];
 async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -43,7 +46,7 @@ for (const page of landingPages) {
   const html = await readFile(resolve(root, page), 'utf8');
   const head = html.slice(0, html.indexOf('</head>'));
   assert.match(head, /<meta name="robots" content="noindex,\s*nofollow"\s*\/?\s*>/i, page);
-  assert.doesNotMatch(head, /<link\b[^>]*(?:rel="canonical"|hreflang=)|<meta\b[^>]*property="og:url"/i, page);
+  verifyPreviewSharing(head);
   for (const property of ['title', 'description', 'site_name', 'type']) {
     assert.ok(head.includes('property="og:' + property + '"'), page + ': missing Open Graph ' + property);
   }
@@ -53,7 +56,7 @@ for (const page of landingPages) {
   const result = verifyLandingPolicy(html);
   landingCsp.push({ page, inlineHashes: result.inlineHashes });
 }
-const report = { errorPages, landingCsp, fileCount: files.length, totalBytes, exportBudget, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
+const report = { errorPages, shareImage, landingCsp, fileCount: files.length, totalBytes, exportBudget, byExtension, workerBytes: worker.length, workerSha256: record.workerSha256, largest: files.sort((a,b) => b.bytes - a.bytes || a.path.localeCompare(b.path)).slice(0, 10) };
 await mkdir('browser-evidence', { recursive: true });
 await writeFile('browser-evidence/static-size.json', JSON.stringify(report, null, 2) + '\n');
 console.log('Static export inventory:', JSON.stringify(report));
