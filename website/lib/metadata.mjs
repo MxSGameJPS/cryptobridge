@@ -1,3 +1,5 @@
+import { shareCard } from './share-card.mjs';
+
 const officialOrigin = null;
 const routes = Object.freeze({
   en: { path: '/', language: 'en', openGraph: 'en_US' },
@@ -34,6 +36,9 @@ export function landingMetadata(locale, text, origin = officialOrigin) {
   if (urls) {
     metadata.alternates = { canonical: urls[route.language], languages: { ...urls, 'x-default': urls.en } };
     metadata.openGraph.url = urls[route.language];
+    const image = { url: new URL(shareCard.path, urls.en).href, width: shareCard.width, height: shareCard.height, type: shareCard.type, alt: shareCard.alt };
+    metadata.openGraph.images = [image];
+    metadata.twitter = { card: 'summary_large_image', title, description, images: [{ url: image.url, alt: image.alt }] };
   }
   return metadata;
 }
