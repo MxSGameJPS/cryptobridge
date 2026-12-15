@@ -1045,12 +1045,34 @@
     "advisory": "A private draft was prepared for the maintainer outside the repository. Nothing was published.",
     "integrityMitigation": "Additional bounded consistency check; full snapshot semantics and severity remain undecided. No publication authorized.",
     "preparation": {
-      "status": "private packaging preparation only; current versions unchanged",
+      "status": "private corrective source candidate staged; validation pending; publication not authorized",
       "runtimeVersion": "0.1.0",
-      "toolkitVersion": "0.1.0",
+      "toolkitVersion": "0.1.1",
       "proposedToolkitVersion": "0.1.1",
       "changes": "Independent Runtime preview version; per-package preview digest validation; historical version assertions pinned to original release; staged-version regression.",
-      "remaining": "Candidate manifest and matching documentation, exact revision CI, private preview and transformed artifact digests, clean installation and explicit authorization. No public artifact verification is claimed."
+      "remaining": "Exact candidate CI, private preview digests, public transformation authorization and verification, clean installation, severity and residual risk decisions, advisory and explicit release-specific publication approval.",
+      "packagingValidation": {
+        "revision": "272943e8bf99d0ccd483595126a3c920a03a0c4d",
+        "prCi": {
+          "number": 1743,
+          "runId": 49637402445,
+          "passedJobs": 16,
+          "skippedJobs": 1
+        },
+        "node22": {
+          "total": 818,
+          "passed": 815,
+          "skipped": 3,
+          "failed": 0
+        },
+        "node24": {
+          "total": 818,
+          "passed": 818,
+          "skipped": 0,
+          "failed": 0
+        },
+        "scope": "Previous 0.1.0 private previews reproduced across five environments; these digests do not describe the 0.1.1 candidate."
+      }
     }
   }
 }

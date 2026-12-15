@@ -10,11 +10,14 @@
 ![MCP](https://img.shields.io/badge/MCP-local-555555)
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
-![Version](https://img.shields.io/badge/Version-0.1.0%20Research%20Preview-9A5800)
+![Published version](https://img.shields.io/badge/Published-0.1.0%20Research%20Preview-9A5800)
+![Toolkit candidate](https://img.shields.io/badge/Toolkit-0.1.1%20private%20candidate-555555)
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
 Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
+
+The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has a known availability issue; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
 
 ## Install from npm
 
