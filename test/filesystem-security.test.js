@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { openScope, verifyDirectory, readSource } from '../packages/core/read-source.js';
+import { openScope, verifyDirectory, readSource, readConsistentBytes } from '../packages/core/read-source.js';
 import { scan } from '../packages/scanner/index.js';
 import { inventory } from '../packages/inventory/index.js';
 
@@ -116,4 +116,32 @@ test('review G-11 CLI errors never echo filesystem paths or malformed JSON input
     assert.match(badReport.stderr, /report input failed/);
     assert.equal(run('diff', missing, policy).status, 2);
   });
+});
+
+function positionalReader(first, second, chunkSize = 2) {
+  let pass = -1;
+  return {
+    async read(buffer, offset, length, position) {
+      if (position === 0) pass++;
+      const source = pass === 0 ? first : second;
+      const count = Math.max(0, Math.min(length, chunkSize, source.length - position));
+      if (count) source.copy(buffer, offset, position, position + count);
+      return { bytesRead: count };
+    }
+  };
+}
+
+test('consistent source reads accept identical bytes including short reads and empty files', async () => {
+  const data = Buffer.from([0, 255, 13, 10, 42, 9]);
+  assert.deepEqual(await readConsistentBytes(positionalReader(data, data), data.length), data);
+  assert.deepEqual(await readConsistentBytes(positionalReader(Buffer.alloc(0), Buffer.alloc(0)), 0), Buffer.alloc(0));
+});
+
+test('consistent source reads reject same-size changes, truncation and growth even without metadata evidence', async () => {
+  const first = Buffer.from('abcdef');
+  for (const second of [Buffer.from('abcdeg'), Buffer.from('abc'), Buffer.from('abcdefg')]) {
+    await assert.rejects(readConsistentBytes(positionalReader(first, second), first.length), /File changed during reading/);
+  }
+  await assert.rejects(readConsistentBytes(positionalReader(Buffer.alloc(0), Buffer.from('x')), 0), /File changed during reading/);
+  await assert.rejects(readConsistentBytes(positionalReader(first, first), first.length - 1), /File changed during reading/);
 });

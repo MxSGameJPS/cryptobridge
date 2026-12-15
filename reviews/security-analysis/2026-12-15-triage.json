@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.2",
+  "schemaVersion": "1.3",
   "date": "2026-12-15",
   "triage": "AI-assisted (Claude) source review and local experiments; pending maintainer acceptance",
   "maintainerAcceptance": "pending",
@@ -551,8 +551,14 @@
         "Read each file twice and reject different content; this reduces but does not remove the risk",
         "Warn when the analyzed directory changed between the start and the end"
       ],
-      "decision": "Not included in the proposed 0.1.1; requires a maintainer decision",
+      "decision": "A bounded double-read mitigation is included in the pull request; atomic snapshots and report schema changes are not claimed. Residual risk and release inclusion remain pending maintainer acceptance.",
       "maintainerAcceptance": "pending"
+    },
+    "followUpMitigation": {
+      "status": "implemented in pull request; validation pending",
+      "method": "Two bounded positional reads through the same handle must agree byte for byte, including length. Existing identity, metadata and path checks remain. Observed differences are rejected.",
+      "regression": "test/filesystem-security.test.js: deterministic short reads, equal bytes, changed bytes, truncation, growth and empty input.",
+      "limitations": "Two matching observations do not establish a stable snapshot or rule out the same intermediate state. Historical stress results remain unchanged. Cross-platform stress and severity assessment remain pending."
     }
   },
   "regularExpressions": {
@@ -617,7 +623,7 @@
             {
               "file": "yarn.lock",
               "bytes": 818862,
-              "seconds": 12.0,
+              "seconds": 12,
               "correctedSourceSeconds": 0.4
             },
             {
@@ -1009,9 +1015,11 @@
       "packages/inventory/pnpm-v9-graph.js",
       "packages/inventory/pnpm-v9.js",
       "packages/inventory/yarn-modern.js",
-      "packages/scanner/scan.js"
+      "packages/scanner/scan.js",
+      "packages/core/read-source.js"
     ],
     "rehearsal": "In a disposable copy with version 0.1.1, 4 of the repository tests failed because they bind the version to 0.1.0 release records. They must be updated with real release evidence, not removed.",
-    "advisory": "A private draft was prepared for the maintainer outside the repository. Nothing was published."
+    "advisory": "A private draft was prepared for the maintainer outside the repository. Nothing was published.",
+    "integrityMitigation": "Additional bounded consistency check; full snapshot semantics and severity remain undecided. No publication authorized."
   }
 }

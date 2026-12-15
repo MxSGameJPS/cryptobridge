@@ -58,7 +58,7 @@
   <p>The risk depends on who can write to the analyzed directory. Analyze a directory that no other process is changing, such as a clean checkout. Windows, macOS and network file systems were not stressed.</p>
   <h3>Effect on reports</h3>
   <p>A concurrent writer can change a gate result. In one experiment, both versions of a file were blocked at rest. While another process alternated them in two partial writes, 310 of 10,972 scans reported no violation. With truncate and rewrite, 664 of 19,157 scans saw an empty file and also gave no warning. With atomic rename, no scan was wrong. Reports contain no source digest, so this error cannot be detected later, and plans and CBOM files inherit it.</p>
-  <p>Analyze an immutable checkout and record its revision. Source digests in reports are an option for a later version and need a maintainer decision.</p>
+  <p>The follow-up mitigation requires two bounded positional reads of the same open file to agree byte for byte, retaining the existing identity and metadata checks. A mismatch is rejected rather than analyzed. Deterministic regression tests cover changed bytes, short reads, growth, truncation and empty input. Matching reads still do not prove an atomic file or directory snapshot; a concurrent writer can present the same intermediate state twice. Analyze an immutable checkout and record its revision. Cross-platform stress revalidation and the integrity severity decision remain pending. Source digests in reports remain a separate contract decision.</p>
 </section>
 <section id="dynamic">
   <h2>Dynamic analysis</h2>
@@ -66,7 +66,7 @@
   <p>The fuzz tests alter source files, lockfiles, policies, MCP messages and frames, CBOM evidence, migration snapshots, signatures and keys. They use synthetic data, a recorded default seed and a fixed iteration count. To reproduce or extend a run:</p>
   <pre><code>CRYPTOBRIDGE_FUZZ_SEED=1 CRYPTOBRIDGE_FUZZ_ITERATIONS=1500 node --test test/fuzz-boundaries.test.js</code></pre>
   <p>Seeds 1, 2 and 3 with 1500 iterations, and the default seed with 200, completed without failures on Node.js 22. CLI arguments are covered by the existing tests, not by the fuzz tests.</p>
-  <p id="coverage">Local Linux measurement of <code>packages/**/*.js</code> on 2026-12-15,, with the changes described on this page. Coverage measures execution, not detection accuracy or security.</p>
+  <p id="coverage">Local Linux measurement of <code>packages/**/*.js</code> on 2026-12-15, with the changes described on this page. Coverage measures execution, not detection accuracy or security.</p>
   <table><thead><tr><th scope="col">Node.js</th><th scope="col">Lines</th><th scope="col">Branches</th><th scope="col">Functions</th></tr></thead><tbody>
     <tr><td>22.23.5</td><td>98.46%</td><td>94.11%</td><td>97.47%</td></tr>
     <tr><td>24.24.0</td><td>98.94%</td><td>94.13%</td><td>98.39%</td></tr>
@@ -90,7 +90,7 @@
 </section>
 <section id="corrective-release">
   <h2>Proposed corrective release</h2>
-  <p>Version 0.1.1 of <code>cryptobridge-research</code> is proposed as a Research Preview. Four package files changed since 0.1.0, all for this correction. The Runtime package would stay at 0.1.0. Publication and a security advisory need separate maintainer authorization. External Semgrep rules, Recheck and review records are not part of the packages.</p>
+  <p>Version 0.1.1 of <code>cryptobridge-research</code> is proposed as a Research Preview. Five package files changed in this pull request: four for regular-expression resistance and one for source-read consistency. The latter reduces risk but does not establish an atomic snapshot. The Runtime package would stay at 0.1.0. Publication and a security advisory need separate maintainer authorization. External Semgrep rules, Recheck and review records are not part of the packages.</p>
 </section>
 <section id="response">
   <h2>Finding response</h2>
