@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { shareCard } from '../lib/share-card.mjs';
 import { verifyShareCard } from '../lib/verify-share-card.mjs';
 import { verifyPreviewSharing } from '../lib/preview-sharing-policy.mjs';
-import { landingMetadata, landingUrls } from '../lib/metadata.mjs';
+import { landingMetadata, landingUrls, officialOrigin } from '../lib/metadata.mjs';
+import { releaseSitemap } from '../lib/release-sitemap.mjs';
 
 const text = { title: 'Fixture', description: 'Synthetic description' };
 const locales = [['en', 'en', 'en_US'], ['pt-br', 'pt-BR', 'pt_BR'], ['es', 'es', 'es_ES']];
@@ -24,7 +25,9 @@ test('all preview routes stay noindex and omit unapproved absolute URLs', () => 
 });
 
 test('approved origin produces reciprocal alternates without changing indexing policy', () => {
-  const origin = 'https://example.invalid';
+  const origin = 'https://cryptobridge001.vercel.app';
+  assert.equal(officialOrigin, origin);
+  assert.deepEqual(landingUrls(origin + '/'), landingUrls(origin));
   const urls = { en: origin + '/', 'pt-BR': origin + '/pt-br/', es: origin + '/es/' };
   assert.deepEqual(landingUrls(origin), urls);
   for (const [locale, language] of locales) {
@@ -39,7 +42,7 @@ test('approved origin produces reciprocal alternates without changing indexing p
 });
 
 test('rejects invalid, preview and credential-bearing origins and unknown locale', () => {
-  for (const origin of ['http://example.invalid', 'https://example.invalid/path', 'https://example.invalid/?a=1', 'https://example.invalid/#x', 'https://user:secret@example.invalid', 'https://localhost', 'https://example.invalid:444', 'https://preview.vercel.app', 'not a url']) assert.throws(() => landingUrls(origin), TypeError);
+  for (const origin of ['http://example.invalid', 'https://example.invalid/path', 'https://example.invalid/?a=1', 'https://example.invalid/#x', 'https://user:secret@example.invalid', 'https://localhost', 'https://example.invalid:444', 'https://preview.vercel.app', 'https://cryptobridge-eight.vercel.app', 'https://cryptobridge-krd0dfqry-saulo-pavanellos-projects.vercel.app', 'https://cryptobridge001.vercel.app.evil.invalid', 'https://cryptobridge001.vercel.app@evil.invalid', 'https://user@cryptobridge001.vercel.app', 'https://cryptobridge001.vercel.app:443', 'https://cryptobridge001.vercel.app/path', 'https://cryptobridge001.vercel.app/?x=1', 'https://cryptobridge001.vercel.app/#x', 'https://example.invalid', 'http://cryptobridge001.vercel.app', 'not a url']) assert.throws(() => landingUrls(origin), TypeError);
   assert.throws(() => landingMetadata('constructor', text), RangeError);
 });
 
@@ -73,4 +76,19 @@ test('preview accepts framework text-only Twitter metadata but denies image and 
     '<link rel="alternate" hreflang="en" href="https://example.invalid/"/>'
   ]) assert.throws(() => verifyPreviewSharing(tag), undefined, tag);
   assert.throws(() => verifyPreviewSharing(summary + '<meta name="twitter:title" content="Duplicate"/>'), /Unexpected preview Twitter/);
+});
+
+test('release sitemap preparation is explicit, canonical and limited to the approved host', () => {
+  const origin = 'https://cryptobridge001.vercel.app';
+  const xml = releaseSitemap(origin);
+  assert.equal(xml, releaseSitemap(origin + '/'));
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'));
+  assert.ok(xml.endsWith('</urlset>\n'));
+  const expected = ['/', '/pt-br/', '/es/', '/docs/index.html', '/docs/getting-started.html', '/docs/architecture.html', '/docs/compatibility.html', '/docs/runtime.html', '/docs/agents.html', '/docs/mcp-setup.html', '/docs/security.html', '/docs/research.html', '/docs/external-evaluations.html', '/docs/phase-1-readiness.html', '/docs/roadmap.html', '/docs/contributing.html'];
+  const actual = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(actual, expected.map(path => origin + path));
+  assert.equal(new Set(actual).size, 16);
+  for (const invalid of [undefined, null, 'https://example.invalid', 'https://cryptobridge-eight.vercel.app', origin + '/?lang=pt']) {
+    assert.throws(() => releaseSitemap(invalid), TypeError);
+  }
 });
