@@ -8,7 +8,7 @@ const hash = text => "'sha256-" + createHash('sha256').update(text.replace(/\r\n
 function policyFor(html) {
   assert.doesNotMatch(html, /<meta\b[^>]*http-equiv\s*=\s*["']?content-security-policy/i, 'Unexpected existing CSP');
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)];
-  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, '').replace(/<!--[\s\S]*?--!?>/g, '');
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ').replace(/<!--[\s\S]*?--!?>/g, ' ');
   assert.doesNotMatch(markup, /<script\b|<style\b|<[^>]+\s(?:style|on[a-z]+)\s*=/i, 'Review unexpected inline executable markup or styles');
   const hashes = new Set();
   for (const [, attributes, body] of scripts) {

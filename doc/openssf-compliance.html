@@ -26,6 +26,7 @@
     <tr><td>4</td><td>File system races</td><td>One false positive with identity checks; three in maintainer scripts or tests</td></tr>
     <tr><td>2</td><td>Research output file and playground worker messages</td><td>Intended behavior; false positive</td></tr>
   </tbody></table>
+  <p>The first Semgrep workflow execution, at revision <code>26d5549</code>, opened 11 further alerts. They concern fixed or bounded expressions, preserved review evidence and internal validation scripts. None was confirmed as exploitable.</p>
   <p>Semgrep reported possible slow regular expressions in shipped packages. Nine adversarial input families did not exceed 150 ms in the affected readers. This bounded experiment does not prove the absence of slow inputs.</p>
 </section>
 <section id="dynamic">

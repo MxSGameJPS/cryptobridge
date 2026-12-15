@@ -66,7 +66,11 @@
         "cwe": "CWE-116",
         "disposition": "hardened",
         "confirmedExploitable": false,
-        "rationale": "The expressions check the project's own static build and do not sanitize user input; leftover markup fails the build. Two HTML syntax variants that the checker did not recognize are now covered by regression cases."
+        "rationale": "The expressions check the project's own static build and do not sanitize user input; leftover markup fails the build. Two HTML syntax variants are now recognized, with regression cases, and checked regions are replaced by a space so that adjacent text cannot be joined into new markup.",
+        "followUpIds": [
+          40,
+          41
+        ]
       },
       {
         "ids": [
@@ -188,7 +192,77 @@
         "confirmedExploitable": false,
         "rationale": "Keys are serialized from arrays, whose order is fixed."
       }
-    ]
+    ],
+    "workflowAlerts": {
+      "ids": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "assessedRevision": "26d5549",
+      "note": "First workflow execution with the registry packs.",
+      "dispositions": [
+        {
+          "ids": [
+            29,
+            30,
+            31,
+            32,
+            39
+          ],
+          "rule": "cryptobridge-dynamic-regexp",
+          "disposition": "not-confirmed",
+          "confirmedExploitable": false,
+          "rationale": "Patterns derive from fixed project rules, a numeric indent or, in #39, maintainer test data. See the bounded timing experiment above."
+        },
+        {
+          "ids": [
+            33,
+            34
+          ],
+          "rule": "cryptobridge-dynamic-code",
+          "disposition": "test-evidence",
+          "confirmedExploitable": false,
+          "rationale": "Adversarial scanner inputs that are parsed, never executed by CryptoBridge."
+        },
+        {
+          "ids": [
+            35
+          ],
+          "rule": "insecure-hash-algorithm-sha1",
+          "disposition": "test-evidence",
+          "confirmedExploitable": false,
+          "rationale": "Preserved external review script."
+        },
+        {
+          "ids": [
+            36
+          ],
+          "rule": "use-defused-xml",
+          "disposition": "not-exploitable-in-scope",
+          "confirmedExploitable": false,
+          "rationale": "Validation script for XML produced by the project itself; it is not part of the JavaScript packages and does not receive third-party documents."
+        },
+        {
+          "ids": [
+            37,
+            38
+          ],
+          "rule": "unknown-value-with-script-tag",
+          "disposition": "test-only",
+          "confirmedExploitable": false,
+          "rationale": "Fixed test markup for the landing CSP checker."
+        }
+      ]
+    }
   },
   "confirmedMediumOrHigherExploitable": 0,
   "limitations": "Covers the listed alerts and revision only. It does not establish that CryptoBridge is free of vulnerabilities, and no CVSS score was assigned because no vulnerability was confirmed."

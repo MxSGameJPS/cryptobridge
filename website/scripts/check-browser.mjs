@@ -390,7 +390,7 @@ try {
   assert.ok(!serverRequests.some(request => request.pathname === '/__test__/docs-blocked'));
   evidence.docsPolicy = { ...docsProbe, pages: docsRecord.pages.length };
   await docsContext.close();
-  console.log(engine + ' documentation CSP: 13 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
+  console.log(engine + ' documentation CSP: 14 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
   const landingContext = await browser.newContext();
   const landingPage = await landingContext.newPage();
   evidence.landingPolicy = [];
