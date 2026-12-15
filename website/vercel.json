@@ -47,5 +47,8 @@
       ]
     }
   ],
-  "framework": null
+  "framework": null,
+  "git": {
+    "deploymentEnabled": false
+  }
 }
