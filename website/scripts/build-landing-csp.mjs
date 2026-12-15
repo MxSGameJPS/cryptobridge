@@ -1,7 +1,15 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { installErrorPage } from '../lib/error-page.mjs';
 import { applyLandingPolicy, verifyLandingPolicy, landingPages } from '../lib/static-csp.mjs';
+
+import { reviewOrigin } from '../lib/site-review.mjs';
+import { releaseSitemap } from '../lib/release-sitemap.mjs';
+
+const origin = reviewOrigin();
+const sitemap = resolve('out', 'sitemap.xml');
+if (origin) await writeFile(sitemap, releaseSitemap(origin), 'utf8');
+else await rm(sitemap, { force: true });
 
 for (const page of landingPages) {
   const path = resolve('out', page);

@@ -92,3 +92,37 @@ test('release sitemap preparation is explicit, canonical and limited to the appr
     assert.throws(() => releaseSitemap(invalid), TypeError);
   }
 });
+
+test('website mode is fail-closed and review keeps all indexing prohibitions', async () => {
+  const { reviewOrigin, documentationCanonical, verifyDocumentationHead, verifyOfficialHead, verifyReviewSitemap } = await import('../lib/site-review.mjs');
+  assert.equal(reviewOrigin('private'), null);
+  assert.equal(reviewOrigin('official-review'), officialOrigin);
+  for (const mode of ['', 'public', 'production', 'preview', 'https://cryptobridge001.vercel.app']) {
+    assert.throws(() => reviewOrigin(mode), TypeError);
+  }
+  const robots = '<meta name="robots" content="noindex,nofollow">';
+  const doc = documentationCanonical('index', officialOrigin);
+  assert.equal(documentationCanonical('index', null), '');
+  verifyDocumentationHead(robots + doc, 'index', officialOrigin);
+  verifyDocumentationHead(robots, 'index', null);
+  assert.throws(() => documentationCanonical('../escape', officialOrigin), RangeError);
+  assert.throws(() => verifyDocumentationHead(robots + doc, 'index', null));
+  assert.throws(() => verifyDocumentationHead(doc, 'index', officialOrigin));
+  assert.throws(() => verifyDocumentationHead(robots + doc + doc, 'index', officialOrigin));
+  const metadata = landingMetadata('en', text, officialOrigin);
+  const meta = (property, value) => '<meta property="' + property + '" content="' + value + '">';
+  const image = metadata.openGraph.images[0];
+  const head = '<link rel="canonical" href="' + metadata.alternates.canonical + '">' +
+    Object.entries(metadata.alternates.languages).map(([lang, url]) => '<link rel="alternate" hrefLang="' + lang + '" href="' + url + '">').join('') +
+    Object.entries({ 'og:url': metadata.openGraph.url, 'og:image': image.url, 'og:image:width': image.width,
+      'og:image:height': image.height, 'og:image:type': image.type, 'og:image:alt': image.alt,
+      'twitter:card': metadata.twitter.card, 'twitter:image': image.url, 'twitter:image:alt': image.alt,
+      'twitter:title': metadata.title, 'twitter:description': metadata.description }).map(([key, value]) => meta(key, value)).join('');
+  verifyOfficialHead(head, 'en');
+  assert.throws(() => verifyOfficialHead(head, 'es'));
+  assert.throws(() => verifyOfficialHead(head.replace(image.url, 'https://example.invalid/card.png'), 'en'));
+  assert.throws(() => verifyOfficialHead(head + meta('og:url', metadata.openGraph.url), 'en'));
+  const sitemap = releaseSitemap(officialOrigin);
+  verifyReviewSitemap(sitemap, officialOrigin);
+  assert.throws(() => verifyReviewSitemap(sitemap.replace(officialOrigin, 'https://example.invalid'), officialOrigin));
+});
