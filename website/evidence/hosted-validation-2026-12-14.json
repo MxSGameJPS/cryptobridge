@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-14",
+  "kind": "maintainer-reported-hosted-validation",
+  "sourceRevision": "8f8cc3745afd09f18c2e205167a11fa35dd691f5",
+  "hostingOverrides": {
+    "framework": null,
+    "buildCommand": "npm run build && node scripts/check-static-budget.mjs"
+  },
+  "deploymentId": "dpl_Enxn5FSFoAyTPaMTwvzWjP783BCg",
+  "environment": "private-unpromoted-production-target",
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "path": "/",
+      "status": "PASS",
+      "bytes": 63826
+    },
+    {
+      "path": "/pt-br/",
+      "status": "PASS",
+      "bytes": 64761
+    },
+    {
+      "path": "/es/",
+      "status": "PASS",
+      "bytes": 64927
+    },
+    {
+      "path": "/docs/agents.html?lang=pt",
+      "status": "PASS",
+      "bytes": 10998
+    },
+    {
+      "path": "/docs/architecture.html?lang=pt",
+      "status": "PASS",
+      "bytes": 22398
+    },
+    {
+      "path": "/docs/compatibility.html?lang=pt",
+      "status": "PASS",
+      "bytes": 16594
+    },
+    {
+      "path": "/docs/contributing.html?lang=pt",
+      "status": "PASS",
+      "bytes": 16325
+    },
+    {
+      "path": "/docs/external-evaluations.html?lang=pt",
+      "status": "PASS",
+      "bytes": 44465
+    },
+    {
+      "path": "/docs/getting-started.html?lang=pt",
+      "status": "PASS",
+      "bytes": 46076
+    },
+    {
+      "path": "/docs/index.html?lang=pt",
+      "status": "PASS",
+      "bytes": 23568
+    },
+    {
+      "path": "/docs/mcp-setup.html?lang=pt",
+      "status": "PASS",
+      "bytes": 13103
+    },
+    {
+      "path": "/docs/phase-1-readiness.html?lang=pt",
+      "status": "PASS",
+      "bytes": 40175
+    },
+    {
+      "path": "/docs/research.html?lang=pt",
+      "status": "PASS",
+      "bytes": 67235
+    },
+    {
+      "path": "/docs/roadmap.html?lang=pt",
+      "status": "PASS",
+      "bytes": 24865
+    },
+    {
+      "path": "/docs/runtime.html?lang=pt",
+      "status": "PASS",
+      "bytes": 13125
+    },
+    {
+      "path": "/docs/security.html?lang=pt",
+      "status": "PASS",
+      "bytes": 44278
+    },
+    {
+      "path": "/playground/worker.mjs",
+      "status": "PASS",
+      "bytes": 13875
+    }
+  ],
+  "workerSha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+  "landingInlineHashes": [
+    19,
+    17,
+    17
+  ],
+  "checks": [
+    "HTTP 200",
+    "MIME",
+    "nosniff",
+    "DENY framing",
+    "no-referrer",
+    "camera/microphone/geolocation denied",
+    "noindex/nofollow",
+    "landing CSP hashes and placement",
+    "documentation CSP",
+    "worker CSP and digest"
+  ],
+  "maintainerObservations": {
+    "anonymousAccess": "blocked",
+    "playground": "working"
+  },
+  "limitations": [
+    "Maintainer-reported browser results, not an independent audit",
+    "Hosted browser engine and version not recorded",
+    "Individual hosted Playground suite outcomes not separately captured",
+    "Generated 404 and native translation not verified",
+    "No full hosted browser matrix"
+  ]
+}

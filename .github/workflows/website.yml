@@ -1,0 +1,90 @@
+name: Website
+on:
+  push:
+    paths:
+      - 'website/**'
+      - 'doc/**'
+      - '.github/workflows/website.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'doc/**'
+      - '.github/workflows/website.yml'
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Verify dependency lock remains unchanged
+        run: git diff --exit-code -- package-lock.json
+      - name: Audit website dependencies
+        run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Check static locale output
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          for (const [path, lang] of [['index.html','en'],['pt-br/index.html','pt-BR'],['es/index.html','es']]) {
+            const html = await readFile('out/' + path,'utf8');
+            assert.ok(html.includes('lang="' + lang + '"'), path);
+            assert.match(html, /<html\b[^>]*translate="no"/i, path);
+            assert.match(html, /<meta\b[^>]*name="google"[^>]*content="notranslate"/i, path);
+            for (const id of ['architecture','demo','playground','install','evidence','roadmap']) assert.ok(html.includes('id="' + id + '"'), path + ': ' + id);
+          }
+          const docs = JSON.parse(await readFile('out/docs/build-record.json','utf8'));
+          assert.equal(docs.pages.length,13);
+          for (const record of docs.pages) {
+            const page = await readFile('out/docs/' + record.page + '.html','utf8');
+            assert.ok(page.includes('id="docs-search"'));
+            assert.ok(page.includes('class="toc"'));
+          }
+          console.log('Three static locale routes and 13 documentation pages: PASS');
+          JS
+      - name: Record static export size and integrity
+        run: node scripts/check-static-budget.mjs
+      - name: Install isolated Chromium reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/website-browser"
+          mkdir -p "$dir"
+          cp ../reference/browser/package*.json "$dir/"
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          node "$dir/node_modules/playwright-core/cli.js" install --only-shell chromium
+      - name: Chromium smoke test
+        run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" chromium
+      - name: Install isolated Firefox and WebKit references
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli="$RUNNER_TEMP/website-browser/node_modules/playwright-core/cli.js"
+          node "$cli" install --with-deps firefox webkit
+      - name: Firefox smoke test
+        run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" firefox
+      - name: WebKit smoke test
+        if: success() || failure()
+        run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" webkit
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cryptobridge-website-preview-${{ github.sha }}
+          path: |
+            website/out/
+            website/package-lock.json
+            website/browser-evidence/
+          retention-days: 14
