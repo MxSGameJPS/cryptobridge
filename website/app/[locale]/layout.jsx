@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import '../globals.css';
 import { copy } from '../../content/copy.js';
+import { landingMetadata } from '../../lib/metadata.mjs';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -9,9 +10,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const t = copy[locale];
-  if (!t || locale === 'en') notFound();
-  return { title: 'CryptoBridge — ' + t.title, description: t.description, robots: { index: false, follow: false }, other: { google: 'notranslate' }, icons: { icon: '/icon.svg' } };
+  if (!['pt-br', 'es'].includes(locale)) notFound();
+  return landingMetadata(locale, copy[locale]);
 }
 
 export default async function Layout({ children, params }) {
