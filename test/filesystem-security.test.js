@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rename, symlink, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rename, symlink, rm, open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -144,4 +144,41 @@ test('consistent source reads reject same-size changes, truncation and growth ev
   }
   await assert.rejects(readConsistentBytes(positionalReader(Buffer.alloc(0), Buffer.from('x')), 0), /File changed during reading/);
   await assert.rejects(readConsistentBytes(positionalReader(first, first), first.length - 1), /File changed during reading/);
+});
+
+test('consistent source reads detect real file mutations across the scratch buffer boundary', async () => {
+  await fixture(async root => {
+    const file = join(root, 'large.js');
+    const size = 128 * 1024 + 17;
+    const original = Buffer.alloc(size, 65);
+    for (const mode of ['overwrite', 'truncate', 'grow']) {
+      await writeFile(file, original);
+      const reader = await open(file, 'r');
+      const writer = await open(file, 'r+');
+      let passes = 0;
+      try {
+        const controlled = {
+          async read(buffer, offset, length, position) {
+            if (position === 0 && ++passes === 2) {
+              if (mode === 'overwrite') await writer.write(Buffer.from('B'), 0, 1, 64 * 1024 + 1);
+              if (mode === 'truncate') await writer.truncate(size - 1);
+              if (mode === 'grow') await writer.write(Buffer.from('B'), 0, 1, size);
+            }
+            return reader.read(buffer, offset, length, position);
+          }
+        };
+        await assert.rejects(readConsistentBytes(controlled, size), /File changed during reading/);
+        assert.equal(passes, 2);
+      } finally {
+        await Promise.all([reader.close(), writer.close()]);
+      }
+    }
+    await writeFile(file, original);
+    const reader = await open(file, 'r');
+    try {
+      assert.deepEqual(await readConsistentBytes(reader, size), original);
+    } finally {
+      await reader.close();
+    }
+  });
 });
