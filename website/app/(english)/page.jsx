@@ -1,13 +1,8 @@
 import Landing from '../../components/Landing.jsx';
 import { copy } from '../../content/copy.js';
+import { landingMetadata } from '../../lib/metadata.mjs';
 
-export const metadata = {
-  title: 'CryptoBridge — ' + copy.en.title,
-  other: { google: 'notranslate' },
-  icons: { icon: '/icon.svg' },
-  description: copy.en.description,
-  robots: { index: false, follow: false }
-};
+export const metadata = landingMetadata('en', copy.en);
 
 export default function Page() {
   return <Landing locale="en" />;
