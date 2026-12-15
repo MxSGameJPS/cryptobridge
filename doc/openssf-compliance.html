@@ -18,7 +18,7 @@
 </section>
 <section id="triage">
   <h2>Static analysis triage</h2>
-  <p>CodeQL opened 28 alerts at <code>e273323</code> and two more at <code>26d5549</code>. Semgrep opened 11 at <code>26d5549</code>. The triage was AI-assisted and awaits maintainer acceptance. No alert was dismissed. The <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/security-analysis/2026-12-15-triage.json">triage record</a> contains each rationale.</p>
+  <p>CodeQL opened 28 alerts at <code>e273323</code> and two more at <code>26d5549</code>. Semgrep opened 11 at <code>26d5549</code>. The triage was AI-assisted and awaits maintainer acceptance. No alert was dismissed. Pinning the rules gave the remaining Semgrep results new numbers, up to #66; GitHub therefore shows #35–38 as fixed although that code did not change. The <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/security-analysis/2026-12-15-triage.json">triage record</a> contains each rationale.</p>
   <table><thead><tr><th scope="col">Alerts</th><th scope="col">Subject</th><th scope="col">Disposition</th></tr></thead><tbody>
     <tr><td>CodeQL #1–8, #11–20; Semgrep #33–35</td><td>Review fixtures and probes</td><td>Preserved evidence; not shipped</td></tr>
     <tr><td>CodeQL #9, #10, #21, #22</td><td>Website policy checker</td><td>Closed by the corrected checker</td></tr>
@@ -59,8 +59,9 @@
   </tbody></table>
 </section>
 <section id="browser-test">
-  <h2>Unstable browser test</h2>
+  <h2>Unstable browser tests</h2>
   <p>The Chromium test failed in <a href="https://github.com/MxSGameJPS/cryptobridge/actions/runs/49599363819/attempts/1">Website #74, attempt 1</a>, and passed for the same revision in Website #73 and in a rerun. The rerun did not correct the cause. The documentation portal lost a language choice made before its module loaded. Delaying that module reproduced the same error in two of two local runs. The portal now keeps the choice, and a new test holds the module until after the click. No time limit or assertion was relaxed.</p>
+  <p>A separate failure occurred in <a href="https://github.com/MxSGameJPS/cryptobridge/actions/runs/49610836577/job/152779361879">Website #76</a>: native key generation in WebKit returned an intermittent error, while Website #75 passed for the same revision. Website #23 recorded the same error. This provider defect remains open. The Playground reports an unknown result and does not retry, so the check can fail again.</p>
 </section>
 <section id="capacity">
   <h2>Capacity limits</h2>

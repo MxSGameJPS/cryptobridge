@@ -316,7 +316,16 @@
             "packages/scanner/commonjs-literal.js"
           ],
           "disposition": "not-confirmed",
-          "rationale": "See regularExpressions.notConfirmed."
+          "rationale": "See regularExpressions.notConfirmed.",
+          "alerts": [
+            30,
+            31,
+            32,
+            42,
+            43,
+            44,
+            45
+          ]
         },
         {
           "rules": [
@@ -326,7 +335,10 @@
             "reference/browser/identity.js:13"
           ],
           "disposition": "not-measured",
-          "rationale": "Development reference script with trusted metadata; not shipped."
+          "rationale": "Development reference script with trusted metadata; not shipped.",
+          "alerts": [
+            46
+          ]
         },
         {
           "rules": [
@@ -344,7 +356,23 @@
             "reviews/**"
           ],
           "disposition": "test-evidence",
-          "rationale": "Preserved review evidence; not shipped or run by CryptoBridge."
+          "rationale": "Preserved review evidence; not shipped or run by CryptoBridge.",
+          "alerts": [
+            33,
+            34,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ]
         },
         {
           "rules": [
@@ -355,7 +383,11 @@
             "scripts/cbom-xml-projection.py"
           ],
           "disposition": "not-exploitable-in-scope",
-          "rationale": "CI script for XML produced within the same job."
+          "rationale": "CI script for XML produced within the same job.",
+          "alerts": [
+            59,
+            60
+          ]
         },
         {
           "rules": [
@@ -368,7 +400,12 @@
             "test/cbom-roundtrip.test.js:99"
           ],
           "disposition": "not-exploitable-in-scope",
-          "rationale": "Maintainer scripts and tests with fixed or locally produced input."
+          "rationale": "Maintainer scripts and tests with fixed or locally produced input.",
+          "alerts": [
+            61,
+            62,
+            63
+          ]
         },
         {
           "rules": [
@@ -380,9 +417,36 @@
             "test/regex-resistance.test.js"
           ],
           "disposition": "test-only",
-          "rationale": "Fixed test markup and project rules."
+          "rationale": "Fixed test markup and project rules.",
+          "alerts": [
+            39,
+            64,
+            65,
+            66
+          ]
         }
-      ]
+      ],
+      "firstWorkflowExecution": {
+        "revision": "1d5b33e5f41749574226340f400a692ff4291ae2",
+        "results": 31,
+        "matchesLocalRun": true,
+        "openAlerts": 31
+      },
+      "renumberedAlerts": {
+        "note": "GitHub shows #35 to #38 as closed as fixed only because the pinned rules have other identifiers. The code did not change. These alerts continue under new numbers.",
+        "map": {
+          "35": [
+            56
+          ],
+          "36": [
+            59
+          ],
+          "37 and 38": [
+            65,
+            66
+          ]
+        }
+      }
     }
   },
   "limitations": "Covers the listed alerts and revision only. It does not establish that CryptoBridge is free of vulnerabilities, and no CVSS score was assigned because no vulnerability was confirmed.",
@@ -752,5 +816,25 @@
       ]
     },
     "decision": "No limit was raised or bypassed. The options need a maintainer decision."
+  },
+  "webkitProviderInstability": {
+    "separateFrom": "browserTestInstability",
+    "originalFailure": {
+      "workflow": "Website #76",
+      "runId": 49610836577,
+      "jobId": 152779361879,
+      "revision": "1d5b33e5f41749574226340f400a692ff4291ae2",
+      "error": "native key generation returned OperationError; terminal status unknown",
+      "engine": "Playwright WebKit 26.0",
+      "url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49610836577/job/152779361879"
+    },
+    "sameRevisionSuccess": {
+      "workflow": "Website #75",
+      "runId": 49610827608
+    },
+    "history": "The same intermittent error was recorded in Website #23. An earlier diagnostic recorded one failure in 256 generations. See doc/security.html and website/README.md.",
+    "behavior": "The Playground reports an unknown result. It does not retry or substitute another provider.",
+    "status": "open; provider defect not fixed by this project",
+    "rerun": "not used to hide the failure; the next revision starts its own checks"
   }
 }
