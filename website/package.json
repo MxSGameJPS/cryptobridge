@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "24.x"
   },
   "scripts": {
-    "dev": "node scripts/build-playground.mjs && node scripts/build-docs.mjs && next dev",
-    "build": "node scripts/build-playground.mjs && node scripts/build-docs.mjs && next build && node scripts/build-landing-csp.mjs",
-    "start": "next start",
-    "test": "node scripts/build-playground.mjs && node scripts/build-docs.mjs && node scripts/check-content.mjs && node scripts/check-docs.mjs && node scripts/check-playground.mjs && node --test scripts/check-playground-controller.mjs && node --test scripts/check-landing-csp.mjs scripts/check-metadata.mjs",
+    "dev": "node scripts/build-playground.mjs && node scripts/build-docs.mjs && node --import ./scripts/private-build.mjs ./node_modules/next/dist/bin/next dev",
+    "build": "node scripts/build-playground.mjs && node scripts/build-docs.mjs && node --import ./scripts/private-build.mjs ./node_modules/next/dist/bin/next build && node scripts/build-landing-csp.mjs",
+    "start": "node --import ./scripts/private-build.mjs ./node_modules/next/dist/bin/next start",
+    "test": "node scripts/build-playground.mjs && node scripts/build-docs.mjs && node scripts/check-content.mjs && node scripts/check-docs.mjs && node scripts/check-playground.mjs && node --test scripts/check-playground-controller.mjs && node --test scripts/check-landing-csp.mjs scripts/check-metadata.mjs scripts/check-build-privacy.mjs",
     "docs:build": "node scripts/build-docs.mjs"
   },
   "dependencies": {

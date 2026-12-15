@@ -2,7 +2,7 @@
 
 Isolated Next.js application, not a library dependency and not part of either npm archive. English at /, Brazilian Portuguese at /pt-br/, Spanish at /es/. All three editions use authored static text; technical identifiers and real captured data stay canonical. Preview metadata is noindex until a production review.
 
-Node.js 22 or later. From this directory, run:
+Node.js 24.x for the website build (the library keeps its own Node.js compatibility contract). From this directory, run:
 
 ```bash
 npm ci --ignore-scripts
@@ -103,3 +103,7 @@ The static preview exports robots.txt with Disallow: / and retains the global X-
 ## Accessibility regression candidate
 
 The portal uses a distinct high-contrast border for the signature selector, search and language controls, preserves the existing focus outline, and increases selected interactive targets. Landing navigation follows source order at narrow widths; the documentation generator places language controls before search and the contents navigation before the article, preserving canonical article bytes. The browser reference checks 320 CSS pixel reflow for the three landing routes and one documentation entry, selected computed border contrast and control dimensions, reading order and keyboard skip. These are targeted WCAG 2.2 checks, not a complete conformance assessment. Actual assistive technology, zoom, text spacing, remaining pages and interactive states require further review. Existing CSP and export budgets remain unchanged. See [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+## Build privacy and Node.js major
+
+The website manifest and its lockfile root declare Node.js 24.x to match the current CI and Vercel project. This pins the major, not an exact patch or a fully reproducible host image. The library's Node 22/24 test matrix and published packages are unchanged. The npm dev, build and start commands preload `scripts/private-build.mjs` before the Next.js CLI; it sets `NEXT_TELEMETRY_DISABLED=1` even if an inherited setting is absent or zero. This is cross-platform and introduces no runtime dependency. CI already sets the opt-out for builds; the static hosting build command already uses npm run build. Tests verify the tracked command paths, manifest/lockfile agreement and opt-out in a fresh child process. Direct Next CLI invocation outside these scripts is not covered. This controls Next.js CLI telemetry only, not Vercel CLI/platform logs, registry requests, browser translation services or all possible network traffic. Future authenticated hosting logs should confirm the selected Node version and effective opt-out; no new deployment has been made. The preview remains noindex with automatic deployments disabled. References: [Next.js telemetry](https://nextjs.org/telemetry), [Vercel Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions).
