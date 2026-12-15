@@ -1,6 +1,6 @@
 {
   "installCommand": "npm ci --ignore-scripts",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && node scripts/check-static-budget.mjs",
   "outputDirectory": "out",
   "headers": [
     {
@@ -46,5 +46,6 @@
         }
       ]
     }
-  ]
+  ],
+  "framework": null
 }
