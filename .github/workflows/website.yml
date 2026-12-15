@@ -18,6 +18,8 @@ jobs:
     defaults:
       run:
         working-directory: website
+    env:
+      CRYPTOBRIDGE_SITE_MODE: official-review
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -31,6 +33,10 @@ jobs:
       - name: Audit website dependencies
         run: npm audit --audit-level=high
       - run: npm test
+      - name: Build default private export
+        run: npm run build && node scripts/check-static-budget.mjs
+        env:
+          CRYPTOBRIDGE_SITE_MODE: private
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
