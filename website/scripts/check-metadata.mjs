@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { shareCard } from '../lib/share-card.mjs';
 import { verifyShareCard } from '../lib/verify-share-card.mjs';
+import { verifyPreviewSharing } from '../lib/preview-sharing-policy.mjs';
 import { landingMetadata, landingUrls } from '../lib/metadata.mjs';
 
 const text = { title: 'Fixture', description: 'Synthetic description' };
@@ -53,4 +54,23 @@ test('tracked PNG matches the dimensions, digest and size contract', async () =>
   wrongWidth.writeUInt32BE(1199, 16);
   assert.throws(() => verifyShareCard(wrongWidth), /width/);
   assert.throws(() => verifyShareCard(Buffer.alloc(shareCard.maxBytes + 1)), /size/);
+});
+
+test('preview accepts framework text-only Twitter metadata but denies image and origin metadata', () => {
+  const summary = '<meta name="twitter:card" content="summary"/><meta name="twitter:title" content="CryptoBridge"/><meta name="twitter:description" content="Research Preview"/>';
+  assert.doesNotThrow(() => verifyPreviewSharing(summary));
+  assert.doesNotThrow(() => verifyPreviewSharing(''));
+  for (const tag of [
+    '<meta name="twitter:image" content="https://example.invalid/card.png"/>',
+    '<meta name="twitter:image:alt" content="Card"/>',
+    '<meta name="twitter:card" content="summary_large_image"/>',
+    '<meta property="twitter:image" content="https://example.invalid/card.png"/>',
+    '<meta name="TWITTER:site" content="@example"/>',
+    '<meta property="og:image" content="https://example.invalid/card.png"/>',
+    '<meta property="og:image:width" content="1200"/>',
+    '<meta property="og:url" content="https://example.invalid/"/>',
+    '<link rel="canonical" href="https://example.invalid/"/>',
+    '<link rel="alternate" hreflang="en" href="https://example.invalid/"/>'
+  ]) assert.throws(() => verifyPreviewSharing(tag), undefined, tag);
+  assert.throws(() => verifyPreviewSharing(summary + '<meta name="twitter:title" content="Duplicate"/>'), /Unexpected preview Twitter/);
 });

@@ -5,6 +5,7 @@ import { resolve, relative, extname } from 'node:path';
 import { landingPages, verifyLandingPolicy } from '../lib/static-csp.mjs';
 import { verifyErrorExport } from '../lib/error-page.mjs';
 import { verifyShareCard } from '../lib/verify-share-card.mjs';
+import { verifyPreviewSharing } from '../lib/preview-sharing-policy.mjs';
 
 const root = resolve('out');
 const errorPages = await verifyErrorExport(root);
@@ -45,7 +46,7 @@ for (const page of landingPages) {
   const html = await readFile(resolve(root, page), 'utf8');
   const head = html.slice(0, html.indexOf('</head>'));
   assert.match(head, /<meta name="robots" content="noindex,\s*nofollow"\s*\/?\s*>/i, page);
-  assert.doesNotMatch(head, /<link\b[^>]*(?:rel="canonical"|hreflang=)|<meta\b[^>]*property="og:(?:url|image(?::[^"]*)?)"|<meta\b[^>]*name="twitter:[^"]+"/i, page);
+  verifyPreviewSharing(head);
   for (const property of ['title', 'description', 'site_name', 'type']) {
     assert.ok(head.includes('property="og:' + property + '"'), page + ': missing Open Graph ' + property);
   }
