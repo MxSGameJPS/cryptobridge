@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "date": "2026-12-15",
-  "triage": "AI-assisted (Claude) source review; pending maintainer acceptance",
+  "triage": "AI-assisted (Claude) source review and local experiments; pending maintainer acceptance",
   "maintainerAcceptance": "pending",
   "codeql": {
     "bundle": "github/codeql-action v4.39.7",
@@ -64,13 +64,9 @@
           "website/lib/static-csp.mjs"
         ],
         "cwe": "CWE-116",
-        "disposition": "hardened",
+        "disposition": "fixed-by-change",
         "confirmedExploitable": false,
-        "rationale": "The expressions check the project's own static build and do not sanitize user input; leftover markup fails the build. Two HTML syntax variants are now recognized, with regression cases, and checked regions are replaced by a space so that adjacent text cannot be joined into new markup.",
-        "followUpIds": [
-          40,
-          41
-        ]
+        "rationale": "GitHub reports these alerts as closed after the checker changed. The expressions check the project's own static build and do not sanitize user input. Alerts #40 and #41 track the intermediate revision."
       },
       {
         "ids": [
@@ -81,9 +77,10 @@
           "packages/core/read-source.js"
         ],
         "cwe": "CWE-367",
-        "disposition": "false-positive",
+        "disposition": "residual-risk-documented",
         "confirmedExploitable": false,
-        "rationale": "The path check is repeated after opening: device, inode, size and timestamps of the open handle must match before and after reading, and no-follow is requested where available. Non-atomic filesystem boundaries remain a documented limitation."
+        "rationale": "Reclassified: the earlier label 'false-positive' was wrong. See fileSystemRace.",
+        "previousDisposition": "false-positive"
       },
       {
         "ids": [
@@ -137,35 +134,52 @@
         "disposition": "false-positive",
         "confirmedExploitable": false,
         "rationale": "The handler runs in a dedicated worker, which receives messages only from the page that created it; the origin check applies to window messages."
+      },
+      {
+        "ids": [
+          40
+        ],
+        "rule": "js/incomplete-multi-character-sanitization",
+        "paths": [
+          "website/lib/static-csp.mjs:11"
+        ],
+        "cwe": "CWE-116",
+        "openedAt": "26d5549",
+        "closedAt": "f2b3f3b",
+        "githubState": "closed as fixed; not dismissed",
+        "disposition": "fixed-by-change",
+        "confirmedExploitable": false,
+        "reportedToken": "<!--",
+        "rationale": "Removing comments with an empty replacement could leave a new comment opener. The checked copy is never written or rendered, so no HTML injection followed. Replacing each region with a space prevents joined text."
+      },
+      {
+        "ids": [
+          41
+        ],
+        "rule": "js/incomplete-multi-character-sanitization",
+        "paths": [
+          "website/lib/static-csp.mjs:11"
+        ],
+        "cwe": "CWE-116",
+        "openedAt": "26d5549",
+        "closedAt": "f2b3f3b",
+        "githubState": "closed as fixed; not dismissed",
+        "disposition": "fixed-by-change",
+        "confirmedExploitable": false,
+        "reportedToken": "<script",
+        "rationale": "Removing a script region could join text into a new script tag. The following assertion rejects such a tag, so the build failed closed before the change. The replacement space now prevents the join."
       }
-    ]
+    ],
+    "residual": "The checker uses expressions, not an HTML parser. Markup placed between comment-like text inside attributes can escape the inline style and handler checks. The generated policy has no unsafe-inline source for scripts or styles, so browsers still block those constructs. The input is the project's own build.",
+    "confirmedExploitable": 0
   },
   "semgrep": {
     "version": "1.189.0",
     "assessedRules": "project rules plus the javascript directory of github.com/semgrep/semgrep-rules, run locally",
-    "note": "The workflow uses the p/javascript and p/security-audit registry packs, which can report a different set. Remaining correctness-only results were not classified individually.",
+    "note": "First local run. It preceded the workflow; correctness-only results were not classified individually.",
     "results": 134,
     "resultsInPackages": 11,
     "dispositions": [
-      {
-        "rules": [
-          "detect-redos",
-          "detect-non-literal-regexp",
-          "cryptobridge-dynamic-regexp"
-        ],
-        "paths": [
-          "packages/inventory/bun-text-graph.js:63",
-          "packages/inventory/pnpm-v9-graph.js:17",
-          "packages/scanner/commonjs-literal.js:6",
-          "packages/scanner/lexical.js:15",
-          "packages/scanner/lexical.js:94",
-          "packages/scanner/literal-attribution.js:47"
-        ],
-        "cwe": "CWE-1333",
-        "disposition": "not-confirmed",
-        "confirmedExploitable": false,
-        "rationale": "Dynamic patterns derive from fixed rules or a numeric indent. Nine adversarial input families of up to 200000 repetitions did not exceed 150 ms in the lockfile readers, lexical scan and CommonJS resolver. This is a bounded experiment, not a proof."
-      },
       {
         "rules": [
           "cryptobridge-dynamic-code"
@@ -208,20 +222,36 @@
         39
       ],
       "assessedRevision": "26d5549",
-      "note": "First workflow execution with the registry packs.",
+      "note": "Workflow execution with unpinned registry packs, before the rules were pinned.",
       "dispositions": [
         {
           "ids": [
-            29,
+            29
+          ],
+          "rule": "cryptobridge-dynamic-regexp",
+          "disposition": "confirmed-and-fixed",
+          "confirmedExploitable": true,
+          "rationale": "See regularExpressions.confirmed."
+        },
+        {
+          "ids": [
             30,
             31,
-            32,
-            39
+            32
           ],
           "rule": "cryptobridge-dynamic-regexp",
           "disposition": "not-confirmed",
           "confirmedExploitable": false,
-          "rationale": "Patterns derive from fixed project rules, a numeric indent or, in #39, maintainer test data. See the bounded timing experiment above."
+          "rationale": "See regularExpressions.notConfirmed."
+        },
+        {
+          "ids": [
+            39
+          ],
+          "rule": "cryptobridge-dynamic-regexp",
+          "disposition": "test-only",
+          "confirmedExploitable": false,
+          "rationale": "Maintainer test data in the website metadata check."
         },
         {
           "ids": [
@@ -262,8 +292,465 @@
           "rationale": "Fixed test markup for the landing CSP checker."
         }
       ]
+    },
+    "pinnedRules": {
+      "repository": "https://github.com/semgrep/semgrep-rules",
+      "commit": "bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3",
+      "selection": "security directories for JavaScript, TypeScript, Python, secrets and GitHub Actions",
+      "rulesRun": 504,
+      "resultsLocal": 31,
+      "reason": "Registry packs p/javascript and p/security-audit have no version selector in the workflow and could change without a source change.",
+      "license": "The Semgrep Rules License v1.0 does not allow redistribution, so the rules are fetched during the workflow and are not copied into this repository. Whether the license terms cover the project is a maintainer decision.",
+      "tradeoff": "New upstream rules require a reviewed commit update. The pinned selection is not identical to the registry packs, and alert identifiers change.",
+      "dispositions": [
+        {
+          "rules": [
+            "cryptobridge-dynamic-regexp",
+            "detect-non-literal-regexp",
+            "detect-redos"
+          ],
+          "paths": [
+            "packages/scanner/lexical.js",
+            "packages/scanner/literal-attribution.js",
+            "packages/inventory/bun-text-graph.js",
+            "packages/scanner/commonjs-literal.js"
+          ],
+          "disposition": "not-confirmed",
+          "rationale": "See regularExpressions.notConfirmed."
+        },
+        {
+          "rules": [
+            "detect-redos"
+          ],
+          "paths": [
+            "reference/browser/identity.js:13"
+          ],
+          "disposition": "not-measured",
+          "rationale": "Development reference script with trusted metadata; not shipped."
+        },
+        {
+          "rules": [
+            "cryptobridge-dynamic-code",
+            "jwt-exposed-data",
+            "jose-exposed-data",
+            "unsafe-dynamic-method",
+            "unsafe-formatstring",
+            "detect-non-literal-fs-filename",
+            "html-in-template-string",
+            "insecure-hash-algorithm-sha1",
+            "dangerous-subprocess-use-audit"
+          ],
+          "paths": [
+            "reviews/**"
+          ],
+          "disposition": "test-evidence",
+          "rationale": "Preserved review evidence; not shipped or run by CryptoBridge."
+        },
+        {
+          "rules": [
+            "use-defused-xml",
+            "use-defused-xml-parse"
+          ],
+          "paths": [
+            "scripts/cbom-xml-projection.py"
+          ],
+          "disposition": "not-exploitable-in-scope",
+          "rationale": "CI script for XML produced within the same job."
+        },
+        {
+          "rules": [
+            "insecure-object-assign",
+            "ajv-allerrors-true"
+          ],
+          "paths": [
+            "scripts/revalidate-codex.js:74",
+            "scripts/validate-cbom-schema.js:10",
+            "test/cbom-roundtrip.test.js:99"
+          ],
+          "disposition": "not-exploitable-in-scope",
+          "rationale": "Maintainer scripts and tests with fixed or locally produced input."
+        },
+        {
+          "rules": [
+            "unknown-value-with-script-tag",
+            "cryptobridge-dynamic-regexp"
+          ],
+          "paths": [
+            "website/scripts/**",
+            "test/regex-resistance.test.js"
+          ],
+          "disposition": "test-only",
+          "rationale": "Fixed test markup and project rules."
+        }
+      ]
     }
   },
-  "confirmedMediumOrHigherExploitable": 0,
-  "limitations": "Covers the listed alerts and revision only. It does not establish that CryptoBridge is free of vulnerabilities, and no CVSS score was assigned because no vulnerability was confirmed."
+  "limitations": "Covers the listed alerts and revision only. It does not establish that CryptoBridge is free of vulnerabilities, and no CVSS score was assigned because no vulnerability was confirmed.",
+  "updated": "2026-12-15",
+  "revisions": {
+    "initialCodeql": "e273323",
+    "initialSemgrep": "26d5549",
+    "secondReview": "f2b3f3b4ca85e4718759e499f351bcf68f560684",
+    "note": "The revision that contains this record is identified by the pull request, to avoid a self-reference."
+  },
+  "fileSystemRace": {
+    "alert": 23,
+    "path": "packages/core/read-source.js:60",
+    "cwe": "CWE-367",
+    "disposition": "residual-risk-documented",
+    "maintainerDecision": "pending",
+    "pattern": "The path is checked, opened and checked again. These steps are not atomic.",
+    "controls": [
+      "Device, inode, size and nanosecond timestamps must match across the path check, open handle and final check",
+      "No-follow open where the platform provides it",
+      "Directory chain and analysis root identity verified before and after reading",
+      "Byte limit",
+      "Hard links rejected for MCP workspaces and restricted scans"
+    ],
+    "trustBoundary": "A writer needs concurrent access to the analyzed directory. A writer with the operator account can already read and change the same files. The boundary matters when a less privileged writer shares the directory.",
+    "experiment": {
+      "environment": "Linux 6.18, ext4, Node.js 22.23.5, one writer thread",
+      "results": [
+        {
+          "mode": "file replaced by a symbolic link",
+          "accepted": 51,
+          "rejected": 196065,
+          "outsideContentReturned": 0
+        },
+        {
+          "mode": "parent directory replaced by a symbolic link",
+          "accepted": 1580,
+          "rejected": 1056087,
+          "outsideContentReturned": 0
+        },
+        {
+          "mode": "file truncated and rewritten in place",
+          "rejected": 64490,
+          "emptyIntermediateContentAccepted": 1910
+        },
+        {
+          "mode": "same-size rewrite in two steps",
+          "rejected": 410825,
+          "accepted": 11644,
+          "mixedGenerationContentAccepted": 723
+        }
+      ]
+    },
+    "conclusion": "Reading content outside the scope was not reproduced. Intermediate content from a concurrent in-place writer was accepted, because timestamps can stay equal between fast writes. The reader does not provide an atomic snapshot.",
+    "limits": [
+      "One file system, kernel and host",
+      "Windows, macOS, network file systems, mounts and reparse points were not stressed",
+      "A precisely alternating writer was not excluded"
+    ],
+    "guidance": "Analyze a directory that no other process is changing, such as a clean checkout.",
+    "relatedHistorical": [
+      "CB-13",
+      "L03"
+    ]
+  },
+  "regularExpressions": {
+    "correction": "The earlier pnpm evidence was invalid: its oversized lines were rejected by the 8192-character limit before the expression ran. Inputs within every limit were used for this update.",
+    "confirmed": [
+      {
+        "id": "SA-2026-12-15-01",
+        "alert": 29,
+        "path": "packages/inventory/pnpm-v9-graph.js:17",
+        "cwe": "CWE-1333",
+        "status": "fixed-in-pull-request",
+        "impact": "CPU exhaustion in local CLI analysis of a hostile pnpm lockfile. No code execution, disclosure or integrity effect was identified.",
+        "cause": "Quadratic backtracking per line, repeated for up to 20000 records.",
+        "measurementBefore": [
+          {
+            "lockfileBytes": 1606795,
+            "seconds": 10.7
+          }
+        ],
+        "measurementAfter": [
+          {
+            "lockfileBytes": 8033995,
+            "seconds": 0.1
+          }
+        ],
+        "reach": "CLI inventory. MCP project scans do not call the inventory.",
+        "affectedRelease": "npm 0.1.0 contains the original expression",
+        "fix": "Single pass over separators; 4000000 generated lines produced the same result as the original expression.",
+        "regression": "test/regex-resistance.test.js, which fails on the original code",
+        "severity": "not assigned; pending maintainer decision",
+        "foundBy": "Timing experiment during this triage"
+      }
+    ],
+    "notConfirmed": [
+      {
+        "alert": 30,
+        "path": "packages/scanner/lexical.js:15",
+        "limit": "1048576 characters on one line",
+        "inputs": 1080,
+        "maximumMs": 39,
+        "growth": "8, 11, 23 and 39 ms for 128, 256, 512 and 1024 KiB"
+      },
+      {
+        "alert": 31,
+        "path": "packages/scanner/lexical.js:94",
+        "limit": "128 decoded characters, 1024 raw characters",
+        "inputs": 1080,
+        "maximumMs": 0.41
+      },
+      {
+        "alert": 32,
+        "path": "packages/scanner/literal-attribution.js:47",
+        "limit": "1024 characters",
+        "inputs": 1080,
+        "maximumMs": 0.4
+      },
+      {
+        "rule": "detect-redos",
+        "path": "packages/inventory/bun-text-graph.js:63",
+        "limit": "320 characters",
+        "inputs": 45,
+        "maximumMs": 0.05
+      },
+      {
+        "rule": "detect-redos",
+        "path": "packages/scanner/commonjs-literal.js:6",
+        "limit": "1048576 characters",
+        "inputs": 45,
+        "maximumMs": 17.3
+      }
+    ],
+    "limits": "Times come from one host and selected input families. They do not prove that no slow input exists. Expressions without an alert were not all reviewed; an automated review of every expression in the packages is still open."
+  },
+  "confirmedExploitable": {
+    "count": 1,
+    "ids": [
+      "SA-2026-12-15-01"
+    ],
+    "severity": "pending maintainer decision"
+  },
+  "historicalDynamicReconciliation": {
+    "criterion": "dynamic_analysis_fixed",
+    "selection": "Findings observed by running the software that affect gate results, resource use, signature contracts, file access or the MCP transport. The other identifiers remain in reviews/phase-1-dispositions.json.",
+    "classificationKey": "Fifth review: RI resolved, RD resolved within stated bounds, PA partial, LI inherent limitation. Later status from the targeted revalidation is named explicitly.",
+    "severityNote": "Labels are the original review labels. They are not CVSS scores, and no score was assigned here.",
+    "findings": [
+      {
+        "id": "CB-04",
+        "originalLabel": "Média-Alta",
+        "source": "reviews/claude-opus.md",
+        "latestReviewerClassification": "PA",
+        "currentEvidence": "tests/cli.test.js; strict gate tests",
+        "residual": "Unsupported source forms can still escape static evidence"
+      },
+      {
+        "id": "CB-08",
+        "originalLabel": "Média",
+        "source": "reviews/claude-opus.md",
+        "latestReviewerClassification": "RD",
+        "currentEvidence": "test/scanner-limits.test.js; test/scanner-resource-budgets.test.js",
+        "residual": "Limits are finite and cooperative; SA-2026-12-15-01 shows that a parser outside the scan deadline was not covered"
+      },
+      {
+        "id": "CB-09",
+        "originalLabel": "Média",
+        "source": "reviews/claude-opus.md",
+        "latestReviewerClassification": "RD",
+        "currentEvidence": "tests/bridge.test.js; test/bridge-contract.test.js",
+        "residual": "Documented acceptance of high-S in one encoding; trusted providers"
+      },
+      {
+        "id": "CB-13",
+        "originalLabel": "Baixa",
+        "source": "reviews/claude-opus.md",
+        "latestReviewerClassification": "LI",
+        "currentEvidence": "test/filesystem-security.test.js",
+        "residual": "Not atomic; see fileSystemRace"
+      },
+      {
+        "id": "CB-14",
+        "originalLabel": "Baixa",
+        "source": "reviews/claude-opus.md",
+        "latestReviewerClassification": "PA",
+        "currentEvidence": "test/fuzz-boundaries.test.js adds seeded fuzzing",
+        "residual": "No labelled external corpus or continuous coverage-guided fuzzing"
+      },
+      {
+        "id": "CX-001",
+        "originalLabel": "Média",
+        "source": "reviews/codex-astra.md",
+        "latestReviewerClassification": "RI",
+        "currentEvidence": "test/semantic-jwt.test.js",
+        "residual": "Dynamic identifiers remain unknown"
+      },
+      {
+        "id": "N-08",
+        "originalLabel": "Baixa-Média",
+        "source": "reviews/claude-opus-fase1.md",
+        "latestReviewerClassification": "RI",
+        "currentEvidence": "test/claude-phase1-p0.test.js; test/scanner-coverage.test.js",
+        "residual": "Excluded content is reported, not analyzed"
+      },
+      {
+        "id": "N-11",
+        "originalLabel": "Info",
+        "source": "reviews/claude-opus-fase1.md",
+        "latestReviewerClassification": "RI",
+        "currentEvidence": "tests/agent-stdio.test.js",
+        "residual": "A second oversized frame ends the session by design"
+      },
+      {
+        "id": "R3-01",
+        "originalLabel": "Média (P1)",
+        "source": "reviews/claude-opus-fase1-r3.md",
+        "latestReviewerClassification": "RD",
+        "currentEvidence": "test/crypto-binding-escape.test.js",
+        "residual": "General data flow is not inferred"
+      },
+      {
+        "id": "R4-01",
+        "originalLabel": "Média",
+        "source": "reviews/claude-opus-fase1-r4.md",
+        "latestReviewerClassification": "RD",
+        "currentEvidence": "test/crypto-acquisition.test.js",
+        "residual": "Unrecognized acquisition routes can remain"
+      },
+      {
+        "id": "D-01",
+        "originalLabel": "Média in automated diff, baixa when supervised",
+        "source": "reviews/codex-fase1/avaliacao-fase-1/parecer.md",
+        "latestReviewerClassification": "RI",
+        "currentEvidence": "tests/agent-comparison.test.js",
+        "residual": "Excluded content is not analyzed"
+      },
+      {
+        "id": "R5-01",
+        "originalLabel": "Média, required",
+        "source": "reviews/claude-opus-fase1-r5.md",
+        "latestReviewerClassification": "resolved (targeted revalidation)",
+        "currentEvidence": "test/r5-import-equals.test.js",
+        "residual": "Other acquisition forms remain bounded"
+      },
+      {
+        "id": "R5-02",
+        "originalLabel": "Baixa a média",
+        "source": "reviews/claude-opus-fase1-r5.md",
+        "latestReviewerClassification": "resolved-bounded (targeted revalidation)",
+        "currentEvidence": "test/crypto-acquisition.test.js",
+        "residual": "Arbitrary aliases and indirect loaders are outside scope"
+      },
+      {
+        "id": "R5-04",
+        "originalLabel": "Baixa",
+        "source": "reviews/claude-opus-fase1-r5.md",
+        "latestReviewerClassification": "resolved (targeted revalidation)",
+        "currentEvidence": "tests/agent-comparison.test.js",
+        "residual": "None recorded"
+      },
+      {
+        "id": "SA-2026-12-15-01",
+        "originalLabel": null,
+        "source": "This record",
+        "latestReviewerClassification": null,
+        "currentEvidence": "test/regex-resistance.test.js",
+        "residual": "Fix is not in a published package"
+      }
+    ],
+    "phase1Acceptance": "The maintainer accepted limitations L01 to L07 on the closure of Phase 1 (CI #1646). That decision predates and does not cover this record.",
+    "openDecisions": [
+      "Whether any original Média label represents an exploitable vulnerability under the OpenSSF definition",
+      "Severity and disclosure of SA-2026-12-15-01",
+      "Acceptance of this reconciliation"
+    ],
+    "conclusion": "Every selected finding has a recorded disposition and an automated regression or a documented residual. This supports, but does not decide, the criterion."
+  },
+  "browserTestInstability": {
+    "originalFailure": {
+      "workflow": "Website #74",
+      "runId": 49599363819,
+      "attempt": 1,
+      "jobId": 152738081842,
+      "revision": "f2b3f3b4ca85e4718759e499f351bcf68f560684",
+      "conclusion": "failure",
+      "error": "page.waitForFunction: Timeout 30000ms exceeded",
+      "location": "website/scripts/check-browser.mjs:277",
+      "url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49599363819/attempts/1"
+    },
+    "sameRevisionSuccess": {
+      "workflow": "Website #73",
+      "runId": 49599347819
+    },
+    "rerun": {
+      "attempt": 2,
+      "jobId": 152745753551,
+      "conclusion": "success",
+      "note": "The rerun did not correct the cause."
+    },
+    "cause": "A click on a language button was lost by portal.mjs when it happened before that module loaded. The address kept the previous language. A real visitor could trigger the same state.",
+    "causeEvidence": "Delaying only the portal modules by 700 ms reproduced the same error and line in 2 of 2 local runs. The original job has no trace, so the match is strong but indirect. An earlier hypothesis, delayed page navigation, did not reproduce it.",
+    "fix": "The portal adopts the selection already shown by language.js. Time limits, retries and assertions were not relaxed.",
+    "regression": "check-browser.mjs holds the module until after the click; this case fails with the original portal."
+  },
+  "capacityLimits": {
+    "selfInventory": {
+      "limit": 10000,
+      "findings": 9679,
+      "remaining": 321,
+      "previousMeasurements": [
+        {
+          "point": "Phase 1 closure",
+          "findings": 9458
+        },
+        {
+          "point": "base of this branch",
+          "findings": 9656
+        },
+        {
+          "point": "f2b3f3b",
+          "findings": 9673
+        }
+      ],
+      "largestAreas": "reviews and test hold more than three quarters of the findings",
+      "risk": "At the limit the report is truncated. The self-inventory gate then fails, so CI stops; evidence is not dropped silently. Ordinary documentation, reviews or tests can cause this without any security change.",
+      "localRisk": "A website build left in the working tree also consumed the remaining space in one local run. Measure from a clean checkout.",
+      "options": [
+        "Move generated historical evidence to pinned release assets or an archive branch, with digests",
+        "Use review references instead of repeated algorithm names in new records",
+        "Split the self-inventory into separately reported scopes, keeping every scope visible"
+      ]
+    },
+    "documentation": {
+      "rule": "Length must be below the limit, enforced by test/documentation.test.js",
+      "pages": [
+        {
+          "page": "doc/roadmap.html",
+          "characters": 19998,
+          "limit": 20000
+        },
+        {
+          "page": "doc/phase-1-readiness.html",
+          "characters": 34977,
+          "limit": 35000
+        },
+        {
+          "page": "doc/security.html",
+          "characters": 39901,
+          "limit": 40000
+        },
+        {
+          "page": "doc/getting-started.html",
+          "characters": 39509,
+          "limit": 40000
+        },
+        {
+          "page": "doc/research.html",
+          "characters": 59529,
+          "limit": 65000
+        }
+      ],
+      "risk": "A new shared navigation link adds about 46 characters to every page and can break the roadmap, security and readiness checks. The pressure can also encourage removal of useful limitations.",
+      "options": [
+        "Condense historical roadmap and readiness content into pinned links before the next page is added",
+        "Measure the main content separately from shared navigation, with limits lowered by the same amount"
+      ]
+    },
+    "decision": "No limit was raised or bypassed. The options need a maintainer decision."
+  }
 }

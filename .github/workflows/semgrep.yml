@@ -32,11 +32,26 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/semgrep"
           "$RUNNER_TEMP/semgrep/bin/pip" install --require-hashes --only-binary :all: -r .github/semgrep-requirements.txt
 
+      - name: Fetch community rules at a reviewed commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: semgrep/semgrep-rules
+          ref: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+          path: .semgrep-community
+          persist-credentials: false
+
       - name: Analyze repository
-        run: >-
-          "$RUNNER_TEMP/semgrep/bin/semgrep" scan --metrics=off
-          --config .semgrep.yml --config p/javascript --config p/security-audit
-          --sarif --output "$RUNNER_TEMP/semgrep.sarif" .
+        shell: bash
+        run: |
+          set -euo pipefail
+          rules="$RUNNER_TEMP/semgrep-rules"
+          mv .semgrep-community "$rules"
+          configs=(--config .semgrep.yml)
+          while IFS= read -r directory; do configs+=(--config "$directory"); done < <(
+            cd "$rules" && find "$PWD"/{javascript,typescript,python,generic/secrets,yaml/github-actions} -type d -name security -prune | sort)
+          test "${#configs[@]}" -gt 100
+          "$RUNNER_TEMP/semgrep/bin/semgrep" scan --metrics=off "${configs[@]}" \
+            --sarif --output "$RUNNER_TEMP/semgrep.sarif" .
 
       - name: Upload results to code scanning
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
