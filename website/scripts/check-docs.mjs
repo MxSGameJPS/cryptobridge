@@ -4,6 +4,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { groups, labels } from '../docs-portal/manifest.mjs';
 import { findSections, snippet } from '../docs-portal/search.mjs';
 
+import { indexingEnabled, robotsDirective } from '../lib/site-review.mjs';
+
 const source = new URL('../../doc/', import.meta.url);
 const output = new URL('../public/docs/', import.meta.url);
 const pages = groups.flatMap(group => group.pages);
@@ -28,7 +30,7 @@ for (const page of pages) {
   assert.ok(built.includes('aria-current="page"'));
   assert.ok(built.includes('href="' + page + '.html" aria-current="page"'));
   assert.ok(built.includes('id="docs-search"'));
-  assert.ok(built.includes('<meta name="robots" content="noindex,nofollow">'));
+  assert.ok(built.includes('<meta name="robots" content="' + robotsDirective(indexingEnabled()).replace(/\s/g, '') + '">'));
   assert.ok(built.includes('<main id="main" tabindex="-1">'));
   assert.ok(built.includes('class="toc"'));
   assert.ok(built.indexOf('class="toc"') < built.indexOf('<main id="main"'), page + ': contents navigation precedes article');

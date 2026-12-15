@@ -126,3 +126,29 @@ test('website mode is fail-closed and review keeps all indexing prohibitions', a
   verifyReviewSitemap(sitemap, officialOrigin);
   assert.throws(() => verifyReviewSitemap(sitemap.replace(officialOrigin, 'https://example.invalid'), officialOrigin));
 });
+
+test('public indexing requires explicit mode and exact approved origin', async () => {
+  const { reviewOrigin, indexingEnabled, robotsFile, verifyRobotsHead, verifyDocumentationHead, documentationCanonical, publicHostingConfig } = await import('../lib/site-review.mjs');
+  for (const mode of ['private', 'official-review']) {
+    assert.equal(indexingEnabled(mode), false);
+    assert.equal(robotsFile(mode), 'User-agent: *\nDisallow: /\n');
+  }
+  assert.equal(reviewOrigin('public-release'), officialOrigin);
+  assert.equal(indexingEnabled('public-release'), true);
+  assert.equal(robotsFile('public-release'), 'User-agent: *\nAllow: /\nSitemap: ' + officialOrigin + '/sitemap.xml\n');
+  for (const [locale] of locales) assert.deepEqual(landingMetadata(locale, text, officialOrigin, true).robots, { index: true, follow: true });
+  assert.throws(() => landingMetadata('en', text, null, true));
+  assert.throws(() => landingMetadata('en', text, officialOrigin, 'true'));
+  const head = '<meta name="robots" content="index,follow">';
+  verifyRobotsHead(head, true);
+  assert.throws(() => verifyRobotsHead(head, false));
+  assert.throws(() => verifyRobotsHead(head + head, true));
+  verifyDocumentationHead(head + documentationCanonical('index', officialOrigin), 'index', officialOrigin, true);
+  const privateConfig = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const releaseConfig = JSON.parse(await readFile(new URL('../vercel.public.json', import.meta.url), 'utf8'));
+  assert.deepEqual(releaseConfig, publicHostingConfig(privateConfig));
+  const condition = releaseConfig.headers.find(rule => rule.missing).missing[0];
+  const host = new RegExp('^(?:' + condition.value + ')$');
+  assert.ok(host.test('cryptobridge001.vercel.app'));
+  for (const other of ['cryptobridge-eight.vercel.app', 'cryptobridge001Xvercel.app', 'cryptobridge001.vercel.app.evil.invalid', 'preview.vercel.app']) assert.ok(!host.test(other));
+});

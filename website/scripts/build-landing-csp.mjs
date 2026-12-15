@@ -3,11 +3,12 @@ import { resolve } from 'node:path';
 import { installErrorPage } from '../lib/error-page.mjs';
 import { applyLandingPolicy, verifyLandingPolicy, landingPages } from '../lib/static-csp.mjs';
 
-import { reviewOrigin } from '../lib/site-review.mjs';
+import { reviewOrigin, robotsFile } from '../lib/site-review.mjs';
 import { releaseSitemap } from '../lib/release-sitemap.mjs';
 
 const origin = reviewOrigin();
 const sitemap = resolve('out', 'sitemap.xml');
+await writeFile(resolve('out', 'robots.txt'), robotsFile(), 'utf8');
 if (origin) await writeFile(sitemap, releaseSitemap(origin), 'utf8');
 else await rm(sitemap, { force: true });
 

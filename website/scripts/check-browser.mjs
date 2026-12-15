@@ -13,7 +13,9 @@ const browserType = (await import(pathToFileURL(process.argv[2]).href))[engine];
 const evidenceDir = 'browser-evidence/' + engine;
 const evidence = { engine, version: null, cases: [], workerPolicy: null, screenshots: engine === 'webkit' ? 'omitted: Playwright 1.56.1 injects inline style for WebKit screenshot synchronization' : 'enabled' };
 const root = resolve('out');
-const deployment = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+import { indexingEnabled } from '../lib/site-review.mjs';
+const indexing = indexingEnabled();
+const deployment = JSON.parse(await readFile(new URL(indexing ? '../vercel.public.json' : '../vercel.json', import.meta.url), 'utf8'));
 const headerMap = source => Object.fromEntries(deployment.headers.find(rule => rule.source === source).headers.map(({ key, value }) => [key, value]));
 const commonHeaders = headerMap('/(.*)');
 const workerHeaders = headerMap('/playground/worker.mjs');
@@ -148,7 +150,7 @@ try {
       assert.equal(await page.locator('main').count(), 1);
       assert.equal(await page.locator('main').getAttribute('tabindex'), '-1');
       const robots = (await page.locator('meta[name="robots"]').getAttribute('content')).split(',').map(value => value.trim());
-      assert.ok(robots.includes('noindex') && robots.includes('nofollow'));
+      assert.deepEqual(robots, indexing ? ['index', 'follow'] : ['noindex', 'nofollow']);
       assert.equal(await page.locator('a[hreflang="pt-BR"]').count(), 1);
       assert.equal(await page.locator('nav a[aria-current="page"]').count(), 1);
       const skip = page.locator('a[href="#main"]').first();
@@ -289,7 +291,7 @@ try {
     const requested = '/__test__/missing-' + width + '/?marker=untrusted-request-marker';
     const response = await page.goto(origin + requested, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 404);
-    assert.equal(response.headers()['x-robots-tag'], 'noindex, nofollow');
+    assert.equal(response.headers()['x-robots-tag'], indexing ? undefined : 'noindex, nofollow');
     assert.equal(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'), errorPolicy);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
     assert.equal(await page.locator('h1').innerText(), '404 — Page not found');

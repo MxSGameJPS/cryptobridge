@@ -19,7 +19,7 @@ jobs:
       run:
         working-directory: website
     env:
-      CRYPTOBRIDGE_SITE_MODE: official-review
+      CRYPTOBRIDGE_SITE_MODE: public-release
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -37,6 +37,10 @@ jobs:
         run: npm run build && node scripts/check-static-budget.mjs
         env:
           CRYPTOBRIDGE_SITE_MODE: private
+      - name: Build protected official review export
+        run: npm run build && node scripts/check-static-budget.mjs
+        env:
+          CRYPTOBRIDGE_SITE_MODE: official-review
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'

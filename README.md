@@ -106,3 +106,5 @@ O CryptoBridge é um projeto experimental de agilidade criptográfica, descobert
 Software engineering student · Cryptographic agility research and development
 
 [GitHub](https://github.com/MxSGameJPS)
+
+International portal: `https://cryptobridge001.vercel.app` (public launch authorized; hosted release validation pending). The protected review evidence and release gate are documented in [Contributing](doc/contributing.html#public-portal-release).
