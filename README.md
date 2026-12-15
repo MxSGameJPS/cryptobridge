@@ -16,6 +16,8 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
+**Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
+
 ## Install from npm
 
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
@@ -107,4 +109,4 @@ Software engineering student · Cryptographic agility research and development
 
 [GitHub](https://github.com/MxSGameJPS)
 
-International portal: `https://cryptobridge001.vercel.app` (public launch authorized; hosted release validation pending). The protected review evidence and release gate are documented in [Contributing](doc/contributing.html#public-portal-release).
+Public portal launch evidence: [Contributing](doc/contributing.html#public-portal-launch-evidence).
