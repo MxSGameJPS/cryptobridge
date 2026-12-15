@@ -77,8 +77,9 @@ for (const page of pages) {
   const html = '<!doctype html>\n<html lang="en" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="google" content="notranslate"><meta name="robots" content="noindex,nofollow"><title>' + escape(title) + ' | CryptoBridge</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="portal.css"><script defer src="language.js"></script><script type="module" src="portal.mjs"></script></head><body>' +
     '<a class="skip" href="#main" data-i18n="skip">' + escape(label('skip')) + '</a><div class="topbar" translate="no"><a class="brand" href="/" data-home>' + brand + '</a><div class="toplinks"><a href="/" data-home>' + marked('home') + '</a><a href="index.html">' + marked('docs') + '</a><a href="' + repo + '">GitHub ↗</a></div><span class="version">v0.1.0 / Research Preview</span></div>' +
     '<div class="portal"><header class="sidebar"><div class="search-box" translate="no"><label for="docs-search" data-i18n="search">' + escape(label('search')) + '</label><input id="docs-search" type="search" autocomplete="off" spellcheck="false" maxlength="160" placeholder="' + escape(label('placeholder')) + '" aria-describedby="search-hint"><p id="search-hint" data-i18n="hint">' + escape(label('hint')) + '</p><div id="search-status" role="status" aria-live="polite"></div><ol id="search-results" hidden></ol></div><details class="navigation" open><summary data-i18n="navigation">' + escape(label('navigation')) + '</summary><nav aria-label="Documentation">' + renderNav(page) + '</nav></details></header>' +
+    '<aside class="toc" translate="no"><details open><summary data-i18n="onPage">' + escape(label('onPage')) + '</summary><ol>' + toc + '</ol></details></aside>' +
     '<main id="main" tabindex="-1"><div class="reading-note" translate="no" data-i18n="notice">' + escape(label('notice')) + '</div>' + content + '<div class="page-links" translate="no">' + adjacent(-1,'previous') + adjacent(1,'next') + '</div><p class="source-link" translate="no"><a href="' + repo + '/blob/main/doc/' + page + '.html">' + marked('source') + ' ↗</a></p></main>' +
-    '<aside class="toc" translate="no"><details open><summary data-i18n="onPage">' + escape(label('onPage')) + '</summary><ol>' + toc + '</ol></details></aside></div><footer translate="no"><span>CryptoBridge · Saulo Pavanello · Apache-2.0</span><span data-i18n="footer">' + escape(label('footer')) + '</span></footer></body></html>\n';
+    '</div><footer translate="no"><span>CryptoBridge · Saulo Pavanello · Apache-2.0</span><span data-i18n="footer">' + escape(label('footer')) + '</span></footer></body></html>\n';
   await writeFile(resolve(output, page + '.html'), html, 'utf8');
   records.push({ page, sourceSha256: createHash('sha256').update(raw).digest('hex'), headings: headings.length });
 }
@@ -92,6 +93,7 @@ function replaceOnce(old, next) {
   language = language.replace(old, next);
 }
 replaceOnce("const href = node.getAttribute('href');", "const href = node.getAttribute('href').split(/[?#]/)[0];");
+replaceOnce('header.append(control, status, summary);', 'header.prepend(control, status, summary);');
 replaceOnce('async function select(lang) {', 'async function select(lang, full = true) {');
 replaceOnce('    localizeShell(lang);\n    const api', '    localizeShell(lang);\n    if (!full) { status.textContent = ' + JSON.stringify(ui.initial) + '[lang === "pt" ? 1 : 2]; return; }\n    const api');
 replaceOnce('\n})();', "\n  const initial = new URLSearchParams(location.search).get('lang');\n  if (initial === 'pt' || initial === 'es') select(initial, false);\n})();");

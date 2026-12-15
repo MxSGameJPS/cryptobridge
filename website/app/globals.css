@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-:root { color-scheme: light; --paper: #f7f5ef; --ink: #182b39; --muted: #52606a; --line: #c9c8bf; --accent: #235c78; --navy: #152c3d; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
+:root { color-scheme: light; --paper: #f7f5ef; --ink: #182b39; --muted: #52606a; --line: #c9c8bf; --control-border: #667780; --accent: #235c78; --navy: #152c3d; background: var(--paper); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body { margin: 0; min-width: 280px; }
 a { color: inherit; text-decoration: none; }

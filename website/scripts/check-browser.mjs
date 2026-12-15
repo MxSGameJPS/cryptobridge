@@ -318,6 +318,56 @@ try {
     await context.close();
   }
   console.log(engine + ' error page: real 404, local stylesheet, three languages, no request reflection, script/network denied, keyboard navigation');
+  evidence.accessibility = [];
+  const narrow = await browser.newContext({ viewport: { width: 320, height: 900 }, reducedMotion: 'reduce' });
+  const narrowPage = await narrow.newPage();
+  async function checkControl(selector) {
+    const result = await narrowPage.locator(selector).evaluate(node => {
+      const css = getComputedStyle(node);
+      const luminance = color => {
+        const channels = color.match(/\d+(?:\.\d+)?/g).slice(0,3).map(value => Number(value) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+        return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+      };
+      const a = luminance(css.borderTopColor), b = luminance(css.backgroundColor);
+      const rect = node.getBoundingClientRect();
+      return { ratio: (Math.max(a,b) + .05) / (Math.min(a,b) + .05), width: rect.width, height: rect.height };
+    });
+    assert.ok(result.ratio >= 3, selector + ': control border contrast');
+    assert.ok(result.width >= 24 && result.height >= 24, selector + ': target dimensions');
+    return result;
+  }
+  for (const path of ['/', '/pt-br/', '/es/']) {
+    await narrowPage.goto(origin + path, { waitUntil: 'networkidle' });
+    assert.ok(await narrowPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path + ': 320px reflow');
+    const positions = await narrowPage.locator('header nav').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    assert.ok(positions[0] <= positions[1], path + ': navigation reading order');
+    const control = await checkControl('#playground-suite');
+    const target = await narrowPage.locator('header a[hreflang]').first().boundingBox();
+    assert.ok(target.width >= 24 && target.height >= 24);
+    const skip = narrowPage.locator('a[href="#main"]').first();
+    await skip.focus();
+    await narrowPage.keyboard.press('Enter');
+    await narrowPage.waitForFunction(() => document.activeElement?.id === 'main');
+    evidence.accessibility.push({ path, width: 320, control, keyboardSkip: true });
+  }
+  await narrowPage.goto(origin + '/docs/index.html?lang=pt', { waitUntil: 'networkidle' });
+  await narrowPage.waitForFunction(() => Boolean(document.querySelector('.language-control')));
+  assert.ok(await narrowPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'documentation 320px reflow');
+  const searchControl = await checkControl('#docs-search');
+  const order = await narrowPage.evaluate(() => {
+    const language = document.querySelector('.language-control');
+    const search = document.querySelector('.search-box');
+    const toc = document.querySelector('.toc');
+    const main = document.querySelector('main');
+    return Boolean(language.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      Boolean(toc.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      language.getBoundingClientRect().top <= search.getBoundingClientRect().top &&
+      toc.getBoundingClientRect().top <= main.getBoundingClientRect().top;
+  });
+  assert.equal(order, true, 'documentation reading and visual order');
+  evidence.accessibility.push({ path: '/docs/index.html?lang=pt', width: 320, control: searchControl, readingOrder: true });
+  await narrow.close();
+  console.log(engine + ' accessibility reference: 320px reflow, selected controls, reading order and keyboard skip');
   const docsContext = await browser.newContext();
   const docsPage = await docsContext.newPage();
   const docsRecord = JSON.parse(await readFile(resolve(root, 'docs/build-record.json'), 'utf8'));

@@ -31,6 +31,7 @@ for (const page of pages) {
   assert.ok(built.includes('<meta name="robots" content="noindex,nofollow">'));
   assert.ok(built.includes('<main id="main" tabindex="-1">'));
   assert.ok(built.includes('class="toc"'));
+  assert.ok(built.indexOf('class="toc"') < built.indexOf('<main id="main"'), page + ': contents navigation precedes article');
   html.set(page,built);
   original.set(page,body);
 }
