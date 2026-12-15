@@ -16,17 +16,18 @@ export function landingUrls(origin = null) {
   return Object.fromEntries(Object.values(routes).map(route => [route.language, new URL(route.path, url).href]));
 }
 
-export function landingMetadata(locale, text, origin = null) {
+export function landingMetadata(locale, text, origin = null, indexing = false) {
   if (!Object.hasOwn(routes, locale)) throw new RangeError('Unsupported landing locale');
   const route = routes[locale];
   const title = 'CryptoBridge — ' + text.title;
   const description = text.description;
   const urls = landingUrls(origin);
+  if (typeof indexing !== 'boolean' || (indexing && !urls)) throw new TypeError('Indexing requires the approved origin');
   const metadata = {
     title, description,
     other: { google: 'notranslate' },
     icons: { icon: '/icon.svg' },
-    robots: { index: false, follow: false },
+    robots: { index: indexing, follow: indexing },
     openGraph: {
       type: 'website', siteName: 'CryptoBridge', title, description,
       locale: route.openGraph,

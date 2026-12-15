@@ -5,8 +5,42 @@ import { groups } from '../docs-portal/manifest.mjs';
 
 export function reviewOrigin(mode = process.env.CRYPTOBRIDGE_SITE_MODE) {
   if (mode === undefined || mode === 'private') return null;
-  if (mode === 'official-review') return officialOrigin;
-  throw new TypeError('Unknown website mode; public activation is not supported');
+  if (mode === 'official-review' || mode === 'public-release') return officialOrigin;
+  throw new TypeError('Unknown website mode');
+}
+
+export function indexingEnabled(mode = process.env.CRYPTOBRIDGE_SITE_MODE) {
+  reviewOrigin(mode);
+  return mode === 'public-release';
+}
+
+export function robotsFile(mode = process.env.CRYPTOBRIDGE_SITE_MODE) {
+  return indexingEnabled(mode)
+    ? 'User-agent: *\nAllow: /\nSitemap: ' + officialOrigin + '/sitemap.xml\n'
+    : 'User-agent: *\nDisallow: /\n';
+}
+
+export function robotsDirective(indexing = false) {
+  return indexing ? 'index, follow' : 'noindex, nofollow';
+}
+
+export function verifyRobotsHead(head, indexing = false) {
+  const values = [...head.matchAll(/<meta\b[^>]*>/gi)].map(match => attributes(match[0])).filter(meta => meta.name === 'robots').map(meta => meta.content?.replace(/\s/g, ''));
+  assert.deepEqual(values, [robotsDirective(indexing).replace(/\s/g, '')]);
+}
+
+export function publicHostingConfig(privateConfig) {
+  const config = structuredClone(privateConfig);
+  const common = config.headers.find(rule => rule.source === '/(.*)');
+  const robots = common.headers.filter(header => header.key === 'X-Robots-Tag');
+  assert.deepEqual(robots, [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]);
+  common.headers = common.headers.filter(header => header.key !== 'X-Robots-Tag');
+  config.headers.push({
+    source: '/(.*)',
+    missing: [{ type: 'host', value: 'cryptobridge001\\.vercel\\.app' }],
+    headers: robots
+  });
+  return config;
 }
 
 export function documentationCanonical(page, origin) {
@@ -47,12 +81,12 @@ export function verifyOfficialHead(head, language) {
   }
 }
 
-export function verifyDocumentationHead(head, page, origin) {
+export function verifyDocumentationHead(head, page, origin, indexing = false) {
   const links = [...head.matchAll(/<link\b[^>]*>/gi)].map(match => attributes(match[0]));
   const canonical = links.filter(link => link.rel === 'canonical').map(link => link.href);
   assert.deepEqual(canonical, origin ? [officialOrigin + '/docs/' + page + '.html'] : []);
   assert.ok(!links.some(link => Object.hasOwn(link, 'hreflang')), 'Documentation has one canonical English source');
-  assert.match(head, /<meta name="robots" content="noindex,\s*nofollow"\s*\/?\s*>/i);
+  verifyRobotsHead(head, indexing);
 }
 
 export function verifyReviewSitemap(xml, origin) {
