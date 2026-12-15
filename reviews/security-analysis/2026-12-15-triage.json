@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "date": "2026-12-15",
   "triage": "AI-assisted (Claude) source review and local experiments; pending maintainer acceptance",
   "maintainerAcceptance": "pending",
@@ -446,10 +446,11 @@
             66
           ]
         }
-      }
+      },
+      "distribution": "A package rehearsal with 130 files contained no Semgrep rule, Recheck component, review or workflow file."
     }
   },
-  "limitations": "Covers the listed alerts and revision only. It does not establish that CryptoBridge is free of vulnerabilities, and no CVSS score was assigned because no vulnerability was confirmed.",
+  "limitations": "Covers the listed alerts, the expressions in packages/ and the named revisions only. One confirmed vulnerability, SA-2026-12-15-01, is fixed in source and remains in cryptobridge-research 0.1.0. Its medium severity is provisional. This record does not establish that CryptoBridge is free of other vulnerabilities.",
   "updated": "2026-12-15",
   "revisions": {
     "initialCodeql": "e273323",
@@ -510,7 +511,49 @@
     "relatedHistorical": [
       "CB-13",
       "L03"
-    ]
+    ],
+    "reportIntegrity": {
+      "question": "Can intermediate reads change a report or a gate result?",
+      "answer": "Yes, when another process writes to the analyzed directory during the scan.",
+      "experiment": {
+        "setup": "Two versions of one file, both blocked by the policy when analyzed at rest. One writer alternated them during repeated scans on Linux.",
+        "results": [
+          {
+            "writer": "two partial writes, same size",
+            "scans": 10972,
+            "blocked": 1846,
+            "incomplete": 8816,
+            "reportedClean": 310
+          },
+          {
+            "writer": "truncate and rewrite",
+            "scans": 19157,
+            "blocked": 2,
+            "incomplete": 18491,
+            "reportedCleanWithNoOperations": 664
+          },
+          {
+            "writer": "atomic rename",
+            "scans": 11801,
+            "blocked": 318,
+            "incomplete": 11483,
+            "reportedClean": 0
+          }
+        ]
+      },
+      "effect": "A scan can report no violation for content that matches neither complete version. The report has no warning in that case. Plans and CBOM files derived from it inherit the error.",
+      "digests": "Migration snapshot digests bind the report evidence. They do not bind the report to source bytes, because reports contain no source digest.",
+      "filesAreReadAtDifferentTimes": "Even with stable files, a report is not a snapshot of one moment for the whole directory.",
+      "attackerGain": "Limited: a writer with this access can also show clean content during the scan and change it later. No privilege is gained. The main risk is an accidental wrong result.",
+      "currentGuidance": "Analyze an immutable checkout, such as a commit in a clean directory, and record its revision.",
+      "options": [
+        "Record a digest of each analyzed source in a later report schema",
+        "Read each file twice and reject different content; this reduces but does not remove the risk",
+        "Warn when the analyzed directory changed between the start and the end"
+      ],
+      "decision": "Not included in the proposed 0.1.1; requires a maintainer decision",
+      "maintainerAcceptance": "pending"
+    }
   },
   "regularExpressions": {
     "correction": "The earlier pnpm evidence was invalid: its oversized lines were rejected by the 8192-character limit before the expression ran. Inputs within every limit were used for this update.",
@@ -518,29 +561,137 @@
       {
         "id": "SA-2026-12-15-01",
         "alert": 29,
-        "path": "packages/inventory/pnpm-v9-graph.js:17",
         "cwe": "CWE-1333",
         "status": "fixed-in-pull-request",
-        "impact": "CPU exhaustion in local CLI analysis of a hostile pnpm lockfile. No code execution, disclosure or integrity effect was identified.",
-        "cause": "Quadratic backtracking per line, repeated for up to 20000 records.",
+        "impact": "CPU exhaustion while analyzing a hostile Yarn Modern or pnpm lockfile. No code execution, disclosure or integrity effect was identified.",
+        "cause": "Quadratic backtracking per line, repeated for many lines because parsing continues after an invalid line.",
         "measurementBefore": [
           {
+            "file": "pnpm-lock.yaml",
             "lockfileBytes": 1606795,
             "seconds": 10.7
+          },
+          {
+            "file": "yarn.lock, fields",
+            "lockfileBytes": 1604979,
+            "seconds": 23.8
+          },
+          {
+            "file": "yarn.lock, dependencies",
+            "lockfileBytes": 1605387,
+            "seconds": 7.1
           }
         ],
         "measurementAfter": [
           {
+            "file": "pnpm-lock.yaml",
             "lockfileBytes": 8033995,
+            "seconds": 0.1
+          },
+          {
+            "file": "yarn.lock, fields",
+            "lockfileBytes": 8024371,
+            "seconds": 0.1
+          },
+          {
+            "file": "yarn.lock, dependencies",
+            "lockfileBytes": 8026347,
             "seconds": 0.1
           }
         ],
-        "reach": "CLI inventory. MCP project scans do not call the inventory.",
+        "reach": "CLI scan, plan and check, and the exported inventory() function. MCP project scans do not call the inventory. The --max-duration-ms option does not limit the inventory.",
         "affectedRelease": "npm 0.1.0 contains the original expression",
-        "fix": "Single pass over separators; 4000000 generated lines produced the same result as the original expression.",
+        "fix": "Single pass over separators for pnpm and unambiguous blank handling for Yarn. Generated comparisons, 4000000 for the pnpm graph and 3000000 for each other expression, showed no difference in results.",
         "regression": "test/regex-resistance.test.js, which fails on the original code",
-        "severity": "not assigned; pending maintainer decision",
-        "foundBy": "Timing experiment during this triage"
+        "severity": "medium (provisional operational priority)",
+        "foundBy": "Timing experiment for pnpm; authorized Recheck analysis for Yarn",
+        "locations": [
+          "packages/inventory/yarn-modern.js:81",
+          "packages/inventory/yarn-modern.js:95",
+          "packages/inventory/pnpm-v9-graph.js:17"
+        ],
+        "publishedPackageMeasurements": {
+          "package": "cryptobridge-research 0.1.0, installed from the registry",
+          "command": "scan",
+          "results": [
+            {
+              "file": "yarn.lock",
+              "bytes": 818862,
+              "seconds": 12.0,
+              "correctedSourceSeconds": 0.4
+            },
+            {
+              "file": "pnpm-lock.yaml",
+              "bytes": 803395,
+              "seconds": 5.5,
+              "correctedSourceSeconds": 0.4
+            },
+            {
+              "file": "yarn.lock",
+              "bytes": 7860542,
+              "seconds": 88.4,
+              "correctedSourceSeconds": 0.7
+            }
+          ]
+        },
+        "affectedPackages": [
+          {
+            "name": "cryptobridge-research",
+            "version": "0.1.0",
+            "affected": true
+          },
+          {
+            "name": "cryptobridge-research",
+            "version": "0.0.0-stage",
+            "affected": false,
+            "reason": "placeholder with two files"
+          },
+          {
+            "name": "cryptobridge-runtime-research",
+            "version": "0.1.0",
+            "affected": false,
+            "reason": "contains no inventory or scanner code"
+          },
+          {
+            "name": "cryptobridge-runtime-research",
+            "version": "0.0.0-stage",
+            "affected": false,
+            "reason": "placeholder with two files"
+          }
+        ],
+        "affectedPackagesMethod": "Each archive was downloaded and inspected. The two 0.1.0 digests match reviews/npm-publication-0.1.0.json.",
+        "cvss": {
+          "status": "proposal; pending maintainer decision",
+          "proposed": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+          "proposedScore": 5.5,
+          "justification": {
+            "AV": "The component reads a local file; it exposes no network service",
+            "AC": "The file works without special conditions",
+            "PR": "The author of the file needs no account on the target",
+            "UI": "Someone must analyze the project",
+            "S": "Only the analyzing process is affected",
+            "C": "No data is disclosed",
+            "I": "No data is changed",
+            "A": "The process does not respond for a duration chosen by the attacker, 88 seconds in one measured file, and its time limit does not apply. Service returns when parsing ends."
+          },
+          "alternatives": [
+            {
+              "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:L",
+              "score": 3.3,
+              "when": "A bounded delay is considered reduced performance"
+            },
+            {
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L",
+              "score": 4.3,
+              "when": "A pipeline analyzes contributions automatically and has its own time limit"
+            },
+            {
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "score": 7.5,
+              "when": "A third-party service calls inventory() on uploads without a limit; no such use is known"
+            }
+          ]
+        }
       }
     ],
     "notConfirmed": [
@@ -581,14 +732,20 @@
         "maximumMs": 17.3
       }
     ],
-    "limits": "Times come from one host and selected input families. They do not prove that no slow input exists. Expressions without an alert were not all reviewed; an automated review of every expression in the packages is still open."
+    "limits": "Times come from one host. Every expression in packages/ was analyzed, but expressions outside packages/ and costs unrelated to expressions were not.",
+    "analyzer": {
+      "record": "2026-12-15-recheck.json",
+      "result": "256 expressions: 4 flagged before the correction, none after; 17 rely on fuzzing, which is not a proof"
+    },
+    "independentTiming": "800 hostile lockfiles of up to 8 MB across the Yarn Classic, Yarn Modern, pnpm and Bun readers took at most 0.1 s each after the correction."
   },
   "confirmedExploitable": {
     "count": 1,
     "ids": [
       "SA-2026-12-15-01"
     ],
-    "severity": "pending maintainer decision"
+    "severity": "medium (provisional)",
+    "severityStatus": "operational priority set by the maintainer; definitive classification pending"
   },
   "historicalDynamicReconciliation": {
     "criterion": "dynamic_analysis_fixed",
@@ -714,7 +871,7 @@
         "source": "This record",
         "latestReviewerClassification": null,
         "currentEvidence": "test/regex-resistance.test.js",
-        "residual": "Fix is not in a published package"
+        "residual": "Still present in cryptobridge-research 0.1.0"
       }
     ],
     "phase1Acceptance": "The maintainer accepted limitations L01 to L07 on the closure of Phase 1 (CI #1646). That decision predates and does not cover this record.",
@@ -755,8 +912,8 @@
   "capacityLimits": {
     "selfInventory": {
       "limit": 10000,
-      "findings": 9679,
-      "remaining": 321,
+      "findings": 9680,
+      "remaining": 320,
       "previousMeasurements": [
         {
           "point": "Phase 1 closure",
@@ -769,6 +926,10 @@
         {
           "point": "f2b3f3b",
           "findings": 9673
+        },
+        {
+          "point": "b059a5a",
+          "findings": 9679
         }
       ],
       "largestAreas": "reviews and test hold more than three quarters of the findings",
@@ -836,5 +997,21 @@
     "behavior": "The Playground reports an unknown result. It does not retry or substitute another provider.",
     "status": "open; provider defect not fixed by this project",
     "rerun": "not used to hide the failure; the next revision starts its own checks"
+  },
+  "limitationsCorrection": "Until schema version 1.1 this field wrongly stated that no vulnerability was confirmed.",
+  "correctiveReleaseProposal": {
+    "status": "proposal; publication not authorized",
+    "package": "cryptobridge-research",
+    "version": "0.1.1",
+    "label": "Research Preview",
+    "runtimePackage": "cryptobridge-runtime-research stays at 0.1.0; its code is unchanged",
+    "packageChangesSince010": [
+      "packages/inventory/pnpm-v9-graph.js",
+      "packages/inventory/pnpm-v9.js",
+      "packages/inventory/yarn-modern.js",
+      "packages/scanner/scan.js"
+    ],
+    "rehearsal": "In a disposable copy with version 0.1.1, 4 of the repository tests failed because they bind the version to 0.1.0 release records. They must be updated with real release evidence, not removed.",
+    "advisory": "A private draft was prepared for the maintainer outside the repository. Nothing was published."
   }
 }

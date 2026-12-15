@@ -127,7 +127,7 @@ async function scanInternal(root, options, authorizedScope) {
       skipped.push(display(dir) || '.');
       return;
     }
-    enumeratedDirectories.set(display(dir) || '.', new Set(entries.map(entry => entry.name.toLowerCase().replace(/[. ]+$/, ''))));
+    enumeratedDirectories.set(display(dir) || '.', new Set(entries.map(entry => entry.name.toLowerCase().replace(/(?<![. ])[. ]+$/, ''))));
     entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     for (const entry of entries) {
       if (stopped) break;

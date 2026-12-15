@@ -26,25 +26,39 @@
     <tr><td>CodeQL #41</td><td>Script tag could reappear after removal</td><td>Fixed at <code>f2b3f3b</code>. The build already rejected that result.</td></tr>
     <tr><td>CodeQL #23</td><td>File system race in the source reader</td><td>Residual risk; see below</td></tr>
     <tr><td>CodeQL #24–28; Semgrep #36–39</td><td>Maintainer scripts, tests and playground worker</td><td>Not exploitable in the reviewed scope</td></tr>
-    <tr><td>Semgrep #29</td><td>Slow pnpm lockfile expression</td><td><strong>Confirmed and fixed</strong></td></tr>
+    <tr><td>Semgrep #29</td><td>Slow lockfile expression</td><td><strong>Confirmed and fixed</strong></td></tr>
     <tr><td>Semgrep #30–32</td><td>Expressions built from fixed rules</td><td>Not confirmed at the input limits</td></tr>
   </tbody></table>
 </section>
 <section id="regular-expressions">
   <h2>Regular expression resistance</h2>
-  <p>An earlier version of this page reported no slow input. That result was wrong for pnpm: the test lines were longer than the parser accepts, so the expression never ran. With valid sizes, a 1.6 MB hostile lockfile kept the CLI inventory busy for 10.7 seconds. The parser now reads each line once, and an 8.0 MB lockfile took 0.1 seconds. Four million generated lines gave the same result before and after the change.</p>
-  <p>This finding, <code>SA-2026-12-15-01</code>, affects availability of local CLI analysis. It is present in npm 0.1.0 and fixed only in source. Its severity is a pending maintainer decision.</p>
-  <table><thead><tr><th scope="col">Alert</th><th scope="col">Accepted input limit</th><th scope="col">Slowest of 1,080 inputs</th></tr></thead><tbody>
-    <tr><td>#30</td><td>1 MiB on one line</td><td>39 ms</td></tr>
-    <tr><td>#31</td><td>128 decoded and 1,024 raw characters</td><td>0.41 ms</td></tr>
-    <tr><td>#32</td><td>1,024 characters</td><td>0.40 ms</td></tr>
+  <p>Finding <code>SA-2026-12-15-01</code>: a hostile Yarn Modern or pnpm lockfile within the accepted size could keep the CLI and the exported <code>inventory()</code> function busy. The <code>--max-duration-ms</code> option does not limit this step. The finding affects availability only.</p>
+  <table><thead><tr><th scope="col">Lockfile</th><th scope="col">Published 0.1.0</th><th scope="col">Corrected source</th></tr></thead><tbody>
+    <tr><td>Yarn Modern, 0.8 MB</td><td>12.0 s</td><td>0.4 s</td></tr>
+    <tr><td>pnpm, 0.8 MB</td><td>5.5 s</td><td>0.4 s</td></tr>
+    <tr><td>Yarn Modern, 7.9 MB</td><td>88.4 s</td><td>0.7 s</td></tr>
   </tbody></table>
-  <p>These measurements come from one host and do not prove that no slow input exists. Expressions without an alert were not all reviewed. <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/test/regex-resistance.test.js">Regression tests</a> run in continuous integration.</p>
+  <p>Only <code>cryptobridge-research</code> 0.1.0 is affected. <code>cryptobridge-runtime-research</code> does not contain this code. No corrected package is published yet. Until then, do not analyze untrusted projects with 0.1.0 unless the process has an external time limit.</p>
+  <p>The maintainer gave the finding a provisional medium priority. The proposed vector is <code>CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H</code>, score 5.5. The availability rating is debatable because service returns when parsing ends; a low rating gives 3.3. The definitive classification is pending.</p>
+  <h3>Analysis of all package expressions</h3>
+  <p>Recheck 4.6.2 analyzed the 256 distinct expressions in <code>packages/</code>, offline and with resource limits. It is not a project dependency. The <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/security-analysis/2026-12-15-recheck.json">analysis record</a> lists each group separately.</p>
+  <table><thead><tr><th scope="col">Result</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
+    <tr><td>Safe by automaton analysis</td><td>237</td><td>239</td></tr>
+    <tr><td>No attack found by fuzzing; not a proof</td><td>15</td><td>17</td></tr>
+    <tr><td>Vulnerable</td><td>4</td><td>0</td></tr>
+    <tr><td>Inconclusive</td><td>0</td><td>0</td></tr>
+    <tr><td>Not analyzed</td><td>0</td><td>0</td></tr>
+  </tbody></table>
+  <p>Two of the four were the Yarn expressions above. The other two had no practical effect at their input limits and were also corrected. Alerts #30–32 were not confirmed: their slowest inputs took 39 ms or less. Two earlier statements on this page were wrong: the first reported no slow input, and the second described only the pnpm case.</p>
+  <p>Measurements come from one host. Expressions outside <code>packages/</code> were not analyzed. <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/test/regex-resistance.test.js">Regression tests</a> run in continuous integration.</p>
 </section>
 <section id="file-races">
   <h2>File system race</h2>
   <p>The source reader checks a path, opens it and checks it again. These steps are not atomic. In local stress runs on Linux, replacing the file or its parent directory with a symbolic link never returned outside content in more than 1.2 million reads. However, a same-size rewrite produced 723 accepted reads that mixed old and new content. The reader is therefore not an atomic snapshot.</p>
   <p>The risk depends on who can write to the analyzed directory. Analyze a directory that no other process is changing, such as a clean checkout. Windows, macOS and network file systems were not stressed.</p>
+  <h3>Effect on reports</h3>
+  <p>A concurrent writer can change a gate result. In one experiment, both versions of a file were blocked at rest. While another process alternated them in two partial writes, 310 of 10,972 scans reported no violation. With truncate and rewrite, 664 of 19,157 scans saw an empty file and also gave no warning. With atomic rename, no scan was wrong. Reports contain no source digest, so this error cannot be detected later, and plans and CBOM files inherit it.</p>
+  <p>Analyze an immutable checkout and record its revision. Source digests in reports are an option for a later version and need a maintainer decision.</p>
 </section>
 <section id="dynamic">
   <h2>Dynamic analysis</h2>
@@ -54,8 +68,8 @@
   <p>Seeds 1, 2 and 3 with 1500 iterations, and the default seed with 200, completed without failures on Node.js 22. CLI arguments are covered by the existing tests, not by the fuzz tests.</p>
   <p id="coverage">Local Linux measurement of <code>packages/**/*.js</code> on 2026-12-15,, with the changes described on this page. Coverage measures execution, not detection accuracy or security.</p>
   <table><thead><tr><th scope="col">Node.js</th><th scope="col">Lines</th><th scope="col">Branches</th><th scope="col">Functions</th></tr></thead><tbody>
-    <tr><td>22.23.5</td><td>98.44%</td><td>94.07%</td><td>97.47%</td></tr>
-    <tr><td>24.24.0</td><td>98.98%</td><td>94.09%</td><td>98.39%</td></tr>
+    <tr><td>22.23.5</td><td>98.46%</td><td>94.11%</td><td>97.47%</td></tr>
+    <tr><td>24.24.0</td><td>98.94%</td><td>94.13%</td><td>98.39%</td></tr>
   </tbody></table>
 </section>
 <section id="browser-test">
@@ -65,7 +79,7 @@
 </section>
 <section id="capacity">
   <h2>Capacity limits</h2>
-  <p>The project inventories its own repository with a limit of 10,000 findings. It now has 9,679, leaving 321. At the limit the gate fails, which blocks changes but does not hide the truncation. New reviews, tests or documentation can cause this without a security problem. A website build left in the working tree also reached the limit in one local run.</p>
+  <p>The project inventories its own repository with a limit of 10,000 findings. It now has 9,680, leaving 320. At the limit the gate fails, which blocks changes but does not hide the truncation. New reviews, tests or documentation can cause this without a security problem. A website build left in the working tree also reached the limit in one local run.</p>
   <table><thead><tr><th scope="col">Page</th><th scope="col">Characters</th><th scope="col">Must be below</th></tr></thead><tbody>
     <tr><td>Roadmap</td><td>19,998</td><td>20,000</td></tr>
     <tr><td>Phase 1 readiness</td><td>34,977</td><td>35,000</td></tr>
@@ -73,6 +87,10 @@
     <tr><td>Getting started</td><td>39,509</td><td>40,000</td></tr>
   </tbody></table>
   <p>No limit was raised. One more shared navigation link adds about 46 characters, enough to exceed the first two limits. The triage record lists options such as archiving generated evidence with digests and condensing historical text into pinned links.</p>
+</section>
+<section id="corrective-release">
+  <h2>Proposed corrective release</h2>
+  <p>Version 0.1.1 of <code>cryptobridge-research</code> is proposed as a Research Preview. Four package files changed since 0.1.0, all for this correction. The Runtime package would stay at 0.1.0. Publication and a security advisory need separate maintainer authorization. External Semgrep rules, Recheck and review records are not part of the packages.</p>
 </section>
 <section id="response">
   <h2>Finding response</h2>
@@ -89,7 +107,7 @@
 </section>
 <section lang="pt-BR">
   <h2>Resumo em português</h2>
-  <p>O CryptoBridge usa CodeQL e Semgrep Community Edition, com regras fixadas por commit, em cada push, em pull requests para a main e diariamente. A triagem confirmou uma lentidão provocada por arquivos pnpm hostis (<code>SA-2026-12-15-01</code>), corrigida no código, mas ainda presente no npm 0.1.0. A leitura de arquivos não é atômica: analise uma cópia que nenhum outro processo esteja alterando. A triagem foi assistida por IA e aguarda aceite do mantenedor, que também deve decidir a gravidade. O selo OpenSSF é uma autoavaliação, não uma certificação, auditoria profissional ou garantia de ausência de vulnerabilidades.</p>
+  <p>O CryptoBridge usa CodeQL e Semgrep Community Edition, com regras fixadas por commit, em cada push, em pull requests para a main e diariamente. A triagem confirmou uma negação de serviço local (<code>SA-2026-12-15-01</code>): arquivos hostis do Yarn Modern ou do pnpm travam a análise. A falha está corrigida no código, mas continua no pacote <code>cryptobridge-research</code> 0.1.0; o pacote Runtime não é afetado. A prioridade média é provisória. Uma escrita simultânea pode fazer o relatório indicar, por engano, ausência de violação: analise uma cópia imutável. O mantenedor ainda não aceitou a triagem. O selo OpenSSF é uma autoavaliação, não uma certificação, auditoria profissional ou garantia de ausência de vulnerabilidades.</p>
 </section>
 </main><footer>CryptoBridge · Saulo Pavanello · Founder and maintainer · Experimental, unaudited software</footer></body>
 </html>

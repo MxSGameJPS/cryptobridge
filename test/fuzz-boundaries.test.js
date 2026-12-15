@@ -31,7 +31,7 @@ function generator(label) {
   return { below, pick: values => values[below(values.length)] };
 }
 
-const fragments = ['\0', ' ', '\ud800', '"', "'", '`', '${', '\\u{', '/*', '*/', '//', '{', '}', '[', ']', '(', ')',
+const fragments = ['\0', '\u2028', '\ud800', '"', "'", '`', '${', '\\u{', '/*', '*/', '//', '{', '}', '[', ']', '(', ')',
   ':', ',', ';', '\r', '\n', '\t', '    ', '__proto__', 'constructor', 'null', '-1', '1e999', '../', '</script>', 'é'];
 
 function mutateText(text, random) {
