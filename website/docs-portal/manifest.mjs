@@ -1,7 +1,7 @@
 export const groups = [
   { id: 'start', pages: ['index', 'getting-started', 'architecture', 'compatibility'] },
   { id: 'engineering', pages: ['runtime', 'agents', 'mcp-setup', 'security'] },
-  { id: 'research', pages: ['research', 'external-evaluations', 'phase-1-readiness', 'roadmap', 'contributing'] }
+  { id: 'research', pages: ['research', 'external-evaluations', 'openssf-compliance', 'phase-1-readiness', 'roadmap', 'contributing'] }
 ];
 export const labels = {
   index: ['Overview', 'Visão geral', 'Resumen'],
@@ -14,6 +14,7 @@ export const labels = {
   security: ['Security', 'Segurança', 'Seguridad'],
   research: ['Research', 'Pesquisa', 'Investigación'],
   'external-evaluations': ['External evaluations', 'Avaliações externas', 'Evaluaciones externas'],
+  'openssf-compliance': ['OpenSSF analysis', 'Análise OpenSSF', 'Análisis OpenSSF'],
   'phase-1-readiness': ['Phase 1 readiness', 'Prontidão da Fase 1', 'Preparación de la Fase 1'],
   roadmap: ['Roadmap', 'Roadmap', 'Hoja de ruta'],
   contributing: ['Contributing', 'Contribuição', 'Contribución']

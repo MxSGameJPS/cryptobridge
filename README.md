@@ -75,6 +75,7 @@ The independent Node Runtime has zero external npm dependencies. The Toolkit use
 | [Security](doc/security.html) | Threat model and disclosure |
 | [Research](doc/research.html) | Standards and evidence |
 | [External evaluations](doc/external-evaluations.html) | AI review chronology and human review preparation |
+| [OpenSSF analysis](doc/openssf-compliance.html) | Static and dynamic analysis, triage and limitations |
 | [Phase 1 readiness](doc/phase-1-readiness.html) | Acceptance evidence and limitations |
 | [Roadmap](doc/roadmap.html) | Development and release gates |
 | [Contributing](doc/contributing.html) | Reproducibility and contribution practices |

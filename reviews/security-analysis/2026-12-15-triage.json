@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-15",
+  "triage": "AI-assisted (Claude) source review; pending maintainer acceptance",
+  "maintainerAcceptance": "pending",
+  "codeql": {
+    "bundle": "github/codeql-action v4.39.7",
+    "queries": "security-extended",
+    "assessedRevision": "e273323",
+    "alerts": 28,
+    "dispositions": [
+      {
+        "ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "rule": "js/insufficient-key-size",
+        "paths": [
+          "reviews/**/fixtures"
+        ],
+        "cwe": "CWE-326",
+        "disposition": "test-evidence",
+        "confirmedExploitable": false,
+        "rationale": "Intentional RSA-1024 samples kept as scanner inputs inside preserved external reviews. They are not shipped or executed by CryptoBridge."
+      },
+      {
+        "ids": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "rule": "js/incomplete-sanitization",
+        "paths": [
+          "reviews/**/probes",
+          "reviews/**/*.mjs"
+        ],
+        "cwe": "CWE-116",
+        "disposition": "test-evidence",
+        "confirmedExploitable": false,
+        "rationale": "Historical review probes escape the pipe character when printing Markdown tables from their own output. No trust boundary is crossed; original review evidence is preserved unchanged."
+      },
+      {
+        "ids": [
+          9,
+          10,
+          21,
+          22
+        ],
+        "rule": "js/bad-tag-filter, js/incomplete-multi-character-sanitization",
+        "paths": [
+          "website/lib/static-csp.mjs"
+        ],
+        "cwe": "CWE-116",
+        "disposition": "hardened",
+        "confirmedExploitable": false,
+        "rationale": "The expressions check the project's own static build and do not sanitize user input; leftover markup fails the build. Two HTML syntax variants that the checker did not recognize are now covered by regression cases."
+      },
+      {
+        "ids": [
+          23
+        ],
+        "rule": "js/file-system-race",
+        "paths": [
+          "packages/core/read-source.js"
+        ],
+        "cwe": "CWE-367",
+        "disposition": "false-positive",
+        "confirmedExploitable": false,
+        "rationale": "The path check is repeated after opening: device, inode, size and timestamps of the open handle must match before and after reading, and no-follow is requested where available. Non-atomic filesystem boundaries remain a documented limitation."
+      },
+      {
+        "ids": [
+          24,
+          25
+        ],
+        "rule": "js/file-system-race",
+        "paths": [
+          "scripts/preview-files.js"
+        ],
+        "cwe": "CWE-367",
+        "disposition": "not-exploitable-in-scope",
+        "confirmedExploitable": false,
+        "rationale": "Maintainer and CI verification of locally created archives. An attacker able to replace these files already controls the same account. Archive integrity is checked on the bytes read."
+      },
+      {
+        "ids": [
+          26
+        ],
+        "rule": "js/file-system-race",
+        "paths": [
+          "test/documentation.test.js"
+        ],
+        "cwe": "CWE-367",
+        "disposition": "test-only",
+        "confirmedExploitable": false,
+        "rationale": "Documentation link test reading the repository's own files."
+      },
+      {
+        "ids": [
+          27
+        ],
+        "rule": "js/http-to-file-access",
+        "paths": [
+          "scripts/webkitgtk-reference.js"
+        ],
+        "cwe": "CWE-912",
+        "disposition": "intended",
+        "confirmedExploitable": false,
+        "rationale": "The research script writes JSON evidence from a local browser driver to an operator-selected path."
+      },
+      {
+        "ids": [
+          28
+        ],
+        "rule": "js/missing-origin-check",
+        "paths": [
+          "website/lib/playground-worker.mjs"
+        ],
+        "cwe": "CWE-940",
+        "disposition": "false-positive",
+        "confirmedExploitable": false,
+        "rationale": "The handler runs in a dedicated worker, which receives messages only from the page that created it; the origin check applies to window messages."
+      }
+    ]
+  },
+  "semgrep": {
+    "version": "1.189.0",
+    "assessedRules": "project rules plus the javascript directory of github.com/semgrep/semgrep-rules, run locally",
+    "note": "The workflow uses the p/javascript and p/security-audit registry packs, which can report a different set. Remaining correctness-only results were not classified individually.",
+    "results": 134,
+    "resultsInPackages": 11,
+    "dispositions": [
+      {
+        "rules": [
+          "detect-redos",
+          "detect-non-literal-regexp",
+          "cryptobridge-dynamic-regexp"
+        ],
+        "paths": [
+          "packages/inventory/bun-text-graph.js:63",
+          "packages/inventory/pnpm-v9-graph.js:17",
+          "packages/scanner/commonjs-literal.js:6",
+          "packages/scanner/lexical.js:15",
+          "packages/scanner/lexical.js:94",
+          "packages/scanner/literal-attribution.js:47"
+        ],
+        "cwe": "CWE-1333",
+        "disposition": "not-confirmed",
+        "confirmedExploitable": false,
+        "rationale": "Dynamic patterns derive from fixed rules or a numeric indent. Nine adversarial input families of up to 200000 repetitions did not exceed 150 ms in the lockfile readers, lexical scan and CommonJS resolver. This is a bounded experiment, not a proof."
+      },
+      {
+        "rules": [
+          "cryptobridge-dynamic-code"
+        ],
+        "paths": [
+          "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a08/a.mjs",
+          "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c12/a.mjs"
+        ],
+        "cwe": "CWE-95",
+        "disposition": "test-evidence",
+        "confirmedExploitable": false,
+        "rationale": "Adversarial scanner inputs that are parsed, never executed by CryptoBridge."
+      },
+      {
+        "rules": [
+          "no-stringify-keys"
+        ],
+        "paths": [
+          "packages/reports/cbom.js:147",
+          "packages/reports/diff.js:22"
+        ],
+        "cwe": null,
+        "disposition": "false-positive",
+        "confirmedExploitable": false,
+        "rationale": "Keys are serialized from arrays, whose order is fixed."
+      }
+    ]
+  },
+  "confirmedMediumOrHigherExploitable": 0,
+  "limitations": "Covers the listed alerts and revision only. It does not establish that CryptoBridge is free of vulnerabilities, and no CVSS score was assigned because no vulnerability was confirmed."
+}

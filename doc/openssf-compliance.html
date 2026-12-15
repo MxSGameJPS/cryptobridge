@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenSSF Best Practices and Security Analysis | CryptoBridge</title><link rel="stylesheet" href="styles.css"><script defer src="language.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><p class="brand">CryptoBridge <span>v0.1.0 · Research preview</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="compatibility.html">Compatibility</a> <a href="runtime.html">Runtime</a> <a href="agents.html">Agent integration</a> <a href="mcp-setup.html">MCP setup</a> <a href="security.html">Security</a> <a href="research.html">Research</a> <a href="external-evaluations.html">External evaluations</a> <a href="openssf-compliance.html">OpenSSF</a> <a href="roadmap.html">Roadmap</a> <a href="phase-1-readiness.html">Phase 1 readiness</a> <a href="contributing.html">Contributing</a></nav></header><main id="main"><h1>OpenSSF Best Practices and Security Analysis</h1>
+<section>
+  <h2>Scope and status</h2>
+  <p>This page links the Analysis criteria of the <a href="https://www.bestpractices.dev/en/projects/18199/passing">OpenSSF Best Practices badge entry</a> to reproducible evidence. The badge is a self-assessment by the project. It is not a certification, a professional audit or a claim that CryptoBridge is free of vulnerabilities.</p>
+</section>
+<section id="tools">
+  <h2>Analysis tools</h2>
+  <table><thead><tr><th scope="col">Tool</th><th scope="col">Configuration</th><th scope="col">Executions</th></tr></thead><tbody>
+    <tr><td>CodeQL (action v4.39.7, pinned)</td><td><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/.github/workflows/codeql.yml">codeql.yml</a>, <code>security-extended</code> queries</td><td>Pushes, pull requests to main, daily and manual</td></tr>
+    <tr><td>Semgrep Community Edition 1.189.0 (hash-locked)</td><td><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/.github/workflows/semgrep.yml">semgrep.yml</a>, <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/.semgrep.yml">project rules</a> and two registry rule packs</td><td>Pushes, pull requests to main, daily and manual</td></tr>
+    <tr><td>CryptoBridge Discovery</td><td><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/scripts/self-inventory-gate.js">Self-inventory gate</a></td><td>Continuous integration</td></tr>
+    <tr><td>Node.js test runner</td><td>Functional, adversarial, regression and <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/test/fuzz-boundaries.test.js">seeded fuzz tests</a></td><td>Continuous integration on Node.js 22 and 24</td></tr>
+  </tbody></table>
+  <p>No tool is a Runtime dependency. Registry rule packs are downloaded at execution time and are not pinned, so their results can change without a source change. Analysis covers reviews, fixtures and tests as well as shipped code; no broad exclusion is configured. A successful workflow means that the analysis ran, not that it found nothing. Only high-confidence project rules in shipped packages block a change automatically.</p>
+</section>
+<section id="triage">
+  <h2>Initial static analysis triage</h2>
+  <p>The first CodeQL execution, on 2026-12-15 at revision <code>e273323</code>, opened 28 alerts. Source review confirmed no exploitable vulnerability of medium or higher severity within the listed alerts. The triage was AI-assisted and awaits maintainer acceptance. The <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/security-analysis/2026-12-15-triage.json">triage record</a> contains each rationale.</p>
+  <table><thead><tr><th scope="col">Alerts</th><th scope="col">Subject</th><th scope="col">Disposition</th></tr></thead><tbody>
+    <tr><td>8</td><td>Weak RSA keys in review fixtures</td><td>Intentional scanner inputs; preserved evidence</td></tr>
+    <tr><td>10</td><td>Incomplete escaping in historical review probes</td><td>Preserved evidence; no trust boundary crossed</td></tr>
+    <tr><td>4</td><td>HTML expressions in the website policy checker</td><td>Build-time check, not a sanitizer; hardened with regression cases</td></tr>
+    <tr><td>4</td><td>File system races</td><td>One false positive with identity checks; three in maintainer scripts or tests</td></tr>
+    <tr><td>2</td><td>Research output file and playground worker messages</td><td>Intended behavior; false positive</td></tr>
+  </tbody></table>
+  <p>Semgrep reported possible slow regular expressions in shipped packages. Nine adversarial input families did not exceed 150 ms in the affected readers. This bounded experiment does not prove the absence of slow inputs.</p>
+</section>
+<section id="dynamic">
+  <h2>Dynamic analysis</h2>
+  <p>The fuzz tests alter source files, lockfiles, policies, MCP messages and frames, CBOM evidence, migration snapshots, signatures and keys. They use synthetic data, a recorded default seed and a fixed iteration count. To reproduce or extend a run:</p>
+  <pre><code>CRYPTOBRIDGE_FUZZ_SEED=1 CRYPTOBRIDGE_FUZZ_ITERATIONS=1500 node --test test/fuzz-boundaries.test.js</code></pre>
+  <p>Seeds 1, 2 and 3 with 1500 iterations, and the default seed with 200, completed without failures on Node.js 22. CLI arguments are covered by the existing tests, not by the fuzz tests.</p>
+  <p id="coverage">Local Linux measurement of <code>packages/**/*.js</code> on 2026-12-15, using the base code at <code>e273323</code> plus the fuzz tests. Coverage measures execution, not detection accuracy or security.</p>
+  <table><thead><tr><th scope="col">Node.js</th><th scope="col">Lines</th><th scope="col">Branches</th><th scope="col">Functions</th></tr></thead><tbody>
+    <tr><td>22.23.5</td><td>98.46%</td><td>94.08%</td><td>97.47%</td></tr>
+    <tr><td>24.24.0</td><td>98.94%</td><td>94.11%</td><td>98.39%</td></tr>
+  </tbody></table>
+</section>
+<section id="response">
+  <h2>Finding response</h2>
+  <p>Each finding is reviewed for severity, exploitability and applicability. A confirmed exploitable vulnerability of medium or higher severity must be corrected promptly, with a traceable change and a regression test. Findings from earlier AI evaluations keep their original identifiers in the <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json">disposition register</a> and the <a href="external-evaluations.html">evaluation chronology</a>; CVSS scores were not assigned retroactively. Report suspected vulnerabilities through the <a href="security.html">security guide</a>.</p>
+</section>
+<section id="criteria">
+  <h2>Criteria and evidence</h2>
+  <table><thead><tr><th scope="col">Criterion</th><th scope="col">Evidence</th></tr></thead><tbody>
+    <tr><td><code>static_analysis_common_vulnerabilities</code></td><td><a href="#tools">CodeQL and Semgrep security rules</a></td></tr>
+    <tr><td><code>static_analysis_often</code></td><td><a href="#tools">Push, pull request and daily executions</a></td></tr>
+    <tr><td><code>static_analysis_fixed</code></td><td><a href="#triage">Triage</a> and <a href="#response">response process</a></td></tr>
+    <tr><td><code>dynamic_analysis_fixed</code></td><td><a href="#dynamic">Fuzz, adversarial and regression tests</a></td></tr>
+  </tbody></table>
+</section>
+<section lang="pt-BR">
+  <h2>Resumo em português</h2>
+  <p>O CryptoBridge usa CodeQL e Semgrep Community Edition em cada push, em pull requests para a main e diariamente. A primeira execução do CodeQL abriu 28 alertas; a triagem, assistida por IA e pendente de aceite do mantenedor, não confirmou vulnerabilidade explorável de severidade média ou superior entre eles. Testes de fuzzing com semente registrada complementam a suíte. O selo OpenSSF é uma autoavaliação, não uma certificação, auditoria profissional ou garantia de ausência de vulnerabilidades.</p>
+</section>
+</main><footer>CryptoBridge · Saulo Pavanello · Founder and maintainer · Experimental, unaudited software</footer></body>
+</html>

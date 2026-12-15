@@ -27,7 +27,9 @@ test('review external scripts, inline handlers and styles instead of relaxing po
     source.replace('/_next/static/chunks/app.js', 'https://example.invalid/app.js'),
     source.replace('<body>', '<body onclick="alert(1)">'),
     source.replace('<body>', '<body style="color:red">'),
-    source.replace('</head>', '<style>body{color:red}</style></head>')
+    source.replace('</head>', '<style>body{color:red}</style></head>'),
+    source.replace('<body>', '<body><!-- --!><p style="color:red">hidden</p><!-- -->'),
+    source.replace('</script></body>', '</script ><script>alert(1)</script x><p onclick="alert(1)">hidden</p><script>1</script></body>')
   ]) assert.throws(() => applyLandingPolicy(candidate));
 });
 
