@@ -582,6 +582,13 @@
         "platformJobs": "Windows and macOS Node 22 and 24 passed; deterministic tests, not concurrent writer stress",
         "scope": "Verified by CI logs; no independent concurrent stress experiment claimed."
       }
+    },
+    "controlledFileRegression": {
+      "revision": "a278d0f8fad89fe4f6c9e3bf40e5a733e86ed5bc",
+      "test": "test/filesystem-security.test.js",
+      "method": "Real file handles with a controlled mutation between positional passes; 131089 bytes; overwrite beyond scratch boundary, truncation, growth and stable control.",
+      "status": "CI validation pending",
+      "limitation": "Not an uncontrolled concurrent stress test or a guarantee of atomic snapshots."
     }
   },
   "regularExpressions": {
@@ -1092,6 +1099,27 @@
         },
         "cause": "MCP reference assertions hard-coded the initial version; historical dependency lock comparison included root project release version.",
         "followUp": "Compare server version to tested package manifest; preserve SDK pins and private installed artifact checks. Compare all historical lock fields except the two validated matching root release version fields. Add deterministic rejection tests for dependency changes. Pending CI."
+      },
+      "exactCandidateValidation": {
+        "revision": "2cc09673292a35c92025419430d406813075c6e7",
+        "pushRun": 49641495006,
+        "prRun": 49641512138,
+        "passedJobs": 16,
+        "skippedJobs": 1,
+        "node24": {
+          "passed": 820,
+          "failed": 0
+        },
+        "node22": {
+          "passed": 817,
+          "skipped": 3,
+          "failed": 0
+        },
+        "privatePreviewSha256": {
+          "toolkit": "d09cd5467b27d6673c5243af2849f15e10187a9c12dfe8fd4ca230eee344f0ba",
+          "runtime": "7c0948fe690e04c805074c9cb2b3c4ad6a3884d33aa7233573b10a411a2836d6"
+        },
+        "scope": "Historical candidate evidence; subsequent revisions require validation."
       }
     }
   }
