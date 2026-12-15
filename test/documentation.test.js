@@ -455,7 +455,7 @@ test('private release preparation preserves closure evidence and revised release
   assert.equal(release.phase2Authorized, false);
   assert.ok(release.approvedOrder.indexOf('registry-verification') < release.approvedOrder.indexOf('trilingual-vercel-launch-page'));
   assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
-  assert.ok(release.packages.every(item => item.version === manifest.version && item.registryAvailability === 'unverified'));
+  assert.ok(release.packages.every(item => item.version === '0.1.0' && item.registryAvailability === 'unverified'));
   assert.equal(manifest.private, true);
   assert.equal(manifest.publishConfig, undefined);
   assert.match(manifest.description, /Experimental/);
@@ -481,7 +481,7 @@ test('initial npm release evidence separates public artifacts from private CI pr
   assert.ok(guide.includes(release.consumerRecord));
   assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
   for (const item of release.packages) {
-    assert.equal(item.version, manifest.version);
+    assert.equal(item.version, '0.1.0');
     assert.equal(item.distTags.latest, item.version);
     assert.equal(item.distTags['research-preview'], item.version);
     assert.match(item.sha256, /^[a-f0-9]{64}$/);

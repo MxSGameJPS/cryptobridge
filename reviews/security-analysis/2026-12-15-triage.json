@@ -555,10 +555,33 @@
       "maintainerAcceptance": "pending"
     },
     "followUpMitigation": {
-      "status": "implemented in pull request; validation pending",
+      "status": "implemented; deterministic regression and platform CI passed at recorded revision; residual risk remains",
       "method": "Two bounded positional reads through the same handle must agree byte for byte, including length. Existing identity, metadata and path checks remain. Observed differences are rejected.",
       "regression": "test/filesystem-security.test.js: deterministic short reads, equal bytes, changed bytes, truncation, growth and empty input.",
-      "limitations": "Two matching observations do not establish a stable snapshot or rule out the same intermediate state. Historical stress results remain unchanged. Cross-platform stress and severity assessment remain pending."
+      "limitations": "Two matching observations do not establish a stable snapshot or rule out the same intermediate state. Historical stress results remain unchanged. Cross-platform stress and severity assessment remain pending.",
+      "validation": {
+        "revision": "f8482f0e951a3aabc326ea1fa755fcac0f5ce2d1",
+        "prCi": {
+          "number": 1741,
+          "runId": 49634651196,
+          "passedJobs": 16,
+          "skippedJobs": 1
+        },
+        "node22": {
+          "total": 817,
+          "passed": 814,
+          "failed": 0,
+          "skipped": 3
+        },
+        "node24": {
+          "total": 817,
+          "passed": 817,
+          "failed": 0,
+          "skipped": 0
+        },
+        "platformJobs": "Windows and macOS Node 22 and 24 passed; deterministic tests, not concurrent writer stress",
+        "scope": "Verified by CI logs; no independent concurrent stress experiment claimed."
+      }
     }
   },
   "regularExpressions": {
@@ -1020,6 +1043,14 @@
     ],
     "rehearsal": "In a disposable copy with version 0.1.1, 4 of the repository tests failed because they bind the version to 0.1.0 release records. They must be updated with real release evidence, not removed.",
     "advisory": "A private draft was prepared for the maintainer outside the repository. Nothing was published.",
-    "integrityMitigation": "Additional bounded consistency check; full snapshot semantics and severity remain undecided. No publication authorized."
+    "integrityMitigation": "Additional bounded consistency check; full snapshot semantics and severity remain undecided. No publication authorized.",
+    "preparation": {
+      "status": "private packaging preparation only; current versions unchanged",
+      "runtimeVersion": "0.1.0",
+      "toolkitVersion": "0.1.0",
+      "proposedToolkitVersion": "0.1.1",
+      "changes": "Independent Runtime preview version; per-package preview digest validation; historical version assertions pinned to original release; staged-version regression.",
+      "remaining": "Candidate manifest and matching documentation, exact revision CI, private preview and transformed artifact digests, clean installation and explicit authorization. No public artifact verification is claimed."
+    }
   }
 }

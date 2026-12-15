@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runtimeVersion } from './runtime-package.js';
 
 const packageNames = ['cryptobridge-research', 'cryptobridge-runtime-research'];
-const version = readJson(new URL('../package.json', import.meta.url)).version;
+const versions = {
+  [packageNames[0]]: readJson(new URL('../package.json', import.meta.url)).version,
+  [packageNames[1]]: runtimeVersion
+};
 const platformBuilds = ['ubuntu-latest-24', 'windows-latest-22', 'windows-latest-24', 'macos-latest-22', 'macos-latest-24'];
 
 function readJson(path) {
@@ -14,7 +18,7 @@ function readJson(path) {
 function validate(value) {
   assert.deepEqual(Object.keys(value).sort(), [...packageNames].sort());
   for (const name of packageNames) {
-    assert.equal(value[name].version, version);
+    assert.equal(value[name].version, versions[name]);
     assert.match(value[name].sha256, /^[a-f0-9]{64}$/);
     assert.match(value[name].integrity, /^sha512-[A-Za-z0-9+/]+={0,2}$/);
   }
@@ -26,6 +30,7 @@ function collect(root) {
   for (const [name, metadata] of [[packageNames[0], 'pack.json'], [packageNames[1], 'runtime-pack.json']]) {
     const [pack] = readJson(join(root, metadata));
     assert.equal(pack.name, name);
+    const version = versions[name];
     assert.equal(pack.version, version);
     assert.equal(pack.filename, name + '-' + version + '.tgz');
     const bytes = readFileSync(join(root, pack.filename));
