@@ -639,7 +639,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/webkitgtk-evidence"
           mkdir -p "$out"
-          base="debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+          base="public.ecr.aws/docker/library/debian@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
           printf '%s\n' "$base" > "$out/base-image.txt"
           docker build --build-arg REFERENCE_UID="$(id -u)" --build-arg REFERENCE_GID="$(id -g)" \
             -f reference/browser/webkitgtk.Dockerfile -t cb-webkitgtk-reference reference/browser
