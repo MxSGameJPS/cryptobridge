@@ -274,9 +274,13 @@ async function scanInternal(root, options, authorizedScope) {
   const unstable = await revalidateSources(scope, sourceEvidence, directoryEvidence, expired, restricted);
   if (unstable.length) {
     coverage.truncated = true;
+    const alreadySkipped = new Set(skipped);
     for (const path of unstable) {
       const file = display(path) || '.';
-      if (!skipped.includes(file)) skipped.push(file);
+      if (!alreadySkipped.has(file)) {
+        alreadySkipped.add(file);
+        skipped.push(file);
+      }
     }
   }
   for (const finding of findings) delete finding.offset;

@@ -744,7 +744,7 @@ jobs:
           printf 'digests=%s\n' "$digests" >> "$GITHUB_OUTPUT"
   package-preview:
     needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference, preview-reproducibility]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -865,6 +865,7 @@ jobs:
           cp reference/agents/modern-sdk-check.js "$sdk/check.js"
           cp reference/agents/modern-sdk-lock.js "$sdk/modern-sdk-lock.js"
           node "$sdk/check.js" "$consumer/node_modules/cryptobridge-research" "$out/mcp-installed-result.json" "$archive"
+          bash "$GITHUB_WORKSPACE/scripts/preview-npm12.sh" "$GITHUB_WORKSPACE" "$source" "$out" "$RUNNER_TEMP/npm12-preview"
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt

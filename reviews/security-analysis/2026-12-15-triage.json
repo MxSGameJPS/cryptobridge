@@ -1166,6 +1166,21 @@
           "conclusion": "failure",
           "cause": "Intermittent WebKit Ed25519 generation OperationError"
         }
+      },
+      "privateCandidatePackaging": {
+        "status": "implemented; CI execution and artifacts pending",
+        "scope": "Same-repository pull requests targeting main and existing main push gate",
+        "npmVersion": "12.2.3",
+        "checks": [
+          "private manifest assertions",
+          "canonical and npm 12 package file equality",
+          "clean installed dependency trees",
+          "inventory and Discovery smoke tests",
+          "strict and investigative processing budget gate",
+          "Runtime dependency independence and signature smoke test",
+          "separate npm 12 SHA-256 digests"
+        ],
+        "publicationAuthorized": false
       }
     }
   },
