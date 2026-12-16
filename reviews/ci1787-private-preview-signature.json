@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "status": "verified-private-preview",
+  "publicationAuthorized": false,
+  "repository": "MxSGameJPS/CryptoBridge",
+  "maintainer": "Saulo Pavanello",
+  "date": "2026-12-16",
+  "revision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
+  "ci": {
+    "runId": 49854550345,
+    "runNumber": 1787,
+    "passedJobs": 18,
+    "artifactId": 17026348652,
+    "artifactSha256": "d6362149ad8ab09deb52dc8df8b2fb1131dcd93e4b690ed473d5a4b7c867d3ba"
+  },
+  "publicKeyFingerprintSha256": "67adabb82e3f8f0044de076ddce1e1dd876f694b6b0d8450b5f1d9da7b4829aa",
+  "publicKeyRecord": "maintainer-signing-identity-20261216.json",
+  "manifestPath": "ci1787-private-preview-manifest.json",
+  "manifestSha256": "e6f0e6b829d3f904ec07a83a6242f38257ff03763aee40478573c8a70e75f0ea",
+  "signatureEncoding": "base64",
+  "signature": "rnlTOxOVwwN/mdd00kiUS+KN1b5y7UfJqjASoPSjtdSdUz6WpNZRstywJiD4dvN1xKFY2mZX6e+5q/skoO+0CQ==",
+  "signatureSha256": "a4c7aab9f5ab8a9e5f81dadba6d4f8bd08ad072064a4a8377c8eab149a7cbb5e",
+  "evidenceZipSha256": "8615479ee029703da89866b543beb895660275c92b899b5fe01c67d3695c52ab",
+  "verification": {
+    "openssl": true,
+    "nodeCrypto": true,
+    "modifiedManifestRejected": true,
+    "pemDerMatch": true,
+    "archiveHashesMatch": true,
+    "privateManifests": true,
+    "archiveBytesMatchOriginalCiArtifact": true
+  },
+  "limitations": [
+    "Only exact private previews from revision a80c0cf are signed.",
+    "No public release, merge or registry publication authorization.",
+    "No external certification, audit or consumer trust-channel validation.",
+    "Archive verification requires trusted stable local files.",
+    "CI artifacts expire; retain the verified evidence ZIP separately."
+  ]
+}

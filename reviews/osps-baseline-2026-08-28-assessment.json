@@ -3,7 +3,7 @@
   "catalogVersion": "2026.08.28",
   "catalog": "https://baseline.openssf.org/versions/2026-08-28-checklist.md",
   "reviewDate": "2026-12-16",
-  "reviewedResearchRevision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
+  "reviewedResearchRevision": "06d0c829fb5b998fd2300f76b808368968a25338",
   "protectedCandidate": "8b43f636bbb62d87e26b28c8bf6fdf09935290a3",
   "scope": "Working evidence matrix; no official assessment changes, no compliance or publication approval.",
   "statuses": {
@@ -213,8 +213,8 @@
       "id": "OSPS-BR-06.01",
       "level": 2,
       "topic": "Signed release assets",
-      "status": "pending",
-      "evidence": "Maintainer key possession established; historical ephemeral rehearsal succeeded; actual distribution signature and public signed release absent."
+      "status": "partial",
+      "evidence": "Actual maintainer signature verified on both exact private-preview archives through their signed manifest from CI #1787. Public distribution signatures, trusted consumer channel and integration remain pending."
     },
     {
       "id": "OSPS-DO-06.01",
@@ -347,14 +347,14 @@
       "level": 3,
       "topic": "Verify release integrity and authenticity",
       "status": "partial",
-      "evidence": "Historical digest instructions and experimental private verifier; public signature workflow not established. CI #1787 private archive digests verified locally; no maintainer release signature yet."
+      "evidence": "Historical private preview signature verified independently with OpenSSL and Node.js; both archives match signed SHA-256/SHA-512 and original CI artifact. Public release and consumer verification still pending."
     },
     {
       "id": "OSPS-DO-03.02",
       "level": 3,
       "topic": "Verify expected release identity",
       "status": "partial",
-      "evidence": "Maintainer public key fingerprint and proof of possession independently verified using OpenSSL and Node.js. Research enrollment recorded; authenticated consumer trust channel and authorized integration remain pending."
+      "evidence": "Maintainer public key fingerprint and proof of possession independently verified using OpenSSL and Node.js. Research enrollment recorded; authenticated consumer trust channel and authorized integration remain pending. Maintainer-signed historical preview verified with the enrolled key; independently authenticated consumer fingerprint channel still pending."
     },
     {
       "id": "OSPS-DO-04.01",
@@ -522,5 +522,16 @@
     "record": "reviews/maintainer-signing-identity-20261216.json",
     "consumerTrustChannelPending": true,
     "releaseSignaturePresent": false
+  },
+  "signedPrivatePreview": {
+    "revision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
+    "runId": 49854550345,
+    "manifestPath": "reviews/ci1787-private-preview-manifest.json",
+    "signatureRecordPath": "reviews/ci1787-private-preview-signature.json",
+    "manifestSha256": "e6f0e6b829d3f904ec07a83a6242f38257ff03763aee40478573c8a70e75f0ea",
+    "signatureSha256": "a4c7aab9f5ab8a9e5f81dadba6d4f8bd08ad072064a4a8377c8eab149a7cbb5e",
+    "evidenceZipSha256": "8615479ee029703da89866b543beb895660275c92b899b5fe01c67d3695c52ab",
+    "publicReleaseSigned": false,
+    "publicationAuthorized": false
   }
 }

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "status": "private-preview",
+  "revision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
+  "packages": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.1",
+      "filename": "cryptobridge-research-0.1.1.tgz",
+      "size": 263449,
+      "sha256": "cabf6f86334cac9862277d85404ad4e3c3193fe4b680e9f27eb3378ff917a11c",
+      "sha512": "7ed0d9ec4bcf819c59bfd430f051adf65fd0cb5e63d0ef2bd69002e71b8702bebf703fb58213154216f233eb078ff2241fae774098802847beaed2b6ab32f573"
+    },
+    {
+      "name": "cryptobridge-runtime-research",
+      "version": "0.1.0",
+      "filename": "cryptobridge-runtime-research-0.1.0.tgz",
+      "size": 18017,
+      "sha256": "9ac8a406380f2c8eba6a51b1de58e3d4c5b776857f01838738d08e41b8ce8770",
+      "sha512": "be068dfcd46df0771c2c6d0d2bd925238a8def7ccc356fdcb87fef491f89b4eb220644f42570305da469fcdba9229f135847a68f2f387475044506844c430d21"
+    }
+  ]
+}
