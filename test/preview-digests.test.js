@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -40,4 +41,39 @@ test('R5-06 platform comparison rejects divergent or missing archive digests', a
   const missing = run();
   assert.ifError(missing.error);
   assert.equal(missing.status, 1);
+});
+
+test('preview digest collection accepts npm array and name-keyed pack metadata but rejects bad integrity', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-pack-metadata-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL('../scripts/preview-digests.js', import.meta.url));
+  const toolkit = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const entries = [
+    ['cryptobridge-research', toolkit.version, 'pack.json'],
+    ['cryptobridge-runtime-research', runtimeVersion, 'runtime-pack.json']
+  ];
+  const records = [];
+  for (const [name, version, metadata] of entries) {
+    const filename = name + '-' + version + '.tgz';
+    const bytes = Buffer.from(name);
+    const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64');
+    const record = { name, version, filename, integrity };
+    await writeFile(join(root, filename), bytes);
+    await writeFile(join(root, metadata), JSON.stringify([record]));
+    records.push(record);
+  }
+  const run = () => spawnSync(process.execPath, [script, root], { encoding: 'utf8', timeout: 10000 });
+  const legacy = run();
+  assert.ifError(legacy.error);
+  assert.equal(legacy.status, 0, legacy.stderr);
+  for (const [index, [name, , metadata]] of entries.entries()) {
+    await writeFile(join(root, metadata), JSON.stringify({ [name]: records[index] }));
+  }
+  const modern = run();
+  assert.ifError(modern.error);
+  assert.equal(modern.status, 0, modern.stderr);
+  assert.deepEqual(JSON.parse(modern.stdout), JSON.parse(legacy.stdout));
+  const record = records[0];
+  await writeFile(join(root, 'pack.json'), JSON.stringify({ [record.name]: { ...record, integrity: 'sha512-invalid' } }));
+  assert.equal(run().status, 1);
 });

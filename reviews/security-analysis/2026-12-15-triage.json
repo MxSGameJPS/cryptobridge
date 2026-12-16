@@ -180,7 +180,17 @@
         "cwe": "CWE-367",
         "disposition": "proposed-test-only",
         "confirmedExploitable": false,
-        "rationale": "The controlled mutation regression creates files under a private temporary fixture and intentionally opens two handles to mutate the same file between positional reads. It is excluded from npm package contents. Source inspection and the independent AI review support a test-only disposition; live alert metadata could not be fetched through the available connector. Do not dismiss until maintainer verifies the exact alert."
+        "rationale": "The controlled mutation regression creates files under a private temporary fixture and intentionally opens two handles to mutate the same file between positional reads. It is excluded from npm package contents. Source inspection and the independent AI review support a test-only disposition; live alert metadata could not be fetched through the available connector. Do not dismiss until maintainer verifies the exact alert.",
+        "independentVerification": {
+          "revision": "c505d7082550959ce3936f7a0f0a6693d0721b33",
+          "rule": "js/file-system-race",
+          "severity": "high",
+          "state": "open",
+          "path": "test/filesystem-security.test.js",
+          "line": 158,
+          "source": "Claude Opus 5.5 authenticated API and source inspection; test fixture excluded from packages",
+          "decision": "pending; no dismissal"
+        }
       }
     ],
     "residual": "The checker uses expressions, not an HTML parser. Markup placed between comment-like text inside attributes can escape the inline style and handler checks. The generated policy has no unsafe-inline source for scripts or styles, so browsers still block those constructs. The input is the project's own build.",
@@ -604,7 +614,7 @@
       "limitation": "Not an uncontrolled concurrent stress test or a guarantee of atomic snapshots."
     },
     "additionalMitigation": {
-      "status": "implemented; validation pending",
+      "status": "partially validated by AI re-evaluation at c505d70; residual remains open",
       "method": "Re-read analyzed UTF-8 text via the bounded reader, compare internal SHA-256 digests; verify directory identity and timestamps before and after enumeration and at scan completion.",
       "coverage": "Mark truncated and skipped on observed mismatch, read failure or exhausted verification budget. Retain definite blocked findings.",
       "limitations": "No atomic snapshot, no exported source digests, no detection of a paused writer presenting identical intermediate text at each observation, and no shared snapshot with inventory.",
@@ -612,6 +622,25 @@
         "status": "proposal; pending maintainer decision",
         "proposed": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N",
         "proposedScore": 2.5
+      },
+      "independentReevaluation": {
+        "revision": "c505d7082550959ce3936f7a0f0a6693d0721b33",
+        "pausedWrites": "false clean in both gate modes on Windows and Linux",
+        "concurrent": {
+          "linux": {
+            "decisions": 9897,
+            "incorrectClean": 1316
+          },
+          "windows": {
+            "decisions": 5914,
+            "incorrectClean": 820
+          }
+        },
+        "atomicRename": {
+          "decisions": 1987,
+          "incorrectClean": 0
+        },
+        "limitation": "Artificial writer; not a real-world frequency estimate; no atomic guarantee; one Linux truncation scenario worsened."
       }
     }
   },
@@ -991,6 +1020,10 @@
         {
           "point": "b059a5a",
           "findings": 9679
+        },
+        {
+          "point": "c505d70 independent AI re-evaluation",
+          "findings": 9692
         }
       ],
       "largestAreas": "reviews and test hold more than three quarters of the findings",
@@ -1208,7 +1241,63 @@
           "canonicalCleanInstall": "installed file equality, Runtime dependency count zero, strict types and installed MCP reference passed before npm 12 stage",
           "failure": "npm 12 pack JSON did not expose the assumed array element [0]; metadata reader failed before npm 12 clean installation",
           "followUp": "derive identity from private manifests, compute SHA-512 from generated archives, retain raw npm output and canonical installed-file equality; exact follow-up validation pending"
+        },
+        "followUpValidation": {
+          "revision": "c505d7082550959ce3936f7a0f0a6693d0721b33",
+          "ci": 1765,
+          "runId": 49700065045,
+          "passedJobs": 17,
+          "npmVersion": "12.2.3",
+          "toolkitSha256": "2d42aa882f7d24809720fd6d5c3d3e72048013c908c68cb5b71e61e764d891f6",
+          "runtimeSha256": "7c0948fe690e04c805074c9cb2b3c4ad6a3884d33aa7233573b10a411a2836d6",
+          "scope": "Historical private candidate, not final release."
         }
+      },
+      "independentReevaluation": {
+        "revision": "c505d7082550959ce3936f7a0f0a6693d0721b33",
+        "reviewer": "Claude Opus 5.5 (AI-assisted evaluation; not professional audit)",
+        "verdict": "eligible with conditions; not release approval",
+        "node24": {
+          "passed": 830,
+          "failed": 0
+        },
+        "node22": {
+          "passed": 827,
+          "skipped": 3,
+          "failed": 0
+        },
+        "cr01": {
+          "beforeSeconds": 13.67,
+          "afterSeconds": 0.69,
+          "comparedLockfiles": 8000,
+          "differences": 0
+        },
+        "codeql": {
+          "alert": 67,
+          "check": "failure",
+          "decision": "pending"
+        },
+        "rv01": {
+          "status": "fix staged; CI and independent validation pending",
+          "affected": "private candidate only",
+          "cause": "native Node abort on worker termination during module loading",
+          "windowsCli": {
+            "trials": 480,
+            "aborts": 64
+          },
+          "windowsCounterfactual": {
+            "trials": 360,
+            "aborts": 0
+          },
+          "proposedCvss": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:N/I:N/A:L",
+          "proposedScore": 2.5,
+          "fix": "ready/start/cancel protocol; never terminate before trusted static imports complete; deadline includes startup; elapsed time is not hard bounded"
+        },
+        "remaining": [
+          "Revalidate RV-01 on all Node/platform combinations",
+          "Maintainer decision on #23 and #67, severity, release wording and explicit publication approval",
+          "Final exact revision CI, hashes and clean install"
+        ]
       }
     }
   },
@@ -1221,7 +1310,7 @@
           "cryptobridge-research 0.1.0",
           "earlier 0.1.1 candidate"
         ],
-        "status": "correction implemented; exact candidate validation pending",
+        "status": "validated by AI re-evaluation at c505d70; final candidate validation pending",
         "evidence": "Independent AI review reproduced repeated workspace pattern validation in npm inventory; normalization is now outside the per-package filter.",
         "cvss": {
           "status": "proposal; pending maintainer decision",

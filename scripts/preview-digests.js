@@ -28,7 +28,10 @@ function validate(value) {
 function collect(root) {
   const result = {};
   for (const [name, metadata] of [[packageNames[0], 'pack.json'], [packageNames[1], 'runtime-pack.json']]) {
-    const [pack] = readJson(join(root, metadata));
+    const raw = readJson(join(root, metadata));
+    const packs = Array.isArray(raw) ? raw : Object.values(raw);
+    assert.equal(packs.length, 1);
+    const [pack] = packs;
     assert.equal(pack.name, name);
     const version = versions[name];
     assert.equal(pack.version, version);

@@ -115,12 +115,27 @@ export async function inventory(root, { maxDurationMs = 30000 } = {}) {
     let result;
     let error;
     let timedOut = false;
+    let started = false;
     const timer = setTimeout(() => {
       timedOut = true;
-      worker.terminate().catch(reject);
+      if (started) worker.terminate().catch(reject);
     }, Math.max(0, deadline - performance.now()));
-    worker.once('message', value => { result = value; });
-    worker.once('messageerror', value => { error = value; worker.terminate().catch(reject); });
+    worker.on('message', value => {
+      if (value === 'ready') {
+        if (timedOut || performance.now() >= deadline) {
+          timedOut = true;
+          worker.postMessage('cancel');
+        } else {
+          started = true;
+          worker.postMessage('start');
+        }
+      } else if (started) result = value;
+    });
+    worker.once('messageerror', value => {
+      error = value;
+      if (started) worker.terminate().catch(reject);
+      else worker.postMessage('cancel');
+    });
     worker.once('error', value => { error = value; });
     worker.once('exit', code => {
       clearTimeout(timer);
