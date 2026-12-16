@@ -255,8 +255,8 @@
       "id": "OSPS-LE-01.01",
       "level": 2,
       "topic": "Per-commit rights attestation",
-      "status": "pending",
-      "evidence": "DCO verifier staged but not mandatory; maintainer adoption, bot/coauthor and integration procedure required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
+      "status": "partial",
+      "evidence": "DCO adoption approved; verifier and read-only PR workflow staged. Seven local tests passed. Actual PR validation, trusted workflow review, transition for historical and automated commits, and required-check enforcement remain pending."
     },
     {
       "id": "OSPS-QA-03.01",

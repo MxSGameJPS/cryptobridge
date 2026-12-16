@@ -7,6 +7,7 @@ Describe the change, security implications, and affected components.
 - [ ] Relevant tests and documentation are updated.
 - [ ] Dependency changes and third-party notices have been reviewed.
 - [ ] I have the right to submit my contribution and have disclosed relevant AI assistance.
+- [ ] Each new commit includes the contributor's own DCO 1.1 sign-off; each declared coauthor has personally signed off.
 - [ ] No secrets or sensitive data are included.
 
 ## Review

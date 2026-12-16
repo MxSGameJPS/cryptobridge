@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 const oid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 function git(root, args, input) {
-  const result = spawnSync('git', args, { cwd: root, input, encoding: 'utf8', timeout: 15000, maxBuffer: 4 * 1024 * 1024, windowsHide: true });
+  const result = spawnSync('git', ['--no-replace-objects', ...args], { cwd: root, input, env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, encoding: 'utf8', timeout: 15000, maxBuffer: 4 * 1024 * 1024, windowsHide: true });
   if (result.error || result.status !== 0) throw new Error('Unable to verify contribution history');
   return result.stdout;
 }
@@ -14,20 +14,28 @@ export function hasAuthorSignoff(author, trailers) {
   return trailers.split(/\r?\n/).some(line => /^Signed-off-by:[ \t]+/i.test(line) && line.replace(/^Signed-off-by:[ \t]+/i, '').trim() === author);
 }
 
+export function hasContributionSignoffs(author, trailers) {
+  const coauthors = trailers.split(/\r?\n/).filter(line => /^Co-authored-by:/i.test(line)).map(line => line.replace(/^Co-authored-by:[ \t]*/i, '').trim());
+  return [author, ...coauthors].every(identity => hasAuthorSignoff(identity, trailers));
+}
+
 export function inspectContributions(root, base, head) {
   if (!oid.test(base) || !oid.test(head)) throw new Error('Expected full commit object IDs');
+  if (git(root, ['rev-parse', '--is-shallow-repository']).trim() !== 'false') throw new Error('Complete Git history required');
   for (const revision of [base, head]) {
     if (git(root, ['cat-file', '-t', revision]).trim() !== 'commit') throw new Error('Expected commit objects');
   }
+  git(root, ['merge-base', base, head]);
   const commits = git(root, ['rev-list', '--max-count=2049', base + '..' + head]).split('\n').filter(Boolean);
+  if (commits.length === 0) throw new Error('No new contribution commits');
   if (commits.length > 2048) throw new Error('Contribution history limit exceeded');
   const findings = [];
   for (const commit of commits) {
     if (!oid.test(commit)) throw new Error('Invalid commit identity');
-    const author = git(root, ['show', '-s', '--format=%an <%ae>', commit]).trimEnd();
-    const message = git(root, ['show', '-s', '--format=%B', commit]);
+    const author = git(root, ['show', '-s', '--no-show-signature', '--format=%an <%ae>', commit]).trimEnd();
+    const message = git(root, ['show', '-s', '--no-show-signature', '--format=%B', commit]);
     const trailers = git(root, ['-c', 'trailer.separators=:', 'interpret-trailers', '--parse'], message);
-    if (!hasAuthorSignoff(author, trailers)) findings.push(commit);
+    if (!hasContributionSignoffs(author, trailers)) findings.push(commit);
   }
   return { base, head, commits: commits.length, missingSignoff: findings };
 }
