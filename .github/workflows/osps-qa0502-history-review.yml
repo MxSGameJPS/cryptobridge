@@ -1,0 +1,38 @@
+name: OSPS QA-05.02 historical artifact review
+on:
+  push:
+    branches: ['research/osps-qa0502-20261216']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reviewable-artifacts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare standard review tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qpdf poppler-utils python3-pil
+          mkdir -p evidence
+          dpkg-query -W qpdf poppler-utils python3-pil > evidence/tool-versions.txt
+          git --version >> evidence/tool-versions.txt
+          /usr/bin/python3 --version >> evidence/tool-versions.txt
+      - name: Run synthetic regressions and inspect Git objects
+        run: |
+          set -euo pipefail
+          ulimit -t 900
+          /usr/bin/python3 research/qa0502-history-review.py --self-test
+          /usr/bin/python3 research/qa0502-history-review.py 'b80a3fa886b59b5fa1099aa42cafaa5a073c6807' '715964e4444af4b32afa0cfe99262023a49653d9' evidence/qa0502-history.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: osps-qa0502-history-evidence
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: warn
