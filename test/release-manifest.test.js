@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { publicKeyFingerprint, verifyReleaseManifest } from '../scripts/verify-release-manifest.js';
+import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { boundedRead, publicKeyFingerprint, verifyReleaseManifest } from '../scripts/verify-release-manifest.js';
 
 const names = ['cryptobridge-research', 'cryptobridge-runtime-research'];
 const versions = { [names[0]]: '0.1.1', [names[1]]: '0.1.0' };
@@ -59,4 +64,68 @@ test('rejects signed ambiguous JSON and unexpected fields', () => {
   const bytes = Buffer.from(JSON.stringify(manifest));
   assert.throws(() => verifyReleaseManifest(bytes, signature(bytes), pem, expected, () => assert.fail()), /Noncanonical/);
   assert.throws(() => verify({ ...manifest, extra: true }));
+});
+test('accepts only full SHA-1 or SHA-256 object identifiers', () => {
+  for (let length = 41; length < 64; length++) {
+    const invalid = 'a'.repeat(length);
+    assert.throws(() => verify({ ...manifest, revision: invalid }, { ...expected, revision: invalid }));
+  }
+  const valid = 'a'.repeat(64);
+  assert.equal(verify({ ...manifest, revision: valid }, { ...expected, revision: valid }).revision, valid);
+});
+test('rejects noncanonical versions even when expected versions match', () => {
+  const changed = structuredClone(manifest);
+  changed.packages[0].version = '00.1.1';
+  changed.packages[0].filename = names[0] + '-00.1.1.tgz';
+  assert.throws(() => verify(changed, { ...expected, versions: { ...versions, [names[0]]: '00.1.1' } }));
+});
+test('accepts CRLF public PEM but rejects private keys and extra PEM content', () => {
+  assert.equal(publicKeyFingerprint(pem.replaceAll('\n', '\r\n')), expected.fingerprint);
+  assert.throws(() => publicKeyFingerprint(pair.privateKey.export({ type: 'pkcs8', format: 'pem' })), /public SPKI PEM/);
+  assert.throws(() => publicKeyFingerprint(pem + pem), /Noncanonical/);
+});
+test('validates every signed package before reading any archive', () => {
+  const changed = structuredClone(manifest);
+  changed.packages[1].filename = '../escape.tgz';
+  let reads = 0;
+  assert.throws(() => verify(changed, expected, name => { reads++; return archives.get(name); }));
+  assert.equal(reads, 0);
+});
+test('bounded reader rejects oversize files, directories and invalid limits', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cb-manifest-'));
+  try {
+    const file = join(dir, 'file');
+    writeFileSync(file, 'abc');
+    assert.deepEqual(boundedRead(file, 3), Buffer.from('abc'));
+    assert.throws(() => boundedRead(file, 2), /size limit/);
+    assert.throws(() => boundedRead(dir, 3), /Unsupported file/);
+    assert.throws(() => boundedRead(file, Number.MAX_SAFE_INTEGER));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test('bounded reader rejects a symbolic link', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'cb-manifest-'));
+  try {
+    const file = join(dir, 'file'); const link = join(dir, 'link');
+    writeFileSync(file, 'abc');
+    try { symlinkSync(file, link, 'file'); } catch (error) { if (process.platform === 'win32' && ['EPERM','EACCES'].includes(error.code)) return t.skip('Windows symlink privilege unavailable'); throw error; }
+    assert.throws(() => boundedRead(link, 3), /Unsupported file/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test('CLI verifies files and rejects tampering without exposing private PEM', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cb-manifest-'));
+  try {
+    writeFileSync(join(dir, 'manifest.json'), encode(manifest));
+    writeFileSync(join(dir, 'manifest.sig'), signature(encode(manifest)));
+    writeFileSync(join(dir, 'key.pem'), pem);
+    for (const [filename, bytes] of archives) writeFileSync(join(dir, filename), bytes);
+    const cli = fileURLToPath(new URL('../scripts/verify-release-manifest.js', import.meta.url));
+    const run = () => spawnSync(process.execPath, [cli, join(dir, 'manifest.json'), join(dir, 'manifest.sig'), join(dir, 'key.pem'), expected.fingerprint, revision, ...names.map(n => versions[n])], { encoding: 'utf8', timeout: 10000 });
+    const valid = run(); assert.equal(valid.status, 0, valid.stderr); assert.equal(JSON.parse(valid.stdout).publicationAuthorized, false);
+    const privatePem = pair.privateKey.export({ type: 'pkcs8', format: 'pem' });
+    writeFileSync(join(dir, 'key.pem'), privatePem);
+    const invalid = run(); assert.equal(invalid.status, 1); assert.ok(!invalid.stderr.includes('PRIVATE KEY'));
+    writeFileSync(join(dir, 'key.pem'), pem);
+    writeFileSync(join(dir, manifest.packages[0].filename), 'tampered');
+    assert.equal(run().status, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
