@@ -81,7 +81,7 @@ The independent Node Runtime has zero external npm dependencies. The Toolkit use
 | [OpenSSF analysis](doc/openssf-compliance.html) | Static and dynamic analysis, triage and limitations |
 | [Phase 1 readiness](doc/phase-1-readiness.html) | Acceptance evidence and limitations |
 | [Roadmap](doc/roadmap.html) | Development and release gates |
-| [Contributing](doc/contributing.html) | Reproducibility and contribution practices |
+| [Contributing](doc/contributing.html) | Reproducibility, contribution practices and proposed governance |
 
 All HTML guides provide English, Brazilian Portuguese and Spanish controls. English is canonical; automatic local translation depends on browser support and is not a reviewed edition. See the [language support notes](doc/contributing.html#documentation-languages).
 
