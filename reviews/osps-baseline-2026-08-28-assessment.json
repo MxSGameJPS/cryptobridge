@@ -3,7 +3,7 @@
   "catalogVersion": "2026.08.28",
   "catalog": "https://baseline.openssf.org/versions/2026-08-28-checklist.md",
   "reviewDate": "2026-12-16",
-  "reviewedResearchRevision": "c164defb345be9b1e89cee4d8db8d8711dd92e5f",
+  "reviewedResearchRevision": "f7f1f22a96437c42b87d76e8655803ef9d872fcb",
   "protectedCandidate": "8b43f636bbb62d87e26b28c8bf6fdf09935290a3",
   "scope": "Working evidence matrix; no official assessment changes, no compliance or publication approval.",
   "statuses": {
@@ -17,8 +17,8 @@
       "id": "OSPS-AC-01.01",
       "level": 1,
       "topic": "MFA",
-      "status": "pending",
-      "evidence": "Verify maintainer MFA and repository enforcement for sensitive resources; no secret or recovery material required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
+      "status": "partial",
+      "evidence": "Maintainer confirmed GitHub 2FA enabled on 2026-12-16. Declaration recorded without collecting credentials; independent administrative verification, coverage of npm/deployment and other sensitive resources, and enforcement for additional privileged identities remain open."
     },
     {
       "id": "OSPS-AC-02.01",
@@ -438,14 +438,14 @@
       "level": 3,
       "topic": "SCA before release",
       "status": "partial",
-      "evidence": "Fail-closed npm gate passed eight environments in CI #1778; adopt and enforce license/malicious package scope. Staged dependency preflight before normal CI and Website installations; new revision validation pending; incomplete dynamic, malicious and license coverage."
+      "evidence": "Fail-closed npm gate passed eight environments in CI #1778; adopt and enforce license/malicious package scope. Staged dependency preflight before normal CI and Website installations; new revision validation pending; incomplete dynamic, malicious and license coverage. CI #1786 and Website #121 preflight passed; eight active lockfile audits clear. Integration, mandatory enforcement and broader supply-chain coverage remain pending."
     },
     {
       "id": "OSPS-VM-05.03",
       "level": 3,
       "topic": "Automated malicious and vulnerable dependency blocking",
       "status": "partial",
-      "evidence": "Known npm advisory gate implemented; malicious-package intelligence, other ecosystems and main enforcement incomplete. Staged dependency preflight before normal CI and Website installations; new revision validation pending; incomplete dynamic, malicious and license coverage."
+      "evidence": "Known npm advisory gate implemented; malicious-package intelligence, other ecosystems and main enforcement incomplete. Staged dependency preflight before normal CI and Website installations; new revision validation pending; incomplete dynamic, malicious and license coverage. CI #1786 and Website #121 preflight passed; eight active lockfile audits clear. Integration, mandatory enforcement and broader supply-chain coverage remain pending."
     },
     {
       "id": "OSPS-VM-06.01",
@@ -492,5 +492,24 @@
     "pdf": 1,
     "fullHistoryInspected": false,
     "humanDispositionPending": true
+  },
+  "maintainerMfaConfirmation": {
+    "date": "2026-12-16",
+    "maintainer": "Saulo Pavanello",
+    "platform": "GitHub",
+    "enabled": true,
+    "evidenceType": "maintainer-declaration",
+    "independentlyVerified": false,
+    "otherSensitiveResourcesVerified": false
+  },
+  "latestVerifiedCi": {
+    "revision": "f7f1f22a96437c42b87d76e8655803ef9d872fcb",
+    "runId": 49843762351,
+    "executedJobs": 17,
+    "passedJobs": 17,
+    "conditionalPackagePreview": "skipped",
+    "websiteRunId": 49843762266,
+    "codeqlRunId": 49843762184,
+    "semgrepRunId": 49843762259
   }
 }
