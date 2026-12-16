@@ -1,0 +1,27 @@
+name: Historical artifact classification
+on:
+  push:
+    branches: [research/osps-artifact-classification-20261216]
+permissions:
+  contents: read
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Inspect exact historical objects without executing their contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I scripts/classify-historical-artifacts.py > "$RUNNER_TEMP/historical-artifacts.json"
+          cat "$RUNNER_TEMP/historical-artifacts.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: historical-artifact-classification-${{ github.sha }}
+          path: ${{ runner.temp }}/historical-artifacts.json
+          if-no-files-found: error
+          retention-days: 14
