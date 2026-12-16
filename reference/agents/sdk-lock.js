@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export const expectedLockSha256 = 'fdbccafbc03a063bf9ea93ff86bf03d87a249002c6b2bbbe2a58f4592f37eea7';
+export const expectedLockSha256 = '0298d86f32c86eb961335c0e6b163b6b81d2a2bb309da76066f9dfe0bee125ee';
 
 export function verifySdkLock(bytes, manifest) {
   if (!Buffer.isBuffer(bytes)) throw new TypeError('Expected SDK lock bytes');
@@ -10,12 +10,12 @@ export function verifySdkLock(bytes, manifest) {
   if (lock.lockfileVersion !== 3 || lock.name !== manifest.name ||
       lock.version !== manifest.version || manifest.private !== true ||
       Object.keys(manifest.dependencies).length !== 1 ||
-      manifest.dependencies['@modelcontextprotocol/sdk'] !== '1.25.3' ||
+      manifest.dependencies['@modelcontextprotocol/sdk'] !== '1.32.2' ||
       JSON.stringify(lock.packages[''].dependencies) !== JSON.stringify(manifest.dependencies)) {
     throw new Error('SDK reference manifest mismatch');
   }
   const entries = Object.entries(lock.packages).filter(([name]) => name !== '');
-  if (entries.length !== 94 || lock.packages['node_modules/@modelcontextprotocol/sdk']?.version !== '1.25.3') {
+  if (entries.length !== 95 || lock.packages['node_modules/@modelcontextprotocol/sdk']?.version !== '1.32.2') {
     throw new Error('Unexpected SDK reference dependency graph');
   }
   for (const [name, entry] of entries) {
@@ -26,5 +26,5 @@ export function verifySdkLock(bytes, manifest) {
       throw new Error('Unexpected SDK reference dependency metadata');
     }
   }
-  return { sha256, packageCount: entries.length, sdkVersion: '1.25.3' };
+  return { sha256, packageCount: entries.length, sdkVersion: '1.32.2' };
 }
