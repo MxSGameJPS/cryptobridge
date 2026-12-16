@@ -3,7 +3,7 @@
   "catalogVersion": "2026.08.28",
   "catalog": "https://baseline.openssf.org/versions/2026-08-28-checklist.md",
   "reviewDate": "2026-12-16",
-  "reviewedResearchRevision": "88989129724bde687eed077b5b52e815028173e4",
+  "reviewedResearchRevision": "79a23d486935b85fcafdcdb6d5b7ad25f7c77e41",
   "protectedCandidate": "8b43f636bbb62d87e26b28c8bf6fdf09935290a3",
   "scope": "Working evidence matrix; no official assessment changes, no compliance or publication approval.",
   "statuses": {
@@ -165,14 +165,14 @@
       "level": 1,
       "topic": "Generated executable artifacts",
       "status": "partial",
-      "evidence": "Artifact guard passed CI #1772; current tree inventory only, not complete Git history."
+      "evidence": "Artifact guard and exact current-tree object inspection passed; no tested executable signatures or executable mode bits in 118 ZIP members. Full Git history and human disposition remain unverified."
     },
     {
       "id": "OSPS-QA-05.02",
       "level": 1,
       "topic": "Reviewable binary artifacts",
       "status": "partial",
-      "evidence": "Four historical PDF/ZIP files retained by identity; classify contents and review history; guard alone not sufficient."
+      "evidence": "Five exact objects classified; both ZIPs decompressed; 117 UTF-8 texts and one PDF identical to standalone report. PDF/PNG internals, full history and human reviewability disposition remain pending. Full report preserved."
     },
     {
       "id": "OSPS-VM-02.01",
@@ -214,7 +214,7 @@
       "level": 2,
       "topic": "Signed release assets",
       "status": "pending",
-      "evidence": "Native Ed25519 preview verifier tested with ephemeral keys only; actual public signature and trusted identity required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
+      "evidence": "Native Ed25519 verifier and OpenSSL ephemeral signature rehearsal on actual historical private previews passed; official maintainer identity and public release signatures absent."
     },
     {
       "id": "OSPS-DO-06.01",
@@ -256,7 +256,7 @@
       "level": 2,
       "topic": "Per-commit rights attestation",
       "status": "partial",
-      "evidence": "DCO adoption approved; verifier and read-only PR workflow staged. Seven local tests passed. Actual PR validation, trusted workflow review, transition for historical and automated commits, and required-check enforcement remain pending."
+      "evidence": "DCO adoption approved; verifier and read-only PR workflow staged. Seven local tests passed. Actual PR validation, trusted workflow review, transition for historical and automated commits, and required-check enforcement remain pending. CI #1783 passed the preceding verifier revision; actual PR enforcement remains pending."
     },
     {
       "id": "OSPS-QA-03.01",
@@ -479,5 +479,18 @@
       "Phase 2"
     ],
     "integrationPending": true
+  },
+  "historicalArtifactInspection": {
+    "runId": 49841731088,
+    "artifactId": 17021430033,
+    "artifactSha256": "5fda3e29502df8f6642af8a6e472fbd4176814fb2a245a80077a2b1c72426ac9",
+    "reportSha256": "4831f73ea57dd9487d5638d483d933eadf31902e905c754926a3d0d5ec3dd3cd",
+    "reportPath": "reviews/osps-historical-artifacts-20261216.json",
+    "objects": 5,
+    "zipMembers": 118,
+    "utf8Text": 117,
+    "pdf": 1,
+    "fullHistoryInspected": false,
+    "humanDispositionPending": true
   }
 }
