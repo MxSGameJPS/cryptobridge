@@ -19,7 +19,7 @@ Version 0.1.0 is an experimental Research Preview. Both npm packages were publis
 
 The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has known availability issues; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
 
-See the [release change record](CHANGELOG.md), [proposed support and authenticity policy](doc/contributing.html#release-support-policy), and [SBOM/VEX preparation](doc/openssf-compliance.html#release-sbom-vex).
+See the [release change record](https://github.com/MxSGameJPS/CryptoBridge/blob/main/CHANGELOG.md), [proposed support and authenticity policy](doc/contributing.html#release-support-policy), and [SBOM/VEX preparation](doc/openssf-compliance.html#release-sbom-vex).
 
 ## Install from npm
 
