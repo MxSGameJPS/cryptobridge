@@ -149,6 +149,14 @@ def inspect(data, depth=0):
         if data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a",
                             b"BM", b"\x00\x00\x01\x00")) or (data.startswith(b"RIFF") and data[8:12] == b"WEBP"):
             return inspect_image(data)
+        if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+            text = data.decode("utf-16", errors="strict")
+            if not text or not all(c.isprintable() or c in "\r\n\t" for c in text):
+                return {"kind": "unresolved", "reason": "UTF-16 contains non-text code points"}
+            if text.startswith("version https://git-lfs.github.com/spec/v1"):
+                return {"kind": "external-pointer"}
+            encoding = "UTF-16LE" if data.startswith(b"\xff\xfe") else "UTF-16BE"
+            return {"kind": "reviewable-utf16-text", "encoding": encoding, "characters": len(text)}
         if b"\0" not in data:
             text = data.decode("utf-8")
             if text.startswith("version https://git-lfs.github.com/spec/v1"):
@@ -173,7 +181,11 @@ def self_test():
     output = io.BytesIO()
     Image.new("RGB", (4, 4)).save(output, format="PNG")
     assert inspect(output.getvalue())["kind"] == "reviewable-graphic"
-    print("8 synthetic classification cases passed")
+    for bom, encoding in [(b"\xff\xfe", "utf-16le"), (b"\xfe\xff", "utf-16be")]:
+        assert inspect(bom + "# teste\r\n".encode(encoding))["kind"] == "reviewable-utf16-text"
+        assert inspect(bom + "\x00".encode(encoding))["kind"] == "unresolved"
+        assert inspect(bom + b"\x00")["kind"] == "unresolved"
+    print("14 synthetic classification cases passed")
 
 def main():
     if len(sys.argv) != 4:
@@ -240,6 +252,14 @@ def main():
                         raise ValueError("Incomplete Git blob")
                     result = inspect(raw)
                     sha256 = digest(raw) if result["kind"] != "utf8-text" else None
+                    if oid == "97e59cbdee12b8679be94ad95d3334ee1ed2d9fc":
+                        if raw != b"\xff\xfe" + "# teste\r\n".encode("utf-16le"):
+                            raise ValueError("Historical README byte hypothesis mismatch")
+                        if sha256 != "3cc8f8cd0874ed2b46aa2e652f4c6d5636aa73c6a24d3c0eda1695bfd89b6a58":
+                            raise ValueError("Historical README digest mismatch")
+                        result["confirmedHistoricalText"] = raw.decode("utf-16")
+                        result["bytesHex"] = raw.hex()
+                        print("Historical README verified from actual Git bytes:", repr(raw.decode("utf-16")))
                 counts[result["kind"]] += 1
                 if result["kind"] != "utf8-text":
                     binary.append({"oid": oid, "pathExample": objects[oid], "bytes": size,
@@ -252,7 +272,7 @@ def main():
                 process.kill()
                 process.wait()
     unresolved = [b for b in binary if b["kind"] not in
-                  {"reviewable-pdf", "reviewable-zip", "reviewable-graphic"}]
+                  {"reviewable-pdf", "reviewable-zip", "reviewable-graphic", "reviewable-utf16-text"}]
     report = {
         "control": "OSPS-QA-05.02", "main": main_sha, "candidate": candidate_sha,
         "scope": "All unique blobs reachable from fetched heads, remote branches and tags plus pinned revisions; excludes unreachable objects and server-only hidden refs",
