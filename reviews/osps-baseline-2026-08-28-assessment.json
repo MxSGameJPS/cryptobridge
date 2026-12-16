@@ -18,7 +18,7 @@
       "level": 1,
       "topic": "MFA",
       "status": "pending",
-      "evidence": "Verify maintainer MFA and repository enforcement for sensitive resources; no secret or recovery material required."
+      "evidence": "Verify maintainer MFA and repository enforcement for sensitive resources; no secret or recovery material required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-AC-02.01",
@@ -214,7 +214,7 @@
       "level": 2,
       "topic": "Signed release assets",
       "status": "pending",
-      "evidence": "Native Ed25519 preview verifier tested with ephemeral keys only; actual public signature and trusted identity required."
+      "evidence": "Native Ed25519 preview verifier tested with ephemeral keys only; actual public signature and trusted identity required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-DO-06.01",
@@ -256,7 +256,7 @@
       "level": 2,
       "topic": "Per-commit rights attestation",
       "status": "pending",
-      "evidence": "DCO verifier staged but not mandatory; maintainer adoption, bot/coauthor and integration procedure required."
+      "evidence": "DCO verifier staged but not mandatory; maintainer adoption, bot/coauthor and integration procedure required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-QA-03.01",
@@ -297,8 +297,8 @@
       "id": "OSPS-VM-01.01",
       "level": 2,
       "topic": "Coordinated disclosure response timeframe",
-      "status": "pending",
-      "evidence": "Private reporting documented; no committed response deadline. Maintainer must approve realistic timeframe."
+      "status": "partial",
+      "evidence": "Seven-calendar-day acknowledgement approved and documented; integration and operational response evidence pending."
     },
     {
       "id": "OSPS-VM-03.01",
@@ -340,7 +340,7 @@
       "level": 3,
       "topic": "Secrets and credential policy",
       "status": "partial",
-      "evidence": "Proposed storage, scope, rotation and revocation policy; adopt and verify practice."
+      "evidence": "Proposed storage, scope, rotation and revocation policy; adopt and verify practice. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-DO-03.01",
@@ -354,21 +354,21 @@
       "level": 3,
       "topic": "Verify expected release identity",
       "status": "pending",
-      "evidence": "Trusted official signer fingerprint or identity and consumer verification procedure required."
+      "evidence": "Trusted official signer fingerprint or identity and consumer verification procedure required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-DO-04.01",
       "level": 3,
       "topic": "Support scope and duration",
       "status": "partial",
-      "evidence": "Proposed support policy, no SLA; maintainer approval needed."
+      "evidence": "Proposed support policy, no SLA; maintainer approval needed. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-DO-05.01",
       "level": 3,
       "topic": "End of security support",
       "status": "partial",
-      "evidence": "Proposed replacement/discontinuation procedure; publish actual version status after acceptance."
+      "evidence": "Proposed replacement/discontinuation procedure; publish actual version status after acceptance. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
     },
     {
       "id": "OSPS-GV-04.01",
@@ -461,5 +461,23 @@
       "status": "partial",
       "evidence": "CodeQL and Semgrep run; local Semgrep ERROR gate only covers shipped code; full policy enforcement and required checks need verification."
     }
-  ]
+  ],
+  "maintainerApproval": {
+    "date": "2026-12-16",
+    "maintainer": "Saulo Pavanello",
+    "policies": [
+      "Seven calendar day initial acknowledgement, not remediation",
+      "DCO 1.1 for new contributions, no history rewrite",
+      "Experimental support until replacement or documented discontinuation",
+      "Least privilege, MFA, secure storage, quarterly review, immediate revocation on compromise",
+      "Maintainer-controlled signing and public verification"
+    ],
+    "excluded": [
+      "npm publication",
+      "merge",
+      "alert dismissal",
+      "Phase 2"
+    ],
+    "integrationPending": true
+  }
 }
