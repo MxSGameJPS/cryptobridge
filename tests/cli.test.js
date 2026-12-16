@@ -438,3 +438,27 @@ test('CLI operation budget remains explicit and fail-closed in both check modes'
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('a source rejected by the reader cannot clear either policy mode', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-reader-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    const source = join(root, 'app.js');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(source, "require('crypto').createHash('md5');");
+    for (const mode of ['--strict', '--investigative']) {
+      assert.equal(run('check', root, '--policy', policy, mode).code, 1);
+    }
+    await writeFile(source, Buffer.alloc(1024 * 1024 + 1, 32));
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode);
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.ok(report.skipped.includes('app.js'));
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
