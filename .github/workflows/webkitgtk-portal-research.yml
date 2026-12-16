@@ -72,7 +72,7 @@ jobs:
               res.writeHead(200,{...common,...(path==='/playground/worker.mjs'?workerPolicy:{}),...(path.startsWith('/docs/')?docsPolicy:{}),'Content-Type':types[extname(file)]??'application/octet-stream'}).end(data);
             } catch {res.writeHead(404).end();}
           });
-          const report={revision:'822b27c7ad714a8ef64400b13b62382690e69ac4',scope:'exported portal; targeted WebDriver validation, not full Playwright parity',packageVersion:null,browserVersion:null,cases:[],status:'failed'};
+          const report={revision:'822b27c7ad714a8ef64400b13b62382690e69ac4',scope:'exported portal; targeted WebDriver validation, not full Playwright parity',viewportLimitation:{requestedPreviously:360,observedPreviously:447,originalRun:49873055601,originalArtifact:17034382448,originalArtifactSha256:'d52fdb32a3b5a83c0b4486e3efe400cb0be6c410e184a3d06d46fd01a4aabe8a',currentNarrowTarget:480,coverage360:'not established by this reference'},packageVersion:null,browserVersion:null,cases:[],status:'failed'};
           let driver, session;
           async function command(method,path,body,timeout=30000) {
             const response=await fetch('http://127.0.0.1:4444'+path,{method,signal:AbortSignal.timeout(timeout),...(body===undefined?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
@@ -100,7 +100,7 @@ jobs:
             for(let i=0;i<60;i++){try{if((await command('GET','/status',undefined,1000)).ready){ready=true;break;}}catch{}await delay(500);}
             assert.ok(ready,'WebDriver not ready');
             for(const [path,lang] of [['/','en'],['/pt-br/','pt-BR'],['/es/','es']]){
-              for(const width of [1440,360]){
+              for(const width of [1440,480]){
                 const row={path,lang,width,results:[],status:'failed'};
                 report.cases.push(row);
                 try {
