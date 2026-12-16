@@ -153,3 +153,37 @@ test('npm shrinkwrap takes precedence over package-lock and is not silently bypa
     assert.ok(invalid.warnings.length);
   });
 });
+
+test('CR-01 retains inventory results at the npm package and workspace-pattern limits', async () => {
+  const workspaces = Array.from({ length: 128 }, (_, index) => 'packages/group-' + index + '/*');
+  const packages = { '': { workspaces }, 'node_modules/jose': { version: '1.0.0' } };
+  for (let index = 0; index < 19998; index++) packages['node_modules/fixture-' + index] = {};
+  await fixture({ 'package.json': {}, 'package-lock.json': { lockfileVersion: 3, packages } }, async root => {
+    const result = await inventory(root, { maxDurationMs: 30000 });
+    assert.equal(result.incomplete, undefined);
+    assert.equal(result.graph.packageCount, 20000);
+    assert.equal(result.graph.edgeCount, 0);
+    assert.equal(result.resolved[0].name, 'jose');
+    assert.deepEqual(result.warnings, []);
+  });
+});
+
+test('inventory returns explicit incomplete evidence when its worker budget expires', async () => {
+  await fixture({ 'package.json': { dependencies: { jose: '1' } } }, async root => {
+    await assert.rejects(inventory(root, { maxDurationMs: 0 }), /maxDurationMs/);
+    const result = await inventory(root, { maxDurationMs: 1 });
+    assert.equal(result.incomplete, true);
+    assert.deepEqual(result.warnings, ['Inventory processing time limit reached']);
+    assert.deepEqual(result.dependencies, []);
+    const completed = await inventory(root);
+    assert.equal(completed.incomplete, undefined);
+    assert.equal(completed.dependencies[0].name, 'jose');
+  });
+});
+
+test('npm dependency tracing rejects excessive path expansion', () => {
+  const nodes = ['', ...Array.from({ length: 128 }, (_, index) => 'node_modules/fixture-' + index)];
+  const edges = nodes.slice(1).map((to, index) => ({ from: nodes[index], to }));
+  assert.throws(() => traceDependencies({ nodes, edges }, [nodes.at(-1)]), /trace limit/);
+  assert.deepEqual(traceDependencies({ nodes, edges }, [nodes[1]])[0].path, nodes.slice(0, 2));
+});

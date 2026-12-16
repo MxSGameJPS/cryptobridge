@@ -1,4 +1,6 @@
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { performance } from 'node:perf_hooks';
 import { lstat, opendir } from 'node:fs/promises';
 import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
@@ -94,7 +96,46 @@ async function workspaceManifests(scope, manifest, result) {
   }
 }
 
-export async function inventory(root) {
+function incompleteInventory(warning) {
+  return { dependencies: [], resolved: [], warnings: [warning], graph: null,
+    workspaces: [], lockfiles: [], incomplete: true };
+}
+
+export async function inventory(root, { maxDurationMs = 30000 } = {}) {
+  if (!Number.isSafeInteger(maxDurationMs) || maxDurationMs < 1 || maxDurationMs > 120000) {
+    throw new TypeError('Expected maxDurationMs between 1 and 120000');
+  }
+  const deadline = performance.now() + maxDurationMs;
+  const path = resolve(root);
+  return new Promise((resolveResult, reject) => {
+    const worker = new Worker(new URL('./worker.js', import.meta.url), {
+      workerData: path, execArgv: [], env: {},
+      resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 }
+    });
+    let result;
+    let error;
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      worker.terminate().catch(reject);
+    }, Math.max(0, deadline - performance.now()));
+    worker.once('message', value => { result = value; });
+    worker.once('messageerror', value => { error = value; worker.terminate().catch(reject); });
+    worker.once('error', value => { error = value; });
+    worker.once('exit', code => {
+      clearTimeout(timer);
+      if (timedOut || performance.now() >= deadline) {
+        resolveResult(incompleteInventory('Inventory processing time limit reached'));
+      } else if (error?.code === 'ERR_WORKER_OUT_OF_MEMORY') {
+        resolveResult(incompleteInventory('Inventory worker memory limit reached'));
+      } else if (error) reject(error);
+      else if (code !== 0 || !result) resolveResult(incompleteInventory('Inventory worker did not complete'));
+      else resolveResult(result);
+    });
+  });
+}
+
+export async function collectInventory(root) {
   const result = { dependencies: [], resolved: [], warnings: [], graph: null, workspaces: [], lockfiles: [] };
   let manifest;
   const scope = await openScope(root);

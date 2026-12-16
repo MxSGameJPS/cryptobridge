@@ -16,8 +16,10 @@ export interface Inventory {
   lockfilePackages?: LockfilePackage[];
   lockfileGraphs?: (ClassicLockfileGraph | ModernLockfileGraph | PnpmLockfileGraph | BunLockfileGraph)[];
   warnings: string[];
+  incomplete?: true;
   workspaces: string[];
   lockfiles: { file: string; status: 'parsed' | 'partial' | 'unsupported' | 'unreadable' | 'superseded' }[];
   graph: null | { packageCount: number; edgeCount: number; unresolvedCount: number; unsupportedCount: number; traces: DependencyTrace[]; scope: string };
 }
-export function inventory(root: string): Promise<Inventory>;
+export interface InventoryOptions { maxDurationMs?: number }
+export function inventory(root: string, options?: InventoryOptions): Promise<Inventory>;
