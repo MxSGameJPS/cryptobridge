@@ -6,7 +6,33 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  dependency-preflight:
+    name: Dependency preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Inspect committed repository artifacts
+        run: node scripts/check-repository-artifacts.js
+      - name: Check locked dependencies against vulnerability policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/check-dependency-audit.js | tee "$RUNNER_TEMP/cryptobridge-dependency-audit.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-dependency-audit-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-dependency-audit.json
+          if-no-files-found: warn
+          retention-days: 14
   test:
+    needs: dependency-preflight
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -26,19 +52,6 @@ jobs:
         run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
-      - if: matrix.node == 24
-        name: Check locked dependencies against vulnerability policy
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/check-dependency-audit.js | tee "$RUNNER_TEMP/cryptobridge-dependency-audit.json"
-      - if: always() && matrix.node == 24
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: cryptobridge-dependency-audit-${{ github.sha }}
-          path: ${{ runner.temp }}/cryptobridge-dependency-audit.json
-          if-no-files-found: warn
-          retention-days: 14
       - if: matrix.node == 24
         name: Reproduce private previews under restrictive and executable source permissions
         shell: bash
@@ -336,6 +349,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   cbom-schema:
+    needs: dependency-preflight
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -442,6 +456,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   pq-reference:
+    needs: dependency-preflight
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -484,6 +499,7 @@ jobs:
           dir="$RUNNER_TEMP/pq-reference"
           node scripts/pq-interoperability.js "$dir/node_modules/@noble/post-quantum"
   signature-reference:
+    needs: dependency-preflight
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -517,6 +533,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   filesystem-platform:
+    needs: dependency-preflight
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -575,6 +592,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   browser-webcrypto:
+    needs: dependency-preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -653,6 +671,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   mcp-reference:
+    needs: dependency-preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -687,6 +706,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   mcp-modern-reference:
+    needs: dependency-preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -750,7 +770,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   preview-reproducibility:
-    needs: [test, filesystem-platform]
+    needs: [dependency-preflight, test, filesystem-platform]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -775,7 +795,7 @@ jobs:
           printf '%s\n' "$digests"
           printf 'digests=%s\n' "$digests" >> "$GITHUB_OUTPUT"
   package-preview:
-    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference, preview-reproducibility]
+    needs: [dependency-preflight, test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference, preview-reproducibility]
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10

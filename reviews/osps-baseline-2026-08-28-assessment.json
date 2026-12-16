@@ -3,7 +3,7 @@
   "catalogVersion": "2026.08.28",
   "catalog": "https://baseline.openssf.org/versions/2026-08-28-checklist.md",
   "reviewDate": "2026-12-16",
-  "reviewedResearchRevision": "79a23d486935b85fcafdcdb6d5b7ad25f7c77e41",
+  "reviewedResearchRevision": "c164defb345be9b1e89cee4d8db8d8711dd92e5f",
   "protectedCandidate": "8b43f636bbb62d87e26b28c8bf6fdf09935290a3",
   "scope": "Working evidence matrix; no official assessment changes, no compliance or publication approval.",
   "statuses": {
@@ -438,14 +438,14 @@
       "level": 3,
       "topic": "SCA before release",
       "status": "partial",
-      "evidence": "Fail-closed npm gate passed eight environments in CI #1778; adopt and enforce license/malicious package scope."
+      "evidence": "Fail-closed npm gate passed eight environments in CI #1778; adopt and enforce license/malicious package scope. Staged dependency preflight before normal CI and Website installations; new revision validation pending; incomplete dynamic, malicious and license coverage."
     },
     {
       "id": "OSPS-VM-05.03",
       "level": 3,
       "topic": "Automated malicious and vulnerable dependency blocking",
       "status": "partial",
-      "evidence": "Known npm advisory gate implemented; malicious-package intelligence, other ecosystems and main enforcement incomplete."
+      "evidence": "Known npm advisory gate implemented; malicious-package intelligence, other ecosystems and main enforcement incomplete. Staged dependency preflight before normal CI and Website installations; new revision validation pending; incomplete dynamic, malicious and license coverage."
     },
     {
       "id": "OSPS-VM-06.01",

@@ -5,11 +5,17 @@ on:
       - 'website/**'
       - 'doc/**'
       - '.github/workflows/website.yml'
+      - 'scripts/check-dependency-audit.js'
+      - 'package*.json'
+      - 'reference/**'
   pull_request:
     paths:
       - 'website/**'
       - 'doc/**'
       - '.github/workflows/website.yml'
+      - 'scripts/check-dependency-audit.js'
+      - 'package*.json'
+      - 'reference/**'
 permissions:
   contents: read
 jobs:
@@ -27,6 +33,19 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - name: Check locked dependencies before website installation
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/check-dependency-audit.js | tee "$RUNNER_TEMP/website-dependency-audit.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-website-dependency-audit-${{ github.sha }}
+          path: ${{ runner.temp }}/website-dependency-audit.json
+          if-no-files-found: warn
+          retention-days: 14
       - run: npm ci --ignore-scripts
       - name: Verify dependency lock remains unchanged
         run: git diff --exit-code -- package-lock.json
