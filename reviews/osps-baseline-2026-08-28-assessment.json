@@ -1,0 +1,465 @@
+{
+  "schemaVersion": "1.0",
+  "catalogVersion": "2026.08.28",
+  "catalog": "https://baseline.openssf.org/versions/2026-08-28-checklist.md",
+  "reviewDate": "2026-12-16",
+  "reviewedResearchRevision": "88989129724bde687eed077b5b52e815028173e4",
+  "protectedCandidate": "8b43f636bbb62d87e26b28c8bf6fdf09935290a3",
+  "scope": "Working evidence matrix; no official assessment changes, no compliance or publication approval.",
+  "statuses": {
+    "evidence": "Evidence identified; not accepted as met",
+    "partial": "Implementation or evidence incomplete, proposed, or awaiting integration",
+    "pending": "Material control not established",
+    "na-proposed": "Applicability requires maintainer confirmation"
+  },
+  "controls": [
+    {
+      "id": "OSPS-AC-01.01",
+      "level": 1,
+      "topic": "MFA",
+      "status": "pending",
+      "evidence": "Verify maintainer MFA and repository enforcement for sensitive resources; no secret or recovery material required."
+    },
+    {
+      "id": "OSPS-AC-02.01",
+      "level": 1,
+      "topic": "Collaborator permission assignment",
+      "status": "partial",
+      "evidence": "No direct collaborators shown; personal repository default and invitation behavior still need verification."
+    },
+    {
+      "id": "OSPS-AC-03.01",
+      "level": 1,
+      "topic": "Primary branch direct pushes",
+      "status": "partial",
+      "evidence": "Maintainer reports PR-only and no bypass; 16 contexts observed; verify full rule."
+    },
+    {
+      "id": "OSPS-AC-03.02",
+      "level": 1,
+      "topic": "Primary branch deletion",
+      "status": "partial",
+      "evidence": "Maintainer reports deletion disabled; verify rule and confirmation."
+    },
+    {
+      "id": "OSPS-BR-01.01",
+      "level": 1,
+      "topic": "Untrusted CI metadata",
+      "status": "partial",
+      "evidence": "Pinned workflow review found no direct untrusted shell interpolation in earlier scope; complete current sink review."
+    },
+    {
+      "id": "OSPS-BR-01.03",
+      "level": 1,
+      "topic": "Untrusted CI code isolation",
+      "status": "partial",
+      "evidence": "Read-only CI and nonpersistent checkout; verify fork settings and security scanner elevated scopes."
+    },
+    {
+      "id": "OSPS-BR-03.01",
+      "level": 1,
+      "topic": "Encrypted official channels",
+      "status": "evidence",
+      "evidence": "README and portal use HTTPS GitHub, npm and Vercel; verify complete official channel inventory."
+    },
+    {
+      "id": "OSPS-BR-03.02",
+      "level": 1,
+      "topic": "Authenticated distribution transport",
+      "status": "evidence",
+      "evidence": "Official npm HTTPS; historical download integrity evidence in reviews/npm-publication-0.1.0.json."
+    },
+    {
+      "id": "OSPS-BR-07.01",
+      "level": 1,
+      "topic": "Prevent plaintext secrets",
+      "status": "partial",
+      "evidence": "Secret Protection and push protection screenshot; verify breadth of detection and response."
+    },
+    {
+      "id": "OSPS-DO-01.01",
+      "level": 1,
+      "topic": "Basic user guides",
+      "status": "evidence",
+      "evidence": "doc/getting-started.html, runtime.html, agents.html and mcp-setup.html; reconcile with actual released functionality."
+    },
+    {
+      "id": "OSPS-DO-02.01",
+      "level": 1,
+      "topic": "Defect reporting guide",
+      "status": "evidence",
+      "evidence": "doc/contributing.html and GitHub issues; private route in SECURITY.md."
+    },
+    {
+      "id": "OSPS-GV-02.01",
+      "level": 1,
+      "topic": "Public discussion",
+      "status": "evidence",
+      "evidence": "Public issues and pull requests; confirm accessible discussion route."
+    },
+    {
+      "id": "OSPS-GV-03.01",
+      "level": 1,
+      "topic": "Contribution process",
+      "status": "evidence",
+      "evidence": "CONTRIBUTING.md and doc/contributing.html; latest expanded policy staged."
+    },
+    {
+      "id": "OSPS-LE-02.01",
+      "level": 1,
+      "topic": "Open source license",
+      "status": "evidence",
+      "evidence": "Apache-2.0 in LICENSE and package manifest."
+    },
+    {
+      "id": "OSPS-LE-02.02",
+      "level": 1,
+      "topic": "Released asset license",
+      "status": "evidence",
+      "evidence": "Historical public publication and private packaging record; verify exact public assets."
+    },
+    {
+      "id": "OSPS-LE-03.01",
+      "level": 1,
+      "topic": "Repository license file",
+      "status": "evidence",
+      "evidence": "Root LICENSE."
+    },
+    {
+      "id": "OSPS-LE-03.02",
+      "level": 1,
+      "topic": "Distribution license file",
+      "status": "evidence",
+      "evidence": "Private preview verifies LICENSE and NOTICE; confirm exact public archive."
+    },
+    {
+      "id": "OSPS-QA-01.01",
+      "level": 1,
+      "topic": "Public source URL",
+      "status": "evidence",
+      "evidence": "https://github.com/MxSGameJPS/CryptoBridge."
+    },
+    {
+      "id": "OSPS-QA-01.02",
+      "level": 1,
+      "topic": "Public change history",
+      "status": "evidence",
+      "evidence": "Public Git commit history; preserve historical records."
+    },
+    {
+      "id": "OSPS-QA-02.01",
+      "level": 1,
+      "topic": "Direct dependencies listed",
+      "status": "evidence",
+      "evidence": "Root, website and reference manifests and lockfiles; Runtime independent."
+    },
+    {
+      "id": "OSPS-QA-04.01",
+      "level": 1,
+      "topic": "Multiple codebase inventory",
+      "status": "na-proposed",
+      "evidence": "One authoritative repository identified; confirm there are no other project codebases."
+    },
+    {
+      "id": "OSPS-QA-05.01",
+      "level": 1,
+      "topic": "Generated executable artifacts",
+      "status": "partial",
+      "evidence": "Artifact guard passed CI #1772; current tree inventory only, not complete Git history."
+    },
+    {
+      "id": "OSPS-QA-05.02",
+      "level": 1,
+      "topic": "Reviewable binary artifacts",
+      "status": "partial",
+      "evidence": "Four historical PDF/ZIP files retained by identity; classify contents and review history; guard alone not sufficient."
+    },
+    {
+      "id": "OSPS-VM-02.01",
+      "level": 1,
+      "topic": "Security contacts",
+      "status": "evidence",
+      "evidence": "SECURITY.md and private GitHub reporting route; contact maintainer."
+    },
+    {
+      "id": "OSPS-AC-04.01",
+      "level": 2,
+      "topic": "Default CI permissions",
+      "status": "partial",
+      "evidence": "Maintainer reports read-only default; verify effective settings."
+    },
+    {
+      "id": "OSPS-BR-02.01",
+      "level": 2,
+      "topic": "Unique release versions",
+      "status": "evidence",
+      "evidence": "Two published package identities at 0.1.0; Toolkit 0.1.1 not released."
+    },
+    {
+      "id": "OSPS-BR-04.01",
+      "level": 2,
+      "topic": "Release change log",
+      "status": "partial",
+      "evidence": "CHANGELOG.md staged; associate release-specific notes with actual distributions."
+    },
+    {
+      "id": "OSPS-BR-05.01",
+      "level": 2,
+      "topic": "Standard dependency tooling",
+      "status": "evidence",
+      "evidence": "npm ci with lockfiles, hash-locked Python tool installation, pinned build inputs; verify all release jobs."
+    },
+    {
+      "id": "OSPS-BR-06.01",
+      "level": 2,
+      "topic": "Signed release assets",
+      "status": "pending",
+      "evidence": "Native Ed25519 preview verifier tested with ephemeral keys only; actual public signature and trusted identity required."
+    },
+    {
+      "id": "OSPS-DO-06.01",
+      "level": 2,
+      "topic": "Dependency selection and tracking",
+      "status": "partial",
+      "evidence": "Proposed dependency governance and Dependabot configuration staged; adopt and integrate."
+    },
+    {
+      "id": "OSPS-DO-07.01",
+      "level": 2,
+      "topic": "Build instructions",
+      "status": "evidence",
+      "evidence": "doc/getting-started.html and contributing.html; reconcile full reference and release prerequisites."
+    },
+    {
+      "id": "OSPS-GV-01.01",
+      "level": 2,
+      "topic": "Sensitive resource access list",
+      "status": "partial",
+      "evidence": "Maintainer documented; inventory GitHub apps, npm and deployment access privately, publish appropriate member list."
+    },
+    {
+      "id": "OSPS-GV-01.02",
+      "level": 2,
+      "topic": "Roles and responsibilities",
+      "status": "partial",
+      "evidence": "Proposed maintainer, contributor, automation and vacant reviewer roles; adoption pending."
+    },
+    {
+      "id": "OSPS-GV-03.02",
+      "level": 2,
+      "topic": "Acceptable contribution guide",
+      "status": "partial",
+      "evidence": "Contribution guide and PR template staged; adopt and integrate."
+    },
+    {
+      "id": "OSPS-LE-01.01",
+      "level": 2,
+      "topic": "Per-commit rights attestation",
+      "status": "pending",
+      "evidence": "DCO verifier staged but not mandatory; maintainer adoption, bot/coauthor and integration procedure required."
+    },
+    {
+      "id": "OSPS-QA-03.01",
+      "level": 2,
+      "topic": "Primary branch status checks",
+      "status": "partial",
+      "evidence": "16 required contexts previously observed; verify current enforcement and include relevant new gates."
+    },
+    {
+      "id": "OSPS-QA-06.01",
+      "level": 2,
+      "topic": "Automated tests before acceptance",
+      "status": "evidence",
+      "evidence": "Existing required CI tests; verify branch protection and actual PR gates."
+    },
+    {
+      "id": "OSPS-SA-01.01",
+      "level": 2,
+      "topic": "System design and actors",
+      "status": "partial",
+      "evidence": "doc/architecture.html and threat review; verify all actors and actions for published assets."
+    },
+    {
+      "id": "OSPS-SA-02.01",
+      "level": 2,
+      "topic": "External interfaces",
+      "status": "partial",
+      "evidence": "API exports, declarations, CLI, MCP and provider documentation; reconcile complete release interface inventory."
+    },
+    {
+      "id": "OSPS-SA-03.01",
+      "level": 2,
+      "topic": "Security assessment",
+      "status": "evidence",
+      "evidence": "Documented AI assessments, tests and triage; not independent professional audit."
+    },
+    {
+      "id": "OSPS-VM-01.01",
+      "level": 2,
+      "topic": "Coordinated disclosure response timeframe",
+      "status": "pending",
+      "evidence": "Private reporting documented; no committed response deadline. Maintainer must approve realistic timeframe."
+    },
+    {
+      "id": "OSPS-VM-03.01",
+      "level": 2,
+      "topic": "Private reporting",
+      "status": "evidence",
+      "evidence": "Private vulnerability reporting enabled by maintainer and confirmed in screenshot; operational response not tested."
+    },
+    {
+      "id": "OSPS-VM-04.01",
+      "level": 2,
+      "topic": "Public vulnerability data",
+      "status": "partial",
+      "evidence": "Known Toolkit findings documented; reconcile exact version, advisory details, severity and public publication."
+    },
+    {
+      "id": "OSPS-AC-04.02",
+      "level": 3,
+      "topic": "Job-level least privilege",
+      "status": "partial",
+      "evidence": "Read-only build workflows, scanner SARIF write permissions; separate review of necessity and fork contexts."
+    },
+    {
+      "id": "OSPS-BR-01.04",
+      "level": 3,
+      "topic": "Trusted collaborator input validation",
+      "status": "partial",
+      "evidence": "Workflow dispatch present; review current inputs and all sinks, document absence where applicable."
+    },
+    {
+      "id": "OSPS-BR-02.02",
+      "level": 3,
+      "topic": "Release asset identifiers",
+      "status": "evidence",
+      "evidence": "Package name/version and archive digests in historical public release record."
+    },
+    {
+      "id": "OSPS-BR-07.02",
+      "level": 3,
+      "topic": "Secrets and credential policy",
+      "status": "partial",
+      "evidence": "Proposed storage, scope, rotation and revocation policy; adopt and verify practice."
+    },
+    {
+      "id": "OSPS-DO-03.01",
+      "level": 3,
+      "topic": "Verify release integrity and authenticity",
+      "status": "partial",
+      "evidence": "Historical digest instructions and experimental private verifier; public signature workflow not established."
+    },
+    {
+      "id": "OSPS-DO-03.02",
+      "level": 3,
+      "topic": "Verify expected release identity",
+      "status": "pending",
+      "evidence": "Trusted official signer fingerprint or identity and consumer verification procedure required."
+    },
+    {
+      "id": "OSPS-DO-04.01",
+      "level": 3,
+      "topic": "Support scope and duration",
+      "status": "partial",
+      "evidence": "Proposed support policy, no SLA; maintainer approval needed."
+    },
+    {
+      "id": "OSPS-DO-05.01",
+      "level": 3,
+      "topic": "End of security support",
+      "status": "partial",
+      "evidence": "Proposed replacement/discontinuation procedure; publish actual version status after acceptance."
+    },
+    {
+      "id": "OSPS-GV-04.01",
+      "level": 3,
+      "topic": "Review before elevated access",
+      "status": "partial",
+      "evidence": "Proposed access review policy; adoption and operational record needed."
+    },
+    {
+      "id": "OSPS-QA-02.02",
+      "level": 3,
+      "topic": "SBOM for compiled releases",
+      "status": "partial",
+      "evidence": "Two preview SBOMs schema validated, not delivered with public release; determine compiled-asset applicability and supplier coverage."
+    },
+    {
+      "id": "OSPS-QA-04.02",
+      "level": 3,
+      "topic": "Multi-repository security consistency",
+      "status": "na-proposed",
+      "evidence": "No multiple-repository release identified; verify actual release scope."
+    },
+    {
+      "id": "OSPS-QA-06.02",
+      "level": 3,
+      "topic": "Test execution documentation",
+      "status": "evidence",
+      "evidence": "doc/contributing.html, research.html, readiness and CI definitions; reconcile current gates."
+    },
+    {
+      "id": "OSPS-QA-06.03",
+      "level": 3,
+      "topic": "Major change regression policy",
+      "status": "partial",
+      "evidence": "AGENTS.md requires tests for changes; make explicit in public contribution policy and adopt."
+    },
+    {
+      "id": "OSPS-QA-07.01",
+      "level": 3,
+      "topic": "Non-author human approval",
+      "status": "pending",
+      "evidence": "No independent human reviewer appointed; mandatory review rule and genuine human approval required."
+    },
+    {
+      "id": "OSPS-SA-03.02",
+      "level": 3,
+      "topic": "Threat modeling and attack surfaces",
+      "status": "partial",
+      "evidence": "Existing security.html plus eight STRIDE-oriented threat groups; maintainer review and traceability pending."
+    },
+    {
+      "id": "OSPS-VM-04.02",
+      "level": 3,
+      "topic": "VEX non-impact records",
+      "status": "partial",
+      "evidence": "Two draft CycloneDX VEX documents schema validated; exact published archives, coverage and approval pending."
+    },
+    {
+      "id": "OSPS-VM-05.01",
+      "level": 3,
+      "topic": "SCA remediation threshold",
+      "status": "partial",
+      "evidence": "Proposed zero reported advisory threshold and manual license review; adopt and clarify license policy."
+    },
+    {
+      "id": "OSPS-VM-05.02",
+      "level": 3,
+      "topic": "SCA before release",
+      "status": "partial",
+      "evidence": "Fail-closed npm gate passed eight environments in CI #1778; adopt and enforce license/malicious package scope."
+    },
+    {
+      "id": "OSPS-VM-05.03",
+      "level": 3,
+      "topic": "Automated malicious and vulnerable dependency blocking",
+      "status": "partial",
+      "evidence": "Known npm advisory gate implemented; malicious-package intelligence, other ecosystems and main enforcement incomplete."
+    },
+    {
+      "id": "OSPS-VM-06.01",
+      "level": 3,
+      "topic": "SAST remediation threshold",
+      "status": "partial",
+      "evidence": "Existing medium-or-higher exploitable finding policy; reconcile CodeQL and Semgrep severity and exceptions."
+    },
+    {
+      "id": "OSPS-VM-06.02",
+      "level": 3,
+      "topic": "Automated SAST blocking",
+      "status": "partial",
+      "evidence": "CodeQL and Semgrep run; local Semgrep ERROR gate only covers shipped code; full policy enforcement and required checks need verification."
+    }
+  ]
+}
