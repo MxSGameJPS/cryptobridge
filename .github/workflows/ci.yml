@@ -367,6 +367,23 @@ jobs:
           node scripts/cbom-parameter-fixture.js > "$dir/parameter-fixture.json"
           node scripts/cbom-parameter-fixture.js --minimized > "$dir/parameter-agent-fixture.json"
           node scripts/validate-cbom-schema.js "$dir" "$validator/node_modules/ajv/dist/ajv.js"
+          preview="$RUNNER_TEMP/sbom-preview"
+          bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/sbom-source" "$preview"
+          node scripts/preview-digests.js "$preview"
+          node scripts/release-sbom.js "$preview" package-lock.json "$GITHUB_SHA"
+          cp "$preview/"*.sbom.json "$dir/"
+          cp reviews/osps-vex-*.json "$dir/"
+          node scripts/validate-cbom-schema.js "$dir" "$validator/node_modules/ajv/dist/ajv.js" cryptobridge-research.sbom.json cryptobridge-runtime-research.sbom.json osps-vex-toolkit-0.1.0.json osps-vex-runtime-0.1.0.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-release-sbom-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/sbom-preview/*.sbom.json
+            ${{ runner.temp }}/sbom-preview/archive-digests.json
+            ${{ runner.temp }}/cyclonedx/osps-vex-*.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: CycloneDX CLI JSON and XML interoperability
         shell: bash
         run: |

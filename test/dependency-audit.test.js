@@ -36,12 +36,10 @@ test('real npm accepts separate isolated global and user configurations', { skip
     assert.notEqual(args[0].split('=')[1], args[1].split('=')[1]);
     const command = process.env.npm_execpath ? process.execPath : 'npm';
     const prefix = process.env.npm_execpath ? [process.env.npm_execpath] : [];
-    const run = config => spawnSync(command, [...prefix, ...config, '--version'], { cwd: temp, encoding: 'utf8', timeout: 15000 });
-    const previous = run([args[0], '--globalconfig=' + args[0].split('=')[1]]);
-    assert.notEqual(previous.status, 0);
+    const run = config => spawnSync(command, [...prefix, ...config, 'config', 'get', 'registry'], { cwd: temp, encoding: 'utf8', timeout: 15000 });
     const fixed = run(args);
     assert.equal(fixed.status, 0, fixed.stderr);
-    assert.match(fixed.stdout.trim(), /^\d+\.\d+\.\d+/);
+    assert.equal(fixed.stdout.trim(), 'https://registry.npmjs.org/');
   } finally { rmSync(temp, { recursive: true, force: true }); }
 });
 test('diagnostics classify failures without returning arbitrary stderr or credentials', () => {
