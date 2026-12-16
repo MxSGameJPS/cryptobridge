@@ -1,0 +1,70 @@
+name: Website corrected WebKitGTK
+on:
+  push:
+    paths:
+      - 'website/**'
+      - 'doc/**'
+      - 'packages/**'
+      - 'reference/browser/**'
+      - 'package*.json'
+      - 'scripts/check-dependency-audit.js'
+      - '.github/workflows/website-webkitgtk.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'doc/**'
+      - 'packages/**'
+      - 'reference/browser/**'
+      - 'package*.json'
+      - 'scripts/check-dependency-audit.js'
+      - '.github/workflows/website-webkitgtk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corrected-portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CRYPTOBRIDGE_SITE_MODE: public-release
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Check probe syntax and locked dependencies
+        run: |
+          node --check website/scripts/check-webkitgtk.mjs
+          node scripts/check-dependency-audit.js
+      - name: Build exact portal
+        working-directory: website
+        run: |
+          npm ci --ignore-scripts
+          git diff --exit-code -- package-lock.json
+          npm test
+          npm run build
+          node scripts/check-static-budget.mjs
+      - name: Build pinned isolated reference
+        id: reference
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          docker build --build-arg REFERENCE_UID="$(id -u)" --build-arg REFERENCE_GID="$(id -g)" -f reference/browser/webkitgtk.Dockerfile -t cb-webkitgtk-portal reference/browser
+          docker run --rm --network none --cap-drop ALL cb-webkitgtk-portal dpkg-query -W > evidence/packages.txt
+      - name: Corrected baseline 1440 and 480 CSS pixels
+        run: |
+          docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges -e CRYPTOBRIDGE_REVISION="$GITHUB_SHA" -v "$PWD:/candidate:ro" -v "$PWD/evidence:/evidence:rw" cb-webkitgtk-portal dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" node /candidate/website/scripts/check-webkitgtk.mjs baseline
+      - name: Corrected 360 CSS pixel fullscreen experiment
+        if: ${{ !cancelled() && steps.reference.outcome == 'success' }}
+        run: |
+          docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges -e CRYPTOBRIDGE_REVISION="$GITHUB_SHA" -v "$PWD:/candidate:ro" -v "$PWD/evidence:/evidence:rw" cb-webkitgtk-portal dbus-run-session -- xvfb-run -a -s "-screen 0 360x900x24" node /candidate/website/scripts/check-webkitgtk.mjs narrow
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: corrected-webkitgtk-portal-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
