@@ -251,7 +251,8 @@ export async function inventory(root) {
     if (Object.hasOwn(lock.packages, '') && lock.packages[''] && typeof lock.packages[''] === 'object') {
       try {
         const graph = dependencyGraph(lock);
-        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, workspacePatterns(lock.packages[''].workspaces).patterns));
+        const { patterns } = workspacePatterns(lock.packages[''].workspaces);
+        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, patterns));
         if (JSON.stringify(lockedWorkspaces.sort()) !== JSON.stringify(result.workspaces)) result.warnings.push('Workspace manifests and npm lockfile entries differ');
         result.graph = {
           packageCount: graph.nodes.length,
