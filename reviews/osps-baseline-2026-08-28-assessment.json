@@ -3,7 +3,7 @@
   "catalogVersion": "2026.08.28",
   "catalog": "https://baseline.openssf.org/versions/2026-08-28-checklist.md",
   "reviewDate": "2026-12-16",
-  "reviewedResearchRevision": "f7f1f22a96437c42b87d76e8655803ef9d872fcb",
+  "reviewedResearchRevision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
   "protectedCandidate": "8b43f636bbb62d87e26b28c8bf6fdf09935290a3",
   "scope": "Working evidence matrix; no official assessment changes, no compliance or publication approval.",
   "statuses": {
@@ -214,7 +214,7 @@
       "level": 2,
       "topic": "Signed release assets",
       "status": "pending",
-      "evidence": "Native Ed25519 verifier and OpenSSL ephemeral signature rehearsal on actual historical private previews passed; official maintainer identity and public release signatures absent."
+      "evidence": "Maintainer key possession established; historical ephemeral rehearsal succeeded; actual distribution signature and public signed release absent."
     },
     {
       "id": "OSPS-DO-06.01",
@@ -347,14 +347,14 @@
       "level": 3,
       "topic": "Verify release integrity and authenticity",
       "status": "partial",
-      "evidence": "Historical digest instructions and experimental private verifier; public signature workflow not established."
+      "evidence": "Historical digest instructions and experimental private verifier; public signature workflow not established. CI #1787 private archive digests verified locally; no maintainer release signature yet."
     },
     {
       "id": "OSPS-DO-03.02",
       "level": 3,
       "topic": "Verify expected release identity",
-      "status": "pending",
-      "evidence": "Trusted official signer fingerprint or identity and consumer verification procedure required. Policy principle approved 2026-12-16; integration and applicable enforcement or identity evidence still pending."
+      "status": "partial",
+      "evidence": "Maintainer public key fingerprint and proof of possession independently verified using OpenSSL and Node.js. Research enrollment recorded; authenticated consumer trust channel and authorized integration remain pending."
     },
     {
       "id": "OSPS-DO-04.01",
@@ -503,13 +503,24 @@
     "otherSensitiveResourcesVerified": false
   },
   "latestVerifiedCi": {
-    "revision": "f7f1f22a96437c42b87d76e8655803ef9d872fcb",
-    "runId": 49843762351,
-    "executedJobs": 17,
-    "passedJobs": 17,
-    "conditionalPackagePreview": "skipped",
-    "websiteRunId": 49843762266,
-    "codeqlRunId": 49843762184,
-    "semgrepRunId": 49843762259
+    "revision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
+    "runId": 49854550345,
+    "executedJobs": 18,
+    "passedJobs": 18,
+    "conditionalPackagePreview": "success",
+    "previewArtifactId": 17026348652,
+    "previewZipSha256": "d6362149ad8ab09deb52dc8df8b2fb1131dcd93e4b690ed473d5a4b7c867d3ba",
+    "codeqlRunId": 49854550367,
+    "semgrepRunId": 49854550376,
+    "websiteRunId": 49854550351,
+    "websiteStatus": "in_progress"
+  },
+  "maintainerSigningIdentity": {
+    "date": "2026-12-16",
+    "fingerprintSha256": "67adabb82e3f8f0044de076ddce1e1dd876f694b6b0d8450b5f1d9da7b4829aa",
+    "proofVerified": true,
+    "record": "reviews/maintainer-signing-identity-20261216.json",
+    "consumerTrustChannelPending": true,
+    "releaseSignaturePresent": false
   }
 }

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "status": "maintainer-possession-verified-research-enrollment",
+  "maintainer": "Saulo Pavanello",
+  "repository": "MxSGameJPS/CryptoBridge",
+  "date": "2026-12-16",
+  "algorithm": "Ed25519",
+  "fingerprintSha256": "67adabb82e3f8f0044de076ddce1e1dd876f694b6b0d8450b5f1d9da7b4829aa",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEApcSug5sJNB9VwHBBRXNuaO0MNYnmiPIC/cVtTrSDUr0=\n-----END PUBLIC KEY-----\n",
+  "proof": {
+    "purpose": "Proof of possession only; not release approval",
+    "revision": "a80c0cfdc7edcae74b5d2a413eb7f05314111ed8",
+    "challengeEncoding": "base64",
+    "challenge": "ewogICJwdXJwb3NlIjogIkNyeXB0b0JyaWRnZSBtYWludGFpbmVyIHNpZ25pbmcga2V5IHByb29mIG9mIHBvc3Nlc3Npb24gb25seTsgbm90IGEgcmVsZWFzZSBzaWduYXR1cmUgb3IgYXV0aG9yaXphdGlvbiB0byBtZXJnZSBvciBwdWJsaXNoIiwKICAibWFpbnRhaW5lciI6ICJTYXVsbyBQYXZhbmVsbG8iLAogICJyZXBvc2l0b3J5IjogIk14U0dhbWVKUFMvQ3J5cHRvQnJpZGdlIiwKICAicHVibGljS2V5RmluZ2VycHJpbnRTaGEyNTYiOiAiNjdhZGFiYjgyZTNmOGYwMDQ0ZGUwNzZkZGNlMWUxZGQ4NzZmNjk0YjZiMGQ4NDUwYjVmMWQ5ZGE3YjQ4MjlhYSIsCiAgInJldmlzaW9uIjogImE4MGMwY2ZkYzdlZGNhZTc0YjVkMmE0MTNlYjdmMDUzMTQxMTFlZDgiLAogICJub25jZSI6ICJkNGIyMGE4OTU1OTAyYmExMWNhZTk0MjIxMDliNGIzMDQzNmE2ZTE4NzczYTQ3OTVmOGEzMDkwNzdhNDk5ZWY1IiwKICAiZGF0ZSI6ICIyMDI2LTEyLTE2Igp9Cg==",
+    "challengeSha256": "8a1490b3ecfc49a39576f19a8cec36ee6a9d08e43eea3d6f542c0ca1207983b4",
+    "signatureEncoding": "base64",
+    "signature": "ciFGAQdCzHiIfuiP1gx804w1n0qNz+B1bq6FMcE6NmzcurRWL2mtpTRhttnGeeqeCuFA39vfBEH8Q28r+KNTDg==",
+    "signatureSha256": "4c88135f9b9b565cdaef3ae4aa16d6ef8077af26f102c7435b74dbc8839fb904",
+    "verifiedWith": [
+      "OpenSSL pkeyutl -verify -rawin",
+      "Node.js 22.16.0 crypto.verify"
+    ],
+    "modifiedChallengeRejected": true
+  },
+  "limitations": [
+    "Proof of possession is not third-party civil identity validation",
+    "Independent consumer trust channel and integration remain pending",
+    "No release signature or release approval",
+    "Private key and passphrase not received"
+  ]
+}
