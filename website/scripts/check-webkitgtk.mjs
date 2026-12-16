@@ -116,7 +116,12 @@ try {
         await until("return document.readyState==='complete' && Boolean(document.querySelector('#playground-run'))");
         assert.equal(await evaluate('return document.documentElement.lang'),lang);
         assert.equal(await evaluate('return isSecureContext && Boolean(crypto.subtle)'),true);
-        const viewport=await evaluate('return {width:innerWidth,height:innerHeight}');
+        if(mode==='narrow'){
+          row.beforeFullscreen=await evaluate('return {width:innerWidth,height:innerHeight,screenWidth:screen.width,screenHeight:screen.height,outerWidth,outerHeight,devicePixelRatio}');
+          row.fullscreenReply=await send('POST','/window/fullscreen',{});
+          await until("return innerWidth===360",[],5000).catch(()=>null);
+        }
+        const viewport=await evaluate('return {width:innerWidth,height:innerHeight,screenWidth:screen.width,screenHeight:screen.height,outerWidth,outerHeight,devicePixelRatio}');
         row.viewport=viewport;
         assert.equal(viewport.width,width,'Unexpected actual viewport width; instrument did not establish requested coverage');
         assert.equal(await evaluate("return document.documentElement.scrollWidth <= innerWidth + 1"),true);

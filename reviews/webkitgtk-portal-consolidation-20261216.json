@@ -1,0 +1,550 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-16",
+  "candidate": "990faff4b9a1592a8cba614e65ddcb6ac0ac1b6a",
+  "researchRevision": "385d530f8a443409c727feda888fee2f3f73f7f0",
+  "scope": "Structured successful reports extracted from job logs; failed report was interleaved with stderr, so failure excerpts are preserved separately. Artifact digests copied from API, not independently recomputed. Not release approval.",
+  "mainCi": {
+    "number": 1799,
+    "runId": 49913361648,
+    "passedJobs": 18,
+    "requiredJobs": 18,
+    "toolkitSha256": "815355bcf72253d350a17f6a22e04e43013fe2756d7df9f20fbcba4515875370",
+    "runtimeSha256": "9ac8a406380f2c8eba6a51b1de58e3d4c5b776857f01838738d08e41b8ce8770"
+  },
+  "portal": {
+    "runId": 49913361442,
+    "jobId": 153832337761,
+    "artifact": {
+      "id": 17051809130,
+      "sha256": "e6d4115a93b835c4f1f0c67f105b2d0e2a749e7290445e4c035ddf01c86bc204"
+    },
+    "reports": [
+      {
+        "revision": "990faff4b9a1592a8cba614e65ddcb6ac0ac1b6a",
+        "mode": "baseline",
+        "scope": "exported portal; supplemental WebDriver coverage, not full Playwright parity",
+        "requestedWidths": [
+          1440,
+          480
+        ],
+        "download": "not-tested: legacy gate retains actual download assertion",
+        "packageVersion": "2.54.3-1~deb13u1",
+        "browserVersion": "2.54.3",
+        "cases": [
+          {
+            "path": "/",
+            "lang": "en",
+            "width": 1440,
+            "results": [
+              {
+                "suite": "ed25519",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              },
+              {
+                "suite": "ecdsa-p256-sha256",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              }
+            ],
+            "status": "passed",
+            "viewport": {
+              "width": 1440,
+              "height": 862
+            },
+            "keyboardSkip": true,
+            "workerPolicy": {
+              "evalBlocked": true,
+              "blocked": true
+            },
+            "landingPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            }
+          },
+          {
+            "path": "/",
+            "lang": "en",
+            "width": 480,
+            "results": [
+              {
+                "suite": "ed25519",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              },
+              {
+                "suite": "ecdsa-p256-sha256",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              }
+            ],
+            "status": "passed",
+            "viewport": {
+              "width": 480,
+              "height": 862
+            },
+            "keyboardSkip": true,
+            "workerPolicy": {
+              "evalBlocked": true,
+              "blocked": true
+            },
+            "landingPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            }
+          },
+          {
+            "path": "/pt-br/",
+            "lang": "pt-BR",
+            "width": 1440,
+            "results": [
+              {
+                "suite": "ed25519",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              },
+              {
+                "suite": "ecdsa-p256-sha256",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              }
+            ],
+            "status": "passed",
+            "viewport": {
+              "width": 1440,
+              "height": 862
+            },
+            "keyboardSkip": true,
+            "workerPolicy": {
+              "evalBlocked": true,
+              "blocked": true
+            },
+            "landingPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            },
+            "docsPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            },
+            "docsNavigation": true
+          },
+          {
+            "path": "/pt-br/",
+            "lang": "pt-BR",
+            "width": 480,
+            "results": [
+              {
+                "suite": "ed25519",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              },
+              {
+                "suite": "ecdsa-p256-sha256",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              }
+            ],
+            "status": "passed",
+            "viewport": {
+              "width": 480,
+              "height": 862
+            },
+            "keyboardSkip": true,
+            "workerPolicy": {
+              "evalBlocked": true,
+              "blocked": true
+            },
+            "landingPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            },
+            "docsPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            },
+            "docsNavigation": true
+          },
+          {
+            "path": "/es/",
+            "lang": "es",
+            "width": 1440,
+            "results": [
+              {
+                "suite": "ed25519",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              },
+              {
+                "suite": "ecdsa-p256-sha256",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              }
+            ],
+            "status": "passed",
+            "viewport": {
+              "width": 1440,
+              "height": 862
+            },
+            "keyboardSkip": true,
+            "workerPolicy": {
+              "evalBlocked": true,
+              "blocked": true
+            },
+            "landingPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            }
+          },
+          {
+            "path": "/es/",
+            "lang": "es",
+            "width": 480,
+            "results": [
+              {
+                "suite": "ed25519",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              },
+              {
+                "suite": "ecdsa-p256-sha256",
+                "status": "passed",
+                "terminal": "passed",
+                "diagnostic": null
+              }
+            ],
+            "status": "passed",
+            "viewport": {
+              "width": 480,
+              "height": 862
+            },
+            "keyboardSkip": true,
+            "workerPolicy": {
+              "evalBlocked": true,
+              "blocked": true
+            },
+            "landingPolicy": {
+              "indexAllowed": true,
+              "violations": [
+                "script-src-elem",
+                "script-src",
+                "connect-src"
+              ],
+              "externalBlocked": true,
+              "evalBlocked": true,
+              "inlineBlocked": true
+            }
+          }
+        ],
+        "status": "passed"
+      }
+    ],
+    "narrowFailure": {
+      "requestedWidth": 360,
+      "observedWidth": 1024,
+      "observedHeight": 768,
+      "failedLocales": [
+        "en",
+        "pt-BR",
+        "es"
+      ],
+      "signaturesExecuted": 0,
+      "logExcerpts": [
+        "2026-12-16T21:50:10.9644287Z       \"error\": \"Unexpected actual viewport width; instrument did not establish requested coverage\\n\\n1024 !== 360\\n\"",
+        "2026-12-16T21:50:10.9655003Z       \"error\": \"Unexpected actual viewport width; instrument did not establish requested coverage\\n\\n1024 !== 360\\n\"",
+        "2026-12-16T21:50:10.9658150Z       \"error\": \"Unexpected actual viewport width; instrument did not establish requested coverage\\n\\n1024 !== 360\\n\""
+      ]
+    }
+  },
+  "narrow": {
+    "runId": 49915043323,
+    "jobId": 153838338820,
+    "artifact": {
+      "id": 17053970145,
+      "sha256": "ce6bf123df71dd049072bebbfa47abaa7c9c4d7dbbb4aa81a97755066b0557d2"
+    },
+    "report": {
+      "revision": "990faff4b9a1592a8cba614e65ddcb6ac0ac1b6a",
+      "mode": "narrow",
+      "scope": "exported portal; supplemental WebDriver coverage, not full Playwright parity",
+      "requestedWidths": [
+        360
+      ],
+      "download": "not-tested: legacy gate retains actual download assertion",
+      "packageVersion": "2.54.3-1~deb13u1",
+      "browserVersion": "2.54.3",
+      "cases": [
+        {
+          "path": "/",
+          "lang": "en",
+          "width": 360,
+          "results": [
+            {
+              "suite": "ed25519",
+              "status": "passed",
+              "terminal": "passed",
+              "diagnostic": null
+            },
+            {
+              "suite": "ecdsa-p256-sha256",
+              "status": "passed",
+              "terminal": "passed",
+              "diagnostic": null
+            }
+          ],
+          "status": "passed",
+          "beforeFullscreen": {
+            "outerWidth": 360,
+            "height": 900,
+            "screenWidth": 360,
+            "outerHeight": 900,
+            "screenHeight": 900,
+            "width": 360,
+            "devicePixelRatio": 1
+          },
+          "fullscreenReply": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          },
+          "viewport": {
+            "outerWidth": 360,
+            "height": 900,
+            "screenWidth": 360,
+            "outerHeight": 900,
+            "screenHeight": 900,
+            "width": 360,
+            "devicePixelRatio": 1
+          },
+          "keyboardSkip": true,
+          "workerPolicy": {
+            "evalBlocked": true,
+            "blocked": true
+          },
+          "landingPolicy": {
+            "indexAllowed": true,
+            "violations": [
+              "script-src-elem",
+              "script-src",
+              "connect-src"
+            ],
+            "externalBlocked": true,
+            "evalBlocked": true,
+            "inlineBlocked": true
+          }
+        },
+        {
+          "path": "/pt-br/",
+          "lang": "pt-BR",
+          "width": 360,
+          "results": [
+            {
+              "suite": "ed25519",
+              "status": "passed",
+              "terminal": "passed",
+              "diagnostic": null
+            },
+            {
+              "suite": "ecdsa-p256-sha256",
+              "status": "passed",
+              "terminal": "passed",
+              "diagnostic": null
+            }
+          ],
+          "status": "passed",
+          "beforeFullscreen": {
+            "outerWidth": 360,
+            "height": 900,
+            "screenWidth": 360,
+            "outerHeight": 900,
+            "screenHeight": 900,
+            "width": 360,
+            "devicePixelRatio": 1
+          },
+          "fullscreenReply": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          },
+          "viewport": {
+            "outerWidth": 360,
+            "height": 900,
+            "screenWidth": 360,
+            "outerHeight": 900,
+            "screenHeight": 900,
+            "width": 360,
+            "devicePixelRatio": 1
+          },
+          "keyboardSkip": true,
+          "workerPolicy": {
+            "evalBlocked": true,
+            "blocked": true
+          },
+          "landingPolicy": {
+            "indexAllowed": true,
+            "violations": [
+              "script-src-elem",
+              "script-src",
+              "connect-src"
+            ],
+            "externalBlocked": true,
+            "evalBlocked": true,
+            "inlineBlocked": true
+          },
+          "docsPolicy": {
+            "indexAllowed": true,
+            "violations": [
+              "script-src-elem",
+              "script-src",
+              "connect-src"
+            ],
+            "externalBlocked": true,
+            "evalBlocked": true,
+            "inlineBlocked": true
+          },
+          "docsNavigation": true
+        },
+        {
+          "path": "/es/",
+          "lang": "es",
+          "width": 360,
+          "results": [
+            {
+              "suite": "ed25519",
+              "status": "passed",
+              "terminal": "passed",
+              "diagnostic": null
+            },
+            {
+              "suite": "ecdsa-p256-sha256",
+              "status": "passed",
+              "terminal": "passed",
+              "diagnostic": null
+            }
+          ],
+          "status": "passed",
+          "beforeFullscreen": {
+            "outerWidth": 360,
+            "height": 900,
+            "screenWidth": 360,
+            "outerHeight": 900,
+            "screenHeight": 900,
+            "width": 360,
+            "devicePixelRatio": 1
+          },
+          "fullscreenReply": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 900
+          },
+          "viewport": {
+            "outerWidth": 360,
+            "height": 900,
+            "screenWidth": 360,
+            "outerHeight": 900,
+            "screenHeight": 900,
+            "width": 360,
+            "devicePixelRatio": 1
+          },
+          "keyboardSkip": true,
+          "workerPolicy": {
+            "evalBlocked": true,
+            "blocked": true
+          },
+          "landingPolicy": {
+            "indexAllowed": true,
+            "violations": [
+              "script-src-elem",
+              "script-src",
+              "connect-src"
+            ],
+            "externalBlocked": true,
+            "evalBlocked": true,
+            "inlineBlocked": true
+          }
+        }
+      ],
+      "status": "passed"
+    }
+  },
+  "alternativeCycloneDX": {
+    "runId": 49915043227,
+    "jobId": 153838337920,
+    "conclusion": "success",
+    "artifact": {
+      "id": 17053935453,
+      "sha256": "7e4b88212c3793e18e04defc42592795048e92849f6fc3d4bf2b8268ff389c43"
+    },
+    "scope": "Alternative official release binary in different isolated environment; original OCI gate also passed. Not substituted."
+  },
+  "limitations": [
+    "Full Playwright parity, actual download and full accessibility are not tested in the supplemental reference.",
+    "No claim of Safari universal compatibility.",
+    "Current integrated instrument requires fresh CI.",
+    "No human independent review, merge or publication authorization."
+  ]
+}
