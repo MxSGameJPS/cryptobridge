@@ -16,7 +16,7 @@ cdx() {
   docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp:rw,exec,nosuid,nodev,size=256m -e DOTNET_BUNDLE_EXTRACT_BASE_DIR=/tmp/dotnet-bundle -v "$tool/cyclonedx:/tool/cyclonedx:ro" -v "$dir:/data:rw" cb-cbom-binary-research /tool/cyclonedx "$@"
 }
 cdx --version | tee "$dir/version.txt"
-grep -Eq '^0\.33\.0([[:space:]]|$)' "$dir/version.txt"
+grep -Fx '0.33.0+241078a4a6b01ebe457bf0c12e3bf66b0b212b0b' "$dir/version.txt"
 cdx validate --input-file /data/original.json --input-version v1_6 --fail-on-errors
 cdx validate --input-file /data/agent.json --input-version v1_6 --fail-on-errors
 node scripts/cbom-fixture.js --include-candidate-components > "$dir/candidates.json"

@@ -1,0 +1,56 @@
+name: WebKitGTK narrow window manager research
+on:
+  push:
+    branches: ['research/rv01-cross-platform-8b43f63']
+    paths: ['.github/workflows/webkitgtk-narrow-wm-research.yml','research/webkitgtk-narrow-probe.mjs','research/webkitgtk-narrow.Dockerfile']
+permissions:
+  contents: read
+jobs:
+  narrow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CRYPTOBRIDGE_SITE_MODE: public-release
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '990faff4b9a1592a8cba614e65ddcb6ac0ac1b6a'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify exact revision and build portal
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '990faff4b9a1592a8cba614e65ddcb6ac0ac1b6a'
+          node --check ../research/webkitgtk-narrow-probe.mjs
+          node scripts/check-dependency-audit.js
+          cd website
+          npm ci --ignore-scripts
+          git diff --exit-code -- package-lock.json
+          npm test
+          npm run build
+          node scripts/check-static-budget.mjs
+      - name: Build isolated reference with pinned window manager
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          docker build --build-arg REFERENCE_UID="$(id -u)" --build-arg REFERENCE_GID="$(id -g)" -f research/webkitgtk-narrow.Dockerfile -t cb-webkitgtk-narrow candidate/reference/browser
+          docker run --rm --network none --cap-drop ALL cb-webkitgtk-narrow dpkg-query -W > evidence/packages.txt
+      - name: Measure actual top-level 360px viewport and replay all narrow assertions
+        run: |
+          set -euo pipefail
+          docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges -e CRYPTOBRIDGE_REVISION='990faff4b9a1592a8cba614e65ddcb6ac0ac1b6a' -v "$PWD/candidate:/candidate:ro" -v "$PWD/research/webkitgtk-narrow-probe.mjs:/probe.mjs:ro" -v "$PWD/evidence:/evidence:rw" cb-webkitgtk-narrow dbus-run-session -- xvfb-run -a -s "-screen 0 360x900x24" sh -eu -c 'openbox --sm-disable >/evidence/openbox.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; sleep 2; kill -0 "$wm"; node /probe.mjs narrow'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: corrected-webkitgtk-narrow-wm-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
