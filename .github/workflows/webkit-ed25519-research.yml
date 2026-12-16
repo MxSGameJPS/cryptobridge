@@ -1,0 +1,144 @@
+name: WebKit Ed25519 isolated research
+on:
+  push:
+    branches: ['research/rv01-cross-platform-8b43f63']
+    paths: ['.github/workflows/webkit-ed25519-research.yml']
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '43cb7eec43b6a53e4c0e796ed6ade7c9c1cf2a63'
+          persist-credentials: false
+          path: candidate
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Preflight locked dependencies
+        working-directory: candidate
+        run: node scripts/check-dependency-audit.js
+      - name: Install exact historical reference
+        run: |
+          set -euo pipefail
+          npm ci --prefix candidate/reference/browser --ignore-scripts --no-audit --no-fund
+          git -C candidate diff --exit-code -- reference/browser/package-lock.json
+          node candidate/reference/browser/node_modules/playwright-core/cli.js install --with-deps webkit
+      - name: Independent native WebCrypto experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node --input-type=module <<'JS' | tee evidence/webkit-ed25519.json
+          import assert from 'node:assert/strict';
+          import { createHash, createPrivateKey, createPublicKey, sign, webcrypto } from 'node:crypto';
+          import { createServer } from 'node:http';
+          import { webkit } from './candidate/reference/browser/node_modules/playwright-core/index.mjs';
+
+          const message = Buffer.from('CryptoBridge synthetic WebKit regression fixture');
+          const fixtures = new Map();
+          for (let i = 0; i < 65536 && fixtures.size < 3; i++) {
+            const seed = createHash('sha256').update('CryptoBridge public test fixture ' + i).digest();
+            const pkcs8 = Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]);
+            const privateKey = createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' });
+            const spki = createPublicKey(privateKey).export({ format: 'der', type: 'spki' });
+            const label = seed[0] === 0 && spki[12] !== 0 ? 'leading-zero-private' :
+              seed[0] !== 0 && spki[12] === 0 ? 'leading-zero-public' :
+              seed[0] !== 0 && spki[12] !== 0 ? 'control' : null;
+            if (label && !fixtures.has(label)) fixtures.set(label, { label, pkcs8: [...pkcs8], spki: [...spki], signature: [...sign(null, message, privateKey)] });
+          }
+          assert.equal(fixtures.size, 3);
+          const input = { fixtures: [...fixtures.values()], message: [...message], attempts: 512 };
+
+          async function probe(input, subtle) {
+            const bytes = value => Uint8Array.from(value);
+            const results = [];
+            for (const f of input.fixtures) {
+              const entry = { fixture: f.label, stages: {} };
+              let publicKey, privateKey;
+              async function stage(name, operation) {
+                try { await operation(); entry.stages[name] = 'passed'; }
+                catch (error) { entry.stages[name] = error.name || 'Error'; }
+              }
+              await stage('import-public', async () => { publicKey = await subtle.importKey('spki', bytes(f.spki), 'Ed25519', true, ['verify']); });
+              await stage('import-private', async () => { privateKey = await subtle.importKey('pkcs8', bytes(f.pkcs8), 'Ed25519', false, ['sign']); });
+              if (publicKey) await stage('verify-reference', async () => { if (!await subtle.verify('Ed25519', publicKey, bytes(f.signature), bytes(input.message))) throw Error('Reference mismatch'); });
+              if (privateKey) await stage('sign-reference', async () => {
+                if (privateKey.extractable) throw Error('Extractable private key');
+                const signature = new Uint8Array(await subtle.sign('Ed25519', privateKey, bytes(input.message)));
+                if (signature.length !== f.signature.length || signature.some((v, i) => v !== f.signature[i])) throw Error('Reference mismatch');
+              });
+              results.push(entry);
+            }
+            const generation = { attempts: input.attempts, passed: 0, failures: {} };
+            for (let i = 0; i < input.attempts; i++) {
+              let stage = 'generate';
+              try {
+                const pair = await subtle.generateKey('Ed25519', false, ['sign', 'verify']);
+                stage = 'extractability';
+                if (pair.privateKey.extractable) throw Error('Extractable private key');
+                stage = 'sign';
+                const signature = await subtle.sign('Ed25519', pair.privateKey, bytes(input.message));
+                stage = 'verify';
+                if (!await subtle.verify('Ed25519', pair.publicKey, signature, bytes(input.message))) throw Error('Verification failed');
+                generation.passed++;
+              } catch (error) {
+                const name = stage + ':' + (error.name || 'Error');
+                generation.failures[name] = (generation.failures[name] || 0) + 1;
+              }
+            }
+            return { fixtures: results, generation };
+          }
+
+          function passed(result) {
+            return result.fixtures.length === 3 && result.fixtures.every(f => Object.keys(f.stages).length === 4 && Object.values(f.stages).every(v => v === 'passed')) && result.generation.passed === input.attempts;
+          }
+          const reference = await probe(input, webcrypto.subtle);
+          const evidence = { candidate: '43cb7eec43b6a53e4c0e796ed6ade7c9c1cf2a63', playwright: '1.56.1', node: process.version, nodeReference: reference };
+          if (!passed(reference)) {
+            console.log(JSON.stringify(evidence, null, 2));
+            throw Error('Node reference failed');
+          }
+          const source = 'const probe = ' + probe.toString() + '; self.onmessage = async event => { try { self.postMessage(await probe(event.data, crypto.subtle)); } catch (error) { self.postMessage({ fatal: error.name }); } };';
+          const server = createServer((req, res) => {
+            const headers = { 'Content-Security-Policy': "default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'none'" };
+            if (req.url === '/worker.js') res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(source);
+            else if (req.url === '/') res.writeHead(200, { ...headers, 'Content-Type': 'text/html' }).end('<!doctype html><title>CryptoBridge synthetic probe</title>');
+            else res.writeHead(404).end();
+          });
+          await new Promise((done, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', done); });
+          let browser;
+          try {
+            browser = await webkit.launch({ headless: true });
+            evidence.browser = browser.version();
+            const page = await browser.newPage();
+            await page.goto('http://127.0.0.1:' + server.address().port + '/');
+            evidence.worker = await page.evaluate(input => new Promise((done, reject) => {
+              const worker = new Worker('/worker.js');
+              const timer = setTimeout(() => { worker.terminate(); reject(Error('Worker timeout')); }, 120000);
+              const finish = (callback, value) => { clearTimeout(timer); worker.terminate(); callback(value); };
+              worker.onmessage = event => finish(done, event.data);
+              worker.onerror = () => finish(reject, Error('Worker error'));
+              worker.postMessage(input);
+            }), input);
+          } catch (error) {
+            evidence.infrastructureError = error.name;
+            throw error;
+          } finally {
+            try { await browser?.close(); } finally {
+              await new Promise(done => server.close(done));
+              console.log(JSON.stringify(evidence, null, 2));
+            }
+          }
+          assert.ok(!evidence.worker.fatal && passed(evidence.worker), 'WebKit regression detected');
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: webkit-ed25519-independent-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
