@@ -23,25 +23,33 @@ node --version > "$evidence/node-version.txt"
 
 npm12 pack "$source" --ignore-scripts --json --pack-destination "$archives" > "$evidence/toolkit-pack.json"
 npm12 pack "$source/runtime" --ignore-scripts --json --pack-destination "$archives" > "$evidence/runtime-pack.json"
+shopt -s nullglob
+packed=("$archives"/*.tgz)
+test "${#packed[@]}" -eq 2
 for package in toolkit runtime; do
-  name=$(node -p 'require(process.argv[1])[0].filename' "$evidence/$package-pack.json")
+  if [ "$package" = runtime ]; then
+    manifest="$source/runtime/package.json"
+    metadata="$canonical/runtime-pack.json"
+  else
+    manifest="$source/package.json"
+    metadata="$canonical/pack.json"
+  fi
+  packageName=$(node -p 'require(process.argv[1]).name' "$manifest")
+  packageVersion=$(node -p 'require(process.argv[1]).version' "$manifest")
+  name="$packageName-$packageVersion.tgz"
   test -f "$canonical/$name"
   archive="$archives/$name"
-  tar -xOf "$archive" package/package.json | node --input-type=module -e "import {readFileSync} from 'node:fs'; const p=JSON.parse(readFileSync(0,'utf8')); if(p.private!==true || p.publishConfig!==undefined) throw Error('Preview must remain private');"
+  test -f "$archive"
+  tar -xOf "$archive" package/package.json | node --input-type=module -e "import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';const p=JSON.parse(readFileSync(0,'utf8'));assert.equal(p.name,process.argv[1]);assert.equal(p.version,process.argv[2]);assert.equal(p.private,true);assert.equal(p.publishConfig,undefined);" "$packageName" "$packageVersion"
   if [ "$package" = runtime ]; then
     npm12 install --prefix "$work/$package" --offline --ignore-scripts --no-audit --no-fund "$archive"
   else
     npm12 install --prefix "$work/$package" --registry=https://registry.npmjs.org --ignore-scripts --no-audit --no-fund "$archive"
   fi
   npm12 ls --prefix "$work/$package" --all --json > "$evidence/$package-dependencies.json"
-  packageName=$(node -p 'require(process.argv[1])[0].name' "$evidence/$package-pack.json")
   installed="$work/$package/node_modules/$packageName"
-  node "$root/scripts/preview-files.js" "$archive" "$installed" "$(node -p 'require(process.argv[1])[0].integrity' "$evidence/$package-pack.json")" "$evidence/$package-files.json"
-  if [ "$package" = runtime ]; then
-    metadata="$canonical/runtime-pack.json"
-  else
-    metadata="$canonical/pack.json"
-  fi
+  integrity=$(node -e "const {createHash}=require('node:crypto');const {readFileSync}=require('node:fs');process.stdout.write('sha512-'+createHash('sha512').update(readFileSync(process.argv[1])).digest('base64'));" "$archive")
+  node "$root/scripts/preview-files.js" "$archive" "$installed" "$integrity" "$evidence/$package-files.json"
   node "$root/scripts/preview-files.js" "$canonical/$name" "$installed" "$(node -p 'require(process.argv[1])[0].integrity' "$metadata")" "$evidence/$package-canonical-files.json"
 done
 

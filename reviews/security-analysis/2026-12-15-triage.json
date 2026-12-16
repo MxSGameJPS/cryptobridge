@@ -1180,7 +1180,35 @@
           "Runtime dependency independence and signature smoke test",
           "separate npm 12 SHA-256 digests"
         ],
-        "publicationAuthorized": false
+        "publicationAuthorized": false,
+        "firstExecution": {
+          "revision": "f79204a12654a7e248e9255d58347be2d7ba99b1",
+          "mergeTestRevision": "274cbceb07274f5f1e21844226deaba537d449c0",
+          "ci": 1763,
+          "runId": 49698886507,
+          "conclusion": "failure",
+          "passedJobs": 16,
+          "failedJob": "package-preview",
+          "node24": {
+            "tests": 830,
+            "passed": 830,
+            "failed": 0,
+            "skipped": 0
+          },
+          "node22": {
+            "tests": 830,
+            "passed": 827,
+            "failed": 0,
+            "skipped": 3
+          },
+          "canonicalPreviewSha256": {
+            "toolkit": "c1682be7660877c10410ea5170b67a9d65d48880171b9f75a36a203dbaf0f202",
+            "runtime": "7c0948fe690e04c805074c9cb2b3c4ad6a3884d33aa7233573b10a411a2836d6"
+          },
+          "canonicalCleanInstall": "installed file equality, Runtime dependency count zero, strict types and installed MCP reference passed before npm 12 stage",
+          "failure": "npm 12 pack JSON did not expose the assumed array element [0]; metadata reader failed before npm 12 clean installation",
+          "followUp": "derive identity from private manifests, compute SHA-512 from generated archives, retain raw npm output and canonical installed-file equality; exact follow-up validation pending"
+        }
       }
     }
   },
