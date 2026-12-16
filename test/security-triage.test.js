@@ -6,7 +6,7 @@ const read = async name => JSON.parse(await readFile(new URL('../reviews/securit
 
 test('security triage summary agrees with its confirmed findings and pending decisions', async () => {
   const triage = await read('2026-12-15-triage.json');
-  const ids = triage.regularExpressions.confirmed.map(item => item.id);
+  const ids = [...triage.regularExpressions.confirmed, ...triage.algorithmicComplexity.confirmed].map(item => item.id);
   assert.deepEqual(triage.confirmedExploitable.ids, ids);
   assert.equal(triage.confirmedExploitable.count, ids.length);
   for (const id of ids) assert.ok(triage.limitations.includes(id), id);
@@ -42,4 +42,12 @@ test('corrective candidate retains private manifests, exact lock version and ind
   assert.notEqual(runtimeVersion, manifest.version);
   assert.equal(historical.futurePublicationAuthorized, false);
   assert.equal(historical.phase2Authorized, false);
+});
+
+test('CR-01 and the individual test-only CodeQL proposal remain visible without accepting residual risk', async () => {
+  const triage = await read('2026-12-15-triage.json');
+  assert.equal(triage.algorithmicComplexity.confirmed[0].cwe, 'CWE-407');
+  assert.equal(triage.algorithmicComplexity.confirmed[0].cvss.status, 'proposal; pending maintainer decision');
+  assert.equal(triage.codeql.dispositions.find(item => item.ids.includes(67)).disposition, 'proposed-test-only');
+  assert.match(triage.fileSystemRace.additionalMitigation.limitations, /No atomic snapshot/);
 });

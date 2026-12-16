@@ -17,7 +17,7 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has a known availability issue; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
+The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has known availability issues; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
 
 ## Install from npm
 

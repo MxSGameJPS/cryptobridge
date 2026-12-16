@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { openScope, verifyDirectory, readSource, readConsistentBytes } from '../packages/core/read-source.js';
 import { scan } from '../packages/scanner/index.js';
 import { inventory } from '../packages/inventory/index.js';
+import { sourceDigest, directoryStamp, revalidateSources } from '../packages/scanner/source-integrity.js';
 
 async function fixture(run) {
   const temp = await mkdtemp(join(tmpdir(), 'cryptobridge-private-root-'));
@@ -180,5 +181,48 @@ test('consistent source reads detect real file mutations across the scratch buff
     } finally {
       await reader.close();
     }
+  });
+});
+
+test('source revalidation rejects changed or missing text and an exhausted budget', async () => {
+  await fixture(async root => {
+    const scope = await openScope(root);
+    const file = join(scope.path, 'source.js');
+    await writeFile(file, 'const value = 1;');
+    const sources = new Map([[file, { digest: sourceDigest(await readSource(file, 1024, scope)), limit: 1024 }]]);
+    const directories = new Map();
+    const validate = expired => revalidateSources(scope, sources, directories, expired, false);
+    assert.deepEqual(await validate(() => false), []);
+    assert.deepEqual(await validate(() => true), [file]);
+    await writeFile(file, 'const value = 2;');
+    assert.deepEqual(await validate(() => false), [file]);
+    await writeFile(file, '');
+    assert.deepEqual(await validate(() => false), [file]);
+    await rm(file);
+    assert.deepEqual(await validate(() => false), [file]);
+  });
+});
+
+test('directory revalidation rejects replacement even when the name is unchanged', async () => {
+  await fixture(async root => {
+    const scope = await openScope(root);
+    const child = join(scope.path, 'child');
+    await mkdir(child);
+    const directories = new Map([[child, await directoryStamp(scope, child)]]);
+    const validate = () => revalidateSources(scope, new Map(), directories, () => false, false);
+    assert.deepEqual(await validate(), []);
+    await rename(child, join(scope.path, 'old-child'));
+    await mkdir(child);
+    assert.deepEqual(await validate(), [child]);
+  });
+});
+
+test('stable source revalidation preserves a complete scan and policy evidence', async () => {
+  await fixture(async root => {
+    await writeFile(join(root, 'source.js'), "require('node:crypto').createHash('md5');");
+    const report = await scan(root);
+    assert.deepEqual(report.skipped, []);
+    assert.equal(report.coverage.truncated, false);
+    assert.ok(report.operations.some(item => item.algorithm === 'MD5'));
   });
 });

@@ -462,3 +462,22 @@ test('a source rejected by the reader cannot clear either policy mode', async ()
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('shared processing budget cannot produce a clean policy outcome when inventory expires', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-inventory-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), '{}');
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode, '--max-duration-ms', '1');
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.inventory.incomplete, true);
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

@@ -168,6 +168,19 @@
         "confirmedExploitable": false,
         "reportedToken": "<script",
         "rationale": "Removing a script region could join text into a new script tag. The following assertion rejects such a tag, so the build failed closed before the change. The replacement space now prevents the join."
+      },
+      {
+        "ids": [
+          67
+        ],
+        "rule": "js/file-system-race",
+        "paths": [
+          "test/filesystem-security.test.js"
+        ],
+        "cwe": "CWE-367",
+        "disposition": "proposed-test-only",
+        "confirmedExploitable": false,
+        "rationale": "The controlled mutation regression creates files under a private temporary fixture and intentionally opens two handles to mutate the same file between positional reads. It is excluded from npm package contents. Source inspection and the independent AI review support a test-only disposition; live alert metadata could not be fetched through the available connector. Do not dismiss until maintainer verifies the exact alert."
       }
     ],
     "residual": "The checker uses expressions, not an HTML parser. Markup placed between comment-like text inside attributes can escape the inline style and handler checks. The generated policy has no unsafe-inline source for scripts or styles, so browsers still block those constructs. The input is the project's own build.",
@@ -450,7 +463,7 @@
       "distribution": "A package rehearsal with 130 files contained no Semgrep rule, Recheck component, review or workflow file."
     }
   },
-  "limitations": "Covers the listed alerts, the expressions in packages/ and the named revisions only. One confirmed vulnerability, SA-2026-12-15-01, is fixed in source and remains in cryptobridge-research 0.1.0. Its medium severity is provisional. This record does not establish that CryptoBridge is free of other vulnerabilities.",
+  "limitations": "Covers listed alerts, expressions in packages/ and named revisions only. SA-2026-12-15-01 and CR-01 are confirmed availability vulnerabilities in Toolkit 0.1.0; candidate corrections require exact-revision validation. CWE-367 remains a confirmed integrity risk, not a false positive. Severity and maintainer acceptance remain pending. This record does not establish absence of other vulnerabilities.",
   "updated": "2026-12-15",
   "revisions": {
     "initialCodeql": "e273323",
@@ -589,6 +602,17 @@
       "method": "Real file handles with a controlled mutation between positional passes; 131089 bytes; overwrite beyond scratch boundary, truncation, growth and stable control.",
       "status": "CI validation pending",
       "limitation": "Not an uncontrolled concurrent stress test or a guarantee of atomic snapshots."
+    },
+    "additionalMitigation": {
+      "status": "implemented; validation pending",
+      "method": "Re-read analyzed UTF-8 text via the bounded reader, compare internal SHA-256 digests; verify directory identity and timestamps before and after enumeration and at scan completion.",
+      "coverage": "Mark truncated and skipped on observed mismatch, read failure or exhausted verification budget. Retain definite blocked findings.",
+      "limitations": "No atomic snapshot, no exported source digests, no detection of a paused writer presenting identical intermediate text at each observation, and no shared snapshot with inventory.",
+      "cvss": {
+        "status": "proposal; pending maintainer decision",
+        "proposed": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N",
+        "proposedScore": 2.5
+      }
     }
   },
   "regularExpressions": {
@@ -776,11 +800,12 @@
     "independentTiming": "800 hostile lockfiles of up to 8 MB across the Yarn Classic, Yarn Modern, pnpm and Bun readers took at most 0.1 s each after the correction."
   },
   "confirmedExploitable": {
-    "count": 1,
+    "count": 2,
     "ids": [
-      "SA-2026-12-15-01"
+      "SA-2026-12-15-01",
+      "CR-01"
     ],
-    "severity": "medium (provisional)",
+    "severity": "individual proposed scores; see finding records",
     "severityStatus": "operational priority set by the maintainer; definitive classification pending"
   },
   "historicalDynamicReconciliation": {
@@ -1046,7 +1071,14 @@
       "packages/inventory/pnpm-v9.js",
       "packages/inventory/yarn-modern.js",
       "packages/scanner/scan.js",
-      "packages/core/read-source.js"
+      "packages/core/read-source.js",
+      "packages/inventory/index.js",
+      "packages/inventory/index.d.ts",
+      "packages/inventory/graph.js",
+      "packages/inventory/worker.js",
+      "packages/core/coverage-evidence.js",
+      "packages/cli/index.js",
+      "packages/scanner/source-integrity.js"
     ],
     "rehearsal": "In a disposable copy with version 0.1.1, 4 of the repository tests failed because they bind the version to 0.1.0 release records. They must be updated with real release evidence, not removed.",
     "advisory": "A private draft was prepared for the maintainer outside the repository. Nothing was published.",
@@ -1120,7 +1152,48 @@
           "runtime": "7c0948fe690e04c805074c9cb2b3c4ad6a3884d33aa7233573b10a411a2836d6"
         },
         "scope": "Historical candidate evidence; subsequent revisions require validation."
+      },
+      "latestRemediation": {
+        "status": "implementation staged; exact candidate CI, packaging, stress and independent review pending",
+        "inventoryRevision": "d32e9f1b27523bcfa9bba7fc5fb9f1e182dea473",
+        "previousCi": {
+          "number": 1757,
+          "conclusion": "failure",
+          "cause": "Artifact upload ECONNRESET; downstream packaging skipped"
+        },
+        "previousWebsite": {
+          "number": 94,
+          "conclusion": "failure",
+          "cause": "Intermittent WebKit Ed25519 generation OperationError"
+        }
       }
     }
+  },
+  "algorithmicComplexity": {
+    "confirmed": [
+      {
+        "id": "CR-01",
+        "cwe": "CWE-407",
+        "affected": [
+          "cryptobridge-research 0.1.0",
+          "earlier 0.1.1 candidate"
+        ],
+        "status": "correction implemented; exact candidate validation pending",
+        "evidence": "Independent AI review reproduced repeated workspace pattern validation in npm inventory; normalization is now outside the per-package filter.",
+        "cvss": {
+          "status": "proposal; pending maintainer decision",
+          "proposed": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:L",
+          "proposedScore": 3.3,
+          "alternativeScore": 5.5,
+          "alternativeReason": "If measured availability loss is treated as high rather than low."
+        },
+        "controls": [
+          "Reuse validated workspace patterns",
+          "Preserve package and edge limits",
+          "Bound resolution probes and trace expansion",
+          "Time-limited inventory worker; incomplete coverage on exhaustion"
+        ]
+      }
+    ]
   }
 }
