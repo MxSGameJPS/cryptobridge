@@ -44,6 +44,27 @@ export function checkLockfileCoverage(paths) {
   if (JSON.stringify(actual) !== JSON.stringify([...lockfiles].sort())) throw new Error('Lockfile scope changed; review required');
 }
 
+export function isolatedNpmConfig(temp) {
+  const user = join(temp, 'user.npmrc');
+  const global = join(temp, 'global.npmrc');
+  writeFileSync(user, '', { flag: 'wx', mode: 0o600 });
+  writeFileSync(global, '', { flag: 'wx', mode: 0o600 });
+  return ['--userconfig=' + user, '--globalconfig=' + global];
+}
+
+export function auditDiagnostic(result, outcome) {
+  if (outcome !== 'unverified') return null;
+  if (result.error?.code === 'ETIMEDOUT') return 'timeout';
+  if (result.error) return 'process-error';
+  if (result.signal) return 'interrupted';
+  if (/double-loading config/i.test(result.stderr ?? '')) return 'configuration-conflict';
+  try {
+    const report = JSON.parse(result.stdout);
+    if (report?.error) return 'npm-reported-error';
+  } catch { return 'invalid-output'; }
+  return 'invalid-or-inconsistent-report';
+}
+
 function audit(root, lockPath) {
   const temp = mkdtempSync(join(tmpdir(), 'cb-sca-'));
   try {
@@ -52,16 +73,15 @@ function audit(root, lockPath) {
     validateLockfile(JSON.parse(locked));
     writeFileSync(join(temp, 'package.json'), manifest);
     writeFileSync(join(temp, 'package-lock.json'), locked);
-    const config = join(temp, 'empty.npmrc');
-    writeFileSync(config, '');
-    const result = spawnSync('npm', ['audit', '--package-lock-only', '--ignore-scripts', '--json', '--audit-level=low', '--include=dev', '--include=optional', '--include=peer', '--registry=https://registry.npmjs.org', '--userconfig=' + config, '--globalconfig=' + config, '--fetch-retries=1', '--fetch-timeout=20000'], {
+    const config = isolatedNpmConfig(temp);
+    const result = spawnSync('npm', ['audit', '--package-lock-only', '--ignore-scripts', '--json', '--audit-level=low', '--include=dev', '--include=optional', '--include=peer', '--registry=https://registry.npmjs.org', ...config, '--fetch-retries=1', '--fetch-timeout=20000'], {
       cwd: temp, env: { PATH: process.env.PATH, HOME: temp, CI: 'true' }, encoding: 'utf8', timeout: 90000, maxBuffer: 8 * 1024 * 1024,
     });
     const outcome = auditOutcome(result);
     let report = null;
     try { report = JSON.parse(result.stdout); } catch {}
-    return { lockfile: lockPath, outcome, totals: report?.metadata?.vulnerabilities ?? null, findings: report?.vulnerabilities ?? null };
-  } catch { return { lockfile: lockPath, outcome: 'unverified' }; }
+    return { lockfile: lockPath, outcome, diagnostic: auditDiagnostic(result, outcome), totals: report?.metadata?.vulnerabilities ?? null, findings: report?.vulnerabilities ?? null };
+  } catch { return { lockfile: lockPath, outcome: 'unverified', diagnostic: 'input-or-configuration-error' }; }
   finally { rmSync(temp, { recursive: true, force: true }); }
 }
 
