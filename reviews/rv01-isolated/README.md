@@ -1,0 +1,7 @@
+# RV-01 isolated research campaign
+
+This branch is a research runner only; do not merge it. It tests the exact candidate 8b43f636bbb62d87e26b28c8bf6fdf09935290a3, tree d1ea3ae24c48dcdac4b559eb433ad89a3ecbbd29, from PR #18, without changing the candidate or main. Standard GitHub-hosted runners only; no credentials, deployments or publication. Existing workflows and security controls are unchanged.
+
+The supplementary harness is based on the previously exercised Linux harness, with sequential children, an external 45-second watchdog (distinct from the application's budget), separate API controls, and a completeness assertion. It is not Claude's original script. For each of six environments, there are 480 strict and 480 investigative deadline cases (clean and blocked fixtures), 240 API deadline cases and five controls. Expected total: 1,205 per environment, 7,230 overall. Windows Node 24 targets the original reproduction version, 24.18.0. Other jobs use supported major lines and record exact versions. Each run retains exit codes, signals, watchdog status, JSON validity, incomplete and blocked counts. Raw stdout is retained only on failures; valid reports are summarized and hashed. Synthetic fixtures only. A workflow timeout or an absent/incomplete artifact is not a pass.
+
+No new release permission, risk acceptance, alert dismissal, OpenSSF assertion or professional audit is implied. The original evidence, original budget-sharing probe, exact original scripts and human review remain separate. AI assistance: ChatGPT.

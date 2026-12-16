@@ -1,0 +1,82 @@
+name: RV-01 isolated research
+on:
+  push:
+    branches: ['research/rv01-cross-platform-8b43f63']
+    paths:
+      - '.github/workflows/rv01-isolated-research.yml'
+      - 'reviews/rv01-isolated/**'
+permissions:
+  contents: read
+concurrency:
+  group: rv01-isolated-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  stress:
+    name: RV-01 (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - os: windows-latest
+            node: '24.18.0'
+          - os: windows-latest
+            node: '22'
+          - os: macos-latest
+            node: '24'
+          - os: macos-latest
+            node: '22'
+          - os: ubuntu-latest
+            node: '24'
+          - os: ubuntu-latest
+            node: '22'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: harness
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: '8b43f636bbb62d87e26b28c8bf6fdf09935290a3'
+          path: candidate
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Check exact candidate and harness identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C candidate rev-parse HEAD)" = '8b43f636bbb62d87e26b28c8bf6fdf09935290a3'
+          test "$(git -C candidate rev-parse 'HEAD^{tree}')" = 'd1ea3ae24c48dcdac4b559eb433ad89a3ecbbd29'
+          test -z "$(git -C candidate status --porcelain --untracked-files=no)"
+          mkdir evidence
+          git -C candidate rev-parse HEAD 'HEAD^{tree}' > evidence/revision.txt
+          git -C harness rev-parse HEAD > evidence/harness-revision.txt
+          node --version > evidence/node-version.txt
+          npm --version > evidence/npm-version.txt
+          node --check harness/reviews/rv01-isolated/stress.mjs
+      - name: Install locked candidate dependencies
+        working-directory: candidate
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm tracked files remain unchanged
+        shell: bash
+        run: test -z "$(git -C candidate status --porcelain --untracked-files=no)"
+      - name: Run sequential complementary stress
+        timeout-minutes: 55
+        run: node harness/reviews/rv01-isolated/stress.mjs candidate evidence/results 20
+      - name: Recheck checkout
+        if: always()
+        shell: bash
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = '8b43f636bbb62d87e26b28c8bf6fdf09935290a3'
+          test -z "$(git -C candidate status --porcelain --untracked-files=no)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rv01-${{ matrix.os }}-node-${{ matrix.node }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
