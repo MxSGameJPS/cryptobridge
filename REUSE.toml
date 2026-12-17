@@ -202,6 +202,7 @@ path = [
   "scripts/preview-npm12.sh",
   "scripts/preview-pack.sh",
   "scripts/preview-provenance.js",
+  "scripts/preview-typed-consumer.sh",
   "scripts/runtime-package.js",
   "scripts/scan-worker-resources.js",
   "scripts/self-inventory-gate.js",

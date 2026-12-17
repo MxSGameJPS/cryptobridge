@@ -665,3 +665,20 @@ test('npm 12 preview pins the bootstrap archive before extraction or execution',
   assert.match(script, /--proto '=https' --proto-redir '=https'/);
   assert.doesNotMatch(script, /npm install[^\n]*npm@12\.2\.3/);
 });
+
+test('typed consumer uses verified local archives and offline installation', async () => {
+  const script = await readFile(resolve(root, 'scripts/preview-typed-consumer.sh'), 'utf8');
+  const workflow = await readFile(resolve(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /bash "\$GITHUB_WORKSPACE\/scripts\/preview-typed-consumer\.sh"/);
+  assert.doesNotMatch(workflow, /npm install[^\n]*@types\/node@22\.15\.3/);
+  assert.match(script, /sha512-lX7HFZeHf4QG\/J7tBZqrCAXwz9J5RD56Y6MpP0eJkka8p\+K0RY\/yBTW7CYFJ4VGCclxqOLKmiGP5juQc6MKgcw==/);
+  assert.match(script, /sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp\+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==/);
+  assert.match(script, /verify_archive "\$2" "\$3"/);
+  const install = script.indexOf('npm install --prefix "$consumer" --offline --ignore-scripts');
+  for (const step of ['verify_archive "$toolkit"', 'verify_archive "$runtime"', 'verify_archive "$parser"', "fetch_archive 'https://registry.npmjs.org/@types/node/", "fetch_archive 'https://registry.npmjs.org/undici-types/"]) {
+    const index = script.indexOf(step);
+    assert.ok(index >= 0 && index < install, step);
+  }
+  assert.match(script, /assert\.equal\(entry\.integrity, integrity\)/);
+  assert.match(script, /typed-consumer-integrity\.json/);
+});
