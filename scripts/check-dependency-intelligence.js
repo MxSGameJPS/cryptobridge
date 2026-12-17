@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { lockfiles, validateLockfile, checkLockfileCoverage } from './check-dependency-audit.js';
+
+const namePattern = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/;
+const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+const safeLicenses = new Set(['Apache-2.0','MIT','ISC','BSD-2-Clause','BSD-3-Clause','0BSD']);
+export function npmEntries(lock, source) {
+  validateLockfile(lock);
+  return Object.entries(lock.packages).filter(([path]) => path).map(([path, entry]) => {
+    const name = entry.name ?? path.split('node_modules/').at(-1);
+    assert.match(name, namePattern);
+    assert.match(entry.version, versionPattern);
+    const url = new URL(entry.resolved);
+    assert.equal(decodeURIComponent(url.pathname), '/' + name + '/-/' + name.split('/').at(-1) + '-' + entry.version + '.tgz');
+    assert.match(entry.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/);
+    return {package:{ecosystem:'npm',name},version:entry.version,source,license:entry.license ?? null,
+      licenseReview:!safeLicenses.has(entry.license)};
+  });
+}
+export function pythonEntries(input) {
+  const out = [];
+  let current, hashes = 0;
+  const finish = () => { if (current) { assert.ok(hashes > 0, 'Missing requirement hashes'); out.push(current); } };
+  for (const raw of input.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = line.match(/^([a-zA-Z0-9_.-]+)==([a-zA-Z0-9.!+_-]+)\s*\\?$/);
+    if (m) {
+      finish(); hashes = 0;
+      current = {package:{ecosystem:'PyPI',name:m[1].toLowerCase().replace(/[-_.]+/g,'-')},version:m[2],source:'.github/semgrep-requirements.txt',license:null,licenseReview:true};
+    } else {
+      assert.ok(current && /^--hash=sha256:[a-f0-9]{64}\s*\\?$/.test(line), 'Unsupported Python requirement');
+      hashes++;
+    }
+  }
+  finish();
+  assert.ok(out.length > 0);
+  assert.equal(new Set(out.map(e=>e.package.name)).size,out.length);
+  return out;
+}
+export function queries(entries) {
+  const map = new Map();
+  for (const {package:p,version} of entries) map.set(JSON.stringify([p.ecosystem,p.name,version]),{package:p,version});
+  return [...map.values()];
+}
+export function evaluateBatch(batch, response) {
+  assert.ok(response && Array.isArray(response.results) && response.results.length === batch.length, 'Incomplete OSV response');
+  return response.results.flatMap((item,index)=>{
+    assert.ok(item && typeof item === 'object' && !Array.isArray(item));
+    assert.ok(Object.keys(item).every(k=>['vulns','next_page_token'].includes(k)), 'Unknown OSV result');
+    assert.ok(!item.next_page_token, 'Incomplete paginated OSV response');
+    const findings = item.vulns ?? [];
+    assert.ok(Array.isArray(findings));
+    return findings.map(v=>{
+      assert.ok(v && typeof v.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(v.id));
+      return {...batch[index],id:v.id,kind:v.id.startsWith('MAL-')?'malicious-package':'known-advisory'};
+    });
+  });
+}
+async function request(batch) {
+  const response = await fetch('https://api.osv.dev/v1/querybatch',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({queries:batch}),redirect:'error',signal:AbortSignal.timeout(30000)
+  });
+  assert.ok(response.ok && response.body, 'OSV request failed');
+  const chunks=[];let total=0;
+  for await(const chunk of response.body){total+=chunk.length;assert.ok(total<=2*1024*1024,'OSV response budget exceeded');chunks.push(Buffer.from(chunk));}
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+async function main() {
+  const git = spawnSync('git',['ls-files','-z'],{encoding:'utf8',timeout:15000,maxBuffer:4*1024*1024});
+  assert.equal(git.status,0);
+  const paths = git.stdout.split('\0').filter(Boolean);
+  checkLockfileCoverage(paths);
+  assert.ok(paths.includes('.github/semgrep-requirements.txt'));
+  const entries = [...lockfiles.flatMap(path=>npmEntries(JSON.parse(readFileSync(path,'utf8')),path)),...pythonEntries(readFileSync('.github/semgrep-requirements.txt','utf8'))];
+  const items = queries(entries);
+  assert.ok(items.length>0 && items.length<=2000);
+  const findings=[];
+  for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);findings.push(...evaluateBatch(batch,await request(batch)));}
+  const report={scope:'Eight active npm lockfiles and pinned Semgrep Python requirements',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review'],outcome:findings.length?'blocked':'clear'};
+  console.log(JSON.stringify(report,null,2));
+  process.exitCode=findings.length?1:0;
+}
+if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) main().catch(()=>{console.log(JSON.stringify({outcome:'unverified',reason:'Input, coverage, network or response validation failed'}));process.exitCode=2;});
