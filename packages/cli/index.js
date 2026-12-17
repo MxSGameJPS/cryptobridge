@@ -2,6 +2,7 @@
 import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import manifest from '../../package.json' with { type: 'json' };
 import { scan } from '../scanner/index.js';
 import { evaluate, policy } from '../policy/index.js';
@@ -107,9 +108,11 @@ try {
       }
     }
     stage = 'source analysis';
+    const started = performance.now();
     const result = await scan(root, options);
     stage = 'dependency inventory';
-    const dependencies = await inventory(root);
+    const remaining = Math.max(1, Math.floor((options.maxDurationMs ?? 30000) - (performance.now() - started)));
+    const dependencies = await inventory(root, { maxDurationMs: remaining });
     stage = 'report generation';
     const operations = evaluate(result.operations, active);
     const blocked = blockedOperations(operations);

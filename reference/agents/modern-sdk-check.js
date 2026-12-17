@@ -11,11 +11,12 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 const [checkout, output, archive] = process.argv.slice(2);
 if (!checkout || !output) throw new Error('Expected checkout and evidence output');
 const entry = resolve(checkout, 'packages/agents/stdio.js');
+const toolkit = JSON.parse(await readFile(resolve(checkout, 'package.json'), 'utf8'));
+assert.equal(toolkit.name, 'cryptobridge-research');
 const target = archive ? 'installed-private-preview' : 'source-checkout';
 const archiveSha256 = archive ? createHash('sha256').update(await readFile(archive)).digest('hex') : undefined;
 if (archive) {
-  const installed = JSON.parse(await readFile(resolve(checkout, 'package.json'), 'utf8'));
-  assert.equal(installed.name, 'cryptobridge-research');
+  const installed = toolkit;
   assert.equal(installed.private, true);
   assert.equal(installed.publishConfig, undefined);
 }
@@ -53,7 +54,7 @@ try {
       await client.connect(transport);
       assert.equal(client.getProtocolEra(), era);
       assert.equal(client.getServerVersion().name, 'cryptobridge-local');
-      assert.equal(client.getServerVersion().version, '0.1.0');
+      assert.equal(client.getServerVersion().version, toolkit.version);
       checks.push('connect');
       const listed = await client.listTools();
       assert.deepEqual(listed.tools.map(tool => tool.name), ['get_capabilities', 'plan_migration', 'compare_reports', 'check_policy']);

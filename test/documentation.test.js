@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { buildRuntimePackage } from '../scripts/runtime-package.js';
 import { dirname, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -455,7 +457,7 @@ test('private release preparation preserves closure evidence and revised release
   assert.equal(release.phase2Authorized, false);
   assert.ok(release.approvedOrder.indexOf('registry-verification') < release.approvedOrder.indexOf('trilingual-vercel-launch-page'));
   assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
-  assert.ok(release.packages.every(item => item.version === manifest.version && item.registryAvailability === 'unverified'));
+  assert.ok(release.packages.every(item => item.version === '0.1.0' && item.registryAvailability === 'unverified'));
   assert.equal(manifest.private, true);
   assert.equal(manifest.publishConfig, undefined);
   assert.match(manifest.description, /Experimental/);
@@ -481,7 +483,7 @@ test('initial npm release evidence separates public artifacts from private CI pr
   assert.ok(guide.includes(release.consumerRecord));
   assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
   for (const item of release.packages) {
-    assert.equal(item.version, manifest.version);
+    assert.equal(item.version, '0.1.0');
     assert.equal(item.distTags.latest, item.version);
     assert.equal(item.distTags['research-preview'], item.version);
     assert.match(item.sha256, /^[a-f0-9]{64}$/);
@@ -498,4 +500,113 @@ test('initial npm release evidence separates public artifacts from private CI pr
   assert.deepEqual(release.packages[1].dependencies, {});
   assert.equal(release.toolkitCli.probeSuites, false);
   assert.equal(release.toolkitCli.suiteStates, 'unknown');
+});
+
+
+test('single-maintainer disclosure distinguishes review from independent approval', async () => {
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  const contributing = source.get('contributing.html');
+  assert.match(readme, /sole human maintainer/);
+  assert.match(readme, /not independent human approval/);
+  assert.ok(readme.includes('doc/contributing.html#single-maintainer-review'));
+  assert.ok(contributing.includes('id="single-maintainer-review"'));
+  assert.ok(contributing.includes('OSPS-QA-07.01'));
+  assert.match(contributing, /maturity level 3/);
+  assert.match(contributing, /Existing branch protections and mandatory automated checks remain in effect/);
+});
+
+test('contribution guidance records the two-PR limit and protected integration order', async () => {
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const guide = source.get('contributing.html');
+  assert.match(agents, /at most two open pull requests in this repository, including drafts/);
+  assert.match(agents, /verify the resulting main CI/);
+  assert.match(agents, /Do not create duplicate PRs, bypass failing checks/);
+  assert.ok(guide.includes('id="pull-request-capacity"'));
+  assert.match(guide, /at most two open pull requests, including drafts/);
+});
+
+test('archival branch cleanup preserves exact tips and does not claim integration', async () => {
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const guide = source.get('contributing.html');
+  for (const text of [agents, guide]) {
+    assert.match(text, /verified local backup/);
+    assert.match(text, /exact-tip lease/);
+    assert.match(text, /retained.*archive/);
+    assert.match(text, /unresolved review branch/);
+  }
+  assert.match(guide, /Archiving is not integration/);
+});
+
+test('schema reference pins reviewed fast-uri remediation without changing Ajv', async () => {
+  const manifest = JSON.parse(await readFile(resolve(root, 'reference/schema/package.json'), 'utf8'));
+  const lock = JSON.parse(await readFile(resolve(root, 'reference/schema/package-lock.json'), 'utf8'));
+  assert.equal(manifest.private, true);
+  assert.equal(manifest.dependencies.ajv, '8.20.0');
+  assert.equal(manifest.overrides['fast-uri'], '3.1.9');
+  const entry = lock.packages['node_modules/fast-uri'];
+  assert.equal(entry.version, '3.1.9');
+  assert.equal(entry.resolved, 'https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz');
+  assert.equal(entry.integrity, 'sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==');
+});
+
+test('property tests use an isolated, exact two-package lock and audit before execution', async t => {
+  const manifest = JSON.parse(await readFile(resolve(root, 'reference/fuzz/package.json'), 'utf8'));
+  const lock = JSON.parse(await readFile(resolve(root, 'reference/fuzz/package-lock.json'), 'utf8'));
+  assert.equal(manifest.private, true);
+  assert.deepEqual(manifest.devDependencies, { 'fast-check': '4.11.0' });
+  assert.deepEqual(manifest.overrides, { 'pure-rand': '8.4.2' });
+  assert.deepEqual(Object.keys(lock.packages).sort(), ['', 'node_modules/fast-check', 'node_modules/pure-rand']);
+  assert.equal(lock.packages['node_modules/fast-check'].integrity, 'sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==');
+  assert.equal(lock.packages['node_modules/pure-rand'].integrity, 'sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==');
+  const rootManifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+  const temp = await mkdtemp(resolve(tmpdir(), 'cb-property-runtime-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const runtimeManifest = await buildRuntimePackage(resolve(temp, 'runtime'));
+  for (const item of [rootManifest, runtimeManifest]) {
+    for (const scope of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+      assert.equal(Object.hasOwn(item[scope] ?? {}, 'fast-check'), false);
+      assert.equal(Object.hasOwn(item[scope] ?? {}, 'pure-rand'), false);
+    }
+  }
+  const workflow = await readFile(resolve(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /cd reference\/fuzz\n\s+npm audit --package-lock-only --include=dev --audit-level=low[^\n]*\n\s+npm ci --ignore-scripts[^\n]*\n\s+git diff --exit-code -- package-lock\.json\n\s+node --test properties\.js/);
+});
+
+test('npm 12 preview pins the bootstrap archive before extraction or execution', async () => {
+  const script = await readFile(resolve(root, 'scripts/preview-npm12.sh'), 'utf8');
+  const digest = 'a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5';
+  assert.ok(script.includes("npm_integrity='" + digest + "'"));
+  assert.ok(script.includes("'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz'"));
+  const download = script.indexOf('curl --fail');
+  const verify = script.indexOf('sha512sum --check --strict');
+  const extract = script.indexOf('tar -xzf "$npm_archive"');
+  const execute = script.indexOf('npm12()');
+  assert.ok(download >= 0 && download < verify && verify < extract && extract < execute);
+  assert.match(script, /set -euo pipefail/);
+  assert.match(script, /--proto '=https' --proto-redir '=https'/);
+  assert.doesNotMatch(script, /npm install[^\n]*npm@12\.2\.3/);
+});
+
+test('typed consumer uses verified local archives and offline installation', async () => {
+  const script = await readFile(resolve(root, 'scripts/preview-typed-consumer.sh'), 'utf8');
+  const workflow = await readFile(resolve(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /bash "\$GITHUB_WORKSPACE\/scripts\/preview-typed-consumer\.sh"/);
+  assert.doesNotMatch(workflow, /npm install[^\n]*@types\/node@22\.15\.3/);
+  assert.match(script, /sha512-lX7HFZeHf4QG\/J7tBZqrCAXwz9J5RD56Y6MpP0eJkka8p\+K0RY\/yBTW7CYFJ4VGCclxqOLKmiGP5juQc6MKgcw==/);
+  assert.match(script, /sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp\+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==/);
+  assert.match(script, /verify_archive "\$2" "\$3"/);
+  const install = script.indexOf('npm install --prefix "$consumer" --offline --ignore-scripts');
+  for (const step of ['verify_archive "$toolkit"', 'verify_archive "$runtime"', 'verify_archive "$parser"', "fetch_archive 'https://registry.npmjs.org/@types/node/", "fetch_archive 'https://registry.npmjs.org/undici-types/"]) {
+    const index = script.indexOf(step);
+    assert.ok(index >= 0 && index < install, step);
+  }
+  assert.match(script, /assert\.equal\(entry\.integrity, integrity\)/);
+  assert.match(script, /typed-consumer-integrity\.json/);
+});
+
+test('CodeQL write permissions are limited to the analysis job', async () => {
+  const codeql = await readFile(resolve(root, '.github', 'workflows', 'codeql.yml'), 'utf8');
+  assert.match(codeql, /\npermissions:\n  contents: read\n\njobs:/);
+  assert.match(codeql, /\n    permissions:\n      contents: read\n      security-events: write\n      actions: read\n/);
+  assert.equal((codeql.match(/security-events: write/g) ?? []).length, 1);
 });

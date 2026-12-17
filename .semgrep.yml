@@ -1,0 +1,70 @@
+rules:
+  - id: cryptobridge-shell-command
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Shell execution with a non-literal command. Use execFile or spawn with an argument array and no shell.
+    metadata: { category: security, cwe: "CWE-78: OS Command Injection", confidence: HIGH }
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: exec($CMD, ...)
+                  - pattern: execSync($CMD, ...)
+                  - pattern: $CP.execSync($CMD, ...)
+              - pattern-not: exec("...", ...)
+              - pattern-not: execSync("...", ...)
+              - pattern-not: $CP.execSync("...", ...)
+          - pattern: 'spawn($CMD, $ARGS, {..., shell: true, ...})'
+          - pattern: 'spawnSync($CMD, $ARGS, {..., shell: true, ...})'
+          - pattern: 'execFile($CMD, $ARGS, {..., shell: true, ...}, ...)'
+          - pattern: 'execFileSync($CMD, $ARGS, {..., shell: true, ...})'
+
+  - id: cryptobridge-dynamic-code
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Dynamic code evaluation. Analyzed projects are untrusted input and must never be executed.
+    metadata: { category: security, cwe: "CWE-95: Eval Injection", confidence: HIGH }
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: vm.runInThisContext(...)
+      - pattern: vm.runInNewContext(...)
+
+  - id: cryptobridge-prototype-write
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Write through an object prototype accessor can pollute shared prototypes.
+    metadata: { category: security, cwe: "CWE-1321: Prototype Pollution", confidence: HIGH }
+    pattern-either:
+      - pattern: $O.__proto__ = $V
+      - pattern: $O["__proto__"] = $V
+      - pattern: $O.__proto__.$K = $V
+      - pattern: $O.constructor.prototype[$K] = $V
+
+  - id: cryptobridge-disabled-tls-validation
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: TLS certificate validation is disabled.
+    metadata: { category: security, cwe: "CWE-295: Improper Certificate Validation", confidence: HIGH }
+    pattern-either:
+      - pattern: "({..., rejectUnauthorized: false, ...})"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = $V
+
+  - id: cryptobridge-insecure-randomness
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Math.random is not suitable for keys, nonces, identifiers or other security decisions.
+    metadata: { category: security, cwe: "CWE-338: Weak PRNG", confidence: MEDIUM }
+    pattern: Math.random()
+
+  - id: cryptobridge-dynamic-regexp
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Regular expression built from a non-literal value. Confirm the source is trusted and matching time is bounded.
+    metadata: { category: security, cwe: "CWE-1333: Inefficient Regular Expression Complexity", confidence: LOW }
+    patterns:
+      - pattern-either:
+          - pattern: new RegExp($P, ...)
+          - pattern: RegExp($P, ...)
+      - pattern-not: new RegExp("...", ...)
+      - pattern-not: RegExp("...", ...)

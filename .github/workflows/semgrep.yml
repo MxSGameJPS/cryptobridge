@@ -1,0 +1,64 @@
+name: Semgrep Security Analysis
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '53 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Semgrep Community Edition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Install hash-locked Semgrep
+        run: |
+          python3 -m venv "$RUNNER_TEMP/semgrep"
+          "$RUNNER_TEMP/semgrep/bin/pip" install --require-hashes --only-binary :all: -r .github/semgrep-requirements.txt
+
+      - name: Fetch community rules at a reviewed commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: semgrep/semgrep-rules
+          ref: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+          path: .semgrep-community
+          persist-credentials: false
+
+      - name: Analyze repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          rules="$RUNNER_TEMP/semgrep-rules"
+          mv .semgrep-community "$rules"
+          configs=(--config .semgrep.yml)
+          while IFS= read -r directory; do configs+=(--config "$directory"); done < <(
+            cd "$rules" && find "$PWD"/{javascript,typescript,python,generic/secrets,yaml/github-actions} -type d -name security -prune | sort)
+          test "${#configs[@]}" -gt 100
+          "$RUNNER_TEMP/semgrep/bin/semgrep" scan --metrics=off "${configs[@]}" \
+            --sarif --output "$RUNNER_TEMP/semgrep.sarif" .
+
+      - name: Upload results to code scanning
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/semgrep.sarif
+          category: semgrep
+
+      - name: Block high-confidence findings in shipped packages
+        run: '"$RUNNER_TEMP/semgrep/bin/semgrep" scan --metrics=off --error --severity ERROR --config .semgrep.yml index.js packages'

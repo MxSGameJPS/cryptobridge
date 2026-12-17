@@ -25,3 +25,5 @@ export const capture = {
   migration: { algorithm: 'MD5', action: 'Determine whether the hash is used for security or non-security checksums.', approvalRequired: true },
   inventoryWarning: 'No root package.json'
 };
+
+export const recognition = Object.freeze({ label: 'OpenSSF Baseline 2', url: 'https://www.bestpractices.dev/en/projects/18199', date: '2026-12-17' });

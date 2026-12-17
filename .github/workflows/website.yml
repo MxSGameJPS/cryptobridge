@@ -18,6 +18,8 @@ jobs:
     defaults:
       run:
         working-directory: website
+    env:
+      CRYPTOBRIDGE_SITE_MODE: public-release
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -31,6 +33,14 @@ jobs:
       - name: Audit website dependencies
         run: npm audit --audit-level=high
       - run: npm test
+      - name: Build default private export
+        run: npm run build && node scripts/check-static-budget.mjs
+        env:
+          CRYPTOBRIDGE_SITE_MODE: private
+      - name: Build protected official review export
+        run: npm run build && node scripts/check-static-budget.mjs
+        env:
+          CRYPTOBRIDGE_SITE_MODE: official-review
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
@@ -47,13 +57,13 @@ jobs:
             for (const id of ['architecture','demo','playground','install','evidence','roadmap']) assert.ok(html.includes('id="' + id + '"'), path + ': ' + id);
           }
           const docs = JSON.parse(await readFile('out/docs/build-record.json','utf8'));
-          assert.equal(docs.pages.length,13);
+          assert.equal(docs.pages.length,14);
           for (const record of docs.pages) {
             const page = await readFile('out/docs/' + record.page + '.html','utf8');
             assert.ok(page.includes('id="docs-search"'));
             assert.ok(page.includes('class="toc"'));
           }
-          console.log('Three static locale routes and 13 documentation pages: PASS');
+          console.log('Three static locale routes and 14 documentation pages: PASS');
           JS
       - name: Record static export size and integrity
         run: node scripts/check-static-budget.mjs

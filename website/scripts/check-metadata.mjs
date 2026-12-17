@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { shareCard } from '../lib/share-card.mjs';
 import { verifyShareCard } from '../lib/verify-share-card.mjs';
 import { verifyPreviewSharing } from '../lib/preview-sharing-policy.mjs';
-import { landingMetadata, landingUrls } from '../lib/metadata.mjs';
+import { landingMetadata, landingUrls, officialOrigin } from '../lib/metadata.mjs';
+import { releaseSitemap } from '../lib/release-sitemap.mjs';
 
 const text = { title: 'Fixture', description: 'Synthetic description' };
 const locales = [['en', 'en', 'en_US'], ['pt-br', 'pt-BR', 'pt_BR'], ['es', 'es', 'es_ES']];
@@ -24,7 +25,9 @@ test('all preview routes stay noindex and omit unapproved absolute URLs', () => 
 });
 
 test('approved origin produces reciprocal alternates without changing indexing policy', () => {
-  const origin = 'https://example.invalid';
+  const origin = 'https://cryptobridge001.vercel.app';
+  assert.equal(officialOrigin, origin);
+  assert.deepEqual(landingUrls(origin + '/'), landingUrls(origin));
   const urls = { en: origin + '/', 'pt-BR': origin + '/pt-br/', es: origin + '/es/' };
   assert.deepEqual(landingUrls(origin), urls);
   for (const [locale, language] of locales) {
@@ -39,7 +42,7 @@ test('approved origin produces reciprocal alternates without changing indexing p
 });
 
 test('rejects invalid, preview and credential-bearing origins and unknown locale', () => {
-  for (const origin of ['http://example.invalid', 'https://example.invalid/path', 'https://example.invalid/?a=1', 'https://example.invalid/#x', 'https://user:secret@example.invalid', 'https://localhost', 'https://example.invalid:444', 'https://preview.vercel.app', 'not a url']) assert.throws(() => landingUrls(origin), TypeError);
+  for (const origin of ['http://example.invalid', 'https://example.invalid/path', 'https://example.invalid/?a=1', 'https://example.invalid/#x', 'https://user:secret@example.invalid', 'https://localhost', 'https://example.invalid:444', 'https://preview.vercel.app', 'https://cryptobridge-eight.vercel.app', 'https://cryptobridge-krd0dfqry-saulo-pavanellos-projects.vercel.app', 'https://cryptobridge001.vercel.app.evil.invalid', 'https://cryptobridge001.vercel.app@evil.invalid', 'https://user@cryptobridge001.vercel.app', 'https://cryptobridge001.vercel.app:443', 'https://cryptobridge001.vercel.app/path', 'https://cryptobridge001.vercel.app/?x=1', 'https://cryptobridge001.vercel.app/#x', 'https://example.invalid', 'http://cryptobridge001.vercel.app', 'not a url']) assert.throws(() => landingUrls(origin), TypeError);
   assert.throws(() => landingMetadata('constructor', text), RangeError);
 });
 
@@ -73,4 +76,79 @@ test('preview accepts framework text-only Twitter metadata but denies image and 
     '<link rel="alternate" hreflang="en" href="https://example.invalid/"/>'
   ]) assert.throws(() => verifyPreviewSharing(tag), undefined, tag);
   assert.throws(() => verifyPreviewSharing(summary + '<meta name="twitter:title" content="Duplicate"/>'), /Unexpected preview Twitter/);
+});
+
+test('release sitemap preparation is explicit, canonical and limited to the approved host', () => {
+  const origin = 'https://cryptobridge001.vercel.app';
+  const xml = releaseSitemap(origin);
+  assert.equal(xml, releaseSitemap(origin + '/'));
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'));
+  assert.ok(xml.endsWith('</urlset>\n'));
+  const expected = ['/', '/pt-br/', '/es/', '/docs/index.html', '/docs/getting-started.html', '/docs/architecture.html', '/docs/compatibility.html', '/docs/runtime.html', '/docs/agents.html', '/docs/mcp-setup.html', '/docs/security.html', '/docs/research.html', '/docs/external-evaluations.html', '/docs/openssf-compliance.html', '/docs/phase-1-readiness.html', '/docs/roadmap.html', '/docs/contributing.html'];
+  const actual = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(actual, expected.map(path => origin + path));
+  assert.equal(new Set(actual).size, 17);
+  for (const invalid of [undefined, null, 'https://example.invalid', 'https://cryptobridge-eight.vercel.app', origin + '/?lang=pt']) {
+    assert.throws(() => releaseSitemap(invalid), TypeError);
+  }
+});
+
+test('website mode is fail-closed and review keeps all indexing prohibitions', async () => {
+  const { reviewOrigin, documentationCanonical, verifyDocumentationHead, verifyOfficialHead, verifyReviewSitemap } = await import('../lib/site-review.mjs');
+  assert.equal(reviewOrigin('private'), null);
+  assert.equal(reviewOrigin('official-review'), officialOrigin);
+  for (const mode of ['', 'public', 'production', 'preview', 'https://cryptobridge001.vercel.app']) {
+    assert.throws(() => reviewOrigin(mode), TypeError);
+  }
+  const robots = '<meta name="robots" content="noindex,nofollow">';
+  const doc = documentationCanonical('index', officialOrigin);
+  assert.equal(documentationCanonical('index', null), '');
+  verifyDocumentationHead(robots + doc, 'index', officialOrigin);
+  verifyDocumentationHead(robots, 'index', null);
+  assert.throws(() => documentationCanonical('../escape', officialOrigin), RangeError);
+  assert.throws(() => verifyDocumentationHead(robots + doc, 'index', null));
+  assert.throws(() => verifyDocumentationHead(doc, 'index', officialOrigin));
+  assert.throws(() => verifyDocumentationHead(robots + doc + doc, 'index', officialOrigin));
+  const metadata = landingMetadata('en', text, officialOrigin);
+  const meta = (property, value) => '<meta property="' + property + '" content="' + value + '">';
+  const image = metadata.openGraph.images[0];
+  const head = '<link rel="canonical" href="' + metadata.alternates.canonical + '">' +
+    Object.entries(metadata.alternates.languages).map(([lang, url]) => '<link rel="alternate" hrefLang="' + lang + '" href="' + url + '">').join('') +
+    Object.entries({ 'og:url': metadata.openGraph.url, 'og:image': image.url, 'og:image:width': image.width,
+      'og:image:height': image.height, 'og:image:type': image.type, 'og:image:alt': image.alt,
+      'twitter:card': metadata.twitter.card, 'twitter:image': image.url, 'twitter:image:alt': image.alt,
+      'twitter:title': metadata.title, 'twitter:description': metadata.description }).map(([key, value]) => meta(key, value)).join('');
+  verifyOfficialHead(head, 'en');
+  assert.throws(() => verifyOfficialHead(head, 'es'));
+  assert.throws(() => verifyOfficialHead(head.replace(image.url, 'https://example.invalid/card.png'), 'en'));
+  assert.throws(() => verifyOfficialHead(head + meta('og:url', metadata.openGraph.url), 'en'));
+  const sitemap = releaseSitemap(officialOrigin);
+  verifyReviewSitemap(sitemap, officialOrigin);
+  assert.throws(() => verifyReviewSitemap(sitemap.replace(officialOrigin, 'https://example.invalid'), officialOrigin));
+});
+
+test('public indexing requires explicit mode and exact approved origin', async () => {
+  const { reviewOrigin, indexingEnabled, robotsFile, verifyRobotsHead, verifyDocumentationHead, documentationCanonical, publicHostingConfig } = await import('../lib/site-review.mjs');
+  for (const mode of ['private', 'official-review']) {
+    assert.equal(indexingEnabled(mode), false);
+    assert.equal(robotsFile(mode), 'User-agent: *\nDisallow: /\n');
+  }
+  assert.equal(reviewOrigin('public-release'), officialOrigin);
+  assert.equal(indexingEnabled('public-release'), true);
+  assert.equal(robotsFile('public-release'), 'User-agent: *\nAllow: /\nSitemap: ' + officialOrigin + '/sitemap.xml\n');
+  for (const [locale] of locales) assert.deepEqual(landingMetadata(locale, text, officialOrigin, true).robots, { index: true, follow: true });
+  assert.throws(() => landingMetadata('en', text, null, true));
+  assert.throws(() => landingMetadata('en', text, officialOrigin, 'true'));
+  const head = '<meta name="robots" content="index,follow">';
+  verifyRobotsHead(head, true);
+  assert.throws(() => verifyRobotsHead(head, false));
+  assert.throws(() => verifyRobotsHead(head + head, true));
+  verifyDocumentationHead(head + documentationCanonical('index', officialOrigin), 'index', officialOrigin, true);
+  const privateConfig = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const releaseConfig = JSON.parse(await readFile(new URL('../vercel.public.json', import.meta.url), 'utf8'));
+  assert.deepEqual(releaseConfig, publicHostingConfig(privateConfig));
+  const condition = releaseConfig.headers.find(rule => rule.missing).missing[0];
+  const host = new RegExp('^(?:' + condition.value + ')$');
+  assert.ok(host.test('cryptobridge001.vercel.app'));
+  for (const other of ['cryptobridge-eight.vercel.app', 'cryptobridge001Xvercel.app', 'cryptobridge001.vercel.app.evil.invalid', 'preview.vercel.app']) assert.ok(!host.test(other));
 });

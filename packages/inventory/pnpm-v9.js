@@ -1,5 +1,5 @@
 const packageKey = /^((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)@((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$/;
-const sectionKey = /^([A-Za-z][A-Za-z0-9]*):(?:[ \t]+(.*))?$/;
+const sectionKey = /^([A-Za-z][A-Za-z0-9]*):(?:[ \t]+(?![ \t])(.*))?$/;
 
 export function pnpmV9Packages(source, known) {
   if (Buffer.byteLength(source, 'utf8') > 8 * 1024 * 1024) throw new Error('pnpm lockfile byte limit');

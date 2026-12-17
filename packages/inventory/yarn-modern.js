@@ -78,7 +78,10 @@ export function readYarnModern(source, known) {
       else return undefined;
       continue;
     }
-    const field = /^  ([A-Za-z][A-Za-z0-9]*):(?: +(.+))?$/.exec(line);
+    // EN: After the separator, capture from the first nonspace so untrusted blanks cannot cause quadratic backtracking.
+    // ES: Tras el separador, capturar desde el primer carácter no blanco para evitar el retroceso cuadrático.
+    // PT: Após o separador, capturar a partir do primeiro caractere não branco para evitar retrocesso quadrático.
+    const field = /^  ([A-Za-z][A-Za-z0-9]*):(?: +([^ \n\r\u2028\u2029].*| ))?$/.exec(line);
     if (field) {
       const [, name, value] = field;
       if (Object.hasOwn(record.fields, name)) record.invalid = true;
@@ -92,7 +95,7 @@ export function readYarnModern(source, known) {
       record.invalid = true;
     } else if (record.nested === 'dependencies') {
       if (++requests > 100000) throw new Error('Yarn modern dependency limit');
-      const match = /^    ("[^"\\]*"|'[^']*'|[a-z0-9._-]+): +(.+)$/.exec(line);
+      const match = /^    ("[^"\\]*"|'[^']*'|[a-z0-9._-]+): +([^ \n\r\u2028\u2029].*| )$/.exec(line);
       const name = match && scalar(match[1]);
       const range = match && scalar(match[2]);
       if (!name || record.dependencyNames.has(name)) record.graphInvalid = true;

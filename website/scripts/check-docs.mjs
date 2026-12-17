@@ -4,12 +4,14 @@ import { readFile, readdir } from 'node:fs/promises';
 import { groups, labels } from '../docs-portal/manifest.mjs';
 import { findSections, snippet } from '../docs-portal/search.mjs';
 
+import { indexingEnabled, robotsDirective } from '../lib/site-review.mjs';
+
 const source = new URL('../../doc/', import.meta.url);
 const output = new URL('../public/docs/', import.meta.url);
 const pages = groups.flatMap(group => group.pages);
 const record = JSON.parse(await readFile(new URL('build-record.json',output),'utf8'));
 const index = JSON.parse(await readFile(new URL('search-index.json',output),'utf8'));
-assert.equal(pages.length, 13);
+assert.equal(pages.length, 14);
 assert.deepEqual(record.pages.map(item => item.page),pages);
 assert.equal(record.sections,index.length);
 const html = new Map();
@@ -28,7 +30,7 @@ for (const page of pages) {
   assert.ok(built.includes('aria-current="page"'));
   assert.ok(built.includes('href="' + page + '.html" aria-current="page"'));
   assert.ok(built.includes('id="docs-search"'));
-  assert.ok(built.includes('<meta name="robots" content="noindex,nofollow">'));
+  assert.ok(built.includes('<meta name="robots" content="' + robotsDirective(indexingEnabled()).replace(/\s/g, '') + '">'));
   assert.ok(built.includes('<main id="main" tabindex="-1">'));
   assert.ok(built.includes('class="toc"'));
   assert.ok(built.indexOf('class="toc"') < built.indexOf('<main id="main"'), page + ': contents navigation precedes article');
@@ -62,4 +64,4 @@ assert.deepEqual(findSections(index,''),[]);
 assert.ok(snippet('x '.repeat(100)+'Ed25519 test','Ed25519').includes('Ed25519'));
 assert.equal(Object.keys(labels).length,pages.length);
 assert.ok((await readdir(output)).includes('portal.mjs'));
-console.log('13 canonical documents preserved; original links, anchors, index and search: PASS');
+console.log('14 canonical documents preserved; original links, anchors, index and search: PASS');

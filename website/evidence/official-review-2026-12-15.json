@@ -1,0 +1,58 @@
+{
+  "kind": "maintainer-reported-official-review",
+  "observedAtUtc": "2026-12-15T02:48:25.335Z",
+  "expectedSourceRevision": "7594f5427187c2502ae2cd9343549022b6490b36",
+  "sourceRevisionIndependentlyVerified": false,
+  "deploymentId": "dpl_FoGsRAWGHuaL8XjbgzCvY4pmHPqP",
+  "origin": "https://cryptobridge-nc52cpjc3-saulo-pavanellos-projects.vercel.app",
+  "officialAlias": "https://cryptobridge001.vercel.app",
+  "ci": {
+    "general": 1722,
+    "website": 65,
+    "generalJobsPassed": 17,
+    "conclusion": "success"
+  },
+  "http": {
+    "authenticated": {
+      "passed": 23,
+      "failed": 0,
+      "success200": 21,
+      "expected404": 2
+    },
+    "anonymous": {
+      "requests": 5,
+      "statuses": [
+        302,
+        302,
+        302,
+        302,
+        302
+      ],
+      "redirectDestinationsVerified": false
+    }
+  },
+  "hostBuild": {
+    "fileCount": 61,
+    "totalBytes": 1827680,
+    "workerSha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+    "shareImageSha256": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698",
+    "sitemapSha256": "ce6b6bc997845217d0fcc1ada76057df76fea138c032ff8ed963a3092caa34c7"
+  },
+  "maintainerAcceptance": "tudo funcionando perfeitamente",
+  "officialAliasDetailedHttpReportSupplied": false,
+  "interactivePlaygroundExportSupplied": false,
+  "authorization": {
+    "publicPortal": true,
+    "indexing": true,
+    "publicValidation": true,
+    "outreachPreparation": true,
+    "npmPublication": false,
+    "expenses": false,
+    "phase2": false
+  },
+  "limitations": [
+    "No independent source revision attestation.",
+    "No detailed post-alias HTTP or new Playground JSON report supplied.",
+    "No professional security audit."
+  ]
+}

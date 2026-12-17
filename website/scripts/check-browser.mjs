@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { copy } from '../content/copy.js';
+import { recognition } from '../content/evidence.js';
 import { errorPolicy } from '../lib/error-page.mjs';
 
 const engine = process.argv[3] ?? 'chromium';
@@ -13,7 +14,9 @@ const browserType = (await import(pathToFileURL(process.argv[2]).href))[engine];
 const evidenceDir = 'browser-evidence/' + engine;
 const evidence = { engine, version: null, cases: [], workerPolicy: null, screenshots: engine === 'webkit' ? 'omitted: Playwright 1.56.1 injects inline style for WebKit screenshot synchronization' : 'enabled' };
 const root = resolve('out');
-const deployment = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+import { indexingEnabled } from '../lib/site-review.mjs';
+const indexing = indexingEnabled();
+const deployment = JSON.parse(await readFile(new URL(indexing ? '../vercel.public.json' : '../vercel.json', import.meta.url), 'utf8'));
 const headerMap = source => Object.fromEntries(deployment.headers.find(rule => rule.source === source).headers.map(({ key, value }) => [key, value]));
 const commonHeaders = headerMap('/(.*)');
 const workerHeaders = headerMap('/playground/worker.mjs');
@@ -145,10 +148,17 @@ try {
       assert.doesNotMatch(landingPolicy, /unsafe-inline|unsafe-eval/);
       assert.equal(await page.locator('h1').innerText(), copy[locale].title);
       assert.equal(await page.locator('h1').count(), 1);
+      const recognitionLink = page.locator('[data-recognition="openssf-baseline"]');
+      assert.equal(await recognitionLink.count(), 1);
+      assert.equal(await recognitionLink.getAttribute('href'), recognition.url);
+      assert.equal(await recognitionLink.getAttribute('referrerpolicy'), 'no-referrer');
+      assert.ok(await recognitionLink.isVisible());
+      assert.equal(await recognitionLink.locator('strong').innerText(), recognition.label);
+      assert.equal(await recognitionLink.locator('small').innerText(), copy[locale].recognitionAction);
       assert.equal(await page.locator('main').count(), 1);
       assert.equal(await page.locator('main').getAttribute('tabindex'), '-1');
       const robots = (await page.locator('meta[name="robots"]').getAttribute('content')).split(',').map(value => value.trim());
-      assert.ok(robots.includes('noindex') && robots.includes('nofollow'));
+      assert.deepEqual(robots, indexing ? ['index', 'follow'] : ['noindex', 'nofollow']);
       assert.equal(await page.locator('a[hreflang="pt-BR"]').count(), 1);
       assert.equal(await page.locator('nav a[aria-current="page"]').count(), 1);
       const skip = page.locator('a[href="#main"]').first();
@@ -282,6 +292,20 @@ try {
     await context.close();
     console.log('Documentation ' + width + 'px: portal navigation, local search, language state, fragments and layout PASS');
   }
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    let release;
+    const gate = new Promise(done => { release = done; });
+    await page.route('**/docs/portal.mjs', async route => { await gate; await route.continue(); });
+    await page.goto(origin + '/docs/security.html?lang=pt', { waitUntil: 'commit' });
+    await page.locator('.language-control button[data-language="en"]').click();
+    release();
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && !location.search.includes('lang=') &&
+      document.querySelector('[data-doc-page="security"]')?.textContent === 'Security');
+    await context.close();
+    console.log('Documentation language selection before the portal module loads: PASS');
+  }
   evidence.errorPage = [];
   for (const width of [1440, 360]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -289,7 +313,7 @@ try {
     const requested = '/__test__/missing-' + width + '/?marker=untrusted-request-marker';
     const response = await page.goto(origin + requested, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 404);
-    assert.equal(response.headers()['x-robots-tag'], 'noindex, nofollow');
+    assert.equal(response.headers()['x-robots-tag'], indexing ? undefined : 'noindex, nofollow');
     assert.equal(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'), errorPolicy);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
     assert.equal(await page.locator('h1').innerText(), '404 — Page not found');
@@ -388,7 +412,7 @@ try {
   assert.ok(!serverRequests.some(request => request.pathname === '/__test__/docs-blocked'));
   evidence.docsPolicy = { ...docsProbe, pages: docsRecord.pages.length };
   await docsContext.close();
-  console.log(engine + ' documentation CSP: 13 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
+  console.log(engine + ' documentation CSP: 14 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
   const landingContext = await browser.newContext();
   const landingPage = await landingContext.newPage();
   evidence.landingPolicy = [];

@@ -14,11 +14,21 @@ function scalar(text) {
 }
 
 function mapping(line, indent, opaque = false) {
-  const match = new RegExp('^ {' + indent + '}([^ ].*?):(?: +(.+))?$').exec(line);
-  if (!match) return undefined;
-  const raw = match[1];
+  if (line.length <= indent || line[indent] === ' ' || line.search(/[^ ]/) !== indent ||
+      /[\n\r\u2028\u2029]/.test(line.slice(indent + 1))) return undefined;
+  // EN: Scan separators once; untrusted lines must not cause quadratic backtracking.
+  // ES: Recorrer los separadores una sola vez; las líneas no confiables no deben causar retroceso cuadrático.
+  // PT: Percorrer os separadores uma única vez; linhas não confiáveis não devem causar retrocesso quadrático.
+  let colon = line.indexOf(':', indent + 1);
+  while (colon !== -1 && colon !== line.length - 1 && !(line[colon + 1] === ' ' && colon + 2 < line.length)) {
+    colon = line.indexOf(':', colon + 1);
+  }
+  if (colon === -1) return undefined;
+  const raw = line.slice(indent, colon);
   const key = scalar(raw) ?? (opaque && /^[a-zA-Z0-9@./_+()%-]+$/.test(raw) ? raw : undefined);
-  return key === undefined ? undefined : { key, value: match[2] };
+  if (key === undefined) return undefined;
+  const rest = line.slice(colon + 1);
+  return { key, value: rest === '' ? undefined : rest.replace(/^ +/, '') || ' ' };
 }
 
 function exact(name, version) {

@@ -1,32 +1,33 @@
 import { shareCard } from './share-card.mjs';
 
-const officialOrigin = null;
+export const officialOrigin = 'https://cryptobridge001.vercel.app';
 const routes = Object.freeze({
   en: { path: '/', language: 'en', openGraph: 'en_US' },
   'pt-br': { path: '/pt-br/', language: 'pt-BR', openGraph: 'pt_BR' },
   es: { path: '/es/', language: 'es', openGraph: 'es_ES' }
 });
 
-export function landingUrls(origin = officialOrigin) {
+export function landingUrls(origin = null) {
   if (origin === null) return null;
-  const url = new URL(origin);
-  if (url.protocol !== 'https:' || url.username || url.password || url.port || url.pathname !== '/' || url.search || url.hash || url.hostname === 'localhost' || url.hostname === 'vercel.app' || url.hostname.endsWith('.vercel.app')) {
-    throw new TypeError('Expected an approved HTTPS origin, not a preview address');
+  if (origin !== officialOrigin && origin !== officialOrigin + '/') {
+    throw new TypeError('Expected the exact approved HTTPS origin, not a deployment or preview address');
   }
+  const url = new URL(officialOrigin);
   return Object.fromEntries(Object.values(routes).map(route => [route.language, new URL(route.path, url).href]));
 }
 
-export function landingMetadata(locale, text, origin = officialOrigin) {
+export function landingMetadata(locale, text, origin = null, indexing = false) {
   if (!Object.hasOwn(routes, locale)) throw new RangeError('Unsupported landing locale');
   const route = routes[locale];
   const title = 'CryptoBridge — ' + text.title;
   const description = text.description;
   const urls = landingUrls(origin);
+  if (typeof indexing !== 'boolean' || (indexing && !urls)) throw new TypeError('Indexing requires the approved origin');
   const metadata = {
     title, description,
     other: { google: 'notranslate' },
     icons: { icon: '/icon.svg' },
-    robots: { index: false, follow: false },
+    robots: { index: indexing, follow: indexing },
     openGraph: {
       type: 'website', siteName: 'CryptoBridge', title, description,
       locale: route.openGraph,
