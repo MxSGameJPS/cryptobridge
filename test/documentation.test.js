@@ -585,3 +585,16 @@ test('recognition annotations cover the current package source tree without glob
   assert.match(codeql, /\n    permissions:\n      contents: read\n      security-events: write\n      actions: read\n/);
   assert.equal((codeql.match(/security-events: write/g) ?? []).length, 1);
 });
+
+
+test('schema reference pins reviewed fast-uri remediation without changing Ajv', async () => {
+  const manifest = JSON.parse(await readFile(resolve(root, 'reference/schema/package.json'), 'utf8'));
+  const lock = JSON.parse(await readFile(resolve(root, 'reference/schema/package-lock.json'), 'utf8'));
+  assert.equal(manifest.private, true);
+  assert.equal(manifest.dependencies.ajv, '8.20.0');
+  assert.equal(manifest.overrides['fast-uri'], '3.1.9');
+  const entry = lock.packages['node_modules/fast-uri'];
+  assert.equal(entry.version, '3.1.9');
+  assert.equal(entry.resolved, 'https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz');
+  assert.equal(entry.integrity, 'sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==');
+});
