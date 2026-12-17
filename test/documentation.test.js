@@ -547,3 +547,18 @@ test('recognition diagnostics preserve PR capacity and private release boundarie
     assert.doesNotMatch(workflow, /id-token:\\s*write/);
   }
 });
+
+
+test('incremental REUSE annotations do not cover evidence or third-party directories', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const guide = source.get('contributing.html');
+  assert.match(guide, /Incremental REUSE classification/);
+  assert.match(guide, /not a legal provenance audit/);
+  const paths = [...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]);
+  assert.ok(paths.includes('packages/bridge/webcrypto.js'));
+  assert.ok(paths.includes('instrucao/AGENTS.md'));
+  for (const path of paths) {
+    assert.doesNotMatch(path, /[*?]|^(?:reviews|reference|test|tests)\//);
+    await readFile(resolve(root, path));
+  }
+});

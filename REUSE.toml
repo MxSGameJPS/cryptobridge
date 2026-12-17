@@ -21,3 +21,30 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Explicit first-party source and instructions; no evidence or vendor directories.
+[[annotations]]
+path = [
+  "doc/styles.css",
+  "instrucao/AGENTS.md",
+  "instrucao/mcp-setup.md",
+  "packages/bridge/index.js",
+  "packages/bridge/index.d.ts",
+  "packages/bridge/webcrypto.js",
+  "packages/bridge/webcrypto.d.ts",
+  "packages/providers/index.js",
+  "packages/providers/index.d.ts",
+  "packages/providers/node.js",
+  "packages/providers/node.d.ts",
+  "packages/migration/index.js",
+  "packages/migration/index.d.ts",
+  "packages/scanner/index.js",
+  "packages/scanner/index.d.ts",
+  "packages/policy/index.js",
+  "packages/policy/index.d.ts",
+  "packages/laboratory/index.js",
+  "packages/laboratory/index.d.ts"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
