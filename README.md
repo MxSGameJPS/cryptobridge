@@ -11,6 +11,7 @@
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
 ![Version](https://img.shields.io/badge/Version-0.1.0%20Research%20Preview-9A5800)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/projects/18199)
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
