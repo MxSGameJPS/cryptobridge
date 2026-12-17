@@ -1,0 +1,270 @@
+{
+  "scope": "Vercel CLI deployment file listing; provider-reported UIDs, not independently recalculated digests; not a component SBOM",
+  "capturedUTC": "2026-12-17",
+  "deployment": "dpl_C6xMjcjUxgYCYy48RkACHiCPncE2",
+  "url": "https://cryptobridge-efjx3fs1o-saulo-pavanellos-projects.vercel.app",
+  "officialHostname": "cryptobridge001.vercel.app",
+  "fileCount": 62,
+  "files": [
+    {
+      "path": "src/.vercel/output/config.json",
+      "providerUid": "673d6369f609dec40c9b3731b905baab5971d259"
+    },
+    {
+      "path": "src/.vercel/output/static/404.html",
+      "providerUid": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+    },
+    {
+      "path": "src/.vercel/output/static/404/index.html",
+      "providerUid": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/index.html",
+      "providerUid": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/__next._not-found.__PAGE__.txt",
+      "providerUid": "50363ce7d79755e9ebef9144c06c80a01c9af557"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/__next._tree.txt",
+      "providerUid": "aa60b20bee88b72eb2a2b64bc5853be2e8157306"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/index.txt",
+      "providerUid": "bd4bc7c3187fb18a5f4164f795f089b5a655ee65"
+    },
+    {
+      "path": "src/.vercel/output/static/__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "providerUid": "896bab7c7c80f96cbb95e04658b28b4452cdcd9c"
+    },
+    {
+      "path": "src/.vercel/output/static/__next._tree.txt",
+      "providerUid": "898a1277f34ef447f609e7dc785cc33ba4a3f1a5"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "providerUid": "3f4899d0f1d29d89df1ae015f694c8714284cfb0"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "providerUid": "eca43862eddcafe4c7383cafd7d55c11d8b3d088"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "providerUid": "6b1fd31808558df3c1c37960741a9854841a9944"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "providerUid": "26561b5dae795663e1bb6bda6de3079371a5ffa6"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2gcfsfb3zf0sp.js",
+      "providerUid": "d6ffa0a078bb226b14117bc9ae6b3be2db2fcef3"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "providerUid": "479d660bf4dc327ec47e795e42a42966bc45488f"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "providerUid": "674328b6d2e8062f2423c2a913ae4b052e2186d0"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/3u54-uet8h-cb.css",
+      "providerUid": "853c7753f00bf1414e68b66530a8ac1b6de089b9"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "providerUid": "289ff31e5d5a2f4cdbffd27415ff37676500988f"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/kQVyw437CZbKvS5YVMIoP/_buildManifest.js",
+      "providerUid": "e8cf7adcc68be2b4cb8913d46b913ab4a71668bc"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/kQVyw437CZbKvS5YVMIoP/_clientMiddlewareManifest.js",
+      "providerUid": "9ae8c9aa991e3f34f0594f8c728c7fcc9fbb6f3d"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/kQVyw437CZbKvS5YVMIoP/_ssgManifest.js",
+      "providerUid": "772462e222547db9430e61cb269a65482ec0ea6b"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/agents.html",
+      "providerUid": "e04e369a432e53e9e1fca21c619272575f7b2742"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/architecture.html",
+      "providerUid": "9259d4af117177599c22ea26a9fa27f501463abd"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/build-record.json",
+      "providerUid": "45ba93c2bde62c4ce35f7073c268f3994faafb9c"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/compatibility.html",
+      "providerUid": "364bdfff0ac7bb46714186f0f7f83fe3bbed7889"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/contributing.html",
+      "providerUid": "1978e75e74e67562ce42ea2131d2d05941b4a0d6"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/external-evaluations.html",
+      "providerUid": "ff493dece6c0d41b7c7fab4c4b5f30f3d75fca31"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/getting-started.html",
+      "providerUid": "a14c188f4e77d3cbb7a0f7ff7a9957861fceed46"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/index.html",
+      "providerUid": "9c6d0c8cf8d32263c4524ce289ab3125c9ab79ef"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/language.js",
+      "providerUid": "bc0801547ce435993722d2d9c73c6104d1d5a775"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/manifest.mjs",
+      "providerUid": "4178ffb2d276fe7a1306a19f0041b6fc0bcf7e5f"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/mcp-setup.html",
+      "providerUid": "08074e26e89abccb273784a5cbc1097bb0892f72"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/phase-1-readiness.html",
+      "providerUid": "7821df0bd5353849728c15556e1441a729e08ad5"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/portal.css",
+      "providerUid": "d8d4836c2618a203942f190b36170bb1142fb251"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/portal.mjs",
+      "providerUid": "1b020e7bb53a4dba82371be1590d405a97b2bcdc"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/research.html",
+      "providerUid": "89d28316aec4334c4d2ac4aea22641dffb175d7b"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/roadmap.html",
+      "providerUid": "2dc834d832a67aed5b6b237b137f8d1468145cfc"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/runtime.html",
+      "providerUid": "ad01c0b2e7eeaca1d207d3ed2e0714fce40169da"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/search-index.json",
+      "providerUid": "03d45c24fe70609c8c199cf3ff2f008d50d04d6e"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/search.mjs",
+      "providerUid": "c970f9338aad9e707f869982de00bc80d871ff92"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/security.html",
+      "providerUid": "21b5fe5066f55f047520de6decf6b7d6385da49a"
+    },
+    {
+      "path": "src/.vercel/output/static/error-page.css",
+      "providerUid": "890558565ce614bae90e787a19398e789e23fe8b"
+    },
+    {
+      "path": "src/.vercel/output/static/es/__next.$d$locale.__PAGE__.txt",
+      "providerUid": "6f99dcda78229b908cf32ef901a722f47ae7810e"
+    },
+    {
+      "path": "src/.vercel/output/static/es/__next._tree.txt",
+      "providerUid": "76eb27b0f9ce29d52ffe2d64967e199b1f09cbe3"
+    },
+    {
+      "path": "src/.vercel/output/static/es/index.html",
+      "providerUid": "704cea60c4bb12ffa8549814adf98a2e879ba049"
+    },
+    {
+      "path": "src/.vercel/output/static/es/index.txt",
+      "providerUid": "924391b75864dbb851d06970ba0ec65ae35e3102"
+    },
+    {
+      "path": "src/.vercel/output/static/examples/demo.mjs.txt",
+      "providerUid": "a9a38a54a4a683f45dd67cd6d762fb4ada0d3797"
+    },
+    {
+      "path": "src/.vercel/output/static/icon.svg",
+      "providerUid": "ce0b1decd0dad25e69047bb3e50575a4d67d3bdc"
+    },
+    {
+      "path": "src/.vercel/output/static/index.html",
+      "providerUid": "dd2c9a844bb0aa67ea450ef94c1117bfc7ee7444"
+    },
+    {
+      "path": "src/.vercel/output/static/index.txt",
+      "providerUid": "94157a43a75c6d9031b8f566a8e5576e31580463"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/bridge.mjs",
+      "providerUid": "8e219cfe4e4cd3a18ba378d60e7e7eb0256894ac"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/build-record.json",
+      "providerUid": "1cc1f5f37d0291798ecb830b5c1f703afa34c042"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/experiment.mjs",
+      "providerUid": "112e0f6f278f10a452fc0077a0d695212ca59efb"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/protocol.mjs",
+      "providerUid": "073ad86b1c3ad3982ab5844b4309eb44ff132144"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/worker.mjs",
+      "providerUid": "9250ca1dfa4a2ecace4929d1fc91962de78b16ea"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/__next.$d$locale.__PAGE__.txt",
+      "providerUid": "0353381ee1835eeae0947f72580dbbb8f485ef66"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/__next._tree.txt",
+      "providerUid": "7fc73a76752a4a08eb2e7183dbc639ef1ce4ec18"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/index.html",
+      "providerUid": "8697b2f40260a0cdbb8a6c4984cdfde69f7c0714"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/index.txt",
+      "providerUid": "cb22334855eb06677d98b3872a04b38c9196996b"
+    },
+    {
+      "path": "src/.vercel/output/static/robots.txt",
+      "providerUid": "20fbdab9cd9cedaabb4017e370f0c192ecdb8fb2"
+    },
+    {
+      "path": "src/.vercel/output/static/share-card.png",
+      "providerUid": "db4f9cb57c950b9b4d0991992544a515fdfc27b9"
+    },
+    {
+      "path": "src/.vercel/output/static/sitemap.xml",
+      "providerUid": "7aa1565dc1256f7d1dc70f2cec75cf837d5b40ba"
+    }
+  ],
+  "playgroundBuildRecord": {
+    "adapterBlob": "0d3cfa08c76877c622eeec73d64ef6aea32304de",
+    "adapterSha256": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479",
+    "workerSha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+    "workerBytes": 13875
+  },
+  "limitations": [
+    "No Git commit metadata returned for CLI prebuilt deployment",
+    "Full file bytes not recovered; connector truncated docs build record and config",
+    "No independent digest verification or complete dependency-to-chunk attribution",
+    "No production deployment or configuration change"
+  ]
+}

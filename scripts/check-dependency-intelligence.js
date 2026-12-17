@@ -71,6 +71,31 @@ export function evaluateBatch(batch, response) {
     });
   });
 }
+export function supplementalFindings(items) {
+  const results = [];
+  for (const entry of items) {
+    if (entry.package.ecosystem !== 'PyPI' || entry.package.name !== 'wcmatch') continue;
+    const match = /^(\d{1,6})\.(\d{1,6})(?:\.(\d{1,6}))?$/.exec(entry.version);
+    assert.ok(match, 'Unreviewed wcmatch version format');
+    const [major, minor, patch] = match.slice(1).map(part => Number(part ?? 0));
+    const affected = major < 12 || (major === 12 && minor === 0 && patch <= 4);
+    if (affected) {
+      results.push({...entry,id:'GHSA-5fhc-4v76-7q52',kind:'known-advisory',source:'https://github.com/facelessuser/wcmatch/security/advisories/GHSA-5fhc-4v76-7q52'});
+    } else {
+      assert.ok(major >= 13, 'Unreviewed wcmatch version between affected and fixed ranges');
+    }
+  }
+  return results;
+}
+export function mergeFindings(...groups) {
+  const byIdentity = new Map();
+  for (const finding of groups.flat()) {
+    const key = JSON.stringify([finding.package.ecosystem,finding.package.name,finding.version,finding.id]);
+    byIdentity.set(key,{...byIdentity.get(key),...finding});
+  }
+  return [...byIdentity.values()];
+}
+
 async function request(batch) {
   const response = await fetch('https://api.osv.dev/v1/querybatch',{
     method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({queries:batch}),redirect:'error',signal:AbortSignal.timeout(30000)
@@ -88,9 +113,10 @@ async function main() {
   const entries = [...lockfiles.flatMap(path=>npmEntries(JSON.parse(readFileSync(path,'utf8')),path)),...pythonEntries(readFileSync('.github/semgrep-requirements.txt','utf8'))];
   const items = queries(entries);
   assert.ok(items.length>0 && items.length<=2000);
-  const findings=[];
-  for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);findings.push(...evaluateBatch(batch,await request(batch)));}
-  const report={scope:'Eight active npm lockfiles and pinned Semgrep Python requirements',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
+  const osvFindings=[];
+  for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);osvFindings.push(...evaluateBatch(batch,await request(batch)));}
+  const findings=mergeFindings(osvFindings,supplementalFindings(items));
+  const report={scope:'Eight active npm lockfiles and pinned Semgrep Python requirements',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
   console.log(JSON.stringify(report,null,2));
   process.exitCode=findings.length?1:0;
 }

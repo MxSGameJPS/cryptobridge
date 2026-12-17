@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {lockfiles} from '../scripts/check-dependency-audit.js';
-import {npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage} from '../scripts/check-dependency-intelligence.js';
+import {npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings} from '../scripts/check-dependency-intelligence.js';
 const fixture={lockfileVersion:3,packages:{'':{},'node_modules/example':{version:'1.2.3',resolved:'https://registry.npmjs.org/example/-/example-1.2.3.tgz',integrity:'sha512-'+Buffer.alloc(64).toString('base64'),license:'MIT'}}};
 test('exact npm identities and license review',()=>{
   const values=npmEntries(fixture,'fixture');assert.equal(values[0].package.name,'example');assert.equal(values[0].licenseReview,false);
@@ -31,4 +31,18 @@ test('unreviewed dependency manifest paths fail closed',()=>{
   }
   assert.throws(()=>checkDependencyManifestCoverage(expected.filter(path=>path!=='website/package.json')),/scope changed/i);
   assert.throws(()=>checkDependencyManifestCoverage(expected.filter(path=>path!=='.github/semgrep-requirements.txt')),/scope changed/i);
+});
+
+test('supplemental upstream advisory blocks affected wcmatch even if OSV omits it',()=>{
+  const item=version=>({package:{ecosystem:'PyPI',name:'wcmatch'},version});
+  for(const version of ['8.5.2','11.2','12.0.4']){
+    const result=supplementalFindings([item(version)]);
+    assert.equal(result.length,1);
+    assert.equal(result[0].id,'GHSA-5fhc-4v76-7q52');
+    assert.equal(mergeFindings(result,result).length,1);
+  }
+  assert.deepEqual(supplementalFindings([item('13.0'),item('13.0.1')]),[]);
+  assert.throws(()=>supplementalFindings([item('12.0.5')]));
+  assert.throws(()=>supplementalFindings([item('13.0rc1')]));
+  assert.deepEqual(supplementalFindings([{package:{ecosystem:'npm',name:'wcmatch'},version:'8.5.2'}]),[]);
 });

@@ -1,7 +1,7 @@
 name: SCA policy preflight
 on:
   push:
-    branches: ['research/osps-level3-artifacts-sca-20261217']
+    branches: ['research/osps-level3-artifacts-sca-20261217', 'research/osps-level3-advisory-coverage-20261217']
   pull_request:
     branches: [main]
   workflow_dispatch:
