@@ -1,0 +1,30 @@
+name: Public VEX adoption verification
+on:
+  push:
+    branches: ['research/osps-level3-vex-adoption-20261217']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify immutable assessment and original document digests
+        run: node scripts/verify-vex-adoption.js
+      - name: Validate adopted documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker pull "$image"
+          for name in toolkit runtime; do
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/reviews/osps-public-0.1.0/adopted-vex:/data:ro" "$image" validate --input-file "/data/$name.vex.json" --input-version v1_6 --fail-on-errors
+          done
+          sha256sum reviews/osps-public-0.1.0/adopted-vex/*.vex.json
