@@ -8,6 +8,16 @@ import { lockfiles, validateLockfile, checkLockfileCoverage } from './check-depe
 const namePattern = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/;
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const safeLicenses = new Set(['Apache-2.0','MIT','ISC','BSD-2-Clause','BSD-3-Clause','0BSD']);
+const pythonLock = '.github/semgrep-requirements.txt';
+const dependencyManifest = /(?:^|\/)(?:[^/]*package(?:-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.ya?ml|bun\.lockb?|[^/]*(?:requirements|constraints)[^/]*\.txt|pyproject\.toml|setup\.py|setup\.cfg|Pipfile(?:\.lock)?|poetry\.lock|uv\.lock|Cargo\.(?:toml|lock)|go\.(?:mod|sum)|Gemfile(?:\.lock)?|composer\.(?:json|lock)|Dockerfile[^/]*|[^/]*\.csproj|packages\.lock\.json|pom\.xml|build\.gradle(?:\.kts)?|gradle\.lockfile)$/i;
+const historicalFixture = /^reviews\/claude-opus-fase1-(?:r3|r4|r5|r5-revalidacao)-evidence\/fixtures\/.+\/package\.json$/;
+export function checkDependencyManifestCoverage(paths) {
+  checkLockfileCoverage(paths);
+  const expected = new Set([...lockfiles, ...lockfiles.map(path => path.replace(/-lock\.json$/, '.json')), pythonLock]);
+  const actual = new Set(paths.filter(path => dependencyManifest.test(path) && !historicalFixture.test(path)));
+  assert.deepEqual([...actual].sort(), [...expected].sort(), 'Dependency manifest scope changed; review required');
+}
+
 export function npmEntries(lock, source) {
   validateLockfile(lock);
   return Object.entries(lock.packages).filter(([path]) => path).map(([path, entry]) => {
@@ -53,7 +63,7 @@ export function evaluateBatch(batch, response) {
     assert.ok(item && typeof item === 'object' && !Array.isArray(item));
     assert.ok(Object.keys(item).every(k=>['vulns','next_page_token'].includes(k)), 'Unknown OSV result');
     assert.ok(!item.next_page_token, 'Incomplete paginated OSV response');
-    const findings = item.vulns ?? [];
+    const findings = Object.hasOwn(item, 'vulns') ? item.vulns : [];
     assert.ok(Array.isArray(findings));
     return findings.map(v=>{
       assert.ok(v && typeof v.id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(v.id));
@@ -74,14 +84,13 @@ async function main() {
   const git = spawnSync('git',['ls-files','-z'],{encoding:'utf8',timeout:15000,maxBuffer:4*1024*1024});
   assert.equal(git.status,0);
   const paths = git.stdout.split('\0').filter(Boolean);
-  checkLockfileCoverage(paths);
-  assert.ok(paths.includes('.github/semgrep-requirements.txt'));
+  checkDependencyManifestCoverage(paths);
   const entries = [...lockfiles.flatMap(path=>npmEntries(JSON.parse(readFileSync(path,'utf8')),path)),...pythonEntries(readFileSync('.github/semgrep-requirements.txt','utf8'))];
   const items = queries(entries);
   assert.ok(items.length>0 && items.length<=2000);
   const findings=[];
   for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);findings.push(...evaluateBatch(batch,await request(batch)));}
-  const report={scope:'Eight active npm lockfiles and pinned Semgrep Python requirements',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review'],outcome:findings.length?'blocked':'clear'};
+  const report={scope:'Eight active npm lockfiles and pinned Semgrep Python requirements',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
   console.log(JSON.stringify(report,null,2));
   process.exitCode=findings.length?1:0;
 }

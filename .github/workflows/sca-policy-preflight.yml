@@ -1,0 +1,42 @@
+name: SCA policy preflight
+on:
+  push:
+    branches: ['research/osps-level3-artifacts-sca-20261217']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sca-policy:
+    name: SCA policy preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Test fail-closed dependency checks
+        run: node --test test/dependency-intelligence.test.js
+      - name: Evaluate vulnerability and malicious dependency intelligence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node scripts/check-dependency-intelligence.js | tee evidence/osv.json
+      - name: Verify npm advisory source
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node scripts/check-dependency-audit.js | tee evidence/npm-audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: sca-policy-preflight
+          path: evidence/
+          retention-days: 14

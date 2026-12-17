@@ -1,0 +1,98 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/cryptobridge-research@0.1.0",
+      "name": "cryptobridge-research",
+      "version": "0.1.0",
+      "purl": "pkg:npm/cryptobridge-research@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:assessment-status",
+        "value": "evidence refreshed against exact verified public archive; maintainer adoption pending"
+      },
+      {
+        "name": "cryptobridge:notice",
+        "value": "https://github.com/MxSGameJPS/CryptoBridge/issues/20"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "id": "SA-2026-12-15-01",
+      "source": {
+        "name": "CryptoBridge internal security analysis",
+        "url": "https://github.com/MxSGameJPS/CryptoBridge/blob/8b43f636bbb62d87e26b28c8bf6fdf09935290a3/doc/openssf-compliance.html"
+      },
+      "analysis": {
+        "state": "exploitable",
+        "detail": "Recorded availability finding in published Toolkit lockfile parsing; candidate mitigation is not a published correction."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/cryptobridge-research@0.1.0",
+          "versions": [
+            {
+              "version": "0.1.0",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CR-01",
+      "source": {
+        "name": "CryptoBridge internal security analysis",
+        "url": "https://github.com/MxSGameJPS/CryptoBridge/blob/8b43f636bbb62d87e26b28c8bf6fdf09935290a3/doc/openssf-compliance.html"
+      },
+      "analysis": {
+        "state": "exploitable",
+        "detail": "Recorded availability finding in published Toolkit inventory graph processing; candidate mitigation is not a published correction."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/cryptobridge-research@0.1.0",
+          "versions": [
+            {
+              "version": "0.1.0",
+              "status": "affected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CWE-367-23",
+      "source": {
+        "name": "CryptoBridge internal security analysis",
+        "url": "https://github.com/MxSGameJPS/CryptoBridge/blob/8b43f636bbb62d87e26b28c8bf6fdf09935290a3/doc/openssf-compliance.html"
+      },
+      "analysis": {
+        "state": "in_triage",
+        "detail": "Internal tracking identifier for the file-system race finding; concurrent writes may invalidate reports. Exact severity and version-specific disposition await maintainer review."
+      },
+      "affects": [
+        {
+          "ref": "pkg:npm/cryptobridge-research@0.1.0",
+          "versions": [
+            {
+              "version": "0.1.0",
+              "status": "unknown"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
