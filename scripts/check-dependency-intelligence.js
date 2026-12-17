@@ -135,7 +135,7 @@ async function main() {
   const osvFindings=[];
   for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);osvFindings.push(...evaluateBatch(batch,await request(batch)));}
   const findings=mergeFindings(osvFindings,supplementalFindings(items));
-  const report={scope:paths.includes(pythonLock)?'Eight active npm lockfiles and pinned Semgrep Python requirements':'Eight active npm lockfiles; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
+  const report={scope:paths.includes(pythonLock)?'Nine active npm lockfiles and pinned Semgrep Python requirements':'Nine active npm lockfiles; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
   console.log(JSON.stringify(report,null,2));
   process.exitCode=findings.length?1:0;
 }

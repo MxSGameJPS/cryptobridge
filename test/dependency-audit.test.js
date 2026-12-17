@@ -49,3 +49,9 @@ test('diagnostics classify failures without returning arbitrary stderr or creden
   assert.equal(auditDiagnostic({ stdout: 'sensitive' }, 'unverified'), 'invalid-output');
   assert.equal(auditDiagnostic({}, 'clear'), null);
 });
+
+test('fuzz lock is mandatory in the reviewed nine-lockfile scope', () => {
+  assert.equal(lockfiles.length, 9);
+  assert.ok(lockfiles.includes('reference/fuzz/package-lock.json'));
+  assert.throws(() => checkLockfileCoverage(lockfiles.filter(path => path !== 'reference/fuzz/package-lock.json')), /scope changed/);
+});

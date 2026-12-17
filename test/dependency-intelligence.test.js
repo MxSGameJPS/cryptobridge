@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {lockfiles} from '../scripts/check-dependency-audit.js';
 import {npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock} from '../scripts/check-dependency-intelligence.js';
@@ -58,4 +59,18 @@ test('manifest and lock root must agree on direct dependency declarations',()=>{
  assert.doesNotThrow(()=>checkManifestLock({dependencies:{example:'1.2.3'}},lock));
  assert.throws(()=>checkManifestLock({dependencies:{example:'1.2.4'}},lock));
  assert.throws(()=>checkManifestLock({optionalDependencies:{other:'1.0.0'},dependencies:{example:'1.2.3'}},lock));
+});
+
+test('isolated fuzz dependencies enter both manifest coverage and advisory queries', () => {
+  const paths = [...lockfiles, ...lockfiles.map(path => path.replace(/-lock\\.json$/, '.json'))];
+  assert.throws(() => checkDependencyManifestCoverage(paths.filter(path => path !== 'reference/fuzz/package.json')), /scope changed/);
+  assert.throws(() => checkDependencyManifestCoverage(paths.filter(path => path !== 'reference/fuzz/package-lock.json')), /scope changed/);
+  const manifest = JSON.parse(readFileSync(new URL('../reference/fuzz/package.json', import.meta.url), 'utf8'));
+  const lock = JSON.parse(readFileSync(new URL('../reference/fuzz/package-lock.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.private, true);
+  checkManifestLock(manifest, lock);
+  assert.deepEqual(queries(npmEntries(lock, 'reference/fuzz/package-lock.json')), [
+    {package:{ecosystem:'npm',name:'fast-check'},version:'4.11.0'},
+    {package:{ecosystem:'npm',name:'pure-rand'},version:'8.4.2'}
+  ]);
 });

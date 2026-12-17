@@ -9,6 +9,7 @@ export const lockfiles = [
   'reference/browser/package-lock.json', 'reference/browser-candidate/package-lock.json',
   'reference/pq/package-lock.json', 'reference/schema/package-lock.json',
   'reference/agents/sdk-package-lock.json', 'reference/agents/modern-sdk-package-lock.json',
+  'reference/fuzz/package-lock.json',
 ];
 const severities = ['info', 'low', 'moderate', 'high', 'critical'];
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
