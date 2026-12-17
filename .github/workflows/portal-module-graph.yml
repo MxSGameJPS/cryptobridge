@@ -1,0 +1,140 @@
+name: Portal module graph research
+on:
+  push:
+    branches: ['research/osps-level3-portal-module-graph-20261217']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node --test test/compare-portal-export.test.js
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'b80a3fa886b59b5fa1099aa42cafaa5a073c6807'
+          path: historical-source
+          persist-credentials: false
+      - name: Verify historical source and record toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(git -C historical-source rev-parse HEAD)" = 'b80a3fa886b59b5fa1099aa42cafaa5a073c6807'
+          test "$(git -C historical-source rev-parse HEAD:website/package-lock.json)" = cf7c580690d38ee7f3cfa3b02ba92bdab316e37a
+          { node --version; npm --version; uname -sm; git -C historical-source rev-parse HEAD; } | tee evidence/toolchain.txt
+      - name: Independently audit historical website lockfile
+        working-directory: historical-source/website
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm audit --package-lock-only --ignore-scripts --audit-level=low --json > ../../evidence/historical-npm-audit.json
+      - name: Generate candidate build-input SBOM without installing
+        working-directory: historical-source/website
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm sbom --package-lock-only --sbom-format=cyclonedx > ../../evidence/candidate-build-input.sbom.json
+      - name: Validate candidate input SBOM schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p 'JSON.parse(require("fs").readFileSync("evidence/candidate-build-input.sbom.json","utf8")).specVersion')"
+          case "$version" in 1.4|1.5|1.6) ;; *) exit 1 ;; esac
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker pull "$image"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/evidence:/data:ro" "$image" validate --input-file /data/candidate-build-input.sbom.json --input-version "v${version/./_}" --fail-on-errors
+      - name: Control only the observed historical Next build identifier
+        working-directory: historical-source/website
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const path='next.config.mjs';
+          const source=readFileSync(path,'utf8');
+          const before="  output: 'export',";
+          assert.equal(source.split(before).length,2);
+          assert.ok(!source.includes('generateBuildId'));
+          writeFileSync(path,source.replace(before,before+"\n  generateBuildId: async () => 'kQVyw437CZbKvS5YVMIoP',"));
+          JS
+          git diff -- next.config.mjs
+      - name: Build historical candidate locally without deployment
+        working-directory: historical-source/website
+        env:
+          CRYPTOBRIDGE_SITE_MODE: public-release
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts
+          git diff --exit-code -- package-lock.json
+          npm run build
+          node scripts/check-static-budget.mjs
+      - name: Record installed dependency inventory and candidate SBOM
+        working-directory: historical-source/website
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm sbom --sbom-format=cyclonedx > ../../evidence/installed-build-input.sbom.json
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          for(const name of ['candidate-build-input','installed-build-input']){
+            const raw=readFileSync('../../evidence/'+name+'.sbom.json','utf8');
+            const data=JSON.parse(raw);
+            console.log(JSON.stringify({name,format:data.bomFormat,version:data.specVersion,components:data.components.length}));
+            console.log('DOCUMENT_BEGIN '+name);
+            console.log(raw.trimEnd());
+            console.log('DOCUMENT_END '+name);
+          }
+          JS
+      - name: Validate installed build-input SBOM schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p 'JSON.parse(require("fs").readFileSync("evidence/installed-build-input.sbom.json","utf8")).specVersion')"
+          case "$version" in 1.4|1.5|1.6) ;; *) exit 1 ;; esac
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/evidence:/data:ro" "$image" validate --input-file /data/installed-build-input.sbom.json --input-version "v${version/./_}" --fail-on-errors
+      - name: Compare fresh export against captured public hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/compare-portal-export.js historical-source/website/out | tee evidence/portal-candidate-comparison.json
+      - name: Test conservative graph evidence extraction
+        run: node --test test/portal-module-graph.test.js
+      - name: Export native Turbopack analysis from the pinned Next installation
+        working-directory: historical-source/website
+        env:
+          CRYPTOBRIDGE_SITE_MODE: public-release
+          NEXT_TELEMETRY_DISABLED: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli=./node_modules/next/dist/bin/next
+          node "$cli" --version
+          node "$cli" analyze --help > "$RUNNER_TEMP/next-analyze-help.txt"
+          grep -q -- '--output' "$RUNNER_TEMP/next-analyze-help.txt"
+          grep -q -- '--snapshot' "$RUNNER_TEMP/next-analyze-help.txt"
+          node "$cli" analyze --output --snapshot cryptobridge-public
+          node "$cli" analyze export --help > "$RUNNER_TEMP/next-export-help.txt"
+          grep -q -- '--snapshot' "$RUNNER_TEMP/next-export-help.txt"
+          node "$cli" analyze export --snapshot cryptobridge-public > "$RUNNER_TEMP/portal-graph.jsonl"
+          test -s "$RUNNER_TEMP/portal-graph.jsonl"
+      - name: Summarize graph package references and unresolved identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/portal-module-graph.js "$RUNNER_TEMP/portal-graph.jsonl" | tee evidence/portal-module-graph-summary.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: historical-portal-provenance
+          path: evidence/
+          retention-days: 14
