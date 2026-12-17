@@ -1,21 +1,44 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { coverageEvidence } from '../packages/core/coverage-evidence.js';
+import { partitionScopes, validatePartition, compareEvidence } from './self-inventory-budget-research.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(root, 'packages/cli/index.js');
 
-export function escapeCoverage(report) {
+export function verifyBoundedLexicalRecovery(report, partitions) {
+  assert.equal(report.coverage.truncated,true);
+  assert.equal(report.findings.length,10000,'Unexpected global finding budget');
+  assert.ok(report.lexicalSkipped.length>0);
+  assert.ok(report.lexicalSkipped.every(row=>row.reason==='finding-limit'));
+  assert.deepEqual(report.skipped,[]);
+  assert.equal(report.coverage.timeLimitReached,false);
+  assert.equal(report.coverage.entryLimitReached,false);
+  assert.equal(report.coverage.enumerationLimitReached,false);
+  assert.equal(partitions.length,2);
+  for(const [i,scope] of ['non-review','review'].entries())validatePartition(partitions[i],scope);
+  for(const field of ['filesRead','filesParsed','sourceBytes','configurationFiles','unsupportedSources']){
+    assert.ok(Number.isSafeInteger(report.coverage[field]),field);
+    assert.equal(partitions.reduce((n,p)=>n+p.coverage[field],0),report.coverage[field],field);
+  }
+  const equivalent=compareEvidence(report,partitions);
+  for(const field of ['operationsEqual','semanticSkippedEqual','unsupportedFilesEqual','globalLexicalSubset'])assert.equal(equivalent[field],true,field);
+  assert.ok(equivalent.additionalLexicalOccurrences>0,'No recovered lexical evidence');
+  return equivalent;
+}
+
+export function escapeCoverage(report, partitions) {
   assert.equal(report.schemaVersion, '1.1');
   for (const field of ['operations', 'findings', 'skipped', 'semanticSkipped', 'lexicalSkipped', 'scopeExclusions', 'unsupportedFiles']) {
     assert.ok(Array.isArray(report[field]), field);
   }
   assert.ok(report.operations.length > 0, 'Self-inventory must retain detected operations');
   assert.ok(Array.isArray(report.inventory?.warnings), 'Missing inventory warnings collection');
-  assert.equal(report.coverage?.truncated, false);
+  if(partitions!==undefined)verifyBoundedLexicalRecovery(report,partitions);
+  else assert.equal(report.coverage?.truncated, false);
   assert.equal(coverageEvidence(report).analysisIncomplete, true);
   assert.ok(report.semanticSkipped.every(item => ['crypto-binding-escape', 'crypto-acquisition-unresolved'].includes(item?.reason) &&
     typeof item.file === 'string' && item.file.length > 0), 'Unexpected semantic coverage reason');
@@ -25,7 +48,8 @@ export function escapeCoverage(report) {
   // EN: Remove only the known escape markers from a temporary validation projection, never from the report.
   // ES: Quitar solo los marcadores conocidos en una proyección temporal de validación, nunca del informe.
   // PT: Remover apenas os marcadores conhecidos em uma projeção temporária de validação, nunca do relatório.
-  assert.equal(coverageEvidence({ ...report, semanticSkipped: [] }).analysisIncomplete, false,
+  const projection=partitions===undefined ? report : {...report,coverage:{...report.coverage,truncated:false},lexicalSkipped:[]};
+  assert.equal(coverageEvidence({ ...projection, semanticSkipped: [] }).analysisIncomplete, false,
     'Additional incomplete-coverage causes are not permitted');
   return paths;
 }
@@ -42,23 +66,40 @@ function invoke(args, output) {
   return result.stdout;
 }
 
-function validateReport(report) {
+function validateReport(report, partitions) {
   console.log(JSON.stringify({ semanticSkipped: report.semanticSkipped, skipped: report.skipped,
     lexicalSkipped: report.lexicalSkipped, inventoryWarnings: report.inventory?.warnings,
     truncated: report.coverage?.truncated, findingCount: report.findings.length, operationCount: report.operations.length, resolver: report.coverage?.resolver }));
-  return escapeCoverage(report);
+  return escapeCoverage(report, partitions);
 }
 
 function main(destination) {
   const reportPath = join(destination, 'cryptobridge-report.json');
   const report = JSON.parse(invoke(['scan', '.'], reportPath));
-  const paths = validateReport(report);
+  let partitions;
+  if(report.coverage.truncated){
+    partitions=partitionScopes(readdirSync(root)).map(scope=>{
+      const args=['scan','.',...scope.exclude.flatMap(path=>['--exclude',path])];
+      const partition=JSON.parse(invoke(args,join(destination,'cryptobridge-'+scope.name+'.json')));
+      assert.equal(partition.schemaVersion,report.schemaVersion);
+      assert.equal(partition.scannerBuild,report.scannerBuild);
+      assert.equal(partition.policySha256,report.policySha256);
+      assert.equal(partition.policyVersion,report.policyVersion);
+      assert.equal(partition.inventory?.incomplete!==true,true);
+      assert.deepEqual(partition.inventory?.warnings,[]);
+      assert.equal(coverageEvidence({...partition,semanticSkipped:[]}).analysisIncomplete,false);
+      return partition;
+    });
+    console.log(JSON.stringify({selfInventoryScopeRecovery:verifyBoundedLexicalRecovery(report,partitions),globalReportRemainsTruncated:true}));
+  }
+  const paths = validateReport(report,partitions);
   const bom = JSON.parse(invoke(['cbom', reportPath], join(destination, 'cryptobridge-cbom.json')));
   assert.equal(bom.properties.find(item => item.name === 'cryptobridge:coverage')?.value, 'incomplete or unknown');
   const xml = invoke(['cbom', reportPath, '--xml'], join(destination, 'cryptobridge-cbom.xml'));
   assert.ok(xml.includes('<property name="cryptobridge:coverage">incomplete or unknown</property>'));
   const plan = JSON.parse(invoke(['plan', '.'], join(destination, 'cryptobridge-plan.json')));
-  assert.deepEqual(validateReport(plan), paths);
+  assert.deepEqual(validateReport(plan,partitions), paths);
+  assert.deepEqual(plan.coverage.truncated,report.coverage.truncated);
   assert.equal(plan.worklist.analysisIncomplete, true);
   assert.equal(plan.worklist.review.state, 'investigation-required');
   assert.ok(plan.worklist.review.reasons.includes('analysis-incomplete'));

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { escapeCoverage } from '../scripts/self-inventory-gate.js';
+import { escapeCoverage, verifyBoundedLexicalRecovery } from '../scripts/self-inventory-gate.js';
 
 function fixture() {
   return {
@@ -30,4 +30,23 @@ test('self-inventory CI gate requires explicit escape-only incompleteness', () =
     { inventory: { warnings: ['unexpected inventory failure'] } },
     { operations: [] }
   ]) assert.throws(() => escapeCoverage({ ...report, ...change }));
+});
+
+test('bounded lexical recovery preserves the global incomplete report and rejects unrelated loss',()=>{
+  const original=fixture();
+  const findings=Array.from({length:10000},(_,i)=>({file:'packages/a.js',line:i+1}));
+  const coverage={truncated:true,timeLimitReached:false,entryLimitReached:false,enumerationLimitReached:false,filesRead:2,filesParsed:2,sourceBytes:20,configurationFiles:0,unsupportedSources:0};
+  const report={...original,coverage,findings,operations:[{file:'packages/bridge/webcrypto.js'}],lexicalSkipped:[{file:'reviews/a.js',reason:'finding-limit'}]};
+  const partCoverage={...coverage,truncated:false,filesRead:1,filesParsed:1,sourceBytes:10};
+  const nonReview={...report,coverage:partCoverage,lexicalSkipped:[]};
+  const review={...report,coverage:partCoverage,findings:[{file:'reviews/a.js',line:1}],operations:[],semanticSkipped:[],lexicalSkipped:[]};
+  const parts=[nonReview,review];
+  assert.equal(verifyBoundedLexicalRecovery(report,parts).additionalLexicalOccurrences,1);
+  assert.deepEqual(escapeCoverage(report,parts),['packages/bridge/webcrypto.js']);
+  assert.equal(report.coverage.truncated,true);
+  assert.equal(report.lexicalSkipped.length,1);
+  assert.throws(()=>escapeCoverage(report));
+  for(const change of [{coverage:{...coverage,timeLimitReached:true}},{skipped:['unknown.js']},{lexicalSkipped:[{reason:'time-limit'}]},{inventory:{warnings:['failure']}},{operations:[]}])assert.throws(()=>escapeCoverage({...report,...change},parts));
+  assert.throws(()=>escapeCoverage(report,[{...nonReview,operations:[{file:'packages/changed.js'}]},review]));
+  assert.throws(()=>escapeCoverage(report,[nonReview,{...review,coverage:{...partCoverage,truncated:true}}]));
 });
