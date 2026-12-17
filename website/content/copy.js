@@ -17,7 +17,7 @@ export const copy = {
     "heroText": "A modular, open-source research toolkit for JavaScript and Node.js. Built for teams investigating cryptographic agility, including the transition to post-quantum algorithms.",
     "primary": "Install from npm",
     "secondary": "Inspect the evidence",
-    "status": "v0.1.0 — Apache-2.0",
+    "status": "v0.1.1 — Apache-2.0",
     "consoleLabel": "CAPTURED TERMINAL OUTPUT",
     "consoleHint": "Real synthetic fixture · Node.js 22.16.0",
     "metrics": [
@@ -26,8 +26,8 @@ export const copy = {
         "published npm packages"
       ],
       [
-        "797",
-        "Node 24 tests · source CI #1649"
+        "841",
+        "Node 24 tests · source CI #1933"
       ],
       [
         "17.7 kB",
@@ -76,7 +76,7 @@ export const copy = {
     ],
     "demoKicker": "03 / REPRODUCE THE EXAMPLE",
     "demoTitle": "Examine a real scan.",
-    "demoIntro": "This is an interactive walkthrough of a real captured output from the exact approved Toolkit 0.1.0 archive. The browser does not execute or upload user code.",
+    "demoIntro": "This is an interactive walkthrough of a real captured output from the exact approved Toolkit 0.1.0 archive. Historical synthetic fixture only; use Toolkit 0.1.1 for new scans. The browser does not execute or upload user code.",
     "demoTabs": [
       "01 · Source",
       "02 · Discovery & policy",
@@ -114,15 +114,15 @@ export const copy = {
     "signatureNote": "Run this example locally after installing the Runtime. Ephemeral test keys; no key custody or protocol assurance is implied.",
     "evidenceKicker": "05 / VERIFY THE CLAIMS",
     "evidenceTitle": "What has been verified.",
-    "evidenceIntro": "The 0.1.0 release was prepared from source CI #1649, then independently of the working tree. Both public archives matched their authorized digests in maintainer-run Windows installations. The original CI matrix did not rerun on the transformed tarballs.",
+    "evidenceIntro": "Toolkit 0.1.1 was published on 17 December 2026 from source CI #1933. The maintainer verified the downloaded public tarball against both authorized hashes. Runtime remains at 0.1.0. The full source matrix was not repeated on the transformed public tarball.",
     "evidenceCards": [
       [
-        "Source CI #1649",
-        "17/17 jobs; 797 Node 24 tests, 794 Node 22 passes and three planned skips. Five environments reproduced private previews."
+        "Source CI #1933",
+        "17/17 jobs; 841 Node 24 tests, 838 Node 22 passes and three planned skips. Five environments reproduced private previews."
       ],
       [
-        "Public consumer verification",
-        "Windows · Node 24.18.0 · npm 11.17.0. Both packages installed, SHA-256/SHA-512 matched, positive and negative Ed25519 checks passed."
+        "Public registry verification",
+        "Maintainer-run Windows verification: exact SHA-256 and SHA-512 matched, both Toolkit tags resolve to 0.1.1, and Runtime integrity is unchanged. Public 0.1.1 installation testing is not recorded here."
       ],
       [
         "External AI evaluations",
@@ -225,7 +225,7 @@ export const copy = {
     "heroText": "Toolkit modular de pesquisa e código aberto para JavaScript e Node.js. Voltado a equipes que investigam agilidade criptográfica, incluindo a transição para algoritmos pós-quânticos.",
     "primary": "Instalar pelo NPM",
     "secondary": "Consultar evidências",
-    "status": "v0.1.0 — Apache-2.0",
+    "status": "v0.1.1 — Apache-2.0",
     "consoleLabel": "SAÍDA REAL CAPTURADA DO TERMINAL",
     "consoleHint": "Fixture sintética real · Node.js 22.16.0",
     "metrics": [
@@ -234,8 +234,8 @@ export const copy = {
         "pacotes publicados no NPM"
       ],
       [
-        "797",
-        "testes Node 24 · CI #1649 de origem"
+        "841",
+        "testes Node 24 · CI #1933 de origem"
       ],
       [
         "17,7 kB",
@@ -284,7 +284,7 @@ export const copy = {
     ],
     "demoKicker": "03 / REPRODUZA O EXEMPLO",
     "demoTitle": "Examine um scan real.",
-    "demoIntro": "Esta é uma demonstração interativa de uma saída real capturada com o artefato exato aprovado do Toolkit 0.1.0. O navegador não executa nem envia código do visitante.",
+    "demoIntro": "Esta é uma demonstração interativa de uma saída real capturada com o artefato exato aprovado do Toolkit 0.1.0. Fixture sintética histórica; use Toolkit 0.1.1 para novas análises. O navegador não executa nem envia código do visitante.",
     "demoTabs": [
       "01 · Código-fonte",
       "02 · Discovery e política",
@@ -322,15 +322,15 @@ export const copy = {
     "signatureNote": "Execute localmente após instalar o Runtime. Chaves de teste efêmeras; não implica custódia de chaves nem garantia de protocolo.",
     "evidenceKicker": "05 / VERIFIQUE AS AFIRMAÇÕES",
     "evidenceTitle": "O que foi verificado.",
-    "evidenceIntro": "A versão 0.1.0 foi preparada a partir do CI #1649 de origem, separadamente da árvore de trabalho. Os dois artefatos públicos conferiram com os digests autorizados nas instalações Windows executadas pelo mantenedor. A matriz de origem não foi repetida nos novos tarballs.",
+    "evidenceIntro": "O Toolkit 0.1.1 foi publicado em 17 de dezembro de 2026 a partir do CI #1933 de origem. O mantenedor verificou o tarball público baixado contra os dois hashes autorizados. O Runtime permanece em 0.1.0. A matriz completa de origem não foi repetida no tarball público transformado.",
     "evidenceCards": [
       [
-        "CI #1649 de origem",
-        "17/17 jobs; 797 testes Node 24, 794 aprovados Node 22 e três skips previstos. Cinco ambientes reproduziram os previews privados."
+        "CI #1933 de origem",
+        "17/17 jobs; 841 testes Node 24, 838 aprovados Node 22 e três skips previstos. Cinco ambientes reproduziram os previews privados."
       ],
       [
-        "Verificação pública de instalação",
-        "Windows · Node 24.18.0 · NPM 11.17.0. Ambos instalados, SHA-256/SHA-512 conferidos, testes Ed25519 positivos e negativos aprovados."
+        "Verificação do registro público",
+        "Verificação Windows pelo mantenedor: SHA-256 e SHA-512 exatos, ambas as tags do Toolkit em 0.1.1 e integridade do Runtime preservada. Não há aqui registro de teste de instalação pública da versão 0.1.1."
       ],
       [
         "Avaliações externas por IA",
@@ -433,7 +433,7 @@ export const copy = {
     "heroText": "Toolkit modular de investigación y código abierto para JavaScript y Node.js. Dirigido a equipos que investigan la agilidad criptográfica, incluida la transición a algoritmos poscuánticos.",
     "primary": "Instalar desde npm",
     "secondary": "Consultar evidencias",
-    "status": "v0.1.0 — Apache-2.0",
+    "status": "v0.1.1 — Apache-2.0",
     "consoleLabel": "SALIDA REAL CAPTURADA",
     "consoleHint": "Fixture sintética real · Node.js 22.16.0",
     "metrics": [
@@ -442,8 +442,8 @@ export const copy = {
         "paquetes publicados en npm"
       ],
       [
-        "797",
-        "pruebas Node 24 · CI #1649 de origen"
+        "841",
+        "pruebas Node 24 · CI #1933 de origen"
       ],
       [
         "17,7 kB",
@@ -492,7 +492,7 @@ export const copy = {
     ],
     "demoKicker": "03 / REPRODUCE EL EJEMPLO",
     "demoTitle": "Examina un escaneo real.",
-    "demoIntro": "Este recorrido interactivo muestra una salida real capturada con el artefacto exacto aprobado del Toolkit 0.1.0. El navegador no ejecuta ni envía código del visitante.",
+    "demoIntro": "Este recorrido interactivo muestra una salida real capturada con el artefacto exacto aprobado del Toolkit 0.1.0. Fixture sintética histórica; usa Toolkit 0.1.1 para nuevos análisis. El navegador no ejecuta ni envía código del visitante.",
     "demoTabs": [
       "01 · Código fuente",
       "02 · Discovery y política",
@@ -530,15 +530,15 @@ export const copy = {
     "signatureNote": "Ejecuta localmente tras instalar Runtime. Claves de prueba efímeras; no implica custodia de claves ni garantía de protocolo.",
     "evidenceKicker": "05 / VERIFICA LAS AFIRMACIONES",
     "evidenceTitle": "Qué se ha verificado.",
-    "evidenceIntro": "La versión 0.1.0 se preparó a partir del CI #1649 de origen, por separado del árbol de trabajo. Ambos artefactos públicos coincidieron con los digests autorizados en instalaciones Windows del mantenedor. La matriz de origen no se repitió en los nuevos tarballs.",
+    "evidenceIntro": "Toolkit 0.1.1 se publicó el 17 de diciembre de 2026 desde el CI #1933 de origen. El mantenedor verificó el tarball público descargado frente a ambos hashes autorizados. Runtime permanece en 0.1.0. La matriz completa de origen no se repitió sobre el tarball público transformado.",
     "evidenceCards": [
       [
-        "CI #1649 de origen",
-        "17/17 trabajos; 797 pruebas Node 24, 794 aprobadas Node 22 y tres omisiones previstas. Cinco entornos reprodujeron previews privados."
+        "CI #1933 de origen",
+        "17/17 trabajos; 841 pruebas Node 24, 838 aprobadas Node 22 y tres omisiones previstas. Cinco entornos reprodujeron previews privados."
       ],
       [
-        "Verificación pública de instalación",
-        "Windows · Node 24.18.0 · npm 11.17.0. Ambos instalados, SHA-256/SHA-512 coincidentes, pruebas Ed25519 positivas y negativas superadas."
+        "Verificación del registro público",
+        "Verificación Windows por el mantenedor: SHA-256 y SHA-512 exactos, ambas etiquetas de Toolkit en 0.1.1 e integridad de Runtime intacta. Aquí no consta una prueba de instalación pública de 0.1.1."
       ],
       [
         "Evaluaciones externas por IA",
