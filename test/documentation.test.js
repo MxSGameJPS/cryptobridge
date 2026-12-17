@@ -455,7 +455,7 @@ test('private release preparation preserves closure evidence and revised release
   assert.equal(release.phase2Authorized, false);
   assert.ok(release.approvedOrder.indexOf('registry-verification') < release.approvedOrder.indexOf('trilingual-vercel-launch-page'));
   assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
-  assert.ok(release.packages.every(item => item.version === manifest.version && item.registryAvailability === 'unverified'));
+  assert.ok(release.packages.every(item => item.version === '0.1.0' && item.registryAvailability === 'unverified'));
   assert.equal(manifest.private, true);
   assert.equal(manifest.publishConfig, undefined);
   assert.match(manifest.description, /Experimental/);
@@ -481,7 +481,7 @@ test('initial npm release evidence separates public artifacts from private CI pr
   assert.ok(guide.includes(release.consumerRecord));
   assert.deepEqual(release.packages.map(item => item.name), [manifest.name, 'cryptobridge-runtime-research']);
   for (const item of release.packages) {
-    assert.equal(item.version, manifest.version);
+    assert.equal(item.version, '0.1.0');
     assert.equal(item.distTags.latest, item.version);
     assert.equal(item.distTags['research-preview'], item.version);
     assert.match(item.sha256, /^[a-f0-9]{64}$/);
@@ -498,4 +498,52 @@ test('initial npm release evidence separates public artifacts from private CI pr
   assert.deepEqual(release.packages[1].dependencies, {});
   assert.equal(release.toolkitCli.probeSuites, false);
   assert.equal(release.toolkitCli.suiteStates, 'unknown');
+});
+
+
+test('single-maintainer disclosure distinguishes review from independent approval', async () => {
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  const contributing = source.get('contributing.html');
+  assert.match(readme, /sole human maintainer/);
+  assert.match(readme, /not independent human approval/);
+  assert.ok(readme.includes('doc/contributing.html#single-maintainer-review'));
+  assert.ok(contributing.includes('id="single-maintainer-review"'));
+  assert.ok(contributing.includes('OSPS-QA-07.01'));
+  assert.match(contributing, /maturity level 3/);
+  assert.match(contributing, /Existing branch protections and mandatory automated checks remain in effect/);
+});
+
+test('contribution guidance records the two-PR limit and protected integration order', async () => {
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const guide = source.get('contributing.html');
+  assert.match(agents, /at most two open pull requests in this repository, including drafts/);
+  assert.match(agents, /verify the resulting main CI/);
+  assert.match(agents, /Do not create duplicate PRs, bypass failing checks/);
+  assert.ok(guide.includes('id="pull-request-capacity"'));
+  assert.match(guide, /at most two open pull requests, including drafts/);
+});
+
+test('archival branch cleanup preserves exact tips and does not claim integration', async () => {
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const guide = source.get('contributing.html');
+  for (const text of [agents, guide]) {
+    assert.match(text, /verified local backup/);
+    assert.match(text, /exact-tip lease/);
+    assert.match(text, /retained.*archive/);
+    assert.match(text, /unresolved review branch/);
+  }
+  assert.match(guide, /Archiving is not integration/);
+});
+
+
+test('recognition diagnostics preserve PR capacity and private release boundaries', async () => {
+  const guide = source.get('contributing.html');
+  assert.ok(guide.includes('id="supply-chain-recognition"'));
+  assert.match(guide, /Automatic Dependabot version-update proposals are deferred/);
+  assert.match(guide, /do not disable security alerts or security-update settings/);
+  for (const name of ['scorecard.yml', 'recognition-diagnostics.yml']) {
+    const workflow = await readFile(resolve(root, '.github', 'workflows', name), 'utf8');
+    assert.match(workflow, /publish_results: false/);
+    assert.doesNotMatch(workflow, /id-token:\\s*write/);
+  }
 });

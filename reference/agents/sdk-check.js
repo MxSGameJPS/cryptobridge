@@ -17,6 +17,7 @@ const { Client } = await import(pathToFileURL(join(sdkRoot, 'dist/esm/client/ind
 const { StdioClientTransport } = await import(pathToFileURL(join(sdkRoot, 'dist/esm/client/stdio.js')).href);
 const root = await mkdtemp(join(tmpdir(), 'cb-sdk-reference-'));
 const entry = fileURLToPath(new URL('../../packages/agents/stdio.js', import.meta.url));
+const toolkit = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
 const report = { schemaVersion: '1.1', scannerVersion: '0.1.0', scannerBuild: 'a'.repeat(64),
   policyVersion: '0.6.1', policyBaseVersion: '0.6.1', policySha256: null, findings: [],
   operations: [{ file: 'reference-private-source.js', line: 1, column: 1, library: 'node:crypto',
@@ -42,7 +43,7 @@ try {
   await client.connect(transport);
   check('initialize', () => {
     assert.equal(client.getServerVersion().name, 'cryptobridge-local');
-    assert.equal(client.getServerVersion().version, '0.1.0');
+    assert.equal(client.getServerVersion().version, toolkit.version);
     assert.equal(client.getServerCapabilities().tools.listChanged, false);
   });
   const listed = await client.listTools();

@@ -1,0 +1,3 @@
+# Replaces the Semgrep defaults, which would silently skip test/ and tests/.
+node_modules/
+.git/

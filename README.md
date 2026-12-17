@@ -10,11 +10,19 @@
 ![MCP](https://img.shields.io/badge/MCP-local-555555)
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
-![Version](https://img.shields.io/badge/Version-0.1.0%20Research%20Preview-9A5800)
+![Published version](https://img.shields.io/badge/Published-0.1.0%20Research%20Preview-9A5800)
+![Toolkit candidate](https://img.shields.io/badge/Toolkit-0.1.1%20private%20candidate-555555)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/projects/18199)
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
 Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
+
+The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has known availability issues; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
+
+**Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
+
+**Review governance:** Saulo Pavanello is currently the sole human maintainer. Maintainer review, automated tests and AI-assisted evaluations are not independent human approval. See [current review limitations](doc/contributing.html#single-maintainer-review).
 
 ## Install from npm
 
@@ -75,6 +83,7 @@ The independent Node Runtime has zero external npm dependencies. The Toolkit use
 | [Security](doc/security.html) | Threat model and disclosure |
 | [Research](doc/research.html) | Standards and evidence |
 | [External evaluations](doc/external-evaluations.html) | AI review chronology and human review preparation |
+| [OpenSSF analysis](doc/openssf-compliance.html) | Static and dynamic analysis, triage and limitations |
 | [Phase 1 readiness](doc/phase-1-readiness.html) | Acceptance evidence and limitations |
 | [Roadmap](doc/roadmap.html) | Development and release gates |
 | [Contributing](doc/contributing.html) | Reproducibility and contribution practices |
@@ -107,4 +116,4 @@ Software engineering student · Cryptographic agility research and development
 
 [GitHub](https://github.com/MxSGameJPS)
 
-International portal: `https://cryptobridge001.vercel.app` (public launch authorized; hosted release validation pending). The protected review evidence and release gate are documented in [Contributing](doc/contributing.html#public-portal-release).
+Public portal launch evidence: [Contributing](doc/contributing.html#public-portal-launch-evidence).

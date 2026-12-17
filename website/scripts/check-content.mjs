@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { copy } from '../content/copy.js';
-import { release, capture, fixture } from '../content/evidence.js';
+import { release, capture, fixture, recognition } from '../content/evidence.js';
 
 assert.deepEqual(Object.keys(copy), ['en', 'pt-br', 'es']);
 function shape(value) {
@@ -35,3 +35,9 @@ assert.equal(hosted.total, hosted.passed + hosted.failed);
 assert.ok(hosted.results.every(item => Number.isSafeInteger(item.bytes) && item.bytes > 0));
 assert.equal(hosted.results.find(item => item.path === '/playground/worker.mjs').bytes, 13875);
 console.log('Static hosting configuration, manual deployment gate and historical evidence consistency: PASS');
+
+assert.deepEqual(recognition, { label: 'OpenSSF Baseline 2', url: 'https://www.bestpractices.dev/en/projects/18199', date: '2026-12-17' });
+for (const t of Object.values(copy)) {
+  assert.ok(t.recognitionAction.trim());
+  assert.ok(t.recognitionNote.includes('Baseline 2') && t.recognitionNote.includes('Baseline 3'));
+}
