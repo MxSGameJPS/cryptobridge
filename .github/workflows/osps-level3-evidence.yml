@@ -76,9 +76,55 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 8388608 'https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz' --output evidence/typescript-5.8.3.tgz
           node scripts/public-release-sbom-vex.js evidence
+      - name: Validate generated documents with pinned CycloneDX CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker pull "$image"
+          for file in toolkit.public.sbom.json runtime.public.sbom.json toolkit.public.vex.json runtime.public.vex.json; do
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/evidence:/data:ro" "$image" validate --input-file "/data/$file" --input-version v1_6 --fail-on-errors
+            printf 'DOCUMENT_BEGIN %s\n' "$file"
+            cat "evidence/$file"
+            printf 'DOCUMENT_END %s\n' "$file"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: level3-public-sbom-vex
           path: evidence/*.json
+          retention-days: 14
+  python-resolution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Resolve compatible wheel metadata without installing target packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          export PIP_CONFIG_FILE=/dev/null
+          python3 -m venv "$RUNNER_TEMP/resolver"
+          pip="$RUNNER_TEMP/resolver/bin/pip"
+          "$pip" --version
+          if "$pip" --isolated install --dry-run --ignore-installed --only-binary=:all: --no-input --no-cache-dir --index-url https://pypi.org/simple --report evidence/current-semgrep.json 'semgrep==1.189.0' 'mcp>=1.30,<2' 'wcmatch>=13' > evidence/current-semgrep.log 2>&1; then
+            printf '%s\n' resolved > evidence/current-semgrep.status
+          else
+            printf '%s\n' unresolved > evidence/current-semgrep.status
+          fi
+          if "$pip" --isolated install --dry-run --ignore-installed --only-binary=:all: --no-input --no-cache-dir --index-url https://pypi.org/simple --report evidence/alternate-semgrep.json 'semgrep>=1.189.0,<2' 'mcp>=1.30,<2' 'wcmatch>=13' > evidence/alternate-semgrep.log 2>&1; then
+            printf '%s\n' resolved > evidence/alternate-semgrep.status
+          else
+            printf '%s\n' unresolved > evidence/alternate-semgrep.status
+          fi
+          cat evidence/*.status
+          test -f evidence/current-semgrep.json || test -f evidence/alternate-semgrep.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: level3-python-resolution
+          path: evidence/
           retention-days: 14
