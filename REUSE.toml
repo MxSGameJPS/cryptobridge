@@ -48,3 +48,40 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Explicit first-party migration, policy, laboratory, reporting and core modules.
+[[annotations]]
+path = [
+  "packages/core/coverage-evidence.js",
+  "packages/core/jose-evidence.js",
+  "packages/core/jwe-evidence.js",
+  "packages/core/parameter-evidence.js",
+  "packages/core/read-source.js",
+  "packages/core/scanner-build.js",
+  "packages/laboratory/benchmark.d.ts",
+  "packages/laboratory/benchmark.js",
+  "packages/migration/decision.d.ts",
+  "packages/migration/decision.js",
+  "packages/migration/evidence.d.ts",
+  "packages/migration/evidence.js",
+  "packages/migration/review.d.ts",
+  "packages/migration/review.js",
+  "packages/migration/snapshot.d.ts",
+  "packages/migration/snapshot.js",
+  "packages/migration/summary.d.ts",
+  "packages/migration/summary.js",
+  "packages/policy/custom.d.ts",
+  "packages/policy/custom.js",
+  "packages/policy/parameters.js",
+  "packages/reports/cbom-xml.d.ts",
+  "packages/reports/cbom-xml.js",
+  "packages/reports/cbom.d.ts",
+  "packages/reports/cbom.js",
+  "packages/reports/diff.d.ts",
+  "packages/reports/diff.js",
+  "packages/reports/types.d.ts",
+  "packages/reports/xml-text.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

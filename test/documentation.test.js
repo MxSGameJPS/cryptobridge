@@ -557,6 +557,10 @@ test('incremental REUSE annotations do not cover evidence or third-party directo
   const paths = [...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]);
   assert.ok(paths.includes('packages/bridge/webcrypto.js'));
   assert.ok(paths.includes('instrucao/AGENTS.md'));
+  assert.ok(paths.includes('packages/core/read-source.js'));
+  assert.ok(paths.includes('packages/reports/cbom-xml.js'));
+  assert.ok(paths.includes('packages/migration/decision.js'));
+  assert.equal(new Set(paths).size, paths.length, 'duplicate annotation path');
   for (const path of paths) {
     assert.doesNotMatch(path, /[*?]|^(?:reviews|reference|test|tests)\//);
     await readFile(resolve(root, path));
