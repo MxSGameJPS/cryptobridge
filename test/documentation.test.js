@@ -687,3 +687,10 @@ test('typed consumer uses verified local archives and offline installation', asy
   assert.match(script, /assert\.equal\(entry\.integrity, integrity\)/);
   assert.match(script, /typed-consumer-integrity\.json/);
 });
+
+test('CodeQL write permissions are limited to the analysis job', async () => {
+  const codeql = await readFile(resolve(root, '.github', 'workflows', 'codeql.yml'), 'utf8');
+  assert.match(codeql, /\npermissions:\n  contents: read\n\njobs:/);
+  assert.match(codeql, /\n    permissions:\n      contents: read\n      security-events: write\n      actions: read\n/);
+  assert.equal((codeql.match(/security-events: write/g) ?? []).length, 1);
+});
