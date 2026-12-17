@@ -11,12 +11,17 @@
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
 ![Version](https://img.shields.io/badge/Version-0.1.0%20Research%20Preview-9A5800)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/projects/18199)
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
 Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
 See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html).
+
+**Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
+
+**Review governance:** Saulo Pavanello is currently the sole human maintainer. Maintainer review, automated tests and AI-assisted evaluations are not independent human approval. See [current review limitations](doc/contributing.html#single-maintainer-review).
 
 ## Install from npm
 
@@ -109,4 +114,4 @@ Software engineering student · Cryptographic agility research and development
 
 [GitHub](https://github.com/MxSGameJPS)
 
-International portal: `https://cryptobridge001.vercel.app` (public launch authorized; hosted release validation pending). The protected review evidence and release gate are documented in [Contributing](doc/contributing.html#public-portal-release).
+Public portal launch evidence: [Contributing](doc/contributing.html#public-portal-launch-evidence).
