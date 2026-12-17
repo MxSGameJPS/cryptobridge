@@ -386,3 +386,56 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Additional project-maintained configuration and documentation.
+[[annotations]]
+path = [
+  ".github/workflows/ci.yml",
+  ".github/workflows/semgrep.yml",
+  ".github/workflows/webkit-research.yml",
+  ".github/workflows/webkitgtk-research.yml",
+  ".github/workflows/website.yml",
+  ".semgrep.yml",
+  ".semgrepignore",
+  "ai-validation/phase-1-review.md",
+  "doc/external-evaluations.html",
+  "doc/research.html",
+  "policies/example.json",
+  "policies/parameter-example.json",
+  "website/.gitignore",
+  "website/package.json",
+  "website/vercel.json",
+  "website/vercel.public.json"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Explicit project reference harnesses and manifests; external vectors and generated locks excluded.
+[[annotations]]
+path = [
+  "reference/agents/failed-worker.js",
+  "reference/agents/modern-sdk-check.js",
+  "reference/agents/modern-sdk-lock.js",
+  "reference/agents/modern-sdk-package.json",
+  "reference/agents/oversized-worker.js",
+  "reference/agents/sdk-check.js",
+  "reference/agents/sdk-lock.js",
+  "reference/agents/sdk-package.json",
+  "reference/agents/stalled-worker.js",
+  "reference/browser-candidate/package.json",
+  "reference/browser/checks.js",
+  "reference/browser/generation-parameters.js",
+  "reference/browser/generation.js",
+  "reference/browser/identity.js",
+  "reference/browser/outcomes.js",
+  "reference/browser/package.json",
+  "reference/browser/patched-gate.js",
+  "reference/browser/research-summary.js",
+  "reference/browser/webkitgtk.Dockerfile",
+  "reference/pq/package.json",
+  "reference/schema/package.json"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

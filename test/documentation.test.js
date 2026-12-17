@@ -561,8 +561,33 @@ test('incremental REUSE annotations do not cover evidence or third-party directo
   assert.ok(paths.includes('packages/reports/cbom-xml.js'));
   assert.ok(paths.includes('packages/migration/decision.js'));
   assert.equal(new Set(paths).size, paths.length, 'duplicate annotation path');
+  const reviewedReferencePaths = new Set([
+    'reference/agents/failed-worker.js',
+    'reference/agents/modern-sdk-check.js',
+    'reference/agents/modern-sdk-lock.js',
+    'reference/agents/modern-sdk-package.json',
+    'reference/agents/oversized-worker.js',
+    'reference/agents/sdk-check.js',
+    'reference/agents/sdk-lock.js',
+    'reference/agents/sdk-package.json',
+    'reference/agents/stalled-worker.js',
+    'reference/browser-candidate/package.json',
+    'reference/browser/checks.js',
+    'reference/browser/generation-parameters.js',
+    'reference/browser/generation.js',
+    'reference/browser/identity.js',
+    'reference/browser/outcomes.js',
+    'reference/browser/package.json',
+    'reference/browser/patched-gate.js',
+    'reference/browser/research-summary.js',
+    'reference/browser/webkitgtk.Dockerfile',
+    'reference/pq/package.json',
+    'reference/schema/package.json'
+  ]);
+  for (const path of reviewedReferencePaths) assert.ok(paths.includes(path), 'Missing reviewed reference annotation: ' + path);
   for (const path of paths) {
-    assert.doesNotMatch(path, /[*?]|^(?:reviews|reference)\/|^(?:test|tests)\/fixtures\/|^website\/evidence\//);
+    assert.doesNotMatch(path, /[*?]|^reviews\/|^(?:test|tests)\/fixtures\/|^website\/evidence\//);
+    if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
     if (/^(?:test|tests)\//.test(path)) assert.match(path, /\.test\.js$/);
     await readFile(resolve(root, path));
   }
