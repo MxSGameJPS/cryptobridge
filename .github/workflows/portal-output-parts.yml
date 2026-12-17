@@ -109,7 +109,7 @@ jobs:
           node scripts/compare-portal-export.js historical-source/website/out | tee evidence/portal-candidate-comparison.json
       - name: Test conservative graph evidence extraction
         run: node --test test/portal-module-graph.test.js
-      - name: Export native Turbopack analysis from the pinned Next installation
+      - name: Capture graph during the actual historical production build
         working-directory: historical-source/website
         env:
           CRYPTOBRIDGE_SITE_MODE: public-release
@@ -118,15 +118,46 @@ jobs:
         run: |
           set -euo pipefail
           cli=./node_modules/next/dist/bin/next
-          node "$cli" --version
-          node "$cli" analyze --help > "$RUNNER_TEMP/next-analyze-help.txt"
-          grep -q -- '--output' "$RUNNER_TEMP/next-analyze-help.txt"
-          grep -q -- '--snapshot' "$RUNNER_TEMP/next-analyze-help.txt"
-          node "$cli" analyze --output --snapshot cryptobridge-public
-          node "$cli" analyze export --help > "$RUNNER_TEMP/next-export-help.txt"
-          grep -q -- '--snapshot' "$RUNNER_TEMP/next-export-help.txt"
-          node "$cli" analyze export --snapshot cryptobridge-public > "$RUNNER_TEMP/portal-graph.jsonl"
+          node "$cli" build --help > "$RUNNER_TEMP/next-build-help.txt"
+          grep -q -- '--analyze' "$RUNNER_TEMP/next-build-help.txt"
+          rm -rf .next out
+          node scripts/build-playground.mjs
+          node scripts/build-docs.mjs
+          node --import ./scripts/private-build.mjs "$cli" build --analyze
+          node scripts/build-landing-csp.mjs
+          node scripts/check-static-budget.mjs
+          node "$cli" analyze export > "$RUNNER_TEMP/portal-graph.jsonl"
           test -s "$RUNNER_TEMP/portal-graph.jsonl"
+      - name: Record bounded graph output path diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const data=readFileSync(process.env.RUNNER_TEMP+'/portal-graph.jsonl');
+          assert.ok(data.length<=32*1024*1024);
+          const filenames=new Set();
+          for(const line of data.toString('utf8').split(/\r?\n/)){
+            if(!line.trim())continue;
+            const row=JSON.parse(line);
+            if(row.type==='output'&&typeof row.filename==='string'&&row.filename.includes('static/chunks/')){
+              const name=row.filename;
+              const tail=name.match(/(?:^|\/)static\/chunks\/[A-Za-z0-9_.-]+\.(?:js|css)$/)?.[0];
+              if(!tail)continue;
+              const prefix=name.slice(0,name.length-tail.length);
+              const safePrefix=/^(?:\.?\/?(?:_next|\.next|\[output\]|\[project\])?\/?)*$/.test(prefix)?prefix:'[unrecognized-prefix]';
+              filenames.add(safePrefix+tail);
+            }
+          }
+          assert.ok(filenames.size<=256);
+          console.log(JSON.stringify({staticOutputPaths:[...filenames].sort()}));
+          JS
+      - name: Verify the analyzer-enabled build still matches every public asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/compare-portal-export.js historical-source/website/out | tee evidence/portal-analyzed-build-comparison.json
       - name: Summarize graph package references and unresolved identities
         shell: bash
         run: |

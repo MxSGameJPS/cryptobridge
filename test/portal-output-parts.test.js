@@ -20,3 +20,10 @@ test('parts preserve unknown vendor versions, and exclude server and zero-byte p
  assert.deepEqual(r.outputs[0].parts,[{kind:'vendored',name:'react',version:null,parent:'next',parentVersion:'16.5.1',records:1}]);
  assert.deepEqual(r.coverageLabels,['partial']);
 });
+
+test('unmatched static graph paths are recorded without guessing a correspondence',()=>{
+  const data=[{type:'output',filename:'[output]/static/chunks/other.js',coverage:'exact'},{type:'output',filename:'/private/static/chunks/other.js',coverage:'exact'}];
+  const r=correlate(data.map(JSON.stringify).join('\n'),[{path,outcome:'uid-matched',sha256:'a',bytes:10}],[],[]);
+  assert.equal(r.matchedOutputs,0);
+  assert.deepEqual(r.unmappedStaticPaths,['[output]/static/chunks/other.js']);
+});

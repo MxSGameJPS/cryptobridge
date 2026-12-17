@@ -14,7 +14,7 @@ export function publicPath(name){
 export function correlate(text,records,installed,vendors){
   const expected=records.filter(row=>row.outcome==='uid-matched'&&row.path.startsWith(prefix+'_next/static/chunks/')&&/\.(?:js|css)$/.test(row.path));
   const assets=new Map(expected.map(row=>[row.path,{path:row.path,sha256:row.sha256,bytes:row.bytes,outputRecords:0,coverage:[],parts:new Map()}]));
-  const coverage=new Set(),ignoredOutputs=new Set();
+  const coverage=new Set(),ignoredOutputs=new Set(),unmappedStaticPaths=new Set();
   let lines=0,partRows=0;
   for(const line of text.split(/\r?\n/)){
     if(!line.trim())continue;
@@ -25,6 +25,7 @@ export function correlate(text,records,installed,vendors){
     if(!asset){
       if(row.type==='output'&&typeof row.filename==='string'){
         const name=row.filename;
+        if(name.includes('static/chunks/')&&/^[A-Za-z0-9_./\[\]-]{1,256}$/.test(name)&&!name.startsWith('/')&&!name.split('/').some(x=>x==='..'))unmappedStaticPaths.add(name);
         ignoredOutputs.add(name.startsWith('server/')||name.startsWith('.next/server/')?'server-path':name.includes('static/chunks/')?'different-static-path':'other-path');
       }
       continue;
@@ -54,7 +55,7 @@ export function correlate(text,records,installed,vendors){
     }
   }
   const outputs=[...assets.values()].map(row=>({...row,coverage:[...new Set(row.coverage)].sort(),parts:[...row.parts.values()]}));
-  return {expected:expected.length,matchedOutputs:outputs.filter(a=>a.outputRecords>0).length,withNonzeroParts:outputs.filter(a=>a.parts.length>0).length,partRows,coverageLabels:[...coverage].sort(),ignoredOutputCategories:[...ignoredOutputs].sort(),outputs,scope:'Analyzer output and nonzero part references joined to exact reproduced public filenames. Analyzer coverage labels preserved without interpreting them as completeness. No attribution by basename; unknown versions and unmapped assets stay unresolved.'};
+  return {expected:expected.length,matchedOutputs:outputs.filter(a=>a.outputRecords>0).length,withNonzeroParts:outputs.filter(a=>a.parts.length>0).length,partRows,coverageLabels:[...coverage].sort(),ignoredOutputCategories:[...ignoredOutputs].sort(),unmappedStaticPaths:[...unmappedStaticPaths].sort(),outputs,scope:'Analyzer output and nonzero part references joined to exact reproduced public filenames. Analyzer coverage labels preserved without interpreting them as completeness. No attribution by basename; unknown versions and unmapped assets stay unresolved.'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  const graph=resolve(process.argv[2]);assert.ok(lstatSync(graph).size<=32*1024*1024);
