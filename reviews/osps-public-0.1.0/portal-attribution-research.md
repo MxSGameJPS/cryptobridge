@@ -1,0 +1,7 @@
+# Portal bundle attribution research — 2026-12-17
+
+The previous reproduction matched all 61 public output paths; the two preserved CycloneDX input inventories are not sufficient to claim shipped component attribution. This experiment repeats the exact match before making a separate research-only configuration change enabling productionBrowserSourceMaps. See https://nextjs.org/docs/pages/api-reference/config/next-config-js/productionBrowserSourceMaps.
+
+The verifier accepts JavaScript chunk correspondence only by exact SHA-256 and byte length or removal of a single terminal source-map comment (with or without its preceding newline). No content normalization beyond that boundary. It parses regular and indexed source maps with bounded sizes, records source paths and map hashes, identifies unique installed npm versions, and flags vendored Next components separately without inferring their versions. Unmatched chunks fail the job. Generated/project paths, vendor metadata, CSS and other assets need separate review. Source maps themselves are not deployed, uploaded, or printed. Only research reports in evidence/ are uploaded.
+
+The current CI #1831 was pending with no jobs available at observation. Existing SCA conflict remains: Semgrep 1.189.0 still published as latest stable, with upstream mcp==1.29.0 and wcmatch~=8.3 constraints. No forced upgrade or change to enforcement. No production deployment, package publication, protection change or Phase 2. AI-assisted research.
