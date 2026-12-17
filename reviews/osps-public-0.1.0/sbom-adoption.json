@@ -1,0 +1,45 @@
+{
+  "status": "adopted",
+  "date": "2026-12-17",
+  "maintainer": "Saulo Pavanello",
+  "authorization": "Autorizo expressamente a adoção e disponibilização oficial dos SBOMs do Toolkit e Runtime 0.1.0, associando-os às distribuições npm existentes, preservando os hashes e as limitações comprovadas. Não autorizo nova publicação npm, adoção definitiva do SBOM preliminar do portal, merge sem revisão, alteração de proteções ou início da Fase 2.",
+  "verifiedRevision": "4e0688477d84e8cd269ec2b9c1eba44217d131fe",
+  "verificationRun": 49969060532,
+  "documents": [
+    {
+      "name": "Toolkit",
+      "package": "cryptobridge-research",
+      "file": "toolkit.public.sbom.json",
+      "archiveSha256": "10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380",
+      "documentSha256": "1f98318bf9e024faa14c4f403a59b307c0cfacbc756b68359755d3f8f5585e41",
+      "blob": "fc646fd3c2ede21528964af63cfac70e54c10a54",
+      "dependencies": [
+        "pkg:npm/typescript@5.8.3"
+      ],
+      "version": "0.1.0",
+      "registry": "https://www.npmjs.com/package/cryptobridge-research/v/0.1.0",
+      "archive": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.0.tgz",
+      "document": "https://github.com/MxSGameJPS/CryptoBridge/blob/4e0688477d84e8cd269ec2b9c1eba44217d131fe/reviews/osps-public-0.1.0/toolkit.public.sbom.json"
+    },
+    {
+      "name": "Runtime",
+      "package": "cryptobridge-runtime-research",
+      "file": "runtime.public.sbom.json",
+      "archiveSha256": "7ac2740e7147ff411b0ec57b04e0d225ace2c8ce13cb6827a7842e08849db0ee",
+      "documentSha256": "11fe67461193b5e2a878e032ef4f9cb070468ff4fbc2c64cad47a43798a0a6e9",
+      "blob": "d551c2e0e2f76dda5a6ede728cee07cc1fc4e0c8",
+      "dependencies": [],
+      "version": "0.1.0",
+      "registry": "https://www.npmjs.com/package/cryptobridge-runtime-research/v/0.1.0",
+      "archive": "https://registry.npmjs.org/cryptobridge-runtime-research/-/cryptobridge-runtime-research-0.1.0.tgz",
+      "document": "https://github.com/MxSGameJPS/CryptoBridge/blob/4e0688477d84e8cd269ec2b9c1eba44217d131fe/reviews/osps-public-0.1.0/runtime.public.sbom.json"
+    }
+  ],
+  "scope": "Exact public npm archives and verified declared npm dependencies; excludes host, build tools, native providers and compiled portal assets.",
+  "limitations": [
+    "Retrospective SBOMs, not build-time provenance or independent audit",
+    "No new signature of SBOM documents; original archive and document hashes remain unchanged",
+    "No adoption of portal draft, no general vulnerability-free or compliance claim",
+    "No modification of previously published npm artifacts or metadata"
+  ]
+}

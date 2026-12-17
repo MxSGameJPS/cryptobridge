@@ -14,3 +14,7 @@ SCA follow-up: the new staged preflight checks known npm/PyPI identities and rej
 Upstream constraints: [Semgrep 1.189.0](https://pypi.org/project/semgrep/1.189.0/) and [upstream dependency declarations](https://github.com/semgrep/semgrep/blob/develop/cli/pyproject.toml) identify mcp==1.29.0 and wcmatch~=8.3; [wcmatch follow-up advisory](https://github.com/facelessuser/wcmatch/security/advisories/GHSA-5fhc-4v76-7q52) warrants review in addition to previously returned advisories. No compatible replacement has been established. No dependency installation or waiver is introduced here.
 
 Prepared with ChatGPT assistance. Not an independent audit or DCO declaration.
+
+## Subsequent official adoption — 2026-12-17
+
+Historical statements above describe the original research checkpoint. The maintainer subsequently adopted the VEX in [notice #20](https://github.com/MxSGameJPS/CryptoBridge/issues/20#issuecomment-7794263303) and the original npm SBOMs in [SBOM-ADOPTION.md](SBOM-ADOPTION.md). The portal draft remains unadopted.

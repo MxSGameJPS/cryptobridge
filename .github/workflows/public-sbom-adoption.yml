@@ -1,0 +1,42 @@
+name: Public SBOM adoption verification
+on:
+  push:
+    branches: ['research/osps-level3-public-output-parts-20261217']
+    paths:
+      - 'reviews/osps-public-0.1.0/sbom-adoption.json'
+      - 'reviews/osps-public-0.1.0/*.public.sbom.json'
+      - 'scripts/verify-sbom-adoption.js'
+      - '.github/workflows/public-sbom-adoption.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify unchanged SBOM bytes and distribution mapping
+        run: node scripts/verify-sbom-adoption.js
+      - name: Retrieve exact published archives without installing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/public-sbom"
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.0.tgz' --output "$RUNNER_TEMP/public-sbom/cryptobridge-research-0.1.0.tgz"
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-runtime-research/-/cryptobridge-runtime-research-0.1.0.tgz' --output "$RUNNER_TEMP/public-sbom/cryptobridge-runtime-research-0.1.0.tgz"
+          node scripts/verify-sbom-adoption.js "$RUNNER_TEMP/public-sbom"
+      - name: Validate original CycloneDX documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker pull "$image"
+          for file in toolkit.public.sbom.json runtime.public.sbom.json; do
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/reviews/osps-public-0.1.0:/data:ro" "$image" validate --input-file "/data/$file" --input-version v1_6 --fail-on-errors
+          done
