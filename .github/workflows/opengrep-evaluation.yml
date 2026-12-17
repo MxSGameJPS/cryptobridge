@@ -44,5 +44,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          command -v unshare
-          unshare --user --map-root-user --net -- node scripts/evaluate-opengrep.mjs "$RUNNER_TEMP/opengrep-evaluation/opengrep_linux_x86"
+          uid="$(id -u)"
+          gid="$(id -g)"
+          test "$uid" -ne 0
+          node_bin="$(command -v node)"
+          original_net="$(readlink /proc/self/ns/net)"
+          sudo -n unshare --net -- setpriv --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs -- \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/opengrep-evaluation" LANG=C.UTF-8 \
+            /bin/bash -euc '
+              test "$(id -u)" = "$1"
+              test "$(id -u)" -ne 0
+              test "$(readlink /proc/self/ns/net)" != "$2"
+              test "$(cat /proc/self/status | grep "^CapEff:" | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
+              exec "$3" "$4" "$5"
+            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/evaluate-opengrep.mjs" "$RUNNER_TEMP/opengrep-evaluation/opengrep_linux_x86"
