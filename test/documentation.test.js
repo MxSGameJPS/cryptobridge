@@ -522,3 +522,15 @@ test('contribution guidance records the two-PR limit and protected integration o
   assert.ok(guide.includes('id="pull-request-capacity"'));
   assert.match(guide, /at most two open pull requests, including drafts/);
 });
+
+test('archival branch cleanup preserves exact tips and does not claim integration', async () => {
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const guide = source.get('contributing.html');
+  for (const text of [agents, guide]) {
+    assert.match(text, /verified local backup/);
+    assert.match(text, /exact-tip lease/);
+    assert.match(text, /retained.*archive/);
+    assert.match(text, /unresolved review branch/);
+  }
+  assert.match(guide, /Archiving is not integration/);
+});
