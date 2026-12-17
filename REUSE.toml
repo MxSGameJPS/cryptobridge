@@ -442,3 +442,28 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Project-owned reference tests, synthetic fixtures and provenance tooling; no external evidence reclassification.
+[[annotations]]
+path = [
+  "reference/browser/fixed-width-ed25519.json",
+  "reference/validation-inputs.json",
+  "scripts/bun-nextauth-reference.js",
+  "scripts/review-provenance-inventory.js",
+  "test/browser-generation-parameters.test.js",
+  "test/browser-native-generation.test.js",
+  "test/browser-patched-gate.test.js",
+  "test/browser-reference-fixtures.test.js",
+  "test/browser-reference-identity.test.js",
+  "test/browser-reference-outcomes.test.js",
+  "test/browser-research-summary.test.js",
+  "test/fixtures/runtime-types.mts.txt",
+  "test/fixtures/webcrypto-types.mts.txt",
+  "test/review-provenance-inventory.test.js",
+  "tests/mcp-modern-reference-lock.test.js",
+  "tests/mcp-reference-lock.test.js",
+  "website/content/evidence.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

@@ -586,13 +586,18 @@ test('incremental REUSE annotations do not cover evidence or third-party directo
     'reference/fuzz/package.json',
     'reference/fuzz/properties.js',
     'reference/pq/package.json',
-    'reference/schema/package.json'
+    'reference/schema/package.json',
+    'reference/browser/fixed-width-ed25519.json',
+    'reference/validation-inputs.json'
   ]);
   for (const path of reviewedReferencePaths) assert.ok(paths.includes(path), 'Missing reviewed reference annotation: ' + path);
+  const reviewedTypeFixtures = new Set(['test/fixtures/runtime-types.mts.txt', 'test/fixtures/webcrypto-types.mts.txt']);
+  for (const path of reviewedTypeFixtures) assert.ok(paths.includes(path));
   for (const path of paths) {
-    assert.doesNotMatch(path, /[*?]|^reviews\/|^(?:test|tests)\/fixtures\/|^website\/evidence\//);
+    assert.doesNotMatch(path, /[*?]|^reviews\/|^website\/evidence\//);
     if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
-    if (/^(?:test|tests)\//.test(path)) assert.match(path, /\.test\.js$/);
+    if (/^(?:test|tests)\/fixtures\//.test(path)) assert.ok(reviewedTypeFixtures.has(path), 'Unreviewed test fixture: ' + path);
+    else if (/^(?:test|tests)\//.test(path)) assert.match(path, /\.test\.js$/);
     await readFile(resolve(root, path));
   }
 });
