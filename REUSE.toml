@@ -3,7 +3,21 @@
 version = 1
 
 [[annotations]]
-path = ["index.js", "index.d.ts", "package.json", "doc/contributing.html"]
+path = [
+  ".gitattributes",
+  ".gitignore",
+  "CONTRIBUTING.md",
+  "NOTICE",
+  "PROJECT.md",
+  "README.md",
+  "SECURITY.md",
+  "THREAT_MODEL.md",
+  "index.js",
+  "index.d.ts",
+  "package.json",
+  "package-lock.json",
+  "doc/contributing.html"
+]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
