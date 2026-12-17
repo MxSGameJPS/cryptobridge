@@ -48,7 +48,7 @@ try {
   const findings = (name, contents, exit) => {
     mkdirSync(join(dir, name));
     for (const ext of ['js', 'ts']) writeFileSync(join(dir, name, 'fixture.' + ext), contents + '\n');
-    const result = run(['scan', '--config', config, '--metrics=off', '--json', '--error', '--strict', join(dir, name)]);
+    const result = run(['scan', '--config', config, '--no-git-ignore', '--no-rewrite-rule-ids', '--json', '--error', '--strict', join(dir, name)]);
     assert.equal(result.status, exit, 'Unexpected scan status: ' + result.stderr.slice(0, 1500));
     const report = JSON.parse(result.stdout);
     assert.ok(Array.isArray(report.errors) && report.errors.length === 0, 'Scanner reported errors');
