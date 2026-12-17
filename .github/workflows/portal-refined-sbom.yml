@@ -1,0 +1,32 @@
+name: Portal refined SBOM verification
+on:
+  push:
+    branches: ['research/osps-level3-public-output-parts-20261217']
+    paths:
+      - 'reviews/osps-public-0.1.0/portal.public.refined.draft.sbom.json'
+      - 'reviews/osps-public-0.1.0/portal-vendor-source-verified.json'
+      - 'scripts/verify-portal-refined-sbom.js'
+      - '.github/workflows/portal-refined-sbom.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify evidence-bound changes to draft only
+        run: node scripts/verify-portal-refined-sbom.js
+      - name: Validate refined draft with pinned CycloneDX CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker pull "$image"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/reviews/osps-public-0.1.0:/data:ro" "$image" validate --input-file /data/portal.public.refined.draft.sbom.json --input-version v1_6 --fail-on-errors

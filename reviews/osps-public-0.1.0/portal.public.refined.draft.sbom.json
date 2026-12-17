@@ -1,0 +1,1409 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 2,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "portal:public-deployment-2026-12-15",
+      "name": "CryptoBridge public portal",
+      "version": "deployment-2026-12-15"
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:status",
+        "value": "research-draft-not-adopted"
+      },
+      {
+        "name": "cryptobridge:deployment",
+        "value": "dpl_C6xMjcjUxgYCYy48RkACHiCPncE2"
+      },
+      {
+        "name": "cryptobridge:graph-sha256",
+        "value": "51a3132c71eb82e62c1cbe8f22b63706c9cf510efca264cc31177187d3a553a2"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "61 verified public files and observed positive-sized graph part identities; unresolved identities and coverage gaps remain"
+      },
+      {
+        "name": "cryptobridge:coverage",
+        "value": "incomplete"
+      },
+      {
+        "name": "cryptobridge:limitations",
+        "value": "Not exhaustive; Process version is a declared upstream input, not a direct original npm byte match; project/generated/unresolved parts remain and no dependency edges inferred."
+      },
+      {
+        "name": "cryptobridge:source-evidence-run",
+        "value": "49975930275"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:404.html",
+      "name": "404.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "1825"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:404/index.html",
+      "name": "404/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "1825"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_not-found/index.html",
+      "name": "_not-found/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "1825"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_not-found/__next._not-found.__PAGE__.txt",
+      "name": "_not-found/__next._not-found.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "14c928e17b19abd7e380b8c08887b640b9b2f2f146317dd461b083dc2c1a740f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "3751"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_not-found/__next._tree.txt",
+      "name": "_not-found/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e39f4400da78d1918b75f63e26fa820ea3e72e65ba6bc680e2ee4afd0838bfe9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "164"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_not-found/index.txt",
+      "name": "_not-found/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a002a6d487fcd81eb8b3d3509c6f38d196504c1ac7dd4984c26af4f86e8a86a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "4267"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "name": "__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "798e9777e34e4ded91080d0e0ddac3aab00c6e61fd11497a3c96a0f2655d41f8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "38390"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:__next._tree.txt",
+      "name": "__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a87f6407783dd5d00c8e52a9b7465c16792925a6b1eac85f99b1eb9809484448"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "271"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/0cz1d0mv5g_q7.js",
+      "name": "_next/static/chunks/0cz1d0mv5g_q7.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "112594"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "not_a_chunk"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/0rv3z29efv-iz.js",
+      "name": "_next/static/chunks/0rv3z29efv-iz.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e3bccbf1f87771f9f01becdb8ed6d8b5b876eaf83768ae15d150665a252b246"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "229533"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/0uyl-6artxdov.js",
+      "name": "_next/static/chunks/0uyl-6artxdov.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d30f2e262e40e8a2fc439a5dbd94f50ca6b58eb91a3ef12069a9b36083eaa64f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "16905"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/12zzghlqdi8c5.js",
+      "name": "_next/static/chunks/12zzghlqdi8c5.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "13756"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/2gcfsfb3zf0sp.js",
+      "name": "_next/static/chunks/2gcfsfb3zf0sp.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7475c14280785042a775b644f2b45fc63e6d5c65841a3e65a5484ae0092fc026"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "10394"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "18"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/2q7zyzh0_d1wm.css",
+      "name": "_next/static/chunks/2q7zyzh0_d1wm.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ddf163d52bf8934ff0553ac6940ed6cf7f93867ff771315e0483c41bda0d35a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "903"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/2x7jesw69k26x.js",
+      "name": "_next/static/chunks/2x7jesw69k26x.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c446d5c056db45bc6ee0a7787731549b9798e6e50dbbfc7de4a7980c8b5d4121"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "188498"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/3u54-uet8h-cb.css",
+      "name": "_next/static/chunks/3u54-uet8h-cb.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "69a31f940a1251b4350a9048275adabd0b0a938643dfb2cc4c6814b7f0ad6c3e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "16774"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "exact"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "name": "_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "10548"
+        },
+        {
+          "name": "cryptobridge:analyzer-coverage",
+          "value": "not_a_chunk"
+        },
+        {
+          "name": "cryptobridge:unresolved-or-project-parts",
+          "value": "16"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/kQVyw437CZbKvS5YVMIoP/_buildManifest.js",
+      "name": "_next/static/kQVyw437CZbKvS5YVMIoP/_buildManifest.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "219"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/kQVyw437CZbKvS5YVMIoP/_clientMiddlewareManifest.js",
+      "name": "_next/static/kQVyw437CZbKvS5YVMIoP/_clientMiddlewareManifest.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "96"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:_next/static/kQVyw437CZbKvS5YVMIoP/_ssgManifest.js",
+      "name": "_next/static/kQVyw437CZbKvS5YVMIoP/_ssgManifest.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f68d4130b8c93ac5b741b77082e93fc357c10d41cfbf6895267140937561707"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "96"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/agents.html",
+      "name": "docs/agents.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bc314551b3b7cbd24eb09b78e2d5582e1f4fcc9b178a97f87c14b1478c8f7632"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "11075"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/architecture.html",
+      "name": "docs/architecture.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93ad3649f8f095a222fcf67c3632ec09a5034894cb3a9607b1320d548f51bc89"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "22481"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/build-record.json",
+      "name": "docs/build-record.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7b9a58c01104d901e4b4cd9e4f8f832e43c73345b8b538db54cd7ba8579b4083"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "2022"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/compatibility.html",
+      "name": "docs/compatibility.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4609e9d40c3175bc278855d80d0dae7b35a68453b9bb7a9b3eb434650d739443"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "17529"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/contributing.html",
+      "name": "docs/contributing.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1928a66c1be5923051bbfdf989a7efad1d6dfc48b3047a6182b04a20b568afc7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "24223"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/external-evaluations.html",
+      "name": "docs/external-evaluations.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fe7f8157806199b3b72c283eca8c666787b3375c31e69b62ef0974578458800f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "44556"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/getting-started.html",
+      "name": "docs/getting-started.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "046bcfe848e17acb0ca2d241d862eb842c874c53089d7a9ffb3b6a8d209a8a5c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "46162"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/index.html",
+      "name": "docs/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d9f9b022852809fed5909bb1da919ab3b0cc551da5b68724bafed63109e8743d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "23644"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/language.js",
+      "name": "docs/language.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9a40decbf3b40d6f5ac0f7a2611aaf0744215be087c53746b10f2e9038c6ba2e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "11332"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/manifest.mjs",
+      "name": "docs/manifest.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2e00a4fe249c62903941c704442247cc4ab0099cd3441099f9d178638ab055b8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "4140"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/mcp-setup.html",
+      "name": "docs/mcp-setup.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f00ab78d0bc0ce4605b2014dd3b6bbc624055debf66f8f1278dbd7cc641094df"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "13183"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/phase-1-readiness.html",
+      "name": "docs/phase-1-readiness.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d0d3bdcab6c43f1467a106f3da39eb77cd4cdd083123a809663220b0a1b50314"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "40263"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/portal.css",
+      "name": "docs/portal.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3424ee3b16c67d97598d7199915ffaaef5c4d0d7c6117443356544233b3775bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "8214"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/portal.mjs",
+      "name": "docs/portal.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "350b762b0f7760ccafd52d712b6aad7c1402acd285f2864ad3a29c99e9c6c94e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "4689"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/research.html",
+      "name": "docs/research.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1188059d5928c9d7612b79c48e369b0f1ae6d1a1bc87e0b1ef164944e496c230"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "67314"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/roadmap.html",
+      "name": "docs/roadmap.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "68656c934725c92268f1beff504d9e02f9e3687dfa1a3dcf0b2e95cfd931159f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "24943"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/runtime.html",
+      "name": "docs/runtime.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6fdf13b87e6bf71ec2a1102e14f89304fe7a13cf02473b98e459d2ea26fda342"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "13203"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/search-index.json",
+      "name": "docs/search-index.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e98f3cf2946a03d62a6ffb622f9a36791d5682d6850183c959323c2bf538ea46"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "291774"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/search.mjs",
+      "name": "docs/search.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "979f9cbd7a7534eb9e3f0985bd5c102b68b8f594365234ccd3b3de588d284279"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "1174"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:docs/security.html",
+      "name": "docs/security.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ad79a9fe2cb220c24b6893fa6b02f550a76692f94c7d755013b50cce3b0350c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "44901"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:error-page.css",
+      "name": "error-page.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ca58a3cd09c17ca21b8db869506f2647b7b0b0d5ff75d9d9678cb2fab9ee4b3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "1014"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:es/__next.$d$locale.__PAGE__.txt",
+      "name": "es/__next.$d$locale.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1438fdceb25cf0f9bdd393963fbdcf2eeaf3a66224f7509f292ac03e185c25d9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "38984"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:es/__next._tree.txt",
+      "name": "es/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bbd81559a0139469d1a821ce37db4d261e925466c05eb64b101f187f99522cdf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "305"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:es/index.html",
+      "name": "es/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cd8dd5afab873a945fb84a539769c2f316bcc8f37b76574945878a6115384ab4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "70157"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:es/index.txt",
+      "name": "es/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d38ba1d31dd3775a9ac1d45a7c8231d33a3dd076271eac36e7682fc5cf1c7980"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "39617"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:examples/demo.mjs.txt",
+      "name": "examples/demo.mjs.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "91303f9541b5ef1272d5bf118d4cdd63309a523821b85045dd0a6f51aeb16991"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "183"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:icon.svg",
+      "name": "icon.svg",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55fc5c33d7793df9beca8564c428b6e33e54ffc01cafdade97e52971b1360da0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "303"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:index.html",
+      "name": "index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1bb31016d4858ece6b070d0b71423035b7b26c50702053c95009a3f473e1f33a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "69109"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:index.txt",
+      "name": "index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1d957dae34f9b49deac0b6c0b7033c6dd9b2bf4f7cc23c14d2b5d4cd953d6136"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "39016"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:playground/bridge.mjs",
+      "name": "playground/bridge.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "8016"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:playground/build-record.json",
+      "name": "playground/build-record.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4966ba6aa78942d93bec3fdfdc584f7ad1d9bb12aa400ee955f16c704eafa029"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "261"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:playground/experiment.mjs",
+      "name": "playground/experiment.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1d6593769a439350f770d4193cbaf86b042f08a53adcedda56e888551e827232"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "2621"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:playground/protocol.mjs",
+      "name": "playground/protocol.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8554af737a3c9824932e354919a9accfa0ba5baeac66e568fe4cac5f4d2ae14f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "2863"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:playground/worker.mjs",
+      "name": "playground/worker.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "13875"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pt-br/__next.$d$locale.__PAGE__.txt",
+      "name": "pt-br/__next.$d$locale.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "859ea2317c698e348f6fc302be995a16928509fa7ec36d0617698eb89ccb358a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "38852"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pt-br/__next._tree.txt",
+      "name": "pt-br/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "045afedb442e06e8f4407a11ca0e6681cb366aa849b305c6e44fae6415eb52a2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "308"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pt-br/index.html",
+      "name": "pt-br/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55989d07991fbf64aa07e24eee22137896c9b45c772a9404af910e2720646440"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "69955"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:pt-br/index.txt",
+      "name": "pt-br/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f365b8d1bcfa14a42fff69e1f80403e8fe1a23b3ac60ce5d9b06c6f74c71768d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "39478"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:robots.txt",
+      "name": "robots.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07ead160ec72ab0d38889a54a8ea8e8acb66052ef4b379465a9fb2281f343fee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "79"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:share-card.png",
+      "name": "share-card.png",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "24492"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:sitemap.xml",
+      "name": "sitemap.xml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ce6b6bc997845217d0fcc1ada76057df76fea138c032ff8ed963a3092caa34c7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cryptobridge:bytes",
+          "value": "1348"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:installed-package:::@swc/helpers:0.5.24",
+      "name": "@swc/helpers",
+      "version": "0.5.24",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "installed-package"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "observed-metadata"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0uyl-6artxdov.js"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/2x7jesw69k26x.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:installed-package:::next:16.5.1",
+      "name": "next",
+      "version": "16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "installed-package"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "observed-metadata"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0cz1d0mv5g_q7.js"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0rv3z29efv-iz.js"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0uyl-6artxdov.js"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/12zzghlqdi8c5.js"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/2x7jesw69k26x.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:vendored:next:16.5.1:process:",
+      "name": "process",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "vendored"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "upstream-declared-input-version-transformed-content"
+        },
+        {
+          "name": "cryptobridge:vendor-parent",
+          "value": "next@16.5.1"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0uyl-6artxdov.js"
+        },
+        {
+          "name": "cryptobridge:declared-source-version",
+          "value": "0.11.10"
+        },
+        {
+          "name": "cryptobridge:upstream-release-revision",
+          "value": "22ab07987c4de8e903097dd651c3a8ee99816a2a"
+        },
+        {
+          "name": "cryptobridge:source-input-archive-sha256",
+          "value": "7c10569b3c9cb056152ad630d40f9f4fcc321a0013c2bb8384f036aaa674e6bb"
+        },
+        {
+          "name": "cryptobridge:source-file-count",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:vendored:next:16.5.1:react-dom:",
+      "name": "react-dom",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "vendored"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "corroborated-original-npm-files-with-documented-rewrites"
+        },
+        {
+          "name": "cryptobridge:vendor-parent",
+          "value": "next@16.5.1"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0rv3z29efv-iz.js"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/2x7jesw69k26x.js"
+        },
+        {
+          "name": "cryptobridge:upstream-release-revision",
+          "value": "22ab07987c4de8e903097dd651c3a8ee99816a2a"
+        },
+        {
+          "name": "cryptobridge:source-input-archive-sha256",
+          "value": "dac02c2dfe75a1d2b7b7422b7f4da39ac8a2f66181813f44ab3b70395875e26b"
+        },
+        {
+          "name": "cryptobridge:source-file-count",
+          "value": "4"
+        }
+      ],
+      "version": "19.3.0-canary-89d7b2b4-20261123"
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:vendored:next:16.5.1:react-server-dom-turbopack:",
+      "name": "react-server-dom-turbopack",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "vendored"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "corroborated-original-npm-files-with-documented-rewrites"
+        },
+        {
+          "name": "cryptobridge:vendor-parent",
+          "value": "next@16.5.1"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/2x7jesw69k26x.js"
+        },
+        {
+          "name": "cryptobridge:upstream-release-revision",
+          "value": "22ab07987c4de8e903097dd651c3a8ee99816a2a"
+        },
+        {
+          "name": "cryptobridge:source-input-archive-sha256",
+          "value": "72de1ff07a5f771893f47c7043561d79bae2292a1cd644ab040e4431be69d4d7"
+        },
+        {
+          "name": "cryptobridge:source-file-count",
+          "value": "3"
+        }
+      ],
+      "version": "19.3.0-canary-89d7b2b4-20261123"
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:vendored:next:16.5.1:react:",
+      "name": "react",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "vendored"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "corroborated-original-npm-files-with-documented-rewrites"
+        },
+        {
+          "name": "cryptobridge:vendor-parent",
+          "value": "next@16.5.1"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0uyl-6artxdov.js"
+        },
+        {
+          "name": "cryptobridge:upstream-release-revision",
+          "value": "22ab07987c4de8e903097dd651c3a8ee99816a2a"
+        },
+        {
+          "name": "cryptobridge:source-input-archive-sha256",
+          "value": "7579661bc1e1c16e4ffcffacbb9a2da436c93c24fdb54603f30111d4a41339f7"
+        },
+        {
+          "name": "cryptobridge:source-file-count",
+          "value": "4"
+        }
+      ],
+      "version": "19.3.0-canary-89d7b2b4-20261123"
+    },
+    {
+      "type": "library",
+      "bom-ref": "observed:vendored:next:16.5.1:scheduler:",
+      "name": "scheduler",
+      "properties": [
+        {
+          "name": "cryptobridge:identity-kind",
+          "value": "vendored"
+        },
+        {
+          "name": "cryptobridge:version-status",
+          "value": "corroborated-original-npm-files-with-documented-rewrites"
+        },
+        {
+          "name": "cryptobridge:vendor-parent",
+          "value": "next@16.5.1"
+        },
+        {
+          "name": "cryptobridge:observed-output",
+          "value": "_next/static/chunks/0rv3z29efv-iz.js"
+        },
+        {
+          "name": "cryptobridge:upstream-release-revision",
+          "value": "22ab07987c4de8e903097dd651c3a8ee99816a2a"
+        },
+        {
+          "name": "cryptobridge:source-input-archive-sha256",
+          "value": "3b1f5f106e48520d4a2c02ea48a6fe33562a43ecd0b52643a5bcb42beebcbc86"
+        },
+        {
+          "name": "cryptobridge:source-file-count",
+          "value": "2"
+        }
+      ],
+      "version": "0.28.0-canary-89d7b2b4-20261123"
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "portal:public-deployment-2026-12-15"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "sourceRevision": "65789c930304c339172e6d8cee5cee9eee72901d",
+  "run": 49975930275,
+  "job": 154045247727,
+  "draftSha256": "21d45351b02cc0b671efefbf78a22c4f16bf21a184209572ce16e401bc4024e2",
+  "graphSha256": "51a3132c71eb82e62c1cbe8f22b63706c9cf510efca264cc31177187d3a553a2",
+  "files": 14,
+  "exactOriginal": 11,
+  "documentedRequireRewrite": 2,
+  "transformedOrUnavailable": 1,
+  "scope": "CI log recovered; draft hash to be checked by separate workflow. No adoption."
+}

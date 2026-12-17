@@ -1,0 +1,211 @@
+{
+  "sourceRevision": "22ab07987c4de8e903097dd651c3a8ee99816a2a",
+  "graphSha256": "51a3132c71eb82e62c1cbe8f22b63706c9cf510efca264cc31177187d3a553a2",
+  "packages": [
+    {
+      "name": "react",
+      "versionCandidate": "19.3.0-canary-89d7b2b4-20261123",
+      "archiveSha256": "7579661bc1e1c16e4ffcffacbb9a2da436c93c24fdb54603f30111d4a41339f7",
+      "registryIntegrity": "sha512-HzXtaNlPbqDyAJPERAuZBgHfZVjnMKhrl+/yIpBLJ2AZfsP8loMF5QZYFhYldgr1rJC9DmG12D8kI+N5aXu0jw==",
+      "files": [
+        {
+          "name": "react",
+          "path": "cjs/react-jsx-runtime.production.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js"
+          ],
+          "installedSha256": "1e46f15002696985e80c61d47aaa30dabb03c954270a690f5f7dfbbacfa9002b",
+          "upstreamSha256": "1e46f15002696985e80c61d47aaa30dabb03c954270a690f5f7dfbbacfa9002b",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "react",
+          "path": "cjs/react.production.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js"
+          ],
+          "installedSha256": "3b46aae80f49c4920860caacb1852a7fad0182e2c63ae84b0c70a6863b8252a6",
+          "upstreamSha256": "3b46aae80f49c4920860caacb1852a7fad0182e2c63ae84b0c70a6863b8252a6",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "react",
+          "path": "index.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js"
+          ],
+          "installedSha256": "60caffdecbdc5db3bc4ec4e83df9488345ccb271d07533b9210bf5750918d97e",
+          "upstreamSha256": "60caffdecbdc5db3bc4ec4e83df9488345ccb271d07533b9210bf5750918d97e",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "react",
+          "path": "jsx-runtime.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js"
+          ],
+          "installedSha256": "b392951a77d0a2e6a6bd017e49d768481ae5b63c4109c6c31f622cf7b2433edc",
+          "upstreamSha256": "b392951a77d0a2e6a6bd017e49d768481ae5b63c4109c6c31f622cf7b2433edc",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        }
+      ],
+      "status": "upstream-release-source-corroborated",
+      "originalNpmByteMatch": true
+    },
+    {
+      "name": "react-dom",
+      "versionCandidate": "19.3.0-canary-89d7b2b4-20261123",
+      "archiveSha256": "dac02c2dfe75a1d2b7b7422b7f4da39ac8a2f66181813f44ab3b70395875e26b",
+      "registryIntegrity": "sha512-blPYeNgJWYsj2TuJcVmwwv3ph2zsHa1jnk7e8JlbqpdvdhmlYSuETw0iSTXw1tJzzBMqpch2AajwIp7YM5z6dA==",
+      "files": [
+        {
+          "name": "react-dom",
+          "path": "cjs/react-dom-client.production.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js"
+          ],
+          "installedSha256": "c5e1da94fbffa550bca9ed32577419a2f42ff0afe3f94b70dd7b2a7a1d27c3ec",
+          "upstreamSha256": "c5e1da94fbffa550bca9ed32577419a2f42ff0afe3f94b70dd7b2a7a1d27c3ec",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-documented-require-rewrite"
+        },
+        {
+          "name": "react-dom",
+          "path": "client.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js"
+          ],
+          "installedSha256": "00e348ab3d6bc2eef908345d0bc4e008c95bcfecec060dfda5c4967953761396",
+          "upstreamSha256": "00e348ab3d6bc2eef908345d0bc4e008c95bcfecec060dfda5c4967953761396",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "react-dom",
+          "path": "cjs/react-dom.production.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js"
+          ],
+          "installedSha256": "9f4d6014ce96a4417c834d114763a27ae0b9c07b071e8f5d1f5f7da6ecf0c4fe",
+          "upstreamSha256": "9f4d6014ce96a4417c834d114763a27ae0b9c07b071e8f5d1f5f7da6ecf0c4fe",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-documented-require-rewrite"
+        },
+        {
+          "name": "react-dom",
+          "path": "index.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js"
+          ],
+          "installedSha256": "ba1a3e33489f868371561777607e3ee5091df0f7ea3f1a10f789d6b86e4c1505",
+          "upstreamSha256": "ba1a3e33489f868371561777607e3ee5091df0f7ea3f1a10f789d6b86e4c1505",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        }
+      ],
+      "status": "upstream-release-source-corroborated",
+      "originalNpmByteMatch": true
+    },
+    {
+      "name": "react-server-dom-turbopack",
+      "versionCandidate": "19.3.0-canary-89d7b2b4-20261123",
+      "archiveSha256": "72de1ff07a5f771893f47c7043561d79bae2292a1cd644ab040e4431be69d4d7",
+      "registryIntegrity": "sha512-Ef3lX5BZGVgprBoLKY/4xA0yKCO4BNBGbSNhLX4DDCQIiidy6jX9bXiLuJYiNrkqtoLHw7GhraEkRzz/W1XWPg==",
+      "files": [
+        {
+          "name": "react-server-dom-turbopack",
+          "path": "cjs/react-server-dom-turbopack-client.browser.production.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js"
+          ],
+          "installedSha256": "c77d03ea40d2958847e08a145f122200abf9bc06d00a6e107dd72dec20faa54f",
+          "upstreamSha256": "c77d03ea40d2958847e08a145f122200abf9bc06d00a6e107dd72dec20faa54f",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "react-server-dom-turbopack",
+          "path": "client.browser.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js"
+          ],
+          "installedSha256": "a92cfbef5dabb0f542cfe9b429d2628beba8632637df1114340e48439ae6ac32",
+          "upstreamSha256": "a92cfbef5dabb0f542cfe9b429d2628beba8632637df1114340e48439ae6ac32",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "react-server-dom-turbopack",
+          "path": "client.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js"
+          ],
+          "installedSha256": "6e608131db3df3e15c696707e540dff4a5ec7074563be7443ec960c408b72be1",
+          "upstreamSha256": "6e608131db3df3e15c696707e540dff4a5ec7074563be7443ec960c408b72be1",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        }
+      ],
+      "status": "upstream-release-source-corroborated",
+      "originalNpmByteMatch": true
+    },
+    {
+      "name": "scheduler",
+      "versionCandidate": "0.28.0-canary-89d7b2b4-20261123",
+      "archiveSha256": "3b1f5f106e48520d4a2c02ea48a6fe33562a43ecd0b52643a5bcb42beebcbc86",
+      "registryIntegrity": "sha512-eDiJlZSBybZh2v+ISPfOzDtrJu9Wt8C9bAM/gY7pZJOfhGyv7hvGvKy+9O3lXXThK+gfr0f5DXH6khtnEoPdtg==",
+      "files": [
+        {
+          "name": "scheduler",
+          "path": "cjs/scheduler.production.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js"
+          ],
+          "installedSha256": "679adff761d31e9426604f80c0e99be44a3e6f4c6834b0218ecf0312a67c171f",
+          "upstreamSha256": "679adff761d31e9426604f80c0e99be44a3e6f4c6834b0218ecf0312a67c171f",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        },
+        {
+          "name": "scheduler",
+          "path": "index.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js"
+          ],
+          "installedSha256": "145965504d60007bc25486ab930b0367867dcd5d579ccd343c148d69349a7cfb",
+          "upstreamSha256": "145965504d60007bc25486ab930b0367867dcd5d579ccd343c148d69349a7cfb",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "exact-original"
+        }
+      ],
+      "status": "upstream-release-source-corroborated",
+      "originalNpmByteMatch": true
+    },
+    {
+      "name": "process",
+      "versionCandidate": "0.11.10",
+      "archiveSha256": "7c10569b3c9cb056152ad630d40f9f4fcc321a0013c2bb8384f036aaa674e6bb",
+      "registryIntegrity": "sha512-cdGef/drWFoydD1JsMzuFf8100nZl+GT+yacc2bEced5f9Rjk4z+WtFUTBu9PhOi9j/jfmBPu0mMEY4wIdAF8A==",
+      "files": [
+        {
+          "name": "process",
+          "path": "browser.js",
+          "outputs": [
+            "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js"
+          ],
+          "installedSha256": "c0288217b1ef8e6fe1b057664a7754227b186d8253634e3ce94506d8fa675224",
+          "upstreamSha256": "c0288217b1ef8e6fe1b057664a7754227b186d8253634e3ce94506d8fa675224",
+          "status": "exact-upstream-release-file",
+          "npmMatch": "transformed-or-unavailable"
+        }
+      ],
+      "status": "upstream-release-source-corroborated",
+      "originalNpmByteMatch": false
+    }
+  ],
+  "scope": "Observed public graph source files compared byte-for-byte with the exact upstream release tree. Original npm packages fetched and integrity-checked separately; transformed bytes are not assumed equivalent. Source corroboration is not build attestation or exhaustive component coverage."
+}
