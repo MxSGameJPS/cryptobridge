@@ -1425,3 +1425,15 @@ CI #1556 subsequently passed all 15 required jobs; Node 24 passed 730 tests and 
 ## N-13 second extraction and reconciliation integration
 
 CI #1558 (run 48686624344) and CI #1560 (run 48687212888) each passed 15 required jobs and were integrated without force at ec6d1477f85b6865e9f263e2c21fd0cb48cf801f. N-13 technical extraction is validated; residual complexity and governance remain partial. Main CI #1561 (run 48689756053) was running at this checkpoint. Main CI #1559 (run 48686656392) passed 16 jobs including archive file equality at 0d4f207ca49839e656d3e63624459f4492438533; verified package footprints and digests are in the readiness page. N-07 and all acceptance decisions remain pending. No original disposition was upgraded. Phase 1 estimate remains 98%.
+
+## Preserved historical entry-budget checkpoint — 2026-12-17
+
+The following record is preserved verbatim from branch `fix/discovery-entry-budget`, tip `0645f3e8ac22089e66b2ec0ed8a9beb16c4ae109`, for historical provenance. The GitHub run conclusion and revision for CI #577 were rechecked; the historical detailed probe counts are retained as recorded, not independently rerun during this reconciliation. Later code and tests supersede the original entry-budget implementation and directory-enumeration limitation. This is not a new finding closure or independent acceptance.
+
+## Closure revalidation — CI #577
+
+- Main revision `f12a720aed21cc568e7ad77fe28afdb376b7d8cb`, [CI #577](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/47825860870): all eleven jobs succeeded, including preview packaging; Node 24: 158/158; Node 22: 156 passed, two skipped, zero failed. CI #578 was cancelled.
+- Expanded ACVP operation harness succeeded: 45 deterministic Noble sigGen cases with native verification, 45 sigVer cases on both backends, 75 deterministic Noble encapsulations, 30 decapsulations on both. Key generation passed 150 selected cases across the six parameter sets. Not additional Bridge suites or certification.
+- Original Discovery verdicts: 58 PASS, 6 PARTIAL, 7 FAIL (71 total). FN-06/FN-36 reflect the DES versus 3DES distinction; FP-01/02/04 retain lexical evidence, FP-05 retains test-source evidence by default; FP-03 needs reachability review. OK-15/16/23/24 require additional bounded resolution; OK-20 has resolved semantic evidence but no lexical match; OK-28 retains lexical evidence on parse failure. Original expectations remain unchanged.
+- All eight original resource probes executed. Strict G-05 returns 2, while investigative mode returns 0 by design. G-12 remains an original expectation requiring separate review; do not conflate DES with 3DES. B-06 rejects incomplete providers in the adapted harness.
+- CB-08/14 follow-up: `ffd3930e`, `013d9f29`, `2c427b72`, `8c2da30a` expose a lower-only traversal entry budget, explicit exhaustion evidence and a boundary regression. Branch CI must confirm execution; directory enumeration remains outside the hard memory bound.
