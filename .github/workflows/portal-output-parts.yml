@@ -191,6 +191,25 @@ jobs:
           echo DOCUMENT_BEGIN portal.public.draft.sbom.json
           cat evidence/portal.public.draft.sbom.json
           echo DOCUMENT_END portal.public.draft.sbom.json
+      - name: Test vendor source correspondence boundaries
+        run: node --test test/verify-portal-vendor-sources.test.js
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: vercel/next.js
+          ref: '22ab07987c4de8e903097dd651c3a8ee99816a2a'
+          path: upstream-next
+          persist-credentials: false
+          sparse-checkout: |
+            packages/next/src/compiled/react
+            packages/next/src/compiled/react-dom
+            packages/next/src/compiled/react-server-dom-turbopack
+            packages/next/src/compiled/scheduler
+            packages/next/src/compiled/process
+      - name: Corroborate observed vendored sources with upstream release and npm inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-portal-vendor-sources.js "$RUNNER_TEMP/portal-graph.jsonl" historical-source/website/node_modules/next/dist/compiled upstream-next | tee evidence/portal-vendor-source-verification.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
