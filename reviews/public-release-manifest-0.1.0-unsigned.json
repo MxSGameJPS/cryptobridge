@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "status": "retrospective-public-release",
+  "releaseDate": "2026-12-14",
+  "sourceRevision": "e7aa739f7dd1750f42379c367d3de7252aa8dbbb",
+  "sourceScope": "Original private CI source; the public archives were transformed separately before authorized publication.",
+  "registry": "https://registry.npmjs.org",
+  "packages": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.0",
+      "filename": "cryptobridge-research-0.1.0.tgz",
+      "size": 226094,
+      "sha256": "10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380",
+      "sha512Integrity": "sha512-mglZAcfgJQuoDB/KxbbxzksHGvRmg7N9hSOQeBaBI0lKPyrt2d8oTJnH84nUotMSh+6RccYDvTlG6/ENDECC+Q=="
+    },
+    {
+      "name": "cryptobridge-runtime-research",
+      "version": "0.1.0",
+      "filename": "cryptobridge-runtime-research-0.1.0.tgz",
+      "size": 17688,
+      "sha256": "7ac2740e7147ff411b0ec57b04e0d225ace2c8ce13cb6827a7842e08849db0ee",
+      "sha512Integrity": "sha512-8UZbQW/G36ZT+AiLHm9HN1OM4cc+ZwrGsBugr2Cl7anouZSYJZuAEYuRuLQ+I425dJQMWH+9Rj19kbsfmLjmYQ=="
+    }
+  ]
+}

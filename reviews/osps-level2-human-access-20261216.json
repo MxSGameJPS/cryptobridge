@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-16",
+  "scope": "Human project members with administrative or publication access; excludes service identities and installed applications.",
+  "source": "Direct maintainer declaration in the project conversation; not a cryptographic attestation or independent inspection of registry/hosting membership.",
+  "maintainerDeclaration": "Sou o único mantenedor humano com acesso administrativo ou de publicação ao GitHub, npm e Vercel.",
+  "members": [
+    {
+      "name": "Saulo Pavanello",
+      "role": "Founder and maintainer",
+      "resources": [
+        "GitHub",
+        "npm",
+        "Vercel"
+      ],
+      "access": "Administrative or publication access as declared by maintainer"
+    }
+  ],
+  "reviewerRole": "Unfilled; independent review remains required",
+  "serviceIdentities": "Separate inventory pending",
+  "reviewFrequency": "Quarterly and on access or role changes",
+  "status": "documented-in-research-branch; official integration pending"
+}
