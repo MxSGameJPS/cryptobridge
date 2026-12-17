@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "status": "retrospective-signature-verified",
+  "releaseDate": "2026-12-14",
+  "signingDateReportedByMaintainer": "2026-12-16",
+  "algorithm": "Ed25519",
+  "maintainer": "Saulo Pavanello",
+  "manifestPath": "reviews/public-release-manifest-0.1.0-unsigned.json",
+  "manifestSha256": "7e106844944ade72910504793eaf4f55b0360fc01b2f16d615d1c4bb234eaa97",
+  "signatureEncoding": "base64",
+  "signature": "Dx2cAACL6LpHrQPd8W0C5NLE3jT2gIT7FPcFTYHN+M54o/0uVqmgVqXEtsYi5Y2+MQqDjeWIh2VbBs8uHeNpDA==",
+  "signatureSha256": "4e09360e18b8602ddc0ef3f29d7f4a74f133e8e4fe507b4bbd772b8ea93fe61e",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEApcSug5sJNB9VwHBBRXNuaO0MNYnmiPIC/cVtTrSDUr0=\n-----END PUBLIC KEY-----\n",
+  "publicKeyFingerprintSha256": "67adabb82e3f8f0044de076ddce1e1dd876f694b6b0d8450b5f1d9da7b4829aa",
+  "sourceArchiveWorkflow": "https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49958828246",
+  "validation": {
+    "maintainer": "Windows OpenSSL 3.5.7; both archive hashes and public-key fingerprint verified before signing; signature accepted.",
+    "assistant": "Separate Linux environment: original workflow ZIP members independently checked for exact sizes, SHA-256 and SHA-512; OpenSSL accepted the signature and Node.js 22.16.0 accepted it and rejected modified manifest and signature bytes."
+  },
+  "limitations": [
+    "Retrospective signature, not contemporaneous build provenance.",
+    "Original manifest filename contains unsigned to preserve the historical path; detached signature authenticates the unchanged bytes.",
+    "Independent consumer authentication of expected fingerprint and official release documentation integration remain pending.",
+    "No package republication or merge authorized."
+  ]
+}

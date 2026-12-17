@@ -2,7 +2,7 @@ name: OSPS Level 2 public archive evidence
 on:
   push:
     branches: ['research/osps-level2-preflight-20261216']
-    paths: ['.github/workflows/osps-level2-public-archive.yml','scripts/public-release-manifest.js','test/public-release-manifest.test.js']
+    paths: ['.github/workflows/osps-level2-public-archive.yml','scripts/public-release-manifest.js','test/public-release-manifest.test.js','reviews/public-release-signature-0.1.0.json','reviews/public-release-manifest-0.1.0-unsigned.json']
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,24 @@ jobs:
           curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-runtime-research/-/cryptobridge-runtime-research-0.1.0.tgz' --output 'evidence/cryptobridge-runtime-research-0.1.0.tgz'
           node scripts/public-release-manifest.js prepare evidence > evidence/public-release-manifest.json
           sha256sum evidence/*.tgz evidence/public-release-manifest.json
+      - name: Verify actual maintainer signature against fresh public archives
+        run: |
+          set -euo pipefail
+          cmp reviews/public-release-manifest-0.1.0-unsigned.json evidence/public-release-manifest.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const data = JSON.parse(readFileSync('reviews/public-release-signature-0.1.0.json', 'utf8'));
+          const sig = Buffer.from(data.signature, 'base64');
+          assert.equal(sig.length, 64);
+          assert.equal(createHash('sha256').update(sig).digest('hex'), '4e09360e18b8602ddc0ef3f29d7f4a74f133e8e4fe507b4bbd772b8ea93fe61e');
+          assert.equal(createHash('sha256').update(readFileSync('evidence/public-release-manifest.json')).digest('hex'), '7e106844944ade72910504793eaf4f55b0360fc01b2f16d615d1c4bb234eaa97');
+          writeFileSync('evidence/public-release-manifest.sig', sig);
+          writeFileSync('evidence/maintainer-public.pem', data.publicKeyPem);
+          JS
+          node scripts/public-release-manifest.js verify evidence
+          openssl pkeyutl -verify -rawin -pubin -inkey evidence/maintainer-public.pem -in evidence/public-release-manifest.json -sigfile evidence/public-release-manifest.sig
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: osps-level2-public-archive-evidence
