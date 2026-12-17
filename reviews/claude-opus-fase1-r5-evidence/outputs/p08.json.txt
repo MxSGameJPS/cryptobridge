@@ -1,0 +1,475 @@
+{
+  "node": "v24.18.0",
+  "platform": "win32",
+  "arch": "x64",
+  "kernel": "10.0.26300",
+  "cpu": "AMD Ryzen 5 5600G with Radeon Graphics         ",
+  "logicalCpus": 12,
+  "totalMemoryBytes": 33686679552,
+  "fixture": {
+    "files": 800,
+    "importsPerFile": 60,
+    "bytes": 28468290,
+    "sha256": "2bb360073694599588f8c4c2a4417094661bcb1c91aa81e9929cd7366f8bb3f1"
+  },
+  "baseline": {
+    "elapsedMs": 4547.3398,
+    "peakRSSKiB": 518720,
+    "coverage": {
+      "filesRead": 800,
+      "filesParsed": 166,
+      "entriesVisited": 800,
+      "excludedDirectories": 0,
+      "symbolicLinks": 0,
+      "truncated": true,
+      "unsupportedSources": 0,
+      "configurationFiles": 0,
+      "otherFiles": 0,
+      "timeLimitReached": false,
+      "entryLimitReached": false,
+      "entriesEnumerated": 800,
+      "enumerationLimitReached": false,
+      "sourceBytes": 28468290,
+      "resolver": {
+        "contextsBuilt": 1599,
+        "contextHits": 168,
+        "literalHits": 9200,
+        "literalEntries": 800,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    "operations": 10000,
+    "resolved": 10000,
+    "findings": 800,
+    "skipped": 0,
+    "semanticSkipped": 634,
+    "lexicalSkipped": 0,
+    "semanticReasons": [
+      "operation-limit"
+    ]
+  },
+  "expanded": {
+    "elapsedMs": 5190.8947,
+    "peakRSSKiB": 516512,
+    "coverage": {
+      "filesRead": 800,
+      "filesParsed": 800,
+      "entriesVisited": 800,
+      "excludedDirectories": 0,
+      "symbolicLinks": 0,
+      "truncated": false,
+      "unsupportedSources": 0,
+      "configurationFiles": 0,
+      "otherFiles": 0,
+      "timeLimitReached": false,
+      "entryLimitReached": false,
+      "entriesEnumerated": 800,
+      "enumerationLimitReached": false,
+      "sourceBytes": 28468290,
+      "resolver": {
+        "contextsBuilt": 1599,
+        "contextHits": 801,
+        "literalHits": 47200,
+        "literalEntries": 800,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    "operations": 48000,
+    "resolved": 48000,
+    "findings": 800,
+    "skipped": 0,
+    "semanticSkipped": 0,
+    "lexicalSkipped": 0,
+    "semanticReasons": []
+  },
+  "order": [
+    "baseline",
+    "expanded",
+    "expanded",
+    "baseline",
+    "baseline",
+    "expanded"
+  ],
+  "samples": {
+    "baseline": [
+      {
+        "elapsedMs": 4547.3398,
+        "peakRSSKiB": 518720,
+        "coverage": {
+          "filesRead": 800,
+          "filesParsed": 166,
+          "entriesVisited": 800,
+          "excludedDirectories": 0,
+          "symbolicLinks": 0,
+          "truncated": true,
+          "unsupportedSources": 0,
+          "configurationFiles": 0,
+          "otherFiles": 0,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "entriesEnumerated": 800,
+          "enumerationLimitReached": false,
+          "sourceBytes": 28468290,
+          "resolver": {
+            "contextsBuilt": 1599,
+            "contextHits": 168,
+            "literalHits": 9200,
+            "literalEntries": 800,
+            "peakCachedContexts": 16,
+            "publicSpkiAttempts": 0,
+            "publicSpkiContextLimitHits": 0,
+            "publicSpkiScanLimitHits": 0,
+            "publicSpkiParserCalls": 0,
+            "publicSpkiMemoHits": 0,
+            "publicSpkiMemoEntries": 0
+          }
+        },
+        "operations": 10000,
+        "resolved": 10000,
+        "findings": 800,
+        "skipped": 0,
+        "semanticSkipped": 634,
+        "lexicalSkipped": 0,
+        "semanticReasons": [
+          "operation-limit"
+        ]
+      },
+      {
+        "elapsedMs": 4345.8949,
+        "peakRSSKiB": 515572,
+        "coverage": {
+          "filesRead": 800,
+          "filesParsed": 166,
+          "entriesVisited": 800,
+          "excludedDirectories": 0,
+          "symbolicLinks": 0,
+          "truncated": true,
+          "unsupportedSources": 0,
+          "configurationFiles": 0,
+          "otherFiles": 0,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "entriesEnumerated": 800,
+          "enumerationLimitReached": false,
+          "sourceBytes": 28468290,
+          "resolver": {
+            "contextsBuilt": 1599,
+            "contextHits": 168,
+            "literalHits": 9200,
+            "literalEntries": 800,
+            "peakCachedContexts": 16,
+            "publicSpkiAttempts": 0,
+            "publicSpkiContextLimitHits": 0,
+            "publicSpkiScanLimitHits": 0,
+            "publicSpkiParserCalls": 0,
+            "publicSpkiMemoHits": 0,
+            "publicSpkiMemoEntries": 0
+          }
+        },
+        "operations": 10000,
+        "resolved": 10000,
+        "findings": 800,
+        "skipped": 0,
+        "semanticSkipped": 634,
+        "lexicalSkipped": 0,
+        "semanticReasons": [
+          "operation-limit"
+        ]
+      },
+      {
+        "elapsedMs": 4308.010200000001,
+        "peakRSSKiB": 515512,
+        "coverage": {
+          "filesRead": 800,
+          "filesParsed": 166,
+          "entriesVisited": 800,
+          "excludedDirectories": 0,
+          "symbolicLinks": 0,
+          "truncated": true,
+          "unsupportedSources": 0,
+          "configurationFiles": 0,
+          "otherFiles": 0,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "entriesEnumerated": 800,
+          "enumerationLimitReached": false,
+          "sourceBytes": 28468290,
+          "resolver": {
+            "contextsBuilt": 1599,
+            "contextHits": 168,
+            "literalHits": 9200,
+            "literalEntries": 800,
+            "peakCachedContexts": 16,
+            "publicSpkiAttempts": 0,
+            "publicSpkiContextLimitHits": 0,
+            "publicSpkiScanLimitHits": 0,
+            "publicSpkiParserCalls": 0,
+            "publicSpkiMemoHits": 0,
+            "publicSpkiMemoEntries": 0
+          }
+        },
+        "operations": 10000,
+        "resolved": 10000,
+        "findings": 800,
+        "skipped": 0,
+        "semanticSkipped": 634,
+        "lexicalSkipped": 0,
+        "semanticReasons": [
+          "operation-limit"
+        ]
+      }
+    ],
+    "expanded": [
+      {
+        "elapsedMs": 5190.8947,
+        "peakRSSKiB": 516512,
+        "coverage": {
+          "filesRead": 800,
+          "filesParsed": 800,
+          "entriesVisited": 800,
+          "excludedDirectories": 0,
+          "symbolicLinks": 0,
+          "truncated": false,
+          "unsupportedSources": 0,
+          "configurationFiles": 0,
+          "otherFiles": 0,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "entriesEnumerated": 800,
+          "enumerationLimitReached": false,
+          "sourceBytes": 28468290,
+          "resolver": {
+            "contextsBuilt": 1599,
+            "contextHits": 801,
+            "literalHits": 47200,
+            "literalEntries": 800,
+            "peakCachedContexts": 16,
+            "publicSpkiAttempts": 0,
+            "publicSpkiContextLimitHits": 0,
+            "publicSpkiScanLimitHits": 0,
+            "publicSpkiParserCalls": 0,
+            "publicSpkiMemoHits": 0,
+            "publicSpkiMemoEntries": 0
+          }
+        },
+        "operations": 48000,
+        "resolved": 48000,
+        "findings": 800,
+        "skipped": 0,
+        "semanticSkipped": 0,
+        "lexicalSkipped": 0,
+        "semanticReasons": []
+      },
+      {
+        "elapsedMs": 5224.9038,
+        "peakRSSKiB": 517224,
+        "coverage": {
+          "filesRead": 800,
+          "filesParsed": 800,
+          "entriesVisited": 800,
+          "excludedDirectories": 0,
+          "symbolicLinks": 0,
+          "truncated": false,
+          "unsupportedSources": 0,
+          "configurationFiles": 0,
+          "otherFiles": 0,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "entriesEnumerated": 800,
+          "enumerationLimitReached": false,
+          "sourceBytes": 28468290,
+          "resolver": {
+            "contextsBuilt": 1599,
+            "contextHits": 801,
+            "literalHits": 47200,
+            "literalEntries": 800,
+            "peakCachedContexts": 16,
+            "publicSpkiAttempts": 0,
+            "publicSpkiContextLimitHits": 0,
+            "publicSpkiScanLimitHits": 0,
+            "publicSpkiParserCalls": 0,
+            "publicSpkiMemoHits": 0,
+            "publicSpkiMemoEntries": 0
+          }
+        },
+        "operations": 48000,
+        "resolved": 48000,
+        "findings": 800,
+        "skipped": 0,
+        "semanticSkipped": 0,
+        "lexicalSkipped": 0,
+        "semanticReasons": []
+      },
+      {
+        "elapsedMs": 5085.5157,
+        "peakRSSKiB": 516516,
+        "coverage": {
+          "filesRead": 800,
+          "filesParsed": 800,
+          "entriesVisited": 800,
+          "excludedDirectories": 0,
+          "symbolicLinks": 0,
+          "truncated": false,
+          "unsupportedSources": 0,
+          "configurationFiles": 0,
+          "otherFiles": 0,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "entriesEnumerated": 800,
+          "enumerationLimitReached": false,
+          "sourceBytes": 28468290,
+          "resolver": {
+            "contextsBuilt": 1599,
+            "contextHits": 801,
+            "literalHits": 47200,
+            "literalEntries": 800,
+            "peakCachedContexts": 16,
+            "publicSpkiAttempts": 0,
+            "publicSpkiContextLimitHits": 0,
+            "publicSpkiScanLimitHits": 0,
+            "publicSpkiParserCalls": 0,
+            "publicSpkiMemoHits": 0,
+            "publicSpkiMemoEntries": 0
+          }
+        },
+        "operations": 48000,
+        "resolved": 48000,
+        "findings": 800,
+        "skipped": 0,
+        "semanticSkipped": 0,
+        "lexicalSkipped": 0,
+        "semanticReasons": []
+      }
+    ]
+  },
+  "summary": {
+    "baseline": {
+      "elapsedMs": {
+        "min": 4308.010200000001,
+        "median": 4345.8949,
+        "max": 4547.3398
+      },
+      "peakRSSKiB": {
+        "min": 515512,
+        "median": 515572,
+        "max": 518720
+      }
+    },
+    "expanded": {
+      "elapsedMs": {
+        "min": 5085.5157,
+        "median": 5190.8947,
+        "max": 5224.9038
+      },
+      "peakRSSKiB": {
+        "min": 516512,
+        "median": 516516,
+        "max": 517224
+      }
+    }
+  },
+  "p02": {
+    "fixture": {
+      "files": 1,
+      "calls": 22716,
+      "bytes": 1000042,
+      "sha256": "e9d89d43752c35eb6391d0c3b0d4c2533cc664381e638c0819a41641c76f3694"
+    },
+    "baseline": {
+      "elapsedMs": 457.87389999999994,
+      "peakRSSKiB": 228612,
+      "coverage": {
+        "filesRead": 1,
+        "filesParsed": 0,
+        "entriesVisited": 1,
+        "excludedDirectories": 0,
+        "symbolicLinks": 0,
+        "truncated": true,
+        "unsupportedSources": 0,
+        "configurationFiles": 0,
+        "otherFiles": 0,
+        "timeLimitReached": false,
+        "entryLimitReached": false,
+        "entriesEnumerated": 1,
+        "enumerationLimitReached": false,
+        "sourceBytes": 1000042,
+        "resolver": {
+          "contextsBuilt": 1,
+          "contextHits": 1,
+          "literalHits": 0,
+          "literalEntries": 0,
+          "peakCachedContexts": 1,
+          "publicSpkiAttempts": 0,
+          "publicSpkiContextLimitHits": 0,
+          "publicSpkiScanLimitHits": 0,
+          "publicSpkiParserCalls": 0,
+          "publicSpkiMemoHits": 0,
+          "publicSpkiMemoEntries": 0
+        }
+      },
+      "operations": 2000,
+      "resolved": 2000,
+      "findings": 2000,
+      "skipped": 0,
+      "semanticSkipped": 1,
+      "lexicalSkipped": 1,
+      "semanticReasons": [
+        "operation-limit"
+      ]
+    },
+    "expanded": {
+      "elapsedMs": 421.3507000000001,
+      "peakRSSKiB": 231012,
+      "coverage": {
+        "filesRead": 1,
+        "filesParsed": 0,
+        "entriesVisited": 1,
+        "excludedDirectories": 0,
+        "symbolicLinks": 0,
+        "truncated": true,
+        "unsupportedSources": 0,
+        "configurationFiles": 0,
+        "otherFiles": 0,
+        "timeLimitReached": false,
+        "entryLimitReached": false,
+        "entriesEnumerated": 1,
+        "enumerationLimitReached": false,
+        "sourceBytes": 1000042,
+        "resolver": {
+          "contextsBuilt": 1,
+          "contextHits": 1,
+          "literalHits": 0,
+          "literalEntries": 0,
+          "peakCachedContexts": 1,
+          "publicSpkiAttempts": 0,
+          "publicSpkiContextLimitHits": 0,
+          "publicSpkiScanLimitHits": 0,
+          "publicSpkiParserCalls": 0,
+          "publicSpkiMemoHits": 0,
+          "publicSpkiMemoEntries": 0
+        }
+      },
+      "operations": 2000,
+      "resolved": 2000,
+      "findings": 2000,
+      "skipped": 0,
+      "semanticSkipped": 1,
+      "lexicalSkipped": 1,
+      "semanticReasons": [
+        "operation-limit"
+      ]
+    }
+  }
+}

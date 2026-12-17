@@ -1,0 +1,35 @@
+{
+  "node": "v24.22.3",
+  "openssl": "3.5.9",
+  "camposCapabilities": [
+    "runtime",
+    "openssl",
+    "curves",
+    "hashes",
+    "ciphers",
+    "suites",
+    "note"
+  ],
+  "results": [
+    {
+      "id": "ed25519",
+      "anunciada": true,
+      "operacional": true
+    },
+    {
+      "id": "ecdsa-p256-sha256",
+      "anunciada": true,
+      "operacional": true
+    },
+    {
+      "id": "ml-dsa-65",
+      "anunciada": true,
+      "operacional": true
+    },
+    {
+      "id": "ml-kem-768",
+      "anunciada": true,
+      "operacional": true
+    }
+  ]
+}

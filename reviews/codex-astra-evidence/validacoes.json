@@ -1,0 +1,804 @@
+{
+  "test.json": {
+    "etapas": [
+      {
+        "etapa": "Yarn Classic reference lockfile",
+        "codigo": 0,
+        "stdout": "{\n  \"repository\": \"yarnpkg/yarn\",\n  \"revision\": \"740c38c3a962c30ddb344a919bbfb7065620714b\",\n  \"gitBlob\": \"f432c813e6ac9973a923528b0411682a006884be\",\n  \"sha256\": \"80653a1a393d3747fc6aefe19d3feafc2a9f8249ba843d25c26273020b721cd9\",\n  \"bytes\": 313430,\n  \"expected\": [\n    [\n      \"asn1.js\",\n      \"4.10.1\"\n    ],\n    [\n      \"elliptic\",\n      \"6.4.0\"\n    ],\n    [\n      \"hash.js\",\n      \"1.1.5\"\n    ],\n    [\n      \"tweetnacl\",\n      \"0.14.5\"\n    ]\n  ],\n  \"observed\": [\n    [\n      \"asn1.js\",\n      \"4.10.1\"\n    ],\n    [\n      \"elliptic\",\n      \"6.4.0\"\n    ],\n    [\n      \"hash.js\",\n      \"1.1.5\"\n    ],\n    [\n      \"tweetnacl\",\n      \"0.14.5\"\n    ]\n  ],\n  \"coverage\": \"partial\"\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "Yarn Classic graph references",
+        "codigo": 0,
+        "stdout": "{\n  \"fixtures\": [\n    {\n      \"repository\": \"yarnpkg/yarn\",\n      \"revision\": \"740c38c3a962c30ddb344a919bbfb7065620714b\",\n      \"overrideGraphDeclined\": true\n    },\n    {\n      \"repository\": \"webpack/webpack\",\n      \"revision\": \"444e59f8a427f94f0064cae6765e5a3c4b78596d\",\n      \"expected\": [\n        {\n          \"name\": \"asn1.js\",\n          \"version\": \"4.10.1\",\n          \"path\": [\n            \"node-libs-browser@^2.2.1\",\n            \"crypto-browserify@^3.11.0\",\n            \"browserify-sign@^4.0.0\",\n            \"parse-asn1@^5.0.0\",\n            \"asn1.js@^4.0.0\"\n          ]\n        },\n        {\n          \"name\": \"elliptic\",\n          \"version\": \"6.5.2\",\n          \"path\": [\n            \"node-libs-browser@^2.2.1\",\n            \"crypto-browserify@^3.11.0\",\n            \"browserify-sign@^4.0.0\",\n            \"elliptic@^6.0.0\"\n          ]\n        },\n        {\n          \"name\": \"hash.js\",\n          \"version\": \"1.1.7\",\n          \"path\": [\n            \"node-libs-browser@^2.2.1\",\n            \"crypto-browserify@^3.11.0\",\n            \"browserify-sign@^4.0.0\",\n            \"elliptic@^6.0.0\",\n            \"hash.js@^1.0.0\"\n          ]\n        },\n        {\n          \"name\": \"tweetnacl\",\n          \"version\": \"0.14.5\",\n          \"path\": [\n            \"coveralls@^3.0.2\",\n            \"request@^2.83.0\",\n            \"http-signature@~1.2.0\",\n            \"sshpk@^1.7.0\",\n            \"tweetnacl@^0.14.3\"\n          ]\n        }\n      ],\n      \"observed\": [\n        {\n          \"name\": \"asn1.js\",\n          \"version\": \"4.10.1\",\n          \"path\": [\n            \"node-libs-browser@^2.2.1\",\n            \"crypto-browserify@^3.11.0\",\n            \"browserify-sign@^4.0.0\",\n            \"parse-asn1@^5.0.0\",\n            \"asn1.js@^4.0.0\"\n          ]\n        },\n        {\n          \"name\": \"elliptic\",\n          \"version\": \"6.5.2\",\n          \"path\": [\n            \"node-libs-browser@^2.2.1\",\n            \"crypto-browserify@^3.11.0\",\n            \"browserify-sign@^4.0.0\",\n            \"elliptic@^6.0.0\"\n          ]\n        },\n        {\n          \"name\": \"hash.js\",\n          \"version\": \"1.1.7\",\n          \"path\": [\n            \"node-libs-browser@^2.2.1\",\n            \"crypto-browserify@^3.11.0\",\n            \"browserify-sign@^4.0.0\",\n            \"elliptic@^6.0.0\",\n            \"hash.js@^1.0.0\"\n          ]\n        },\n        {\n          \"name\": \"tweetnacl\",\n          \"version\": \"0.14.5\",\n          \"path\": [\n            \"coveralls@^3.0.2\",\n            \"request@^2.83.0\",\n            \"http-signature@~1.2.0\",\n            \"sshpk@^1.7.0\",\n            \"tweetnacl@^0.14.3\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"inputs\": [\n    {\n      \"bytes\": 5056,\n      \"sha256\": \"549eae42b2e80f56784b7fb5ea1ec991ee1a91680845557e2e337e52a192a544\"\n    },\n    {\n      \"bytes\": 313430,\n      \"sha256\": \"80653a1a393d3747fc6aefe19d3feafc2a9f8249ba843d25c26273020b721cd9\"\n    },\n    {\n      \"bytes\": 7917,\n      \"sha256\": \"14bc89a13a95273936017342fdb638096696ea422dc9758ea9e83fdeee465fd8\"\n    },\n    {\n      \"bytes\": 289128,\n      \"sha256\": \"9638735aba2bf74e83c71035e243ad2fd447c26fd3a063df8a253ef7380629bc\"\n    }\n  ],\n  \"coverage\": \"partial\",\n  \"recordCount\": 925,\n  \"edgeCount\": 1776,\n  \"unresolvedCount\": 37,\n  \"unsupportedCount\": 15\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "pnpm v9 reference lockfile",
+        "codigo": 0,
+        "stdout": "{\n  \"repository\": \"pnpm/pnpm\",\n  \"revision\": \"789e7235ce2a7e528abdfe1e42afd643a3714d16\",\n  \"gitBlob\": \"7211622b9add7ca45a9963927d8c18e8aa0726cb\",\n  \"sha256\": \"5a448f5a8f428fa77acdc83d7bd56ef23576a36342283842076b0a5a8b9e2901\",\n  \"bytes\": 719580,\n  \"expected\": [\n    [\n      \"bcryptjs\",\n      \"2.4.3\"\n    ],\n    [\n      \"jsonwebtoken\",\n      \"9.0.0\"\n    ],\n    [\n      \"jwa\",\n      \"1.4.1\"\n    ],\n    [\n      \"jws\",\n      \"3.2.2\"\n    ],\n    [\n      \"tweetnacl\",\n      \"0.14.5\"\n    ]\n  ],\n  \"observed\": [\n    [\n      \"bcryptjs\",\n      \"2.4.3\"\n    ],\n    [\n      \"jsonwebtoken\",\n      \"9.0.0\"\n    ],\n    [\n      \"jwa\",\n      \"1.4.1\"\n    ],\n    [\n      \"jws\",\n      \"3.2.2\"\n    ],\n    [\n      \"tweetnacl\",\n      \"0.14.5\"\n    ]\n  ],\n  \"graphDeclined\": true,\n  \"coverage\": \"partial\"\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "pnpm v9 positive graph reference",
+        "codigo": 0,
+        "stdout": "{\n  \"repository\": \"unjs/unstorage\",\n  \"revision\": \"94e0e10fad266fe373e996df5385a26e0662d5cf\",\n  \"inputs\": [\n    {\n      \"bytes\": 5032,\n      \"blob\": \"288a81454a21663d57f180bd17a51558beac1679\",\n      \"sha256\": \"bbc8817633820157c976e934d451d3c916ec4678cbf3f34c64f64cde35124091\"\n    },\n    {\n      \"bytes\": 308471,\n      \"blob\": \"314d9969f4863d3b746f90ab463f12fdf9641643\",\n      \"sha256\": \"a99d79db9dc238e86207521a0ffcbf243cf3b703ec18475b38164dc95caa7029\"\n    }\n  ],\n  \"expectedPackages\": [\n    [\n      \"crypto-js\",\n      \"4.2.0\"\n    ],\n    [\n      \"jsonwebtoken\",\n      \"9.0.2\"\n    ],\n    [\n      \"jwa\",\n      \"1.4.1\"\n    ],\n    [\n      \"jwa\",\n      \"2.0.0\"\n    ],\n    [\n      \"jws\",\n      \"3.2.2\"\n    ],\n    [\n      \"jws\",\n      \"4.0.0\"\n    ],\n    [\n      \"node-forge\",\n      \"1.3.1\"\n    ]\n  ],\n  \"observedPackages\": [\n    [\n      \"crypto-js\",\n      \"4.2.0\"\n    ],\n    [\n      \"jsonwebtoken\",\n      \"9.0.2\"\n    ],\n    [\n      \"jwa\",\n      \"1.4.1\"\n    ],\n    [\n      \"jwa\",\n      \"2.0.0\"\n    ],\n    [\n      \"jws\",\n      \"3.2.2\"\n    ],\n    [\n      \"jws\",\n      \"4.0.0\"\n    ],\n    [\n      \"node-forge\",\n      \"1.3.1\"\n    ]\n  ],\n  \"expectedTrace\": {\n    \"name\": \"crypto-js\",\n    \"version\": \"4.2.0\",\n    \"descriptor\": \"crypto-js@4.2.0\",\n    \"path\": [\n      \"@upstash/redis@1.34.8\",\n      \"crypto-js@4.2.0\"\n    ],\n    \"reachable\": true\n  },\n  \"observedTrace\": {\n    \"name\": \"crypto-js\",\n    \"version\": \"4.2.0\",\n    \"descriptor\": \"crypto-js@4.2.0\",\n    \"path\": [\n      \"@upstash/redis@1.34.8\",\n      \"crypto-js@4.2.0\"\n    ],\n    \"reachable\": true\n  },\n  \"excludedMetadataPackages\": [\n    \"jsonwebtoken\",\n    \"node-forge\"\n  ],\n  \"coverage\": \"partial\",\n  \"recordCount\": 351,\n  \"edgeCount\": 244,\n  \"unresolvedCount\": 104,\n  \"unsupportedCount\": 719\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "Yarn Modern v8 reference lockfile",
+        "codigo": 0,
+        "stdout": "{\n  \"repository\": \"yarnpkg/berry\",\n  \"revision\": \"a9edb7777f04ba16f51503ef6775325b353b67cc\",\n  \"gitBlob\": \"6f1407ecf2cd139307aa48d626aa3459511ed432\",\n  \"sha256\": \"38ed16896134c2ae127528285776e10d3c12421988096065bcae677ddc048141\",\n  \"bytes\": 813890,\n  \"expected\": [\n    [\n      \"md5\",\n      \"2.3.0\"\n    ],\n    [\n      \"node-forge\",\n      \"1.3.1\"\n    ]\n  ],\n  \"observed\": [\n    [\n      \"md5\",\n      \"2.3.0\"\n    ],\n    [\n      \"node-forge\",\n      \"1.3.1\"\n    ]\n  ],\n  \"upstreamManifest\": {\n    \"gitBlob\": \"83f8f7e419a7909c466279865a46ed43d461dbe3\",\n    \"bytes\": 3238,\n    \"sha256\": \"860d52d2c9cfa5fa1d43d646664421eeacf63fa8da2f2d83fdbb5889be899f09\",\n    \"overrideGraphDeclined\": true\n  },\n  \"controlledFixture\": {\n    \"manifest\": {\n      \"dependencies\": {\n        \"selfsigned\": \"^2.1.1\"\n      }\n    },\n    \"syntheticRoot\": true,\n    \"expectedTraces\": [\n      {\n        \"name\": \"md5\",\n        \"version\": \"2.3.0\",\n        \"path\": [],\n        \"reachable\": false\n      },\n      {\n        \"name\": \"node-forge\",\n        \"version\": \"1.3.1\",\n        \"path\": [\n          \"selfsigned@npm:^2.1.1\",\n          \"node-forge@npm:^1\"\n        ],\n        \"reachable\": true\n      }\n    ],\n    \"observedTraces\": [\n      {\n        \"name\": \"md5\",\n        \"version\": \"2.3.0\",\n        \"path\": [],\n        \"reachable\": false\n      },\n      {\n        \"name\": \"node-forge\",\n        \"version\": \"1.3.1\",\n        \"path\": [\n          \"selfsigned@npm:^2.1.1\",\n          \"node-forge@npm:^1\"\n        ],\n        \"reachable\": true\n      }\n    ],\n    \"recordCount\": 1665,\n    \"edgeCount\": 2923,\n    \"unresolvedCount\": 115,\n    \"unsupportedCount\": 456\n  },\n  \"coverage\": \"partial\"\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "Bun text v1 reference lockfile",
+        "codigo": 0,
+        "stdout": "{\n  \"repository\": \"oven-sh/bun\",\n  \"revision\": \"6bafe2602e9a24ad9072664115bc7fd195cf3211\",\n  \"gitBlob\": \"be4ab107ae9e4cdd7a4ca6cc6d0c79f6d6c0d3e0\",\n  \"sha256\": \"5c23e1735e8d5cd76ae7cc94f1ea0e9b58cefe690eeee3ee9306fa27f6a49030\",\n  \"bytes\": 36039,\n  \"expected\": [\n    [\n      \"jsonwebtoken\",\n      \"9.0.2\"\n    ],\n    [\n      \"jwa\",\n      \"1.4.2\"\n    ],\n    [\n      \"jws\",\n      \"3.2.2\"\n    ]\n  ],\n  \"observed\": [\n    [\n      \"jsonwebtoken\",\n      \"9.0.2\"\n    ],\n    [\n      \"jwa\",\n      \"1.4.2\"\n    ],\n    [\n      \"jws\",\n      \"3.2.2\"\n    ]\n  ],\n  \"graphDeclined\": true,\n  \"coverage\": \"partial\"\n}\n",
+        "stderr": ""
+      }
+    ],
+    "produtos": {}
+  },
+  "cbom-schema.json": {
+    "etapas": [
+      {
+        "etapa": "Validate against CycloneDX 1.6.2",
+        "codigo": 0,
+        "stdout": "bom-1.6.schema.json: SHA-256 verified\nspdx.schema.json: SHA-256 verified\njsf-0.82.schema.json: SHA-256 verified\n\nadded 5 packages in 783ms\ncryptobridge-schema-reference@0.1.0 $RUNNER_TEMP/schema-reference\n└─┬ ajv@8.20.0\n  ├── fast-deep-equal@3.1.3\n  ├── fast-uri@3.1.7\n  ├── json-schema-traverse@1.0.0\n  └── require-from-string@2.0.2\n\nCycloneDX JSON schema: valid fixture accepted, malformed fixture rejected\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "CycloneDX CLI JSON and XML interoperability",
+        "codigo": 0,
+        "stdout": "docker.io/cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d: Pulling from cyclonedx/cyclonedx-cli\nca2678b20700: Pulling fs layer\nedf564afb68f: Pulling fs layer\n7090f4cc64df: Pulling fs layer\n35e1c03e51be: Pulling fs layer\nefafd2641cb7: Pulling fs layer\n4a1a8fc5274b: Pulling fs layer\n35e1c03e51be: Waiting\nefafd2641cb7: Waiting\n4a1a8fc5274b: Waiting\n7090f4cc64df: Verifying Checksum\n7090f4cc64df: Download complete\nedf564afb68f: Verifying Checksum\nedf564afb68f: Download complete\nca2678b20700: Verifying Checksum\nca2678b20700: Download complete\nefafd2641cb7: Verifying Checksum\nefafd2641cb7: Download complete\n4a1a8fc5274b: Verifying Checksum\n4a1a8fc5274b: Download complete\n35e1c03e51be: Verifying Checksum\n35e1c03e51be: Download complete\nca2678b20700: Pull complete\nedf564afb68f: Pull complete\n7090f4cc64df: Pull complete\n35e1c03e51be: Pull complete\nefafd2641cb7: Pull complete\n4a1a8fc5274b: Pull complete\nDigest: sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d\nStatus: Downloaded newer image for cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d\ndocker.io/cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d\nValidating JSON BOM...\nBOM validated successfully.\nValidating XML BOM...\nBOM validated successfully.\n{\n  \"status\": \"passed\",\n  \"components\": 22,\n  \"componentProperties\": 75,\n  \"documentProperties\": 4\n}\nValidating XML BOM...\nValidation failed at line number 33 and position 12: If the 'nillable' attribute is false in the schema, the 'xsi:nil' attribute must not be present in the instance.\nBOM is not valid.\nValidation failed at line number 33 and position 12: If the 'nillable' attribute is false in the schema, the 'xsi:nil' attribute must not be present in the instance.\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n          <executionEnvironment xsi:nil=\"true\" />\n::warning::Known CycloneDX CLI conversion defect reproduced; external round-trip remains unsupported\n",
+        "stderr": ""
+      }
+    ],
+    "produtos": {
+      "cbom-roundtrip/result.json": {
+        "status": "passed",
+        "components": 22,
+        "componentProperties": 75,
+        "documentProperties": 4
+      }
+    }
+  },
+  "pq-reference.json": {
+    "etapas": [
+      {
+        "etapa": "Install reference implementation",
+        "codigo": 0,
+        "stdout": "\nadded 4 packages in 637ms\npq-reference@ $RUNNER_TEMP/pq-reference\n└─┬ @noble/post-quantum@0.7.1\n  ├── @noble/ciphers@2.4.0\n  ├─┬ @noble/curves@2.4.0\n  │ └── @noble/hashes@2.4.0 deduped\n  └── @noble/hashes@2.4.0\n\n",
+        "stderr": "npm notice\nnpm notice New major version of npm available! 11.19.1 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"
+      },
+      {
+        "etapa": "NIST ACVP key generation vectors",
+        "codigo": 0,
+        "stdout": "{\n  \"source\": \"usnistgov/ACVP-Server\",\n  \"revision\": \"975de31eb83d87039ec88934fdc47d8c312b892d\",\n  \"runtime\": \"v24.22.3\",\n  \"openssl\": \"3.5.9\",\n  \"results\": [\n    {\n      \"suite\": \"ml-dsa-44\",\n      \"cases\": 25,\n      \"passed\": 25,\n      \"nativeChecks\": [\n        \"public-key\",\n        \"seed-roundtrip\"\n      ],\n      \"referenceChecks\": [\n        \"public-key\",\n        \"expanded-private-key\"\n      ],\n      \"fixture\": \"ML-DSA-keyGen-FIPS204\",\n      \"sha256\": \"e67ee6540d40e11506c3c4e3b1f79fc1cefcd49820db99fc61f87cc8ba463baf\"\n    },\n    {\n      \"suite\": \"ml-dsa-65\",\n      \"cases\": 25,\n      \"passed\": 25,\n      \"nativeChecks\": [\n        \"public-key\",\n        \"seed-roundtrip\"\n      ],\n      \"referenceChecks\": [\n        \"public-key\",\n        \"expanded-private-key\"\n      ],\n      \"fixture\": \"ML-DSA-keyGen-FIPS204\",\n      \"sha256\": \"e67ee6540d40e11506c3c4e3b1f79fc1cefcd49820db99fc61f87cc8ba463baf\"\n    },\n    {\n      \"suite\": \"ml-dsa-87\",\n      \"cases\": 25,\n      \"passed\": 25,\n      \"nativeChecks\": [\n        \"public-key\",\n        \"seed-roundtrip\"\n      ],\n      \"referenceChecks\": [\n        \"public-key\",\n        \"expanded-private-key\"\n      ],\n      \"fixture\": \"ML-DSA-keyGen-FIPS204\",\n      \"sha256\": \"e67ee6540d40e11506c3c4e3b1f79fc1cefcd49820db99fc61f87cc8ba463baf\"\n    },\n    {\n      \"suite\": \"ml-kem-512\",\n      \"cases\": 25,\n      \"passed\": 25,\n      \"nativeChecks\": [\n        \"public-key\",\n        \"seed-roundtrip\"\n      ],\n      \"referenceChecks\": [\n        \"public-key\",\n        \"expanded-private-key\"\n      ],\n      \"fixture\": \"ML-KEM-keyGen-FIPS203\",\n      \"sha256\": \"d7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b\"\n    },\n    {\n      \"suite\": \"ml-kem-768\",\n      \"cases\": 25,\n      \"passed\": 25,\n      \"nativeChecks\": [\n        \"public-key\",\n        \"seed-roundtrip\"\n      ],\n      \"referenceChecks\": [\n        \"public-key\",\n        \"expanded-private-key\"\n      ],\n      \"fixture\": \"ML-KEM-keyGen-FIPS203\",\n      \"sha256\": \"d7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b\"\n    },\n    {\n      \"suite\": \"ml-kem-1024\",\n      \"cases\": 25,\n      \"passed\": 25,\n      \"nativeChecks\": [\n        \"public-key\",\n        \"seed-roundtrip\"\n      ],\n      \"referenceChecks\": [\n        \"public-key\",\n        \"expanded-private-key\"\n      ],\n      \"fixture\": \"ML-KEM-keyGen-FIPS203\",\n      \"sha256\": \"d7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b\"\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "NIST ACVP operation vectors",
+        "codigo": 0,
+        "stdout": "{\n  \"runtime\": \"v24.22.3\",\n  \"openssl\": \"3.5.9\",\n  \"results\": [\n    {\n      \"suite\": \"ml-dsa-65\",\n      \"operation\": \"pure external signature verification\",\n      \"backends\": [\n        \"node-crypto\",\n        \"noble\"\n      ],\n      \"cases\": 15,\n      \"accepted\": 3,\n      \"rejected\": 12,\n      \"sha256\": \"47cdd6314c7f746d02421ffcba89d4dbc7bb875ac49e07a029fdfc26fba55437\"\n    },\n    {\n      \"suite\": \"ml-kem-768\",\n      \"operation\": \"deterministic encapsulation and decapsulation\",\n      \"encapsulationBackends\": [\n        \"noble\"\n      ],\n      \"decapsulationBackends\": [\n        \"node-crypto\",\n        \"noble\"\n      ],\n      \"encapsulationCases\": 25,\n      \"decapsulationCases\": 10,\n      \"sha256\": \"a556952ce869bb89c3a3196a701dad89647c193a34c86eafb61a9d710d5b810f\"\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "Expanded NIST operation vectors",
+        "codigo": 0,
+        "stdout": "{\n  \"runtime\": \"v24.22.3\",\n  \"openssl\": \"3.5.9\",\n  \"scope\": \"native Node and Noble reference operations, not additional supported Bridge suites\",\n  \"results\": [\n    {\n      \"suite\": \"ml-dsa-44\",\n      \"deterministicSigGenReference\": 15,\n      \"generatedSignatureNativeVerification\": 15,\n      \"sigVerBoth\": 15,\n      \"valid\": 3,\n      \"invalid\": 12\n    },\n    {\n      \"suite\": \"ml-dsa-65\",\n      \"deterministicSigGenReference\": 15,\n      \"generatedSignatureNativeVerification\": 15,\n      \"sigVerBoth\": 15,\n      \"valid\": 3,\n      \"invalid\": 12\n    },\n    {\n      \"suite\": \"ml-dsa-87\",\n      \"deterministicSigGenReference\": 15,\n      \"generatedSignatureNativeVerification\": 15,\n      \"sigVerBoth\": 15,\n      \"valid\": 3,\n      \"invalid\": 12\n    },\n    {\n      \"suite\": \"ml-kem-512\",\n      \"deterministicEncapReference\": 25,\n      \"decapBoth\": 10\n    },\n    {\n      \"suite\": \"ml-kem-768\",\n      \"deterministicEncapReference\": 25,\n      \"decapBoth\": 10\n    },\n    {\n      \"suite\": \"ml-kem-1024\",\n      \"deterministicEncapReference\": 25,\n      \"decapBoth\": 10\n    }\n  ]\n}\n",
+        "stderr": ""
+      },
+      {
+        "etapa": "Independent implementation interoperability",
+        "codigo": 0,
+        "stdout": "{\n  \"runtime\": \"v24.22.3\",\n  \"openssl\": \"3.5.9\",\n  \"results\": [\n    {\n      \"suite\": \"ml-dsa-65\",\n      \"status\": \"passed\",\n      \"directions\": [\n        \"native-to-noble\",\n        \"noble-to-native\"\n      ],\n      \"negativeMessage\": true,\n      \"contextLengths\": [\n        0,\n        1,\n        255\n      ],\n      \"negativeContextCases\": 6\n    },\n    {\n      \"suite\": \"ml-kem-768\",\n      \"status\": \"passed\",\n      \"directions\": [\n        \"native-to-noble\",\n        \"noble-to-native\"\n      ],\n      \"implicitRejectionCases\": 3\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    ],
+    "produtos": {}
+  },
+  "signature-reference.json": {
+    "etapas": [
+      {
+        "etapa": "Wycheproof signature verification",
+        "codigo": 0,
+        "stdout": "ed25519_test.json: SHA-256 verified\necdsa_secp256r1_sha256_test.json: SHA-256 verified\n{\n  \"node\": \"v24.22.3\",\n  \"openssl\": \"3.5.9\",\n  \"results\": [\n    {\n      \"suite\": \"ed25519\",\n      \"cases\": 210,\n      \"valid\": 117,\n      \"invalid\": 64,\n      \"acceptable\": 29,\n      \"acceptableAccepted\": 21,\n      \"acceptableRejected\": 8,\n      \"failures\": []\n    },\n    {\n      \"suite\": \"ecdsa-p256-sha256\",\n      \"cases\": 484,\n      \"valid\": 174,\n      \"invalid\": 310,\n      \"acceptable\": 0,\n      \"acceptableAccepted\": 0,\n      \"acceptableRejected\": 0,\n      \"failures\": []\n    }\n  ]\n}\n",
+        "stderr": ""
+      }
+    ],
+    "produtos": {}
+  },
+  "package-preview.json": {
+    "etapas": [
+      {
+        "etapa": "Build and install preview package",
+        "codigo": 0,
+        "stdout": "\nadded 2 packages in 1s\n{\n  \"archiveBytes\": 144957,\n  \"unpackedBytes\": 517150,\n  \"packageFiles\": 70,\n  \"installedPackageBytes\": 517150,\n  \"typescriptBytes\": 22867703,\n  \"installedNodeModulesBytes\": 23385873\n}\ncryptobridge-runtime-research@0.1.0\n\nadded 1 package in 347ms\nRuntime footprint: {\"archiveBytes\": 10852, \"unpackedBytes\": 31562, \"packageFiles\": 14, \"installedNodeModulesBytes\": 32028, \"installedDependencyCount\": 0}\nImport footprint: {\"id\":\"baseline\",\"importMs\":0.003015000000001322,\"processMs\":30.09916199999998,\"rssBytes\":26165248,\"heapUsedBytes\":4250312}\nImport footprint: {\"id\":\"full-root\",\"importMs\":254.18988599999997,\"processMs\":305.6085069999999,\"rssBytes\":99356672,\"heapUsedBytes\":17009832}\nImport footprint: {\"id\":\"full-bridge\",\"importMs\":8.097636000000001,\"processMs\":37.19623899999988,\"rssBytes\":30490624,\"heapUsedBytes\":5555648}\nImport footprint: {\"id\":\"runtime-root\",\"importMs\":9.416065000000003,\"processMs\":40.53075899999999,\"rssBytes\":31408128,\"heapUsedBytes\":5636624}\n\nadded 5 packages in 1s\n",
+        "stderr": ""
+      }
+    ],
+    "produtos": {
+      "package-preview/size.json": {
+        "archiveBytes": 144957,
+        "unpackedBytes": 517150,
+        "packageFiles": 70,
+        "installedPackageBytes": 517150,
+        "typescriptBytes": 22867703,
+        "installedNodeModulesBytes": 23385873
+      },
+      "package-preview/runtime-size.json": {
+        "archiveBytes": 10852,
+        "unpackedBytes": 31562,
+        "packageFiles": 14,
+        "installedNodeModulesBytes": 32028,
+        "installedDependencyCount": 0
+      },
+      "package-preview/import-footprint.json": {
+        "schemaVersion": "1.0",
+        "samples": 15,
+        "runtime": "v24.22.3",
+        "openssl": "3.5.9",
+        "platform": "linux",
+        "arch": "x64",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "results": [
+          {
+            "id": "baseline",
+            "observations": [
+              {
+                "importMs": 0.002834000000000003,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 27.989608999999998
+              },
+              {
+                "importMs": 0.0030439999999991585,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 34.873065
+              },
+              {
+                "importMs": 0.002905000000001934,
+                "rssBytes": 25903104,
+                "heapUsedBytes": 4240600,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 34.78638999999998
+              },
+              {
+                "importMs": 0.004466999999998222,
+                "rssBytes": 26034176,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 65.3641970000001
+              },
+              {
+                "importMs": 0.002855000000000274,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 28.07350500000007
+              },
+              {
+                "importMs": 0.003015000000001322,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 30.09916199999998
+              },
+              {
+                "importMs": 0.0037350000000024863,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 26.62178400000039
+              },
+              {
+                "importMs": 0.0028839999999981103,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 38.79413000000022
+              },
+              {
+                "importMs": 0.0036749999999976524,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 36.44480599999997
+              },
+              {
+                "importMs": 0.0027740000000022746,
+                "rssBytes": 25903104,
+                "heapUsedBytes": 4240600,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 27.366683000000194
+              },
+              {
+                "importMs": 0.004205999999999932,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 35.56970699999965
+              },
+              {
+                "importMs": 0.002773999999998722,
+                "rssBytes": 26173440,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 393216,
+                "heapDeltaBytes": 179568,
+                "processMs": 25.1015010000001
+              },
+              {
+                "importMs": 0.0032149999999973033,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 38.71827200000007
+              },
+              {
+                "importMs": 0.003695000000000448,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 28.281558000000587
+              },
+              {
+                "importMs": 0.002973999999998256,
+                "rssBytes": 26165248,
+                "heapUsedBytes": 4250312,
+                "rssDeltaBytes": 524288,
+                "heapDeltaBytes": 179568,
+                "processMs": 28.026818999999705
+              }
+            ],
+            "summary": {
+              "importMs": {
+                "min": 0.002773999999998722,
+                "median": 0.003015000000001322,
+                "p95": 0.004466999999998222,
+                "max": 0.004466999999998222
+              },
+              "rssBytes": {
+                "min": 25903104,
+                "median": 26165248,
+                "p95": 26173440,
+                "max": 26173440
+              },
+              "heapUsedBytes": {
+                "min": 4240600,
+                "median": 4250312,
+                "p95": 4250312,
+                "max": 4250312
+              },
+              "rssDeltaBytes": {
+                "min": 393216,
+                "median": 524288,
+                "p95": 524288,
+                "max": 524288
+              },
+              "heapDeltaBytes": {
+                "min": 179568,
+                "median": 179568,
+                "p95": 179568,
+                "max": 179568
+              },
+              "processMs": {
+                "min": 25.1015010000001,
+                "median": 30.09916199999998,
+                "p95": 65.3641970000001,
+                "max": 65.3641970000001
+              }
+            }
+          },
+          {
+            "id": "full-root",
+            "observations": [
+              {
+                "importMs": 263.424574,
+                "rssBytes": 99495936,
+                "heapUsedBytes": 16926168,
+                "rssDeltaBytes": 73854976,
+                "heapDeltaBytes": 12855408,
+                "processMs": 312.98890400000005
+              },
+              {
+                "importMs": 254.18988599999997,
+                "rssBytes": 99487744,
+                "heapUsedBytes": 16989856,
+                "rssDeltaBytes": 73846784,
+                "heapDeltaBytes": 12919096,
+                "processMs": 303.55762599999997
+              },
+              {
+                "importMs": 228.261743,
+                "rssBytes": 99311616,
+                "heapUsedBytes": 17015488,
+                "rssDeltaBytes": 73670656,
+                "heapDeltaBytes": 12944728,
+                "processMs": 287.888877
+              },
+              {
+                "importMs": 360.745765,
+                "rssBytes": 99360768,
+                "heapUsedBytes": 17013320,
+                "rssDeltaBytes": 73719808,
+                "heapDeltaBytes": 12942560,
+                "processMs": 417.8507689999999
+              },
+              {
+                "importMs": 240.48913700000003,
+                "rssBytes": 99270656,
+                "heapUsedBytes": 17009832,
+                "rssDeltaBytes": 73629696,
+                "heapDeltaBytes": 12939072,
+                "processMs": 302.1122539999999
+              },
+              {
+                "importMs": 346.212632,
+                "rssBytes": 98971648,
+                "heapUsedBytes": 17032776,
+                "rssDeltaBytes": 73191424,
+                "heapDeltaBytes": 12962016,
+                "processMs": 415.87511600000016
+              },
+              {
+                "importMs": 253.506454,
+                "rssBytes": 99262464,
+                "heapUsedBytes": 16909912,
+                "rssDeltaBytes": 73621504,
+                "heapDeltaBytes": 12839152,
+                "processMs": 300.61331299999983
+              },
+              {
+                "importMs": 267.514179,
+                "rssBytes": 99426304,
+                "heapUsedBytes": 17010992,
+                "rssDeltaBytes": 73785344,
+                "heapDeltaBytes": 12940232,
+                "processMs": 322.32526099999995
+              },
+              {
+                "importMs": 260.442474,
+                "rssBytes": 99483648,
+                "heapUsedBytes": 17032376,
+                "rssDeltaBytes": 73842688,
+                "heapDeltaBytes": 12961616,
+                "processMs": 316.322533
+              },
+              {
+                "importMs": 218.074283,
+                "rssBytes": 99299328,
+                "heapUsedBytes": 17032408,
+                "rssDeltaBytes": 73658368,
+                "heapDeltaBytes": 12961648,
+                "processMs": 266.0979360000001
+              },
+              {
+                "importMs": 217.59919,
+                "rssBytes": 99315712,
+                "heapUsedBytes": 16925976,
+                "rssDeltaBytes": 73674752,
+                "heapDeltaBytes": 12855216,
+                "processMs": 305.6085069999999
+              },
+              {
+                "importMs": 210.578643,
+                "rssBytes": 99536896,
+                "heapUsedBytes": 16985632,
+                "rssDeltaBytes": 73895936,
+                "heapDeltaBytes": 12914872,
+                "processMs": 255.1479449999997
+              },
+              {
+                "importMs": 268.883024,
+                "rssBytes": 98463744,
+                "heapUsedBytes": 17037824,
+                "rssDeltaBytes": 73084928,
+                "heapDeltaBytes": 12976776,
+                "processMs": 313.6605980000004
+              },
+              {
+                "importMs": 255.13401399999998,
+                "rssBytes": 99356672,
+                "heapUsedBytes": 17009344,
+                "rssDeltaBytes": 73715712,
+                "heapDeltaBytes": 12938584,
+                "processMs": 329.1597380000003
+              },
+              {
+                "importMs": 238.794913,
+                "rssBytes": 99377152,
+                "heapUsedBytes": 17009272,
+                "rssDeltaBytes": 73736192,
+                "heapDeltaBytes": 12938512,
+                "processMs": 289.27333200000066
+              }
+            ],
+            "summary": {
+              "importMs": {
+                "min": 210.578643,
+                "median": 254.18988599999997,
+                "p95": 360.745765,
+                "max": 360.745765
+              },
+              "rssBytes": {
+                "min": 98463744,
+                "median": 99356672,
+                "p95": 99536896,
+                "max": 99536896
+              },
+              "heapUsedBytes": {
+                "min": 16909912,
+                "median": 17009832,
+                "p95": 17037824,
+                "max": 17037824
+              },
+              "rssDeltaBytes": {
+                "min": 73084928,
+                "median": 73715712,
+                "p95": 73895936,
+                "max": 73895936
+              },
+              "heapDeltaBytes": {
+                "min": 12839152,
+                "median": 12939072,
+                "p95": 12976776,
+                "max": 12976776
+              },
+              "processMs": {
+                "min": 255.1479449999997,
+                "median": 305.6085069999999,
+                "p95": 417.8507689999999,
+                "max": 417.8507689999999
+              }
+            }
+          },
+          {
+            "id": "full-bridge",
+            "observations": [
+              {
+                "importMs": 12.054299,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1484880,
+                "processMs": 39.469335
+              },
+              {
+                "importMs": 7.7255569999999985,
+                "rssBytes": 30359552,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4718592,
+                "heapDeltaBytes": 1484880,
+                "processMs": 59.858607000000006
+              },
+              {
+                "importMs": 8.201851999999999,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1484880,
+                "processMs": 45.66725199999996
+              },
+              {
+                "importMs": 8.348621999999999,
+                "rssBytes": 30359552,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4718592,
+                "heapDeltaBytes": 1484880,
+                "processMs": 36.98368099999993
+              },
+              {
+                "importMs": 8.072237000000001,
+                "rssBytes": 30486528,
+                "heapUsedBytes": 5548640,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1477872,
+                "processMs": 35.86490999999978
+              },
+              {
+                "importMs": 7.8020710000000015,
+                "rssBytes": 30494720,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4718592,
+                "heapDeltaBytes": 1484880,
+                "processMs": 37.13767199999984
+              },
+              {
+                "importMs": 7.670544,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1484880,
+                "processMs": 34.80640500000027
+              },
+              {
+                "importMs": 10.2776,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1484880,
+                "processMs": 45.32077600000002
+              },
+              {
+                "importMs": 8.015131,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1484880,
+                "processMs": 36.192161999999826
+              },
+              {
+                "importMs": 8.564286000000003,
+                "rssBytes": 30302208,
+                "heapUsedBytes": 5555720,
+                "rssDeltaBytes": 4980736,
+                "heapDeltaBytes": 1484952,
+                "processMs": 55.091043000000354
+              },
+              {
+                "importMs": 8.097636000000001,
+                "rssBytes": 30355456,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4718592,
+                "heapDeltaBytes": 1484880,
+                "processMs": 37.19623899999988
+              },
+              {
+                "importMs": 7.622812,
+                "rssBytes": 30359552,
+                "heapUsedBytes": 5540392,
+                "rssDeltaBytes": 4718592,
+                "heapDeltaBytes": 1469624,
+                "processMs": 33.13083800000004
+              },
+              {
+                "importMs": 7.305505,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1484880,
+                "processMs": 33.59578099999999
+              },
+              {
+                "importMs": 16.017422999999997,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5555648,
+                "rssDeltaBytes": 5111808,
+                "heapDeltaBytes": 1494592,
+                "processMs": 53.786323000000266
+              },
+              {
+                "importMs": 12.419013,
+                "rssBytes": 30490624,
+                "heapUsedBytes": 5548640,
+                "rssDeltaBytes": 4849664,
+                "heapDeltaBytes": 1477872,
+                "processMs": 39.16007599999921
+              }
+            ],
+            "summary": {
+              "importMs": {
+                "min": 7.305505,
+                "median": 8.097636000000001,
+                "p95": 16.017422999999997,
+                "max": 16.017422999999997
+              },
+              "rssBytes": {
+                "min": 30302208,
+                "median": 30490624,
+                "p95": 30494720,
+                "max": 30494720
+              },
+              "heapUsedBytes": {
+                "min": 5540392,
+                "median": 5555648,
+                "p95": 5555720,
+                "max": 5555720
+              },
+              "rssDeltaBytes": {
+                "min": 4718592,
+                "median": 4849664,
+                "p95": 5111808,
+                "max": 5111808
+              },
+              "heapDeltaBytes": {
+                "min": 1469624,
+                "median": 1484880,
+                "p95": 1494592,
+                "max": 1494592
+              },
+              "processMs": {
+                "min": 33.13083800000004,
+                "median": 37.19623899999988,
+                "p95": 59.858607000000006,
+                "max": 59.858607000000006
+              }
+            }
+          },
+          {
+            "id": "runtime-root",
+            "observations": [
+              {
+                "importMs": 10.429879000000003,
+                "rssBytes": 31539200,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5898240,
+                "heapDeltaBytes": 1565856,
+                "processMs": 40.53075899999999
+              },
+              {
+                "importMs": 10.429728999999998,
+                "rssBytes": 31547392,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 41.199974999999995
+              },
+              {
+                "importMs": 11.477933,
+                "rssBytes": 31535104,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5898240,
+                "heapDeltaBytes": 1565856,
+                "processMs": 46.767649000000006
+              },
+              {
+                "importMs": 11.563220999999999,
+                "rssBytes": 31285248,
+                "heapUsedBytes": 5623544,
+                "rssDeltaBytes": 5505024,
+                "heapDeltaBytes": 1552776,
+                "processMs": 52.06692999999996
+              },
+              {
+                "importMs": 11.521609000000002,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 6029312,
+                "heapDeltaBytes": 1575568,
+                "processMs": 58.37026999999989
+              },
+              {
+                "importMs": 12.862744000000003,
+                "rssBytes": 31277056,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 58.405437999999776
+              },
+              {
+                "importMs": 9.141083000000002,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 36.887546000000384
+              },
+              {
+                "importMs": 8.336663999999999,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 36.821578000000045
+              },
+              {
+                "importMs": 8.408822,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 38.6161630000006
+              },
+              {
+                "importMs": 8.427340000000001,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 34.39621400000033
+              },
+              {
+                "importMs": 8.342974000000002,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 42.065324999999575
+              },
+              {
+                "importMs": 9.416065000000003,
+                "rssBytes": 31145984,
+                "heapUsedBytes": 5623544,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1562488,
+                "processMs": 39.28425699999934
+              },
+              {
+                "importMs": 8.502473000000002,
+                "rssBytes": 31277056,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5636096,
+                "heapDeltaBytes": 1565856,
+                "processMs": 34.67106599999988
+              },
+              {
+                "importMs": 10.274645,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 68.02408800000012
+              },
+              {
+                "importMs": 9.067491999999998,
+                "rssBytes": 31408128,
+                "heapUsedBytes": 5636624,
+                "rssDeltaBytes": 5767168,
+                "heapDeltaBytes": 1565856,
+                "processMs": 39.396214999999756
+              }
+            ],
+            "summary": {
+              "importMs": {
+                "min": 8.336663999999999,
+                "median": 9.416065000000003,
+                "p95": 12.862744000000003,
+                "max": 12.862744000000003
+              },
+              "rssBytes": {
+                "min": 31145984,
+                "median": 31408128,
+                "p95": 31547392,
+                "max": 31547392
+              },
+              "heapUsedBytes": {
+                "min": 5623544,
+                "median": 5636624,
+                "p95": 5636624,
+                "max": 5636624
+              },
+              "rssDeltaBytes": {
+                "min": 5505024,
+                "median": 5767168,
+                "p95": 6029312,
+                "max": 6029312
+              },
+              "heapDeltaBytes": {
+                "min": 1552776,
+                "median": 1565856,
+                "p95": 1575568,
+                "max": 1575568
+              },
+              "processMs": {
+                "min": 34.39621400000033,
+                "median": 40.53075899999999,
+                "p95": 68.02408800000012,
+                "max": 68.02408800000012
+              }
+            }
+          }
+        ]
+      },
+      "package-preview/SHA256SUMS": "bca5605da3aacaca3430ed0ee00ed1099093170c8402e76ee557b08229f3ac91  ./cryptobridge-research-0.1.0.tgz\n140ce0364708b97b4811aa618f96b0111674ab312f8ef1f9e6db233e4eed07c5  ./cryptobridge-runtime-research-0.1.0.tgz\n"
+    }
+  }
+}

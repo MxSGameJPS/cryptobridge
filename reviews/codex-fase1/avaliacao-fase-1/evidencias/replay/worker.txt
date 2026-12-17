@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "1.0",
+  "node": "v24.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "memoryMetric": "fresh-process peak RSS including worker, startup and fixture setup",
+  "limits": {
+    "oldGenerationMiB": 128,
+    "youngGenerationMiB": 16,
+    "stackMiB": 4,
+    "deadlineMs": 15000
+  },
+  "results": [
+    {
+      "name": "small",
+      "fixtureFiles": 1,
+      "fixtureBytes": 64,
+      "baselineRssBytes": 35860480,
+      "processPeakRssBytes": 118226944,
+      "elapsedMs": 328.1998,
+      "responseBytes": 685,
+      "result": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "outcome": "inconclusive",
+        "counts": {
+          "lexicalIndicators": 1,
+          "staticOperations": 1,
+          "unresolvedOperations": 0,
+          "operationsWithAlternatives": 0,
+          "operationsWithIncompleteAlternatives": 0
+        },
+        "coverage": {
+          "filesRead": 1,
+          "filesParsed": 1,
+          "entriesVisited": 1,
+          "entriesEnumerated": 1,
+          "skippedEntries": 0,
+          "semanticSkips": 0,
+          "lexicalSkips": 0,
+          "excludedEntries": 0,
+          "unsupportedFiles": 0,
+          "truncated": false,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "enumerationLimitReached": false,
+          "publicSpkiLimited": false,
+          "analysisIncomplete": false,
+          "scopeLimited": true
+        },
+        "policyEvaluated": false,
+        "sourceSnapshotAuthenticated": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    },
+    {
+      "name": "modules",
+      "fixtureFiles": 32,
+      "fixtureBytes": 2816,
+      "baselineRssBytes": 36253696,
+      "processPeakRssBytes": 133914624,
+      "elapsedMs": 449.865603,
+      "responseBytes": 691,
+      "result": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "outcome": "inconclusive",
+        "counts": {
+          "lexicalIndicators": 32,
+          "staticOperations": 32,
+          "unresolvedOperations": 0,
+          "operationsWithAlternatives": 0,
+          "operationsWithIncompleteAlternatives": 0
+        },
+        "coverage": {
+          "filesRead": 32,
+          "filesParsed": 32,
+          "entriesVisited": 32,
+          "entriesEnumerated": 32,
+          "skippedEntries": 0,
+          "semanticSkips": 0,
+          "lexicalSkips": 0,
+          "excludedEntries": 0,
+          "unsupportedFiles": 0,
+          "truncated": false,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "enumerationLimitReached": false,
+          "publicSpkiLimited": false,
+          "analysisIncomplete": false,
+          "scopeLimited": true
+        },
+        "policyEvaluated": false,
+        "sourceSnapshotAuthenticated": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    },
+    {
+      "name": "sourceBytes",
+      "fixtureFiles": 8,
+      "fixtureBytes": 1966632,
+      "baselineRssBytes": 37826560,
+      "processPeakRssBytes": 132931584,
+      "elapsedMs": 508.837502,
+      "responseBytes": 685,
+      "result": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "outcome": "inconclusive",
+        "counts": {
+          "lexicalIndicators": 8,
+          "staticOperations": 8,
+          "unresolvedOperations": 0,
+          "operationsWithAlternatives": 0,
+          "operationsWithIncompleteAlternatives": 0
+        },
+        "coverage": {
+          "filesRead": 8,
+          "filesParsed": 8,
+          "entriesVisited": 8,
+          "entriesEnumerated": 8,
+          "skippedEntries": 0,
+          "semanticSkips": 0,
+          "lexicalSkips": 0,
+          "excludedEntries": 0,
+          "unsupportedFiles": 0,
+          "truncated": false,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "enumerationLimitReached": false,
+          "publicSpkiLimited": false,
+          "analysisIncomplete": false,
+          "scopeLimited": true
+        },
+        "policyEvaluated": false,
+        "sourceSnapshotAuthenticated": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    },
+    {
+      "name": "denseSyntax",
+      "fixtureFiles": 4,
+      "fixtureBytes": 140176,
+      "baselineRssBytes": 35860480,
+      "processPeakRssBytes": 153780224,
+      "elapsedMs": 697.2890689999999,
+      "responseBytes": 685,
+      "result": {
+        "schemaVersion": "1.0",
+        "status": "available",
+        "outcome": "inconclusive",
+        "counts": {
+          "lexicalIndicators": 4,
+          "staticOperations": 4,
+          "unresolvedOperations": 0,
+          "operationsWithAlternatives": 0,
+          "operationsWithIncompleteAlternatives": 0
+        },
+        "coverage": {
+          "filesRead": 4,
+          "filesParsed": 4,
+          "entriesVisited": 4,
+          "entriesEnumerated": 4,
+          "skippedEntries": 0,
+          "semanticSkips": 0,
+          "lexicalSkips": 0,
+          "excludedEntries": 0,
+          "unsupportedFiles": 0,
+          "truncated": false,
+          "timeLimitReached": false,
+          "entryLimitReached": false,
+          "enumerationLimitReached": false,
+          "publicSpkiLimited": false,
+          "analysisIncomplete": false,
+          "scopeLimited": true
+        },
+        "policyEvaluated": false,
+        "sourceSnapshotAuthenticated": false,
+        "approvalRequired": true,
+        "executionAuthorized": false
+      }
+    }
+  ]
+}

@@ -90,3 +90,83 @@ test('review CB-09 snapshots provider dispatch and suite metadata without claimi
   assert.equal(createBridge({ allowedSuites: ['test-sign'], provider: { ...custom(), verify: () => true } })
     .verify('test-sign', 'public', message, Uint8Array.of(1)), true);
 });
+
+test('Bridge snapshots indexed allowlist entries before inspecting provider metadata', () => {
+  const allowedSuites = ['test-sign'];
+  const provider = custom();
+  Object.defineProperty(provider, 'id', { get() {
+    allowedSuites.push('test-kem');
+    return 'fixture-provider';
+  } });
+  const bridge = createBridge({ allowedSuites, provider });
+  assert.equal(bridge.verify('test-sign', 'public', message, Uint8Array.of(1)), false);
+  assert.throws(() => bridge.encapsulate('test-kem', 'public'), /not authorized/);
+
+  const overridden = ['test-sign'];
+  overridden[Symbol.iterator] = function* () { yield 'test-kem'; };
+  const indexed = createBridge({ allowedSuites: overridden, provider: custom() });
+  assert.equal(indexed.verify('test-sign', 'public', message, Uint8Array.of(1)), false);
+  assert.throws(() => indexed.encapsulate('test-kem', 'public'), /not authorized/);
+  assert.throws(() => createBridge({ allowedSuites: Array(1), provider: custom() }), /allowlist/);
+});
+
+test('Bridge reads provider identity and indexed suite metadata once', () => {
+  const provider = custom();
+  let identityReads = 0, suiteReads = 0, purposeReads = 0;
+  Object.defineProperty(provider, 'id', { get() {
+    return ++identityReads === 1 ? 'fixture-provider' : 'changed';
+  } });
+  const suite = { get id() { return ++suiteReads === 1 ? 'test-sign' : 'test-kem'; },
+    get purpose() { return ++purposeReads === 1 ? 'signature' : 'kem'; } };
+  provider.suites = [suite];
+  provider.suites[Symbol.iterator] = function* () { yield { id: 'test-kem', purpose: 'kem' }; };
+  const bridge = createBridge({ allowedSuites: ['test-sign'], provider });
+  assert.equal(bridge.provider, 'fixture-provider');
+  assert.equal(bridge.verify('test-sign', 'public', message, Uint8Array.of(1)), false);
+  assert.throws(() => bridge.encapsulate('test-sign', 'public'), /not authorized/);
+  assert.deepEqual([identityReads, suiteReads, purposeReads], [1, 1, 1]);
+  assert.throws(() => createBridge({ allowedSuites: ['test-sign'], provider: { ...custom(), suites: Array(1) } }), /provider suite/);
+});
+
+
+test('N-12 native ECDSA snapshots explicit data options without invoking accessors', () => {
+  const bridge = createBridge({ allowedSuites: [suite, 'ed25519'] });
+  const { privateKey, publicKey } = bridge.generate(suite);
+  const options = Object.freeze({ dsaEncoding: 'ieee-p1363', lowS: true });
+  const signature = bridge.sign(suite, privateKey, message, options);
+  assert.equal(signature.length, 64);
+  assert.equal(bridge.verify(suite, publicKey, message, signature, options), true);
+  let reads = 0;
+  const accessor = { get dsaEncoding() { reads++; return 'ieee-p1363'; } };
+  const lowSAccessor = { dsaEncoding: 'ieee-p1363', get lowS() { reads++; return true; } };
+  const inherited = Object.create({ dsaEncoding: 'ieee-p1363' });
+  const hidden = Object.defineProperty({ dsaEncoding: 'der' }, 'context', { value: message });
+  const symbol = Object.defineProperty({ dsaEncoding: 'der' }, Symbol('context'), { value: message });
+  const nonEnumerableEncoding = Object.defineProperty({}, 'dsaEncoding', { value: 'ieee-p1363' });
+  const encoded = bridge.sign(suite, privateKey, message, nonEnumerableEncoding);
+  assert.equal(encoded.length, 64);
+  assert.equal(bridge.verify(suite, publicKey, message, encoded, nonEnumerableEncoding), true);
+  for (const invalid of [message, null, accessor, lowSAccessor, inherited, hidden, symbol,
+    { dsaEncoding: 'ieee-p1363', lowS: 'true' }, { dsaEncoding: 'der', context: message }]) {
+    assert.throws(() => bridge.sign(suite, privateKey, message, invalid), /encoding options/);
+    assert.throws(() => bridge.verify(suite, publicKey, message, signature, invalid), /encoding options/);
+  }
+  assert.equal(reads, 0);
+  const ed = bridge.generate('ed25519');
+  assert.throws(() => bridge.sign('ed25519', ed.privateKey, message, options), /not supported/);
+  assert.throws(() => bridge.verify('ed25519', ed.publicKey, message, signature, options), /not supported/);
+});
+
+test('N-12 custom provider byte context remains unchanged', () => {
+  const context = Uint8Array.of(1,2,3);
+  const calls = [];
+  const provider = { ...custom(),
+    sign(id,key,data,argument) { calls.push(argument); return Uint8Array.of(1); },
+    verify(id,key,data,signature,argument) { calls.push(argument); return true; }
+  };
+  const bridge = createBridge({ allowedSuites: ['test-sign'], provider });
+  const signature = bridge.sign('test-sign','private',message,context);
+  assert.equal(bridge.verify('test-sign','public',message,signature,context),true);
+  assert.equal(calls[0],context);
+  assert.equal(calls[1],context);
+});

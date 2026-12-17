@@ -1,0 +1,23 @@
+{
+  "version": "parameter-example-1",
+  "statuses": {},
+  "parameterRules": [
+    {
+      "algorithm": "RSA",
+      "purpose": "key-generation",
+      "minModulusLength": 2048
+    },
+    {
+      "algorithm": "DSA",
+      "purpose": "key-generation",
+      "minModulusLength": 2048
+    },
+    {
+      "algorithm": "RSA",
+      "purpose": "encryption",
+      "allowedRsaPadding": [
+        "RSA_PKCS1_OAEP_PADDING"
+      ]
+    }
+  ]
+}

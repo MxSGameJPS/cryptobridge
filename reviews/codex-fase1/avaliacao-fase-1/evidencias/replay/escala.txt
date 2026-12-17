@@ -1,0 +1,444 @@
+{
+  "summary": [
+    {
+      "n": 8,
+      "totalMs": {
+        "min": 365.32005499999997,
+        "mediana": 393.6275540000006,
+        "p95": 425.11463399999957,
+        "max": 425.11463399999957
+      },
+      "scanMs": {
+        "min": 59.694042000000024,
+        "mediana": 69.83495199999999,
+        "p95": 114.21723600000001,
+        "max": 114.21723600000001
+      },
+      "peakKiB": {
+        "min": 100556,
+        "mediana": 100852,
+        "p95": 102772,
+        "max": 102772
+      }
+    },
+    {
+      "n": 80,
+      "totalMs": {
+        "min": 461.812714,
+        "mediana": 486.8402040000001,
+        "p95": 642.2776490000006,
+        "max": 642.2776490000006
+      },
+      "scanMs": {
+        "min": 152.536541,
+        "mediana": 174.27574499999997,
+        "p95": 301.254412,
+        "max": 301.254412
+      },
+      "peakKiB": {
+        "min": 122952,
+        "mediana": 132036,
+        "p95": 138208,
+        "max": 138208
+      }
+    },
+    {
+      "n": 800,
+      "totalMs": {
+        "min": 1683.1598159999999,
+        "mediana": 1852.560322,
+        "p95": 1973.266098,
+        "max": 1973.266098
+      },
+      "scanMs": {
+        "min": 1189.027404,
+        "mediana": 1393.49981,
+        "p95": 1584.6470399999998,
+        "max": 1584.6470399999998
+      },
+      "peakKiB": {
+        "min": 329596,
+        "mediana": 335940,
+        "p95": 375356,
+        "max": 375356
+      }
+    }
+  ],
+  "observations": [
+    {
+      "n": 8,
+      "rodada": 1,
+      "totalMs": 365.32005499999997,
+      "scanMs": 69.83495199999999,
+      "peakKiB": 102772,
+      "arquivos": 9,
+      "bytes": 898,
+      "operacoes": 8,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 9,
+        "contextHits": 10,
+        "literalHits": 7,
+        "literalEntries": 1,
+        "peakCachedContexts": 9,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 80,
+      "rodada": 1,
+      "totalMs": 461.812714,
+      "scanMs": 152.536541,
+      "peakKiB": 132036,
+      "arquivos": 81,
+      "bytes": 8746,
+      "operacoes": 80,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 81,
+        "contextHits": 82,
+        "literalHits": 79,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 800,
+      "rodada": 1,
+      "totalMs": 1852.560322,
+      "scanMs": 1393.49981,
+      "peakKiB": 331112,
+      "arquivos": 801,
+      "bytes": 87226,
+      "operacoes": 800,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 801,
+        "contextHits": 802,
+        "literalHits": 799,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 80,
+      "rodada": 2,
+      "totalMs": 486.8402040000001,
+      "scanMs": 174.27574499999997,
+      "peakKiB": 132096,
+      "arquivos": 81,
+      "bytes": 8746,
+      "operacoes": 80,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 81,
+        "contextHits": 82,
+        "literalHits": 79,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 800,
+      "rodada": 2,
+      "totalMs": 1683.1598159999999,
+      "scanMs": 1189.027404,
+      "peakKiB": 329596,
+      "arquivos": 801,
+      "bytes": 87226,
+      "operacoes": 800,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 801,
+        "contextHits": 802,
+        "literalHits": 799,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 8,
+      "rodada": 2,
+      "totalMs": 382.3910539999997,
+      "scanMs": 66.94439499999999,
+      "peakKiB": 102584,
+      "arquivos": 9,
+      "bytes": 898,
+      "operacoes": 8,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 9,
+        "contextHits": 10,
+        "literalHits": 7,
+        "literalEntries": 1,
+        "peakCachedContexts": 9,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 800,
+      "rodada": 3,
+      "totalMs": 1973.266098,
+      "scanMs": 1584.6470399999998,
+      "peakKiB": 375356,
+      "arquivos": 801,
+      "bytes": 87226,
+      "operacoes": 800,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 801,
+        "contextHits": 802,
+        "literalHits": 799,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 8,
+      "rodada": 3,
+      "totalMs": 425.11463399999957,
+      "scanMs": 114.21723600000001,
+      "peakKiB": 100820,
+      "arquivos": 9,
+      "bytes": 898,
+      "operacoes": 8,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 9,
+        "contextHits": 10,
+        "literalHits": 7,
+        "literalEntries": 1,
+        "peakCachedContexts": 9,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 80,
+      "rodada": 3,
+      "totalMs": 642.2776490000006,
+      "scanMs": 301.254412,
+      "peakKiB": 129912,
+      "arquivos": 81,
+      "bytes": 8746,
+      "operacoes": 80,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 81,
+        "contextHits": 82,
+        "literalHits": 79,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 8,
+      "rodada": 4,
+      "totalMs": 393.6275540000006,
+      "scanMs": 59.694042000000024,
+      "peakKiB": 100556,
+      "arquivos": 9,
+      "bytes": 898,
+      "operacoes": 8,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 9,
+        "contextHits": 10,
+        "literalHits": 7,
+        "literalEntries": 1,
+        "peakCachedContexts": 9,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 80,
+      "rodada": 4,
+      "totalMs": 483.45207200000004,
+      "scanMs": 156.94113499999997,
+      "peakKiB": 138208,
+      "arquivos": 81,
+      "bytes": 8746,
+      "operacoes": 80,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 81,
+        "contextHits": 82,
+        "literalHits": 79,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 800,
+      "rodada": 4,
+      "totalMs": 1891.045642000001,
+      "scanMs": 1381.056479,
+      "peakKiB": 335940,
+      "arquivos": 801,
+      "bytes": 87226,
+      "operacoes": 800,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 801,
+        "contextHits": 802,
+        "literalHits": 799,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 80,
+      "rodada": 5,
+      "totalMs": 510.55938999999853,
+      "scanMs": 181.851092,
+      "peakKiB": 122952,
+      "arquivos": 81,
+      "bytes": 8746,
+      "operacoes": 80,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 81,
+        "contextHits": 82,
+        "literalHits": 79,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 800,
+      "rodada": 5,
+      "totalMs": 1757.2408539999997,
+      "scanMs": 1402.719114,
+      "peakKiB": 367936,
+      "arquivos": 801,
+      "bytes": 87226,
+      "operacoes": 800,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 801,
+        "contextHits": 802,
+        "literalHits": 799,
+        "literalEntries": 1,
+        "peakCachedContexts": 16,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    },
+    {
+      "n": 8,
+      "rodada": 5,
+      "totalMs": 409.48822199999995,
+      "scanMs": 78.49344400000001,
+      "peakKiB": 100852,
+      "arquivos": 9,
+      "bytes": 898,
+      "operacoes": 8,
+      "pulados": 0,
+      "truncado": false,
+      "resolver": {
+        "contextsBuilt": 9,
+        "contextHits": 10,
+        "literalHits": 7,
+        "literalEntries": 1,
+        "peakCachedContexts": 9,
+        "publicSpkiAttempts": 0,
+        "publicSpkiContextLimitHits": 0,
+        "publicSpkiScanLimitHits": 0,
+        "publicSpkiParserCalls": 0,
+        "publicSpkiMemoHits": 0,
+        "publicSpkiMemoEntries": 0
+      }
+    }
+  ]
+}

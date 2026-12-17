@@ -1,0 +1,12 @@
+| N12-01 ecdsa no options | bytes:71 |
+| N12-02 ecdsa getter dsaEncoding | throws TypeError: Expected explicit ECDSA encoding options |
+| N12-03 ecdsa inherited options | throws TypeError: Expected explicit ECDSA encoding options |
+| N12-04 ecdsa Proxy options | bytes:70 (trap reads=2) |
+| N12-05 ecdsa lowS with der | throws Error: Low-S mode requires IEEE-P1363 encoding |
+| N12-06 ecdsa p1363 lowS | bytes:64 |
+| N12-07 ecdsa extra key | throws TypeError: Expected explicit ECDSA encoding options |
+| N12-08 ecdsa Uint8Array as options | throws TypeError: Expected explicit ECDSA encoding options |
+| N12-09 ed25519 extra Uint8Array | throws Error: Context is not supported by this suite |
+| N12-10 ed25519 extra {} | throws Error: Context is not supported by this suite |
+| N12-11 ml-dsa options object as context | throws TypeError: Expected byte data |
+| N12-12 ml-dsa string context | throws TypeError: Expected byte data |

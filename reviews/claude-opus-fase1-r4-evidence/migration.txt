@@ -1,0 +1,7 @@
+M4-01 assess: {"status":"current","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M4-02 verify ok: {"status":"verified","verified":4,"approvalRequired":true,"executionAuthorized":false}
+M4-03 verify tampered: mismatch
+M4-04 zero-hash record accepted; assess: {"status":"current","artifactsVerified":false,"approvalRequired":true,"executionAuthorized":false}
+M4-05 forged reviewer + recomputed digest: current
+M4-06 record with artifactsVerified:true injected: invalid
+M4-07 executionAuthorized:true: invalid

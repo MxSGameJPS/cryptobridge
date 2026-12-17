@@ -53,3 +53,50 @@ test('benchmark measures native KEM operations or reports runtime unavailability
     assert.ok(result.error);
   }
 });
+
+test('benchmark snapshots indexed suite selection without trusting iterators or inherited entries', () => {
+  const suites = ['ed25519'];
+  suites[Symbol.iterator] = function* () { yield 'ml-kem-768'; };
+  suites.map = () => { throw new Error('Unexpected caller map'); };
+  const report = benchmark({ suites, iterations: 1, warmup: 0, rounds: 1 });
+  assert.deepEqual(report.config.suites, ['ed25519']);
+  assert.deepEqual(report.results.map(result => result.id), ['ed25519']);
+  assert.equal(report.results[0].status, 'passed');
+
+  const changing = ['ed25519'];
+  let reads = 0;
+  Object.defineProperty(changing, 0, {
+    get() { return ++reads === 1 ? 'ed25519' : 'ml-kem-768'; }
+  });
+  const captured = benchmark({ suites: changing, iterations: 1, warmup: 0, rounds: 1 });
+  assert.equal(reads, 1);
+  assert.deepEqual(captured.config.suites, ['ed25519']);
+  assert.deepEqual(captured.results.map(result => result.id), ['ed25519']);
+
+  const inherited = Array(1);
+  Object.setPrototypeOf(inherited, Object.assign(Object.create(Array.prototype), { 0: 'ed25519' }));
+  for (const invalid of [Array(1), ['ed25519', , 'ecdsa-p256-sha256'], inherited, Array(1000000)]) {
+    assert.throws(() => benchmark({ suites: invalid, iterations: 1, warmup: 0, rounds: 1 }));
+  }
+});
+
+test('benchmark pooled summaries agree exactly with retained samples', () => {
+  const report = benchmark({ suites: ['ed25519', 'ecdsa-p256-sha256'], iterations: 10, warmup: 2, rounds: 3 });
+  for (const result of report.results) {
+    assert.equal(result.status, 'passed');
+    const samples = result.rounds.flatMap(round => round.samples);
+    assert.equal(samples.length, 30);
+    for (const operation of ['generate', 'sign', 'verify']) {
+      const values = samples.map(sample => sample.timings[operation]);
+      const sorted = values.slice().sort((a, b) => a - b);
+      assert.deepEqual(result.timingsMs[operation], {
+        count: 30, min: sorted[0], median: (sorted[14] + sorted[15]) / 2,
+        p95: sorted[28], max: sorted[29], mean: values.reduce((sum, value) => sum + value, 0) / 30
+      });
+    }
+    assert.deepEqual(result.outputBytes, {
+      min: Math.min(...samples.map(sample => sample.outputBytes)),
+      max: Math.max(...samples.map(sample => sample.outputBytes))
+    });
+  }
+});

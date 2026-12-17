@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -60,6 +61,45 @@ await measure('8 MiB lexical flood', async root => {
   assert.equal(metrics.operations, 0);
   assert.ok(metrics.jsonBytes < 4 * 1024 * 1024);
 });
+
+await measure('R4-04: 2000 small files with two native calls', async root => {
+  const source = "import { createHash } from 'node:crypto'; createHash('sha256'); createHash('sha512');";
+  for (let index = 0; index < 2000; index++) await writeFile(join(root, 'small' + index + '.mjs'), source);
+}, metrics => {
+  assert.equal(metrics.coverage.filesRead, 2000);
+  assert.equal(metrics.coverage.filesParsed, 2000);
+  assert.equal(metrics.operations, 4000);
+  assert.equal(metrics.resolved, 4000);
+  assert.equal(metrics.coverage.truncated, false);
+  assert.deepEqual(metrics.semanticReasons, []);
+});
+
+const { publicKey: fixtureKey } = generateKeyPairSync('ed25519');
+const pemLiteral = JSON.stringify(fixtureKey.export({ format: 'pem', type: 'spki' }));
+const publicKeyFiles = 24;
+const importsPerFile = 72;
+for (const mode of ['opaque', 'literal', 'malformed']) {
+  await measure('public SPKI ' + mode + ' x ' + publicKeyFiles + ' files', async root => {
+    const argument = mode === 'opaque' ? 'externalKey' : mode === 'literal' ? pemLiteral :
+      JSON.stringify('-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----');
+    const source = "import { createPublicKey } from 'node:crypto';\n" +
+      ('createPublicKey(' + argument + ');\n').repeat(importsPerFile);
+    for (let index = 0; index < publicKeyFiles; index++) {
+      await writeFile(join(root, 'key' + index + '.mjs'), source);
+    }
+  }, metrics => {
+    assert.equal(metrics.operations, publicKeyFiles * importsPerFile);
+    assert.equal(metrics.resolved, mode === 'literal' ? publicKeyFiles * 64 : 0);
+    assert.equal(metrics.coverage.resolver.publicSpkiAttempts, mode === 'opaque' ? 0 : publicKeyFiles * 64);
+    assert.equal(metrics.coverage.resolver.publicSpkiContextLimitHits, mode === 'opaque' ? 0 : publicKeyFiles * 8);
+    assert.equal(metrics.coverage.resolver.publicSpkiScanLimitHits, 0);
+    assert.equal(metrics.coverage.resolver.publicSpkiParserCalls, mode === 'opaque' ? 0 : 1);
+    assert.equal(metrics.coverage.resolver.publicSpkiMemoHits, mode === 'opaque' ? 0 : publicKeyFiles * 64 - 1);
+    assert.equal(metrics.coverage.truncated, false);
+    assert.deepEqual(metrics.semanticReasons, []);
+    assert.ok(metrics.jsonBytes < 4 * 1024 * 1024);
+  });
+}
 
 console.log(JSON.stringify({
   node: process.version, platform: platform(), arch: arch(), cpu: cpus()[0]?.model,

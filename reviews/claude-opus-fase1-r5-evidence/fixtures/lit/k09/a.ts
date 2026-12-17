@@ -1,0 +1,1 @@
+import crypto = require('crypto'); export const s = (k: string, d: string) => crypto.createHmac(process.env.A!, k).update(d).digest('hex'); export const g = () => crypto.generateKeyPairSync('rsa', { modulusLength: Number(process.env.B) });

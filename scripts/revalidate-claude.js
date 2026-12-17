@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
+import { compareCliBridge } from './claude-cli-bridge-check.js';
 
 const out = process.argv[2];
 if (!out) throw new Error('Supply evidence output directory');
@@ -29,6 +30,44 @@ const tally = rows.reduce((m, row) => {
 console.log('Original Discovery verdicts:', JSON.stringify(tally));
 for (const row of rows) console.log(row.id, row.verdict, row.operations, row.lexical);
 
+const dispositions = new Map([
+  ['FN-06', ['PARTIAL(op-unresolved)', 'createCipheriv:3DES:review', ['3DES'], 'Historical expectation groups Triple DES under DES; preserve distinct families.']],
+  ['FN-36', ['FAIL(FN)', '-', ['3DES', 'RC4', 'Blowfish'], 'Historical expectation requests DES for Triple DES lexical evidence.']],
+  ['FP-01', ['FAIL(FP)', '-', ['RSA'], 'Retain comment evidence separately from static operations.']],
+  ['FP-02', ['FAIL(FP)', '-', ['RSA'], 'Retain string evidence without asserting a cryptographic operation.']],
+  ['FP-04', ['FAIL(FP)', '-', ['P-256', 'RSA', 'MD5'], 'Retain declaration-file lexical evidence with source role.']],
+  ['FP-05', ['FAIL(FP)', 'createHash:SHA-1:review', ['SHA-1'], 'Test code remains in default inventory; explicit test exclusion is available.']],
+  ['OK-24', ['PARTIAL(op-unresolved)', 'createHash:null:unknown', ['MD5'], 'Native ESM extensionless import remains unresolved; bundler-specific resolution is pending.']],
+  ['OK-28', ['FAIL(FN; lexical-only)', '-', ['MD5'], 'Malformed source retains lexical evidence without claiming a resolved semantic operation.']]
+]);
+const expectedIds = [
+  ...Array.from({ length: 38 }, (_, index) => 'FN-' + String(index + 1).padStart(2, '0')),
+  ...Array.from({ length: 5 }, (_, index) => 'FP-' + String(index + 1).padStart(2, '0')),
+  ...Array.from({ length: 28 }, (_, index) => 'OK-' + String(index + 1).padStart(2, '0'))
+];
+assert.deepEqual(rows.map(row => row.id).sort(), expectedIds.sort(), 'Original probe identities changed');
+const residuals = [];
+const unexpected = [];
+for (const row of rows) {
+  const expected = dispositions.get(row.id);
+  if (!expected) {
+    if (row.verdict !== 'PASS') unexpected.push({ id: row.id, verdict: row.verdict });
+    continue;
+  }
+  const [verdict, operations, lexical, reason] = expected;
+  const matches = row.verdict === verdict && row.operations === operations &&
+    JSON.stringify(row.lexical.split(',').sort()) === JSON.stringify([...lexical].sort()) &&
+    (row.id !== 'OK-28' || row.semanticSkipped === 'parse-error');
+  residuals.push({ ...row, reason, matches, ownerAcceptance: 'pending' });
+  if (!matches) unexpected.push({ id: row.id, verdict: row.verdict, reason: 'Residual evidence differs from documented disposition' });
+}
+await writeFile(join(out, 'discovery-dispositions.json'), JSON.stringify({
+  historicalTally: tally, residuals, unexpected,
+  note: 'Evidence regression check only. Original verdicts remain unchanged; owner acceptance is separate.'
+}, null, 2));
+assert.deepEqual(unexpected, [], 'Original probe evidence changed; review before accepting a new baseline');
+console.log('Discovery residual evidence verified:', residuals.length, '; original verdicts unchanged; owner acceptance pending.');
+
 const original = run('cli-bridge-probes.mjs');
 await writeFile(join(out, 'cli-bridge-original.json'), JSON.stringify(original, null, 2));
 const source = await readFile(join(dir, 'cli-bridge-probes.mjs'), 'utf8');
@@ -36,23 +75,41 @@ const marker = "  const b = createBridge({ allowedSuites: ['ed25519'], provider:
 const end = source.indexOf('\n}', source.indexOf(marker));
 assert.ok(source.includes(marker) && end >= 0);
 const start = source.indexOf(marker);
-const adapted = source.slice(0, start) + '  try {\n' + source.slice(start, end) +
-  "\n  } catch (error) { log('B-06', 'incomplete custom provider', 'rejected: ' + error.message, 'rejected at construction'); }" + source.slice(end);
+const adapted = source.slice(0, start) + [
+  '  let accepted = false;',
+  '  try {',
+  "    createBridge({ allowedSuites: ['ed25519'], provider: evil });",
+  '    accepted = true;',
+  '  } catch (error) {',
+  '    if (!(error instanceof TypeError)) throw error;',
+  "    log('B-06', 'incomplete custom provider', 'rejected: ' + error.message, 'rejected at construction');",
+  '  }',
+  "  if (accepted) log('B-06', 'incomplete custom provider', 'accepted at construction', 'rejected at construction');"
+].join('\n') + source.slice(end);
+const replayPrefix = 'CRYPTOBRIDGE_REPLAY_ROWS ';
+const structured = adapted + "\nconsole.log('CRYPTOBRIDGE_REPLAY_ROWS ' + JSON.stringify(out));\n";
 const gateMarker = "[cli, 'check', dir, '--policy', examplePolicy]";
-assert.ok(adapted.includes(gateMarker));
+assert.ok(structured.includes(gateMarker));
 const temporary = '.revalidation-' + process.pid + '.mjs';
 try {
   for (const [mode, script] of [
-    ['investigative', adapted],
-    ['strict', adapted.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--strict']")]
+    ['investigative', structured.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--investigative']")],
+    ['strict', structured.replace(gateMarker, "[cli, 'check', dir, '--policy', examplePolicy, '--strict']")]
   ]) {
     await writeFile(join(dir, temporary), script, { flag: 'wx' });
     const result = run(temporary);
     await rm(join(dir, temporary));
     await writeFile(join(out, 'cli-bridge-' + mode + '.json'), JSON.stringify(result, null, 2));
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout.split('\n').filter(line => /^\| [GB]-\d\d /.test(line)).length, 23);
-    console.log(mode + ':\n' + result.stdout);
+    const lines = result.stdout.split('\n');
+    const evidence = lines.filter(line => line.startsWith(replayPrefix));
+    assert.equal(evidence.length, 1, 'Expected one structured replay record');
+    const report = compareCliBridge(JSON.parse(evidence[0].slice(replayPrefix.length)), mode);
+    await writeFile(join(out, 'cli-bridge-comparisons-' + mode + '.json'), JSON.stringify(report, null, 2));
+    console.log(mode + ':\n' + lines.filter(line => !line.startsWith(replayPrefix)).join('\n'));
+    console.log('CLI/Bridge comparisons:', report.comparisons.filter(row => row.passed).length, '/', report.comparisons.length);
+    assert.equal(report.passed, true, 'CLI/Bridge replay differs from documented expectations: ' +
+      JSON.stringify({ failed: report.comparisons.filter(row => !row.passed), unexpectedIds: report.unexpectedIds }));
   }
 } finally {
   await rm(join(dir, temporary), { force: true });

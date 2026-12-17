@@ -1,0 +1,86 @@
+[
+  {
+    "id": "cryptobridge-runtime-research@0.1.0",
+    "name": "cryptobridge-runtime-research",
+    "version": "0.1.0",
+    "size": 13305,
+    "unpackedSize": 39959,
+    "shasum": "3a0b67f53dcf8be89034d2dd84e4db7ca1ceeb42",
+    "integrity": "sha512-zK0Lm1NMrdzDwZOhNYIFWlFS452nHYpHYCJyIpxpFTlSuENAlkfZSORzjs9h3AzoqkgviwokrZ7pRAx8lACfAg==",
+    "filename": "cryptobridge-runtime-research-0.1.0.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 11357,
+        "mode": 420
+      },
+      {
+        "path": "NOTICE",
+        "size": 453,
+        "mode": 420
+      },
+      {
+        "path": "SECURITY.md",
+        "size": 569,
+        "mode": 420
+      },
+      {
+        "path": "doc/runtime.html",
+        "size": 8383,
+        "mode": 420
+      },
+      {
+        "path": "doc/styles.css",
+        "size": 1120,
+        "mode": 420
+      },
+      {
+        "path": "index.d.ts",
+        "size": 265,
+        "mode": 420
+      },
+      {
+        "path": "index.js",
+        "size": 182,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 834,
+        "mode": 420
+      },
+      {
+        "path": "packages/bridge/index.d.ts",
+        "size": 2904,
+        "mode": 420
+      },
+      {
+        "path": "packages/bridge/index.js",
+        "size": 4076,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/index.d.ts",
+        "size": 762,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/index.js",
+        "size": 3232,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/node.d.ts",
+        "size": 347,
+        "mode": 420
+      },
+      {
+        "path": "packages/providers/node.js",
+        "size": 5475,
+        "mode": 420
+      }
+    ],
+    "entryCount": 14,
+    "bundled": []
+  }
+]

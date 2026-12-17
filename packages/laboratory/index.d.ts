@@ -5,6 +5,7 @@ export interface TimingSummary {
 export interface LabResult {
   id: NativeSuite; purpose: 'signature' | 'kem';
   status: 'passed' | 'failed' | 'unavailable-or-error';
+  negativeChecks?: { attempted: number; passed: number };
   keygenMs?: number; meanRoundTripMs?: number;
   timingsMs?: Partial<Record<'sign' | 'verify' | 'encapsulate' | 'decapsulate', TimingSummary>>;
   outputBytes?: { min: number; max: number };

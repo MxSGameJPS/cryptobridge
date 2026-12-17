@@ -1,0 +1,712 @@
+[
+  {
+    "id": "FN-01",
+    "title": "inline require(...).createHash",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-02",
+    "title": "namespace alias const c = crypto",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-03",
+    "title": "element access crypto[\"createHash\"]",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-04",
+    "title": "destructuring from default import",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-05",
+    "title": "dynamic import()",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-06",
+    "title": "createCipheriv des-ede3-cbc (3DES)",
+    "verdict": "PARTIAL(op-unresolved)",
+    "operations": "createCipheriv:3DES:review",
+    "lexical": "3DES",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-07",
+    "title": "createCipheriv aes-128-ecb",
+    "verdict": "PASS",
+    "operations": "createCipheriv:AES-ECB:review",
+    "lexical": "AES-ECB",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-08",
+    "title": "createCipheriv rc4",
+    "verdict": "PASS",
+    "operations": "createCipheriv:RC4:review",
+    "lexical": "RC4",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-09",
+    "title": "pbkdf2Sync with md5 and 1 iteration",
+    "verdict": "PASS",
+    "operations": "pbkdf2Sync:PBKDF2:verify-context, pbkdf2Sync:MD5:review",
+    "lexical": "PBKDF2,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-10",
+    "title": "one-shot crypto.sign(sha1)",
+    "verdict": "PASS",
+    "operations": "sign:SHA-1:blocked",
+    "lexical": "SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-11",
+    "title": "publicEncrypt (RSA key transport)",
+    "verdict": "PASS",
+    "operations": "publicEncrypt:null:unknown",
+    "lexical": "-",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-12",
+    "title": "generateKeyPairSync dsa",
+    "verdict": "PASS",
+    "operations": "generateKeyPairSync:DSA:review",
+    "lexical": "DSA",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-13",
+    "title": "generateKeyPairSync ec secp384r1",
+    "verdict": "PASS",
+    "operations": "generateKeyPairSync:P-384:review",
+    "lexical": "P-384",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-14",
+    "title": "createSign RSA-SHA1",
+    "verdict": "PASS",
+    "operations": "createSign:SHA-1:blocked",
+    "lexical": "RSA,SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-15",
+    "title": "createDiffieHellman 512-bit",
+    "verdict": "PASS",
+    "operations": "createDiffieHellman:null:unknown",
+    "lexical": "-",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-16",
+    "title": "webcrypto via node:crypto import",
+    "verdict": "PASS",
+    "operations": "digest:SHA-1:review",
+    "lexical": "SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-17",
+    "title": "subtle destructured from node:crypto",
+    "verdict": "PASS",
+    "operations": "digest:SHA-1:review",
+    "lexical": "SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-18",
+    "title": "window.crypto.subtle",
+    "verdict": "PASS",
+    "operations": "digest:SHA-1:review",
+    "lexical": "SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-19",
+    "title": "const subtle = crypto.subtle alias",
+    "verdict": "PASS",
+    "operations": "digest:SHA-1:review",
+    "lexical": "SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-20",
+    "title": "var-declared algorithm",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-21",
+    "title": "function-declaration helper",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-22",
+    "title": "['m','d5'].join('')",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "-",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-23",
+    "title": "JWT algorithm none (sign)",
+    "verdict": "PASS",
+    "operations": "sign:none:blocked",
+    "lexical": "none",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-24",
+    "title": "JWT verify accepting none",
+    "verdict": "PASS",
+    "operations": "verify:none:blocked, verify:HMAC:verify-context",
+    "lexical": "HMAC",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-25",
+    "title": "JWT HS256 (HMAC) explicit",
+    "verdict": "PASS",
+    "operations": "sign:HMAC:verify-context",
+    "lexical": "HMAC",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-26",
+    "title": "JWT ES384",
+    "verdict": "PASS",
+    "operations": "sign:P-384:review",
+    "lexical": "P-384",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-27",
+    "title": "jose library",
+    "verdict": "PASS",
+    "operations": "SignJWT.sign:RSA:review",
+    "lexical": "RSA",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-28",
+    "title": "crypto-js MD5 (lexical only)",
+    "verdict": "PASS",
+    "operations": "MD5:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-29",
+    "title": "node-forge RSA 1024",
+    "verdict": "PASS",
+    "operations": "pki.rsa.generateKeyPair:RSA:review",
+    "lexical": "RSA",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-30",
+    "title": ".mts file",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-31",
+    "title": ".cts file",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-32",
+    "title": "source inside src/dist/",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-33",
+    "title": "source inside lib/coverage/",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-34",
+    "title": ".vue single-file component",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-35",
+    "title": "lexical: same family twice + SHA1 on one line",
+    "verdict": "PASS",
+    "operations": "-",
+    "lexical": "SHA-1,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-36",
+    "title": "lexical: DES/3DES/RC4/Blowfish",
+    "verdict": "FAIL(FN)",
+    "operations": "-",
+    "lexical": "3DES,RC4,Blowfish",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-37",
+    "title": "lexical: secp384r1 / ES384 / P-521",
+    "verdict": "PASS",
+    "operations": "-",
+    "lexical": "P-384,P-521",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FN-38",
+    "title": "lexical: md5sum / sha1sum identifiers",
+    "verdict": "PASS",
+    "operations": "-",
+    "lexical": "SHA-1,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FP-01",
+    "title": "comment mentions RSA",
+    "verdict": "FAIL(FP)",
+    "operations": "-",
+    "lexical": "RSA",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FP-02",
+    "title": "string \"rsa\" in UI label",
+    "verdict": "FAIL(FP)",
+    "operations": "-",
+    "lexical": "RSA",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FP-03",
+    "title": "dead code if (false)",
+    "verdict": "PASS",
+    "operations": "-",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FP-04",
+    "title": "type declaration file .d.ts",
+    "verdict": "FAIL(FP)",
+    "operations": "-",
+    "lexical": "P-256,RSA,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "FP-05",
+    "title": "test fixture directory",
+    "verdict": "FAIL(FP)",
+    "operations": "createHash:SHA-1:review",
+    "lexical": "SHA-1",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-01",
+    "title": "if without else must not resolve",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-02",
+    "title": "closure write must not resolve",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-03",
+    "title": "record mutated via Object.assign",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-04",
+    "title": "record mutated via alias passed to function",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-05",
+    "title": "record mutated in for-in loop",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-06",
+    "title": "loop reassignment of let",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-07",
+    "title": "let read in loop, written after loop",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-08",
+    "title": "getter on record",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-09",
+    "title": "shadowed require",
+    "verdict": "PASS",
+    "operations": "-",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-10",
+    "title": "let in try/finally reassigned",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-11",
+    "title": "module-level let written by exported setter",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-12",
+    "title": "let written inside nested block then read",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "MD5,SHA-256",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-13",
+    "title": "exported const record mutated in another module",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 3,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-14",
+    "title": "imported const string from sibling module",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 2,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-15",
+    "title": "imported const via re-export",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 3,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-16",
+    "title": "TS enum member",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-17",
+    "title": "TS `as const`",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-18",
+    "title": "non-null assertion",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-19",
+    "title": "JSX file parse",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-20",
+    "title": "Unicode-escaped algorithm string",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-21",
+    "title": "record field overwritten through const alias",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-22",
+    "title": "record write after read (order)",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5,SHA-256",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-23",
+    "title": "TS import of ./c.js that is c.ts on disk",
+    "verdict": "PASS",
+    "operations": "createHash:MD5:review",
+    "lexical": "MD5",
+    "filesRead": 2,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-24",
+    "title": "extensionless relative import",
+    "verdict": "PARTIAL(op-unresolved)",
+    "operations": "createHash:null:unknown",
+    "lexical": "MD5",
+    "filesRead": 2,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-25",
+    "title": "helper reading module let written later",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "SHA-256,MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-26",
+    "title": "conditional (ternary) algorithm",
+    "verdict": "PASS",
+    "operations": "createHash:null:unknown",
+    "lexical": "MD5,SHA-256",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-27",
+    "title": "if/else join gives possible set",
+    "verdict": "PASS",
+    "operations": "createHash:possible:MD5|SHA-256:unknown",
+    "lexical": "MD5,SHA-256",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "-"
+  },
+  {
+    "id": "OK-28",
+    "title": "parse error in one file hides its crypto from semantics",
+    "verdict": "FAIL(FN; lexical-only)",
+    "operations": "-",
+    "lexical": "MD5",
+    "filesRead": 1,
+    "excluded": 0,
+    "semanticSkipped": "parse-error"
+  }
+]

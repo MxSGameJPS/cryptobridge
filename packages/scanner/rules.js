@@ -1,5 +1,6 @@
 export const rules = [
   { algorithm: 'P-256', pattern: /\b(?:P-256|prime256v1|secp256r1|ES256)\b/i },
+  { algorithm: 'secp256k1', pattern: /\bsecp256k1\b/i },
   { algorithm: 'RSA', pattern: /\b(?:RSA|RS256|RS384|RS512|PS256|PS384|PS512)\b/i },
   { algorithm: 'Ed25519', pattern: /\bEd25519\b/i },
   { algorithm: 'X25519', pattern: /\bX25519\b/i },

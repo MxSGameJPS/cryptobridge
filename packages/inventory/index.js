@@ -1,12 +1,22 @@
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { performance } from 'node:perf_hooks';
 import { lstat, opendir } from 'node:fs/promises';
 import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { dependencyGraph, traceDependencies } from './graph.js';
+import { readYarnClassic } from './yarn-classic.js';
+import { classicTraces } from './yarn-classic-graph.js';
+import { readYarnModern } from './yarn-modern.js';
+import { modernTraces } from './yarn-modern-graph.js';
+import { pnpmV9Packages } from './pnpm-v9.js';
+import { pnpmTraces } from './pnpm-v9-graph.js';
+import { readBunText } from './bun-text.js';
+import { bunTraces } from './bun-text-graph.js';
 
 const known = new Set([
   'jose', 'jsonwebtoken', 'node-forge', 'crypto-js', 'elliptic',
-  '@noble/curves', '@noble/post-quantum', '@noble/hashes',
+  '@noble/curves', '@noble/post-quantum', '@noble/hashes', '@noble/ciphers',
   'libsodium-wrappers', 'bcrypt', 'argon2', 'tweetnacl', 'node-rsa', 'openpgp',
   'bcryptjs', 'jwt-simple', 'sjcl', 'ssh2', 'node-jose', 'scrypt-js', 'js-sha256',
   'md5', 'sha1', '@peculiar/webcrypto', 'asn1.js', 'libsodium-wrappers-sumo',
@@ -86,7 +96,61 @@ async function workspaceManifests(scope, manifest, result) {
   }
 }
 
-export async function inventory(root) {
+function incompleteInventory(warning) {
+  return { dependencies: [], resolved: [], warnings: [warning], graph: null,
+    workspaces: [], lockfiles: [], incomplete: true };
+}
+
+export async function inventory(root, { maxDurationMs = 30000 } = {}) {
+  if (!Number.isSafeInteger(maxDurationMs) || maxDurationMs < 1 || maxDurationMs > 120000) {
+    throw new TypeError('Expected maxDurationMs between 1 and 120000');
+  }
+  const deadline = performance.now() + maxDurationMs;
+  const path = resolve(root);
+  return new Promise((resolveResult, reject) => {
+    const worker = new Worker(new URL('./worker.js', import.meta.url), {
+      workerData: path, execArgv: [], env: {},
+      resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 }
+    });
+    let result;
+    let error;
+    let timedOut = false;
+    let started = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      if (started) worker.terminate().catch(reject);
+    }, Math.max(0, deadline - performance.now()));
+    worker.on('message', value => {
+      if (value === 'ready') {
+        if (timedOut || performance.now() >= deadline) {
+          timedOut = true;
+          worker.postMessage('cancel');
+        } else {
+          started = true;
+          worker.postMessage('start');
+        }
+      } else if (started) result = value;
+    });
+    worker.once('messageerror', value => {
+      error = value;
+      if (started) worker.terminate().catch(reject);
+      else worker.postMessage('cancel');
+    });
+    worker.once('error', value => { error = value; });
+    worker.once('exit', code => {
+      clearTimeout(timer);
+      if (timedOut || performance.now() >= deadline) {
+        resolveResult(incompleteInventory('Inventory processing time limit reached'));
+      } else if (error?.code === 'ERR_WORKER_OUT_OF_MEMORY') {
+        resolveResult(incompleteInventory('Inventory worker memory limit reached'));
+      } else if (error) reject(error);
+      else if (code !== 0 || !result) resolveResult(incompleteInventory('Inventory worker did not complete'));
+      else resolveResult(result);
+    });
+  });
+}
+
+export async function collectInventory(root) {
   const result = { dependencies: [], resolved: [], warnings: [], graph: null, workspaces: [], lockfiles: [] };
   let manifest;
   const scope = await openScope(root);
@@ -100,7 +164,100 @@ export async function inventory(root) {
     result.warnings.push(error.code === 'ENOENT' ? 'No root package.json' : 'Root package.json could not be read or parsed');
   }
 
-  for (const file of ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'npm-shrinkwrap.json']) {
+  try {
+    await lstat(join(root, 'yarn.lock'));
+    try {
+      const source = await readSource(join(root, 'yarn.lock'), 8 * 1024 * 1024, scope);
+      const classic = readYarnClassic(source, known);
+      const modern = classic === undefined ? readYarnModern(source, known) : undefined;
+      const packages = classic?.packages ?? modern?.packages;
+      if (packages === undefined) {
+        result.lockfiles.push({ file: 'yarn.lock', status: 'unsupported' });
+        result.warnings.push('Unsupported dependency lockfile: yarn.lock');
+      } else {
+        result.lockfilePackages = packages;
+        result.lockfiles.push({ file: 'yarn.lock', status: 'partial' });
+        result.warnings.push((classic === undefined ? 'Yarn Modern v8' : 'Yarn Classic') + ' lockfile package evidence only; dependency graph unavailable');
+        if (classic || modern) {
+          try {
+            const graph = classic ? classicTraces(classic, manifest, known) : modernTraces(modern, manifest, known);
+            if (graph) {
+              result.lockfileGraphs = [graph];
+              result.warnings[result.warnings.length - 1] = (classic ? 'Yarn Classic' : 'Yarn Modern v8') + ' lockfile evidence and selector traces only; installed dependency graph unavailable';
+            }
+          } catch {
+            result.warnings.push((classic ? 'Yarn Classic' : 'Yarn Modern v8') + ' selector graph could not be constructed within supported limits');
+          }
+        }
+      }
+    } catch {
+      result.lockfiles.push({ file: 'yarn.lock', status: 'unreadable' });
+      result.warnings.push('Yarn lockfile could not be read or parsed within supported limits');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: yarn.lock');
+  }
+  try {
+    await lstat(join(root, 'pnpm-lock.yaml'));
+    try {
+      const source = await readSource(join(root, 'pnpm-lock.yaml'), 8 * 1024 * 1024, scope);
+      const packages = pnpmV9Packages(source, known);
+      if (packages === undefined) {
+        result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'unsupported' });
+        result.warnings.push('Unsupported dependency lockfile: pnpm-lock.yaml');
+      } else {
+        result.lockfilePackages = [...(result.lockfilePackages ?? []), ...packages];
+        result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'partial' });
+        result.warnings.push('pnpm v9 lockfile package-key evidence only; dependency graph unavailable');
+        try {
+          const graph = pnpmTraces(source, manifest, known);
+          if (graph) {
+            result.lockfileGraphs = [...(result.lockfileGraphs ?? []), graph];
+            result.warnings[result.warnings.length - 1] = 'pnpm v9 lockfile evidence and snapshot traces only; installed dependency graph unavailable';
+          }
+        } catch {
+          result.warnings.push('pnpm v9 snapshot graph could not be constructed within supported limits');
+        }
+      }
+    } catch {
+      result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'unreadable' });
+      result.warnings.push('pnpm lockfile could not be read or parsed within supported limits');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: pnpm-lock.yaml');
+  }
+  try {
+    await lstat(join(root, 'bun.lock'));
+    try {
+      const parsed = readBunText(await readSource(join(root, 'bun.lock'), 8 * 1024 * 1024, scope), known);
+      const packages = parsed?.packages;
+      if (packages === undefined) {
+        result.lockfiles.push({ file: 'bun.lock', status: 'unsupported' });
+        result.warnings.push('Unsupported dependency lockfile: bun.lock');
+      } else {
+        result.lockfilePackages = [...(result.lockfilePackages ?? []), ...packages];
+        result.lockfiles.push({ file: 'bun.lock', status: 'partial' });
+        result.warnings.push(parsed.versionLiteral === '2'
+          ? 'Bun text v2 lockfile package evidence only; dependency graph and integrity verification unavailable'
+          : 'Bun text v1 lockfile package evidence only; dependency graph unavailable');
+        try {
+          const graph = bunTraces(parsed, manifest, known);
+          if (graph) {
+            result.lockfileGraphs = [...(result.lockfileGraphs ?? []), graph];
+            result.warnings[result.warnings.length - 1] = 'Bun text v1 lockfile evidence and flat exact-version traces only; installed dependency graph unavailable';
+          }
+        } catch {
+          result.warnings.push('Bun text v1 graph could not be constructed within supported limits');
+        }
+      }
+    } catch {
+      result.lockfiles.push({ file: 'bun.lock', status: 'unreadable' });
+      result.warnings.push('Bun lockfile could not be read or parsed within supported limits');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: bun.lock');
+  }
+  for (const file of ['bun.lockb']) {
     try {
       await lstat(join(root, file));
       result.lockfiles.push({ file, status: 'unsupported' });
@@ -109,14 +266,30 @@ export async function inventory(root) {
       if (error.code !== 'ENOENT') result.warnings.push('Lockfile presence could not be verified: ' + file);
     }
   }
+  let lockfile = 'package-lock.json';
   try {
-    const lock = JSON.parse(await readSource(join(root, 'package-lock.json'), 8 * 1024 * 1024, scope));
+    await lstat(join(root, 'npm-shrinkwrap.json'));
+    lockfile = 'npm-shrinkwrap.json';
+    try {
+      await lstat(join(root, 'package-lock.json'));
+      result.lockfiles.push({ file: 'package-lock.json', status: 'superseded' });
+    } catch (error) {
+      if (error.code !== 'ENOENT') result.warnings.push('Secondary npm lockfile presence could not be verified');
+    }
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      result.warnings.push('npm shrinkwrap presence could not be verified');
+      return result;
+    }
+  }
+  try {
+    const lock = JSON.parse(await readSource(join(root, lockfile), 8 * 1024 * 1024, scope));
     if (![2, 3].includes(lock?.lockfileVersion) || !lock.packages || typeof lock.packages !== 'object' || Array.isArray(lock.packages) || Object.keys(lock.packages).length > 20000) {
-      result.lockfiles.push({ file: 'package-lock.json', status: 'unsupported' });
+      result.lockfiles.push({ file: lockfile, status: 'unsupported' });
       result.warnings.push('Unsupported npm lockfile format');
       return result;
     }
-    result.lockfiles.push({ file: 'package-lock.json', status: 'parsed' });
+    result.lockfiles.push({ file: lockfile, status: 'parsed' });
     for (const [location, metadata] of Object.entries(lock.packages)) {
       if (!safeLocation(location)) continue;
       const index = ('/' + location).lastIndexOf('/node_modules/');
@@ -134,7 +307,8 @@ export async function inventory(root) {
     if (Object.hasOwn(lock.packages, '') && lock.packages[''] && typeof lock.packages[''] === 'object') {
       try {
         const graph = dependencyGraph(lock);
-        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, workspacePatterns(lock.packages[''].workspaces).patterns));
+        const { patterns } = workspacePatterns(lock.packages[''].workspaces);
+        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, patterns));
         if (JSON.stringify(lockedWorkspaces.sort()) !== JSON.stringify(result.workspaces)) result.warnings.push('Workspace manifests and npm lockfile entries differ');
         result.graph = {
           packageCount: graph.nodes.length,
@@ -155,7 +329,7 @@ export async function inventory(root) {
     }
   } catch (error) {
     if (error.code !== 'ENOENT') {
-      result.lockfiles.push({ file: 'package-lock.json', status: 'unreadable' });
+      result.lockfiles.push({ file: lockfile, status: 'unreadable' });
       result.warnings.push('npm lockfile could not be read or parsed');
     } else if (result.workspaces.length) result.warnings.push('Workspace dependency graph requires a supported npm lockfile');
   }

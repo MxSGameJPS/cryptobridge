@@ -32,15 +32,15 @@ export type EcdsaOptions =
   | { dsaEncoding: 'der'; lowS?: false }
   | { dsaEncoding: 'ieee-p1363'; lowS?: boolean };
 
-type NativeContext<S> = S extends 'ml-dsa-65' ? [context?: Uint8Array]
-  : S extends 'ecdsa-p256-sha256' ? [options?: EcdsaOptions] : [context?: undefined];
+type NativeSignatureArgument<S> = S extends 'ml-dsa-65' ? [context?: Uint8Array]
+  : S extends 'ecdsa-p256-sha256' ? [options?: EcdsaOptions] : [unsupportedArgument?: undefined];
 
 type SignArguments<S extends NativeSignatureSuite> = {
-  [I in S]: [id: I, privateKey: KeyObject, message: Uint8Array, ...context: NativeContext<I>]
+  [I in S]: [id: I, privateKey: KeyObject, message: Uint8Array, ...signatureArgument: NativeSignatureArgument<I>]
 }[S];
 
 type VerifyArguments<S extends NativeSignatureSuite> = {
-  [I in S]: [id: I, publicKey: KeyObject, message: Uint8Array, signature: Uint8Array, ...context: NativeContext<I>]
+  [I in S]: [id: I, publicKey: KeyObject, message: Uint8Array, signature: Uint8Array, ...signatureArgument: NativeSignatureArgument<I>]
 }[S];
 
 export interface NativeBridge<Allowed extends NativeSuite = NativeSuite> {

@@ -1,7 +1,8 @@
 import { toCbom } from './cbom.js';
+import { isXmlText } from './xml-text.js';
 
 function escapeXml(value) {
-  if (typeof value !== 'string' || /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u.test(value)) {
+  if (!isXmlText(value)) {
     throw new Error('Invalid XML 1.0 text');
   }
   return value.replace(/[&<>"'\t\r\n]/g, character => ({

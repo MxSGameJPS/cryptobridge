@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "status": "verified-lock-consistency",
+  "package": {
+    "name": "cryptobridge-research",
+    "version": "0.1.0",
+    "license": "Apache-2.0",
+    "archiveIntegrity": "sha512-a7wXBuHjYDyrAhB7fNifRXIUVVmN0gUjRiXO3gnDY2O9glBHwoOHZTweX4DnrUsj99p1tr7eXcX2QQjW25WwEg==",
+    "archiveSha256": "b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732"
+  },
+  "dependencies": [
+    {
+      "name": "typescript",
+      "version": "5.8.3",
+      "license": "Apache-2.0",
+      "resolved": "https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz",
+      "integrity": "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ=="
+    }
+  ],
+  "installedFilesAttested": false,
+  "independentSignatureVerified": false,
+  "publicationAuthorized": false
+}

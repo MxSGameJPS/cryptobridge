@@ -1,0 +1,18 @@
+== c3
+lit/k01 2/0 - ops= lex=1
+lit/k02 0/0 - ops= lex=0
+lit/k10 0/0 - ops= lex=0
+acq/c01 0/0 - ops= lex=0
+acq/c20 0/0 - ops= lex=0
+== c4
+lit/k01 2/0 - ops= lex=1
+lit/k02 0/0 - ops= lex=0
+lit/k10 0/0 - ops= lex=0
+acq/c01 0/0 - ops= lex=0
+acq/c20 0/0 - ops= lex=0
+== r5
+lit/k01 2/0 - ops= lex=1
+lit/k02 0/0 - ops= lex=0
+lit/k10 0/0 - ops= lex=0
+acq/c01 0/0 - ops= lex=0
+acq/c20 0/0 - ops= lex=0

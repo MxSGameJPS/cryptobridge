@@ -1,0 +1,235 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { analyzeSource } from '../packages/scanner/semantic.js';
+import { scan } from '../packages/scanner/index.js';
+
+const fixtures = new URL('../reviews/claude-opus-fase1-r3-evidence/fixtures/esc/', import.meta.url);
+const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+const policyPath = fileURLToPath(new URL('../policies/example.json', import.meta.url));
+
+test('R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{"name":"escape-fixture","version":"1.0.0","private":true}');
+    for (let i = 1; i <= 11; i++) {
+      await t.test('e' + i, async () => {
+        const source = await readFile(new URL('e' + i + '/a.mjs', fixtures), 'utf8');
+        await writeFile(join(root, 'source.mjs'), source);
+        const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, '--strict'], {
+          encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
+        });
+        assert.ifError(run.error);
+        const recoveredDigest = i === 1 || i === 4;
+        assert.equal(run.status, recoveredDigest ? 1 : 2, run.stderr || run.stdout);
+        const report = JSON.parse(run.stdout);
+        assert.equal(report.check.outcome, recoveredDigest ? 'blocked' : 'inconclusive');
+        const escaped = report.semanticSkipped.some(item => item.reason === 'crypto-binding-escape');
+        assert.equal(escaped, i !== 10);
+        if (i <= 9 && !recoveredDigest) assert.deepEqual(report.operations, []);
+        if (recoveredDigest) {
+          assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm]),
+            [['webcrypto', 'digest', 'SHA-1']]);
+          assert.equal(report.check.incomplete, true);
+          assert.equal(report.blockedOperations.length, 1);
+        }
+        if (i === 10) assert.equal(report.operations[0].algorithm, null);
+      });
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('R3-01 retains safe aliases, feature probes, constants and shadowing', () => {
+  for (const source of [
+    "import * as c from 'node:crypto'; const alias = c; alias.createHash('sha256');",
+    "import { createHash as hash } from 'node:crypto'; hash('sha256');",
+    "import * as c from 'node:crypto'; if (typeof c.encapsulate === 'function') c.getHashes(); const x = c.constants.RSA_NO_PADDING;",
+    "import * as c from 'node:crypto'; function local(c) { return wrap(c); } c.createHash('sha256');",
+    "const crypto = {subtle: {}}; wrap(crypto);",
+    "import type { KeyObject } from 'node:crypto'; let key: KeyObject;"
+  ]) {
+    const report = analyzeSource('fixture.ts', source);
+    assert.equal(report.status, 'parsed', source);
+    assert.equal(report.escapedCryptoBinding, undefined, source);
+  }
+});
+
+test('R3-01 retains resolved operations in mixed files and marks the Web Crypto bridge', async () => {
+  const source = "import * as c from 'node:crypto'; c.createHash('md5'); consume(c);";
+  const result = analyzeSource('fixture.mjs', source);
+  assert.equal(result.escapedCryptoBinding, true);
+  assert.deepEqual(result.operations.map(item => item.algorithm), ['MD5']);
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-bridge-'));
+  try {
+    const bridge = await readFile(new URL('../packages/bridge/webcrypto.js', import.meta.url), 'utf8');
+    await writeFile(join(root, 'webcrypto.js'), bridge);
+    const report = await scan(root);
+    assert.deepEqual(report.semanticSkipped, [{ file: 'webcrypto.js', reason: 'crypto-binding-escape' }]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('R3-01 gate preserves definite policy blocks and escaped coverage in both modes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-gate-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{"name":"escape-gate","version":"1.0.0","private":true}');
+    for (const [source, status, outcome] of [
+      ["import * as c from 'node:crypto'; consume(c);", 2, 'inconclusive'],
+      ["import * as c from 'node:crypto'; c.createHash('md5'); consume(c);", 1, 'blocked']
+    ]) {
+      await writeFile(join(root, 'source.mjs'), source);
+      for (const mode of ['strict', 'investigative']) {
+        const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, '--' + mode], {
+          encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
+        });
+        assert.ifError(run.error);
+        assert.equal(run.status, status, run.stderr || run.stdout);
+        const report = JSON.parse(run.stdout);
+        assert.equal(report.check.mode, mode);
+        assert.equal(report.check.outcome, outcome);
+        assert.equal(report.check.incomplete, true);
+        assert.ok(report.semanticSkipped.some(item => item.reason === 'crypto-binding-escape'));
+        assert.deepEqual(report.operations.map(item => item.algorithm), status === 1 ? ['MD5'] : []);
+      }
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('R3-02 closed optional Web Crypto alias recovers original key generation evidence', async () => {
+  const source = await readFile(new URL('../wcr-oc/a.mjs', fixtures), 'utf8');
+  const report = analyzeSource('fixture.mjs', source);
+  assert.equal(report.status, 'parsed');
+  assert.equal(report.escapedCryptoBinding, true);
+  assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm, item.purpose]),
+    [['webcrypto', 'generateKey', 'P-256', 'key-generation']]);
+  const unknown = analyzeSource('fixture.mjs',
+    "const s = globalThis.crypto?.subtle; await s.digest(algorithm, data);");
+  assert.deepEqual(unknown.operations.map(item => [item.method, item.algorithm]), [['digest', null]]);
+  assert.equal(unknown.escapedCryptoBinding, true);
+});
+
+test('R3-02 optional alias refuses mutable, escaped and shadowed receivers', () => {
+  for (const source of [
+    "let s = globalThis.crypto?.subtle; s.digest('SHA-256', data);",
+    "const s = globalThis.crypto?.subtle; consume(s); s.digest('SHA-256', data);",
+    "const s = globalThis.crypto?.subtle; s.digest = replacement; s.digest('SHA-256', data);",
+    "function f(globalThis) { const s = globalThis.crypto?.subtle; s.digest('SHA-256', data); }",
+    "const crypto = { subtle: fake }; const s = crypto?.subtle; s.digest('SHA-256', data);"
+  ]) {
+    const report = analyzeSource('fixture.mjs', source);
+    assert.equal(report.status, 'parsed', source);
+    assert.deepEqual(report.operations, [], source);
+  }
+});
+
+test('R3-02 closed local parameter receiver recovers original Web Crypto generation', async () => {
+  const source = await readFile(new URL('../wcr-param/a.mjs', fixtures), 'utf8');
+  const report = analyzeSource('fixture.mjs', source);
+  assert.equal(report.status, 'parsed');
+  assert.equal(report.escapedCryptoBinding, true);
+  assert.deepEqual(report.operations.map(item => [item.library, item.method, item.algorithm, item.purpose]),
+    [['webcrypto', 'generateKey', 'P-256', 'key-generation']]);
+  const unknown = analyzeSource('fixture.mjs',
+    "async function make(s, algorithm) { return s.digest(algorithm, data); } await make(globalThis.crypto.subtle, dynamic);");
+  assert.deepEqual(unknown.operations.map(item => [item.method, item.algorithm]), [['digest', null]]);
+  assert.equal(unknown.escapedCryptoBinding, true);
+});
+
+test('R3-02 parameter receiver rejects open functions and ambiguous provenance', () => {
+  for (const source of [
+    "export async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle); await f(fake);",
+    "async function f(s) { return s.digest('SHA-256', data); } const g = f; await f(globalThis.crypto.subtle);",
+    "async function f(s) { s = fake; return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s = fake) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s) { return s.digest('SHA-256', data); } await f(fake.subtle);",
+    "const globalThis = fake; async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);",
+    "async function f(s) { return s.digest('SHA-256', data); } async function g() { await f(globalThis.crypto.subtle); }",
+    "async function f(s) { return s.digest('SHA-256', data); } await f(...args);",
+    "async function f(s) { return s.digest('SHA-256', data); } eval(code); await f(globalThis.crypto.subtle);"
+  ]) {
+    const report = analyzeSource('fixture.mjs', source);
+    assert.equal(report.status, 'parsed', source);
+    assert.deepEqual(report.operations, [], source);
+  }
+});
+
+test('R3-02 synthetic globalThis symbol never overrides a local declaration', () => {
+  for (const prefix of [
+    "const globalThis = fake;",
+    "const { globalThis } = fake;",
+    "const { value: globalThis } = fake;",
+    "export {}; const globalThis = fake;",
+    "import globalThis from 'fake';",
+    "function scope(globalThis) {}"
+  ]) {
+    for (const tail of [
+      "globalThis.crypto.subtle.digest('SHA-256', data);",
+      "const s = globalThis.crypto?.subtle; s.digest('SHA-256', data);",
+      "async function f(s) { return s.digest('SHA-256', data); } await f(globalThis.crypto.subtle);"
+    ]) {
+      const source = prefix + tail;
+      const report = analyzeSource('fixture.mjs', source);
+      assert.equal(report.status, 'parsed', source);
+      assert.deepEqual(report.operations, [], source);
+    }
+  }
+  const native = analyzeSource('fixture.mjs', "globalThis.crypto.subtle.digest('SHA-256', data);");
+  assert.deepEqual(native.operations.map(item => [item.library, item.method, item.algorithm]),
+    [['webcrypto', 'digest', 'SHA-256']]);
+});
+
+test('R3-02 Bridge Web Crypto self-inventory recovers native operation sites without inventing algorithms', async () => {
+  const source = await readFile(new URL('../packages/bridge/webcrypto.js', import.meta.url), 'utf8');
+  const result = analyzeSource('packages/bridge/webcrypto.js', source);
+  assert.equal(result.status, 'parsed');
+  assert.equal(result.escapedCryptoBinding, true);
+  assert.deepEqual(result.operations.map(item => [item.library, item.method, item.purpose, item.algorithm]), [
+    ['webcrypto', 'generateKey', 'key-generation', null],
+    ['webcrypto', 'importKey', 'key-import', null],
+    ['webcrypto', 'sign', 'signature', null],
+    ['webcrypto', 'verify', 'verification', null]
+  ]);
+  const original = await readFile(new URL('../wc2/a.mjs', fixtures), 'utf8');
+  const wc2 = analyzeSource('fixture.mjs', original);
+  assert.deepEqual(wc2.operations.map(item => [item.library, item.method]),
+    [['webcrypto', 'generateKey'], ['webcrypto', 'sign']]);
+  assert.equal(wc2.operations[0].algorithm, 'P-256');
+  assert.ok([null, 'P-256'].includes(wc2.operations[1].algorithm));
+});
+
+test('R3-02 bounded receiver graph requires all origins and uses to be closed', () => {
+  const valid = "function make(s) { return { run() { return s.digest('SHA-256', data); } }; } " +
+    "function probe(s) { if (!s) return; return make(s); } " +
+    "export function first() { const s = globalThis.crypto?.subtle; return make(s); } " +
+    "export function second() { const s = globalThis.crypto?.subtle; return probe(s); }";
+  const result = analyzeSource('fixture.mjs', valid);
+  assert.equal(result.escapedCryptoBinding, true);
+  assert.deepEqual(result.operations.map(item => [item.library, item.method, item.algorithm]),
+    [['webcrypto', 'digest', 'SHA-256']]);
+  for (const source of [
+    valid + 'make(fake);',
+    valid.replace('return make(s); } export function second', 'consume(s); return make(s); } export function second'),
+    valid.replace('return s.digest', 's.digest = fake; return s.digest'),
+    valid.replace('function make(s)', 'export function make(s)'),
+    valid.replace('function probe(s)', 'function probe(s = fake)'),
+    valid + 'const alias = make;',
+    valid.replace('return { run()', 'probe(s); return { run()'),
+    valid.replace('globalThis.crypto?.subtle', 'fake.subtle'),
+    valid.replace('return s.digest', 'return consume(s), s.digest'),
+    'const globalThis = fake; ' + valid
+  ]) {
+    const rejected = analyzeSource('fixture.mjs', source);
+    assert.equal(rejected.status, 'parsed', source);
+    assert.deepEqual(rejected.operations, [], source);
+  }
+});

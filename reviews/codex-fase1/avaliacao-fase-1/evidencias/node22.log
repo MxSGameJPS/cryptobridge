@@ -1,0 +1,4686 @@
+TAP version 13
+# Subtest: review CB-14 seeded semantic corpus preserves supported calls and rejects shadowed receivers
+ok 1 - review CB-14 seeded semantic corpus preserves supported calls and rejects shadowed receivers
+  ---
+  duration_ms: 535.001663
+  type: 'test'
+  ...
+# Subtest: review CB-14 bounds oversized files and reports depth truncation
+ok 2 - review CB-14 bounds oversized files and reports depth truncation
+  ---
+  duration_ms: 466.996957
+  type: 'test'
+  ...
+# Subtest: review CB-14 bounds aggregate source bytes independently of lexical matches
+ok 3 - review CB-14 bounds aggregate source bytes independently of lexical matches
+  ---
+  duration_ms: 594.857469
+  type: 'test'
+  ...
+# Subtest: benchmark retains samples, rotates suite order and summarizes every operation
+ok 4 - benchmark retains samples, rotates suite order and summarizes every operation
+  ---
+  duration_ms: 7.742126
+  type: 'test'
+  ...
+# Subtest: benchmark rejects invalid workloads and unknown suites
+ok 5 - benchmark rejects invalid workloads and unknown suites
+  ---
+  duration_ms: 0.273288
+  type: 'test'
+  ...
+# Subtest: benchmark measures native KEM operations or reports runtime unavailability
+ok 6 - benchmark measures native KEM operations or reports runtime unavailability
+  ---
+  duration_ms: 1.395746
+  type: 'test'
+  ...
+# Subtest: benchmark snapshots indexed suite selection without trusting iterators or inherited entries
+ok 7 - benchmark snapshots indexed suite selection without trusting iterators or inherited entries
+  ---
+  duration_ms: 4.880178
+  type: 'test'
+  ...
+# Subtest: benchmark pooled summaries agree exactly with retained samples
+ok 8 - benchmark pooled summaries agree exactly with retained samples
+  ---
+  duration_ms: 14.983718
+  type: 'test'
+  ...
+# Subtest: review CB-09 ECDSA explicit formats interoperate with Node crypto and Web Crypto
+ok 9 - review CB-09 ECDSA explicit formats interoperate with Node crypto and Web Crypto
+  ---
+  duration_ms: 9.87462
+  type: 'test'
+  ...
+# Subtest: review CB-09 rejects the high-S twin of the same signature in explicit canonical mode
+ok 10 - review CB-09 rejects the high-S twin of the same signature in explicit canonical mode
+  ---
+  duration_ms: 1.428827
+  type: 'test'
+  ...
+# Subtest: review CB-09 rejects invalid provider contracts, suite metadata and outputs
+ok 11 - review CB-09 rejects invalid provider contracts, suite metadata and outputs
+  ---
+  duration_ms: 0.547999
+  type: 'test'
+  ...
+# Subtest: review CB-09 snapshots provider dispatch and suite metadata without claiming trust
+ok 12 - review CB-09 snapshots provider dispatch and suite metadata without claiming trust
+  ---
+  duration_ms: 0.258155
+  type: 'test'
+  ...
+# Subtest: Bridge snapshots indexed allowlist entries before inspecting provider metadata
+ok 13 - Bridge snapshots indexed allowlist entries before inspecting provider metadata
+  ---
+  duration_ms: 0.343816
+  type: 'test'
+  ...
+# Subtest: Bridge reads provider identity and indexed suite metadata once
+ok 14 - Bridge reads provider identity and indexed suite metadata once
+  ---
+  duration_ms: 0.363005
+  type: 'test'
+  ...
+# Subtest: N-12 native ECDSA snapshots explicit data options without invoking accessors
+ok 15 - N-12 native ECDSA snapshots explicit data options without invoking accessors
+  ---
+  duration_ms: 1.24813
+  type: 'test'
+  ...
+# Subtest: N-12 custom provider byte context remains unchanged
+ok 16 - N-12 custom provider byte context remains unchanged
+  ---
+  duration_ms: 1.375545
+  type: 'test'
+  ...
+# Subtest: native parameter experiment balances four arms and preserves native and contract failures
+ok 17 - native parameter experiment balances four arms and preserves native and contract failures
+  ---
+  duration_ms: 3.401365
+  type: 'test'
+  ...
+# Subtest: native generation observations retain every failed attempt and distinguish contract failures
+ok 18 - native generation observations retain every failed attempt and distinguish contract failures
+  ---
+  duration_ms: 2.055835
+  type: 'test'
+  ...
+# Subtest: native generation diagnostic bounds sampling and sanitizes unrecognized errors
+ok 19 - native generation diagnostic bounds sampling and sanitizes unrecognized errors
+  ---
+  duration_ms: 0.94047
+  type: 'test'
+  ...
+# Subtest: native generation diagnostic observes real Node Web Crypto without exporting keys
+ok 20 - native generation diagnostic observes real Node Web Crypto without exporting keys
+  ---
+  duration_ms: 16.783191
+  type: 'test'
+  ...
+# Subtest: patched WebKit candidate gate requires every generation, native vector and interoperability sample
+ok 21 - patched WebKit candidate gate requires every generation, native vector and interoperability sample
+  ---
+  duration_ms: 9.187348
+  type: 'test'
+  ...
+# Subtest: mandatory WebKitGTK log transcription satisfies the strict gate and retains provenance
+ok 22 - mandatory WebKitGTK log transcription satisfies the strict gate and retains provenance
+  ---
+  duration_ms: 4.013712
+  type: 'test'
+  ...
+# Subtest: fixed-width browser Ed25519 vectors reproduce with native Node crypto
+ok 23 - fixed-width browser Ed25519 vectors reproduce with native Node crypto
+  ---
+  duration_ms: 11.459285
+  type: 'test'
+  ...
+# Subtest: browser reference identity separates declared build revision from version string
+ok 24 - browser reference identity separates declared build revision from version string
+  ---
+  duration_ms: 1.539335
+  type: 'test'
+  ...
+# Subtest: browser reference identity rejects missing, malformed and ambiguous metadata
+ok 25 - browser reference identity rejects missing, malformed and ambiguous metadata
+  ---
+  duration_ms: 0.497581
+  type: 'test'
+  ...
+# Subtest: only the exact known native WebKit failure is recorded as a limitation
+ok 26 - only the exact known native WebKit failure is recorded as a limitation
+  ---
+  duration_ms: 1.252206
+  type: 'test'
+  ...
+# Subtest: a known native limitation never excuses a Bridge or alternate-format failure
+ok 27 - a known native limitation never excuses a Bridge or alternate-format failure
+  ---
+  duration_ms: 0.25494
+  type: 'test'
+  ...
+# Subtest: historical WebKit evidence separates mandatory success from native failures
+ok 28 - historical WebKit evidence separates mandatory success from native failures
+  ---
+  duration_ms: 1.737559
+  type: 'test'
+  ...
+# Subtest: WebKit research summary rejects invalid counts and does not mask failed mandatory samples
+ok 29 - WebKit research summary rejects invalid counts and does not mask failed mandatory samples
+  ---
+  duration_ms: 2.100104
+  type: 'test'
+  ...
+# Subtest: second WebKit experiment retains failed candidate suite and successful baseline
+ok 30 - second WebKit experiment retains failed candidate suite and successful baseline
+  ---
+  duration_ms: 5.377429
+  type: 'test'
+  ...
+# Subtest: third WebKit research experiment preserves all observed parameter conditions and failures
+ok 31 - third WebKit research experiment preserves all observed parameter conditions and failures
+  ---
+  duration_ms: 0.916553
+  type: 'test'
+  ...
+# Subtest: parameter evidence rejects missing conditions and inconsistent or duplicated failure records
+ok 32 - parameter evidence rejects missing conditions and inconsistent or duplicated failure records
+  ---
+  duration_ms: 1.621141
+  type: 'test'
+  ...
+# Subtest: Bun flat exact-version traces match root workspace and terminate cycles
+ok 33 - Bun flat exact-version traces match root workspace and terminate cycles
+  ---
+  duration_ms: 9.515571
+  type: 'test'
+  ...
+# Subtest: Bun refuses unsupported root configuration and mismatched workspace declarations
+ok 34 - Bun refuses unsupported root configuration and mismatched workspace declarations
+  ---
+  duration_ms: 5.578806
+  type: 'test'
+  ...
+# Subtest: Bun excludes nested ambiguity, peers and unsupported ranges without losing package evidence
+ok 35 - Bun excludes nested ambiguity, peers and unsupported ranges without losing package evidence
+  ---
+  duration_ms: 2.22865
+  type: 'test'
+  ...
+# Subtest: Bun trace evidence remains partial and separate from npm placement
+ok 36 - Bun trace evidence remains partial and separate from npm placement
+  ---
+  duration_ms: 23.781831
+  type: 'test'
+  ...
+# Subtest: Bun root trace rejects conflicting identity and unsupported peer context
+ok 37 - Bun root trace rejects conflicting identity and unsupported peer context
+  ---
+  duration_ms: 17.224472
+  type: 'test'
+  ...
+# Subtest: Bun inventory retains package evidence when root identity or peer context precludes traces
+ok 38 - Bun inventory retains package evidence when root identity or peer context precludes traces
+  ---
+  duration_ms: 17.46846
+  type: 'test'
+  ...
+# Subtest: Bun v1 single-root traces accept only documented config versions without resolving ranges
+ok 39 - Bun v1 single-root traces accept only documented config versions without resolving ranges
+  ---
+  duration_ms: 11.923476
+  type: 'test'
+  ...
+# Subtest: Bun v2 cannot enter the v1 trace model
+ok 40 - Bun v2 cannot enter the v1 trace model
+  ---
+  duration_ms: 1.226056
+  type: 'test'
+  ...
+# Subtest: Bun text v1 extracts selected registry tuple versions and omits metadata
+ok 41 - Bun text v1 extracts selected registry tuple versions and omits metadata
+  ---
+  duration_ms: 7.697027
+  type: 'test'
+  ...
+# Subtest: Bun text rejects duplicate and malformed JSONC and bounds nested input
+ok 42 - Bun text rejects duplicate and malformed JSONC and bounds nested input
+  ---
+  duration_ms: 3.263524
+  type: 'test'
+  ...
+# Subtest: Bun evidence is partial and binary lockfiles remain unsupported
+ok 43 - Bun evidence is partial and binary lockfiles remain unsupported
+  ---
+  duration_ms: 18.068509
+  type: 'test'
+  ...
+# Subtest: Bun text v2 admits only default-registry tuples with canonical SHA-512 metadata
+ok 44 - Bun text v2 admits only default-registry tuples with canonical SHA-512 metadata
+  ---
+  duration_ms: 5.248571
+  type: 'test'
+  ...
+# Subtest: Bun v2 package evidence is partial and never establishes a dependency graph
+ok 45 - Bun v2 package evidence is partial and never establishes a dependency graph
+  ---
+  duration_ms: 21.95089
+  type: 'test'
+  ...
+# Subtest: CBOM preserves candidate sets, purpose, role and uncertainty without creating assets
+ok 46 - CBOM preserves candidate sets, purpose, role and uncertainty without creating assets
+  ---
+  duration_ms: 3.966429
+  type: 'test'
+  ...
+# Subtest: CBOM candidate detail limits omit whole groups deterministically but preserve aggregate counts
+ok 47 - CBOM candidate detail limits omit whole groups deterministically but preserve aggregate counts
+  ---
+  duration_ms: 2.107495
+  type: 'test'
+  ...
+# Subtest: CBOM candidate occurrences are opt-in, relative, grouped and deterministic
+ok 48 - CBOM candidate occurrences are opt-in, relative, grouped and deterministic
+  ---
+  duration_ms: 1.207488
+  type: 'test'
+  ...
+# Subtest: CBOM candidate location limit omits all locations, not groups or counts
+ok 49 - CBOM candidate location limit omits all locations, not groups or counts
+  ---
+  duration_ms: 3.428296
+  type: 'test'
+  ...
+# Subtest: CBOM location coverage distinguishes unusable paths from missing lines and duplicate evidence
+ok 50 - CBOM location coverage distinguishes unusable paths from missing lines and duplicate evidence
+  ---
+  duration_ms: 0.506795
+  type: 'test'
+  ...
+# Subtest: CBOM candidate location coverage excludes invalid XML Unicode consistently
+ok 51 - CBOM candidate location coverage excludes invalid XML Unicode consistently
+  ---
+  duration_ms: 0.415285
+  type: 'test'
+  ...
+# Subtest: empty candidate sets remain unresolved but do not count as partial alternatives
+ok 52 - empty candidate sets remain unresolved but do not count as partial alternatives
+  ---
+  duration_ms: 0.727914
+  type: 'test'
+  ...
+# Subtest: opt-in candidate components expose family names without claiming resolved operations
+ok 53 - opt-in candidate components expose family names without claiming resolved operations
+  ---
+  duration_ms: 2.277755
+  type: 'test'
+  ...
+# Subtest: candidate component projection is bounded and does not erase aggregate evidence
+ok 54 - candidate component projection is bounded and does not erase aggregate evidence
+  ---
+  duration_ms: 4.75779
+  type: 'test'
+  ...
+# Subtest: review CB-11 distinguishes cipher sizes, PQ parameter sets and unknown values
+ok 55 - review CB-11 distinguishes cipher sizes, PQ parameter sets and unknown values
+  ---
+  duration_ms: 35.464296
+  type: 'test'
+  ...
+# Subtest: review CB-11 describes curves and RSA only with supported purpose evidence
+ok 56 - review CB-11 describes curves and RSA only with supported purpose evidence
+  ---
+  duration_ms: 0.708534
+  type: 'test'
+  ...
+# Subtest: review CB-11 opts in to relative locations and document identity without exporting raw paths by default
+ok 57 - review CB-11 opts in to relative locations and document identity without exporting raw paths by default
+  ---
+  duration_ms: 2.191293
+  type: 'test'
+  ...
+# Subtest: CBOM round-trip comparison ignores ordering but retains evidence
+ok 58 - CBOM round-trip comparison ignores ordering but retains evidence
+  ---
+  duration_ms: 10.02537
+  type: 'test'
+  ...
+# Subtest: CBOM round-trip comparison detects lost assets, metadata and references
+ok 59 - CBOM round-trip comparison detects lost assets, metadata and references
+  ---
+  duration_ms: 6.55476
+  type: 'test'
+  ...
+# Subtest: external CBOM fixture includes grouped candidates, uncertainty and location coverage
+ok 60 - external CBOM fixture includes grouped candidates, uncertainty and location coverage
+  ---
+  duration_ms: 120.888583
+  type: 'test'
+  ...
+# Subtest: pinned XML converter diagnostic recognizes only the reproduced loss and never certifies it
+ok 61 - pinned XML converter diagnostic recognizes only the reproduced loss and never certifies it
+  ---
+  duration_ms: 89.41715
+  type: 'test'
+  ...
+# Subtest: pinned JSON converter diagnostic rejects unrelated validation failures
+ok 62 - pinned JSON converter diagnostic rejects unrelated validation failures
+  ---
+  duration_ms: 7.462444
+  type: 'test'
+  ...
+# Subtest: XML CBOM preserves known primitives without fabricated optional fields
+ok 63 - XML CBOM preserves known primitives without fabricated optional fields
+  ---
+  duration_ms: 2.693061
+  type: 'test'
+  ...
+# Subtest: XML CBOM escapes special characters and rejects invalid XML characters
+ok 64 - XML CBOM escapes special characters and rejects invalid XML characters
+  ---
+  duration_ms: 0.534287
+  type: 'test'
+  ...
+# Subtest: CBOM JSON and XML omit unrepresentable locations without losing asset evidence
+ok 65 - CBOM JSON and XML omit unrepresentable locations without losing asset evidence
+  ---
+  duration_ms: 1.928841
+  type: 'test'
+  ...
+# Subtest: CBOM resolved groups account for location quality independently of unique sites
+ok 66 - CBOM resolved groups account for location quality independently of unique sites
+  ---
+  duration_ms: 1.919086
+  type: 'test'
+  ...
+# Subtest: CBOM JSON and XML reject invalid algorithm text consistently
+ok 67 - CBOM JSON and XML reject invalid algorithm text consistently
+  ---
+  duration_ms: 1.106072
+  type: 'test'
+  ...
+# Subtest: configured injected providers resolve constructor parameters by field identity
+ok 68 - configured injected providers resolve constructor parameters by field identity
+  ---
+  duration_ms: 104.922602
+  type: 'test'
+  ...
+# Subtest: configured providers retain distinct candidates and imported source attribution
+ok 69 - configured providers retain distinct candidates and imported source attribution
+  ---
+  duration_ms: 16.67053
+  type: 'test'
+  ...
+# Subtest: configured provider inference declines dynamic values, field mutations and escaped classes
+ok 70 - configured provider inference declines dynamic values, field mutations and escaped classes
+  ---
+  duration_ms: 93.059919
+  type: 'test'
+  ...
+# Subtest: closed shared providers resolve ordered const bindings and aliases
+ok 71 - closed shared providers resolve ordered const bindings and aliases
+  ---
+  duration_ms: 96.336773
+  type: 'test'
+  ...
+# Subtest: shared provider values retain imported sources without duplicating operations
+ok 72 - shared provider values retain imported sources without duplicating operations
+  ---
+  duration_ms: 10.512337
+  type: 'test'
+  ...
+# Subtest: shared provider inference declines any unverified use of a binding or alias
+ok 73 - shared provider inference declines any unverified use of a binding or alias
+  ---
+  duration_ms: 159.569011
+  type: 'test'
+  ...
+# Subtest: closed provider hierarchies resolve inherited and overridden literal methods
+ok 74 - closed provider hierarchies resolve inherited and overridden literal methods
+  ---
+  duration_ms: 20.55398
+  type: 'test'
+  ...
+# Subtest: polymorphic provider branches retain actual candidates without counting overridden base values
+ok 75 - polymorphic provider branches retain actual candidates without counting overridden base values
+  ---
+  duration_ms: 8.893188
+  type: 'test'
+  ...
+# Subtest: provider hierarchy inference declines open branches, dynamic overrides and constructor effects
+ok 76 - provider hierarchy inference declines open branches, dynamic overrides and constructor effects
+  ---
+  duration_ms: 132.404564
+  type: 'test'
+  ...
+# Subtest: configured provider hierarchies resolve implicit and explicit constructor forwarding
+ok 77 - configured provider hierarchies resolve implicit and explicit constructor forwarding
+  ---
+  duration_ms: 40.006168
+  type: 'test'
+  ...
+# Subtest: configured provider branches preserve imported candidates and ordered constructor arguments
+ok 78 - configured provider branches preserve imported candidates and ordered constructor arguments
+  ---
+  duration_ms: 7.629815
+  type: 'test'
+  ...
+# Subtest: configured provider inheritance rejects unsupported constructors, shadowing and open references
+ok 79 - configured provider inheritance rejects unsupported constructors, shadowing and open references
+  ---
+  duration_ms: 36.408973
+  type: 'test'
+  ...
+# Subtest: bounded class dispatch resolves a literal own, overridden or inherited digest
+ok 80 - bounded class dispatch resolves a literal own, overridden or inherited digest
+  ---
+  duration_ms: 49.577884
+  type: 'test'
+  ...
+# Subtest: class dispatch remains unresolved for open or mutable receiver patterns
+ok 81 - class dispatch remains unresolved for open or mutable receiver patterns
+  ---
+  duration_ms: 79.220182
+  type: 'test'
+  ...
+# Subtest: resolved class digest is retained by CBOM and Migration and blocked by Guardian
+ok 82 - resolved class digest is retained by CBOM and Migration and blocked by Guardian
+  ---
+  duration_ms: 746.092541
+  type: 'test'
+  ...
+# Subtest: closed class dispatch supports repeated direct calls and local const instances
+ok 83 - closed class dispatch supports repeated direct calls and local const instances
+  ---
+  duration_ms: 39.469466
+  type: 'test'
+  ...
+# Subtest: closed class dispatch rejects escaped instances, unsupported uses and exhausted call budgets
+ok 84 - closed class dispatch rejects escaped instances, unsupported uses and exhausted call budgets
+  ---
+  duration_ms: 46.138654
+  type: 'test'
+  ...
+# Subtest: closed inheritance walks up to four local ancestors with nearest override precedence
+ok 85 - closed inheritance walks up to four local ancestors with nearest override precedence
+  ---
+  duration_ms: 44.867142
+  type: 'test'
+  ...
+# Subtest: closed constructor values resolve declared public and private fields and literal getter returns
+ok 86 - closed constructor values resolve declared public and private fields and literal getter returns
+  ---
+  duration_ms: 42.205085
+  type: 'test'
+  ...
+# Subtest: constructor alternatives preserve uncertainty and do not invent a definite digest
+ok 87 - constructor alternatives preserve uncertainty and do not invent a definite digest
+  ---
+  duration_ms: 10.228017
+  type: 'test'
+  ...
+# Subtest: constructor inference declines mutable fields, arbitrary code, dynamic arguments and open references
+ok 88 - constructor inference declines mutable fields, arbitrary code, dynamic arguments and open references
+  ---
+  duration_ms: 79.247421
+  type: 'test'
+  ...
+# Subtest: constructor flow maps multiple parameters to declared fields by symbol rather than assignment order
+ok 89 - constructor flow maps multiple parameters to declared fields by symbol rather than assignment order
+  ---
+  duration_ms: 16.024283
+  type: 'test'
+  ...
+# Subtest: multi-parameter constructor rejects duplicate writes, unused parameters and side-effectful arguments
+ok 90 - multi-parameter constructor rejects duplicate writes, unused parameters and side-effectful arguments
+  ---
+  duration_ms: 59.535072
+  type: 'test'
+  ...
+# Subtest: constructor parameter budget admits eight fields and rejects nine
+ok 91 - constructor parameter budget admits eight fields and rejects nine
+  ---
+  duration_ms: 17.82851
+  type: 'test'
+  ...
+# Subtest: constructor string flow resolves ordered module constants and bounded aliases
+ok 92 - constructor string flow resolves ordered module constants and bounded aliases
+  ---
+  duration_ms: 10.456026
+  type: 'test'
+  ...
+# Subtest: constructor imports preserve literal provenance through aliases and named reexports
+ok 93 - constructor imports preserve literal provenance through aliases and named reexports
+  ---
+  duration_ms: 9.643885
+  type: 'test'
+  ...
+# Subtest: constructor constants decline mutable, late, computed and unsupported import values
+ok 94 - constructor constants decline mutable, late, computed and unsupported import values
+  ---
+  duration_ms: 62.074033
+  type: 'test'
+  ...
+# Subtest: constructor inheritance resolves implicit and explicit forwarding through closed local classes
+ok 95 - constructor inheritance resolves implicit and explicit forwarding through closed local classes
+  ---
+  duration_ms: 17.865647
+  type: 'test'
+  ...
+# Subtest: inherited constructors preserve imported candidate provenance across parameter permutations
+ok 96 - inherited constructors preserve imported candidate provenance across parameter permutations
+  ---
+  duration_ms: 3.398332
+  type: 'test'
+  ...
+# Subtest: inherited constructor inference declines open hierarchies, shadowing and non-forwarding constructors
+ok 97 - inherited constructor inference declines open hierarchies, shadowing and non-forwarding constructors
+  ---
+  duration_ms: 65.397139
+  type: 'test'
+  ...
+# Subtest: closed instance aliases support ordered chains and branches without changing operation identity
+ok 98 - closed instance aliases support ordered chains and branches without changing operation identity
+  ---
+  duration_ms: 12.52701
+  type: 'test'
+  ...
+# Subtest: instance aliases preserve inherited constructor alternatives and imported source attribution
+ok 99 - instance aliases preserve inherited constructor alternatives and imported source attribution
+  ---
+  duration_ms: 10.550339
+  type: 'test'
+  ...
+# Subtest: closed alias analysis rejects all unsupported references and enforces total and depth budgets
+ok 100 - closed alias analysis rejects all unsupported references and enforces total and depth budgets
+  ---
+  duration_ms: 99.71911
+  type: 'test'
+  ...
+# Subtest: closed method arguments resolve direct calls, local aliases and named parameter positions
+ok 101 - closed method arguments resolve direct calls, local aliases and named parameter positions
+  ---
+  duration_ms: 9.887778
+  type: 'test'
+  ...
+# Subtest: method argument candidates retain imported provenance and reach migration review
+ok 102 - method argument candidates retain imported provenance and reach migration review
+  ---
+  duration_ms: 3.582244
+  type: 'test'
+  ...
+# Subtest: method argument resolution declines open receivers, dynamic arguments, writes and exceeded budgets
+ok 103 - method argument resolution declines open receivers, dynamic arguments, writes and exceeded budgets
+  ---
+  duration_ms: 37.429148
+  type: 'test'
+  ...
+# Subtest: closed method compositions resolve bounded concatenation and template strings
+ok 104 - closed method compositions resolve bounded concatenation and template strings
+  ---
+  duration_ms: 26.482221
+  type: 'test'
+  ...
+# Subtest: composed method arguments preserve call-site correlation and provenance
+ok 105 - composed method arguments preserve call-site correlation and provenance
+  ---
+  duration_ms: 4.159355
+  type: 'test'
+  ...
+# Subtest: method composition declines coercion, unsupported expressions and open references
+ok 106 - method composition declines coercion, unsupported expressions and open references
+  ---
+  duration_ms: 29.227863
+  type: 'test'
+  ...
+# Subtest: closed method forwarding maps parameters and fixed literals through a bounded local chain
+ok 107 - closed method forwarding maps parameters and fixed literals through a bounded local chain
+  ---
+  duration_ms: 13.023888
+  type: 'test'
+  ...
+# Subtest: forwarded method arguments retain correlated imported candidates and operation identity
+ok 108 - forwarded method arguments retain correlated imported candidates and operation identity
+  ---
+  duration_ms: 7.374478
+  type: 'test'
+  ...
+# Subtest: method forwarding declines multiple entry points, open receivers and unsupported transformations
+ok 109 - method forwarding declines multiple entry points, open receivers and unsupported transformations
+  ---
+  duration_ms: 96.738826
+  type: 'test'
+  ...
+# Subtest: closed constructor injection resolves fresh local provider instances
+ok 110 - closed constructor injection resolves fresh local provider instances
+  ---
+  duration_ms: 48.730845
+  type: 'test'
+  ...
+# Subtest: distinct injected provider classes preserve candidates and migration review
+ok 111 - distinct injected provider classes preserve candidates and migration review
+  ---
+  duration_ms: 5.069355
+  type: 'test'
+  ...
+# Subtest: injected provider resolution declines escapes, open classes and side effects
+ok 112 - injected provider resolution declines escapes, open classes and side effects
+  ---
+  duration_ms: 57.604073
+  type: 'test'
+  ...
+# Subtest: Claude replay compares all 23 outcomes in each explicit gate mode
+ok 113 - Claude replay compares all 23 outcomes in each explicit gate mode
+  ---
+  duration_ms: 2.14661
+  type: 'test'
+  ...
+# Subtest: every altered outcome fails even when all probe identities are present
+ok 114 - every altered outcome fails even when all probe identities are present
+  ---
+  duration_ms: 6.040479
+  type: 'test'
+  ...
+# Subtest: missing, duplicated and unexpected probe identities fail closed
+ok 115 - missing, duplicated and unexpected probe identities fail closed
+  ---
+  duration_ms: 0.433172
+  type: 'test'
+  ...
+# Subtest: N-01 recognizes bounded literal EC generation and import configurations
+ok 116 - N-01 recognizes bounded literal EC generation and import configurations
+  ---
+  duration_ms: 61.474461
+  type: 'test'
+  ...
+# Subtest: N-01 closed local awaited EC key provenance and hash policy
+ok 117 - N-01 closed local awaited EC key provenance and hash policy
+  ---
+  duration_ms: 11.109775
+  type: 'test'
+  ...
+# Subtest: N-01 declines unknown, escaped or incompatible key provenance
+ok 118 - N-01 declines unknown, escaped or incompatible key provenance
+  ---
+  duration_ms: 7.568984
+  type: 'test'
+  ...
+# Subtest: N-01 resolves closed ECDH roles only for the same configured curve
+ok 119 - N-01 resolves closed ECDH roles only for the same configured curve
+  ---
+  duration_ms: 14.118232
+  type: 'test'
+  ...
+# Subtest: N-02 and N-08 preserve lexical evidence and fail closed on unresolved scope
+ok 120 - N-02 and N-08 preserve lexical evidence and fail closed on unresolved scope
+  ---
+  duration_ms: 3385.442041
+  type: 'test'
+  ...
+# Subtest: N-04 artifact byte verification is explicit and non-authorizing
+ok 121 - N-04 artifact byte verification is explicit and non-authorizing
+  ---
+  duration_ms: 12.925744
+  type: 'test'
+  ...
+# Subtest: N-04 real CLI review can proceed with an inventoried root manifest only
+ok 122 - N-04 real CLI review can proceed with an inventoried root manifest only
+  ---
+  duration_ms: 1893.208544
+  type: 'test'
+  ...
+# Subtest: CX-002 Web Crypto separates wrapping, unwrapping and imported key algorithms
+ok 123 - CX-002 Web Crypto separates wrapping, unwrapping and imported key algorithms
+  ---
+  duration_ms: 67.121568
+  type: 'test'
+  ...
+# Subtest: CX-003 preserves declared dependencies without claiming a lockfile resolution
+ok 124 - CX-003 preserves declared dependencies without claiming a lockfile resolution
+  ---
+  duration_ms: 24.532197
+  type: 'test'
+  ...
+# Subtest: CX-004 closed single-call wrappers retain body evidence without redundant strict inconclusion
+ok 125 - CX-004 closed single-call wrappers retain body evidence without redundant strict inconclusion
+  ---
+  duration_ms: 7287.851736
+  type: 'test'
+  ...
+# Subtest: CX-007 scanner fingerprints distinguish code changes at the same nominal version without Git
+ok 126 - CX-007 scanner fingerprints distinguish code changes at the same nominal version without Git
+  ---
+  duration_ms: 9.771802
+  type: 'test'
+  ...
+# Subtest: N-09 resolves literal CommonJS destructuring from an enumerated local source
+ok 127 - N-09 resolves literal CommonJS destructuring from an enumerated local source
+  ---
+  duration_ms: 75.529626
+  type: 'test'
+  ...
+# Subtest: CommonJS lookup declines exact shadow entries, excluded sources and missing enumeration evidence
+ok 128 - CommonJS lookup declines exact shadow entries, excluded sources and missing enumeration evidence
+  ---
+  duration_ms: 54.086654
+  type: 'test'
+  ...
+# Subtest: CommonJS literal export rejects mutation, duplicate keys, computed fields and effects
+ok 129 - CommonJS literal export rejects mutation, duplicate keys, computed fields and effects
+  ---
+  duration_ms: 127.869986
+  type: 'test'
+  ...
+# Subtest: CommonJS inference does not extend native ESM or mutable and nested destructuring
+ok 130 - CommonJS inference does not extend native ESM or mutable and nested destructuring
+  ---
+  duration_ms: 45.360338
+  type: 'test'
+  ...
+# Subtest: Guardian evaluates configured hashes separately and blocks only explicit matching policy rules
+ok 131 - Guardian evaluates configured hashes separately and blocks only explicit matching policy rules
+  ---
+  duration_ms: 31.1816
+  type: 'test'
+  ...
+# Subtest: Guardian ignores forged assessments and unsupported configured hash contexts
+ok 132 - Guardian ignores forged assessments and unsupported configured hash contexts
+  ---
+  duration_ms: 5.581973
+  type: 'test'
+  ...
+# Subtest: Configured hash policy blocks agree across CLI, MCP and migration
+ok 133 - Configured hash policy blocks agree across CLI, MCP and migration
+  ---
+  duration_ms: 757.677472
+  type: 'test'
+  ...
+# Subtest: R4-01 original acquisition fixtures no longer produce favorable checks
+    # Subtest: a01
+    ok 1 - a01
+      ---
+      duration_ms: 1141.600433
+      type: 'test'
+      ...
+    # Subtest: a02
+    ok 2 - a02
+      ---
+      duration_ms: 1608.966
+      type: 'test'
+      ...
+    # Subtest: a03
+    ok 3 - a03
+      ---
+      duration_ms: 1188.483297
+      type: 'test'
+      ...
+    # Subtest: a04
+    ok 4 - a04
+      ---
+      duration_ms: 1273.781341
+      type: 'test'
+      ...
+    # Subtest: a05
+    ok 5 - a05
+      ---
+      duration_ms: 1329.10668
+      type: 'test'
+      ...
+    # Subtest: a06
+    ok 6 - a06
+      ---
+      duration_ms: 1363.226424
+      type: 'test'
+      ...
+    # Subtest: a08
+    ok 7 - a08
+      ---
+      duration_ms: 2113.049916
+      type: 'test'
+      ...
+    # Subtest: b01
+    ok 8 - b01
+      ---
+      duration_ms: 2229.280034
+      type: 'test'
+      ...
+    # Subtest: b02
+    ok 9 - b02
+      ---
+      duration_ms: 1618.630987
+      type: 'test'
+      ...
+    # Subtest: b04
+    ok 10 - b04
+      ---
+      duration_ms: 1822.773448
+      type: 'test'
+      ...
+    1..10
+ok 134 - R4-01 original acquisition fixtures no longer produce favorable checks
+  ---
+  duration_ms: 15692.769731
+  type: 'test'
+  ...
+# Subtest: R4-01 retains direct evidence and definite-block precedence
+ok 135 - R4-01 retains direct evidence and definite-block precedence
+  ---
+  duration_ms: 1634.906126
+  type: 'test'
+  ...
+# Subtest: R4-01 recognizes ambiguous acquisition without fabricating operations
+ok 136 - R4-01 recognizes ambiguous acquisition without fabricating operations
+  ---
+  duration_ms: 98.427524
+  type: 'test'
+  ...
+# Subtest: R4-01 ignores resolved access, shadowed names, unrelated literal imports and type-only exports
+ok 137 - R4-01 ignores resolved access, shadowed names, unrelated literal imports and type-only exports
+  ---
+  duration_ms: 78.06013
+  type: 'test'
+  ...
+# Subtest: R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered
+    # Subtest: e1
+    ok 1 - e1
+      ---
+      duration_ms: 1004.659567
+      type: 'test'
+      ...
+    # Subtest: e2
+    ok 2 - e2
+      ---
+      duration_ms: 896.896308
+      type: 'test'
+      ...
+    # Subtest: e3
+    ok 3 - e3
+      ---
+      duration_ms: 946.966606
+      type: 'test'
+      ...
+    # Subtest: e4
+    ok 4 - e4
+      ---
+      duration_ms: 809.041027
+      type: 'test'
+      ...
+    # Subtest: e5
+    ok 5 - e5
+      ---
+      duration_ms: 1002.408746
+      type: 'test'
+      ...
+    # Subtest: e6
+    ok 6 - e6
+      ---
+      duration_ms: 898.381678
+      type: 'test'
+      ...
+    # Subtest: e7
+    ok 7 - e7
+      ---
+      duration_ms: 902.314562
+      type: 'test'
+      ...
+    # Subtest: e8
+    ok 8 - e8
+      ---
+      duration_ms: 939.108734
+      type: 'test'
+      ...
+    # Subtest: e9
+    ok 9 - e9
+      ---
+      duration_ms: 791.836314
+      type: 'test'
+      ...
+    # Subtest: e10
+    ok 10 - e10
+      ---
+      duration_ms: 738.248119
+      type: 'test'
+      ...
+    # Subtest: e11
+    ok 11 - e11
+      ---
+      duration_ms: 824.220816
+      type: 'test'
+      ...
+    1..11
+ok 138 - R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered
+  ---
+  duration_ms: 9798.182424
+  type: 'test'
+  ...
+# Subtest: R3-01 retains safe aliases, feature probes, constants and shadowing
+ok 139 - R3-01 retains safe aliases, feature probes, constants and shadowing
+  ---
+  duration_ms: 148.787361
+  type: 'test'
+  ...
+# Subtest: R3-01 retains resolved operations in mixed files and marks the Web Crypto bridge
+ok 140 - R3-01 retains resolved operations in mixed files and marks the Web Crypto bridge
+  ---
+  duration_ms: 205.164531
+  type: 'test'
+  ...
+# Subtest: R3-01 gate preserves definite policy blocks and escaped coverage in both modes
+ok 141 - R3-01 gate preserves definite policy blocks and escaped coverage in both modes
+  ---
+  duration_ms: 4316.316418
+  type: 'test'
+  ...
+# Subtest: R3-02 closed optional Web Crypto alias recovers original key generation evidence
+ok 142 - R3-02 closed optional Web Crypto alias recovers original key generation evidence
+  ---
+  duration_ms: 9.561355
+  type: 'test'
+  ...
+# Subtest: R3-02 optional alias refuses mutable, escaped and shadowed receivers
+ok 143 - R3-02 optional alias refuses mutable, escaped and shadowed receivers
+  ---
+  duration_ms: 50.63846
+  type: 'test'
+  ...
+# Subtest: R3-02 closed local parameter receiver recovers original Web Crypto generation
+ok 144 - R3-02 closed local parameter receiver recovers original Web Crypto generation
+  ---
+  duration_ms: 14.145985
+  type: 'test'
+  ...
+# Subtest: R3-02 parameter receiver rejects open functions and ambiguous provenance
+ok 145 - R3-02 parameter receiver rejects open functions and ambiguous provenance
+  ---
+  duration_ms: 16.412891
+  type: 'test'
+  ...
+# Subtest: R3-02 synthetic globalThis symbol never overrides a local declaration
+ok 146 - R3-02 synthetic globalThis symbol never overrides a local declaration
+  ---
+  duration_ms: 110.358608
+  type: 'test'
+  ...
+# Subtest: R3-02 Bridge Web Crypto self-inventory recovers native operation sites without inventing algorithms
+ok 147 - R3-02 Bridge Web Crypto self-inventory recovers native operation sites without inventing algorithms
+  ---
+  duration_ms: 125.455814
+  type: 'test'
+  ...
+# Subtest: R3-02 bounded receiver graph requires all origins and uses to be closed
+ok 148 - R3-02 bounded receiver graph requires all origins and uses to be closed
+  ---
+  duration_ms: 169.41787
+  type: 'test'
+  ...
+# Subtest: R4-03 removes noise for the two original direct exported random references
+ok 149 - R4-03 removes noise for the two original direct exported random references
+  ---
+  duration_ms: 67.323531
+  type: 'test'
+  ...
+# Subtest: R4-03 preserves uncertainty for algorithm-bearing, indirect and opaque transfers
+ok 150 - R4-03 preserves uncertainty for algorithm-bearing, indirect and opaque transfers
+  ---
+  duration_ms: 10.073204
+  type: 'test'
+  ...
+# Subtest: cached binding resolution preserves aliases and shadowed names across source contexts
+ok 151 - cached binding resolution preserves aliases and shadowed names across source contexts
+  ---
+  duration_ms: 18.842084
+  type: 'test'
+  ...
+# Subtest: documentation pages have semantic landmarks and shared navigation
+ok 152 - documentation pages have semantic landmarks and shared navigation
+  ---
+  duration_ms: 4.05882
+  type: 'test'
+  ...
+# Subtest: documentation local links and fragment targets exist
+ok 153 - documentation local links and fragment targets exist
+  ---
+  duration_ms: 73.678166
+  type: 'test'
+  ...
+# Subtest: documentation home agrees with package version, license and release status
+ok 154 - documentation home agrees with package version, license and release status
+  ---
+  duration_ms: 0.441732
+  type: 'test'
+  ...
+# Subtest: Phase 2 authorization is explicit and separate from release and continuation
+ok 155 - Phase 2 authorization is explicit and separate from release and continuation
+  ---
+  duration_ms: 3.59197
+  type: 'test'
+  ...
+# Subtest: npm publication requires prior release-specific approval and private previews
+ok 156 - npm publication requires prior release-specific approval and private previews
+  ---
+  duration_ms: 2.645972
+  type: 'test'
+  ...
+# Subtest: research records each original review finding exactly once in its reconciliation section
+ok 157 - research records each original review finding exactly once in its reconciliation section
+  ---
+  duration_ms: 0.435161
+  type: 'test'
+  ...
+# Subtest: current readiness checkpoint separates verified evidence from historical assessments
+ok 158 - current readiness checkpoint separates verified evidence from historical assessments
+  ---
+  duration_ms: 5.808961
+  type: 'test'
+  ...
+# Subtest: technical documentation separates present contracts from pinned historical records
+ok 159 - technical documentation separates present contracts from pinned historical records
+  ---
+  duration_ms: 1.540572
+  type: 'test'
+  ...
+# Subtest: operator and Runtime documentation retains historical references without growing unbounded
+ok 160 - operator and Runtime documentation retains historical references without growing unbounded
+  ---
+  duration_ms: 1.829441
+  type: 'test'
+  ...
+# Subtest: third-stage evidence and private reporting remain explicitly bounded
+ok 161 - third-stage evidence and private reporting remain explicitly bounded
+  ---
+  duration_ms: 4.540412
+  type: 'test'
+  ...
+# Subtest: N-10 failed validation and archived checkpoints remain visible
+ok 162 - N-10 failed validation and archived checkpoints remain visible
+  ---
+  duration_ms: 7.784995
+  type: 'test'
+  ...
+# Subtest: N-12 failed validation remains recorded without claiming candidate acceptance
+ok 163 - N-12 failed validation remains recorded without claiming candidate acceptance
+  ---
+  duration_ms: 3.63774
+  type: 'test'
+  ...
+# Subtest: second review reconciliation retains every finding and references original dispositions without upgrading acceptance
+ok 164 - second review reconciliation retains every finding and references original dispositions without upgrading acceptance
+  ---
+  duration_ms: 2.358616
+  type: 'test'
+  ...
+# Subtest: R3-03 separates assessed, integrated and packaged revisions without upgrading acceptance
+ok 165 - R3-03 separates assessed, integrated and packaged revisions without upgrading acceptance
+  ---
+  duration_ms: 1.990907
+  type: 'test'
+  ...
+# Subtest: escaped algorithm literals retain lexical and semantic evidence at source locations
+ok 166 - escaped algorithm literals retain lexical and semantic evidence at source locations
+  ---
+  duration_ms: 82.727065
+  type: 'test'
+  ...
+# Subtest: escape recovery does not evaluate code, decode comments or duplicate raw evidence
+ok 167 - escape recovery does not evaluate code, decode comments or duplicate raw evidence
+  ---
+  duration_ms: 13.216491
+  type: 'test'
+  ...
+# Subtest: escaped lexical recovery shares the per-file finding limit with raw matches
+ok 168 - escaped lexical recovery shares the per-file finding limit with raw matches
+  ---
+  duration_ms: 183.154141
+  type: 'test'
+  ...
+# Subtest: review CB-13 reads regular files with bounded bytes and rejects out-of-scope paths
+ok 169 - review CB-13 reads regular files with bounded bytes and rejects out-of-scope paths
+  ---
+  duration_ms: 63.617833
+  type: 'test'
+  ...
+# Subtest: review CB-13 rejects a replaced analysis root even if its path still exists
+ok 170 - review CB-13 rejects a replaced analysis root even if its path still exists
+  ---
+  duration_ms: 4.304937
+  type: 'test'
+  ...
+# Subtest: review CB-13 rejects directory junctions and symlink roots
+ok 171 - review CB-13 rejects directory junctions and symlink roots
+  ---
+  duration_ms: 10.773679
+  type: 'test'
+  ...
+# Subtest: review CB-13 rejects a symbolic file even when its target is a regular file
+ok 172 - review CB-13 rejects a symbolic file even when its target is a regular file
+  ---
+  duration_ms: 8.074307
+  type: 'test'
+  ...
+# Subtest: review G-11 CLI errors never echo filesystem paths or malformed JSON input
+ok 173 - review G-11 CLI errors never echo filesystem paths or malformed JSON input
+  ---
+  duration_ms: 3796.096382
+  type: 'test'
+  ...
+# Subtest: extracts a single script surrounded by supported passive markup without moving positions
+ok 174 - extracts a single script surrounded by supported passive markup without moving positions
+  ---
+  duration_ms: 4.021016
+  type: 'test'
+  ...
+# Subtest: declines ambiguous scripts, active templates and unsupported markup rather than guessing
+ok 175 - declines ambiguous scripts, active templates and unsupported markup rather than guessing
+  ---
+  duration_ms: 11.933379
+  type: 'test'
+  ...
+# Subtest: Discovery retains source positions and incomplete framework coverage
+ok 176 - Discovery retains source positions and incomplete framework coverage
+  ---
+  duration_ms: 148.659832
+  type: 'test'
+  ...
+# Subtest: extracts scripts beside bounded static attributes and Vue setup-first syntax
+ok 177 - extracts scripts beside bounded static attributes and Vue setup-first syntax
+  ---
+  duration_ms: 0.624971
+  type: 'test'
+  ...
+# Subtest: static attribute extraction declines directives, executable values and malformed boundaries
+ok 178 - static attribute extraction declines directives, executable values and malformed boundaries
+  ---
+  duration_ms: 0.267698
+  type: 'test'
+  ...
+# Subtest: static framework attribute evidence remains partial and keeps original locations
+ok 179 - static framework attribute evidence remains partial and keeps original locations
+  ---
+  duration_ms: 8.981305
+  type: 'test'
+  ...
+# Subtest: extracts a single script with one bounded trailing style block
+ok 180 - extracts a single script with one bounded trailing style block
+  ---
+  duration_ms: 0.470386
+  type: 'test'
+  ...
+# Subtest: rejects ambiguous or unsupported style boundaries
+ok 181 - rejects ambiguous or unsupported style boundaries
+  ---
+  duration_ms: 0.645833
+  type: 'test'
+  ...
+# Subtest: Guardian preserves incomplete coverage and blocked-operation precedence with trailing styles
+ok 182 - Guardian preserves incomplete coverage and blocked-operation precedence with trailing styles
+  ---
+  duration_ms: 3464.772336
+  type: 'test'
+  ...
+# Subtest: generated key parameter sets and uncertainty survive policy, CBOM and migration
+ok 183 - generated key parameter sets and uncertainty survive policy, CBOM and migration
+  ---
+  duration_ms: 187.485226
+  type: 'test'
+  ...
+# Subtest: migration does not export unrecognized or non-static parameter evidence
+ok 184 - migration does not export unrecognized or non-static parameter evidence
+  ---
+  duration_ms: 0.551289
+  type: 'test'
+  ...
+# Subtest: report comparison detects exact parameter transitions without treating line moves as changes
+ok 185 - report comparison detects exact parameter transitions without treating line moves as changes
+  ---
+  duration_ms: 14.793032
+  type: 'test'
+  ...
+# Subtest: parameter evidence remains conservative across comparison and migration
+ok 186 - parameter evidence remains conservative across comparison and migration
+  ---
+  duration_ms: 35.869727
+  type: 'test'
+  ...
+# Subtest: report consumers distinguish allowed algorithms from operation evidence
+ok 187 - report consumers distinguish allowed algorithms from operation evidence
+  ---
+  duration_ms: 1.147346
+  type: 'test'
+  ...
+# Subtest: non-static or unsupported roles do not become allowlist evidence
+ok 188 - non-static or unsupported roles do not become allowlist evidence
+  ---
+  duration_ms: 0.294459
+  type: 'test'
+  ...
+# Subtest: imported key declarations reach policy, CBOM and contextual migration guidance without material
+ok 189 - imported key declarations reach policy, CBOM and contextual migration guidance without material
+  ---
+  duration_ms: 5.961346
+  type: 'test'
+  ...
+# Subtest: mixed conditional import evidence stays exact or unresolved through all report consumers
+ok 190 - mixed conditional import evidence stays exact or unresolved through all report consumers
+  ---
+  duration_ms: 4.415773
+  type: 'test'
+  ...
+# Subtest: direct generated Ed25519 keys resolve explicit null-digest signing and verification
+ok 191 - direct generated Ed25519 keys resolve explicit null-digest signing and verification
+  ---
+  duration_ms: 89.540028
+  type: 'test'
+  ...
+# Subtest: direct generated ML-KEM keys retain parameter set in matching KEM operations
+ok 192 - direct generated ML-KEM keys retain parameter set in matching KEM operations
+  ---
+  duration_ms: 54.883825
+  type: 'test'
+  ...
+# Subtest: generated key inference rejects unsupported roles, escapes, options and unknown sources
+ok 193 - generated key inference rejects unsupported roles, escapes, options and unknown sources
+  ---
+  duration_ms: 32.479686
+  type: 'test'
+  ...
+# Subtest: single-use local key aliases preserve generated key roles
+ok 194 - single-use local key aliases preserve generated key roles
+  ---
+  duration_ms: 6.811602
+  type: 'test'
+  ...
+# Subtest: key aliases with ambiguous ownership or roles remain unresolved
+ok 195 - key aliases with ambiguous ownership or roles remain unresolved
+  ---
+  duration_ms: 22.559296
+  type: 'test'
+  ...
+# Subtest: single-member const destructuring preserves generated key roles
+ok 196 - single-member const destructuring preserves generated key roles
+  ---
+  duration_ms: 45.957569
+  type: 'test'
+  ...
+# Subtest: destructured keys with unsupported binding patterns remain unresolved
+ok 197 - destructured keys with unsupported binding patterns remain unresolved
+  ---
+  duration_ms: 30.389293
+  type: 'test'
+  ...
+# Subtest: generated ML-DSA signing and verification retain parameter sets
+ok 198 - generated ML-DSA signing and verification retain parameter sets
+  ---
+  duration_ms: 22.520803
+  type: 'test'
+  ...
+# Subtest: ML-DSA attribution does not cross key roles or operation families
+ok 199 - ML-DSA attribution does not cross key roles or operation families
+  ---
+  duration_ms: 38.935221
+  type: 'test'
+  ...
+# Subtest: paired destructuring attributes each independently bounded key role
+ok 200 - paired destructuring attributes each independently bounded key role
+  ---
+  duration_ms: 24.97618
+  type: 'test'
+  ...
+# Subtest: paired destructuring rejects ambiguous patterns and shared target keys
+ok 201 - paired destructuring rejects ambiguous patterns and shared target keys
+  ---
+  duration_ms: 19.604767
+  type: 'test'
+  ...
+# Subtest: destructuring a bounded local generated pair retains key evidence
+ok 202 - destructuring a bounded local generated pair retains key evidence
+  ---
+  duration_ms: 5.910934
+  type: 'test'
+  ...
+# Subtest: destructuring does not resolve escaped or mutable generated pairs
+ok 203 - destructuring does not resolve escaped or mutable generated pairs
+  ---
+  duration_ms: 6.722327
+  type: 'test'
+  ...
+# Subtest: public key derivation retains bounded generated private key evidence
+ok 204 - public key derivation retains bounded generated private key evidence
+  ---
+  duration_ms: 46.526232
+  type: 'test'
+  ...
+# Subtest: public key derivation rejects unknown sources and incompatible roles
+ok 205 - public key derivation rejects unknown sources and incompatible roles
+  ---
+  duration_ms: 35.443219
+  type: 'test'
+  ...
+# Subtest: single-property signature options retain generated key evidence
+ok 206 - single-property signature options retain generated key evidence
+  ---
+  duration_ms: 63.904581
+  type: 'test'
+  ...
+# Subtest: signature options with ambiguous properties or ownership remain unresolved
+ok 207 - signature options with ambiguous properties or ownership remain unresolved
+  ---
+  duration_ms: 38.512283
+  type: 'test'
+  ...
+# Subtest: shorthand signature key options preserve bounded local evidence
+ok 208 - shorthand signature key options preserve bounded local evidence
+  ---
+  duration_ms: 18.125338
+  type: 'test'
+  ...
+# Subtest: shorthand signature options reject ambiguous local evidence
+ok 209 - shorthand signature options reject ambiguous local evidence
+  ---
+  duration_ms: 40.578463
+  type: 'test'
+  ...
+# Subtest: parenthesized generated key arguments retain bounded evidence
+ok 210 - parenthesized generated key arguments retain bounded evidence
+  ---
+  duration_ms: 14.776377
+  type: 'test'
+  ...
+# Subtest: parentheses do not bypass generated key ownership or depth limits
+ok 211 - parentheses do not bypass generated key ownership or depth limits
+  ---
+  duration_ms: 10.512978
+  type: 'test'
+  ...
+# Subtest: TypeScript erased key wrappers retain source evidence without trusting annotations
+ok 212 - TypeScript erased key wrappers retain source evidence without trusting annotations
+  ---
+  duration_ms: 18.315877
+  type: 'test'
+  ...
+# Subtest: wrapped signature options preserve bounded key evidence
+ok 213 - wrapped signature options preserve bounded key evidence
+  ---
+  duration_ms: 11.163797
+  type: 'test'
+  ...
+# Subtest: wrapped signature options retain ambiguity and depth restrictions
+ok 214 - wrapped signature options retain ambiguity and depth restrictions
+  ---
+  duration_ms: 41.540266
+  type: 'test'
+  ...
+# Subtest: conditional generated keys retain evidence only when both branches agree
+ok 215 - conditional generated keys retain evidence only when both branches agree
+  ---
+  duration_ms: 32.06269
+  type: 'test'
+  ...
+# Subtest: conditional key attribution rejects disagreement, unknown branches and unbounded composition
+ok 216 - conditional key attribution rejects disagreement, unknown branches and unbounded composition
+  ---
+  duration_ms: 17.492125
+  type: 'test'
+  ...
+# Subtest: nested conditional generated keys require unanimous bounded leaf evidence
+ok 217 - nested conditional generated keys require unanimous bounded leaf evidence
+  ---
+  duration_ms: 180.309409
+  type: 'test'
+  ...
+# Subtest: adjacent exhaustive if else assignments preserve unanimous key evidence
+ok 218 - adjacent exhaustive if else assignments preserve unanimous key evidence
+  ---
+  duration_ms: 33.09527
+  type: 'test'
+  ...
+# Subtest: if else key attribution rejects incomplete or ambiguous assignment flow
+ok 219 - if else key attribution rejects incomplete or ambiguous assignment flow
+  ---
+  duration_ms: 69.617549
+  type: 'test'
+  ...
+# Subtest: exhaustive nested statement branches retain unanimous generated key evidence
+ok 220 - exhaustive nested statement branches retain unanimous generated key evidence
+  ---
+  duration_ms: 15.923281
+  type: 'test'
+  ...
+# Subtest: nested statement branches reject incomplete or conflicting leaf assignments
+ok 221 - nested statement branches reject incomplete or conflicting leaf assignments
+  ---
+  duration_ms: 55.969434
+  type: 'test'
+  ...
+# Subtest: conditional public key alternatives compose direct and derived evidence
+ok 222 - conditional public key alternatives compose direct and derived evidence
+  ---
+  duration_ms: 36.760963
+  type: 'test'
+  ...
+# Subtest: conditional public key composition rejects unknown or incompatible derivations
+ok 223 - conditional public key composition rejects unknown or incompatible derivations
+  ---
+  duration_ms: 11.603696
+  type: 'test'
+  ...
+# Subtest: single-use local synchronous arrow factories preserve generated key return evidence
+ok 224 - single-use local synchronous arrow factories preserve generated key return evidence
+  ---
+  duration_ms: 76.042223
+  type: 'test'
+  ...
+# Subtest: local key factories reject mutable, shared, effectful and recursive helpers
+ok 225 - local key factories reject mutable, shared, effectful and recursive helpers
+  ---
+  duration_ms: 84.209407
+  type: 'test'
+  ...
+# Subtest: local key factories resolve one literal algorithm argument through its exact parameter
+ok 226 - local key factories resolve one literal algorithm argument through its exact parameter
+  ---
+  duration_ms: 91.558195
+  type: 'test'
+  ...
+# Subtest: parameterized key factories reject dynamic and ambiguous argument propagation
+ok 227 - parameterized key factories reject dynamic and ambiguous argument propagation
+  ---
+  duration_ms: 55.974674
+  type: 'test'
+  ...
+# Subtest: named relative imported key factories retain exact type and source provenance
+ok 228 - named relative imported key factories retain exact type and source provenance
+  ---
+  duration_ms: 58.3547
+  type: 'test'
+  ...
+# Subtest: imported key factories do not resolve unsupported exports, paths or ambiguous returns
+ok 229 - imported key factories do not resolve unsupported exports, paths or ambiguous returns
+  ---
+  duration_ms: 44.425851
+  type: 'test'
+  ...
+# Subtest: named reexports preserve bounded key factory provenance and renamed bindings
+ok 230 - named reexports preserve bounded key factory provenance and renamed bindings
+  ---
+  duration_ms: 58.831886
+  type: 'test'
+  ...
+# Subtest: key factory reexports stop at ambiguous, unsupported and cyclic module edges
+ok 231 - key factory reexports stop at ambiguous, unsupported and cyclic module edges
+  ---
+  duration_ms: 48.172815
+  type: 'test'
+  ...
+# Subtest: direct named key exports retain generated key origin and exact parameter set
+ok 232 - direct named key exports retain generated key origin and exact parameter set
+  ---
+  duration_ms: 55.048797
+  type: 'test'
+  ...
+# Subtest: direct key imports reject mutable exports, pair objects, extra references and uncertain origins
+ok 233 - direct key imports reject mutable exports, pair objects, extra references and uncertain origins
+  ---
+  duration_ms: 20.049112
+  type: 'test'
+  ...
+# Subtest: named key reexports preserve exact generated key evidence across renamed module edges
+ok 234 - named key reexports preserve exact generated key evidence across renamed module edges
+  ---
+  duration_ms: 84.188735
+  type: 'test'
+  ...
+# Subtest: key reexports preserve traversal limits and reject uncertain origin evidence
+ok 235 - key reexports preserve traversal limits and reject uncertain origin evidence
+  ---
+  duration_ms: 111.850706
+  type: 'test'
+  ...
+# Subtest: direct and single-use imported key constructors propagate supported declarations to crypto consumers
+ok 236 - direct and single-use imported key constructors propagate supported declarations to crypto consumers
+  ---
+  duration_ms: 106.121981
+  type: 'test'
+  ...
+# Subtest: imported key declarations do not propagate through unsupported roles or mutable references
+ok 237 - imported key declarations do not propagate through unsupported roles or mutable references
+  ---
+  duration_ms: 58.031849
+  type: 'test'
+  ...
+# Subtest: conditional key attribution combines matching generated and declared imported keys
+ok 238 - conditional key attribution combines matching generated and declared imported keys
+  ---
+  duration_ms: 57.374902
+  type: 'test'
+  ...
+# Subtest: conditional imported key attribution rejects conflicts and retains existing boundaries
+ok 239 - conditional imported key attribution rejects conflicts and retains existing boundaries
+  ---
+  duration_ms: 54.671984
+  type: 'test'
+  ...
+# Subtest: mixed conditional key evidence retains module provenance only for resolved operations
+ok 240 - mixed conditional key evidence retains module provenance only for resolved operations
+  ---
+  duration_ms: 3.552419
+  type: 'test'
+  ...
+# Subtest: import measurement reports independent observations and rejects invalid samples
+ok 241 - import measurement reports independent observations and rejects invalid samples
+  ---
+  duration_ms: 1612.404259
+  type: 'test'
+  ...
+# Subtest: inventory recognizes all four Noble packages in the pinned PQ reference lockfile
+ok 242 - inventory recognizes all four Noble packages in the pinned PQ reference lockfile
+  ---
+  duration_ms: 14.683847
+  type: 'test'
+  ...
+# Subtest: review CB-12 recognizes all fourteen additional packages named in the review
+ok 243 - review CB-12 recognizes all fourteen additional packages named in the review
+  ---
+  duration_ms: 22.813765
+  type: 'test'
+  ...
+# Subtest: review CB-12 inventories explicit and wildcard workspace manifests and nested dependencies
+ok 244 - review CB-12 inventories explicit and wildcard workspace manifests and nested dependencies
+  ---
+  duration_ms: 21.644206
+  type: 'test'
+  ...
+# Subtest: review CB-12 reports unsupported package managers and unsupported workspace patterns
+ok 245 - review CB-12 reports unsupported package managers and unsupported workspace patterns
+  ---
+  duration_ms: 50.366441
+  type: 'test'
+  ...
+# Subtest: review CB-12 refuses external or undeclared workspace links
+ok 246 - review CB-12 refuses external or undeclared workspace links
+  ---
+  duration_ms: 0.505288
+  type: 'test'
+  ...
+# Subtest: review CB-12 skips symbolic workspace directories rather than reading outside the root
+ok 247 - review CB-12 skips symbolic workspace directories rather than reading outside the root
+  ---
+  duration_ms: 17.6735
+  type: 'test'
+  ...
+# Subtest: npm shrinkwrap takes precedence over package-lock and is not silently bypassed on failure
+ok 248 - npm shrinkwrap takes precedence over package-lock and is not silently bypassed on failure
+  ---
+  duration_ms: 10.911355
+  type: 'test'
+  ...
+# Subtest: isolated check preserves result codes and rejects incomplete subprocess output
+ok 249 - isolated check preserves result codes and rejects incomplete subprocess output
+  ---
+  duration_ms: 2810.479504
+  type: 'test'
+  ...
+# Subtest: lexical correlation requires a matching file, line and definite static family
+ok 250 - lexical correlation requires a matching file, line and definite static family
+  ---
+  duration_ms: 2.691248
+  type: 'test'
+  ...
+# Subtest: migration retains independent lexical contexts for already observed families
+ok 251 - migration retains independent lexical contexts for already observed families
+  ---
+  duration_ms: 1.518735
+  type: 'test'
+  ...
+# Subtest: Guardian and migration preserve a same-line comment and an unrelated file indicator
+ok 252 - Guardian and migration preserve a same-line comment and an unrelated file indicator
+  ---
+  duration_ms: 2372.698367
+  type: 'test'
+  ...
+# Subtest: report comparison distinguishes lexical contexts and source roles without counting line moves
+ok 253 - report comparison distinguishes lexical contexts and source roles without counting line moves
+  ---
+  duration_ms: 1.270542
+  type: 'test'
+  ...
+# Subtest: report comparison warns about scanner changes and limitations even without changed counts
+ok 254 - report comparison warns about scanner changes and limitations even without changed counts
+  ---
+  duration_ms: 0.942093
+  type: 'test'
+  ...
+# Subtest: configuration scope advisories remain separate from incomplete source coverage
+ok 255 - configuration scope advisories remain separate from incomplete source coverage
+  ---
+  duration_ms: 0.451316
+  type: 'test'
+  ...
+# Subtest: coverage classification preserves analysis failures separately from limited scope
+ok 256 - coverage classification preserves analysis failures separately from limited scope
+  ---
+  duration_ms: 1.974393
+  type: 'test'
+  ...
+# Subtest: SPKI admission limits make report coverage incomplete even when all operations were inventoried
+ok 257 - SPKI admission limits make report coverage incomplete even when all operations were inventoried
+  ---
+  duration_ms: 2.017889
+  type: 'test'
+  ...
+# Subtest: Guardian cannot clear exhausted SPKI attribution in either policy mode
+ok 258 - Guardian cannot clear exhausted SPKI attribution in either policy mode
+  ---
+  duration_ms: 5942.09286
+  type: 'test'
+  ...
+# Subtest: ambiguous same-line lexical indicators remain independent even with multiple static calls
+ok 259 - ambiguous same-line lexical indicators remain independent even with multiple static calls
+  ---
+  duration_ms: 0.911595
+  type: 'test'
+  ...
+# Subtest: Guardian and migration retain ambiguous same-line strings and earlier indicators
+ok 260 - Guardian and migration retain ambiguous same-line strings and earlier indicators
+  ---
+  duration_ms: 2188.247524
+  type: 'test'
+  ...
+# Subtest: direct hash literal attribution survives reports and preserves unrelated evidence
+ok 261 - direct hash literal attribution survives reports and preserves unrelated evidence
+  ---
+  duration_ms: 81.694345
+  type: 'test'
+  ...
+# Subtest: explicit missing or invalid literal attribution never falls back to a line heuristic
+ok 262 - explicit missing or invalid literal attribution never falls back to a line heuristic
+  ---
+  duration_ms: 0.661045
+  type: 'test'
+  ...
+# Subtest: native positional algorithm attribution preserves data and key strings on the same line
+ok 263 - native positional algorithm attribution preserves data and key strings on the same line
+  ---
+  duration_ms: 71.807526
+  type: 'test'
+  ...
+# Subtest: raw and escaped lexical coordinates agree with parser line endings and UTF-16 columns
+ok 264 - raw and escaped lexical coordinates agree with parser line endings and UTF-16 columns
+  ---
+  duration_ms: 40.489279
+  type: 'test'
+  ...
+# Subtest: multiline native literal attribution keeps call and argument locations distinct
+ok 265 - multiline native literal attribution keeps call and argument locations distinct
+  ---
+  duration_ms: 9.518424
+  type: 'test'
+  ...
+# Subtest: multiline correlation rejects invalid locations and duplicate evidence
+ok 266 - multiline correlation rejects invalid locations and duplicate evidence
+  ---
+  duration_ms: 1.400899
+  type: 'test'
+  ...
+# Subtest: WebCrypto attributes direct digest and AES name literals without absorbing other fields
+ok 267 - WebCrypto attributes direct digest and AES name literals without absorbing other fields
+  ---
+  duration_ms: 42.142421
+  type: 'test'
+  ...
+# Subtest: WebCrypto attribution does not guess locations for indirect or ambiguous options
+ok 268 - WebCrypto attribution does not guess locations for indirect or ambiguous options
+  ---
+  duration_ms: 19.053274
+  type: 'test'
+  ...
+# Subtest: WebCrypto attributes bounded typed options and separates wrapping from imported key names
+ok 269 - WebCrypto attributes bounded typed options and separates wrapping from imported key names
+  ---
+  duration_ms: 9.718409
+  type: 'test'
+  ...
+# Subtest: WebCrypto RSA compound names attribute only an existing literal lexical indicator
+ok 270 - WebCrypto RSA compound names attribute only an existing literal lexical indicator
+  ---
+  duration_ms: 10.410971
+  type: 'test'
+  ...
+# Subtest: literal if branches exclude only unselected expression statements
+ok 271 - literal if branches exclude only unselected expression statements
+  ---
+  duration_ms: 31.742567
+  type: 'test'
+  ...
+# Subtest: unknown conditions and branches with declarations remain conservative
+ok 272 - unknown conditions and branches with declarations remain conservative
+  ---
+  duration_ms: 10.206199
+  type: 'test'
+  ...
+# Subtest: literal unreachable calls preserve lexical evidence and source locations
+ok 273 - literal unreachable calls preserve lexical evidence and source locations
+  ---
+  duration_ms: 76.947051
+  type: 'test'
+  ...
+# Subtest: OK-28 malformed sources retain lexical evidence but cannot supply semantic operations or imported constants
+ok 274 - OK-28 malformed sources retain lexical evidence but cannot supply semantic operations or imported constants
+  ---
+  duration_ms: 227.356389
+  type: 'test'
+  ...
+# Subtest: OK-28 Guardian preserves parse uncertainty in both modes and prioritizes an independently confirmed block
+ok 275 - OK-28 Guardian preserves parse uncertainty in both modes and prioritizes an independently confirmed block
+  ---
+  duration_ms: 4200.816355
+  type: 'test'
+  ...
+# Subtest: N-10 R-27 resolves native createHash aliases without asserting a signature scheme
+ok 276 - N-10 R-27 resolves native createHash aliases without asserting a signature scheme
+  ---
+  duration_ms: 26.952016
+  type: 'test'
+  ...
+# Subtest: N-10 distinguishes secp256k1 from P-256 in native curve evidence
+ok 277 - N-10 distinguishes secp256k1 from P-256 in native curve evidence
+  ---
+  duration_ms: 41.359643
+  type: 'test'
+  ...
+# Subtest: original OK-24 remains unresolved for native ESM without an explicit extension
+ok 278 - original OK-24 remains unresolved for native ESM without an explicit extension
+  ---
+  duration_ms: 292.632109
+  type: 'test'
+  ...
+# Subtest: N-10 RSA explicit native padding distinguishes configuration without guessing a key
+ok 279 - N-10 RSA explicit native padding distinguishes configuration without guessing a key
+  ---
+  duration_ms: 117.688508
+  type: 'test'
+  ...
+# Subtest: N-10 DSA literal parameters remain distinct in report consumers
+ok 280 - N-10 DSA literal parameters remain distinct in report consumers
+  ---
+  duration_ms: 13.520125
+  type: 'test'
+  ...
+# Subtest: opt-in parameter rules distinguish explicit weak and strong configurations
+ok 281 - opt-in parameter rules distinguish explicit weak and strong configurations
+  ---
+  duration_ms: 113.608844
+  type: 'test'
+  ...
+# Subtest: unknown parameters do not establish compliance or override a definite block
+ok 282 - unknown parameters do not establish compliance or override a definite block
+  ---
+  duration_ms: 8.497867
+  type: 'test'
+  ...
+# Subtest: parameter policy rejects malformed, ambiguous and duplicate rules
+ok 283 - parameter policy rejects malformed, ambiguous and duplicate rules
+  ---
+  duration_ms: 1.439167
+  type: 'test'
+  ...
+# Subtest: explicit parameter policy is fail-closed in both CLI check modes
+ok 284 - explicit parameter policy is fail-closed in both CLI check modes
+  ---
+  duration_ms: 5269.668686
+  type: 'test'
+  ...
+# Subtest: Phase 1 disposition register covers every original finding without granting acceptance
+ok 285 - Phase 1 disposition register covers every original finding without granting acceptance
+  ---
+  duration_ms: 9.711379
+  type: 'test'
+  ...
+# Subtest: research-only register is linked online while packaged documentation remains local
+ok 286 - research-only register is linked online while packaged documentation remains local
+  ---
+  duration_ms: 2.280724
+  type: 'test'
+  ...
+# Subtest: Latest readiness checkpoint preserves residual verdicts and pending acceptance
+ok 287 - Latest readiness checkpoint preserves residual verdicts and pending acceptance
+  ---
+  duration_ms: 5.992011
+  type: 'test'
+  ...
+# Subtest: Candidate acceptance records all original findings without granting approval
+ok 288 - Candidate acceptance records all original findings without granting approval
+  ---
+  duration_ms: 2.675033
+  type: 'test'
+  ...
+# Subtest: pnpm v9 extracts package keys only and ignores snapshots and registry metadata
+ok 289 - pnpm v9 extracts package keys only and ignores snapshots and registry metadata
+  ---
+  duration_ms: 37.225306
+  type: 'test'
+  ...
+# Subtest: pnpm v9 refuses ambiguous section boundaries and unsupported layouts
+ok 290 - pnpm v9 refuses ambiguous section boundaries and unsupported layouts
+  ---
+  duration_ms: 5.072139
+  type: 'test'
+  ...
+# Subtest: pnpm and Yarn lockfile evidence retain distinct provenance and incomplete migration coverage
+ok 291 - pnpm and Yarn lockfile evidence retain distinct provenance and incomplete migration coverage
+  ---
+  duration_ms: 147.266622
+  type: 'test'
+  ...
+# Subtest: pnpm traces require matching importer specifiers and plain snapshot identities
+ok 292 - pnpm traces require matching importer specifiers and plain snapshot identities
+  ---
+  duration_ms: 7.959821
+  type: 'test'
+  ...
+# Subtest: pnpm graph declines overrides and ambiguous importer fields and excludes ambiguous snapshots
+ok 293 - pnpm graph declines overrides and ambiguous importer fields and excludes ambiguous snapshots
+  ---
+  duration_ms: 1.155008
+  type: 'test'
+  ...
+# Subtest: pnpm inventory keeps snapshot evidence apart from installed placement and other lockfiles
+ok 294 - pnpm inventory keeps snapshot evidence apart from installed placement and other lockfiles
+  ---
+  duration_ms: 332.226463
+  type: 'test'
+  ...
+# Subtest: pnpm root protocols and quoted peer metadata do not create definite traces
+ok 295 - pnpm root protocols and quoted peer metadata do not create definite traces
+  ---
+  duration_ms: 10.773029
+  type: 'test'
+  ...
+# Subtest: review CB-10 separates weak signature digests from generic hash evidence
+ok 296 - review CB-10 separates weak signature digests from generic hash evidence
+  ---
+  duration_ms: 193.715019
+  type: 'test'
+  ...
+# Subtest: review CB-10 contextual rules preserve possible algorithm uncertainty
+ok 297 - review CB-10 contextual rules preserve possible algorithm uncertainty
+  ---
+  duration_ms: 0.356412
+  type: 'test'
+  ...
+# Subtest: review CB-10 accepts declared custom families and deterministic contextual overrides
+ok 298 - review CB-10 accepts declared custom families and deterministic contextual overrides
+  ---
+  duration_ms: 31.075594
+  type: 'test'
+  ...
+# Subtest: review CB-10 rejects undeclared families, unsafe names and ambiguous rules
+ok 299 - review CB-10 rejects undeclared families, unsafe names and ambiguous rules
+  ---
+  duration_ms: 32.780683
+  type: 'test'
+  ...
+# Subtest: Guardian reassessment discards stale policy-derived fields and preserves evidence
+ok 300 - Guardian reassessment discards stale policy-derived fields and preserves evidence
+  ---
+  duration_ms: 36.849421
+  type: 'test'
+  ...
+# Subtest: Guardian does not coerce unresolved null into a custom family named null
+ok 301 - Guardian does not coerce unresolved null into a custom family named null
+  ---
+  duration_ms: 7.213582
+  type: 'test'
+  ...
+# Subtest: Guardian rejects duplicate JSON properties before accepting policy semantics
+ok 302 - Guardian rejects duplicate JSON properties before accepting policy semantics
+  ---
+  duration_ms: 2.981738
+  type: 'test'
+  ...
+# Subtest: Guardian duplicate check treats escaped string punctuation as data
+ok 303 - Guardian duplicate check treats escaped string punctuation as data
+  ---
+  duration_ms: 7.404593
+  type: 'test'
+  ...
+# Subtest: preview archive member validation rejects traversal, duplicate and ambiguous entries
+ok 304 - preview archive member validation rejects traversal, duplicate and ambiguous entries
+  ---
+  duration_ms: 31.782667
+  type: 'test'
+  ...
+# Subtest: preview archive listings accept Windows CRLF without relaxing path checks
+ok 305 - preview archive listings accept Windows CRLF without relaxing path checks
+  ---
+  duration_ms: 1.484985
+  type: 'test'
+  ...
+# Subtest: preview file verification detects modified and unexpected installed content
+ok 306 - preview file verification detects modified and unexpected installed content
+  ---
+  duration_ms: 471.576154
+  type: 'test'
+  ...
+# Subtest: preview provenance binds the archive and exact dependency lock without granting authorization
+ok 307 - preview provenance binds the archive and exact dependency lock without granting authorization
+  ---
+  duration_ms: 5.288851
+  type: 'test'
+  ...
+# Subtest: preview provenance rejects altered archive, graph, dependency integrity and license
+ok 308 - preview provenance rejects altered archive, graph, dependency integrity and license
+  ---
+  duration_ms: 19.809127
+  type: 'test'
+  ...
+# Subtest: CX-005 suite enumeration is conservative and explicit round trips report native availability
+ok 309 - CX-005 suite enumeration is conservative and explicit round trips report native availability
+  ---
+  duration_ms: 82.129002
+  type: 'test'
+  ...
+# Subtest: review OK-15 follows explicit named literal re-exports and records every source
+ok 310 - review OK-15 follows explicit named literal re-exports and records every source
+  ---
+  duration_ms: 189.534175
+  type: 'test'
+  ...
+# Subtest: review OK-16 resolves nonescaping literal enum member and rejects mutation
+ok 311 - review OK-16 resolves nonescaping literal enum member and rejects mutation
+  ---
+  duration_ms: 21.542537
+  type: 'test'
+  ...
+# Subtest: review OK-23 resolves unique TypeScript extension substitutions without guessing extensionless imports
+ok 312 - review OK-23 resolves unique TypeScript extension substitutions without guessing extensionless imports
+  ---
+  duration_ms: 41.716523
+  type: 'test'
+  ...
+# Subtest: named TypeScript reexports use the same bounded extension substitution as imports
+ok 313 - named TypeScript reexports use the same bounded extension substitution as imports
+  ---
+  duration_ms: 31.890814
+  type: 'test'
+  ...
+# Subtest: review residual FN-20–22 recognizes limited literal declarations and helpers
+ok 314 - review residual FN-20–22 recognizes limited literal declarations and helpers
+  ---
+  duration_ms: 144.612738
+  type: 'test'
+  ...
+# Subtest: review residual FN-28/29 recognizes explicit third-party import binding
+ok 315 - review residual FN-28/29 recognizes explicit third-party import binding
+  ---
+  duration_ms: 51.818906
+  type: 'test'
+  ...
+# Subtest: review residual FN-34 analyzes standalone and supported passive components with original source positions
+ok 316 - review residual FN-34 analyzes standalone and supported passive components with original source positions
+  ---
+  duration_ms: 145.08351
+  type: 'test'
+  ...
+# Subtest: RSA generation retains explicitly declared literal modulus lengths
+ok 317 - RSA generation retains explicitly declared literal modulus lengths
+  ---
+  duration_ms: 88.800052
+  type: 'test'
+  ...
+# Subtest: RSA modulus evidence declines ambiguous, dynamic and unsupported input
+ok 318 - RSA modulus evidence declines ambiguous, dynamic and unsupported input
+  ---
+  duration_ms: 66.326737
+  type: 'test'
+  ...
+# Subtest: CBOM distinguishes configured RSA lengths without asserting key assets or security strength
+ok 319 - CBOM distinguishes configured RSA lengths without asserting key assets or security strength
+  ---
+  duration_ms: 9.22153
+  type: 'test'
+  ...
+# Subtest: runtime preview contains shared implementation and no package dependencies
+ok 320 - runtime preview contains shared implementation and no package dependencies
+  ---
+  duration_ms: 192.673709
+  type: 'test'
+  ...
+# Subtest: packaged Runtime self-inventory retains all seven native sites and bounded suite candidates
+ok 321 - packaged Runtime self-inventory retains all seven native sites and bounded suite candidates
+  ---
+  duration_ms: 33256.347697
+  type: 'test'
+  ...
+# Subtest: review CB-06 scans mts, cts and nested dist/coverage source files
+ok 322 - review CB-06 scans mts, cts and nested dist/coverage source files
+  ---
+  duration_ms: 244.192758
+  type: 'test'
+  ...
+# Subtest: review CB-06 reports unsupported markup and configuration without inventing semantic evidence
+ok 323 - review CB-06 reports unsupported markup and configuration without inventing semantic evidence
+  ---
+  duration_ms: 52.039627
+  type: 'test'
+  ...
+# Subtest: review CB-06 supports explicit literal exclusions and optional test-source filtering
+ok 324 - review CB-06 supports explicit literal exclusions and optional test-source filtering
+  ---
+  duration_ms: 180.200595
+  type: 'test'
+  ...
+# Subtest: review CB-07 counts repeated same-line matches and distinguishes lexical contexts
+ok 325 - review CB-07 counts repeated same-line matches and distinguishes lexical contexts
+  ---
+  duration_ms: 67.166373
+  type: 'test'
+  ...
+# Subtest: bounds lexical findings per file and across the snapshot
+ok 326 - bounds lexical findings per file and across the snapshot
+  ---
+  duration_ms: 509.263062
+  type: 'test'
+  ...
+# Subtest: bounds semantic operations without losing the retained evidence
+ok 327 - bounds semantic operations without losing the retained evidence
+  ---
+  duration_ms: 681.415643
+  type: 'test'
+  ...
+# Subtest: reports the entry ceiling only when an entry is omitted and retains prior evidence
+ok 328 - reports the entry ceiling only when an entry is omitted and retains prior evidence
+  ---
+  duration_ms: 44.434914
+  type: 'test'
+  ...
+# Subtest: bounds directory enumeration and never sorts an incomplete listing
+ok 329 - bounds directory enumeration and never sorts an incomplete listing
+  ---
+  duration_ms: 71.508759
+  type: 'test'
+  ...
+# Subtest: explicit standalone operation limit preserves default and per-file limits
+ok 330 - explicit standalone operation limit preserves default and per-file limits
+  ---
+  duration_ms: 2997.423119
+  type: 'test'
+  ...
+# Subtest: semantic classifier retains bounded native and JOSE contexts after extraction
+ok 331 - semantic classifier retains bounded native and JOSE contexts after extraction
+  ---
+  duration_ms: 2.584751
+  type: 'test'
+  ...
+# Subtest: semantic entry point and extracted modules retain one-way dependencies
+ok 332 - semantic entry point and extracted modules retain one-way dependencies
+  ---
+  duration_ms: 93.371867
+  type: 'test'
+  ...
+# Subtest: extracted source resolver preserves unique targets, reference caching and expiration
+ok 333 - extracted source resolver preserves unique targets, reference caching and expiration
+  ---
+  duration_ms: 5.18815
+  type: 'test'
+  ...
+# Subtest: review CB-08 reuses literal exports after AST eviction without losing provenance
+ok 334 - review CB-08 reuses literal exports after AST eviction without losing provenance
+  ---
+  duration_ms: 1090.177459
+  type: 'test'
+  ...
+# Subtest: memoization does not collapse helpers, dynamic values or snapshot boundaries
+ok 335 - memoization does not collapse helpers, dynamic values or snapshot boundaries
+  ---
+  duration_ms: 20.278485
+  type: 'test'
+  ...
+# Subtest: review CB-08 marks timed-out semantic analysis as incomplete
+ok 336 - review CB-08 marks timed-out semantic analysis as incomplete
+  ---
+  duration_ms: 0.258671
+  type: 'test'
+  ...
+# Subtest: review CB-08 validates scan deadline and reports exhausted coverage
+ok 337 - review CB-08 validates scan deadline and reports exhausted coverage
+  ---
+  duration_ms: 43.964075
+  type: 'test'
+  ...
+# Subtest: self-inventory CI gate requires explicit escape-only incompleteness
+ok 338 - self-inventory CI gate requires explicit escape-only incompleteness
+  ---
+  duration_ms: 5.589517
+  type: 'test'
+  ...
+# Subtest: keeps possible families separate from a resolved algorithm and preserves const snapshots
+ok 339 - keeps possible families separate from a resolved algorithm and preserves const snapshots
+  ---
+  duration_ms: 84.877714
+  type: 'test'
+  ...
+# Subtest: retains known branch evidence alongside dynamic or unrecognized alternatives
+ok 340 - retains known branch evidence alongside dynamic or unrecognized alternatives
+  ---
+  duration_ms: 24.73654
+  type: 'test'
+  ...
+# Subtest: retains divergent field candidates across validated aliases, without affecting other fields
+ok 341 - retains divergent field candidates across validated aliases, without affecting other fields
+  ---
+  duration_ms: 15.076263
+  type: 'test'
+  ...
+# Subtest: does not turn divergent values in the same family or unsupported branches into certainty
+ok 342 - does not turn divergent values in the same family or unsupported branches into certainty
+  ---
+  duration_ms: 3.830856
+  type: 'test'
+  ...
+# Subtest: evaluates candidate policies separately and preserves uncertainty in report consumers
+ok 343 - evaluates candidate policies separately and preserves uncertainty in report consumers
+  ---
+  duration_ms: 8.539442
+  type: 'test'
+  ...
+# Subtest: check requests review for possible blocked algorithms and preserves definite blocking
+ok 344 - check requests review for possible blocked algorithms and preserves definite blocking
+  ---
+  duration_ms: 5006.878378
+  type: 'test'
+  ...
+# Subtest: propagates one varying snapshot through concatenation and template literals
+ok 345 - propagates one varying snapshot through concatenation and template literals
+  ---
+  duration_ms: 48.901898
+  type: 'test'
+  ...
+# Subtest: propagates varying prefixes and preserves partial alternatives
+ok 346 - propagates varying prefixes and preserves partial alternatives
+  ---
+  duration_ms: 9.892824
+  type: 'test'
+  ...
+# Subtest: does not invent a cross product of two varying values
+ok 347 - does not invent a cross product of two varying values
+  ---
+  duration_ms: 13.676044
+  type: 'test'
+  ...
+# Subtest: preserves string length and uncertainty limits in compositions
+ok 348 - preserves string length and uncertainty limits in compositions
+  ---
+  duration_ms: 21.62258
+  type: 'test'
+  ...
+# Subtest: tracks literal assignments and constant snapshots in source order
+ok 349 - tracks literal assignments and constant snapshots in source order
+  ---
+  duration_ms: 144.402725
+  type: 'test'
+  ...
+# Subtest: tracks straight-line local variables inside a function
+ok 350 - tracks straight-line local variables inside a function
+  ---
+  duration_ms: 49.361379
+  type: 'test'
+  ...
+# Subtest: leaves branching, captured, exported and compound assignments unresolved
+ok 351 - leaves branching, captured, exported and compound assignments unresolved
+  ---
+  duration_ms: 50.942811
+  type: 'test'
+  ...
+# Subtest: merges equivalent branches and preserves earlier constant snapshots
+ok 352 - merges equivalent branches and preserves earlier constant snapshots
+  ---
+  duration_ms: 12.697668
+  type: 'test'
+  ...
+# Subtest: divergent branches remain unknown until a later definite assignment
+ok 353 - divergent branches remain unknown until a later definite assignment
+  ---
+  duration_ms: 155.120095
+  type: 'test'
+  ...
+# Subtest: unknown branch values are never inferred as a definite algorithm
+ok 354 - unknown branch values are never inferred as a definite algorithm
+  ---
+  duration_ms: 14.306016
+  type: 'test'
+  ...
+# Subtest: rejects unsupported branch shapes, reads and writes
+ok 355 - rejects unsupported branch shapes, reads and writes
+  ---
+  duration_ms: 14.292654
+  type: 'test'
+  ...
+# Subtest: resolves local string helpers and template expressions without executing them
+ok 356 - resolves local string helpers and template expressions without executing them
+  ---
+  duration_ms: 78.418377
+  type: 'test'
+  ...
+# Subtest: resolves explicit imported helpers with nested source provenance
+ok 357 - resolves explicit imported helpers with nested source provenance
+  ---
+  duration_ms: 13.024803
+  type: 'test'
+  ...
+# Subtest: does not guess mutable, dynamic, recursive, async or side-effectful helpers
+ok 358 - does not guess mutable, dynamic, recursive, async or side-effectful helpers
+  ---
+  duration_ms: 14.88617
+  type: 'test'
+  ...
+# Subtest: bounds recursive imports and rejects unsupported paths
+ok 359 - bounds recursive imports and rejects unsupported paths
+  ---
+  duration_ms: 46.473028
+  type: 'test'
+  ...
+# Subtest: propagates one conditional argument through local and imported string helpers
+ok 360 - propagates one conditional argument through local and imported string helpers
+  ---
+  duration_ms: 23.719078
+  type: 'test'
+  ...
+# Subtest: preserves partial candidates returned by a simple helper
+ok 361 - preserves partial candidates returned by a simple helper
+  ---
+  duration_ms: 3.157549
+  type: 'test'
+  ...
+# Subtest: rejects multiple varying arguments, recursion and unsupported helper forms
+ok 362 - rejects multiple varying arguments, recursion and unsupported helper forms
+  ---
+  duration_ms: 6.912653
+  type: 'test'
+  ...
+# Subtest: review CB-03 identifies unsecured JWT configuration and verification allowlists
+ok 363 - review CB-03 identifies unsecured JWT configuration and verification allowlists
+  ---
+  duration_ms: 169.8212
+  type: 'test'
+  ...
+# Subtest: review CB-03 distinguishes signing defaults from unknown options and header overrides
+ok 364 - review CB-03 distinguishes signing defaults from unknown options and header overrides
+  ---
+  duration_ms: 17.701901
+  type: 'test'
+  ...
+# Subtest: review CB-03 recognizes selected jose signing chains, imports and verification options
+ok 365 - review CB-03 recognizes selected jose signing chains, imports and verification options
+  ---
+  duration_ms: 16.124424
+  type: 'test'
+  ...
+# Subtest: jose attribution does not guess generic EdDSA, dynamic headers or unrelated builders
+ok 366 - jose attribution does not guess generic EdDSA, dynamic headers or unrelated builders
+  ---
+  duration_ms: 58.854286
+  type: 'test'
+  ...
+# Subtest: local single-use JOSE builders preserve literal protected header evidence
+ok 367 - local single-use JOSE builders preserve literal protected header evidence
+  ---
+  duration_ms: 26.271341
+  type: 'test'
+  ...
+# Subtest: local JOSE builders do not infer headers from earlier mutable or ambiguous values
+ok 368 - local JOSE builders do not infer headers from earlier mutable or ambiguous values
+  ---
+  duration_ms: 18.517146
+  type: 'test'
+  ...
+# Subtest: local JOSE builder attribution declines escapes, extra uses, captures and shadowing
+ok 369 - local JOSE builder attribution declines escapes, extra uses, captures and shadowing
+  ---
+  duration_ms: 73.863973
+  type: 'test'
+  ...
+# Subtest: JWT and JOSE resolve single-use local verification options and algorithm arrays
+ok 370 - JWT and JOSE resolve single-use local verification options and algorithm arrays
+  ---
+  duration_ms: 127.805343
+  type: 'test'
+  ...
+# Subtest: JWT and JOSE verification allowlists decline escaped, mutable and ambiguous options
+ok 371 - JWT and JOSE verification allowlists decline escaped, mutable and ambiguous options
+  ---
+  duration_ms: 172.968669
+  type: 'test'
+  ...
+# Subtest: FlattenedSign supports bounded protected-header chains without accepting JWT-only setters
+ok 372 - FlattenedSign supports bounded protected-header chains without accepting JWT-only setters
+  ---
+  duration_ms: 7.898644
+  type: 'test'
+  ...
+# Subtest: JOSE verification options coexist with native ordered values
+ok 373 - JOSE verification options coexist with native ordered values
+  ---
+  duration_ms: 13.20106
+  type: 'test'
+  ...
+# Subtest: JWE builders distinguish key management from content encryption and retain AES sizes
+ok 374 - JWE builders distinguish key management from content encryption and retain AES sizes
+  ---
+  duration_ms: 400.644412
+  type: 'test'
+  ...
+# Subtest: JWE decrypt allowlists keep domains and purposes separate
+ok 375 - JWE decrypt allowlists keep domains and purposes separate
+  ---
+  duration_ms: 85.488076
+  type: 'test'
+  ...
+# Subtest: JWE attribution rejects ambiguous headers and preserves contextual CBOM assets
+ok 376 - JWE attribution rejects ambiguous headers and preserves contextual CBOM assets
+  ---
+  duration_ms: 9.989302
+  type: 'test'
+  ...
+# Subtest: JWE literal compound suites retain component identity and domain across consumers
+ok 377 - JWE literal compound suites retain component identity and domain across consumers
+  ---
+  duration_ms: 12.749733
+  type: 'test'
+  ...
+# Subtest: compound JWE projection rejects malformed suites, wrong domains and unverified suite metadata
+ok 378 - compound JWE projection rejects malformed suites, wrong domains and unverified suite metadata
+  ---
+  duration_ms: 47.604306
+  type: 'test'
+  ...
+# Subtest: CX-001 preserves distinct JOSE identifiers across all report consumers
+ok 379 - CX-001 preserves distinct JOSE identifiers across all report consumers
+  ---
+  duration_ms: 12.275195
+  type: 'test'
+  ...
+# Subtest: CX-001 distinguishes simple JWE algorithm identifiers and preserves domain separation
+ok 380 - CX-001 distinguishes simple JWE algorithm identifiers and preserves domain separation
+  ---
+  duration_ms: 2.900772
+  type: 'test'
+  ...
+# Subtest: JWE closed single-use protected headers retain literal algorithm domains
+ok 381 - JWE closed single-use protected headers retain literal algorithm domains
+  ---
+  duration_ms: 34.932791
+  type: 'test'
+  ...
+# Subtest: JWS closed literal protected headers retain algorithm identity
+ok 382 - JWS closed literal protected headers retain algorithm identity
+  ---
+  duration_ms: 77.38336
+  type: 'test'
+  ...
+# Subtest: JOSE erased TypeScript wrappers preserve closed literal header evidence
+ok 383 - JOSE erased TypeScript wrappers preserve closed literal header evidence
+  ---
+  duration_ms: 9.675508
+  type: 'test'
+  ...
+# Subtest: JOSE builder receiver normalization preserves only bounded underlying evidence
+ok 384 - JOSE builder receiver normalization preserves only bounded underlying evidence
+  ---
+  duration_ms: 19.729538
+  type: 'test'
+  ...
+# Subtest: review CB-02 detects legacy and modern cipher families without equating DES and 3DES
+ok 385 - review CB-02 detects legacy and modern cipher families without equating DES and 3DES
+  ---
+  duration_ms: 103.191067
+  type: 'test'
+  ...
+# Subtest: review CB-02 distinguishes key derivation and its digest evidence
+ok 386 - review CB-02 distinguishes key derivation and its digest evidence
+  ---
+  duration_ms: 49.240788
+  type: 'test'
+  ...
+# Subtest: review CB-02 detects signature digests and curve names
+ok 387 - review CB-02 detects signature digests and curve names
+  ---
+  duration_ms: 6.08975
+  type: 'test'
+  ...
+# Subtest: review CB-02 retains key-dependent operations without guessing algorithms
+ok 388 - review CB-02 retains key-dependent operations without guessing algorithms
+  ---
+  duration_ms: 11.521517
+  type: 'test'
+  ...
+# Subtest: does not assign unrelated families to a digest or cipher argument
+ok 389 - does not assign unrelated families to a digest or cipher argument
+  ---
+  duration_ms: 5.398636
+  type: 'test'
+  ...
+# Subtest: native key constructors inventory declared JWK and raw import metadata without exporting key material
+ok 390 - native key constructors inventory declared JWK and raw import metadata without exporting key material
+  ---
+  duration_ms: 11.207442
+  type: 'test'
+  ...
+# Subtest: native key import evidence leaves opaque formats and ambiguous metadata unknown
+ok 391 - native key import evidence leaves opaque formats and ambiguous metadata unknown
+  ---
+  duration_ms: 16.561111
+  type: 'test'
+  ...
+# Subtest: literal public SPKI imports use native parsing and retain only recognized metadata
+ok 392 - literal public SPKI imports use native parsing and retain only recognized metadata
+  ---
+  duration_ms: 250.430426
+  type: 'test'
+  ...
+# Subtest: SPKI analysis rejects private material, noncanonical encodings, invalid formats and shadowed buffers
+ok 393 - SPKI analysis rejects private material, noncanonical encodings, invalid formats and shadowed buffers
+  ---
+  duration_ms: 104.621242
+  type: 'test'
+  ...
+# Subtest: SPKI parsing has a bounded per-source attempt budget
+ok 394 - SPKI parsing has a bounded per-source attempt budget
+  ---
+  duration_ms: 22.383808
+  type: 'test'
+  ...
+# Subtest: native public SPKI parsing preserves post-quantum parameter sets and consumer evidence
+ok 395 - native public SPKI parsing preserves post-quantum parameter sets and consumer evidence # SKIP Native PQ SPKI generation is required on the Node 24 validation lane
+  ---
+  duration_ms: 0.201104
+  type: 'test'
+  ...
+# Subtest: public SPKI type evidence does not infer PQ type from unrelated bytes on any runtime
+ok 396 - public SPKI type evidence does not infer PQ type from unrelated bytes on any runtime
+  ---
+  duration_ms: 1.946441
+  type: 'test'
+  ...
+# Subtest: public SPKI scan budget survives source context eviction without dropping operations
+ok 397 - public SPKI scan budget survives source context eviction without dropping operations
+  ---
+  duration_ms: 909.981672
+  type: 'test'
+  ...
+# Subtest: SPKI memoization isolates encoding and input, caches unknown results and bounds retained entries
+ok 398 - SPKI memoization isolates encoding and input, caches unknown results and bounds retained entries
+  ---
+  duration_ms: 1.024698
+  type: 'test'
+  ...
+# Subtest: N-10 native signature aliases identify weak digests without claiming a key or scheme
+ok 399 - N-10 native signature aliases identify weak digests without claiming a key or scheme
+  ---
+  duration_ms: 3.763446
+  type: 'test'
+  ...
+# Subtest: N-10 new aliases remain unresolved in other contexts and preserve alternatives
+ok 400 - N-10 new aliases remain unresolved in other contexts and preserve alternatives
+  ---
+  duration_ms: 5.67918
+  type: 'test'
+  ...
+# Subtest: resolves single-use local records and const aliases
+ok 401 - resolves single-use local records and const aliases
+  ---
+  duration_ms: 286.569251
+  type: 'test'
+  ...
+# Subtest: resolves JWT options and string property inputs to wrappers
+ok 402 - resolves JWT options and string property inputs to wrappers
+  ---
+  duration_ms: 12.9139
+  type: 'test'
+  ...
+# Subtest: resolves direct and alias writes but rejects mutable bindings, exports and escaping records
+ok 403 - resolves direct and alias writes but rejects mutable bindings, exports and escaping records
+  ---
+  duration_ms: 17.847246
+  type: 'test'
+  ...
+# Subtest: rejects unsupported object shapes and external objects
+ok 404 - rejects unsupported object shapes and external objects
+  ---
+  duration_ms: 79.314979
+  type: 'test'
+  ...
+# Subtest: does not resolve local objects in files containing eval
+ok 405 - does not resolve local objects in files containing eval
+  ---
+  duration_ms: 9.130125
+  type: 'test'
+  ...
+# Subtest: resolves multiple literal property reads and single-use alias chains
+ok 406 - resolves multiple literal property reads and single-use alias chains
+  ---
+  duration_ms: 14.186627
+  type: 'test'
+  ...
+# Subtest: rejects multi-use records with writes, escapes or unrecognized reads
+ok 407 - rejects multi-use records with writes, escapes or unrecognized reads
+  ---
+  duration_ms: 80.363336
+  type: 'test'
+  ...
+# Subtest: rejects reused records containing nonliteral fields or duplicate keys
+ok 408 - rejects reused records containing nonliteral fields or duplicate keys
+  ---
+  duration_ms: 14.919395
+  type: 'test'
+  ...
+# Subtest: tracks direct field writes, literal bracket keys and constant snapshots
+ok 409 - tracks direct field writes, literal bracket keys and constant snapshots
+  ---
+  duration_ms: 7.841827
+  type: 'test'
+  ...
+# Subtest: tracks local field writes inside a single function block
+ok 410 - tracks local field writes inside a single function block
+  ---
+  duration_ms: 4.595744
+  type: 'test'
+  ...
+# Subtest: rejects ambiguous writes, aliases, captures and full-object escapes
+ok 411 - rejects ambiguous writes, aliases, captures and full-object escapes
+  ---
+  duration_ms: 89.806654
+  type: 'test'
+  ...
+# Subtest: does not use the ordered field resolver for whole-object options
+ok 412 - does not use the ordered field resolver for whole-object options
+  ---
+  duration_ms: 2.641126
+  type: 'test'
+  ...
+# Subtest: tracks writes through several const aliases in source order
+ok 413 - tracks writes through several const aliases in source order
+  ---
+  duration_ms: 9.802913
+  type: 'test'
+  ...
+# Subtest: rejects writes or escapes through any alias in the group
+ok 414 - rejects writes or escapes through any alias in the group
+  ---
+  duration_ms: 82.045266
+  type: 'test'
+  ...
+# Subtest: rejects alias groups exceeding the supported binding limit
+ok 415 - rejects alias groups exceeding the supported binding limit
+  ---
+  duration_ms: 4.46788
+  type: 'test'
+  ...
+# Subtest: joins identical field assignments and preserves earlier snapshots
+ok 416 - joins identical field assignments and preserves earlier snapshots
+  ---
+  duration_ms: 4.785822
+  type: 'test'
+  ...
+# Subtest: divergent field assignments stay unknown until overwritten
+ok 417 - divergent field assignments stay unknown until overwritten
+  ---
+  duration_ms: 45.810022
+  type: 'test'
+  ...
+# Subtest: does not guess a field when a branch supplies a dynamic value
+ok 418 - does not guess a field when a branch supplies a dynamic value
+  ---
+  duration_ms: 3.697034
+  type: 'test'
+  ...
+# Subtest: rejects branch shapes beyond the bounded shared-record join
+ok 419 - rejects branch shapes beyond the bounded shared-record join
+  ---
+  duration_ms: 50.073018
+  type: 'test'
+  ...
+# Subtest: joins writes through different aliases of the same validated record
+ok 420 - joins writes through different aliases of the same validated record
+  ---
+  duration_ms: 48.796646
+  type: 'test'
+  ...
+# Subtest: rejects joins involving unrelated, mutable, late or escaping bindings
+ok 421 - rejects joins involving unrelated, mutable, late or escaping bindings
+  ---
+  duration_ms: 56.237605
+  type: 'test'
+  ...
+# Subtest: closed literal maps resolve selected digest and native key suite fields
+ok 422 - closed literal maps resolve selected digest and native key suite fields
+  ---
+  duration_ms: 89.948244
+  type: 'test'
+  ...
+# Subtest: conditional map selectors retain candidates and missing-key uncertainty
+ok 423 - conditional map selectors retain candidates and missing-key uncertainty
+  ---
+  duration_ms: 7.141166
+  type: 'test'
+  ...
+# Subtest: open, mutated, shadowed or ambiguous maps remain unresolved
+ok 424 - open, mutated, shadowed or ambiguous maps remain unresolved
+  ---
+  duration_ms: 37.050823
+  type: 'test'
+  ...
+# Subtest: closed helper returns resolve a map value or a single record field
+ok 425 - closed helper returns resolve a map value or a single record field
+  ---
+  duration_ms: 58.69937
+  type: 'test'
+  ...
+# Subtest: closed helper selection preserves conditional candidates and missing keys
+ok 426 - closed helper selection preserves conditional candidates and missing keys
+  ---
+  duration_ms: 13.916147
+  type: 'test'
+  ...
+# Subtest: closed helper rejects escaping functions, extra statements and unsupported selectors
+ok 427 - closed helper rejects escaping functions, extra statements and unsupported selectors
+  ---
+  duration_ms: 176.284248
+  type: 'test'
+  ...
+# Subtest: guarded suite helper resolves a single local lookup after a rejecting guard
+ok 428 - guarded suite helper resolves a single local lookup after a rejecting guard
+  ---
+  duration_ms: 23.903936
+  type: 'test'
+  ...
+# Subtest: guarded suite helper retains uncertainty when a selector may reject
+ok 429 - guarded suite helper retains uncertainty when a selector may reject
+  ---
+  duration_ms: 15.092587
+  type: 'test'
+  ...
+# Subtest: guarded suite helper rejects mutation, nonterminating guards and unsupported effects
+ok 430 - guarded suite helper rejects mutation, nonterminating guards and unsupported effects
+  ---
+  duration_ms: 168.213741
+  type: 'test'
+  ...
+# Subtest: purpose-filtered helper resolves only a matching literal suite
+ok 431 - purpose-filtered helper resolves only a matching literal suite
+  ---
+  duration_ms: 33.479499
+  type: 'test'
+  ...
+# Subtest: purpose rejection remains incomplete for conditional suite selectors
+ok 432 - purpose rejection remains incomplete for conditional suite selectors
+  ---
+  duration_ms: 48.286474
+  type: 'test'
+  ...
+# Subtest: purpose-filtered helper rejects open purpose and altered guard semantics
+ok 433 - purpose-filtered helper rejects open purpose and altered guard semantics
+  ---
+  duration_ms: 151.792995
+  type: 'test'
+  ...
+# Subtest: closed method parameter retains purpose-filtered candidates without asserting a selected algorithm
+ok 434 - closed method parameter retains purpose-filtered candidates without asserting a selected algorithm
+  ---
+  duration_ms: 87.63249
+  type: 'test'
+  ...
+# Subtest: closed method can omit the purpose argument without inventing a filter
+ok 435 - closed method can omit the purpose argument without inventing a filter
+  ---
+  duration_ms: 73.758286
+  type: 'test'
+  ...
+# Subtest: closed method rejects mutation, extra effects, escapes and unsupported method shapes
+ok 436 - closed method rejects mutation, extra effects, escapes and unsupported method shapes
+  ---
+  duration_ms: 149.921752
+  type: 'test'
+  ...
+# Subtest: shared closed helper retains separate candidate sets for multiple methods
+ok 437 - shared closed helper retains separate candidate sets for multiple methods
+  ---
+  duration_ms: 39.824922
+  type: 'test'
+  ...
+# Subtest: shared closed methods preserve omitted purpose and independent local bindings
+ok 438 - shared closed methods preserve omitted purpose and independent local bindings
+  ---
+  duration_ms: 18.514335
+  type: 'test'
+  ...
+# Subtest: shared closed methods reject escapes, mutations and unsupported sibling methods
+ok 439 - shared closed methods reject escapes, mutations and unsupported sibling methods
+  ---
+  duration_ms: 206.391599
+  type: 'test'
+  ...
+# Subtest: shared methods allow bounded literal provider metadata
+ok 440 - shared methods allow bounded literal provider metadata
+  ---
+  duration_ms: 16.532065
+  type: 'test'
+  ...
+# Subtest: shared methods allow additional required parameters passed once as direct arguments
+ok 441 - shared methods allow additional required parameters passed once as direct arguments
+  ---
+  duration_ms: 14.840674
+  type: 'test'
+  ...
+# Subtest: provider metadata and additional parameters reject ambiguous or effectful shapes
+ok 442 - provider metadata and additional parameters reject ambiguous or effectful shapes
+  ---
+  duration_ms: 202.998834
+  type: 'test'
+  ...
+# Subtest: frozen suite metadata projects only identifiers and purposes without losing candidates
+ok 443 - frozen suite metadata projects only identifiers and purposes without losing candidates
+  ---
+  duration_ms: 155.331024
+  type: 'test'
+  ...
+# Subtest: suite metadata projections reject escapes, alternate receivers and unsupported callbacks
+ok 444 - suite metadata projections reject escapes, alternate receivers and unsupported callbacks
+  ---
+  duration_ms: 234.243634
+  type: 'test'
+  ...
+# Subtest: shared suite methods allow inert declarations between helper and provider
+ok 445 - shared suite methods allow inert declarations between helper and provider
+  ---
+  duration_ms: 14.21014
+  type: 'test'
+  ...
+# Subtest: shared suite methods retain candidates through a single immutable field alias
+ok 446 - shared suite methods retain candidates through a single immutable field alias
+  ---
+  duration_ms: 4.676045
+  type: 'test'
+  ...
+# Subtest: intervening declarations and field aliases reject effects or untracked references
+ok 447 - intervening declarations and field aliases reject effects or untracked references
+  ---
+  duration_ms: 162.457576
+  type: 'test'
+  ...
+# Subtest: native generation retains correlated curve candidates from closed suite records in JS and TS
+ok 448 - native generation retains correlated curve candidates from closed suite records in JS and TS
+  ---
+  duration_ms: 21.032564
+  type: 'test'
+  ...
+# Subtest: unknown or incompatible curve fields do not become algorithm candidates
+ok 449 - unknown or incompatible curve fields do not become algorithm candidates
+  ---
+  duration_ms: 49.562421
+  type: 'test'
+  ...
+# Subtest: curve option recognition rejects uncorrelated records, effects and unsupported call shapes
+ok 450 - curve option recognition rejects uncorrelated records, effects and unsupported call shapes
+  ---
+  duration_ms: 111.730144
+  type: 'test'
+  ...
+# Subtest: closed suite providers accept bounded right shifts of earlier BigInt constants
+ok 451 - closed suite providers accept bounded right shifts of earlier BigInt constants
+  ---
+  duration_ms: 12.205327
+  type: 'test'
+  ...
+# Subtest: BigInt declaration allowance rejects unknown operands, coercion, unsafe shifts and effects
+ok 452 - BigInt declaration allowance rejects unknown operands, coercion, unsafe shifts and effects
+  ---
+  duration_ms: 120.584566
+  type: 'test'
+  ...
+# Subtest: guarded native KEM methods preserve suite family candidates without claiming key provenance
+ok 453 - guarded native KEM methods preserve suite family candidates without claiming key provenance
+  ---
+  duration_ms: 14.353478
+  type: 'test'
+  ...
+# Subtest: KEM guard recognition rejects weakened checks, role mismatches and escaped records
+ok 454 - KEM guard recognition rejects weakened checks, role mismatches and escaped records
+  ---
+  duration_ms: 177.093952
+  type: 'test'
+  ...
+# Subtest: guarded KEM methods admit native availability and byte-validation checks
+ok 455 - guarded KEM methods admit native availability and byte-validation checks
+  ---
+  duration_ms: 6.473444
+  type: 'test'
+  ...
+# Subtest: KEM byte and availability checks reject incorrect guards or data references
+ok 456 - KEM byte and availability checks reject incorrect guards or data references
+  ---
+  duration_ms: 99.222219
+  type: 'test'
+  ...
+# Subtest: read-only signature siblings no longer suppress guarded KEM candidates
+ok 457 - read-only signature siblings no longer suppress guarded KEM candidates
+  ---
+  duration_ms: 6.179199
+  type: 'test'
+  ...
+# Subtest: signature sibling isolation rejects record mutation, escape and helper reassignment
+ok 458 - signature sibling isolation rejects record mutation, escape and helper reassignment
+  ---
+  duration_ms: 48.282296
+  type: 'test'
+  ...
+# Subtest: guarded signature branches separate EC from null-digest native family candidates
+ok 459 - guarded signature branches separate EC from null-digest native family candidates
+  ---
+  duration_ms: 8.422273
+  type: 'test'
+  ...
+# Subtest: signature candidates reject different keys, helper substitution and unchecked flow
+ok 460 - signature candidates reject different keys, helper substitution and unchecked flow
+  ---
+  duration_ms: 117.804084
+  type: 'test'
+  ...
+# Subtest: native generation correlates curve options even without a purpose filter in JS and TS
+ok 461 - native generation correlates curve options even without a purpose filter in JS and TS
+  ---
+  duration_ms: 4.656505
+  type: 'test'
+  ...
+# Subtest: unfiltered native generation rejects uncorrelated and invalid type-curve pairs
+ok 462 - unfiltered native generation rejects uncorrelated and invalid type-curve pairs
+  ---
+  duration_ms: 11.339137
+  type: 'test'
+  ...
+# Subtest: unfiltered native curve recognition still rejects escaped or mutated records
+ok 463 - unfiltered native curve recognition still rejects escaped or mutated records
+  ---
+  duration_ms: 11.11756
+  type: 'test'
+  ...
+# Subtest: resolves direct and nested wrappers with ordered source locations
+ok 464 - resolves direct and nested wrappers with ordered source locations
+  ---
+  duration_ms: 152.706655
+  type: 'test'
+  ...
+# Subtest: preserves direct operation evidence and does not resolve dynamic inputs
+ok 465 - preserves direct operation evidence and does not resolve dynamic inputs
+  ---
+  duration_ms: 44.205475
+  type: 'test'
+  ...
+# Subtest: does not follow unsupported, shadowed or recursive wrappers
+ok 466 - does not follow unsupported, shadowed or recursive wrappers
+  ---
+  duration_ms: 25.490868
+  type: 'test'
+  ...
+# Subtest: stops cyclic imported wrappers and resolves simple Web Crypto options
+ok 467 - stops cyclic imported wrappers and resolves simple Web Crypto options
+  ---
+  duration_ms: 19.060029
+  type: 'test'
+  ...
+# Subtest: reports only source values contributing to the resolved algorithm
+ok 468 - reports only source values contributing to the resolved algorithm
+  ---
+  duration_ms: 18.179036
+  type: 'test'
+  ...
+# Subtest: preserves conditional candidates through imported wrappers and contributing sources
+ok 469 - preserves conditional candidates through imported wrappers and contributing sources
+  ---
+  duration_ms: 70.793194
+  type: 'test'
+  ...
+# Subtest: ed25519 uses native Web Crypto with non-extractable generated private keys
+ok 470 - ed25519 uses native Web Crypto with non-extractable generated private keys
+  ---
+  duration_ms: 9.165799
+  type: 'test'
+  ...
+# Subtest: ed25519 interoperates in both directions with Node crypto signatures
+ok 471 - ed25519 interoperates in both directions with Node crypto signatures
+  ---
+  duration_ms: 38.937609
+  type: 'test'
+  ...
+# Subtest: ecdsa-p256-sha256 uses native Web Crypto with non-extractable generated private keys
+ok 472 - ecdsa-p256-sha256 uses native Web Crypto with non-extractable generated private keys
+  ---
+  duration_ms: 6.699767
+  type: 'test'
+  ...
+# Subtest: ecdsa-p256-sha256 interoperates in both directions with Node crypto signatures
+ok 473 - ecdsa-p256-sha256 interoperates in both directions with Node crypto signatures
+  ---
+  duration_ms: 2.406451
+  type: 'test'
+  ...
+# Subtest: Web Crypto bridge rejects unknown, disabled and duplicate suites and wrong curves
+ok 474 - Web Crypto bridge rejects unknown, disabled and duplicate suites and wrong curves
+  ---
+  duration_ms: 2.565382
+  type: 'test'
+  ...
+# Subtest: Web Crypto rejects non-boolean verification responses rather than coercing them
+ok 475 - Web Crypto rejects non-boolean verification responses rather than coercing them
+  ---
+  duration_ms: 2.078975
+  type: 'test'
+  ...
+# Subtest: enumeration does not generate keys or claim algorithms are available
+ok 476 - enumeration does not generate keys or claim algorithms are available
+  ---
+  duration_ms: 4.306916
+  type: 'test'
+  ...
+# Subtest: real native probes check each suite and return no key material
+ok 477 - real native probes check each suite and return no key material
+  ---
+  duration_ms: 22.434244
+  type: 'test'
+  ...
+# Subtest: absent Web Crypto is reported without attempting a fallback
+ok 478 - absent Web Crypto is reported without attempting a fallback
+  ---
+  duration_ms: 0.397071
+  type: 'test'
+  ...
+# Subtest: unsupported generation does not invent downstream operation support
+ok 479 - unsupported generation does not invent downstream operation support
+  ---
+  duration_ms: 5.791403
+  type: 'test'
+  ...
+# Subtest: signing errors preserve generation evidence without leaking diagnostics
+ok 480 - signing errors preserve generation evidence without leaking diagnostics
+  ---
+  duration_ms: 2.036762
+  type: 'test'
+  ...
+# Subtest: verification that accepts tampering cannot be marked available
+ok 481 - verification that accepts tampering cannot be marked available
+  ---
+  duration_ms: 46.424801
+  type: 'test'
+  ...
+# Subtest: missing verification method is distinguished from an untested one
+ok 482 - missing verification method is distinguished from an untested one
+  ---
+  duration_ms: 2.295914
+  type: 'test'
+  ...
+# Subtest: opt-in diagnostics distinguish native generation rejection from key contract rejection
+ok 483 - opt-in diagnostics distinguish native generation rejection from key contract rejection
+  ---
+  duration_ms: 0.525264
+  type: 'test'
+  ...
+# Subtest: diagnostics are opt-in, bounded and never initiate passive probes
+ok 484 - diagnostics are opt-in, bounded and never initiate passive probes
+  ---
+  duration_ms: 5.010681
+  type: 'test'
+  ...
+# Subtest: diagnostics retain signature and verification failures without claiming support
+ok 485 - diagnostics retain signature and verification failures without claiming support
+  ---
+  duration_ms: 2.455014
+  type: 'test'
+  ...
+# Subtest: non-boolean provider verification leaves capability unknown with bounded diagnostics
+ok 486 - non-boolean provider verification leaves capability unknown with bounded diagnostics
+  ---
+  duration_ms: 2.746215
+  type: 'test'
+  ...
+# Subtest: Web Crypto configured hashes remain parameters of their key operation
+ok 487 - Web Crypto configured hashes remain parameters of their key operation
+  ---
+  duration_ms: 114.396258
+  type: 'test'
+  ...
+# Subtest: Web Crypto configured hashes reject ambiguous and indirect names
+ok 488 - Web Crypto configured hashes reject ambiguous and indirect names
+  ---
+  duration_ms: 32.315165
+  type: 'test'
+  ...
+# Subtest: Configured hash identity propagates through CBOM, migration, comparison and minimized MCP export
+ok 489 - Configured hash identity propagates through CBOM, migration, comparison and minimized MCP export
+  ---
+  duration_ms: 44.024451
+  type: 'test'
+  ...
+# Subtest: RSA scheme-only changes survive native and minimized report consumers
+ok 490 - RSA scheme-only changes survive native and minimized report consumers
+  ---
+  duration_ms: 5.823772
+  type: 'test'
+  ...
+# Subtest: RSA scheme evidence remains bounded to supported configured key operations
+ok 491 - RSA scheme evidence remains bounded to supported configured key operations
+  ---
+  duration_ms: 4.073473
+  type: 'test'
+  ...
+# Subtest: Web Crypto derives configured hash evidence from the KDF argument only
+ok 492 - Web Crypto derives configured hash evidence from the KDF argument only
+  ---
+  duration_ms: 176.69261
+  type: 'test'
+  ...
+# Subtest: Web Crypto KDF hash evidence rejects indirect or unrelated parameters
+ok 493 - Web Crypto KDF hash evidence rejects indirect or unrelated parameters
+  ---
+  duration_ms: 81.869894
+  type: 'test'
+  ...
+# Subtest: KDF configured hash identity survives CBOM and minimized MCP validation
+ok 494 - KDF configured hash identity survives CBOM and minimized MCP validation
+  ---
+  duration_ms: 11.094055
+  type: 'test'
+  ...
+# Subtest: A KDF hash-only transition survives XML, minimized comparison and migration binding
+ok 495 - A KDF hash-only transition survives XML, minimized comparison and migration binding
+  ---
+  duration_ms: 38.783912
+  type: 'test'
+  ...
+# Subtest: Minimized KDF CBOM rejects altered configured-hash evidence without a matching identity
+ok 496 - Minimized KDF CBOM rejects altered configured-hash evidence without a matching identity
+  ---
+  duration_ms: 61.155427
+  type: 'test'
+  ...
+# Subtest: ed25519 canonical public SPKI crosses both native APIs
+ok 497 - ed25519 canonical public SPKI crosses both native APIs
+  ---
+  duration_ms: 32.250972
+  type: 'test'
+  ...
+# Subtest: ed25519 rejects malformed, oversized and private key data
+ok 498 - ed25519 rejects malformed, oversized and private key data
+  ---
+  duration_ms: 3.911088
+  type: 'test'
+  ...
+# Subtest: ecdsa-p256-sha256 canonical public SPKI crosses both native APIs
+ok 499 - ecdsa-p256-sha256 canonical public SPKI crosses both native APIs
+  ---
+  duration_ms: 5.635507
+  type: 'test'
+  ...
+# Subtest: ecdsa-p256-sha256 rejects malformed, oversized and private key data
+ok 500 - ecdsa-p256-sha256 rejects malformed, oversized and private key data
+  ---
+  duration_ms: 3.514668
+  type: 'test'
+  ...
+# Subtest: public exchange enforces authorized suites, key algorithm and curve
+ok 501 - public exchange enforces authorized suites, key algorithm and curve
+  ---
+  duration_ms: 9.088531
+  type: 'test'
+  ...
+# Subtest: public import snapshots bytes before asynchronous native dispatch
+ok 502 - public import snapshots bytes before asynchronous native dispatch
+  ---
+  duration_ms: 3.085548
+  type: 'test'
+  ...
+# Subtest: canonical Ed25519 SPKI preserves fixed-width public material through native raw import
+ok 503 - canonical Ed25519 SPKI preserves fixed-width public material through native raw import
+  ---
+  duration_ms: 57.644328
+  type: 'test'
+  ...
+# Subtest: Ed25519 import rejects native failures and changed re-export without retry
+ok 504 - Ed25519 import rejects native failures and changed re-export without retry
+  ---
+  duration_ms: 7.644187
+  type: 'test'
+  ...
+# Subtest: Classic selector traces preserve distinct records and terminate on cycles
+ok 505 - Classic selector traces preserve distinct records and terminate on cycles
+  ---
+  duration_ms: 9.362159
+  type: 'test'
+  ...
+# Subtest: Classic traces decline overrides, conflicting roots and ambiguous dependency records
+ok 506 - Classic traces decline overrides, conflicting roots and ambiguous dependency records
+  ---
+  duration_ms: 1.094099
+  type: 'test'
+  ...
+# Subtest: Classic graph integration preserves partial package evidence and npm graph separation
+ok 507 - Classic graph integration preserves partial package evidence and npm graph separation
+  ---
+  duration_ms: 210.980573
+  type: 'test'
+  ...
+# Subtest: Classic trace depth limit preserves package evidence without reporting an incomplete path
+ok 508 - Classic trace depth limit preserves package evidence without reporting an incomplete path
+  ---
+  duration_ms: 76.416105
+  type: 'test'
+  ...
+# Subtest: Classic root traces decline workspace and unsupported dependency contexts
+ok 509 - Classic root traces decline workspace and unsupported dependency contexts
+  ---
+  duration_ms: 0.828328
+  type: 'test'
+  ...
+# Subtest: Classic inventory preserves package evidence for unsupported root contexts
+ok 510 - Classic inventory preserves package evidence for unsupported root contexts
+  ---
+  duration_ms: 133.127742
+  type: 'test'
+  ...
+# Subtest: Yarn Classic extracts deduplicated known package versions without recording raw selectors or registry details
+ok 511 - Yarn Classic extracts deduplicated known package versions without recording raw selectors or registry details
+  ---
+  duration_ms: 2.723915
+  type: 'test'
+  ...
+# Subtest: Yarn Classic declines unsupported dialects and ambiguous selectors or versions
+ok 512 - Yarn Classic declines unsupported dialects and ambiguous selectors or versions
+  ---
+  duration_ms: 1.037022
+  type: 'test'
+  ...
+# Subtest: Yarn evidence stays separate from npm placement and keeps migration coverage incomplete
+ok 513 - Yarn evidence stays separate from npm placement and keeps migration coverage incomplete
+  ---
+  duration_ms: 25.942948
+  type: 'test'
+  ...
+# Subtest: Modern traces resolve only literal npm selectors and preserve grouped records
+ok 514 - Modern traces resolve only literal npm selectors and preserve grouped records
+  ---
+  duration_ms: 36.216069
+  type: 'test'
+  ...
+# Subtest: Modern graph excludes peer, conditional and ambiguous records without losing package evidence
+ok 515 - Modern graph excludes peer, conditional and ambiguous records without losing package evidence
+  ---
+  duration_ms: 0.928079
+  type: 'test'
+  ...
+# Subtest: Modern graph is reported separately from npm placement
+ok 516 - Modern graph is reported separately from npm placement
+  ---
+  duration_ms: 22.625841
+  type: 'test'
+  ...
+# Subtest: Modern root trace declines unsupported workspace and dependency metadata
+ok 517 - Modern root trace declines unsupported workspace and dependency metadata
+  ---
+  duration_ms: 0.630304
+  type: 'test'
+  ...
+# Subtest: Modern inventory preserves package versions when root metadata precludes traces
+ok 518 - Modern inventory preserves package versions when root metadata precludes traces
+  ---
+  duration_ms: 17.796075
+  type: 'test'
+  ...
+# Subtest: Modern dependency metadata does not produce unconditional selector reachability
+ok 519 - Modern dependency metadata does not produce unconditional selector reachability
+  ---
+  duration_ms: 0.719489
+  type: 'test'
+  ...
+# Subtest: Yarn Modern v8 extracts matching npm resolution evidence with bounded provenance
+ok 520 - Yarn Modern v8 extracts matching npm resolution evidence with bounded provenance
+  ---
+  duration_ms: 2.264977
+  type: 'test'
+  ...
+# Subtest: Yarn Modern rejects mismatched identities, unsupported protocols and ambiguous metadata
+ok 521 - Yarn Modern rejects mismatched identities, unsupported protocols and ambiguous metadata
+  ---
+  duration_ms: 1.075237
+  type: 'test'
+  ...
+# Subtest: Yarn Modern evidence is partial and separate from installation graph
+ok 522 - Yarn Modern evidence is partial and separate from installation graph
+  ---
+  duration_ms: 17.001543
+  type: 'test'
+  ...
+# Subtest: registered CBOM preserves known algorithm evidence without locations or arbitrary metadata
+ok 523 - registered CBOM preserves known algorithm evidence without locations or arbitrary metadata
+  ---
+  duration_ms: 4.446006
+  type: 'test'
+  ...
+# Subtest: CBOM retains unresolved and unsigned evidence without creating confirmed assets
+ok 524 - CBOM retains unresolved and unsigned evidence without creating confirmed assets
+  ---
+  duration_ms: 0.537914
+  type: 'test'
+  ...
+# Subtest: CBOM marks missing and truncated coverage without exposing skip paths
+ok 525 - CBOM marks missing and truncated coverage without exposing skip paths
+  ---
+  duration_ms: 0.588661
+  type: 'test'
+  ...
+# Subtest: CBOM rejects arbitrary algorithm labels and malformed or excessive evidence
+ok 526 - CBOM rejects arbitrary algorithm labels and malformed or excessive evidence
+  ---
+  duration_ms: 2.241081
+  type: 'test'
+  ...
+# Subtest: CBOM refuses an oversized response without truncating the inventory
+ok 527 - CBOM refuses an oversized response without truncating the inventory
+  ---
+  duration_ms: 1.282311
+  type: 'test'
+  ...
+# Subtest: minimized CBOM explicitly marks candidate group omission without revealing grouping
+ok 528 - minimized CBOM explicitly marks candidate group omission without revealing grouping
+  ---
+  duration_ms: 0.597324
+  type: 'test'
+  ...
+# Subtest: comparison minimizes existing evidence diff without leaking identifiers or claiming regressions
+ok 529 - comparison minimizes existing evidence diff without leaking identifiers or claiming regressions
+  ---
+  duration_ms: 2.296835
+  type: 'test'
+  ...
+# Subtest: equal counts do not establish project identity or security equivalence
+ok 530 - equal counts do not establish project identity or security equivalence
+  ---
+  duration_ms: 0.334276
+  type: 'test'
+  ...
+# Subtest: comparison keeps missing provenance unknown and flags differing policy and incomplete coverage
+ok 531 - comparison keeps missing provenance unknown and flags differing policy and incomplete coverage
+  ---
+  duration_ms: 0.348938
+  type: 'test'
+  ...
+# Subtest: comparison rejects malformed reports and excessive evidence instead of returning partial counts
+ok 532 - comparison rejects malformed reports and excessive evidence instead of returning partial counts
+  ---
+  duration_ms: 2.156122
+  type: 'test'
+  ...
+# Subtest: modern envelope requires version and capabilities on every request
+ok 533 - modern envelope requires version and capabilities on every request
+  ---
+  duration_ms: 3.382558
+  type: 'test'
+  ...
+# Subtest: unsupported revision errors list supported versions without reflecting arbitrary input
+ok 534 - unsupported revision errors list supported versions without reflecting arbitrary input
+  ---
+  duration_ms: 0.735953
+  type: 'test'
+  ...
+# Subtest: modern results stamp server identity and do not preserve caller metadata
+ok 535 - modern results stamp server identity and do not preserve caller metadata
+  ---
+  duration_ms: 0.316258
+  type: 'test'
+  ...
+# Subtest: modern discovery offers only declared revisions and read-only server capabilities without caching
+ok 536 - modern discovery offers only declared revisions and read-only server capabilities without caching
+  ---
+  duration_ms: 0.280495
+  type: 'test'
+  ...
+# Subtest: modern direct tool calls require fresh metadata and preserve report boundaries
+ok 537 - modern direct tool calls require fresh metadata and preserve report boundaries
+  ---
+  duration_ms: 1.148558
+  type: 'test'
+  ...
+# Subtest: modern discovery is a probe and valid legacy initialization pins the legacy era
+ok 538 - modern discovery is a probe and valid legacy initialization pins the legacy era
+  ---
+  duration_ms: 0.275096
+  type: 'test'
+  ...
+# Subtest: unsupported modern revision does not invoke tools or pin the connection
+ok 539 - unsupported modern revision does not invoke tools or pin the connection
+  ---
+  duration_ms: 0.250449
+  type: 'test'
+  ...
+# Subtest: policy projection recalculates definite blocks instead of trusting supplied assessments
+ok 540 - policy projection recalculates definite blocks instead of trusting supplied assessments
+  ---
+  duration_ms: 2.514865
+  type: 'test'
+  ...
+# Subtest: policy projection retains possible blocks and does not trust wrapper exemptions
+ok 541 - policy projection retains possible blocks and does not trust wrapper exemptions
+  ---
+  duration_ms: 0.248436
+  type: 'test'
+  ...
+# Subtest: registered report evidence cannot establish a clean source verdict
+ok 542 - registered report evidence cannot establish a clean source verdict
+  ---
+  duration_ms: 0.306984
+  type: 'test'
+  ...
+# Subtest: policy projection counts unmatched lexical evidence separately
+ok 543 - policy projection counts unmatched lexical evidence separately
+  ---
+  duration_ms: 0.377491
+  type: 'test'
+  ...
+# Subtest: policy projection rejects malformed evidence and oversized arrays
+ok 544 - policy projection rejects malformed evidence and oversized arrays
+  ---
+  duration_ms: 0.919441
+  type: 'test'
+  ...
+# Subtest: real stdio process negotiates and exposes exactly four read-only tools
+ok 545 - real stdio process negotiates and exposes exactly four read-only tools
+  ---
+  duration_ms: 275.860619
+  type: 'test'
+  ...
+# Subtest: legacy negotiation and lifecycle prevent pre-initialization tool execution
+ok 546 - legacy negotiation and lifecycle prevent pre-initialization tool execution
+  ---
+  duration_ms: 1.20295
+  type: 'test'
+  ...
+# Subtest: unknown tools, arbitrary paths, extra arguments and missing IDs cannot widen access
+ok 547 - unknown tools, arbitrary paths, extra arguments and missing IDs cannot widen access
+  ---
+  duration_ms: 111.212639
+  type: 'test'
+  ...
+# Subtest: invalid JSON, UTF-8, batches, and notifications are handled without echoing input
+ok 548 - invalid JSON, UTF-8, batches, and notifications are handled without echoing input
+  ---
+  duration_ms: 9.031815
+  type: 'test'
+  ...
+# Subtest: framing supports fragmented bytes and rejects incomplete, oversized and excessive sessions
+ok 549 - framing supports fragmented bytes and rejects incomplete, oversized and excessive sessions
+  ---
+  duration_ms: 11.297307
+  type: 'test'
+  ...
+# Subtest: startup and transport failures return sanitized stderr and no nonprotocol stdout
+ok 550 - startup and transport failures return sanitized stderr and no nonprotocol stdout
+  ---
+  duration_ms: 388.213409
+  type: 'test'
+  ...
+# Subtest: cancellation reaches active report execution without cancelling initialization
+ok 551 - cancellation reaches active report execution without cancelling initialization
+  ---
+  duration_ms: 8.046535
+  type: 'test'
+  ...
+# Subtest: queued report cancellation suppresses the response and does not run the worker
+ok 552 - queued report cancellation suppresses the response and does not run the worker
+  ---
+  duration_ms: 3.457331
+  type: 'test'
+  ...
+# Subtest: idle deadline is not reset by incomplete input and session deadline aborts active work
+ok 553 - idle deadline is not reset by incomplete input and session deadline aborts active work
+  ---
+  duration_ms: 163.734483
+  type: 'test'
+  ...
+# Subtest: bounded queue rejects pipelined overload and invalid deadline values
+ok 554 - bounded queue rejects pipelined overload and invalid deadline values
+  ---
+  duration_ms: 9.281282
+  type: 'test'
+  ...
+# Subtest: session deadline interrupts a stalled output write
+ok 555 - session deadline interrupts a stalled output write
+  ---
+  duration_ms: 89.67928
+  type: 'test'
+  ...
+# Subtest: real stdio modern discovery and registered summaries retain privacy and legacy isolation
+ok 556 - real stdio modern discovery and registered summaries retain privacy and legacy isolation
+  ---
+  duration_ms: 247.035793
+  type: 'test'
+  ...
+# Subtest: modern stdio accepts bare cancellation and suppresses active response
+ok 557 - modern stdio accepts bare cancellation and suppresses active response
+  ---
+  duration_ms: 2.217104
+  type: 'test'
+  ...
+# Subtest: modern cancellation rejects malformed envelopes and cancels queued valid requests
+ok 558 - modern cancellation rejects malformed envelopes and cancels queued valid requests
+  ---
+  duration_ms: 4.497956
+  type: 'test'
+  ...
+# Subtest: explicit modern cancellation cannot cancel a legacy report request
+ok 559 - explicit modern cancellation cannot cancel a legacy report request
+  ---
+  duration_ms: 1.394509
+  type: 'test'
+  ...
+# Subtest: real stdio compares registered pairs in all three revisions and rejects extra authority
+ok 560 - real stdio compares registered pairs in all three revisions and rejects extra authority
+  ---
+  duration_ms: 1059.642338
+  type: 'test'
+  ...
+# Subtest: comparison cancellation aborts an active request and suppresses queued execution
+ok 561 - comparison cancellation aborts an active request and suppresses queued execution
+  ---
+  duration_ms: 2.730361
+  type: 'test'
+  ...
+# Subtest: stdio operator policy configuration fails closed before exposing tools
+ok 562 - stdio operator policy configuration fails closed before exposing tools
+  ---
+  duration_ms: 803.729085
+  type: 'test'
+  ...
+# Subtest: Guardian checks use only startup-selected policies across all three revisions
+ok 563 - Guardian checks use only startup-selected policies across all three revisions
+  ---
+  duration_ms: 2700.914284
+  type: 'test'
+  ...
+# Subtest: Guardian cancellation shares active and queued report cancellation across both eras
+ok 564 - Guardian cancellation shares active and queued report cancellation across both eras
+  ---
+  duration_ms: 2.773534
+  type: 'test'
+  ...
+# Subtest: stdio accepts explicit CBOM grants only for registered IDs before tool exposure
+ok 565 - stdio accepts explicit CBOM grants only for registered IDs before tool exposure
+  ---
+  duration_ms: 1072.200135
+  type: 'test'
+  ...
+# Subtest: CBOM discovery and direct calls honor per-report startup grants across all revisions
+ok 566 - CBOM discovery and direct calls honor per-report startup grants across all revisions
+  ---
+  duration_ms: 1456.359914
+  type: 'test'
+  ...
+# Subtest: authorized CBOM requests support shared active and queued cancellation
+ok 567 - authorized CBOM requests support shared active and queued cancellation
+  ---
+  duration_ms: 1.889347
+  type: 'test'
+  ...
+# Subtest: source scanning is conditionally exposed in all protocol revisions with ID-only arguments
+ok 568 - source scanning is conditionally exposed in all protocol revisions with ID-only arguments
+  ---
+  duration_ms: 4585.600142
+  type: 'test'
+  ...
+# Subtest: invalid project startup grants fail closed before any tool is advertised
+ok 569 - invalid project startup grants fail closed before any tool is advertised
+  ---
+  duration_ms: 909.607926
+  type: 'test'
+  ...
+# Subtest: source requests support active and queued cancellation in both protocol eras
+ok 570 - source requests support active and queued cancellation in both protocol eras
+  ---
+  duration_ms: 3.371477
+  type: 'test'
+  ...
+# Subtest: source-only stdio advertises only capabilities and scanning in every revision
+ok 571 - source-only stdio advertises only capabilities and scanning in every revision
+  ---
+  duration_ms: 5184.153935
+  type: 'test'
+  ...
+# Subtest: closed output stops an idle session without waiting for the session deadline
+ok 572 - closed output stops an idle session without waiting for the session deadline
+  ---
+  duration_ms: 0.991809
+  type: 'test'
+  ...
+# Subtest: closed output cancels active report work and discards queued work
+ok 573 - closed output cancels active report work and discards queued work
+  ---
+  duration_ms: 1.031869
+  type: 'test'
+  ...
+# Subtest: closed output interrupts a pending write and rejects a preclosed stream
+ok 574 - closed output interrupts a pending write and rejects a preclosed stream
+  ---
+  duration_ms: 5.46745
+  type: 'test'
+  ...
+# Subtest: cancellation cannot suppress duplicate ID errors or target a duplicate request
+ok 575 - cancellation cannot suppress duplicate ID errors or target a duplicate request
+  ---
+  duration_ms: 5.280127
+  type: 'test'
+  ...
+# Subtest: request identity remains type-sensitive and malformed envelopes do not reserve cancellation authority
+ok 576 - request identity remains type-sensitive and malformed envelopes do not reserve cancellation authority
+  ---
+  duration_ms: 7.23471
+  type: 'test'
+  ...
+# Subtest: finished output stops a session even when automatic stream destruction is disabled
+ok 577 - finished output stops a session even when automatic stream destruction is disabled
+  ---
+  duration_ms: 1.056456
+  type: 'test'
+  ...
+# Subtest: queued cancellation preserves argument and disabled-tool errors in every revision
+ok 578 - queued cancellation preserves argument and disabled-tool errors in every revision
+  ---
+  duration_ms: 5.015096
+  type: 'test'
+  ...
+# Subtest: cancellation does not bypass initialization or modern version validation
+ok 579 - cancellation does not bypass initialization or modern version validation
+  ---
+  duration_ms: 32.459429
+  type: 'test'
+  ...
+# Subtest: bytewise framing preserves multibyte text and accepts the exact frame limit
+ok 580 - bytewise framing preserves multibyte text and accepts the exact frame limit
+  ---
+  duration_ms: 410.506066
+  type: 'test'
+  ...
+# Subtest: fragmented frame limits reject overflow and incomplete tails without reusing stale bytes
+ok 581 - fragmented frame limits reject overflow and incomplete tails without reusing stale bytes
+  ---
+  duration_ms: 2.513678
+  type: 'test'
+  ...
+# Subtest: real stdio preserves migration decision status and privacy across all protocol revisions
+ok 582 - real stdio preserves migration decision status and privacy across all protocol revisions
+  ---
+  duration_ms: 3844.865093
+  type: 'test'
+  ...
+# Subtest: N-11 recovers one complete oversized frame without parsing or dispatching its contents
+ok 583 - N-11 recovers one complete oversized frame without parsing or dispatching its contents
+  ---
+  duration_ms: 1.816494
+  type: 'test'
+  ...
+# Subtest: N-11 preserves fail-closed limits for repeated, incomplete and excessive oversized input
+ok 584 - N-11 preserves fail-closed limits for repeated, incomplete and excessive oversized input
+  ---
+  duration_ms: 1.263188
+  type: 'test'
+  ...
+# Subtest: N-11 real stdio recovers a single oversized line and retains negotiated state
+ok 585 - N-11 real stdio recovers a single oversized line and retains negotiated state
+  ---
+  duration_ms: 181.998684
+  type: 'test'
+  ...
+# Subtest: signature suite is explicit and keys cannot silently cross suites
+ok 586 - signature suite is explicit and keys cannot silently cross suites
+  ---
+  duration_ms: 6.511247
+  type: 'test'
+  ...
+# Subtest: a signature suite cannot be used for encapsulation
+ok 587 - a signature suite cannot be used for encapsulation
+  ---
+  duration_ms: 3.055415
+  type: 'test'
+  ...
+# Subtest: native laboratory checks classical and supported post-quantum round trips
+ok 588 - native laboratory checks classical and supported post-quantum round trips
+  ---
+  duration_ms: 15.073022
+  type: 'test'
+  ...
+# Subtest: laboratory summary reports median and nearest-rank percentile
+ok 589 - laboratory summary reports median and nearest-rank percentile
+  ---
+  duration_ms: 0.484733
+  type: 'test'
+  ...
+# Subtest: ML-KEM altered ciphertext does not produce the original shared key
+ok 590 - ML-KEM altered ciphertext does not produce the original shared key # SKIP
+  ---
+  duration_ms: 0.153172
+  type: 'test'
+  ...
+# Subtest: ML-DSA context binds signatures to the specified purpose
+ok 591 - ML-DSA context binds signatures to the specified purpose # SKIP
+  ---
+  duration_ms: 0.13948
+  type: 'test'
+  ...
+# Subtest: unsupported signature context is rejected rather than ignored
+ok 592 - unsupported signature context is rejected rather than ignored
+  ---
+  duration_ms: 0.591854
+  type: 'test'
+  ...
+# Subtest: laboratory negative checks include warmup without adding timing samples
+ok 593 - laboratory negative checks include warmup without adding timing samples
+  ---
+  duration_ms: 9.186989
+  type: 'test'
+  ...
+# Subtest: CBOM groups static evidence, excludes lexical mentions and retains unknown counts
+ok 594 - CBOM groups static evidence, excludes lexical mentions and retains unknown counts
+  ---
+  duration_ms: 3.948375
+  type: 'test'
+  ...
+# Subtest: ambiguous algorithm families are not assigned a guessed primitive
+ok 595 - ambiguous algorithm families are not assigned a guessed primitive
+  ---
+  duration_ms: 0.669882
+  type: 'test'
+  ...
+# Subtest: CLI executable preserves its first-line interpreter directive
+ok 596 - CLI executable preserves its first-line interpreter directive
+  ---
+  duration_ms: 68.983199
+  type: 'test'
+  ...
+# Subtest: CLI distinguishes policy violations, incomplete scans and lexical evidence
+ok 597 - CLI distinguishes policy violations, incomplete scans and lexical evidence
+  ---
+  duration_ms: 5899.719575
+  type: 'test'
+  ...
+# Subtest: CLI produces usable scan, plan, CBOM and diff reports
+ok 598 - CLI produces usable scan, plan, CBOM and diff reports
+  ---
+  duration_ms: 6318.627251
+  type: 'test'
+  ...
+# Subtest: strict checks distinguish uncertainty from a confirmed policy violation
+ok 599 - strict checks distinguish uncertainty from a confirmed policy violation
+  ---
+  duration_ms: 12719.017819
+  type: 'test'
+  ...
+# Subtest: review G-03 blocks inline CommonJS hashes under an explicit policy
+ok 600 - review G-03 blocks inline CommonJS hashes under an explicit policy
+  ---
+  duration_ms: 2473.11277
+  type: 'test'
+  ...
+# Subtest: review CB-02 blocks a configured legacy cipher or PBKDF2 digest
+ok 601 - review CB-02 blocks a configured legacy cipher or PBKDF2 digest
+  ---
+  duration_ms: 1120.995671
+  type: 'test'
+  ...
+# Subtest: review CB-03 blocks explicit unsigned JWT configuration using the base policy
+ok 602 - review CB-03 blocks explicit unsigned JWT configuration using the base policy
+  ---
+  duration_ms: 1095.157403
+  type: 'test'
+  ...
+# Subtest: review CB-06 makes unreviewed source formats inconclusive at the policy gate
+ok 603 - review CB-06 makes unreviewed source formats inconclusive at the policy gate
+  ---
+  duration_ms: 3396.689965
+  type: 'test'
+  ...
+# Subtest: review CB-10 base policy blocks weak signatures without treating generic checksums as signatures
+ok 604 - review CB-10 base policy blocks weak signatures without treating generic checksums as signatures
+  ---
+  duration_ms: 3595.574659
+  type: 'test'
+  ...
+# Subtest: review CB-14 definite policy block dominates a possible blocked candidate
+ok 605 - review CB-14 definite policy block dominates a possible blocked candidate
+  ---
+  duration_ms: 883.432009
+  type: 'test'
+  ...
+# Subtest: entry-budget exhaustion cannot produce a successful policy gate
+ok 606 - entry-budget exhaustion cannot produce a successful policy gate
+  ---
+  duration_ms: 9123.771921
+  type: 'test'
+  ...
+# Subtest: an incomplete directory listing cannot pass either policy mode
+ok 607 - an incomplete directory listing cannot pass either policy mode
+  ---
+  duration_ms: 8872.404252
+  type: 'test'
+  ...
+# Subtest: partial Yarn lockfile evidence cannot clear a policy gate
+ok 608 - partial Yarn lockfile evidence cannot clear a policy gate
+  ---
+  duration_ms: 3824.769798
+  type: 'test'
+  ...
+# Subtest: partial pnpm package evidence cannot clear a policy gate
+ok 609 - partial pnpm package evidence cannot clear a policy gate
+  ---
+  duration_ms: 3110.696012
+  type: 'test'
+  ...
+# Subtest: Yarn Modern partial evidence cannot clear either policy mode
+ok 610 - Yarn Modern partial evidence cannot clear either policy mode
+  ---
+  duration_ms: 3183.983017
+  type: 'test'
+  ...
+# Subtest: Bun text lockfile partial coverage cannot clear either policy mode
+ok 611 - Bun text lockfile partial coverage cannot clear either policy mode
+  ---
+  duration_ms: 2140.701748
+  type: 'test'
+  ...
+# Subtest: Bun v2 package-only evidence cannot clear either policy mode
+ok 612 - Bun v2 package-only evidence cannot clear either policy mode
+  ---
+  duration_ms: 2261.414621
+  type: 'test'
+  ...
+# Subtest: CLI operation budget remains explicit and fail-closed in both check modes
+ok 613 - CLI operation budget remains explicit and fail-closed in both check modes
+  ---
+  duration_ms: 9173.792763
+  type: 'test'
+  ...
+# Subtest: scanner reports locations and excludes generated directories
+ok 614 - scanner reports locations and excludes generated directories
+  ---
+  duration_ms: 71.714026
+  type: 'test'
+  ...
+# Subtest: scanner records files beyond its size limit
+ok 615 - scanner records files beyond its size limit
+  ---
+  duration_ms: 8.999296
+  type: 'test'
+  ...
+# Subtest: inventory reads nested npm lock entries without returning URLs
+ok 616 - inventory reads nested npm lock entries without returning URLs
+  ---
+  duration_ms: 8.087712
+  type: 'test'
+  ...
+# Subtest: prototype properties do not become policy classifications
+ok 617 - prototype properties do not become policy classifications
+  ---
+  duration_ms: 0.721678
+  type: 'test'
+  ...
+# Subtest: resolves nested and hoisted dependencies without loading packages
+ok 618 - resolves nested and hoisted dependencies without loading packages
+  ---
+  duration_ms: 2.44709
+  type: 'test'
+  ...
+# Subtest: peer dependency resolution uses the consumer parent
+ok 619 - peer dependency resolution uses the consumer parent
+  ---
+  duration_ms: 0.426403
+  type: 'test'
+  ...
+# Subtest: reports missing and linked packages without inventing paths
+ok 620 - reports missing and linked packages without inventing paths
+  ---
+  duration_ms: 0.978095
+  type: 'test'
+  ...
+# Subtest: modern SDK lock retains the exact validated dependency graph
+ok 621 - modern SDK lock retains the exact validated dependency graph
+  ---
+  duration_ms: 1.918252
+  type: 'test'
+  ...
+# Subtest: modern SDK lock rejects byte changes and manifest drift
+ok 622 - modern SDK lock rejects byte changes and manifest drift
+  ---
+  duration_ms: 20.056284
+  type: 'test'
+  ...
+# Subtest: SDK reference lock preserves the verified artifact and complete fixed graph
+ok 623 - SDK reference lock preserves the verified artifact and complete fixed graph
+  ---
+  duration_ms: 4.56414
+  type: 'test'
+  ...
+# Subtest: SDK reference rejects altered lock bytes and mismatched manifests
+ok 624 - SDK reference rejects altered lock bytes and mismatched manifests
+  ---
+  duration_ms: 5.702036
+  type: 'test'
+  ...
+# Subtest: documented source-only launch descriptor works without report grants
+ok 625 - documented source-only launch descriptor works without report grants
+  ---
+  duration_ms: 664.13772
+  type: 'test'
+  ...
+# Subtest: setup guide is linked from the documentation index and agent page
+ok 626 - setup guide is linked from the documentation index and agent page
+  ---
+  duration_ms: 3.549561
+  type: 'test'
+  ...
+# Subtest: decision references exact snapshot and remains non-authorizing after JSON persistence
+ok 627 - decision references exact snapshot and remains non-authorizing after JSON persistence
+  ---
+  duration_ms: 7.349189
+  type: 'test'
+  ...
+# Subtest: changed policy, scanner, evidence or scope makes a preserved decision stale
+ok 628 - changed policy, scanner, evidence or scope makes a preserved decision stale
+  ---
+  duration_ms: 1.703628
+  type: 'test'
+  ...
+# Subtest: invalid current snapshot and tampered worklist are not mistaken for stale evidence
+ok 629 - invalid current snapshot and tampered worklist are not mistaken for stale evidence
+  ---
+  duration_ms: 0.684833
+  type: 'test'
+  ...
+# Subtest: recommendation requires reviewable evidence and all four artifact kinds
+ok 630 - recommendation requires reviewable evidence and all four artifact kinds
+  ---
+  duration_ms: 2.511696
+  type: 'test'
+  ...
+# Subtest: forged authorization, altered metadata, artifact digests and record hashes are invalid
+ok 631 - forged authorization, altered metadata, artifact digests and record hashes are invalid
+  ---
+  duration_ms: 1.176012
+  type: 'test'
+  ...
+# Subtest: metadata rejects unsupported decisions, arbitrary fields, paths, invalid dates and oversized collections
+ok 632 - metadata rejects unsupported decisions, arbitrary fields, paths, invalid dates and oversized collections
+  ---
+  duration_ms: 1.257677
+  type: 'test'
+  ...
+# Subtest: opaque references are never resolved and no report content is copied into a decision
+ok 633 - opaque references are never resolved and no report content is copied into a decision
+  ---
+  duration_ms: 0.402476
+  type: 'test'
+  ...
+# Subtest: a previously consistent recommendation without key lifecycle evidence is not current
+ok 634 - a previously consistent recommendation without key lifecycle evidence is not current
+  ---
+  duration_ms: 1.20028
+  type: 'test'
+  ...
+# Subtest: recommendations require explicit inventory collections even with every artifact reference
+ok 635 - recommendations require explicit inventory collections even with every artifact reference
+  ---
+  duration_ms: 2.40171
+  type: 'test'
+  ...
+# Subtest: root lockfile evidence invalidates a prior recommendation and requires investigation
+ok 636 - root lockfile evidence invalidates a prior recommendation and requires investigation
+  ---
+  duration_ms: 1.110083
+  type: 'test'
+  ...
+# Subtest: lockfile status cannot be concealed by omitting its warning
+ok 637 - lockfile status cannot be concealed by omitting its warning
+  ---
+  duration_ms: 1.680813
+  type: 'test'
+  ...
+# Subtest: unconfirmed operation metadata cannot support a migration recommendation
+ok 638 - unconfirmed operation metadata cannot support a migration recommendation
+  ---
+  duration_ms: 5.348944
+  type: 'test'
+  ...
+# Subtest: decision captures validated metadata and artifact fields once
+ok 639 - decision captures validated metadata and artifact fields once
+  ---
+  duration_ms: 0.576739
+  type: 'test'
+  ...
+# Subtest: decision bounds indexed artifact references independently of custom iterators
+ok 640 - decision bounds indexed artifact references independently of custom iterators
+  ---
+  duration_ms: 1.674674
+  type: 'test'
+  ...
+# Subtest: decision currency never asserts that artifact bytes have been verified
+ok 641 - decision currency never asserts that artifact bytes have been verified
+  ---
+  duration_ms: 1.622627
+  type: 'test'
+  ...
+# Subtest: migration separates call evidence, unresolved values and lexical-only families
+ok 642 - migration separates call evidence, unresolved values and lexical-only families
+  ---
+  duration_ms: 3.384472
+  type: 'test'
+  ...
+# Subtest: missing coverage or read failures mark migration worklists incomplete
+ok 643 - missing coverage or read failures mark migration worklists incomplete
+  ---
+  duration_ms: 0.215926
+  type: 'test'
+  ...
+# Subtest: review contract never authorizes execution even for complete evidence
+ok 644 - review contract never authorizes execution even for complete evidence
+  ---
+  duration_ms: 3.78733
+  type: 'test'
+  ...
+# Subtest: unresolved and blocked candidates retain distinct review reasons
+ok 645 - unresolved and blocked candidates retain distinct review reasons
+  ---
+  duration_ms: 1.091846
+  type: 'test'
+  ...
+# Subtest: policy blocks and allowlists are not authorization or observed use
+ok 646 - policy blocks and allowlists are not authorization or observed use
+  ---
+  duration_ms: 0.343247
+  type: 'test'
+  ...
+# Subtest: incomplete scope, lexical evidence and dependency uncertainty are preserved
+ok 647 - incomplete scope, lexical evidence and dependency uncertainty are preserved
+  ---
+  duration_ms: 0.574365
+  type: 'test'
+  ...
+# Subtest: absent evidence and an empty scan never imply readiness
+ok 648 - absent evidence and an empty scan never imply readiness
+  ---
+  duration_ms: 0.371791
+  type: 'test'
+  ...
+# Subtest: review requirements distinguish decryption and signature digest from signing
+ok 649 - review requirements distinguish decryption and signature digest from signing
+  ---
+  duration_ms: 0.518572
+  type: 'test'
+  ...
+# Subtest: review output is deterministic under operation reordering and contains no replacement instructions
+ok 650 - review output is deterministic under operation reordering and contains no replacement instructions
+  ---
+  duration_ms: 0.789029
+  type: 'test'
+  ...
+# Subtest: missing inventory collections cannot be interpreted as explicitly empty inventory
+ok 651 - missing inventory collections cannot be interpreted as explicitly empty inventory
+  ---
+  duration_ms: 0.49766
+  type: 'test'
+  ...
+# Subtest: noncanonical root lockfile evidence cannot be treated as confirmed inventory
+ok 652 - noncanonical root lockfile evidence cannot be treated as confirmed inventory
+  ---
+  duration_ms: 1.564218
+  type: 'test'
+  ...
+# Subtest: uncertain lockfile status independently requires path review even without warnings
+ok 653 - uncertain lockfile status independently requires path review even without warnings
+  ---
+  duration_ms: 0.826746
+  type: 'test'
+  ...
+# Subtest: snapshot binds report evidence and worklist with separate native SHA-256 digests
+ok 654 - snapshot binds report evidence and worklist with separate native SHA-256 digests
+  ---
+  duration_ms: 4.042914
+  type: 'test'
+  ...
+# Subtest: serialized plan output can be verified without recursively hashing derived fields
+ok 655 - serialized plan output can be verified without recursively hashing derived fields
+  ---
+  duration_ms: 0.912265
+  type: 'test'
+  ...
+# Subtest: policy, scanner, scope, location and detailed evidence changes invalidate binding
+ok 656 - policy, scanner, scope, location and detailed evidence changes invalidate binding
+  ---
+  duration_ms: 3.301927
+  type: 'test'
+  ...
+# Subtest: worklist edits and forged authorization fields fail verification
+ok 657 - worklist edits and forged authorization fields fail verification
+  ---
+  duration_ms: 0.932396
+  type: 'test'
+  ...
+# Subtest: missing and malformed provenance stays incomplete without inventing identity
+ok 658 - missing and malformed provenance stays incomplete without inventing identity
+  ---
+  duration_ms: 1.100339
+  type: 'test'
+  ...
+# Subtest: binding is unavailable above the serialized evidence budget but retains worklist
+ok 659 - binding is unavailable above the serialized evidence budget but retains worklist
+  ---
+  duration_ms: 94.292674
+  type: 'test'
+  ...
+# Subtest: invalid schema and absent evidence collections cannot be verified
+ok 660 - invalid schema and absent evidence collections cannot be verified
+  ---
+  duration_ms: 1.053318
+  type: 'test'
+  ...
+# Subtest: snapshot retains root lockfile evidence without promoting it to canonical inventory
+ok 661 - snapshot retains root lockfile evidence without promoting it to canonical inventory
+  ---
+  duration_ms: 1.320991
+  type: 'test'
+  ...
+# Subtest: summary keeps counts and uncertainty without copying project values
+ok 662 - summary keeps counts and uncertainty without copying project values
+  ---
+  duration_ms: 3.88068
+  type: 'test'
+  ...
+# Subtest: decision status is derived without exposing reviewer, date, decision or references
+ok 663 - decision status is derived without exposing reviewer, date, decision or references
+  ---
+  duration_ms: 2.91872
+  type: 'test'
+  ...
+# Subtest: invalid snapshot or edited worklist yields only fixed unavailable metadata
+ok 664 - invalid snapshot or edited worklist yields only fixed unavailable metadata
+  ---
+  duration_ms: 0.460975
+  type: 'test'
+  ...
+# Subtest: unavailable binding and absent provenance never become review authorization
+ok 665 - unavailable binding and absent provenance never become review authorization
+  ---
+  duration_ms: 82.142257
+  type: 'test'
+  ...
+# Subtest: summary has a fixed compact serialization shape regardless of evidence cardinality
+ok 666 - summary has a fixed compact serialization shape regardless of evidence cardinality
+  ---
+  duration_ms: 41.12111
+  type: 'test'
+  ...
+# Subtest: empty evidence and unmatched lexical mentions remain explicitly inconclusive
+ok 667 - empty evidence and unmatched lexical mentions remain explicitly inconclusive
+  ---
+  duration_ms: 0.608488
+  type: 'test'
+  ...
+# Subtest: plans require approval and deduplicate
+ok 668 - plans require approval and deduplicate
+  ---
+  duration_ms: 2.602713
+  type: 'test'
+  ...
+# Subtest: inventory reports declared dependencies
+ok 669 - inventory reports declared dependencies
+  ---
+  duration_ms: 52.148959
+  type: 'test'
+  ...
+# Subtest: custom policies override known classifications and reject typos
+ok 670 - custom policies override known classifications and reject typos
+  ---
+  duration_ms: 12.237458
+  type: 'test'
+  ...
+# Subtest: report comparison ignores line movement but counts added operations
+ok 671 - report comparison ignores line movement but counts added operations
+  ---
+  duration_ms: 11.399555
+  type: 'test'
+  ...
+# Subtest: resolves explicitly imported constants across files
+ok 672 - resolves explicitly imported constants across files
+  ---
+  duration_ms: 102.937319
+  type: 'test'
+  ...
+# Subtest: does not resolve mutable exports, missing files or cyclic imports
+ok 673 - does not resolve mutable exports, missing files or cyclic imports
+  ---
+  duration_ms: 86.647787
+  type: 'test'
+  ...
+# Subtest: does not resolve a target from an excluded directory
+ok 674 - does not resolve a target from an excluded directory
+  ---
+  duration_ms: 8.972193
+  type: 'test'
+  ...
+# Subtest: project grants are explicit, immutable and separate from report IDs
+ok 675 - project grants are explicit, immutable and separate from report IDs
+  ---
+  duration_ms: 24.220144
+  type: 'test'
+  ...
+# Subtest: project registration rejects path escapes, aliases and overlap
+ok 676 - project registration rejects path escapes, aliases and overlap
+  ---
+  duration_ms: 11.303917
+  type: 'test'
+  ...
+# Subtest: missing directories and regular files fail startup without disclosing paths
+ok 677 - missing directories and regular files fail startup without disclosing paths
+  ---
+  duration_ms: 13.464603
+  type: 'test'
+  ...
+# Subtest: directory links cannot be registered, including an intermediate link
+ok 678 - directory links cannot be registered, including an intermediate link
+  ---
+  duration_ms: 5.032615
+  type: 'test'
+  ...
+# Subtest: replacement of a registered project revokes its lookup
+ok 679 - replacement of a registered project revokes its lookup
+  ---
+  duration_ms: 26.253429
+  type: 'test'
+  ...
+# Subtest: replacement of the workspace revokes all project lookups
+ok 680 - replacement of the workspace revokes all project lookups
+  ---
+  duration_ms: 12.226057
+  type: 'test'
+  ...
+# Subtest: project registrations capture indexed fields once and reject inherited or sparse grants
+ok 681 - project registrations capture indexed fields once and reject inherited or sparse grants
+  ---
+  duration_ms: 5.463955
+  type: 'test'
+  ...
+# Subtest: fixed worker reads registered reports and returns only minimized data
+ok 682 - fixed worker reads registered reports and returns only minimized data
+  ---
+  duration_ms: 189.120261
+  type: 'test'
+  ...
+# Subtest: executor rejects overlapping requests without a queue and recovers after exit
+ok 683 - executor rejects overlapping requests without a queue and recovers after exit
+  ---
+  duration_ms: 204.966755
+  type: 'test'
+  ...
+# Subtest: worker receives the original root identity rather than reopening authority
+ok 684 - worker receives the original root identity rather than reopening authority
+  ---
+  duration_ms: 99.880181
+  type: 'test'
+  ...
+# Subtest: executor validates operator configuration and rejects unregistered worker options
+ok 685 - executor validates operator configuration and rejects unregistered worker options
+  ---
+  duration_ms: 5.527351
+  type: 'test'
+  ...
+# Subtest: nonterminating worker is stopped at its deadline
+ok 686 - nonterminating worker is stopped at its deadline
+  ---
+  duration_ms: 104.30158
+  type: 'test'
+  ...
+# Subtest: worker exceptions and oversized responses are reduced to fixed unavailable metadata
+ok 687 - worker exceptions and oversized responses are reduced to fixed unavailable metadata
+  ---
+  duration_ms: 107.97052
+  type: 'test'
+  ...
+# Subtest: deadline failure releases the executor only after the worker exits
+ok 688 - deadline failure releases the executor only after the worker exits
+  ---
+  duration_ms: 32.212099
+  type: 'test'
+  ...
+# Subtest: external cancellation stops a running worker and accepts a fresh request
+ok 689 - external cancellation stops a running worker and accepts a fresh request
+  ---
+  duration_ms: 236.344786
+  type: 'test'
+  ...
+# Subtest: worker compares two distinct registered reports without returning identifiers
+ok 690 - worker compares two distinct registered reports without returning identifiers
+  ---
+  duration_ms: 72.383159
+  type: 'test'
+  ...
+# Subtest: comparison and migration share one worker slot and cancellation boundary
+ok 691 - comparison and migration share one worker slot and cancellation boundary
+  ---
+  duration_ms: 152.599885
+  type: 'test'
+  ...
+# Subtest: comparison fails closed for malformed, oversized and hard-linked report files
+ok 692 - comparison fails closed for malformed, oversized and hard-linked report files
+  ---
+  duration_ms: 223.510889
+  type: 'test'
+  ...
+# Subtest: comparison retains original root identity and its configured deadline
+ok 693 - comparison retains original root identity and its configured deadline
+  ---
+  duration_ms: 86.089602
+  type: 'test'
+  ...
+# Subtest: registered policy evaluation uses built-in rules and never approves source
+ok 694 - registered policy evaluation uses built-in rules and never approves source
+  ---
+  duration_ms: 81.860949
+  type: 'test'
+  ...
+# Subtest: operator policy is validated and pinned for the lifetime of the executor
+ok 695 - operator policy is validated and pinned for the lifetime of the executor
+  ---
+  duration_ms: 194.31882
+  type: 'test'
+  ...
+# Subtest: operator policy rejects outside paths, report aliases, malformed and oversized files and hard links
+ok 696 - operator policy rejects outside paths, report aliases, malformed and oversized files and hard links
+  ---
+  duration_ms: 26.443775
+  type: 'test'
+  ...
+# Subtest: policy evaluation shares the worker slot and abort boundary
+ok 697 - policy evaluation shares the worker slot and abort boundary
+  ---
+  duration_ms: 160.468012
+  type: 'test'
+  ...
+# Subtest: CBOM export is disabled by default and requires a per-report startup grant
+ok 698 - CBOM export is disabled by default and requires a per-report startup grant
+  ---
+  duration_ms: 142.15032
+  type: 'test'
+  ...
+# Subtest: CBOM grants reject invalid, duplicate and unregistered IDs at startup
+ok 699 - CBOM grants reject invalid, duplicate and unregistered IDs at startup
+  ---
+  duration_ms: 5.552404
+  type: 'test'
+  ...
+# Subtest: CBOM export shares the worker slot, deadline and cancellation boundary
+ok 700 - CBOM export shares the worker slot, deadline and cancellation boundary
+  ---
+  duration_ms: 172.792693
+  type: 'test'
+  ...
+# Subtest: CBOM grants do not bypass report size, hard-link and workspace identity checks
+ok 701 - CBOM grants do not bypass report size, hard-link and workspace identity checks
+  ---
+  duration_ms: 222.525754
+  type: 'test'
+  ...
+# Subtest: comparison worker response rejects extra fields and inconsistent aggregate counts
+ok 702 - comparison worker response rejects extra fields and inconsistent aggregate counts
+  ---
+  duration_ms: 438.339727
+  type: 'test'
+  ...
+# Subtest: Guardian worker response binds policy identity and rejects inconsistent or extra evidence
+ok 703 - Guardian worker response binds policy identity and rejects inconsistent or extra evidence
+  ---
+  duration_ms: 591.109783
+  type: 'test'
+  ...
+# Subtest: migration worker response rejects inconsistent evidence, unknown reasons and unauthorized metadata
+ok 704 - migration worker response rejects inconsistent evidence, unknown reasons and unauthorized metadata
+  ---
+  duration_ms: 661.615246
+  type: 'test'
+  ...
+# Subtest: migration worker response preserves legitimate investigation and decision statuses
+ok 705 - migration worker response preserves legitimate investigation and decision statuses
+  ---
+  duration_ms: 190.25062
+  type: 'test'
+  ...
+# Subtest: CBOM worker response rejects unauthorized nested metadata and invalid canonical identities
+ok 706 - CBOM worker response rejects unauthorized nested metadata and invalid canonical identities
+  ---
+  duration_ms: 1077.725279
+  type: 'test'
+  ...
+# Subtest: CBOM parent validation retains canonical parameterized assets and unresolved evidence
+ok 707 - CBOM parent validation retains canonical parameterized assets and unresolved evidence
+  ---
+  duration_ms: 743.011078
+  type: 'test'
+  ...
+# Subtest: malformed or repeated worker messages terminate the worker before subsequent work
+ok 708 - malformed or repeated worker messages terminate the worker before subsequent work
+  ---
+  duration_ms: 380.332205
+  type: 'test'
+  ...
+# Subtest: worker result requires clean exit and validation exceptions stay within the executor
+ok 709 - worker result requires clean exit and validation exceptions stay within the executor
+  ---
+  duration_ms: 6443.935203
+  type: 'test'
+  ...
+# Subtest: CBOM grants capture indexed authority before asynchronous startup and ignore caller iterators
+ok 710 - CBOM grants capture indexed authority before asynchronous startup and ignore caller iterators
+  ---
+  duration_ms: 170.415192
+  type: 'test'
+  ...
+# Subtest: CBOM grants reject inherited, sparse and unregistered indexed entries even with a valid iterator
+ok 711 - CBOM grants reject inherited, sparse and unregistered indexed entries even with a valid iterator
+  ---
+  duration_ms: 5.438361
+  type: 'test'
+  ...
+# Subtest: registered report yields only verified minimized summary without modifying files
+ok 712 - registered report yields only verified minimized summary without modifying files
+  ---
+  duration_ms: 23.159665
+  type: 'test'
+  ...
+# Subtest: unregistered IDs and path-shaped requests return the same fixed failure
+ok 713 - unregistered IDs and path-shaped requests return the same fixed failure
+  ---
+  duration_ms: 8.810264
+  type: 'test'
+  ...
+# Subtest: configuration rejects traversal, absolute paths, Windows aliases and duplicate entries
+ok 714 - configuration rejects traversal, absolute paths, Windows aliases and duplicate entries
+  ---
+  duration_ms: 8.761414
+  type: 'test'
+  ...
+# Subtest: file and directory symbolic links do not expose reports outside the workspace
+ok 715 - file and directory symbolic links do not expose reports outside the workspace
+  ---
+  duration_ms: 10.125946
+  type: 'test'
+  ...
+# Subtest: hard-linked report files are rejected even when their contents are valid
+ok 716 - hard-linked report files are rejected even when their contents are valid
+  ---
+  duration_ms: 4.93653
+  type: 'test'
+  ...
+# Subtest: root replacement cannot silently expand the existing workspace authority
+ok 717 - root replacement cannot silently expand the existing workspace authority
+  ---
+  duration_ms: 32.327373
+  type: 'test'
+  ...
+# Subtest: missing, oversized, malformed and inconsistent reports do not disclose errors
+ok 718 - missing, oversized, malformed and inconsistent reports do not disclose errors
+  ---
+  duration_ms: 53.435663
+  type: 'test'
+  ...
+# Subtest: report registrations capture indexed fields once and ignore caller iterators
+ok 719 - report registrations capture indexed fields once and ignore caller iterators
+  ---
+  duration_ms: 12.930217
+  type: 'test'
+  ...
+# Subtest: restricted scanning analyzes JS and TS but excludes tests, hidden paths, configuration and markup
+ok 720 - restricted scanning analyzes JS and TS but excludes tests, hidden paths, configuration and markup
+  ---
+  duration_ms: 196.452099
+  type: 'test'
+  ...
+# Subtest: restricted scanning rejects hard links without changing the normal scanner contract
+ok 721 - restricted scanning rejects hard links without changing the normal scanner contract
+  ---
+  duration_ms: 31.054062
+  type: 'test'
+  ...
+# Subtest: restricted scanning fails if the authorized root identity changes
+ok 722 - restricted scanning fails if the authorized root identity changes
+  ---
+  duration_ms: 4.932384
+  type: 'test'
+  ...
+# Subtest: restricted scanning bounds individual files and cumulative source bytes
+ok 723 - restricted scanning bounds individual files and cumulative source bytes
+  ---
+  duration_ms: 283.326497
+  type: 'test'
+  ...
+# Subtest: restricted scanning bounds evidence per file and preserves truncation
+ok 724 - restricted scanning bounds evidence per file and preserves truncation
+  ---
+  duration_ms: 125.535799
+  type: 'test'
+  ...
+# Subtest: source grants enable only count-only scanning of registered projects
+ok 725 - source grants enable only count-only scanning of registered projects
+  ---
+  duration_ms: 1119.653943
+  type: 'test'
+  ...
+# Subtest: source and report operations share one slot with cancellation and recovery
+ok 726 - source and report operations share one slot with cancellation and recovery
+  ---
+  duration_ms: 949.680692
+  type: 'test'
+  ...
+# Subtest: source worker observes its separate deadline and rejects invalid startup options
+ok 727 - source worker observes its separate deadline and rejects invalid startup options
+  ---
+  duration_ms: 21.893217
+  type: 'test'
+  ...
+# Subtest: source worker rejects replacement of the registered project
+ok 728 - source worker rejects replacement of the registered project
+  ---
+  duration_ms: 578.124863
+  type: 'test'
+  ...
+# Subtest: source worker rejects replacement of the authorized workspace
+ok 729 - source worker rejects replacement of the authorized workspace
+  ---
+  duration_ms: 503.977242
+  type: 'test'
+  ...
+# Subtest: source worker preserves skipped hard links without exposing paths
+ok 730 - source worker preserves skipped hard links without exposing paths
+  ---
+  duration_ms: 597.076646
+  type: 'test'
+  ...
+# Subtest: source-only executor grants no report authority and rejects empty sessions
+ok 731 - source-only executor grants no report authority and rejects empty sessions
+  ---
+  duration_ms: 580.19705
+  type: 'test'
+  ...
+# Subtest: executor captures project grants before asynchronous report registration
+ok 732 - executor captures project grants before asynchronous report registration
+  ---
+  duration_ms: 530.38205
+  type: 'test'
+  ...
+# Subtest: scan projection returns only fixed fields, bounded counts and conservative outcome
+ok 733 - scan projection returns only fixed fields, bounded counts and conservative outcome
+  ---
+  duration_ms: 1.60638
+  type: 'test'
+  ...
+# Subtest: empty observations never imply safe or complete cryptography
+ok 734 - empty observations never imply safe or complete cryptography
+  ---
+  duration_ms: 0.213462
+  type: 'test'
+  ...
+# Subtest: all limit flags and SPKI resolver limits remain visible
+ok 735 - all limit flags and SPKI resolver limits remain visible
+  ---
+  duration_ms: 0.433924
+  type: 'test'
+  ...
+# Subtest: missing, malformed and oversized input fails without reflection
+ok 736 - missing, malformed and oversized input fails without reflection
+  ---
+  duration_ms: 0.408145
+  type: 'test'
+  ...
+# Subtest: maximum evidence counts do not grow the response with evidence size
+ok 737 - maximum evidence counts do not grow the response with evidence size
+  ---
+  duration_ms: 0.633484
+  type: 'test'
+  ...
+# Subtest: actual restricted scan is projected without filenames or raw evidence
+ok 738 - actual restricted scan is projected without filenames or raw evidence
+  ---
+  duration_ms: 64.239258
+  type: 'test'
+  ...
+# Subtest: parent boundary accepts only the exact minimized source contract
+ok 739 - parent boundary accepts only the exact minimized source contract
+  ---
+  duration_ms: 1.017723
+  type: 'test'
+  ...
+# Subtest: missing fields in the source response never pass the parent boundary
+ok 740 - missing fields in the source response never pass the parent boundary
+  ---
+  duration_ms: 1.119076
+  type: 'test'
+  ...
+# Subtest: detects ES256 without exposing source
+ok 741 - detects ES256 without exposing source
+  ---
+  duration_ms: 29.923673
+  type: 'test'
+  ...
+# Subtest: unknown algorithms are not approved
+ok 742 - unknown algorithms are not approved
+  ---
+  duration_ms: 0.206662
+  type: 'test'
+  ...
+# Subtest: resolves a constant expression passed to JWT signing
+ok 743 - resolves a constant expression passed to JWT signing
+  ---
+  duration_ms: 25.139537
+  type: 'test'
+  ...
+# Subtest: distinguishes imports from shadowed names and comments
+ok 744 - distinguishes imports from shadowed names and comments
+  ---
+  duration_ms: 14.282564
+  type: 'test'
+  ...
+# Subtest: recognizes named and namespace imports from Node crypto
+ok 745 - recognizes named and namespace imports from Node crypto
+  ---
+  duration_ms: 5.380835
+  type: 'test'
+  ...
+# Subtest: does not guess dynamic or overwritten options
+ok 746 - does not guess dynamic or overwritten options
+  ---
+  duration_ms: 3.484177
+  type: 'test'
+  ...
+# Subtest: records verification allowlist algorithms separately
+ok 747 - records verification allowlist algorithms separately
+  ---
+  duration_ms: 1.875445
+  type: 'test'
+  ...
+# Subtest: malformed input has explicit parse status
+ok 748 - malformed input has explicit parse status
+  ---
+  duration_ms: 0.789079
+  type: 'test'
+  ...
+# Subtest: recognizes CommonJS destructuring and namespace access
+ok 749 - recognizes CommonJS destructuring and namespace access
+  ---
+  duration_ms: 5.788049
+  type: 'test'
+  ...
+# Subtest: ignores a locally declared require function
+ok 750 - ignores a locally declared require function
+  ---
+  duration_ms: 3.214772
+  type: 'test'
+  ...
+# Subtest: recognizes global Web Crypto without confusing shadowed objects
+ok 751 - recognizes global Web Crypto without confusing shadowed objects
+  ---
+  duration_ms: 4.192455
+  type: 'test'
+  ...
+# Subtest: review CB-01 recognizes idiomatic crypto receivers
+ok 752 - review CB-01 recognizes idiomatic crypto receivers
+  ---
+  duration_ms: 12.771647
+  type: 'test'
+  ...
+# Subtest: review CB-01 recognizes imported and global Web Crypto receivers
+ok 753 - review CB-01 recognizes imported and global Web Crypto receivers
+  ---
+  duration_ms: 5.288465
+  type: 'test'
+  ...
+# Subtest: review CB-01 refuses unsafe receiver aliases and unrelated objects
+ok 754 - review CB-01 refuses unsafe receiver aliases and unrelated objects
+  ---
+  duration_ms: 23.200037
+  type: 'test'
+  ...
+# Subtest: spread arguments do not supply a definite positional algorithm
+ok 755 - spread arguments do not supply a definite positional algorithm
+  ---
+  duration_ms: 1.110793
+  type: 'test'
+  ...
+# Subtest: RFC 8032 Ed25519 test 1
+ok 756 - RFC 8032 Ed25519 test 1
+  ---
+  duration_ms: 5.656631
+  type: 'test'
+  ...
+# Subtest: RFC 8032 Ed25519 test 2
+ok 757 - RFC 8032 Ed25519 test 2
+  ---
+  duration_ms: 0.828708
+  type: 'test'
+  ...
+# Subtest: Ed25519 signatures interoperate with the Web Crypto API
+ok 758 - Ed25519 signatures interoperate with the Web Crypto API
+  ---
+  duration_ms: 7.915584
+  type: 'test'
+  ...
+1..758
+# tests 779
+# suites 0
+# pass 776
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 334618.224676

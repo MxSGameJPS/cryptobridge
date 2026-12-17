@@ -1,0 +1,77 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "CryptoBridge",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:83e1e935f1d680723b0387905955cfe405777ce2f96b5254d8afc7bed5a990e8",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptobridge:evidence-kind",
+          "value": "static-call"
+        },
+        {
+          "name": "cryptobridge:identity-resolution",
+          "value": "algorithm-family-and-known-context"
+        },
+        {
+          "name": "cryptobridge:occurrence-count",
+          "value": "1"
+        },
+        {
+          "name": "cryptobridge:purpose",
+          "value": "hash"
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "cryptobridge:scope",
+      "value": "partial static discovery; not a complete cryptographic inventory"
+    },
+    {
+      "name": "cryptobridge:unresolved-operations",
+      "value": "0"
+    },
+    {
+      "name": "cryptobridge:lexical-findings",
+      "value": "1"
+    },
+    {
+      "name": "cryptobridge:scanner-build",
+      "value": "88e10d2aaf1bfbc2e7c2796a0c7c5cdfcde5b341ea3b1b4c7e15da425f1b6bef"
+    },
+    {
+      "name": "cryptobridge:scanner-version",
+      "value": "0.1.0"
+    },
+    {
+      "name": "cryptobridge:policy-version",
+      "value": "0.6.1"
+    },
+    {
+      "name": "cryptobridge:coverage",
+      "value": "partial: excluded or unsupported sources"
+    }
+  ]
+}

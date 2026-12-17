@@ -1,6 +1,6 @@
 import type { Report } from './types.js';
 export interface BomProperty { name: string; value: string }
-export interface CbomOptions { includeLocations?: boolean; timestamp?: string; serialNumber?: string }
+export interface CbomOptions { includeLocations?: boolean; includeCandidateComponents?: boolean; timestamp?: string; serialNumber?: string }
 export interface CryptoAsset {
   type: 'cryptographic-asset';
   'bom-ref': string;

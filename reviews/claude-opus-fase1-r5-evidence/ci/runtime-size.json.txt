@@ -1,0 +1,7 @@
+{
+  "archiveBytes": 13347,
+  "unpackedBytes": 40044,
+  "packageFiles": 14,
+  "installedNodeModulesBytes": 40510,
+  "installedDependencyCount": 0
+}

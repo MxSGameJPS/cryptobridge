@@ -31,24 +31,33 @@ function roundTrip(suite, bridge, pair, message) {
   if (suite.purpose === 'signature') {
     const first = timed(() => bridge.sign(suite.id, pair.privateKey, message));
     const second = timed(() => bridge.verify(suite.id, pair.publicKey, message, first.value));
+    const altered = Buffer.from(message);
+    altered[0] ^= 1;
+    const negativeVerified = !bridge.verify(suite.id, pair.publicKey, altered, first.value);
     return {
-      verified: second.value && !bridge.verify(suite.id, pair.publicKey, Buffer.from('different message'), first.value),
+      verified: second.value && negativeVerified, negativeVerified,
       firstMs: first.ms, secondMs: second.ms, outputBytes: first.value.length
     };
   }
   const first = timed(() => bridge.encapsulate(suite.id, pair.publicKey));
   const { sharedKey, ciphertext } = first.value;
-  let received;
+  let received, rejected;
   try {
     const second = timed(() => bridge.decapsulate(suite.id, pair.privateKey, ciphertext));
     received = second.value;
+    const altered = Buffer.from(ciphertext);
+    altered[0] ^= 1;
+    rejected = bridge.decapsulate(suite.id, pair.privateKey, altered);
+    const negativeVerified = rejected.length === sharedKey.length && !timingSafeEqual(sharedKey, rejected);
     return {
-      verified: sharedKey.length === received.length && timingSafeEqual(sharedKey, received),
+      verified: sharedKey.length === received.length && timingSafeEqual(sharedKey, received) && negativeVerified,
+      negativeVerified,
       firstMs: first.ms, secondMs: second.ms, outputBytes: ciphertext.length
     };
   } finally {
     sharedKey.fill(0);
     received?.fill(0);
+    rejected?.fill(0);
   }
 }
 
@@ -65,6 +74,7 @@ export function laboratory(iterations = 5) {
       const pair = keygen.value;
       const warmup = roundTrip(suite, bridge, pair, message);
       let verified = warmup.verified;
+      let negativePassed = Number(warmup.negativeVerified);
       const first = [], second = [], sizes = [];
       for (let i = 0; i < iterations; i++) {
         const result = roundTrip(suite, bridge, pair, message);
@@ -72,12 +82,14 @@ export function laboratory(iterations = 5) {
         second.push(result.secondMs);
         sizes.push(result.outputBytes);
         if (!result.verified) verified = false;
+        negativePassed += Number(result.negativeVerified);
       }
       const firstTiming = summarize(first);
       const secondTiming = summarize(second);
       const names = suite.purpose === 'signature' ? ['sign', 'verify'] : ['encapsulate', 'decapsulate'];
       results.push({
         ...suite, status: verified ? 'passed' : 'failed',
+        negativeChecks: { attempted: iterations + 1, passed: negativePassed },
         keygenMs: keygen.ms, meanRoundTripMs: firstTiming.mean + secondTiming.mean,
         timingsMs: { [names[0]]: firstTiming, [names[1]]: secondTiming },
         outputBytes: { min: Math.min(...sizes), max: Math.max(...sizes) }
@@ -96,6 +108,6 @@ export function laboratory(iterations = 5) {
     warmupIterations: 1,
     messageBytes: message.length,
     results,
-    note: 'Single-process local timings using one generated keypair per suite. Negative signature checks are not timed. Not a cross-provider benchmark, known-answer test, or certification.'
+    note: 'Single-process local timings using one generated keypair per suite. Same-length altered-message and altered-ciphertext checks include warmup and are not timed. Negative KEM checks require implicit rejection with a different same-length shared secret. Not a cross-provider benchmark, known-answer test, or certification.'
   };
 }

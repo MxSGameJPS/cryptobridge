@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.1",
+  "scannerVersion": "0.1.0",
+  "scannerBuild": "f5041146b27c5085c323fbce676a9f510636e48b15db3475af50e4de92696948",
+  "policyVersion": "example-1",
+  "policyBaseVersion": "0.6.1",
+  "policySha256": "f9f7f164f156d2a84b6198d150b883a3594972c162072238873a0f5ace48b3d0",
+  "findings": [],
+  "operations": [],
+  "semanticSkipped": [],
+  "skipped": [],
+  "lexicalSkipped": [],
+  "coverage": {
+    "filesRead": 3,
+    "filesParsed": 2,
+    "entriesVisited": 3,
+    "excludedDirectories": 0,
+    "symbolicLinks": 0,
+    "truncated": false,
+    "unsupportedSources": 0,
+    "configurationFiles": 1,
+    "otherFiles": 0,
+    "timeLimitReached": false,
+    "entryLimitReached": false,
+    "entriesEnumerated": 3,
+    "enumerationLimitReached": false,
+    "sourceBytes": 210,
+    "resolver": {
+      "contextsBuilt": 2,
+      "contextHits": 3,
+      "literalHits": 0,
+      "literalEntries": 0,
+      "peakCachedContexts": 2,
+      "publicSpkiAttempts": 0,
+      "publicSpkiContextLimitHits": 0,
+      "publicSpkiScanLimitHits": 0,
+      "publicSpkiParserCalls": 0,
+      "publicSpkiMemoHits": 0,
+      "publicSpkiMemoEntries": 0
+    }
+  },
+  "scopeExclusions": [],
+  "unsupportedFiles": [
+    {
+      "file": "package.json",
+      "extension": ".json",
+      "kind": "configuration"
+    }
+  ],
+  "inventory": {
+    "dependencies": [],
+    "resolved": [],
+    "warnings": [],
+    "graph": null,
+    "workspaces": [],
+    "lockfiles": []
+  },
+  "blockedOperations": [],
+  "possibleBlockedOperations": [],
+  "check": {
+    "mode": "strict",
+    "incomplete": false,
+    "scopeLimited": true,
+    "unresolvedOperations": 0,
+    "explainedWrapperBodies": 0,
+    "lexicalOnlyFindings": 0,
+    "advisoryCommentFindings": 0,
+    "gateLexicalFindings": 0,
+    "unreviewedExclusions": 0,
+    "lexicalOnlyFamilies": [],
+    "outcome": "no-violation-detected"
+  },
+  "limitations": "Lexical indicators, selected static call evidence and npm metadata; not a security verdict."
+}

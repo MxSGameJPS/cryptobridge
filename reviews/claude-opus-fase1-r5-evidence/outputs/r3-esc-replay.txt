@@ -1,0 +1,11 @@
+r3-esc/e1 1/1 crypto-binding-escape ops=digest:SHA-1 lex=0
+r3-esc/e10 2/0 - ops=createHash:null lex=0
+r3-esc/e11 2/2 crypto-binding-escape ops= lex=1
+r3-esc/e2 2/2 crypto-binding-escape ops= lex=0
+r3-esc/e3 2/2 crypto-binding-escape ops= lex=0
+r3-esc/e4 1/1 crypto-binding-escape ops=digest:SHA-1 lex=0
+r3-esc/e5 2/2 crypto-binding-escape ops= lex=0
+r3-esc/e6 2/2 crypto-binding-escape ops= lex=0
+r3-esc/e7 2/2 crypto-binding-escape ops= lex=0
+r3-esc/e8 2/2 crypto-binding-escape ops= lex=0
+r3-esc/e9 2/2 crypto-binding-escape ops= lex=0

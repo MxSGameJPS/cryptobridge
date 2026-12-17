@@ -1,0 +1,10 @@
+| ID | Case | Observed |
+|---|---|---|
+| M3-01 | 1st 20 KB frame | {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}} |
+| M3-02 | ping after 1st | {"jsonrpc":"2.0","id":2,"result":{}} |
+| M3-03 | 2nd 20 KB frame | (no response) |
+| M3-04 | exit code / stderr | 1 / CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M3-05 | 100 KB frame | (no response) |
+| M3-06 | exit code / stderr | 1 / CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M3-07 | 8 MiB without newline | chunks written=8; exit=1; stderr=CryptoBridge local MCP stopped: configuration or transport unavailable. |
+| M3-08 | 17 queued scans | responses=17; errorCodes=[]; exit=0 |

@@ -1,0 +1,61 @@
+import { jweSuiteComponents } from './jwe-evidence.js';
+import { joseFamily } from './jose-evidence.js';
+
+export function staticParameterEvidence(operation) {
+  if (operation?.confidence !== 'static-call') return;
+  const name = operation.algorithm;
+  const value = operation.parameters?.parameterSetIdentifier;
+  const suite = operation.parameters?.jweSuite;
+  const identifier = operation.parameters?.joseAlgorithm;
+  const library = operation.library;
+  const purpose = operation.purpose;
+  const domain = purpose === 'key-management' ? 'key' :
+    ['encryption', 'decryption'].includes(purpose) ? 'content' : undefined;
+  const permitted = library === 'jose' && (domain || ['signature', 'verification', 'key-generation', 'key-import'].includes(purpose)) ||
+    library === 'jsonwebtoken' && ['signature', 'verification'].includes(purpose);
+  const jose = permitted && typeof identifier === 'string' && joseFamily(identifier, domain) === name &&
+    typeof name === 'string' ? { joseAlgorithm: identifier } : {};
+  if (operation.library === 'jose' && typeof suite === 'string') {
+    const component = jweSuiteComponents(suite, operation.purpose)?.find(item =>
+      item.algorithm === name && item.parameters.parameterSetIdentifier === value);
+    if (component) return { ...component.parameters };
+  }
+  if (typeof value === 'string' && (
+    /^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB|KW)$/.test(name) && ['128', '192', '256'].includes(value) ||
+    name === 'ML-KEM' && ['512', '768', '1024'].includes(value) ||
+    name === 'ML-DSA' && ['44', '65', '87'].includes(value)
+  )) return { parameterSetIdentifier: value, ...jose };
+  const bits = operation.parameters?.modulusLength;
+  const divisor = operation.parameters?.divisorLength;
+  const padding = operation.parameters?.rsaPadding;
+  const native = ['crypto', 'node:crypto'].includes(library) && operation.algorithmRole !== 'allowlist';
+  const validBits = value => Number.isSafeInteger(value) && value > 0 && value <= 65536;
+  if (native && name === 'DSA' && purpose === 'key-generation' &&
+      ['generateKeyPair', 'generateKeyPairSync'].includes(operation.method)) {
+    const sizes = { ...(validBits(bits) ? { modulusLength: bits } : {}),
+      ...(validBits(divisor) ? { divisorLength: divisor } : {}) };
+    if (Object.keys(sizes).length) return sizes;
+  }
+  if (native && name === 'RSA' &&
+      (operation.method === 'publicEncrypt' && purpose === 'encryption' ||
+       operation.method === 'privateDecrypt' && purpose === 'decryption') &&
+      ['RSA_PKCS1_PADDING', 'RSA_PKCS1_OAEP_PADDING', 'RSA_NO_PADDING'].includes(padding)) return { rsaPadding: padding };
+  const configuredHash = operation.parameters?.configuredHash;
+  const keyHash = ['RSA', 'HMAC'].includes(name) &&
+    (operation.method === 'generateKey' && purpose === 'key-generation' ||
+      ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import');
+  const derivationHash = ['HKDF', 'PBKDF2'].includes(name) && purpose === 'key-derivation' &&
+    ['deriveBits', 'deriveKey'].includes(operation.method);
+  const ecSignatureHash = ['P-256', 'P-384', 'P-521'].includes(name) &&
+    (operation.method === 'sign' && purpose === 'signature' ||
+      operation.method === 'verify' && purpose === 'verification');
+  const rsaScheme = operation.parameters?.rsaScheme;
+  const configured = library === 'webcrypto' && operation.algorithmRole !== 'allowlist' &&
+    (keyHash || derivationHash || ecSignatureHash) && ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].includes(configuredHash)
+    ? { configuredHash, ...(name === 'RSA' && keyHash &&
+        ['RSA-PSS', 'RSA-OAEP', 'RSASSA-PKCS1-v1_5'].includes(rsaScheme) ? { rsaScheme } : {}) } : {};
+  if (name === 'RSA' && operation.purpose === 'key-generation' &&
+      Number.isSafeInteger(bits) && bits > 0 && bits <= 65536) return { modulusLength: bits, ...configured };
+  if (configured.configuredHash) return configured;
+  if (jose.joseAlgorithm) return jose;
+}

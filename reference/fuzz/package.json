@@ -1,0 +1,12 @@
+{
+  "name": "cryptobridge-property-reference",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  },
+  "overrides": {
+    "pure-rand": "8.4.2"
+  }
+}

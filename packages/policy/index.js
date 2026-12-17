@@ -1,7 +1,11 @@
+import { staticParameterEvidence } from '../core/parameter-evidence.js';
+import { assessParameters } from './parameters.js';
+
 export const policy = Object.freeze({
-  version: '0.6.0',
+  version: '0.6.1',
   statuses: Object.freeze({
     'P-256': 'review',
+    secp256k1: 'review',
     RSA: 'review',
     Ed25519: 'review',
     X25519: 'review',
@@ -29,7 +33,7 @@ export const policy = Object.freeze({
     MD5: 'high', 'SHA-1': 'high', none: 'high', DES: 'high', '3DES': 'high',
     RC4: 'high', 'AES-ECB': 'high', Blowfish: 'elevated', DSA: 'elevated',
     'AES-CBC': 'context-dependent', RSA: 'context-dependent',
-    Ed25519: 'context-dependent', 'P-256': 'context-dependent',
+    Ed25519: 'context-dependent', 'P-256': 'context-dependent', secp256k1: 'context-dependent',
     'ML-KEM': 'context-dependent', 'ML-DSA': 'context-dependent'
   }),
   rules: Object.freeze(['MD5', 'SHA-1'].flatMap(algorithm =>
@@ -38,6 +42,7 @@ export const policy = Object.freeze({
 });
 
 function assessment(algorithm, finding, activePolicy) {
+  if (typeof algorithm !== 'string') return { status: 'unknown' };
   const status = Object.hasOwn(activePolicy.statuses, algorithm)
     ? activePolicy.statuses[algorithm] : 'unknown';
   const rule = finding.confidence === 'static-call' && activePolicy.rules?.find(item =>
@@ -52,14 +57,33 @@ function assessment(algorithm, finding, activePolicy) {
 }
 
 export function evaluate(findings, activePolicy = policy) {
-  return findings.map(finding => ({
-    ...finding,
-    ...assessment(finding.algorithm, finding, activePolicy),
-    ...(finding.algorithm === null && Array.isArray(finding.possibleAlgorithms) ? {
-      possibleAlgorithmStatuses: finding.possibleAlgorithms.map(algorithm => ({
-        algorithm,
-        ...assessment(algorithm, finding, activePolicy)
-      }))
-    } : {})
-  }));
+  return findings.map(finding => {
+    const { status, risk, policyContext, possibleAlgorithmStatuses, configuredHashAssessment, parameterAssessment, ...evidence } = finding;
+    const primary = assessment(evidence.algorithm, evidence, activePolicy);
+    const parameters = staticParameterEvidence(evidence);
+    const configuredHash = parameters?.configuredHash;
+    const assessedParameters = assessParameters(evidence, activePolicy.parameterRules, parameters);
+    const hashAssessment = configuredHash
+      ? { algorithm: configuredHash, ...assessment(configuredHash, evidence, activePolicy) } : undefined;
+    return {
+      ...evidence,
+      ...primary,
+      ...(hashAssessment ? {
+        configuredHashAssessment: hashAssessment,
+        ...(hashAssessment.status === 'blocked' ? { status: 'blocked' } : {})
+      } : {}),
+      ...(assessedParameters ? {
+        parameterAssessment: assessedParameters,
+        ...(assessedParameters.status === 'blocked' ? { status: 'blocked' } :
+          assessedParameters.status === 'unknown' && primary.status !== 'blocked' && hashAssessment?.status !== 'blocked'
+            ? { status: 'unknown' } : {})
+      } : {}),
+      ...(evidence.algorithm === null && Array.isArray(evidence.possibleAlgorithms) ? {
+        possibleAlgorithmStatuses: evidence.possibleAlgorithms.map(algorithm => ({
+          algorithm,
+          ...assessment(algorithm, evidence, activePolicy)
+        }))
+      } : {})
+    };
+  });
 }

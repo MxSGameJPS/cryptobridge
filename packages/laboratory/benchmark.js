@@ -48,6 +48,22 @@ function trial(suite, bridge, message) {
   }
 }
 
+function selectSuites(suites) {
+  if (!Array.isArray(suites)) throw new Error('Select a non-empty list of unique suites');
+  const count = suites.length;
+  if (count < 1 || count > nodeProvider.suites.length) throw new Error('Select a non-empty list of unique suites');
+  const selected = [], seen = new Set();
+  for (let index = 0; index < count; index++) {
+    if (!Object.hasOwn(suites, index)) throw new Error('Select a dense list of suites');
+    const id = suites[index];
+    if (seen.has(id)) throw new Error('Select a non-empty list of unique suites');
+    if (!nodeProvider.suites.some(suite => suite.id === id)) throw new Error('Unknown benchmark suite');
+    seen.add(id);
+    selected.push(id);
+  }
+  return selected;
+}
+
 export function benchmark({
   iterations = 100, warmup = 20, rounds = 3, messageBytes = 1024,
   suites = nodeProvider.suites.map(suite => suite.id)
@@ -56,12 +72,9 @@ export function benchmark({
   integer(warmup, 0, 100, 'Warmup');
   integer(rounds, 1, 10, 'Rounds');
   integer(messageBytes, 1, 1048576, 'Message bytes');
-  if (!Array.isArray(suites) || !suites.length || new Set(suites).size !== suites.length) {
-    throw new Error('Select a non-empty list of unique suites');
-  }
-  const states = suites.map(id => {
+  const selected = selectSuites(suites);
+  const states = selected.map(id => {
     const suite = nodeProvider.suites.find(item => item.id === id);
-    if (!suite) throw new Error('Unknown benchmark suite');
     return { suite, bridge: createBridge({ allowedSuites: [id] }), rounds: [], status: 'passed' };
   });
   const message = Buffer.alloc(messageBytes, 0x61);
@@ -115,7 +128,7 @@ export function benchmark({
   return {
     schemaVersion: '1.0', methodology: 'native-fresh-key-rotating-rounds-v1',
     provider: nodeProvider.id, environment,
-    config: { iterations, warmup, rounds, messageBytes, suites: [...suites] },
+    config: { iterations, warmup, rounds, messageBytes, suites: selected },
     results,
     limitations: 'Single-process synchronous API timings with fresh random keys. CPU and RSS describe the process, not individual operations or peak memory. No GC control, CPU pinning or performance thresholds. Not a cross-provider comparison or security validation.'
   };

@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rename, symlink, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rename, symlink, rm, open } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { openScope, verifyDirectory, readSource } from '../packages/core/read-source.js';
+import { openScope, verifyDirectory, readSource, readConsistentBytes } from '../packages/core/read-source.js';
 import { scan } from '../packages/scanner/index.js';
 import { inventory } from '../packages/inventory/index.js';
+import { sourceDigest, directoryStamp, revalidateSources } from '../packages/scanner/source-integrity.js';
 
 async function fixture(run) {
   const temp = await mkdtemp(join(tmpdir(), 'cryptobridge-private-root-'));
@@ -115,5 +116,113 @@ test('review G-11 CLI errors never echo filesystem paths or malformed JSON input
     assert.equal(badReport.status, 2);
     assert.match(badReport.stderr, /report input failed/);
     assert.equal(run('diff', missing, policy).status, 2);
+  });
+});
+
+function positionalReader(first, second, chunkSize = 2) {
+  let pass = -1;
+  return {
+    async read(buffer, offset, length, position) {
+      if (position === 0) pass++;
+      const source = pass === 0 ? first : second;
+      const count = Math.max(0, Math.min(length, chunkSize, source.length - position));
+      if (count) source.copy(buffer, offset, position, position + count);
+      return { bytesRead: count };
+    }
+  };
+}
+
+test('consistent source reads accept identical bytes including short reads and empty files', async () => {
+  const data = Buffer.from([0, 255, 13, 10, 42, 9]);
+  assert.deepEqual(await readConsistentBytes(positionalReader(data, data), data.length), data);
+  assert.deepEqual(await readConsistentBytes(positionalReader(Buffer.alloc(0), Buffer.alloc(0)), 0), Buffer.alloc(0));
+});
+
+test('consistent source reads reject same-size changes, truncation and growth even without metadata evidence', async () => {
+  const first = Buffer.from('abcdef');
+  for (const second of [Buffer.from('abcdeg'), Buffer.from('abc'), Buffer.from('abcdefg')]) {
+    await assert.rejects(readConsistentBytes(positionalReader(first, second), first.length), /File changed during reading/);
+  }
+  await assert.rejects(readConsistentBytes(positionalReader(Buffer.alloc(0), Buffer.from('x')), 0), /File changed during reading/);
+  await assert.rejects(readConsistentBytes(positionalReader(first, first), first.length - 1), /File changed during reading/);
+});
+
+test('consistent source reads detect real file mutations across the scratch buffer boundary', async () => {
+  await fixture(async root => {
+    const file = join(root, 'large.js');
+    const size = 128 * 1024 + 17;
+    const original = Buffer.alloc(size, 65);
+    for (const mode of ['overwrite', 'truncate', 'grow']) {
+      await writeFile(file, original);
+      const reader = await open(file, 'r');
+      const writer = await open(file, 'r+');
+      let passes = 0;
+      try {
+        const controlled = {
+          async read(buffer, offset, length, position) {
+            if (position === 0 && ++passes === 2) {
+              if (mode === 'overwrite') await writer.write(Buffer.from('B'), 0, 1, 64 * 1024 + 1);
+              if (mode === 'truncate') await writer.truncate(size - 1);
+              if (mode === 'grow') await writer.write(Buffer.from('B'), 0, 1, size);
+            }
+            return reader.read(buffer, offset, length, position);
+          }
+        };
+        await assert.rejects(readConsistentBytes(controlled, size), /File changed during reading/);
+        assert.equal(passes, 2);
+      } finally {
+        await Promise.all([reader.close(), writer.close()]);
+      }
+    }
+    await writeFile(file, original);
+    const reader = await open(file, 'r');
+    try {
+      assert.deepEqual(await readConsistentBytes(reader, size), original);
+    } finally {
+      await reader.close();
+    }
+  });
+});
+
+test('source revalidation rejects changed or missing text and an exhausted budget', async () => {
+  await fixture(async root => {
+    const scope = await openScope(root);
+    const file = join(scope.path, 'source.js');
+    await writeFile(file, 'const value = 1;');
+    const sources = new Map([[file, { digest: sourceDigest(await readSource(file, 1024, scope)), limit: 1024 }]]);
+    const directories = new Map();
+    const validate = expired => revalidateSources(scope, sources, directories, expired, false);
+    assert.deepEqual(await validate(() => false), []);
+    assert.deepEqual(await validate(() => true), [file]);
+    await writeFile(file, 'const value = 2;');
+    assert.deepEqual(await validate(() => false), [file]);
+    await writeFile(file, '');
+    assert.deepEqual(await validate(() => false), [file]);
+    await rm(file);
+    assert.deepEqual(await validate(() => false), [file]);
+  });
+});
+
+test('directory revalidation rejects replacement even when the name is unchanged', async () => {
+  await fixture(async root => {
+    const scope = await openScope(root);
+    const child = join(scope.path, 'child');
+    await mkdir(child);
+    const directories = new Map([[child, await directoryStamp(scope, child)]]);
+    const validate = () => revalidateSources(scope, new Map(), directories, () => false, false);
+    assert.deepEqual(await validate(), []);
+    await rename(child, join(scope.path, 'old-child'));
+    await mkdir(child);
+    assert.deepEqual(await validate(), [child]);
+  });
+});
+
+test('stable source revalidation preserves a complete scan and policy evidence', async () => {
+  await fixture(async root => {
+    await writeFile(join(root, 'source.js'), "require('node:crypto').createHash('md5');");
+    const report = await scan(root);
+    assert.deepEqual(report.skipped, []);
+    assert.equal(report.coverage.truncated, false);
+    assert.ok(report.operations.some(item => item.algorithm === 'MD5'));
   });
 });

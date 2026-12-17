@@ -1,15 +1,19 @@
 #!/usr/bin/env node
+import { unmatchedLexicalFindings } from '../scanner/evidence.js';
 import { resolve, relative, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import manifest from '../../package.json' with { type: 'json' };
 import { scan } from '../scanner/index.js';
 import { evaluate, policy } from '../policy/index.js';
 import { loadPolicy, blockedOperations } from '../policy/custom.js';
 import { inventory } from '../inventory/index.js';
 import { plan } from '../migration/index.js';
-import { migrationWorklist } from '../migration/evidence.js';
+import { prepareMigrationReview } from '../migration/snapshot.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
+import { coverageEvidence } from '../core/coverage-evidence.js';
+import { scannerBuild } from '../core/scanner-build.js';
 import { toCbom } from '../reports/cbom.js';
 import { toCbomXml } from '../reports/cbom-xml.js';
 import { laboratory } from '../laboratory/index.js';
@@ -18,16 +22,20 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities';
+const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
 
 function scanArguments(args) {
   let root = '.';
   let policyPath;
   let rootProvided = false;
-  let strict = false;
+  let strict = command === 'check';
+  let modeProvided = false;
   const exclude = [];
   let includeTests;
   let maxDurationMs;
+  let maxEntries;
+  let maxEnumeratedEntries;
+  let maxOperations;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
       policyPath = args[++i];
@@ -37,8 +45,18 @@ function scanArguments(args) {
       includeTests = args[i] === '--include-tests';
     } else if (args[i] === '--max-duration-ms' && maxDurationMs === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
       maxDurationMs = Number(args[++i]);
-    } else if (args[i] === '--strict' && command === 'check' && !strict) {
-      strict = true;
+    } else if (args[i] === '--max-entries' && maxEntries === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
+      maxEntries = Number(args[++i]);
+      if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > 50000) throw new Error('Invalid entry budget');
+    } else if (args[i] === '--max-enumerated-entries' && maxEnumeratedEntries === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
+      maxEnumeratedEntries = Number(args[++i]);
+      if (!Number.isSafeInteger(maxEnumeratedEntries) || maxEnumeratedEntries < 1 || maxEnumeratedEntries > 50000) throw new Error('Invalid enumeration budget');
+    } else if (args[i] === '--max-operations' && maxOperations === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
+      maxOperations = Number(args[++i]);
+      if (!Number.isSafeInteger(maxOperations) || maxOperations < 1 || maxOperations > 50000) throw new Error('Invalid operation budget');
+    } else if (['--strict', '--investigative'].includes(args[i]) && command === 'check' && !modeProvided) {
+      strict = args[i] === '--strict';
+      modeProvided = true;
     } else if (!rootProvided && !args[i].startsWith('--')) {
       root = args[i];
       rootProvided = true;
@@ -46,12 +64,12 @@ function scanArguments(args) {
       throw new Error('Unexpected scan argument');
     }
   }
-  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs } };
+  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs, maxEntries, maxEnumeratedEntries, maxOperations } };
 }
 
 try {
-  if (command === 'capabilities' && args.length === 0) {
-    print(capabilities());
+  if (command === 'capabilities' && (args.length === 0 || args.length === 1 && args[0] === '--probe-suites')) {
+    print(capabilities({ probeSuites: args.length === 1 }));
   } else if (command === 'lab' && args.length <= 1) {
     const report = laboratory(args.length ? Number(args[0]) : 5);
     print(report);
@@ -62,15 +80,16 @@ try {
     const report = benchmark({ iterations, warmup, rounds, messageBytes });
     print(report);
     if (report.results.some(item => item.status !== 'passed')) process.exitCode = 2;
-  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 4 && args.slice(1).every(flag => ['--xml', '--include-locations', '--document-metadata'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
+  } else if (command === 'cbom' && (args.length >= 1 && args.length <= 5 && args.slice(1).every(flag => ['--xml', '--include-locations', '--include-candidate-components', '--document-metadata'].includes(flag)) && new Set(args.slice(1)).size === args.length - 1)) {
     stage = 'report input';
     const report = await readReport(args[0]);
     stage = 'CBOM export';
     const options = { includeLocations: args.includes('--include-locations'),
+      includeCandidateComponents: args.includes('--include-candidate-components'),
       ...(args.includes('--document-metadata') ? { serialNumber: 'urn:uuid:' + randomUUID(), timestamp: new Date().toISOString() } : {}) };
     if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
     else print(toCbom(report, options));
-    if (!report.coverage || report.coverage.truncated || report.skipped?.length || report.semanticSkipped?.length || report.inventory?.warnings?.length) process.exitCode = 2;
+    if (coverageEvidence(report).analysisIncomplete) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     stage = 'report comparison';
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
@@ -89,28 +108,33 @@ try {
       }
     }
     stage = 'source analysis';
+    const started = performance.now();
     const result = await scan(root, options);
     stage = 'dependency inventory';
-    const dependencies = await inventory(root);
+    const remaining = Math.max(1, Math.floor((options.maxDurationMs ?? 30000) - (performance.now() - started)));
+    const dependencies = await inventory(root, { maxDurationMs: remaining });
     stage = 'report generation';
     const operations = evaluate(result.operations, active);
     const blocked = blockedOperations(operations);
     const possibleBlocked = operations.filter(item => item.algorithm === null &&
       item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
-    const unresolved = operations.filter(item => item.algorithm === null || item.status === 'unknown');
-    const knownSites = new Set(operations.filter(item => item.algorithm !== null)
-      .map(item => JSON.stringify([item.file, item.line, item.algorithm])));
-    const lexicalOnly = result.findings.filter(item =>
-      !knownSites.has(JSON.stringify([item.file, item.line, item.algorithm])));
-    const unreviewedScope = result.unsupportedFiles.some(item => item.kind === 'source-format') ||
-      result.scopeExclusions.some(item => ['generated-directory', 'symbolic-link'].includes(item.reason));
+    const explained = operations.filter(item => item.algorithm === null && item.closedWrapperCaller);
+    const unresolved = operations.filter(item => !item.closedWrapperCaller && (item.algorithm === null || item.status === 'unknown'));
+    const unresolvedParameters = operations.filter(item => item.parameterAssessment?.status === 'unknown').length;
+    const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
+    const advisoryComments = lexicalOnly.filter(item => item.context === 'comment' &&
+      ['source', 'test', 'declaration'].includes(item.fileRole));
+    const gateLexical = lexicalOnly.length - advisoryComments.length;
+    const coverage = coverageEvidence({ ...result, inventory: dependencies }, {
+      ignoreMissingRootManifest: command === 'check'
+    });
+    const unreviewedScope = coverage.unsupportedSource || coverage.unreviewedExclusion;
     const scopeLimited = Boolean(result.scopeExclusions.length || result.unsupportedFiles.length);
-    const incomplete = Boolean((command === 'check' && unreviewedScope) || result.skipped.length || result.semanticSkipped.length ||
-      result.coverage.truncated || dependencies.warnings.some(warning =>
-        command !== 'check' || warning !== 'No root package.json'));
+    const incomplete = coverage.analysisIncomplete || (command === 'check' && unreviewedScope);
     const report = {
       schemaVersion: '1.1',
       scannerVersion: manifest.version,
+      scannerBuild: await scannerBuild(),
       policyVersion: active.version,
       policyBaseVersion: active.baseVersion ?? active.version,
       policySha256: active.sha256 ?? null,
@@ -132,16 +156,27 @@ try {
           incomplete,
           scopeLimited,
           unresolvedOperations: unresolved.length,
+          ...(active.parameterRules?.length ? { unresolvedParameters } : {}),
+          explainedWrapperBodies: explained.length,
           lexicalOnlyFindings: lexicalOnly.length,
+          advisoryCommentFindings: advisoryComments.length,
+          gateLexicalFindings: gateLexical,
+          unreviewedExclusions: result.scopeExclusions.filter(item =>
+            item.reason === 'generated-directory' || item.reason === 'symbolic-link' ||
+            item.reason === 'infrastructure' && item.path.includes('/')).length,
           lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
           outcome: blocked.length ? 'blocked'
-            : incomplete || possibleBlocked.length || (strict && (unresolved.length || lexicalOnly.length))
+            : incomplete || possibleBlocked.length || unresolvedParameters || (strict && (unresolved.length || gateLexical))
               ? 'inconclusive' : 'no-violation-detected'
         }
       } : {}),
       limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
     };
-    if (command === 'plan') report.worklist = migrationWorklist(report);
+    if (command === 'plan') {
+      const { worklist, snapshot } = prepareMigrationReview(report);
+      report.worklist = worklist;
+      report.reviewSnapshot = snapshot;
+    }
     print(report);
     if (command === 'check' && blocked.length) {
       process.exitCode = 1;

@@ -1,0 +1,19 @@
+{
+  "verificados": 190,
+  "ausentes": [],
+  "arquivosAnalisados": [
+    "README.md",
+    "doc/agents.html",
+    "doc/architecture.html",
+    "doc/compatibility.html",
+    "doc/contributing.html",
+    "doc/getting-started.html",
+    "doc/index.html",
+    "doc/mcp-setup.html",
+    "doc/phase-1-readiness.html",
+    "doc/research.html",
+    "doc/roadmap.html",
+    "doc/runtime.html",
+    "doc/security.html"
+  ]
+}

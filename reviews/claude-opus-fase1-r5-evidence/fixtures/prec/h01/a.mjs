@@ -1,0 +1,1 @@
+import { createHash } from 'node:crypto'; import { createRequire } from 'node:module'; export const a = createRequire(import.meta.url)('crypto'); export const b = d => createHash('md5').update(d).digest();

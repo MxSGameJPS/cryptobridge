@@ -1,0 +1,8 @@
+9c9
+< import { createBridge } from '../lf/index.js';
+---
+> import { createBridge } from '../r4/index.js';
+11c11
+< const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'lf');
+---
+> const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'r4');

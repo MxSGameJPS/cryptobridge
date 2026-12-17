@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">
+  <metadata>
+    <tools>
+      <components>
+        <component type="application">
+          <name>CryptoBridge</name>
+          <version>0.1.0</version>
+        </component>
+      </components>
+    </tools>
+  </metadata>
+  <components>
+    <component type="cryptographic-asset" bom-ref="crypto:83e1e935f1d680723b0387905955cfe405777ce2f96b5254d8afc7bed5a990e8">
+      <name>SHA-384</name>
+      <properties>
+        <property name="cryptobridge:evidence-kind">static-call</property>
+        <property name="cryptobridge:identity-resolution">algorithm-family-and-known-context</property>
+        <property name="cryptobridge:occurrence-count">1</property>
+        <property name="cryptobridge:purpose">hash</property>
+      </properties>
+      <cryptoProperties>
+        <assetType>algorithm</assetType>
+        <algorithmProperties>
+          <primitive>hash</primitive>
+        </algorithmProperties>
+      </cryptoProperties>
+    </component>
+  </components>
+  <properties>
+    <property name="cryptobridge:scope">partial static discovery; not a complete cryptographic inventory</property>
+    <property name="cryptobridge:unresolved-operations">0</property>
+    <property name="cryptobridge:lexical-findings">1</property>
+    <property name="cryptobridge:scanner-build">88e10d2aaf1bfbc2e7c2796a0c7c5cdfcde5b341ea3b1b4c7e15da425f1b6bef</property>
+    <property name="cryptobridge:scanner-version">0.1.0</property>
+    <property name="cryptobridge:policy-version">0.6.1</property>
+    <property name="cryptobridge:coverage">partial: excluded or unsupported sources</property>
+  </properties>
+</bom>

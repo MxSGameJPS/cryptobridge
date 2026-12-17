@@ -1,0 +1,10 @@
+lit/k01 2/0 - ops= lex=1
+lit/k02 0/0 - ops= lex=0
+lit/k03 2/0 - ops= lex=1
+lit/k04 0/0 - ops= lex=0
+lit/k05 2/0 - ops= lex=1
+lit/k06 2/0 - ops= lex=1
+lit/k07 1/1 - ops=createHash:MD5 lex=0
+lit/k08 0/0 - ops= lex=0
+lit/k09 2/0 - ops= lex=1
+lit/k10 0/0 - ops= lex=0

@@ -1,0 +1,36 @@
+node v22.23.5 npm 12.2.1 Linux 5.15.167.4-microsoft-standard-WSL2 uid=1000
+umask 022: 644 755
+umask 077: 600 700
+umask 027: 640 750
+umask 000: 664 775
+chmod 777: 777
+s022 c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d  cryptobridge-research-0.1.0.tgz
+s022 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+s077 c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d  cryptobridge-research-0.1.0.tgz
+s077 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+s027 c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d  cryptobridge-research-0.1.0.tgz
+s027 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+s000 c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d  cryptobridge-research-0.1.0.tgz
+s000 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+sx c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d  cryptobridge-research-0.1.0.tgz
+sx 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+cmp s077 cryptobridge-research-0.1.0.tgz equal
+cmp s077 cryptobridge-runtime-research-0.1.0.tgz equal
+cmp s027 cryptobridge-research-0.1.0.tgz equal
+cmp s027 cryptobridge-runtime-research-0.1.0.tgz equal
+cmp s000 cryptobridge-research-0.1.0.tgz equal
+cmp s000 cryptobridge-runtime-research-0.1.0.tgz equal
+cmp sx cryptobridge-research-0.1.0.tgz equal
+cmp sx cryptobridge-runtime-research-0.1.0.tgz equal
+negative control: npm pack direto, sem a receita
+raw s022 402f1eb7559e6fe209eaacf856980afc78b86bcbba5d066b757500b5fb9c959c  cryptobridge-research-0.1.0.tgz
+raw s077 37a9cff28091ebdbf5a7ca9d0732a11c8426da170912c331b82d041ab21823e5  cryptobridge-research-0.1.0.tgz
+raw sx 7649becbbae1a26bc7ff05f52666ee1886d8fdc670de49041528044d625f33e9  cryptobridge-research-0.1.0.tgz
+negative: private=false / publishConfig
+private=false exit 1 archives=0
+stage existente exit 1
+misto0700+0777 c9ec49d8fbb3d806b9ee97eae855ac502ebb765c63860dcda7ac48ed9914869d  cryptobridge-research-0.1.0.tgz
+misto0700+0777 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+    126 -rw-r--r--
+      1 -rwxr-xr-x
+-rwxr-xr-x 0/0           11114 1985-10-26 08:15 package/packages/cli/index.js

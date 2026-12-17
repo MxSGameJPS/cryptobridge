@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.1",
+  "scannerVersion": "0.1.0",
+  "scannerBuild": "f5041146b27c5085c323fbce676a9f510636e48b15db3475af50e4de92696948",
+  "policyVersion": "parameter-example-1",
+  "policyBaseVersion": "0.6.1",
+  "policySha256": "f90b8edf549d2be409d227765771f5863d81d96eaf167f5ee259ffac40564197",
+  "findings": [
+    {
+      "file": "a.mjs",
+      "line": 1,
+      "column": 42,
+      "algorithm": "RSA",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "context-dependent"
+    },
+    {
+      "file": "a.mjs",
+      "line": 1,
+      "column": 121,
+      "algorithm": "SHA-256",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "verify-context"
+    }
+  ],
+  "operations": [
+    {
+      "file": "a.mjs",
+      "line": 1,
+      "column": 7,
+      "library": "webcrypto",
+      "method": "generateKey",
+      "purpose": "key-generation",
+      "algorithm": "RSA",
+      "parameters": {
+        "modulusLength": 1024,
+        "configuredHash": "SHA-256",
+        "rsaScheme": "RSA-PSS"
+      },
+      "confidence": "static-call",
+      "algorithmColumn": 42,
+      "status": "blocked",
+      "risk": "context-dependent",
+      "configuredHashAssessment": {
+        "algorithm": "SHA-256",
+        "status": "verify-context"
+      },
+      "parameterAssessment": {
+        "parameter": "modulusLength",
+        "status": "blocked"
+      }
+    }
+  ],
+  "semanticSkipped": [],
+  "skipped": [],
+  "lexicalSkipped": [],
+  "coverage": {
+    "filesRead": 2,
+    "filesParsed": 1,
+    "entriesVisited": 2,
+    "excludedDirectories": 0,
+    "symbolicLinks": 0,
+    "truncated": false,
+    "unsupportedSources": 0,
+    "configurationFiles": 1,
+    "otherFiles": 0,
+    "timeLimitReached": false,
+    "entryLimitReached": false,
+    "entriesEnumerated": 2,
+    "enumerationLimitReached": false,
+    "sourceBytes": 195,
+    "resolver": {
+      "contextsBuilt": 1,
+      "contextHits": 1,
+      "literalHits": 0,
+      "literalEntries": 0,
+      "peakCachedContexts": 1,
+      "publicSpkiAttempts": 0,
+      "publicSpkiContextLimitHits": 0,
+      "publicSpkiScanLimitHits": 0,
+      "publicSpkiParserCalls": 0,
+      "publicSpkiMemoHits": 0,
+      "publicSpkiMemoEntries": 0
+    }
+  },
+  "scopeExclusions": [],
+  "unsupportedFiles": [
+    {
+      "file": "package.json",
+      "extension": ".json",
+      "kind": "configuration"
+    }
+  ],
+  "inventory": {
+    "dependencies": [],
+    "resolved": [],
+    "warnings": [],
+    "graph": null,
+    "workspaces": [],
+    "lockfiles": []
+  },
+  "blockedOperations": [
+    {
+      "file": "a.mjs",
+      "line": 1,
+      "column": 7,
+      "library": "webcrypto",
+      "method": "generateKey",
+      "purpose": "key-generation",
+      "algorithm": "RSA",
+      "parameters": {
+        "modulusLength": 1024,
+        "configuredHash": "SHA-256",
+        "rsaScheme": "RSA-PSS"
+      },
+      "confidence": "static-call",
+      "algorithmColumn": 42,
+      "status": "blocked",
+      "risk": "context-dependent",
+      "configuredHashAssessment": {
+        "algorithm": "SHA-256",
+        "status": "verify-context"
+      },
+      "parameterAssessment": {
+        "parameter": "modulusLength",
+        "status": "blocked"
+      }
+    }
+  ],
+  "possibleBlockedOperations": [],
+  "check": {
+    "mode": "strict",
+    "incomplete": false,
+    "scopeLimited": true,
+    "unresolvedOperations": 0,
+    "unresolvedParameters": 0,
+    "explainedWrapperBodies": 0,
+    "lexicalOnlyFindings": 1,
+    "advisoryCommentFindings": 0,
+    "gateLexicalFindings": 1,
+    "unreviewedExclusions": 0,
+    "lexicalOnlyFamilies": [
+      "SHA-256"
+    ],
+    "outcome": "blocked"
+  },
+  "limitations": "Lexical indicators, selected static call evidence and npm metadata; not a security verdict."
+}

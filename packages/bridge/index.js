@@ -7,17 +7,33 @@ function identifier(value) {
     /^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(value);
 }
 
-function providerContract(provider) {
-  if (!provider || typeof provider !== 'object' || !identifier(provider.id) ||
-      !Array.isArray(provider.suites) || !provider.suites.length || provider.suites.length > 128) {
-    throw new TypeError('Invalid provider contract');
+function snapshotAllowlist(allowedSuites) {
+  if (!Array.isArray(allowedSuites)) throw new Error('An explicit suite allowlist is required');
+  const length = allowedSuites.length;
+  if (length === 0 || length > 128) throw new Error('An explicit suite allowlist is required');
+  const permitted = new Set();
+  for (let i = 0; i < length; i++) {
+    const id = Object.hasOwn(allowedSuites, i) ? allowedSuites[i] : undefined;
+    if (!identifier(id)) throw new Error('An explicit suite allowlist is required');
+    permitted.add(id);
   }
-  const id = provider.id;
+  return permitted;
+}
+
+function providerContract(provider) {
+  if (!provider || typeof provider !== 'object') throw new TypeError('Invalid provider contract');
+  const { id, suites } = provider;
+  if (!identifier(id) || !Array.isArray(suites)) throw new TypeError('Invalid provider contract');
+  const length = suites.length;
+  if (!length || length > 128) throw new TypeError('Invalid provider contract');
   const available = new Map();
-  for (const suite of provider.suites) {
-    if (!suite || !identifier(suite.id) || !['signature', 'kem'].includes(suite.purpose) ||
-        available.has(suite.id)) throw new TypeError('Invalid or duplicate provider suite');
-    available.set(suite.id, suite.purpose);
+  for (let i = 0; i < length; i++) {
+    const suite = Object.hasOwn(suites, i) ? suites[i] : undefined;
+    if (!suite) throw new TypeError('Invalid or duplicate provider suite');
+    const { id: suiteId, purpose } = suite;
+    if (!identifier(suiteId) || !['signature', 'kem'].includes(purpose) ||
+        available.has(suiteId)) throw new TypeError('Invalid or duplicate provider suite');
+    available.set(suiteId, purpose);
   }
   const calls = {};
   for (const name of methods) {
@@ -41,10 +57,8 @@ function outputBytes(value) {
 }
 
 export function createBridge({ allowedSuites, provider = nodeProvider } = {}) {
-  if (!Array.isArray(allowedSuites) || allowedSuites.length === 0 || allowedSuites.length > 128 ||
-      !allowedSuites.every(identifier)) throw new Error('An explicit suite allowlist is required');
+  const permitted = snapshotAllowlist(allowedSuites);
   const { id: providerId, available, calls } = providerContract(provider);
-  const permitted = new Set(allowedSuites);
   for (const id of permitted) {
     if (!available.has(id)) throw new Error('Unknown suite in allowlist');
   }
@@ -65,13 +79,13 @@ export function createBridge({ allowedSuites, provider = nodeProvider } = {}) {
       }
       return pair;
     },
-    sign(id, privateKey, message, context) {
+    sign(id, privateKey, message, signatureArgument) {
       authorize(id, 'signature');
-      return outputBytes(calls.sign(id, privateKey, bytes(message), context));
+      return outputBytes(calls.sign(id, privateKey, bytes(message), signatureArgument));
     },
-    verify(id, publicKey, message, signature, context) {
+    verify(id, publicKey, message, signature, signatureArgument) {
       authorize(id, 'signature');
-      const verified = calls.verify(id, publicKey, bytes(message), bytes(signature), context);
+      const verified = calls.verify(id, publicKey, bytes(message), bytes(signature), signatureArgument);
       if (typeof verified !== 'boolean') throw new TypeError('Invalid provider verification result');
       return verified;
     },

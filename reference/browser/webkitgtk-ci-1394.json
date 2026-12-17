@@ -1,0 +1,696 @@
+{
+  "schemaVersion": "1.0",
+  "sourceRevision": "ce064c1089af164860e4694fd55c5ca525e1506b",
+  "runId": 48228889682,
+  "jobId": 148047414809,
+  "artifactId": 16249755912,
+  "artifactSha256": "db25603eb25b5857109451c38ef06e15d89c8a0a392266644960c129be17edf7",
+  "sourceFix": "e6eb9ebd41d6a54df8db2dc86603c3a8139abf5b",
+  "result": "success",
+  "packageVersion": "2.54.3-1~deb13u1",
+  "enginePackage": "2.54.3-1~deb13u1",
+  "browserVersion": "2.54.3",
+  "fixedWidth": [
+    {
+      "native": {
+        "status": "passed"
+      },
+      "id": "control",
+      "alternateFormats": {
+        "jwk": {
+          "status": "passed"
+        },
+        "raw": {
+          "status": "passed"
+        }
+      },
+      "bridge": {
+        "status": "passed"
+      }
+    },
+    {
+      "native": {
+        "status": "passed"
+      },
+      "id": "signature-s-leading-zero",
+      "alternateFormats": {
+        "jwk": {
+          "status": "passed"
+        },
+        "raw": {
+          "status": "passed"
+        }
+      },
+      "bridge": {
+        "status": "passed"
+      }
+    },
+    {
+      "native": {
+        "status": "passed"
+      },
+      "id": "public-leading-zero",
+      "alternateFormats": {
+        "jwk": {
+          "status": "passed"
+        },
+        "raw": {
+          "status": "passed"
+        }
+      },
+      "bridge": {
+        "status": "passed"
+      }
+    },
+    {
+      "native": {
+        "status": "passed"
+      },
+      "id": "signature-r-leading-zero",
+      "alternateFormats": {
+        "jwk": {
+          "status": "passed"
+        },
+        "raw": {
+          "status": "passed"
+        }
+      },
+      "bridge": {
+        "status": "passed"
+      }
+    }
+  ],
+  "samples": [
+    {
+      "index": 0,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "contextIndex": 0,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "contextIndex": 1,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "contextIndex": 1,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "contextIndex": 1,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "contextIndex": 1,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "contextIndex": 2,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "contextIndex": 2,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "contextIndex": 2,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "contextIndex": 2,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "contextIndex": 3,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "contextIndex": 3,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "contextIndex": 3,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "contextIndex": 3,
+      "status": "passed",
+      "results": [
+        {
+          "id": "ed25519",
+          "status": "passed",
+          "browserToNodeVerified": true
+        },
+        {
+          "id": "ecdsa-p256-sha256",
+          "status": "passed",
+          "browserToNodeVerified": true
+        }
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "contextIndex": 0,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    },
+    {
+      "contextIndex": 1,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    },
+    {
+      "contextIndex": 2,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    },
+    {
+      "contextIndex": 3,
+      "rows": [
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "ed25519",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": false
+        },
+        {
+          "algorithm": "p256",
+          "total": 256,
+          "passed": 256,
+          "failures": [],
+          "extractable": true
+        }
+      ]
+    }
+  ],
+  "note": "Summary and generation rows transcribed from the successful required job logs. The original archive contains the full interoperability report. The ZIP hash is the value reported by the upload action, not a separately recalculated digest."
+}

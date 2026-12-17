@@ -1,0 +1,31 @@
+node v22.23.5 npm 12.2.1 Linux 5.15.167.4-microsoft-standard-WSL2 uid=1000
+umask 022: 644 755
+umask 077: 600 700
+umask 027: 640 750
+umask 000: 664 775
+chmod 777: 777
+s022 b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732  cryptobridge-research-0.1.0.tgz
+s022 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+s077 b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732  cryptobridge-research-0.1.0.tgz
+s077 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+s027 b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732  cryptobridge-research-0.1.0.tgz
+s027 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+s000 b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732  cryptobridge-research-0.1.0.tgz
+s000 8cfcb3f2da70413dbd46130162cf83016c7aa7bf400d18c770aaf76c24e5cf37  cryptobridge-runtime-research-0.1.0.tgz
+sx 851b56f05d69673f39dc555e3edd396ecb42ec6378beea78a336c1c6ecfb1709  cryptobridge-research-0.1.0.tgz
+sx d603bd5ad23351230e1f345a07af0d469fa93b3bf89750068ce1daf75ddb6f23  cryptobridge-runtime-research-0.1.0.tgz
+cmp s077 cryptobridge-research-0.1.0.tgz equal
+cmp s077 cryptobridge-runtime-research-0.1.0.tgz equal
+cmp s027 cryptobridge-research-0.1.0.tgz equal
+cmp s027 cryptobridge-runtime-research-0.1.0.tgz equal
+cmp s000 cryptobridge-research-0.1.0.tgz equal
+cmp s000 cryptobridge-runtime-research-0.1.0.tgz equal
+out-s022/cryptobridge-research-0.1.0.tgz out-sx/cryptobridge-research-0.1.0.tgz differ: char 132, line 2
+out-s022/cryptobridge-runtime-research-0.1.0.tgz out-sx/cryptobridge-runtime-research-0.1.0.tgz differ: char 118, line 2
+negative control: npm pack direto, sem a receita
+raw s022 b5149cd08326a50e17da0a07092b04052a81ee67e125aced5ca5b59009a7d732  cryptobridge-research-0.1.0.tgz
+raw s077 33360fd905ffbe83a4cef640193baf11dad35d57a60314dc4bf07b329244ad98  cryptobridge-research-0.1.0.tgz
+raw sx 851b56f05d69673f39dc555e3edd396ecb42ec6378beea78a336c1c6ecfb1709  cryptobridge-research-0.1.0.tgz
+negative: private=false / publishConfig
+private=false exit 1 archives=0
+stage existente exit 1

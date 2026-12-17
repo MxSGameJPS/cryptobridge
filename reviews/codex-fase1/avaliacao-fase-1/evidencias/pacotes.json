@@ -1,0 +1,740 @@
+{
+ "revision": "7e8502ad4444b7d224086b079008f152e6aa6724",
+ "trackedFiles": 651,
+ "differentBlobs": [],
+ "packages": [
+  {
+   "file": "cryptobridge-research-0.1.0.tgz",
+   "sha256": "32bc09ffeb760b4e4a5a5c188733baf3a5c67f3ed9c2f82bc52971d329265856",
+   "expected": "32bc09ffeb760b4e4a5a5c188733baf3a5c67f3ed9c2f82bc52971d329265856",
+   "match": true,
+   "bytes": 207922,
+   "unpacked": 818277,
+   "count": 127,
+   "alternativeSha256": "3d21b07e444b5e222f4bc75a3975be9990f99f2c162e8289bddb5a08e85cde31",
+   "differentFiles": [],
+   "differentModes": 127,
+   "members": {
+    "package/LICENSE": [
+     420,
+     11357,
+     "e09d69d10aedb6d415b3e1637a6da8971a8b9bddf61e707522a1e0d4e87a152e"
+    ],
+    "package/NOTICE": [
+     420,
+     453,
+     "5c461e35b0b17c586d81c1d554471f1adc5bb98e6d2bd7e7ee18feab3e875ee4"
+    ],
+    "package/doc/styles.css": [
+     420,
+     1120,
+     "cd52d6ce3b9d0310a6dfec46ec10a566987465b6e472e4fd0034d70466df36c7"
+    ],
+    "package/doc/agents.html": [
+     420,
+     7009,
+     "a0287738c90c82b88f2010487a82efa5ee03eb64d2fc42823eb69578ac7bc769"
+    ],
+    "package/doc/architecture.html": [
+     420,
+     18042,
+     "ae4b3cdee694bf4e9e5938cfc9f10618cd133272cc450cc76a08bf00d21658d1"
+    ],
+    "package/doc/compatibility.html": [
+     420,
+     12475,
+     "5d07d7a33362b8e14be94f9bd401392007e009a6f934cd748e071daa013ce298"
+    ],
+    "package/doc/contributing.html": [
+     420,
+     2426,
+     "2bcf3bf787c795e185ea63968ecc79546fbcda6177727ecacc464286873b8915"
+    ],
+    "package/doc/getting-started.html": [
+     420,
+     38469,
+     "c47f16023f8ec7ca0b01958330a7244a6f3ff908ebb5006d02427ff5d7a41696"
+    ],
+    "package/doc/index.html": [
+     420,
+     18406,
+     "20c8604347ce2f4af51e3dd81fd011f52c09f4a5c5dee5a876fe1bafecbc8d49"
+    ],
+    "package/doc/mcp-setup.html": [
+     420,
+     9188,
+     "30cd16811d06447f4573986ef68b3f33b0faf000b6f8039a6020870f05fcbd12"
+    ],
+    "package/doc/phase-1-readiness.html": [
+     420,
+     35043,
+     "c0a7a732e81612865c239b1bd95cab0b5005670ed48b25a5fa398edf52266094"
+    ],
+    "package/doc/research.html": [
+     420,
+     51916,
+     "6252d82e9929cdc08b96ccb659d2b77899e4a2e48e6667aa3adc548ad600852a"
+    ],
+    "package/doc/roadmap.html": [
+     420,
+     19855,
+     "ab242925f6cc4ff0b493196b361a82a072894903b2a84aecf0f05cf4e061eced"
+    ],
+    "package/doc/runtime.html": [
+     420,
+     8700,
+     "2ce05885c89fb33886cae7789f34c24b351c301aa9496348351a367c99f227e9"
+    ],
+    "package/doc/security.html": [
+     420,
+     31358,
+     "121e8fb603bf0e3cac50ebaf74c02d09bea3bf90bfeab4e5ac1373df5463ec13"
+    ],
+    "package/packages/scanner/algorithm-evidence.js": [
+     420,
+     5012,
+     "0852e226c7016e5c10aef8249ec905b866ea6452ca7bb9f6cbf0d94d5fe55d1e"
+    ],
+    "package/packages/scanner/ast-values.js": [
+     420,
+     1691,
+     "78f81e7f422af11ae499eef877bbb21ce824c0e6b50bbb0d54820df1b074fa63"
+    ],
+    "package/packages/laboratory/benchmark.js": [
+     420,
+     5848,
+     "b138e57a6a8db5865957a9900f25df20cf9d7735ba710275e0ada177c1693330"
+    ],
+    "package/packages/inventory/bun-text-graph.js": [
+     420,
+     5258,
+     "93ad85606b5ea3da94c2e9983aef888069d9eea5e912238ad7abb544d7e16283"
+    ],
+    "package/packages/inventory/bun-text.js": [
+     420,
+     5581,
+     "49287955e238b19f55f7c22eb373ff80902c80cdebc230547e28f14bd332fa09"
+    ],
+    "package/packages/agents/cbom-export.js": [
+     420,
+     3592,
+     "225b8c8cb689f3a8db9853b5d6b8a80162b93efc91810367a6d52309a42c23a3"
+    ],
+    "package/packages/agents/cbom-response.js": [
+     420,
+     7933,
+     "c27d032117889251cac7042b7d388f6c8279977fb6404e2fb93de2448ed017b0"
+    ],
+    "package/packages/reports/cbom-xml.js": [
+     420,
+     3043,
+     "d60b1c43930b2de5f2061795a0fcff661152bbf1b95dd07a98e9cf8f61db2b6f"
+    ],
+    "package/packages/reports/cbom.js": [
+     420,
+     16546,
+     "5c4ec3595c489fc7fff7335914dca5af3f735a72487609de2edba3d06df3b8d8"
+    ],
+    "package/packages/scanner/class-arguments.js": [
+     420,
+     1603,
+     "5580b164eff23038d322824e9826657a522964a9485846e548c3e52598d65607"
+    ],
+    "package/packages/scanner/class-constructor.js": [
+     420,
+     7031,
+     "d007b84a56d9f3b298d4b85e585a99bb0573c69a9b968941abed10b7521aa176"
+    ],
+    "package/packages/scanner/class-dependency.js": [
+     420,
+     5343,
+     "644ebfbb0cd51979df053f0636a40ae487408732a42cc8c5be2e627265f76cd0"
+    ],
+    "package/packages/scanner/class-method.js": [
+     420,
+     5766,
+     "ae1c4d75ce387b1b7438c9db425f024fefe55167e9aeee9c4ecae58c67652c26"
+    ],
+    "package/packages/scanner/class-value.js": [
+     420,
+     7911,
+     "099aa2d8bbe830ad6f00c27f3ad4c3a47f5eb65334cc3bfa05054278ebc453b4"
+    ],
+    "package/packages/scanner/closed-key-guard.js": [
+     420,
+     13541,
+     "cf7a939162d53b2d8338d08d410c9088ccb8d2612db3f53c74e614c0a7ba7e39"
+    ],
+    "package/packages/scanner/closed-map.js": [
+     420,
+     38624,
+     "3cb96e03c8df4f728ec20f0c41f7554fed10d3f2e4c87d749ae6d479e4784834"
+    ],
+    "package/packages/scanner/commonjs-literal.js": [
+     420,
+     3238,
+     "ec5b04081304a84ad24a9654b109b260ec16055893a48d70fb7d0320f89d3860"
+    ],
+    "package/packages/agents/comparison.js": [
+     420,
+     3173,
+     "a650eb1f0c5a4d70d640024a3c9eb0cb89cd3f1be770946ccb34eb9c895e8424"
+    ],
+    "package/packages/core/coverage-evidence.js": [
+     420,
+     1510,
+     "8a6839b4c20509349eb8857cc17c0c92a34e4b6e4e201533250fcfb6836c2c5d"
+    ],
+    "package/packages/scanner/crypto-acquisition.js": [
+     420,
+     4671,
+     "4c6677ee9f7df8d737ebea561918cc237f3e4bfda53f6704b439bfc0cd0485cc"
+    ],
+    "package/packages/scanner/crypto-binding-escape.js": [
+     420,
+     5048,
+     "b22657b4236219600dcdb21dd08318e318e52df8e8af33c9ed3825410cf67f99"
+    ],
+    "package/packages/policy/custom.js": [
+     420,
+     5481,
+     "2cb5014616a91f6245982c0cbfa3cfac8b4a9012fa4fbdf3336498c823aeee96"
+    ],
+    "package/packages/migration/decision.js": [
+     420,
+     6602,
+     "59252fde71e48d175baa2a9df779a26384c4606288b22f1d9c791827f04573e2"
+    ],
+    "package/packages/reports/diff.js": [
+     420,
+     4942,
+     "a9f26d547471ed395a93e030df58deeb477c0e8a320ebcdb50367b0a9e3b33e6"
+    ],
+    "package/packages/migration/evidence.js": [
+     420,
+     8065,
+     "3bede8c3c4e8be0a2c629134af382e48ef607381d5959cd7689162672d818ffd"
+    ],
+    "package/packages/scanner/evidence.js": [
+     420,
+     2805,
+     "cf6e1c9f7463e255b3a00fb09fe53ae4d5ae67f4e1bb2c51156a86a7385e1b05"
+    ],
+    "package/packages/agents/executor.js": [
+     420,
+     8301,
+     "50495c10c19256518458b38971e23673b5686adc042e34daef37a32d04cc5e0f"
+    ],
+    "package/packages/agents/framing.js": [
+     420,
+     7354,
+     "6df41b8c466f81e2400320dacfc86314dbe4f44f6196fe56849c397816ee9733"
+    ],
+    "package/packages/inventory/graph.js": [
+     420,
+     5994,
+     "1558f246231ae30da005c6470dfb5852bcead26f66db0b37f0ad2def3e9ad21b"
+    ],
+    "package/index.js": [
+     420,
+     1383,
+     "b88a5646eda0c9ae498e26ee66b99052c906faa84d8403ca3210829be615dca8"
+    ],
+    "package/packages/bridge/index.js": [
+     420,
+     4076,
+     "08449b2fa2945c31eb0968eb61640f65cc8fc1fb1374dcd11d5f82bc05dbbb72"
+    ],
+    "package/packages/cli/index.js": [
+     420,
+     11114,
+     "868fef213e783fe6d434d7cec1fb25deecfcff7469e3d7b3a4df7beaaf730eae"
+    ],
+    "package/packages/inventory/index.js": [
+     420,
+     13465,
+     "1593a24bd2e8c13fb1b3335d70192f745e3fa8cd02b9468b83cbe44a88846d2c"
+    ],
+    "package/packages/laboratory/index.js": [
+     420,
+     4858,
+     "6f68fc0f42a8a49bebe222a957d6134a8d4f19a521aa74fdd151b9cf7fb2ca0d"
+    ],
+    "package/packages/migration/index.js": [
+     420,
+     1551,
+     "7f88ea134534e08b2a6dffe559be4da1e1895a6ab53fa2034bb5fd5c2ef6e6f8"
+    ],
+    "package/packages/policy/index.js": [
+     420,
+     4039,
+     "908b91636342d63b78d57e6e3d2ef5ad7363f9cd05c865f7dc7e0bc3fbc5a35e"
+    ],
+    "package/packages/providers/index.js": [
+     420,
+     3232,
+     "8e32342d34b68f53f12231d371259d4907a8410c2edb46278f04a0215311f095"
+    ],
+    "package/packages/scanner/index.js": [
+     420,
+     34,
+     "d5e2df656b3bc674e05a19146bd9dadece4bdbbb3305aea5a3a0dd3b34590cdc"
+    ],
+    "package/packages/core/jose-evidence.js": [
+     420,
+     834,
+     "7c3a07a0e8336d7369e7564a92d5317777ec4724f2b7f762b5bbc6e1d0993ff6"
+    ],
+    "package/packages/core/jwe-evidence.js": [
+     420,
+     807,
+     "662abbd6fb8b60549f233450ea5d2f6751d47aabd87425cee7e42f67b29b9037"
+    ],
+    "package/packages/scanner/lexical.js": [
+     420,
+     5249,
+     "486621757e93696e4316b21ba4a61466809f8884d7c0b17c63848a24d28be965"
+    ],
+    "package/packages/scanner/literal-attribution.js": [
+     420,
+     3260,
+     "974d5c7d56a7b77b076388d92b3dbb016b76812eda855a85377d8be86de07d0f"
+    ],
+    "package/packages/scanner/markup.js": [
+     420,
+     4313,
+     "45f9528dcbee1943a88f0af6a4e651c382b1a5c22ea4750ccb26e950e8ef01a4"
+    ],
+    "package/packages/agents/modern.js": [
+     420,
+     2528,
+     "38d6ea45bb42651cf16b43f365c360ccf5d34ff8689f5856309c7dc091891d02"
+    ],
+    "package/packages/scanner/module-binding.js": [
+     420,
+     6023,
+     "066d085f102b663277ae3feedabf91a688723a5929cdb8215611bee57f9fafbf"
+    ],
+    "package/packages/scanner/native-key-parameters.js": [
+     420,
+     2125,
+     "c4613623f9a8d958350fdd6dbce20d78f8cc166de19e639990e00d7c5b7cd8df"
+    ],
+    "package/packages/scanner/native-signature-aliases.js": [
+     420,
+     424,
+     "5feab39b9c52a3799a926bbe89154b77266aa256ffccbcc963d998b7107a9c9b"
+    ],
+    "package/packages/providers/node.js": [
+     420,
+     5475,
+     "593ffbf9c156c7ee2be64eef72864c6fa84911a562c8ff63e81e6a27700b9389"
+    ],
+    "package/packages/core/parameter-evidence.js": [
+     420,
+     3959,
+     "3ed52f7adaa030eae6c825ebecf608777518b3051af0196a9d10f84be8f51e68"
+    ],
+    "package/packages/policy/parameters.js": [
+     420,
+     2979,
+     "e12f1a0c4081c67d4eff18bacf1bd472fbe666918baf27280777cb8004711ba4"
+    ],
+    "package/packages/inventory/pnpm-v9-graph.js": [
+     420,
+     7688,
+     "5cd17fe30ae92226b14a152003b84fa0d544c337f05d6b4436eb3c444407bb4b"
+    ],
+    "package/packages/inventory/pnpm-v9.js": [
+     420,
+     2669,
+     "8e7cee1773d0455c909564f4ee517bdd153931c1b7054a7efa53009027b32b6b"
+    ],
+    "package/packages/agents/policy-check.js": [
+     420,
+     4907,
+     "2e42d709ad294188229ea720f45a4a5595b9451e3e99ec5a1640dcb70fc732dc"
+    ],
+    "package/packages/agents/projects.js": [
+     420,
+     3558,
+     "ab62fe1e3d387d44cd39cd3b847bbde659e2d6c679bdcd5b5ad2f01fb2d461a0"
+    ],
+    "package/packages/agents/protocol.js": [
+     420,
+     10199,
+     "1bb414ef87e62ff98227525ee795532159cac7ae9655243f2aa048e89c8cd2d9"
+    ],
+    "package/packages/scanner/provider-hierarchy.js": [
+     420,
+     1849,
+     "2c7594415d1a6d367747ed16cf60236ad6c71978280c0218b2abe1a664acf25e"
+    ],
+    "package/packages/scanner/provider-references.js": [
+     420,
+     1550,
+     "bac499a24e872fc1a35d3e69d5cb988dd10d66f4ee09146111cfcb13115cb4b1"
+    ],
+    "package/packages/scanner/public-key-metadata.js": [
+     420,
+     1694,
+     "fdeaa712f43e543b2e54ffd332c8bf421a1436df52c4e97a3c3a25f441ef18c1"
+    ],
+    "package/packages/core/read-source.js": [
+     420,
+     3734,
+     "7df117a05e5afc7912dc1ff5f2c75df87d7ff109cbddf75538eeadfe05dab18a"
+    ],
+    "package/packages/agents/registration.js": [
+     420,
+     857,
+     "e1e354e7447970f8b34aa54b7576be53c5728261703325c2faf14d8ba7298de7"
+    ],
+    "package/packages/agents/report-response.js": [
+     420,
+     7634,
+     "9e61dba79ae4a043cf2352b7aa764aeecc3d81e82a5243c4ffda82b785a99643"
+    ],
+    "package/packages/migration/review.js": [
+     420,
+     6008,
+     "0b23f7992c344ce4733a700ca35360fca5c3448d4ec6d9ded441e31fbfc5d2e8"
+    ],
+    "package/packages/scanner/rules.js": [
+     420,
+     2552,
+     "09b39148aebbd4c1eb4041fb70be112b2266612f78deaae7e87e7c59f00ce4e9"
+    ],
+    "package/packages/agents/scan-summary.js": [
+     420,
+     6591,
+     "c81dac1a3d30782d07561b57d25d8cca4877781569fe6a7663c60cfb171f0ed8"
+    ],
+    "package/packages/agents/scan-worker.js": [
+     420,
+     723,
+     "3e357fddda0322cf6c48bdd1c9cc33e8572e8e5bdec8110b49094f45c1930a2c"
+    ],
+    "package/packages/scanner/scan.js": [
+     420,
+     11789,
+     "b506886f00555260de4124c345c803017860592ee5333e5aa170e7370bb8e2d3"
+    ],
+    "package/packages/core/scanner-build.js": [
+     420,
+     1223,
+     "7cd705f848c7a340902c6ef8f48069aa4c07eaa27e1a87c15d93ad66e8fcfa39"
+    ],
+    "package/packages/scanner/semantic.js": [
+     420,
+     87552,
+     "1db9f9f9e42549eb68725964de98e80e3630bd6e4d321cf41e44260b772d37ba"
+    ],
+    "package/packages/migration/snapshot.js": [
+     420,
+     2900,
+     "6f12f144a2da7e9cff0f6252fc0e00d582c264735293d9fa2e06bd416f4f197f"
+    ],
+    "package/packages/scanner/source-resolver.js": [
+     420,
+     10104,
+     "42dc19bb9eba545562528dd1655ba5014e1ab1698b2263c61c09f3eee6c7e94f"
+    ],
+    "package/packages/agents/stdio.js": [
+     420,
+     2386,
+     "e2bae40425763c92e6fbc03425b61ed1708def65924fe4c2a5bbaf881d9443fe"
+    ],
+    "package/packages/migration/summary.js": [
+     420,
+     3844,
+     "349859562d5c8424ffa6c759a95598a0689105fd2cc3a52b8bb0a1cfcaccc1c7"
+    ],
+    "package/packages/scanner/webcrypto-flow.js": [
+     420,
+     7154,
+     "6c3abbabc090893bb40ee38597b32fe5c02c7f3a52d760912326ba81b5e39968"
+    ],
+    "package/packages/scanner/webcrypto-receiver.js": [
+     420,
+     3694,
+     "b16d30ea88f8b3befc40ea343381359f55ea2adc4ed3510f95423197fdc8ea5f"
+    ],
+    "package/packages/bridge/webcrypto.js": [
+     420,
+     8016,
+     "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479"
+    ],
+    "package/packages/agents/worker.js": [
+     420,
+     1093,
+     "b7bd05413717460bbf1d75d67a2aac0eb1ec99a2995c36d6a44c371861d5b7be"
+    ],
+    "package/packages/agents/workspace.js": [
+     420,
+     3624,
+     "25efdab7d41f96879b06ebb50aba907dbce1e03d24bf912ec845f895fd09bc8a"
+    ],
+    "package/packages/inventory/workspaces.js": [
+     420,
+     1393,
+     "70442b44f9ab1106c52e928ccb2b1371871f78bea8a7fd8972d4dbc8c9bc3472"
+    ],
+    "package/packages/reports/xml-text.js": [
+     420,
+     164,
+     "66a9b4c0d9cc95d878512ebd4b91409082ae50e39332d36a264b2b9c04aaaba9"
+    ],
+    "package/packages/inventory/yarn-classic-graph.js": [
+     420,
+     4004,
+     "8b632e4f99196b012e491afe8377022126efde324b674199260c371d954a518d"
+    ],
+    "package/packages/inventory/yarn-classic.js": [
+     420,
+     4710,
+     "fab40e66ede89c297512f352bec542a903c98c5990578599ea7279abae825cb5"
+    ],
+    "package/packages/inventory/yarn-modern-graph.js": [
+     420,
+     1067,
+     "ce6256d03bdf44aa474f3734fa9a742b0d0ffe38003282d874bf6cb725408cd0"
+    ],
+    "package/packages/inventory/yarn-modern.js": [
+     420,
+     5606,
+     "f95c2dca12df1727cafe78ea3da893f3699e288c96adf2a845c80e271192a1bd"
+    ],
+    "package/policies/example.json": [
+     420,
+     95,
+     "f9f7f164f156d2a84b6198d150b883a3594972c162072238873a0f5ace48b3d0"
+    ],
+    "package/package.json": [
+     420,
+     1057,
+     "2926056cd78b47d64b7c70f421f8e7a31473c4b354651f69d84c5f1619180579"
+    ],
+    "package/policies/parameter-example.json": [
+     420,
+     433,
+     "f90b8edf549d2be409d227765771f5863d81d96eaf167f5ee259ffac40564197"
+    ],
+    "package/README.md": [
+     420,
+     10637,
+     "f1859e8e403ffe11900de122a112a328062e5bc26bec6530779556d4dad3a12f"
+    ],
+    "package/SECURITY.md": [
+     420,
+     569,
+     "3a71a8f8676196fa583c4d2e043972ace6377204d4952c9afc822e044b48109e"
+    ],
+    "package/packages/laboratory/benchmark.d.ts": [
+     420,
+     1397,
+     "9899cfa0b4ec62d06bd3bb1fba95395d3903e094bad0e3ea974d7d1546f0aee7"
+    ],
+    "package/packages/reports/cbom-xml.d.ts": [
+     420,
+     218,
+     "044a787cb75f59d1f466ea6b5130bf9277c79358493b87e949461371f015f32c"
+    ],
+    "package/packages/reports/cbom.d.ts": [
+     420,
+     1157,
+     "2216fd297e12a8e06d678081516e71fcc37b7eb66f1069940e618195d7dff77b"
+    ],
+    "package/packages/policy/custom.d.ts": [
+     420,
+     340,
+     "ccddb267621c8733a5dee72a7f0fcea71e96a55067fd605d9304434105bbb09d"
+    ],
+    "package/packages/migration/decision.d.ts": [
+     420,
+     2016,
+     "062314444d772003ce9a2f3a5cd45607385ba05bc1d9a5564adad79ef95995b6"
+    ],
+    "package/packages/reports/diff.d.ts": [
+     420,
+     1123,
+     "3123416c3386c3cba0f0ab752094520d0cb6716830f96d35ee7e2079f685cf7a"
+    ],
+    "package/packages/migration/evidence.d.ts": [
+     420,
+     2269,
+     "4551b7ab1ab2bcdafaa42cdf4e0403f46e8fc0784e0437983113a29ada1be3bd"
+    ],
+    "package/packages/agents/executor.d.ts": [
+     420,
+     3682,
+     "9ce617634e21f35e5c2844ab2a375e8a0fd4db554c3f4d9733d5ff3395b40cde"
+    ],
+    "package/packages/inventory/graph.d.ts": [
+     420,
+     748,
+     "67d4192ed09b87cb29b6d4edfd0f928950b1df2354576663a6c313df0dd59e5c"
+    ],
+    "package/index.d.ts": [
+     420,
+     2321,
+     "543d2d4ff165358f9768c4bbf08dce2728c56d786d9d4168c628b6c76c349473"
+    ],
+    "package/packages/bridge/index.d.ts": [
+     420,
+     2904,
+     "70d1de6c7db16b90fb8246dd647723ec0d9de397750b2c9e183833d0ebf86a68"
+    ],
+    "package/packages/inventory/index.d.ts": [
+     420,
+     1741,
+     "aeba231a69d5f4691102cd8d3734a2d9d829435fa8ae744e12887ccd0772e3e2"
+    ],
+    "package/packages/laboratory/index.d.ts": [
+     420,
+     944,
+     "025a63d5a1b783641ce924bbd29b31c448bb5f1ae3a4abc90037af309dec8f72"
+    ],
+    "package/packages/migration/index.d.ts": [
+     420,
+     206,
+     "ebff9e1097f3ae9514e800433c4001befb2c200ff49907c4a1cf6ba1b85b87cc"
+    ],
+    "package/packages/policy/index.d.ts": [
+     420,
+     1953,
+     "6e3d8d32ab7b837c5435f831732c6b79ffc7b65cbf92f5da49ec7be233096ab9"
+    ],
+    "package/packages/providers/index.d.ts": [
+     420,
+     762,
+     "319043a4d346480963fc73e9d113618f6b12e83f04dbbfec2173427b652c49f0"
+    ],
+    "package/packages/scanner/index.d.ts": [
+     420,
+     2777,
+     "d6a8999aa42ed08afa24a1aed7b128c1189199ad095e50d75fd84adebda56b48"
+    ],
+    "package/packages/providers/node.d.ts": [
+     420,
+     347,
+     "afa479dfa6af2dcf2e2ededa593e91eae3d6a5b18ab86369e83dbe04c7b0a19c"
+    ],
+    "package/packages/migration/review.d.ts": [
+     420,
+     285,
+     "3084fbf047667227119c6d00cfcc456b15053ba1ce488d334c10eddeebd372f0"
+    ],
+    "package/packages/migration/snapshot.d.ts": [
+     420,
+     697,
+     "b602b37fe3d100f59aa67005ea57d8868a1cadd0098ef95324d04515eb290ebc"
+    ],
+    "package/packages/migration/summary.d.ts": [
+     420,
+     2084,
+     "9ac2c746e1462020779c1dc4cfba0fa665baffc0d9e0e0190b7ea327cd2649ea"
+    ],
+    "package/packages/reports/types.d.ts": [
+     420,
+     1873,
+     "0adfc0781610f03a2a43a3fa1c45e28bea7a074ed81b85e8aa627371fd7fdc8d"
+    ],
+    "package/packages/bridge/webcrypto.d.ts": [
+     420,
+     1680,
+     "1211193594388cba5456e7dc089d10456adc24d708fe26819a646fa86eaaed4b"
+    ],
+    "package/packages/agents/workspace.d.ts": [
+     420,
+     374,
+     "46be48c3ccce586e475316f001800b2ec82c4b3654cffc748ee634ff92dacbcb"
+    ]
+   }
+  },
+  {
+   "file": "cryptobridge-runtime-research-0.1.0.tgz",
+   "sha256": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+   "expected": "7cdce7e64833bee0e3786b3875f205f1ba3a2f70e6d8f2960cd529befedff0ef",
+   "match": true,
+   "bytes": 13305,
+   "unpacked": 39959,
+   "count": 14,
+   "alternativeSha256": "be2cf8ccd6f27e599c616ca4963e8e44d043852597885ac77b7e19f1ed30314a",
+   "differentFiles": [],
+   "differentModes": 14,
+   "members": {
+    "package/LICENSE": [
+     420,
+     11357,
+     "e09d69d10aedb6d415b3e1637a6da8971a8b9bddf61e707522a1e0d4e87a152e"
+    ],
+    "package/NOTICE": [
+     420,
+     453,
+     "5c461e35b0b17c586d81c1d554471f1adc5bb98e6d2bd7e7ee18feab3e875ee4"
+    ],
+    "package/doc/styles.css": [
+     420,
+     1120,
+     "cd52d6ce3b9d0310a6dfec46ec10a566987465b6e472e4fd0034d70466df36c7"
+    ],
+    "package/doc/runtime.html": [
+     420,
+     8383,
+     "d1d14c089352b4f38117f846979791a81931ef44e054cda64e853dd3e5a688f2"
+    ],
+    "package/index.js": [
+     420,
+     182,
+     "c2bc1ff8c7c8500e32d6ee33c2aa478bbd10d564b2e4f831c2793b8ba73b778b"
+    ],
+    "package/packages/bridge/index.js": [
+     420,
+     4076,
+     "08449b2fa2945c31eb0968eb61640f65cc8fc1fb1374dcd11d5f82bc05dbbb72"
+    ],
+    "package/packages/providers/index.js": [
+     420,
+     3232,
+     "8e32342d34b68f53f12231d371259d4907a8410c2edb46278f04a0215311f095"
+    ],
+    "package/packages/providers/node.js": [
+     420,
+     5475,
+     "593ffbf9c156c7ee2be64eef72864c6fa84911a562c8ff63e81e6a27700b9389"
+    ],
+    "package/package.json": [
+     420,
+     834,
+     "a1a1d378d7b6677ac7ee826306f780b39ad26a42997afb4ec7c59bef0f72c1a3"
+    ],
+    "package/SECURITY.md": [
+     420,
+     569,
+     "3a71a8f8676196fa583c4d2e043972ace6377204d4952c9afc822e044b48109e"
+    ],
+    "package/index.d.ts": [
+     420,
+     265,
+     "1a722abaed834ea152b55029de9e488070669810159230a58a48b32cc6a780b3"
+    ],
+    "package/packages/bridge/index.d.ts": [
+     420,
+     2904,
+     "70d1de6c7db16b90fb8246dd647723ec0d9de397750b2c9e183833d0ebf86a68"
+    ],
+    "package/packages/providers/index.d.ts": [
+     420,
+     762,
+     "319043a4d346480963fc73e9d113618f6b12e83f04dbbfec2173427b652c49f0"
+    ],
+    "package/packages/providers/node.d.ts": [
+     420,
+     347,
+     "afa479dfa6af2dcf2e2ededa593e91eae3d6a5b18ab86369e83dbe04c7b0a19c"
+    ]
+   }
+  }
+ ]
+}

@@ -1,107 +1,119 @@
 # CryptoBridge
 
-**Cryptographic agility and migration research framework for JavaScript and Node.js.**
+**Cryptographic agility for JavaScript, TypeScript and Node.js.**
 
-![Status](https://img.shields.io/badge/status-research%20preview-orange)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
-![Node.js](https://img.shields.io/badge/Node.js-22%2B-green)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![JavaScript ESM](https://img.shields.io/badge/JavaScript-ESM-F7DF1E?logo=javascript&logoColor=black)
+![TypeScript declarations](https://img.shields.io/badge/TypeScript-declarations-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%2024-339933?logo=nodedotjs&logoColor=white)
+![Web Crypto](https://img.shields.io/badge/Web%20Crypto-tested-245D9C)
+![CBOM](https://img.shields.io/badge/CBOM-CycloneDX%201.6-245D9C)
+![MCP](https://img.shields.io/badge/MCP-local-555555)
+[![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
+[![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
+![Published version](https://img.shields.io/badge/Published-0.1.0%20Research%20Preview-9A5800)
+![Toolkit candidate](https://img.shields.io/badge/Toolkit-0.1.1%20private%20candidate-555555)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/projects/18199)
 
-[Documentation](doc/index.html) · [Architecture](doc/architecture.html) · [Research](doc/research.html) · [Roadmap](doc/roadmap.html) · [Security](doc/security.html)
+CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
-## Motivation
+Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-Cryptographic standards evolve. Software must be capable of responding to changes in algorithms, protocols and security requirements without unnecessary architectural disruption.
+The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has known availability issues; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
 
-CryptoBridge is a research and engineering initiative to make cryptographic discovery, policy evaluation and migration planning more accessible, transparent and reproducible.
+**Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
 
-Its purpose is not to invent cryptographic primitives or claim that any particular standard has been broken. It explores how applications can prepare for cryptographic change using established standards and independently reviewed implementations.
+**Review governance:** Saulo Pavanello is currently the sole human maintainer. Maintainer review, automated tests and AI-assisted evaluations are not independent human approval. See [current review limitations](doc/contributing.html#single-maintainer-review).
 
-## Current capabilities
+## Install from npm
 
-| Module | Research preview |
-| --- | --- |
-| Scanner | Lexical indicators, selected ESM, CommonJS (including inline require), literal awaited imports, bounded receiver aliases and Web Crypto calls, and explicit local constant imports, bounded helpers, wrappers, configuration reads and limited string-assignment flow including simple if/else joins and direct local configuration field writes through bounded const alias groups and simple conditional joins across validated aliases and explicit possible-algorithm evidence with bounded string composition and helper propagation; selected Node cipher, KDF, signature, key-agreement and KEM calls with distinct legacy cipher families; JWT signing defaults, explicit unsigned configuration and selected jose signing/import/verification calls |
-| Inventory | 38 named package indicators, root/workspace declarations, supported npm lockfile links and shortest dependency traces; unsupported lockfiles reported |
-| Policy | Versioned review classifications and explicit custom policies |
-| Migration | Evidence-based review worklists; approval required |
-| Providers | Runtime enumeration and experimental native cryptographic suites |
-| Bridge | Explicit suite allowlist and separate signature/KEM operations |
-| Laboratory | Local round trips, per-operation timing statistics and RFC 8032 tests |
-| CLI | JSON reports, policy checks, report comparison and partial CycloneDX CBOM export in JSON and XML |
-
-## Getting started
-
-Requires Node.js 22 or newer. From the repository root:
+Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
 
 ```bash
+npm install --save-exact --ignore-scripts cryptobridge-research@0.1.0
+# Or, for native signature and KEM operations only:
+npm install --save-exact --ignore-scripts cryptobridge-runtime-research@0.1.0
+```
+
+The Toolkit provides the installed CLI: `npx --no-install cryptobridge capabilities`. See the [public release evidence](doc/contributing.html#public-release) for exact archive digests, test scope and limitations. Both tags resolve to 0.1.0 at the recorded checkpoint. This is not production assurance.
+
+## Quick start from source
+
+Clone the repository and select a reviewed revision. Use an isolated snapshot for untrusted source.
+
+```bash
+git clone https://github.com/MxSGameJPS/CryptoBridge.git
+cd CryptoBridge
 npm ci --ignore-scripts
 npm test
 npm run scan -- scan .
+npm run scan -- check . --policy policies/example.json --strict
 npm run scan -- plan .
 npm run scan -- capabilities
-npm run scan -- lab 5
-node packages/cli/index.js benchmark 100 20 3 1024 > benchmark.json
-npm run scan -- check . --policy policies/example.json --strict
 ```
 
-Replace the scan, plan or check target with your project directory. Use an explicit policy for check; example.json is illustrative, not a universal security policy. Reports are advisory and read-only. Findings are not confirmed vulnerabilities, and an empty report is not proof of security.
+Node.js 22 and 24 are tested. Native post-quantum capabilities depend on the Node build. The example policy is illustrative: exit 1 indicates a definite block, 2 inconclusive evidence and 3 an execution or configuration error. Exit 0 is not proof of security.
 
-For the benchmark, use Node.js 24 with post-quantum support. Its raw samples and process metrics follow the [benchmark protocol](doc/research.html); the CI smoke workload is not a performance baseline.
+For private package previews, follow the [installation guide](doc/getting-started.html) and [reproduction procedure](doc/contributing.html).
 
-## CBOM evidence
+## Architecture
 
-CycloneDX 1.6 exports distinguish known algorithm parameters, purposes and verification allowlists. Source locations are private by default (`--include-locations` opts in), and optional `--document-metadata` adds a UUID and export timestamp. Unknown operations are summarized separately. The default export remains deterministic; family-only references from earlier previews have changed.
+| Module | Responsibility |
+| --- | --- |
+| Core and Discovery | Bounded source and dependency inventory with explicit uncertainty |
+| Guardian | Versioned policies and conservative evaluation |
+| CBOM | CycloneDX 1.6 JSON/XML inventory |
+| Bridge and Runtime | Native signature and KEM operations through explicit provider contracts |
+| Migration | Evidence-bound review worklists without execution authority |
+| Laboratory | Reference tests and repeatable benchmarks |
+| Local MCP | Optional read-only tools with operator-controlled workspace grants |
 
-## Contextual policy
+The independent Node Runtime has zero external npm dependencies. The Toolkit uses the pinned TypeScript parser.
 
-Base policy 0.6.0 blocks MD5 and SHA-1 in recognized signature and verification contexts, and unsigned JOSE configuration. Generic hashes remain reviewable. Advisory family risk is separate from action. JSON policies can declare custom families explicitly and set contextual rules; an explicit family status replaces its inherited contextual rules, then custom rules take precedence. Policy extensions do not add scanner recognition.
+## Documentation
 
-## Experimental provider
+| Guide | Contents |
+| --- | --- |
+| [Documentation home](doc/index.html) | Overview and navigation |
+| [Getting started](doc/getting-started.html) | CLI, examples and reports |
+| [Architecture](doc/architecture.html) | Components and data flow |
+| [Compatibility](doc/compatibility.html) | Tested platforms and scope |
+| [Runtime](doc/runtime.html) | Independent native provider |
+| [Agent integration](doc/agents.html) | Local MCP tools and boundaries |
+| [MCP setup](doc/mcp-setup.html) | Operator-reviewed installation |
+| [Security](doc/security.html) | Threat model and disclosure |
+| [Research](doc/research.html) | Standards and evidence |
+| [External evaluations](doc/external-evaluations.html) | AI review chronology and human review preparation |
+| [OpenSSF analysis](doc/openssf-compliance.html) | Static and dynamic analysis, triage and limitations |
+| [Phase 1 readiness](doc/phase-1-readiness.html) | Acceptance evidence and limitations |
+| [Roadmap](doc/roadmap.html) | Development and release gates |
+| [Contributing](doc/contributing.html) | Reproducibility and contribution practices |
 
-ECDSA defaults to DER. Explicit `ieee-p1363` encoding is supported, with opt-in `lowS: true` for canonical signatures in that encoding. Bridge validates custom provider contracts and basic outputs without certifying provider trust. Native keys are exportable; key lifecycle and protocol authentication remain caller responsibilities.
+All HTML guides provide English, Brazilian Portuguese and Spanish controls. English is canonical; automatic local translation depends on browser support and is not a reviewed edition. See the [language support notes](doc/contributing.html#documentation-languages).
 
+## Evidence and limitations
 
-The native provider exposes Ed25519, ECDSA P-256/SHA-256, ML-DSA-65 and ML-KEM-768. The post-quantum suites require a Node.js build that supports the corresponding operations; use Node.js 24.7 or newer within the Node 24 series for both. There is no automatic fallback. The laboratory performs local round trips. Separate tests use two RFC 8032 Ed25519 vectors and cross-API checks with Node Web Crypto; CI additionally checks pinned NIST ACVP key-generation samples across all six ML-DSA and ML-KEM parameter sets, comparing public keys on both backends, expanded private keys on Noble and native seed round trips. These additional parameter sets are laboratory-only. A separate harness checks interoperability in both directions. The operation harness tests pure external ML-DSA-65 verification and ML-KEM-768 decapsulation on both backends, with deterministic encapsulation on Noble only. The reference harness requires Node.js 24.15 or newer in the Node 24 series, subject to build support. Consult the individual workflow results; this is not ACVP certification. No application protocol, key storage or migration of existing keys is implemented.
+Claude Opus 5.5 and OpenAI Codex issued favorable technical opinions on their respective assessed revisions within the JavaScript Research Preview scope. These external AI assessments are not a professional audit. The [evaluation chronology](doc/external-evaluations.html) records 59 historical findings and their progression. The residual documentation and packaging corrections passed [CI #1625](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49190003555), including identical archive digests across five platform builds. The editorial revision passed [CI #1633](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49194055219), 17/17 jobs. The consolidation passed [main CI #1636](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49198625768), 17/17 jobs; see the [consolidation checkpoint](doc/external-evaluations.html#consolidation).
 
-## Vision
+Static analysis can omit operations or require manual investigation. External CBOM conversion is not established as lossless. Migration does not authorize or execute replacements.
 
-The proposed framework comprises Discovery (inventory and evidence), Guardian (versioned security policies), Bridge (reviewed provider abstraction and supervised transitions), and Laboratory (interoperability, test vectors and reproducible benchmarks).
+The [phase-1-dispositions.json](https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json), [third review](https://github.com/MxSGameJPS/CryptoBridge/blob/5a625ccd1341a11fe2834c8159f975869f606c62/reviews/claude-opus-fase1-r3.md), [historical README](https://github.com/MxSGameJPS/CryptoBridge/blob/f7b8938ac871d73217bc0e67dfe0c9da0bc4325a/README.md) and [pre-editorial README](https://github.com/MxSGameJPS/CryptoBridge/blob/9f0231c0fe0e75979de4b908fdab60aa3c53a0a7/README.md) preserve the development record. See [individual dispositions](doc/research.html#phase-1-dispositions) for the historical reconciliation.
 
-Broader semantic analysis, broader dependency resolution, external CBOM interoperability, additional cryptographic adapters, broader known-answer tests, additional provider integrations and independent review remain future milestones. See the [roadmap](doc/roadmap.html).
+## Governance
 
-## Discovery scope
+[Phase 1 formally closed](https://github.com/MxSGameJPS/CryptoBridge/pull/4#issuecomment-7686185495) after [main CI #1646](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49202302312), 17/17 checks, satisfying the maintainer's conditional acceptance of L01–L07. Initial npm publication and public consumer checks are complete; the trilingual launch page and coordinated outreach follow. See the [release checklist](doc/contributing.html#release-preparation). This is not publication authorization. Phase 2 requires separate explicit authorization from Saulo Pavanello. Before every npm publication, explicitly request Saulo Pavanello's approval for the exact package names, versions, tags, revision, verified CI results, residual limitations and archive digests. Both source manifests remain private; future releases require renewed approval. See the [publication approval rule](doc/roadmap.html#npm-publication-approval).
 
-Source reads verify canonical scope, directory identity and file metadata before and after bounded reads. CLI errors omit raw exception messages and absolute input paths. This mitigates filesystem races but is not a sandbox; use stable isolated snapshots for untrusted projects. Focused filesystem tests are configured on Windows and macOS in addition to Linux.
+Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [SECURITY.md](SECURITY.md) for responsible disclosure.
 
-JavaScript and TypeScript source extensions include `.mts` and `.cts`. Nested source directories named `dist` or `coverage` are scanned; exclusions are listed by relative path. Markup and configuration formats have lexical-only coverage, and unreviewed source formats make `check` inconclusive. Use `--exclude relative/path` or `--no-include-tests` for a deliberate, reported scope reduction. Lexical occurrences are counted and classified by context and file role; they do not prove cryptographic execution.
+## Português brasileiro
 
-Discovery also uses a cooperative, configurable time budget (`--max-duration-ms`, default 30000). Run `node scripts/discovery-resources.js` from a checkout for fresh-process resource measurements and deterministic cache/evidence assertions. External process isolation is still necessary for hard memory and time limits.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. A versão 0.1.0 está publicada no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
 
-## Adversarial validation
+---
 
-CI includes seeded semantic regressions, scanner boundary tests and pinned Wycheproof Ed25519 and P-256/SHA-256 DER verification vectors. CycloneDX schema inputs are pinned by revision and SHA-256; Ajv and its transitive dependencies are isolated in `reference/schema` with a committed lockfile. Independent CycloneDX CLI and XML readback checks remain required. These are research tests, not certification.
+**Saulo Pavanello** — Founder and maintainer | Idealizador e mantenedor
 
-The original Claude Discovery and CLI/Bridge probes can be revalidated with `node scripts/revalidate-claude.js ./review-output`; CI records their results, including explicitly adapted strict mode and provider rejection handling. Selected crypto-js/node-forge calls and standalone embedded scripts are supported with incomplete framework coverage.
+Software engineering student · Cryptographic agility research and development
 
-## Community and responsible research
+[GitHub](https://github.com/MxSGameJPS)
 
-Researchers, developers and security professionals are invited to examine the design, identify limitations and suggest improvements. See [contribution guidance](doc/contributing.html) and [responsible disclosure](doc/security.html). Contributions must comply with Apache-2.0 and preserve third-party notices. Contributors should disclose relevant AI assistance and confirm their authority to submit changes.
-
-## Project status
-
-**Experimental research preview. Not independently audited or production ready.** Automated tests run on GitHub Actions for Node.js 22 and 24. Consult the workflow results for the revision under review. The npm package is not published. The main-branch pipeline builds and smoke-tests a preview archive, then retain it as a GitHub Actions artifact only after all required jobs pass. The project is licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE) for attribution. npm publication remains disabled by private package manifests. The first JavaScript release is planned after Phase 1 acceptance and explicit maintainer authorization, before Phase 2 starts with Python. Licensing is not a security certification.
-
-## Português
-
-O CryptoBridge é uma iniciativa de pesquisa e engenharia voltada à agilidade criptográfica. Seu objetivo é facilitar a identificação de tecnologias criptográficas, a avaliação de políticas e o planejamento de transições seguras, sem substituir automaticamente algoritmos ou chaves.
-
-A versão atual é experimental. A proposta de longo prazo inclui descoberta semântica, inventário padronizado, abstração de provedores e validação de interoperabilidade. Toda a documentação técnica oficial está organizada em [HTML na pasta /doc](doc/index.html).
-
-## Founder and maintainer / Idealizador e mantenedor
-
-**Saulo Pavanello**  
-**Software Engineering student / Estudante de Engenharia de Software**  
-[GitHub — MxSGameJPS](https://github.com/MxSGameJPS)
-
-*Build software prepared for cryptographic change.*
+Public portal launch evidence: [Contributing](doc/contributing.html#public-portal-launch-evidence).

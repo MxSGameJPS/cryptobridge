@@ -1,0 +1,307 @@
+{
+  "kind": "maintainer-reported-hosted-validation-with-complementary-replay",
+  "dateUtc": "2026-12-15",
+  "dateLocalBrazil": "2026-12-14",
+  "expectedSourceRevision": "48059bfbc4bd3e9a281bc89a3b7e217d95f6036a",
+  "sourceRevisionIndependentlyVerified": false,
+  "deploymentId": "dpl_FyU5G1hk8jQstq44FUqyTigap9Qg",
+  "environment": "private-unpromoted-production-target",
+  "ci": {
+    "general": {
+      "run": 49444209798,
+      "number": 1712,
+      "jobsPassed": 17,
+      "conclusion": "success"
+    },
+    "website": {
+      "run": 49444209808,
+      "number": 57,
+      "conclusion": "success",
+      "engines": [
+        "Chromium",
+        "Firefox",
+        "WebKit"
+      ]
+    }
+  },
+  "hostBuild": {
+    "fileCount": 60,
+    "totalBytes": 1802292,
+    "exportBudgetBytes": 2097152,
+    "canonicalDocs": 13,
+    "searchableSections": 221,
+    "nodeMajor": "24.x",
+    "next": "16.5.1",
+    "npmReportedVulnerabilities": 0,
+    "telemetryOptOutPreloadObserved": true,
+    "worker": {
+      "bytes": 13875,
+      "sha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78"
+    },
+    "shareImage": {
+      "bytes": 24492,
+      "width": 1200,
+      "height": 630,
+      "sha256": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698"
+    }
+  },
+  "http": {
+    "observedAt": "2026-12-15T02:19:05.820Z",
+    "browserReportedUserAgentFamily": "Mobile Safari 18.5 / iPhone OS 18.5 (reported UA only)",
+    "authenticated": {
+      "passed": 23,
+      "failed": 0,
+      "results": [
+        {
+          "path": "/",
+          "check": "landing-metadata-csp",
+          "status": "PASS",
+          "bytes": 66206,
+          "inlineHashes": 21
+        },
+        {
+          "path": "/pt-br/",
+          "check": "landing-metadata-csp",
+          "status": "PASS",
+          "bytes": 67028,
+          "inlineHashes": 18
+        },
+        {
+          "path": "/es/",
+          "check": "landing-metadata-csp",
+          "status": "PASS",
+          "bytes": 67242,
+          "inlineHashes": 18
+        },
+        {
+          "path": "/docs/index.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 23568
+        },
+        {
+          "path": "/docs/getting-started.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 46076
+        },
+        {
+          "path": "/docs/architecture.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 22398
+        },
+        {
+          "path": "/docs/compatibility.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 17445
+        },
+        {
+          "path": "/docs/runtime.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 13125
+        },
+        {
+          "path": "/docs/agents.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 10998
+        },
+        {
+          "path": "/docs/mcp-setup.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 13103
+        },
+        {
+          "path": "/docs/security.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 44822
+        },
+        {
+          "path": "/docs/research.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 67235
+        },
+        {
+          "path": "/docs/external-evaluations.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 44465
+        },
+        {
+          "path": "/docs/phase-1-readiness.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 40175
+        },
+        {
+          "path": "/docs/roadmap.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 24865
+        },
+        {
+          "path": "/docs/contributing.html?lang=pt",
+          "check": "documentation",
+          "status": "PASS",
+          "bytes": 19997
+        },
+        {
+          "path": "/playground/worker.mjs",
+          "check": "worker-integrity-csp",
+          "status": "PASS",
+          "bytes": 13875
+        },
+        {
+          "path": "/share-card.png",
+          "check": "share-image-integrity",
+          "status": "PASS",
+          "bytes": 24492
+        },
+        {
+          "path": "/robots.txt",
+          "check": "crawler-policy",
+          "status": "PASS",
+          "bytes": 26
+        },
+        {
+          "path": "/__cb-preview-check-48059bfbc4bd?probe=cb-preview-check-48059bfbc4bd",
+          "check": "script-free-error-page",
+          "status": "PASS",
+          "httpStatus": 404,
+          "bytes": 1825
+        },
+        {
+          "path": "/docs/__cb-preview-check-48059bfbc4bd.html?probe=cb-preview-check-48059bfbc4bd",
+          "check": "script-free-error-page",
+          "status": "PASS",
+          "httpStatus": 404,
+          "bytes": 1825
+        },
+        {
+          "path": "/sitemap.xml",
+          "check": "script-free-error-page",
+          "status": "PASS",
+          "httpStatus": 404,
+          "bytes": 1825
+        },
+        {
+          "path": "/error-page.css",
+          "check": "error-stylesheet",
+          "status": "PASS",
+          "bytes": 1014
+        }
+      ]
+    },
+    "anonymous": {
+      "method": "curl.exe without credentials, redirect not followed",
+      "observedAtUtc": "2026-12-15T02:20:59Z",
+      "initialBrowserChecksUnverified": 4,
+      "passed": 4,
+      "failed": 0,
+      "results": [
+        {
+          "path": "/",
+          "httpStatus": 302,
+          "redirectOrigin": "https://vercel.com",
+          "redirectPath": "/sso-api",
+          "status": "PASS"
+        },
+        {
+          "path": "/docs/index.html",
+          "httpStatus": 302,
+          "redirectOrigin": "https://vercel.com",
+          "redirectPath": "/sso-api",
+          "status": "PASS"
+        },
+        {
+          "path": "/playground/worker.mjs",
+          "httpStatus": 302,
+          "redirectOrigin": "https://vercel.com",
+          "redirectPath": "/sso-api",
+          "status": "PASS"
+        },
+        {
+          "path": "/share-card.png",
+          "httpStatus": 302,
+          "redirectOrigin": "https://vercel.com",
+          "redirectPath": "/sso-api",
+          "status": "PASS"
+        }
+      ]
+    },
+    "combined": {
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "unverified": 0
+    }
+  },
+  "playground": {
+    "source": "maintainer screenshots; public signature and SPKI values manually transcribed",
+    "protocolRevision": "7596eea4f2f83af42084a85f7930a5cb53f031b9",
+    "fixture": "CryptoBridge synthetic signature fixture",
+    "provider": "web-crypto",
+    "results": [
+      {
+        "suite": "ed25519",
+        "signature": "9fd54f89b2061c0e33389c5f1677f3b30286592d067d85e78d982fee63175cbe2bca7680e024c5a07596baf914d4f9ca6e1ff3369ea17f16c82b58466c022f08",
+        "publicSpki": "302a300506032b65700321002a45ae39c392184d0ad6188db68d41e5942f15f3a688ce1c07b654e234c0151d",
+        "publicSpkiBytes": 44,
+        "status": "passed",
+        "original": true,
+        "tampered": false,
+        "wrongKey": false,
+        "nonExtractable": true,
+        "signatureBytes": 64
+      },
+      {
+        "suite": "ecdsa-p256-sha256",
+        "signature": "e58e75003eb12c25db66bebeac69d8f14e0706e394ae6146d0b679c07f2307650286f45de841ef01508a936c8bd4aa367e55125f33979673a51f8134688ece56",
+        "publicSpki": "3059301306072a8648ce3d020106082a8648ce3d030107034200049d2383fb4e0d1c0cf6867ec33d95fd818ac62a0c68f399bf9a14ca1ec1cb7b8afb6acb946025c594dc36d9e69e1ea2f62cab7eea8a01ab00c3e03740a550416b",
+        "publicSpkiBytes": 91,
+        "status": "passed",
+        "original": true,
+        "tampered": false,
+        "wrongKey": false,
+        "nonExtractable": true,
+        "signatureBytes": 64
+      }
+    ],
+    "complementaryReplay": {
+      "implementation": "Python cryptography 46.0.4",
+      "performedBy": "AI-assisted local verification, not an independent professional evaluator",
+      "messageEncoding": "UTF-8",
+      "alteredSuffix": "!",
+      "ecdsaEncoding": "Convert 64-byte IEEE P1363 r||s to ASN.1 DER using encode_dss_signature",
+      "results": [
+        {
+          "suite": "ed25519",
+          "originalAccepted": true,
+          "alteredRejected": true,
+          "spkiImported": true
+        },
+        {
+          "suite": "ecdsa-p256-sha256",
+          "originalAccepted": true,
+          "alteredRejected": true,
+          "spkiImported": true
+        }
+      ],
+      "signatureChecksPassed": 4
+    }
+  },
+  "limitations": [
+    "CLI deployment has no Git source SHA in deployment metadata; maintainer worktree and observed build inventory match the expected revision, not independently established byte identity.",
+    "HTTP and interactive evidence was supplied by the maintainer; browser identity for the screenshots is not independently established.",
+    "The four initial opaque anonymous browser responses remain unverified in the raw browser run; separate curl checks resolve them for the combined record.",
+    "Screenshot values are transcribed, not original JSON exports. Complementary verification does not independently establish private-key non-extractability or wrong-key rejection.",
+    "No full hosted browser matrix, native translation, screen-reader assessment, social crawler validation, or independent professional security audit.",
+    "Official domain, public indexability, public release and Phase 2 remain separate approval decisions. No credentials or nonce values retained."
+  ]
+}

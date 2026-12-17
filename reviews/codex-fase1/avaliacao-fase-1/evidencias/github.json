@@ -1,0 +1,518 @@
+{
+  "full_name": "MxSGameJPS/cryptobridge",
+  "html_url": "https://github.com/MxSGameJPS/cryptobridge",
+  "runs": [
+    {
+      "run_number": 1609,
+      "id": 49058880293,
+      "head_branch": "test/r4-final-reconciliation",
+      "head_sha": "1d0bff85fa7617992b08ff6b8834eecd6c8c21c6",
+      "conclusion": "success",
+      "created_at": "2026-12-13T02:55:52Z",
+      "updated_at": "2026-12-13T02:59:02Z",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293",
+      "event": "push",
+      "jobs": [
+        {
+          "name": "signature-reference (24)",
+          "id": 150905548743,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905548743"
+        },
+        {
+          "name": "filesystem-platform (windows-latest, 24)",
+          "id": 150905548944,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905548944"
+        },
+        {
+          "name": "test (24)",
+          "id": 150905548972,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905548972"
+        },
+        {
+          "name": "filesystem-platform (macos-latest, 24)",
+          "id": 150905549008,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549008"
+        },
+        {
+          "name": "browser-webcrypto (firefox)",
+          "id": 150905549011,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549011"
+        },
+        {
+          "name": "signature-reference (22)",
+          "id": 150905549012,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549012"
+        },
+        {
+          "name": "browser-webcrypto (webkit)",
+          "id": 150905549059,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549059"
+        },
+        {
+          "name": "browser-webcrypto (chromium)",
+          "id": 150905549075,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549075"
+        },
+        {
+          "name": "filesystem-platform (windows-latest, 22)",
+          "id": 150905549116,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549116"
+        },
+        {
+          "name": "filesystem-platform (macos-latest, 22)",
+          "id": 150905549134,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549134"
+        },
+        {
+          "name": "cbom-schema",
+          "id": 150905549142,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549142"
+        },
+        {
+          "name": "mcp-modern-reference",
+          "id": 150905549149,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549149"
+        },
+        {
+          "name": "mcp-reference",
+          "id": 150905549162,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549162"
+        },
+        {
+          "name": "pq-reference",
+          "id": 150905549214,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549214"
+        },
+        {
+          "name": "test (22)",
+          "id": 150905549294,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150905549294"
+        },
+        {
+          "name": "package-preview",
+          "id": 150906304539,
+          "conclusion": "skipped",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49058880293/job/150906304539"
+        }
+      ]
+    },
+    {
+      "run_number": 1610,
+      "id": 49059314164,
+      "head_branch": "test/r4-final-reconciliation",
+      "head_sha": "7e8502ad4444b7d224086b079008f152e6aa6724",
+      "conclusion": "success",
+      "created_at": "2026-12-13T03:00:59Z",
+      "updated_at": "2026-12-13T03:04:25Z",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164",
+      "event": "push",
+      "jobs": [
+        {
+          "name": "signature-reference (24)",
+          "id": 150906864500,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864500"
+        },
+        {
+          "name": "mcp-modern-reference",
+          "id": 150906864719,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864719"
+        },
+        {
+          "name": "filesystem-platform (windows-latest, 22)",
+          "id": 150906864798,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864798"
+        },
+        {
+          "name": "signature-reference (22)",
+          "id": 150906864800,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864800"
+        },
+        {
+          "name": "filesystem-platform (macos-latest, 22)",
+          "id": 150906864816,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864816"
+        },
+        {
+          "name": "pq-reference",
+          "id": 150906864817,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864817"
+        },
+        {
+          "name": "filesystem-platform (windows-latest, 24)",
+          "id": 150906864822,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864822"
+        },
+        {
+          "name": "mcp-reference",
+          "id": 150906864853,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864853"
+        },
+        {
+          "name": "test (22)",
+          "id": 150906864856,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864856"
+        },
+        {
+          "name": "browser-webcrypto (chromium)",
+          "id": 150906864882,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864882"
+        },
+        {
+          "name": "filesystem-platform (macos-latest, 24)",
+          "id": 150906864887,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864887"
+        },
+        {
+          "name": "browser-webcrypto (firefox)",
+          "id": 150906864935,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864935"
+        },
+        {
+          "name": "browser-webcrypto (webkit)",
+          "id": 150906864982,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906864982"
+        },
+        {
+          "name": "cbom-schema",
+          "id": 150906865097,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906865097"
+        },
+        {
+          "name": "test (24)",
+          "id": 150906865210,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150906865210"
+        },
+        {
+          "name": "package-preview",
+          "id": 150907846987,
+          "conclusion": "skipped",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49059314164/job/150907846987"
+        }
+      ]
+    },
+    {
+      "run_number": 1611,
+      "id": 49060061430,
+      "head_branch": "main",
+      "head_sha": "7e8502ad4444b7d224086b079008f152e6aa6724",
+      "conclusion": "success",
+      "created_at": "2026-12-13T03:09:30Z",
+      "updated_at": "2026-12-13T03:13:00Z",
+      "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430",
+      "event": "push",
+      "jobs": [
+        {
+          "name": "mcp-reference",
+          "id": 150909281329,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281329"
+        },
+        {
+          "name": "test (24)",
+          "id": 150909281483,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281483"
+        },
+        {
+          "name": "mcp-modern-reference",
+          "id": 150909281508,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281508"
+        },
+        {
+          "name": "browser-webcrypto (webkit)",
+          "id": 150909281568,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281568"
+        },
+        {
+          "name": "filesystem-platform (windows-latest, 24)",
+          "id": 150909281571,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281571"
+        },
+        {
+          "name": "browser-webcrypto (chromium)",
+          "id": 150909281589,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281589"
+        },
+        {
+          "name": "filesystem-platform (macos-latest, 22)",
+          "id": 150909281609,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281609"
+        },
+        {
+          "name": "cbom-schema",
+          "id": 150909281615,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281615"
+        },
+        {
+          "name": "signature-reference (22)",
+          "id": 150909281623,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281623"
+        },
+        {
+          "name": "pq-reference",
+          "id": 150909281634,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281634"
+        },
+        {
+          "name": "filesystem-platform (windows-latest, 22)",
+          "id": 150909281660,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281660"
+        },
+        {
+          "name": "signature-reference (24)",
+          "id": 150909281685,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281685"
+        },
+        {
+          "name": "test (22)",
+          "id": 150909281698,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281698"
+        },
+        {
+          "name": "filesystem-platform (macos-latest, 24)",
+          "id": 150909281707,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281707"
+        },
+        {
+          "name": "browser-webcrypto (firefox)",
+          "id": 150909281712,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150909281712"
+        },
+        {
+          "name": "package-preview",
+          "id": 150910110769,
+          "conclusion": "success",
+          "html_url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/49060061430/job/150910110769"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "cryptobridge-mcp-modern-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653940364,
+      "digest": "sha256:e30d11bc4342ec0614cb72f592ed30153bf233509e1bbd357b55b8c285dccb57",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-wycheproof-22-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653870626,
+      "digest": "sha256:a145af7a50c92a06eed1a974fee36eacc83abd97beba8072f53a49720fe64205",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-bun-nextauth-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653831126,
+      "digest": "sha256:9f364a1ee85c009a030449f6c73e72e4e1b2f4b4d9e08c2796cdd3ae51504cd1",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-bun-keylab-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653811186,
+      "digest": "sha256:05604ff4d386e5e5f3eff8618343d1a5e585e030c25f5b0f23d0f839c533e809",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-platform-preview-windows-latest-22-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653811132,
+      "digest": "sha256:e49c5fe2d6b2a9e2e80f9b2acb24f460b796c3e49eb15f7baeb88d221b641ae8",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-platform-preview-macos-latest-24-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653781056,
+      "digest": "sha256:b43dbf6c23e78d1cbcbf65075406f2d571c4b8d0c24abfc40745714aa6ee49a7",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-codex-revalidation-22-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653746191,
+      "digest": "sha256:70439f8ff48699c23a53be70dbb6076c33ea3e86b25eee1e8cde5df807a7cb59",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-browser-chromium-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653681134,
+      "digest": "sha256:c6bceb3a9a3021c1aed65f71bee07a7860663dbea1dba48e9ea606be4ba07939",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-scan-worker-resources-22-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653671408,
+      "digest": "sha256:c205232b5361ad624539dbe824f090dfdb8f1577e9a408e1c153907a16a22aaf",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-benchmark-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653616689,
+      "digest": "sha256:fc76d702db924957658e2a03be1e41c36c1ecaac318ea11e9a8e80b7e8ad3cf4",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-bun-config-version-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653551821,
+      "digest": "sha256:768a532e52e528c68ad13170470f8da98033b1e0de6a23b31382f9708f9ae040",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-bun-v2-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653541886,
+      "digest": "sha256:7c69aa28cfbeeb8bf8b3d3ebbfbd50ac12030b48000450cb685b25884d1e38ca",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-browser-webkit-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653536692,
+      "digest": "sha256:2e198f0db54fd996db40ad3654b70a3e30e12c78a503cc48aa8dd5584cfbe84f",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-r4-p01-windows-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653481223,
+      "digest": "sha256:a758d7b8f66a9de25e69eac0160518fd0c3d99cc9d5dffc702215b125a3de3e2",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-discovery-resources-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653467306,
+      "digest": "sha256:1cdc3d63e5c0ad79994873e5b2e5a111c1ef45950dbb88e1d6f6f7fd475c68e7",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-classic-graph-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653362192,
+      "digest": "sha256:55560151b32109ba824f81aec93dc91ce4512d03ead3fc985b8e8e2636cda828",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-codex-revalidation-24-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653342273,
+      "digest": "sha256:7c611715863074bdc3fa02e6fd416f11d461dd949010ba619e4d34ccfda9d4b3",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-cbom-roundtrip-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653322316,
+      "digest": "sha256:ec3446b1a531b8cfa8f854b4fd1da71fd31bccb03d520d1ef0e96588efb2dc13",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-bun-override-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653278209,
+      "digest": "sha256:bb353617cb3fec20767d23d5ebebac61ecf6a88888510326106c78f2d2bfc54d",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-yarn-modern-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653247674,
+      "digest": "sha256:b3cfe76fc75a156bbf4f13777784e70ae5e89c241f5eb6390d4b6c382a9ab0a8",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-scan-worker-resources-24-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653172794,
+      "digest": "sha256:8db8d4ad59596da9f80a7ebff01303c9e88edc3a3c3d39325193a35a175d8088",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-preview-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653163300,
+      "digest": "sha256:adf9eb00208a52d5080c3d7c557a9a43752fd0771d640751052d54325aea8dab",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-mcp-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653142904,
+      "digest": "sha256:3993e82d14d105ac986e40885b86ff4a137e580173ae5bcd87e3da002612ab3c",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-pnpm-graph-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653128857,
+      "digest": "sha256:57c57ae020fe48b2f159f838189cda9d70e1651f1798a4fe3a868b35576fd09c",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-yarn-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653078312,
+      "digest": "sha256:a4f1c510ef9a4a8a8a89a551498247208b5027c149eca570febf56fbb333db36",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-yarn-modern-upstream-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653059194,
+      "digest": "sha256:e52c5892b0f846e33137e1a033553dae71cf8a1383a7238f6a2bc40048dbcd50",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-bun-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16653024223,
+      "digest": "sha256:2b53dbff3f1e32bf268023646d1708e486eda64f88709c012a5e75e4e6beefcf",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-platform-preview-windows-latest-24-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16652977922,
+      "digest": "sha256:e6dcff68b604e4eba3972e707e12a1fc28b3236c1381310e29296edcc2d8b245",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-platform-preview-macos-latest-22-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16652929724,
+      "digest": "sha256:a601cdb1458f63e943576fa76f9e72eb9bd8aed6967446ff8e6224bf49abfd2c",
+      "expired": false
+    },
+    {
+      "name": "cryptobridge-pnpm-reference-7e8502ad4444b7d224086b079008f152e6aa6724",
+      "id": 16652914501,
+      "digest": "sha256:3aa0e3518473da988fbc54f5dfa24efd447d3439fa299fed93afb3f21cba7710",
+      "expired": false
+    }
+  ],
+  "privateReporting": {
+    "enabled": true
+  }
+}

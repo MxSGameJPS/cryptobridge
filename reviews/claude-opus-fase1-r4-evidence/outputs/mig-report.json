@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1.1",
+  "scannerVersion": "0.1.0",
+  "scannerBuild": "f5041146b27c5085c323fbce676a9f510636e48b15db3475af50e4de92696948",
+  "policyVersion": "0.6.1",
+  "policyBaseVersion": "0.6.1",
+  "policySha256": null,
+  "findings": [
+    {
+      "file": "a.mjs",
+      "line": 2,
+      "column": 13,
+      "algorithm": "SHA-1",
+      "confidence": "lexical",
+      "context": "string",
+      "fileRole": "source",
+      "status": "review",
+      "risk": "high"
+    }
+  ],
+  "operations": [
+    {
+      "file": "a.mjs",
+      "line": 2,
+      "column": 1,
+      "library": "node:crypto",
+      "method": "createHash",
+      "purpose": "hash",
+      "algorithm": "SHA-1",
+      "confidence": "static-call",
+      "algorithmColumn": 13,
+      "status": "review",
+      "risk": "high"
+    }
+  ],
+  "semanticSkipped": [],
+  "skipped": [],
+  "lexicalSkipped": [],
+  "coverage": {
+    "filesRead": 2,
+    "filesParsed": 1,
+    "entriesVisited": 2,
+    "excludedDirectories": 0,
+    "symbolicLinks": 0,
+    "truncated": false,
+    "unsupportedSources": 0,
+    "configurationFiles": 1,
+    "otherFiles": 0,
+    "timeLimitReached": false,
+    "entryLimitReached": false,
+    "entriesEnumerated": 2,
+    "enumerationLimitReached": false,
+    "sourceBytes": 92,
+    "resolver": {
+      "contextsBuilt": 1,
+      "contextHits": 1,
+      "literalHits": 0,
+      "literalEntries": 0,
+      "peakCachedContexts": 1,
+      "publicSpkiAttempts": 0,
+      "publicSpkiContextLimitHits": 0,
+      "publicSpkiScanLimitHits": 0,
+      "publicSpkiParserCalls": 0,
+      "publicSpkiMemoHits": 0,
+      "publicSpkiMemoEntries": 0
+    }
+  },
+  "scopeExclusions": [],
+  "unsupportedFiles": [
+    {
+      "file": "package.json",
+      "extension": ".json",
+      "kind": "configuration"
+    }
+  ],
+  "inventory": {
+    "dependencies": [],
+    "resolved": [],
+    "warnings": [],
+    "graph": null,
+    "workspaces": [],
+    "lockfiles": []
+  },
+  "migration": [
+    {
+      "algorithm": "SHA-1",
+      "action": "Determine whether the hash is used for security, legacy compatibility or non-security indexing.",
+      "approvalRequired": true,
+      "steps": [
+        "Confirm actual usage and data lifetime",
+        "Inventory keys, consumers and protocol constraints",
+        "Select standardized compatible implementation",
+        "Test interoperability and rollback in isolation",
+        "Obtain independent review before deployment"
+      ]
+    }
+  ],
+  "limitations": "Lexical indicators, selected static call evidence and npm metadata; not a security verdict.",
+  "worklist": {
+    "operations": [
+      {
+        "file": "a.mjs",
+        "library": "node:crypto",
+        "method": "createHash",
+        "purpose": "hash",
+        "algorithm": "SHA-1",
+        "status": "review",
+        "risk": "high",
+        "priority": "review",
+        "action": "Determine whether the digest protects security or serves a non-security purpose.",
+        "locations": [
+          {
+            "line": 2,
+            "column": 1
+          }
+        ],
+        "approvalRequired": true,
+        "review": {
+          "state": "review-required",
+          "reasons": [],
+          "requirements": [
+            "confirm-usage-and-data-lifetime",
+            "inventory-consumers-and-protocol",
+            "review-key-lifecycle",
+            "select-standardized-compatible-provider",
+            "test-positive-negative-interoperability",
+            "define-isolated-rollback",
+            "obtain-independent-review",
+            "distinguish-security-from-nonsecurity-use"
+          ],
+          "approvalRequired": true,
+          "executionAuthorized": false
+        }
+      }
+    ],
+    "lexicalOnly": [],
+    "lexicalContexts": [],
+    "dependencies": [],
+    "review": {
+      "schemaVersion": "1.0",
+      "state": "review-required",
+      "reasons": [],
+      "requirements": [
+        "confirm-scope-and-report-provenance",
+        "review-root-manifest-configuration",
+        "review-dependency-paths-and-versions",
+        "document-target-and-compatibility",
+        "record-test-evidence",
+        "document-rollback-and-data-recovery",
+        "obtain-explicit-maintainer-approval"
+      ],
+      "approvalRequired": true,
+      "executionAuthorized": false
+    },
+    "incomplete": true,
+    "analysisIncomplete": false,
+    "scopeLimited": true,
+    "rootManifestReviewOnly": true,
+    "note": "Review worklist only. No automatic replacements, key changes or production deployment. Priority reflects evidence and explicit policy, not vulnerability severity."
+  },
+  "reviewSnapshot": {
+    "schemaVersion": "1.0",
+    "status": "bound",
+    "provenance": "reported",
+    "evidenceSha256": "74d4945cee67d4255147c465b2b869c75799b717b78e7e0ade473fda15b04631",
+    "worklistSha256": "907888d7e729ab83dc6f434c0211ac4820e14af5d6142491e2f3237ea4718302",
+    "approvalRequired": true,
+    "executionAuthorized": false
+  }
+}

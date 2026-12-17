@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readSource } from '../core/read-source.js';
 import { policy } from './index.js';
+import { parseParameterRules } from './parameters.js';
 
 const allowed = new Set(['review', 'verify-context', 'blocked']);
 const risks = new Set(['high', 'elevated', 'context-dependent', 'unknown']);
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
-  'encryption', 'decryption', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
+  'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 
 function record(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -17,11 +18,49 @@ function family(name) {
     !['constructor', 'prototype', '__proto__'].includes(name);
 }
 
+function rejectDuplicateProperties(source) {
+  const stack = [];
+  let previousString;
+  for (let i = 0; i < source.length; i++) {
+    const token = source[i];
+    if (token === '"') {
+      const start = i;
+      while (++i < source.length && source[i] !== '"') {
+        if (source[i] === '\\') i++;
+      }
+      previousString = source.slice(start, i + 1);
+      continue;
+    }
+    if (token === '{' || token === '[') {
+      if (stack.length >= 64) throw new Error('Policy nesting limit exceeded');
+      stack.push(token === '{' ? new Set() : null);
+    } else if (token === '}' || token === ']') {
+      stack.pop();
+    } else if (token === ':') {
+      const names = stack.at(-1);
+      if (!names || previousString === undefined) throw new Error('Invalid policy property');
+      const name = JSON.parse(previousString);
+      if (names.has(name)) throw new Error('Duplicate policy property');
+      names.add(name);
+    } else if (token === ' ' || token === '\n' || token === '\r' || token === '\t') {
+      continue;
+    }
+    previousString = undefined;
+  }
+}
+
 export async function loadPolicy(path) {
-  const source = await readSource(path, 64 * 1024);
+  return parsePolicySource(await readSource(path, 64 * 1024));
+}
+
+export function parsePolicySource(source) {
+  if (typeof source !== 'string' || Buffer.byteLength(source, 'utf8') > 64 * 1024) {
+    throw new Error('Invalid policy source');
+  }
   const input = JSON.parse(source);
+  rejectDuplicateProperties(source);
   if (!input || Array.isArray(input) || typeof input !== 'object' ||
-      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families'].includes(key)) ||
+      !Object.keys(input).every(key => ['version', 'statuses', 'risks', 'rules', 'families', 'parameterRules'].includes(key)) ||
       typeof input.version !== 'string' || !/^[a-zA-Z0-9._-]{1,64}$/.test(input.version) ||
       !input.statuses || Array.isArray(input.statuses) || typeof input.statuses !== 'object') {
     throw new Error('Invalid policy document');
@@ -70,7 +109,8 @@ export async function loadPolicy(path) {
     sha256: createHash('sha256').update(source).digest('hex'),
     statuses,
     risks: Object.freeze({ ...policy.risks, ...input.risks }),
-    rules: Object.freeze([...rules.values()])
+    rules: Object.freeze([...rules.values()]),
+    ...(Object.hasOwn(input, 'parameterRules') ? { parameterRules: parseParameterRules(input.parameterRules) } : {})
   });
 }
 

@@ -1,0 +1,26 @@
+{
+  "node": "v24.22.3",
+  "openssl": "3.5.9",
+  "results": [
+    {
+      "suite": "ed25519",
+      "cases": 210,
+      "valid": 117,
+      "invalid": 64,
+      "acceptable": 29,
+      "acceptableAccepted": 21,
+      "acceptableRejected": 8,
+      "failures": []
+    },
+    {
+      "suite": "ecdsa-p256-sha256",
+      "cases": 484,
+      "valid": 174,
+      "invalid": 310,
+      "acceptable": 0,
+      "acceptableAccepted": 0,
+      "acceptableRejected": 0,
+      "failures": []
+    }
+  ]
+}

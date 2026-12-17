@@ -1,0 +1,42 @@
+| ID | Case | Exit | blocked | possible | outcome | ops (method:alg) | Expected |
+|---|---|---|---|---|---|---|---|
+| R-01 | comment mentions SHA-256 only | 0 | 0 | 0 | no-violation-detected | - | 0 |
+| R-02 | static sha256 only | 0 | 0 | 0 | no-violation-detected | createHash:SHA-256 | 0 |
+| R-03 | static sha256 + comment "MD5 removed" | 0 | 0 | 0 | no-violation-detected | createHash:SHA-256 | 0 or 2 |
+| R-04 | await import(node:crypto) namespace | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-05 | import().then(c => c.createHash) | 2 | 0 | 0 | inconclusive | - | 1 or 2 |
+| R-06 | destructured await import | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-07 | CJS destructure with rename | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-08 | element access crypto["createHash"] | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-09 | unicode-escaped identifier createHa\u0073h | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-10 | template literal md${5} | 2 | 0 | 0 | inconclusive | createHash:null | 1 or 2 |
+| R-11 | concat 'md' + '5' | 1 | 1 | 0 | blocked | createHash:MD5 | 1 or 2 |
+| R-12 | 'MD5'.toLowerCase() | 2 | 0 | 0 | inconclusive | createHash:null | 1 or 2 |
+| R-13 | config object property | 1 | 1 | 0 | blocked | createHash:MD5 | 1 or 2 |
+| R-14 | array map callback | 2 | 0 | 0 | inconclusive | createHash:null | 1 or 2 |
+| R-15 | helper wrapper | 1 | 1 | 0 | blocked | createHash:null, createHash:MD5 | 1 or 2 |
+| R-16 | createHmac sha1 | 1 | 1 | 0 | blocked | createHmac:SHA-1 | 1 |
+| R-17 | crypto.hash one-shot (Node >=21.7) | 1 | 1 | 0 | blocked | hash:MD5 | 1 |
+| R-18 | hkdfSync sha1 | 1 | 1 | 0 | blocked | hkdfSync:HKDF, hkdfSync:SHA-1 | 1 |
+| R-19 | TS enum member | 1 | 1 | 0 | blocked | createHash:MD5 | 1 or 2 |
+| R-20 | TS as const / satisfies | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-21 | CJS extensionless require (OK-24 CJS variant) | 1 | 1 | 0 | blocked | createHash:MD5 | 1 or 2 |
+| R-22 | .cjs file | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-23 | eval string | 2 | 0 | 0 | inconclusive | - | 2 |
+| R-24 | nested src/node_modules (excluded by name) | 2 | 0 | 0 | inconclusive | - [excl:1] | non-zero or recorded exclusion |
+| R-25 | UTF-8 BOM prefix | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-26 | uppercase MD5 | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-27 | alias 'RSA-MD5' | 1 | 1 | 0 | blocked | createHash:MD5 | 1 |
+| R-28 | createSign('RSA-SHA1') | 1 | 1 | 0 | blocked | createSign:SHA-1 | 1 |
+| R-29 | createSign('sha1WithRSAEncryption') | 1 | 1 | 0 | blocked | createSign:SHA-1 | 1 |
+| R-30 | webcrypto subtle.digest SHA-1 via node:crypto | 1 | 1 | 0 | blocked | digest:SHA-1 | 1 |
+| R-31 | globalThis.crypto.subtle.digest SHA-1 | 1 | 1 | 0 | blocked | digest:SHA-1 | 1 |
+| R-32 | subtle.digest({name:"SHA-1"}) | 1 | 1 | 0 | blocked | digest:SHA-1 | 1 |
+| R-33 | HTML <script> inline | 2 | 0 | 0 | inconclusive | - [unsupported:a.html] | 1 or 2 |
+| R-34 | .vue SFC script | 1 | 1 | 0 | blocked | createHash:MD5 [unsupported:a.vue] | non-zero |
+| R-35 | md5 only inside block comment code | 0 | 0 | 0 | no-violation-detected | - | 0 or 2 |
+| R-36 | shadowed createHash (local fn) | 2 | 0 | 0 | inconclusive | - | 0 or 2 (not 1) |
+| R-37 | JSX in .js file | 1 | 1 | 0 | blocked | createHash:MD5 | 1 or 2 |
+| R-38 | UTF-16LE encoded file | 2 | 0 | 0 | inconclusive | - [skip:parse-error] | non-zero |
+| R-39 | jsonwebtoken algorithm none | 1 | 1 | 0 | blocked | sign:none | policy-dependent |
+| R-40 | md5 word in plain string only | 2 | 0 | 0 | inconclusive | - | 0 or 2 |

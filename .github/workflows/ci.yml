@@ -20,20 +20,215 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node }}
+      - name: Check CLI entry syntax
+        run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: node packages/cli/index.js scan . > "$RUNNER_TEMP/cryptobridge-report.json"
-      - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" > "$RUNNER_TEMP/cryptobridge-cbom.json"
-      - run: node packages/cli/index.js cbom "$RUNNER_TEMP/cryptobridge-report.json" --xml > "$RUNNER_TEMP/cryptobridge-cbom.xml"
-      - run: node packages/cli/index.js plan . > "$RUNNER_TEMP/cryptobridge-plan.json"
+      - name: Audit and execute isolated property tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd reference/fuzz
+          npm audit --package-lock-only --include=dev --audit-level=low --registry=https://registry.npmjs.org
+          npm ci --ignore-scripts --include=dev --no-audit --no-fund --registry=https://registry.npmjs.org
+          git diff --exit-code -- package-lock.json
+          node --test properties.js
+      - if: matrix.node == 24
+        name: Reproduce private previews under restrictive and executable source permissions
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$RUNNER_TEMP/preview-normal-source"
+          normal="$RUNNER_TEMP/preview-normal"
+          restricted="$RUNNER_TEMP/preview-restricted"
+          bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$first" "$normal"
+          chmod -R go-rwx "$first"
+          (umask 077; bash scripts/preview-pack.sh "$first" "$RUNNER_TEMP/preview-restricted-source" "$restricted")
+          executable="$RUNNER_TEMP/preview-executable"
+          chmod -R 0777 "$first"
+          bash scripts/preview-pack.sh "$first" "$RUNNER_TEMP/preview-executable-source" "$executable"
+          for archive in "$normal"/*.tgz; do
+            cmp "$archive" "$restricted/$(basename "$archive")"
+            cmp "$archive" "$executable/$(basename "$archive")"
+            sha256sum "$archive"
+          done
+          cp "$normal/pack.json" "$normal/toolkit-pack.json"
+          node scripts/preview-digests.js "$normal"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-platform-preview-ubuntu-latest-24-${{ github.sha }}
+          path: ${{ runner.temp }}/preview-normal/archive-digests.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Restricted source worker resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/scan-worker-resources.js | tee "$RUNNER_TEMP/cryptobridge-scan-worker-resources.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-scan-worker-resources-${{ matrix.node }}-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-scan-worker-resources.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Strict Web Crypto types without Node declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d "$GITHUB_WORKSPACE/.webcrypto-types.XXXXXX")
+          trap 'rm -rf "$dir"' EXIT
+          cp test/fixtures/webcrypto-types.mts.txt "$dir/consumer.mts"
+          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck false --module NodeNext --moduleResolution NodeNext --target ES2022 --lib ES2022,DOM "$dir/consumer.mts"
+      - name: Replay original Codex functional evidence
+        run: node scripts/revalidate-codex.js "$RUNNER_TEMP/codex-revalidation"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-codex-revalidation-${{ matrix.node }}-${{ github.sha }}
+          path: ${{ runner.temp }}/codex-revalidation/
+          if-no-files-found: warn
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Yarn Classic reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/yarnpkg/yarn/740c38c3a962c30ddb344a919bbfb7065620714b/yarn.lock" -o "$RUNNER_TEMP/yarn-classic-reference.lock"
+          node scripts/yarn-classic-reference.js "$RUNNER_TEMP/yarn-classic-reference.lock" | tee "$RUNNER_TEMP/yarn-classic-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-yarn-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/yarn-classic-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Yarn Classic graph references
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/yarnpkg/yarn/740c38c3a962c30ddb344a919bbfb7065620714b/package.json" -o "$RUNNER_TEMP/yarn-classic-reference-manifest.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/webpack/webpack/444e59f8a427f94f0064cae6765e5a3c4b78596d/package.json" -o "$RUNNER_TEMP/webpack-reference-manifest.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/webpack/webpack/444e59f8a427f94f0064cae6765e5a3c4b78596d/yarn.lock" -o "$RUNNER_TEMP/webpack-reference.lock"
+          node scripts/yarn-classic-graph-reference.js "$RUNNER_TEMP/yarn-classic-reference-manifest.json" "$RUNNER_TEMP/yarn-classic-reference.lock" "$RUNNER_TEMP/webpack-reference-manifest.json" "$RUNNER_TEMP/webpack-reference.lock" | tee "$RUNNER_TEMP/cryptobridge-classic-graph-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-classic-graph-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-classic-graph-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: pnpm v9 reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/pnpm/pnpm/789e7235ce2a7e528abdfe1e42afd643a3714d16/pnpm-lock.yaml" -o "$RUNNER_TEMP/pnpm-v9-reference.lock"
+          node scripts/pnpm-v9-reference.js "$RUNNER_TEMP/pnpm-v9-reference.lock" | tee "$RUNNER_TEMP/pnpm-v9-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-pnpm-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/pnpm-v9-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: pnpm v9 positive graph reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/unjs/unstorage/94e0e10fad266fe373e996df5385a26e0662d5cf/package.json" -o "$RUNNER_TEMP/unstorage-manifest.json"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/unjs/unstorage/94e0e10fad266fe373e996df5385a26e0662d5cf/pnpm-lock.yaml" -o "$RUNNER_TEMP/unstorage-pnpm.lock"
+          node scripts/pnpm-v9-graph-reference.js "$RUNNER_TEMP/unstorage-manifest.json" "$RUNNER_TEMP/unstorage-pnpm.lock" | tee "$RUNNER_TEMP/pnpm-v9-graph-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-pnpm-graph-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/pnpm-v9-graph-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Yarn Modern v8 reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/yarnpkg/berry/a9edb7777f04ba16f51503ef6775325b353b67cc/yarn.lock" -o "$RUNNER_TEMP/yarn-modern-reference.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/yarnpkg/berry/a9edb7777f04ba16f51503ef6775325b353b67cc/package.json" -o "$RUNNER_TEMP/yarn-modern-reference-manifest.json"
+          node scripts/yarn-modern-reference.js "$RUNNER_TEMP/yarn-modern-reference.lock" "$RUNNER_TEMP/yarn-modern-reference-manifest.json" | tee "$RUNNER_TEMP/yarn-modern-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-yarn-modern-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/yarn-modern-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Yarn Modern v8 positive upstream graph reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/openziti/ziti-browzer-bootstrapper/99a7ac9a6bb53ae3692fb9e83291bd6ce3d872dd/yarn.lock" -o "$RUNNER_TEMP/yarn-modern-upstream.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/openziti/ziti-browzer-bootstrapper/99a7ac9a6bb53ae3692fb9e83291bd6ce3d872dd/package.json" -o "$RUNNER_TEMP/yarn-modern-upstream-manifest.json"
+          node scripts/yarn-modern-upstream-reference.js "$RUNNER_TEMP/yarn-modern-upstream.lock" "$RUNNER_TEMP/yarn-modern-upstream-manifest.json" | tee "$RUNNER_TEMP/yarn-modern-upstream.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-yarn-modern-upstream-${{ github.sha }}
+          path: ${{ runner.temp }}/yarn-modern-upstream.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun text v1 reference lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/bun.lock" -o "$RUNNER_TEMP/bun-text-reference.lock"
+          node scripts/bun-text-reference.js "$RUNNER_TEMP/bun-text-reference.lock" | tee "$RUNNER_TEMP/bun-text-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-text-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream root identity conflict reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/Baspla/guard/a239f98559523acdaae0090fbf531a61f0bf45d3/bun.lock" -o "$RUNNER_TEMP/bun-conflict.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/Baspla/guard/a239f98559523acdaae0090fbf531a61f0bf45d3/package.json" -o "$RUNNER_TEMP/bun-conflict-manifest.json"
+          node scripts/bun-root-conflict-reference.js "$RUNNER_TEMP/bun-conflict.lock" "$RUNNER_TEMP/bun-conflict-manifest.json" | tee "$RUNNER_TEMP/bun-conflict-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-conflict-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-conflict-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Self-inventory escape coverage and downstream contracts
+        run: node scripts/self-inventory-gate.js "$RUNNER_TEMP"
       - if: matrix.node == 24
         name: Discovery resource regressions
         shell: bash
         run: |
           set -euo pipefail
           node scripts/discovery-resources.js | tee "$RUNNER_TEMP/cryptobridge-discovery-resources.json"
+          baseline="$RUNNER_TEMP/r4-p01-baselines"
+          mkdir -p "$baseline"
+          for revision in 5a625ccd1341a11fe2834c8159f975869f606c62 3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7; do
+            git fetch --no-tags --depth=1 origin "$revision"
+            mkdir -p "$baseline/$revision"
+            git archive "$revision" packages package.json package-lock.json | (cd "$baseline/$revision" && tar -xf -)
+            node scripts/check-baseline-lock.js package-lock.json "$baseline/$revision/package-lock.json"
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/$revision/node_modules"
+          done
+          node scripts/compare-discovery-p01.js "$baseline/5a625ccd1341a11fe2834c8159f975869f606c62" "$baseline/3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7" "$GITHUB_WORKSPACE" "$GITHUB_SHA" | tee "$RUNNER_TEMP/cryptobridge-r4-p01-comparison.json"
           node reviews/claude-opus-evidence/perf-probes.mjs | tee "$RUNNER_TEMP/cryptobridge-claude-perf.txt"
           node reviews/claude-opus-evidence/perf-probes.mjs --heavy | tee "$RUNNER_TEMP/cryptobridge-claude-heavy.txt"
+          node scripts/discovery-p08.js | tee "$RUNNER_TEMP/cryptobridge-p08-expanded.json"
           node scripts/revalidate-claude.js "$RUNNER_TEMP/claude-revalidation"
       - if: matrix.node == 24
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -41,8 +236,10 @@ jobs:
           name: cryptobridge-discovery-resources-${{ github.sha }}
           path: |
             ${{ runner.temp }}/cryptobridge-discovery-resources.json
+            ${{ runner.temp }}/cryptobridge-r4-p01-comparison.json
             ${{ runner.temp }}/cryptobridge-claude-perf.txt
             ${{ runner.temp }}/cryptobridge-claude-heavy.txt
+            ${{ runner.temp }}/cryptobridge-p08-expanded.json
             ${{ runner.temp }}/claude-revalidation/
           if-no-files-found: error
           retention-days: 14
@@ -55,6 +252,81 @@ jobs:
         with:
           name: cryptobridge-benchmark-${{ github.sha }}
           path: ${{ runner.temp }}/cryptobridge-benchmark.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream NextAuth partial graph reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/test/js/third_party/next-auth/fixture/bun.lock" -o "$RUNNER_TEMP/bun-nextauth.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/test/js/third_party/next-auth/fixture/package.json" -o "$RUNNER_TEMP/bun-nextauth-manifest.json"
+          node scripts/bun-nextauth-reference.js "$RUNNER_TEMP/bun-nextauth.lock" "$RUNNER_TEMP/bun-nextauth-manifest.json" | tee "$RUNNER_TEMP/bun-nextauth-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-nextauth-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-nextauth-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream override boundary reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/test/bun.lock" -o "$RUNNER_TEMP/bun-override.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/oven-sh/bun/6bafe2602e9a24ad9072664115bc7fd195cf3211/test/package.json" -o "$RUNNER_TEMP/bun-override-manifest.json"
+          node scripts/bun-override-reference.js "$RUNNER_TEMP/bun-override.lock" "$RUNNER_TEMP/bun-override-manifest.json" | tee "$RUNNER_TEMP/bun-override-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-override-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-override-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream config version boundary reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/bwasti/serverside.chat/e9087a9141846f67421564df07234b9201b5597d/bun.lock" -o "$RUNNER_TEMP/bun-config-version.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/bwasti/serverside.chat/e9087a9141846f67421564df07234b9201b5597d/package.json" -o "$RUNNER_TEMP/bun-config-version-manifest.json"
+          node scripts/bun-config-version-reference.js "$RUNNER_TEMP/bun-config-version.lock" "$RUNNER_TEMP/bun-config-version-manifest.json" | tee "$RUNNER_TEMP/bun-config-version-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-config-version-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-config-version-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream positive exact-version reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/authdog/keylab/b786517d260a36431233107543a1ae0b6d1bc141/bun.lock" -o "$RUNNER_TEMP/bun-keylab.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/authdog/keylab/b786517d260a36431233107543a1ae0b6d1bc141/package.json" -o "$RUNNER_TEMP/bun-keylab-manifest.json"
+          node scripts/bun-keylab-reference.js "$RUNNER_TEMP/bun-keylab.lock" "$RUNNER_TEMP/bun-keylab-manifest.json" | tee "$RUNNER_TEMP/bun-keylab-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-keylab-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-keylab-reference.json
+          if-no-files-found: error
+          retention-days: 14
+      - if: matrix.node == 24
+        name: Bun upstream v2 package evidence reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 8388608 "https://raw.githubusercontent.com/tscircuit/cli/4fcddba41bb6d7b939056f805763fda14facf383/bun.lock" -o "$RUNNER_TEMP/bun-v2.lock"
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 --max-filesize 1048576 "https://raw.githubusercontent.com/tscircuit/cli/4fcddba41bb6d7b939056f805763fda14facf383/package.json" -o "$RUNNER_TEMP/bun-v2-manifest.json"
+          node scripts/bun-v2-reference.js "$RUNNER_TEMP/bun-v2.lock" "$RUNNER_TEMP/bun-v2-manifest.json" | tee "$RUNNER_TEMP/bun-v2-reference.json"
+      - if: matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-bun-v2-reference-${{ github.sha }}
+          path: ${{ runner.temp }}/bun-v2-reference.json
           if-no-files-found: error
           retention-days: 14
   cbom-schema:
@@ -84,6 +356,10 @@ jobs:
           npm ci --prefix "$validator" --ignore-scripts --no-audit --no-fund
           npm ls --prefix "$validator" --all
           node scripts/cbom-fixture.js > "$dir/fixture.json"
+          node scripts/cbom-fixture.js --include-candidate-components > "$dir/candidate-fixture.json"
+          node scripts/agent-cbom-fixture.js > "$dir/agent-fixture.json"
+          node scripts/cbom-parameter-fixture.js > "$dir/parameter-fixture.json"
+          node scripts/cbom-parameter-fixture.js --minimized > "$dir/parameter-agent-fixture.json"
           node scripts/validate-cbom-schema.js "$dir" "$validator/node_modules/ajv/dist/ajv.js"
       - name: CycloneDX CLI JSON and XML interoperability
         shell: bash
@@ -92,16 +368,39 @@ jobs:
           dir="$RUNNER_TEMP/cbom-roundtrip"
           mkdir -p "$dir"
           node scripts/cbom-fixture.js > "$dir/original.json"
+          node scripts/agent-cbom-fixture.js > "$dir/agent.json"
           image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
           docker pull "$image"
           cdx() {
             docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$dir:/data" "$image" "$@"
           }
           cdx validate --input-file /data/original.json --input-version v1_6 --fail-on-errors
+          cdx validate --input-file /data/agent.json --input-version v1_6 --fail-on-errors
+          node scripts/cbom-fixture.js --include-candidate-components > "$dir/candidates.json"
+          node scripts/cbom-fixture.js --xml --include-candidate-components > "$dir/candidates.xml"
+          for file in candidates.json candidates.xml; do
+            cdx validate --input-file "/data/$file" --input-version v1_6 --fail-on-errors
+          done
+          python3 scripts/cbom-xml-projection.py "$dir/candidates.xml" > "$dir/candidates-projection.json"
+          node scripts/cbom-roundtrip.js "$dir/candidates.json" "$dir/candidates-projection.json" | tee "$dir/candidates-result.json"
+          node scripts/cbom-parameter-fixture.js > "$dir/parameters.json"
+          node scripts/cbom-parameter-fixture.js --xml > "$dir/parameters.xml"
+          node scripts/cbom-parameter-fixture.js --minimized > "$dir/parameters-agent.json"
+          for file in parameters.json parameters.xml parameters-agent.json; do
+            cdx validate --input-file "/data/$file" --input-version v1_6 --fail-on-errors
+          done
+          python3 scripts/cbom-xml-projection.py "$dir/parameters.xml" > "$dir/parameters-projection.json"
+          node scripts/cbom-roundtrip.js "$dir/parameters.json" "$dir/parameters-projection.json" | tee "$dir/parameters-result.json"
           node scripts/cbom-fixture.js --xml > "$dir/native.xml"
           cdx validate --input-file /data/native.xml --input-version v1_6 --fail-on-errors
           python3 scripts/cbom-xml-projection.py "$dir/native.xml" > "$dir/native-projection.json"
           node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/native-projection.json" | tee "$dir/result.json"
+          cdx convert --input-file /data/native.xml --output-file /data/native-converted.json --output-format json --output-version v1_6
+          cdx validate --input-file /data/native-converted.json --input-version v1_6 --fail-on-errors
+          node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/native-converted.json" --diagnose-pinned-xml-converter | tee "$dir/native-conversion-result.json"
+          if [[ "$(node -p "require(process.argv[1]).status" "$dir/native-conversion-result.json")" == unsupported ]]; then
+            echo '::warning::Pinned CycloneDX XML-to-JSON conversion loses evidence and adds security levels; external conversion remains unsupported'
+          fi
           cdx convert --input-file /data/original.json --output-file /data/converted.xml --output-format xml --output-version v1_6
           if cdx validate --input-file /data/converted.xml --input-version v1_6 --fail-on-errors > "$dir/converter-validation.txt" 2>&1; then
             cdx convert --input-file /data/converted.xml --output-file /data/roundtrip.json --output-format json --output-version v1_6
@@ -109,8 +408,7 @@ jobs:
             node scripts/cbom-roundtrip.js "$dir/original.json" "$dir/roundtrip.json"
           else
             cat "$dir/converter-validation.txt"
-            grep -F "the 'xsi:nil' attribute must not be present" "$dir/converter-validation.txt"
-            grep -F '<executionEnvironment xsi:nil="true"' "$dir/converted.xml"
+            node scripts/cbom-roundtrip.js "$dir/converter-validation.txt" "$dir/converted.xml" --diagnose-pinned-json-converter | tee "$dir/json-conversion-result.json"
             echo '::warning::Known CycloneDX CLI conversion defect reproduced; external round-trip remains unsupported'
           fi
       - if: always()
@@ -197,7 +495,7 @@ jobs:
           retention-days: 14
   filesystem-platform:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -210,11 +508,252 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: ${{ matrix.node }}
+      - name: Exercise Windows autocrlf checkout
+        if: runner.os == 'Windows'
+        run: git -c core.autocrlf=true checkout-index --force --all
       - run: npm ci --ignore-scripts
-      - run: node --test test/filesystem-security.test.js test/inventory-workspaces.test.js test/scanner-coverage.test.js test/scanner-limits.test.js tests/discovery.test.js tests/cli.test.js
+      - run: npm test
+      - name: Compare original P-01 on Windows
+        if: runner.os == 'Windows' && matrix.node == 24
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/r4-p01-baselines"
+          mkdir -p "$baseline"
+          for revision in 5a625ccd1341a11fe2834c8159f975869f606c62 3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7; do
+            git fetch --no-tags --depth=1 origin "$revision"
+            mkdir -p "$baseline/$revision"
+            git archive "$revision" packages package.json package-lock.json | (cd "$baseline/$revision" && tar -xf -)
+            node scripts/check-baseline-lock.js package-lock.json "$baseline/$revision/package-lock.json"
+            npm ci --prefix "$baseline/$revision" --ignore-scripts --no-audit --no-fund
+          done
+          node scripts/compare-discovery-p01.js "$baseline/5a625ccd1341a11fe2834c8159f975869f606c62" "$baseline/3dfc9fa032ca8dea85ba1b19a3be3ae691bcace7" "$GITHUB_WORKSPACE" "$GITHUB_SHA" | tee "$RUNNER_TEMP/cryptobridge-r4-p01-windows.json"
+      - if: runner.os == 'Windows' && matrix.node == 24
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-r4-p01-windows-${{ github.sha }}
+          path: ${{ runner.temp }}/cryptobridge-r4-p01-windows.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Pack private platform previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/platform-preview"
+          bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/platform-preview-source" "$out"
+          cp "$out/pack.json" "$out/toolkit-pack.json"
+          node scripts/preview-digests.js "$out"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-platform-preview-${{ matrix.os }}-${{ matrix.node }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/platform-preview/*-pack.json
+            ${{ runner.temp }}/platform-preview/archive-digests.json
+          if-no-files-found: error
+          retention-days: 14
+  browser-webcrypto:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install isolated browser reference
+        if: matrix.engine != 'webkit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/browser-reference"
+          mkdir -p "$dir"
+          cp reference/browser/package*.json "$dir/"
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          if [[ "${{ matrix.engine }}" == "chromium" ]]; then
+            node "$dir/node_modules/playwright-core/cli.js" install --only-shell chromium
+          else
+            for attempt in 1 2 3; do
+              if node "$dir/node_modules/playwright-core/cli.js" install --with-deps "${{ matrix.engine }}"; then
+                break
+              fi
+              if [[ "$attempt" == 3 ]]; then exit 1; fi
+              sleep "$((attempt * 5))"
+            done
+          fi
+      - name: Verify real browser Web Crypto
+        if: matrix.engine != 'webkit'
+        run: node scripts/browser-webcrypto.js "${{ matrix.engine }}" "$RUNNER_TEMP/browser-reference/node_modules/playwright-core/index.mjs" "$RUNNER_TEMP/browser-webcrypto.json"
+      - name: Verify documentation language controls
+        if: matrix.engine != 'webkit'
+        run: node scripts/documentation-language-reference.js "${{ matrix.engine }}" "$RUNNER_TEMP/browser-reference/node_modules/playwright-core/index.mjs"
+      - name: Install isolated Debian reference
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/webkitgtk-evidence"
+          mkdir -p "$out"
+          base="debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+          printf '%s\n' "$base" > "$out/base-image.txt"
+          docker build --build-arg REFERENCE_UID="$(id -u)" --build-arg REFERENCE_GID="$(id -g)" \
+            -f reference/browser/webkitgtk.Dockerfile -t cb-webkitgtk-reference reference/browser
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            cb-webkitgtk-reference sh -eu -c 'test "$(id -u)" -gt 0; test "$(id -un)" = reference; test -d "$HOME"; test -w "$HOME"; dbus-run-session -- true'
+          docker run --rm --network none --cap-drop ALL cb-webkitgtk-reference dpkg-query -W > "$out/packages.txt"
+      - name: Require native fixed-width and full interoperability evidence
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/webkitgtk-evidence"
+          docker run --rm --init --network none --cap-drop ALL --security-opt no-new-privileges \
+            -e GITHUB_SHA="$GITHUB_SHA" \
+            -v "$GITHUB_WORKSPACE:/checkout:ro" -v "$out:/evidence:rw" \
+            cb-webkitgtk-reference dbus-run-session -- xvfb-run -a node /checkout/scripts/webkitgtk-reference.js /evidence/report.json
+      - if: always() && matrix.engine != 'webkit'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-browser-${{ matrix.engine }}-${{ github.sha }}
+          path: ${{ runner.temp }}/browser-webcrypto.json
+          if-no-files-found: warn
+          retention-days: 14
+      - if: always() && matrix.engine == 'webkit'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-browser-webkit-${{ github.sha }}
+          path: ${{ runner.temp }}/webkitgtk-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  mcp-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install locked scanner dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install isolated MCP client reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mcp-reference"
+          mkdir -p "$dir"
+          cp reference/agents/sdk-package.json "$dir/package.json"
+          cp reference/agents/sdk-package-lock.json "$dir/package-lock.json"
+          node --test tests/mcp-reference-lock.test.js
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          cmp reference/agents/sdk-package-lock.json "$dir/package-lock.json"
+      - name: Verify official SDK interoperability
+        run: node reference/agents/sdk-check.js "$RUNNER_TEMP/mcp-reference" "$RUNNER_TEMP/mcp-reference-result.json"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-mcp-reference-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mcp-reference/package-lock.json
+            ${{ runner.temp }}/mcp-reference-result.json
+          if-no-files-found: warn
+          retention-days: 14
+  mcp-modern-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install locked scanner dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install locked isolated modern SDK reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mcp-modern-reference"
+          mkdir -p "$dir"
+          cp reference/agents/modern-sdk-package.json "$dir/package.json"
+          cp reference/agents/modern-sdk-package-lock.json "$dir/package-lock.json"
+          node --test tests/mcp-modern-reference-lock.test.js
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          cmp reference/agents/modern-sdk-package-lock.json "$dir/package-lock.json"
+      - name: Run modern SDK reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mcp-modern-reference"
+          cp reference/agents/modern-sdk-check.js "$dir/check.js"
+          cp reference/agents/modern-sdk-lock.js "$dir/modern-sdk-lock.js"
+          node "$dir/check.js" "$GITHUB_WORKSPACE" "$RUNNER_TEMP/mcp-modern-result.json"
+      - name: Verify modern SDK against installed private archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/mcp-modern-reference"
+          preview="$RUNNER_TEMP/mcp-private-preview"
+          consumer="$RUNNER_TEMP/mcp-installed-consumer"
+          mkdir -p "$preview" "$consumer"
+          npm pack --ignore-scripts --json --pack-destination "$preview" > "$preview/pack.json"
+          archive="$preview/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
+          node scripts/preview-provenance.js "$consumer" "$archive" "$RUNNER_TEMP/mcp-preview-provenance.json"
+          parser_archive="$preview/typescript.tgz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].resolved")" -o "$parser_archive"
+          node scripts/preview-files.js "$archive" "$consumer/node_modules/cryptobridge-research" "$(node -p 'require(process.argv[1])[0].integrity' "$preview/pack.json")" "$RUNNER_TEMP/mcp-toolkit-files.json"
+          node scripts/preview-files.js "$parser_archive" "$consumer/node_modules/typescript" "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].integrity")" "$RUNNER_TEMP/mcp-typescript-files.json"
+          installed="$consumer/node_modules/cryptobridge-research"
+          node -e "const m=require(process.argv[1]); if(m.private!==true || m.publishConfig!==undefined) process.exit(1)" "$installed/package.json"
+          node "$dir/check.js" "$installed" "$RUNNER_TEMP/mcp-modern-installed-result.json" "$archive"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cryptobridge-mcp-modern-reference-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/mcp-modern-reference/package-lock.json
+            ${{ runner.temp }}/mcp-modern-result.json
+            ${{ runner.temp }}/mcp-modern-installed-result.json
+            ${{ runner.temp }}/mcp-preview-provenance.json
+            ${{ runner.temp }}/mcp-toolkit-files.json
+            ${{ runner.temp }}/mcp-typescript-files.json
+          if-no-files-found: warn
+          retention-days: 14
+  preview-reproducibility:
+    needs: [test, filesystem-platform]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      digests: ${{ steps.compare.outputs.digests }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: cryptobridge-platform-preview-*-${{ github.sha }}
+          path: ${{ runner.temp }}/platform-digests
+      - name: Require identical SHA-256 on all five platform builds
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          digests=$(node scripts/preview-digests.js --compare "$RUNNER_TEMP/platform-digests" "$GITHUB_SHA")
+          printf '%s\n' "$digests"
+          printf 'digests=%s\n' "$digests" >> "$GITHUB_OUTPUT"
   package-preview:
-    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, cbom-schema, pq-reference, signature-reference, filesystem-platform, browser-webcrypto, mcp-reference, mcp-modern-reference, preview-reproducibility]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -226,23 +765,35 @@ jobs:
           node-version: 24
       - name: Build and install preview package
         shell: bash
+        env:
+          EXPECTED_PREVIEW: ${{ needs.preview-reproducibility.outputs.digests }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/package-preview"
           consumer="$RUNNER_TEMP/package-consumer"
-          mkdir -p "$out" "$consumer"
-          npm pack --ignore-scripts --json --pack-destination "$out" > "$out/pack.json"
+          source="$RUNNER_TEMP/preview-source"
+          mkdir -p "$consumer"
+          umask 022
+          bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$source" "$out"
+          node scripts/preview-digests.js "$out"
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; const expected=JSON.parse(process.env.EXPECTED_PREVIEW); assert.equal(expected.revision,process.env.GITHUB_SHA); assert.deepEqual(JSON.parse(readFileSync(process.argv[1],'utf8')),expected.packages);" "$out/archive-digests.json"
           archive="$out/$(node -p "require('./package.json').name + '-' + require('./package.json').version + '.tgz'")"
           tar -tzf "$archive" > "$out/package-files.txt"
-          if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|README\.md|SECURITY\.md|LICENSE|NOTICE|packages/[^/]+/[^/]+\.(js|d\.ts)|policies/[^/]+\.json|doc/[^/]+\.(html|css))$' "$out/package-files.txt"; then
+          if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|README\.md|SECURITY\.md|LICENSE|NOTICE|packages/[^/]+/[^/]+\.(js|d\.ts)|policies/[^/]+\.json|doc/[^/]+\.(html|css)|doc/language\.js)$' "$out/package-files.txt"; then
             echo 'Unexpected files in distribution package'
             exit 1
           fi
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$archive"
+          node scripts/preview-provenance.js "$consumer" "$archive" "$out/preview-provenance.json"
+          parser_archive="$RUNNER_TEMP/preview-typescript.tgz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].resolved")" -o "$parser_archive"
+          node scripts/preview-files.js "$archive" "$consumer/node_modules/cryptobridge-research" "$(node -p 'require(process.argv[1])[0].integrity' "$out/pack.json")" "$out/toolkit-files.json"
+          node scripts/preview-files.js "$parser_archive" "$consumer/node_modules/typescript" "$(node -p "require('./package-lock.json').packages['node_modules/typescript'].integrity")" "$out/typescript-files.json"
           cd "$consumer"
           node --input-type=module -e "import {createBridge} from 'cryptobridge-research'; const bridge = createBridge({allowedSuites:['ed25519']}); const {privateKey,publicKey}=bridge.generate('ed25519'); const message=Buffer.from('package smoke test'); if(!bridge.verify('ed25519',publicKey,message,bridge.sign('ed25519',privateKey,message))) process.exit(1);"
           ./node_modules/.bin/cryptobridge capabilities > "$out/capabilities.json"
           node --input-type=module -e "import {createBridge} from 'cryptobridge-research/bridge'; if(typeof createBridge !== 'function') process.exit(1);"
+          node --input-type=module -e "import {createWebCryptoBridge} from 'cryptobridge-research/bridge/webcrypto'; const b=createWebCryptoBridge({allowedSuites:['ed25519']}); const {privateKey,publicKey}=await b.generate('ed25519'); const m=new Uint8Array([1,2,3]); if(!await b.verify('ed25519',publicKey,m,await b.sign('ed25519',privateKey,m))) process.exit(1);"
           node --input-type=module -e "import {scan} from 'cryptobridge-research/discovery'; if(typeof scan !== 'function') process.exit(1);"
           python3 - "$out" "$consumer" <<'PY'
           import json, pathlib, sys
@@ -262,22 +813,24 @@ jobs:
           print(json.dumps(result, indent=2))
           PY
           cd "$GITHUB_WORKSPACE"
-          runtime="$RUNNER_TEMP/runtime-package"
+          runtime="$source/runtime"
           runtime_consumer="$RUNNER_TEMP/runtime-consumer"
           mkdir -p "$runtime_consumer"
-          node scripts/runtime-package.js "$runtime"
-          npm pack "$runtime" --ignore-scripts --json --pack-destination "$out" > "$out/runtime-pack.json"
           runtime_archive="$out/$(node -p "require('$runtime/package.json').name + '-' + require('$runtime/package.json').version + '.tgz'")"
           tar -tzf "$runtime_archive" > "$out/runtime-package-files.txt"
+          for preview in "$archive" "$runtime_archive"; do
+            tar -xOf "$preview" package/package.json | node --input-type=module -e "import {readFileSync} from 'node:fs'; const manifest=JSON.parse(readFileSync(0,'utf8')); if(manifest.private!==true || manifest.publishConfig!==undefined) throw new Error('Preview must remain private and have no publication configuration');"
+          done
           for file in LICENSE NOTICE; do
             tar -xOf "$archive" "package/$file" | cmp - "$GITHUB_WORKSPACE/$file"
             tar -xOf "$runtime_archive" "package/$file" | cmp - "$GITHUB_WORKSPACE/$file"
           done
-          if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|SECURITY\.md|LICENSE|NOTICE|packages/bridge/index\.(js|d\.ts)|packages/providers/(index|node)\.(js|d\.ts)|doc/(runtime\.html|styles\.css))$' "$out/runtime-package-files.txt"; then
+          if grep -Ev '^package/(package\.json|index\.(js|d\.ts)|README\.md|SECURITY\.md|LICENSE|NOTICE|packages/bridge/index\.(js|d\.ts)|packages/providers/(index|node)\.(js|d\.ts)|doc/(runtime\.html|styles\.css|language\.js))$' "$out/runtime-package-files.txt"; then
             echo 'Unexpected files in runtime package'
             exit 1
           fi
           npm install --prefix "$runtime_consumer" --offline --ignore-scripts --no-audit --no-fund "$runtime_archive"
+          node scripts/preview-files.js "$runtime_archive" "$runtime_consumer/node_modules/cryptobridge-runtime-research" "$(node -p 'require(process.argv[1])[0].integrity' "$out/runtime-pack.json")" "$out/runtime-files.json"
           cd "$runtime_consumer"
           node --input-type=module -e "import {createBridge,nodeProvider,capabilities} from 'cryptobridge-runtime-research'; import {createBridge as focused} from 'cryptobridge-runtime-research/bridge'; if(focused!==createBridge || !capabilities().runtime) process.exit(1); for(const suite of nodeProvider.suites){const bridge=createBridge({allowedSuites:[suite.id]});const {privateKey,publicKey}=bridge.generate(suite.id);const msg=Buffer.from('runtime smoke test');if(suite.purpose==='signature'){const sig=bridge.sign(suite.id,privateKey,msg);if(!bridge.verify(suite.id,publicKey,msg,sig)||bridge.verify(suite.id,publicKey,Buffer.from('different'),sig))process.exit(1);}else{const {sharedKey,ciphertext}=bridge.encapsulate(suite.id,publicKey);let received;try{received=bridge.decapsulate(suite.id,privateKey,ciphertext);if(!sharedKey.equals(received))process.exit(1);}finally{sharedKey.fill(0);received?.fill(0);}}}"
           python3 - "$out" "$runtime_consumer" <<'PY'
@@ -306,10 +859,22 @@ jobs:
           node -e "const {createBridge}=require('cryptobridge-runtime-research'); if(typeof createBridge!=='function')process.exit(1)"
           typed="$RUNNER_TEMP/typed-consumer"
           mkdir -p "$typed"
-          npm install --prefix "$typed" --ignore-scripts --no-audit --no-fund "$archive" "$runtime_archive" typescript@5.8.3 @types/node@22.15.3
+          bash "$GITHUB_WORKSPACE/scripts/preview-typed-consumer.sh" "$GITHUB_WORKSPACE" "$out" "$typed" "$archive" "$runtime_archive" "$parser_archive"
           cp "$GITHUB_WORKSPACE/test/fixtures/runtime-types.mts.txt" "$typed/runtime-types.mts"
+          cp "$GITHUB_WORKSPACE/test/fixtures/webcrypto-types.mts.txt" "$typed/webcrypto-types.mts"
           cd "$typed"
-          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck false --module NodeNext --moduleResolution NodeNext --target ES2022 runtime-types.mts
+          ./node_modules/.bin/tsc --noEmit --strict --skipLibCheck false --module NodeNext --moduleResolution NodeNext --target ES2022 runtime-types.mts webcrypto-types.mts
+          cd "$GITHUB_WORKSPACE"
+          sdk="$RUNNER_TEMP/preview-mcp-sdk"
+          mkdir -p "$sdk"
+          cp reference/agents/modern-sdk-package.json "$sdk/package.json"
+          cp reference/agents/modern-sdk-package-lock.json "$sdk/package-lock.json"
+          npm ci --prefix "$sdk" --ignore-scripts --no-audit --no-fund
+          cmp reference/agents/modern-sdk-package-lock.json "$sdk/package-lock.json"
+          cp reference/agents/modern-sdk-check.js "$sdk/check.js"
+          cp reference/agents/modern-sdk-lock.js "$sdk/modern-sdk-lock.js"
+          node "$sdk/check.js" "$consumer/node_modules/cryptobridge-research" "$out/mcp-installed-result.json" "$archive"
+          bash "$GITHUB_WORKSPACE/scripts/preview-npm12.sh" "$GITHUB_WORKSPACE" "$source" "$out" "$RUNNER_TEMP/npm12-preview"
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt

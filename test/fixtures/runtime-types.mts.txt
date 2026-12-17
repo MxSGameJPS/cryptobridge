@@ -53,6 +53,9 @@ import {
 import type { Report, Operation, Cbom, BenchmarkReport } from 'cryptobridge-research';
 
 const scanned = await scan('.');
+await scan('.', { maxOperations: 48000 });
+// @ts-expect-error
+await scan('.', { maxOperations: '48000' });
 const dependencies = await inventory('.');
 const active = await loadPolicy('policy.json');
 const operations = evaluate(scanned.operations, active);
@@ -103,3 +106,93 @@ ec.sign('ecdsa-p256-sha256', ecPair.privateKey, message, message);
 bridge.sign('ed25519', pair.privateKey, message, ecOptions);
 // @ts-expect-error
 pq.sign('ml-dsa-65', pqPair.privateKey, message, ecOptions);
+
+const observedAvailability: import('cryptobridge-runtime-research').Availability | undefined = capabilities({ probeSuites: true }).suites[0]?.status;
+
+const scannerBuild: string | undefined = report.scannerBuild;
+const closedCaller: string | undefined = item?.closedWrapperCaller?.file;
+
+const reviewAuthorized: false = review.review.executionAuthorized;
+const reviewState: 'investigation-required' | 'review-required' = review.review.state;
+const requirements: string[] | undefined = review.operations[0]?.review.requirements;
+// @ts-expect-error
+const unauthorized: true = review.review.executionAuthorized;
+
+import { prepareMigrationReview, verifyMigrationReview } from 'cryptobridge-research';
+const prepared = prepareMigrationReview(report);
+const evidenceDigest: string | null = prepared.snapshot.evidenceSha256;
+const snapshotAuthorized: false = prepared.snapshot.executionAuthorized;
+const matches: boolean = verifyMigrationReview(report, prepared.worklist, prepared.snapshot);
+// @ts-expect-error
+prepareMigrationReview({ schemaVersion: '2.0' });
+// @ts-expect-error
+const approvedSnapshot: true = prepared.snapshot.executionAuthorized;
+
+import { recordMigrationDecision, assessMigrationDecision } from 'cryptobridge-research';
+const decisionRecord = recordMigrationDecision(report, prepared.worklist, prepared.snapshot, {
+  reviewerId: 'reviewer-01', reviewedAt: '2026-01-01T00:00:00.000Z', decision: 'defer', artifacts: []
+});
+const decisionAssessment = assessMigrationDecision(report, prepared.worklist, prepared.snapshot, decisionRecord);
+const recordedAuthorization: false = decisionAssessment.executionAuthorized;
+// @ts-expect-error
+const approvedDecision: true = decisionRecord.executionAuthorized;
+// @ts-expect-error
+recordMigrationDecision(report, prepared.worklist, prepared.snapshot, { reviewerId: 'id', reviewedAt: 'date', decision: 'approved', artifacts: [] });
+
+import { summarizeMigrationReview } from 'cryptobridge-research';
+const minimized = summarizeMigrationReview(report, prepared.worklist, prepared.snapshot, decisionRecord);
+const minimizedAuthorization: false = minimized.executionAuthorized;
+if (minimized.status === 'available') {
+  const operationGroups: number = minimized.operations.groups;
+  const byPurpose: number = minimized.operations.byPurpose.signature;
+  void operationGroups; void byPurpose;
+}
+// @ts-expect-error
+const minimizedApproved: true = minimized.executionAuthorized;
+// @ts-expect-error
+summarizeMigrationReview(report, prepared.worklist, prepared.snapshot, 'approved');
+
+import { createReportWorkspace } from 'cryptobridge-research';
+const reportWorkspace = await createReportWorkspace('/authorized', { reports: [{ id: 'r1', path: 'reports/plan.json' }] });
+const workspaceSummary = await reportWorkspace.readReviewSummary('r1');
+const workspaceAuthorization: false = workspaceSummary.executionAuthorized;
+// @ts-expect-error
+reportWorkspace.readReviewSummary(42);
+// @ts-expect-error
+reportWorkspace.readFile('reports/plan.json');
+
+import { createReportExecutor } from 'cryptobridge-research';
+const reportExecutor = await createReportExecutor('/authorized', { reports: [{ id: 'r1', path: 'reports/plan.json' }], timeoutMs: 5000 });
+const executorSummary = await reportExecutor.readReviewSummary('r1');
+const executorAuthorization: false = executorSummary.executionAuthorized;
+// @ts-expect-error
+createReportExecutor('/authorized', { reports: [], worker: './arbitrary.js' });
+// @ts-expect-error
+reportExecutor.readReviewSummary(42);
+
+const sourceExecutor = await createReportExecutor('/authorized', { reports: [{ id: 'r1', path: 'plan.json' }], projects: [{ id: 'p1', path: 'project' }], scanTimeoutMs: 15000 });
+const sourceSummary = await sourceExecutor.scanProject('p1');
+const sourceAuthorization: false = sourceSummary.executionAuthorized;
+if (sourceSummary.status === 'available') {
+  const sourceOutcome: 'inconclusive' = sourceSummary.outcome;
+  const sourceCount: number = sourceSummary.counts.staticOperations;
+  void sourceOutcome; void sourceCount;
+}
+// @ts-expect-error
+sourceExecutor.scanProject({ path: 'project' });
+// @ts-expect-error
+sourceExecutor.scanProject('p1', { timeoutMs: 1 });
+
+const mixed = focused({ allowedSuites: ['ecdsa-p256-sha256','ml-dsa-65','ed25519'] });
+const mixedEc = mixed.generate('ecdsa-p256-sha256');
+const mixedSig = mixed.sign('ecdsa-p256-sha256', mixedEc.privateKey, message, ecOptions);
+mixed.verify('ecdsa-p256-sha256', mixedEc.publicKey, message, mixedSig, ecOptions);
+const mixedPq = mixed.generate('ml-dsa-65');
+mixed.sign('ml-dsa-65', mixedPq.privateKey, message, message);
+// @ts-expect-error
+mixed.sign('ml-dsa-65', mixedPq.privateKey, message, ecOptions);
+// @ts-expect-error
+mixed.verify('ecdsa-p256-sha256', mixedEc.publicKey, message, mixedSig, message);
+// @ts-expect-error
+mixed.sign('ed25519', pair.privateKey, message, ecOptions);
+customBridge.sign('custom-sign', customPair.privateKey, message, message);

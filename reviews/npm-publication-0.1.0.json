@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "1.0",
+  "date": "2026-12-14",
+  "status": "published-and-consumer-smoke-tested",
+  "sourceRevision": "e7aa739f7dd1750f42379c367d3de7252aa8dbbb",
+  "sourceTree": "da6f7008fcf1535364d762c753fbc43cc816fb12",
+  "sourceCi": {
+    "number": 1649,
+    "runId": 49324631850,
+    "passedJobs": 17,
+    "requiredJobs": 17,
+    "scope": "Original private archives; not the transformed public archives"
+  },
+  "authorizationRecord": "https://github.com/MxSGameJPS/CryptoBridge/pull/5#issuecomment-7707026480",
+  "candidateRecord": "https://github.com/MxSGameJPS/CryptoBridge/pull/5#issuecomment-7706062827",
+  "registryRecord": "https://github.com/MxSGameJPS/CryptoBridge/pull/5#issuecomment-7707584881",
+  "consumerRecord": "https://github.com/MxSGameJPS/CryptoBridge/pull/5#issuecomment-7707679819",
+  "evidenceOrigin": "maintainer-executed PowerShell transcript; assistant reviewed but did not independently reproduce registry requests",
+  "registry": "https://registry.npmjs.org",
+  "environment": {
+    "os": "Windows",
+    "node": "24.18.0",
+    "npm": "11.17.0",
+    "openssl": "3.5.7"
+  },
+  "packages": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.0",
+      "sha256": "10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380",
+      "integrity": "sha512-mglZAcfgJQuoDB/KxbbxzksHGvRmg7N9hSOQeBaBI0lKPyrt2d8oTJnH84nUotMSh+6RccYDvTlG6/ENDECC+Q==",
+      "archiveBytes": 226094,
+      "unpackedBytes": 886914,
+      "files": 129,
+      "dependencies": {
+        "typescript": "5.8.3"
+      },
+      "distTags": {
+        "latest": "0.1.0",
+        "research-preview": "0.1.0"
+      },
+      "registryMetadataIntegrityMatched": true,
+      "downloadSha256Matched": true,
+      "cleanInstallPassed": true,
+      "ed25519ValidSignaturePassed": true,
+      "ed25519ModifiedMessageRejected": true,
+      "npmAuditReportedVulnerabilities": 0
+    },
+    {
+      "name": "cryptobridge-runtime-research",
+      "version": "0.1.0",
+      "sha256": "7ac2740e7147ff411b0ec57b04e0d225ace2c8ce13cb6827a7842e08849db0ee",
+      "integrity": "sha512-8UZbQW/G36ZT+AiLHm9HN1OM4cc+ZwrGsBugr2Cl7anouZSYJZuAEYuRuLQ+I425dJQMWH+9Rj19kbsfmLjmYQ==",
+      "archiveBytes": 17688,
+      "unpackedBytes": 53099,
+      "files": 16,
+      "dependencies": {},
+      "distTags": {
+        "latest": "0.1.0",
+        "research-preview": "0.1.0"
+      },
+      "registryMetadataIntegrityMatched": true,
+      "downloadSha256Matched": true,
+      "cleanInstallPassed": true,
+      "ed25519ValidSignaturePassed": true,
+      "ed25519ModifiedMessageRejected": true,
+      "npmAuditReportedVulnerabilities": 0
+    }
+  ],
+  "toolkitCli": {
+    "capabilitiesPassed": true,
+    "probeSuites": false,
+    "suiteStates": "unknown"
+  },
+  "residualLimitations": [
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L05",
+    "L06",
+    "L07"
+  ],
+  "independentRegistryVerification": false,
+  "independentSignatureVerified": false,
+  "professionalHumanAuditCompleted": false,
+  "fullPublicArtifactMatrixRerun": false,
+  "sourceManifestsPrivate": true,
+  "futurePublicationAuthorized": false,
+  "phase2Authorized": false,
+  "launchPageStatus": "next-after-documentation-reconciliation"
+}

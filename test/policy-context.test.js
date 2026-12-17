@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evaluate, policy } from '../packages/policy/index.js';
-import { loadPolicy, blockedOperations } from '../packages/policy/custom.js';
+import { loadPolicy, blockedOperations, parsePolicySource } from '../packages/policy/custom.js';
 import { analyzeSource } from '../packages/scanner/semantic.js';
 import { migrationWorklist } from '../packages/migration/evidence.js';
 
@@ -81,4 +81,76 @@ test('review CB-10 rejects undeclared families, unsafe names and ambiguous rules
       { rules: [{ ...rule, extra: true }] }
     ]) await assert.rejects(load(input), /policy|family|rule/i);
   });
+});
+
+test('Guardian reassessment discards stale policy-derived fields and preserves evidence', async () => {
+  await withPolicy(async load => {
+    const oldPolicy = await load({ risks: { 'SHA-256': 'high' }, rules: [
+      { algorithm: 'SHA-256', purpose: 'signature', status: 'blocked' }
+    ] });
+    const evidence = { algorithm: 'SHA-256', confidence: 'static-call', purpose: 'signature', file: 'app.js', line: 3 };
+    const [old] = evaluate([evidence], oldPolicy);
+    assert.equal(old.status, 'blocked');
+    assert.equal(old.risk, 'high');
+    assert.equal(old.policyContext, 'signature');
+    const [current] = evaluate([{ ...old, possibleAlgorithmStatuses: [{ algorithm: 'MD5', status: 'blocked' }] }]);
+    assert.deepEqual(current, { ...evidence, status: 'verify-context' });
+    assert.deepEqual(blockedOperations([current]), []);
+    assert.equal(old.status, 'blocked');
+    const unresolved = { ...evidence, algorithm: null, possibleAlgorithms: ['SHA-256', 'MD5'] };
+    const prior = evaluate([unresolved], oldPolicy);
+    const next = evaluate(prior);
+    assert.deepEqual(next, evaluate([unresolved]));
+    assert.equal(next[0].status, 'unknown');
+    assert.deepEqual(next[0].possibleAlgorithmStatuses.map(item => item.status), ['verify-context', 'blocked']);
+    assert.equal(blockedOperations(next).length, 0);
+    assert.deepEqual(evaluate([{ ...unresolved, possibleAlgorithms: undefined, possibleAlgorithmStatuses: prior[0].possibleAlgorithmStatuses }]),
+      [{ ...unresolved, possibleAlgorithms: undefined, status: 'unknown' }]);
+  });
+});
+
+test('Guardian does not coerce unresolved null into a custom family named null', async () => {
+  await withPolicy(async load => {
+    const active = await load({ families: ['null'], statuses: { null: 'blocked' }, risks: { null: 'high' } });
+    const [unresolved, known, candidate] = evaluate([
+      { algorithm: null, confidence: 'static-call', purpose: 'signature' },
+      { algorithm: 'null', confidence: 'static-call', purpose: 'signature' },
+      { algorithm: null, confidence: 'static-call', purpose: 'signature', possibleAlgorithms: ['null'] }
+    ], active);
+    assert.deepEqual(unresolved, { algorithm: null, confidence: 'static-call', purpose: 'signature', status: 'unknown' });
+    assert.equal(known.status, 'blocked');
+    assert.equal(known.risk, 'high');
+    assert.equal(candidate.status, 'unknown');
+    assert.deepEqual(candidate.possibleAlgorithmStatuses, [{ algorithm: 'null', status: 'blocked', risk: 'high' }]);
+    assert.deepEqual(blockedOperations([unresolved, known, candidate]), [known]);
+  });
+});
+
+test('Guardian rejects duplicate JSON properties before accepting policy semantics', () => {
+  for (const source of [
+    '{"version":"first","version":"second","statuses":{}}',
+    '{"version":"fixture","statuses":{},"statuses":{"MD5":"blocked"}}',
+    '{"version":"fixture","statuses":{"MD5":"blocked","MD5":"review"}}',
+    '{"version":"fixture","statuses":{"MD5":"blocked","\\u004dD5":"review"}}',
+    '{"version":"fixture","statuses":{},"risks":{"MD5":"high","MD5":"unknown"}}',
+    '{"version":"fixture","statuses":{},"rules":[{"algorithm":"MD5","purpose":"hash","status":"blocked","status":"review"}]}'
+  ]) assert.throws(() => parsePolicySource(source), /Duplicate policy property/);
+  const valid = parsePolicySource('{"version":"fixture","statuses":{"\\u004dD5":"blocked"},"rules":[{"algorithm":"MD5","purpose":"hash","status":"review"},{"algorithm":"MD5","purpose":"signature","status":"blocked"}]}');
+  assert.equal(valid.statuses.MD5, 'blocked');
+  assert.equal(valid.rules.filter(rule => rule.algorithm === 'MD5').length, 2);
+  assert.equal(valid.rules.filter(rule => rule.algorithm === 'SHA-1').length, 4);
+  assert.throws(() => parsePolicySource('{"version":"fixture","statuses":{},}'), SyntaxError);
+  assert.throws(() => parsePolicySource('{"version":"fixture","statuses":{},"rules":' + '['.repeat(65) + '0' + ']'.repeat(65) + '}'), /nesting limit/);
+});
+
+test('Guardian duplicate check treats escaped string punctuation as data', () => {
+  const value = 'invalid"\\{[}:name';
+  const source = JSON.stringify({ version: 'fixture', statuses: {}, rules: [], families: [value] });
+  assert.throws(() => parsePolicySource(source), /Invalid custom family declaration/);
+  const duplicate = '{"version":"fixture","statuses":{},"rules":[{"algorithm":"MD5","purpose":"hash","status":"review","extra":' +
+    JSON.stringify(value) + ',"status":"blocked"}]}';
+  assert.doesNotThrow(() => JSON.parse(duplicate));
+  assert.throws(() => parsePolicySource(duplicate), /Duplicate policy property/);
+  const long = JSON.stringify({ version: 'fixture', statuses: {}, families: ['\\'.repeat(30000)] });
+  assert.throws(() => parsePolicySource(long), /Invalid custom family declaration/);
 });

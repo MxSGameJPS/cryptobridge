@@ -1,0 +1,12 @@
+263:✖ preview file verification detects modified and unexpected installed content (3054.0891ms)
+568:✖ modern SDK lock retains the exact validated dependency graph (3.3064ms)
+570:✖ SDK reference lock preserves the verified artifact and complete fixed graph (2.3291ms)
+571:✖ SDK reference rejects altered lock bytes and mismatched manifests (1.5573ms)
+705:ℹ tests 697
+707:ℹ pass 693
+708:ℹ fail 4
+714:✖ failing tests:
+717:✖ preview file verification detects modified and unexpected installed content (3054.0891ms)
+739:✖ modern SDK lock retains the exact validated dependency graph (3.3064ms)
+761:✖ SDK reference lock preserves the verified artifact and complete fixed graph (2.3291ms)
+771:✖ SDK reference rejects altered lock bytes and mismatched manifests (1.5573ms)

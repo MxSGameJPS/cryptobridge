@@ -1,14 +1,16 @@
 export interface SourceLocation { file: string; line: number; column: number }
 export type LexicalContext = 'comment' | 'string' | 'identifier' | 'code' | 'unknown';
 export type FileRole = 'source' | 'test' | 'declaration' | 'markup' | 'configuration';
-export interface ScopeExclusion { path: string; reason: 'symbolic-link' | 'explicit' | 'infrastructure' | 'generated-directory' | 'test-source' }
+export interface ScopeExclusion { path: string; reason: 'symbolic-link' | 'explicit' | 'infrastructure' | 'generated-directory' | 'test-source' | 'restricted-profile' }
 export interface UnsupportedFile { file: string; extension: string; kind: 'source-format' | 'configuration' }
-export interface ScanOptions { exclude?: string[]; includeTests?: boolean; maxDurationMs?: number; maxEntries?: number }
+export interface ScanOptions { exclude?: string[]; includeTests?: boolean; maxDurationMs?: number; maxEntries?: number; maxEnumeratedEntries?: number; maxOperations?: number }
 export interface Finding extends SourceLocation {
   algorithm: string; confidence: 'lexical'; context?: LexicalContext; fileRole?: FileRole;
 }
 export interface Operation extends SourceLocation {
   algorithm: string | null;
+  algorithmColumn?: number | null;
+  algorithmLocation?: { line: number; column: number };
   possibleAlgorithms?: string[];
   possibleAlgorithmsIncomplete?: boolean;
   confidence: 'static-call';
@@ -16,9 +18,10 @@ export interface Operation extends SourceLocation {
   method: string;
   purpose: string;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier: string };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; divisorLength?: number; rsaPadding?: 'RSA_PKCS1_PADDING' | 'RSA_PKCS1_OAEP_PADDING' | 'RSA_NO_PADDING'; jweSuite?: string; joseAlgorithm?: string; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512'; rsaScheme?: 'RSA-PSS' | 'RSA-OAEP' | 'RSASSA-PKCS1-v1_5' };
   valueSources?: string[];
   wrapperTrace?: SourceLocation[];
+  closedWrapperCaller?: SourceLocation;
 }
 export interface Coverage {
   filesRead: number; filesParsed: number; entriesVisited: number;
@@ -26,7 +29,9 @@ export interface Coverage {
   unsupportedSources?: number; configurationFiles?: number; otherFiles?: number;
   timeLimitReached?: boolean;
   entryLimitReached?: boolean;
-  resolver?: { contextsBuilt: number; contextHits: number; literalHits: number; literalEntries: number; peakCachedContexts: number };
+  entriesEnumerated?: number;
+  enumerationLimitReached?: boolean;
+  resolver?: { contextsBuilt: number; contextHits: number; literalHits: number; literalEntries: number; peakCachedContexts: number; publicSpkiAttempts?: number; publicSpkiContextLimitHits?: number; publicSpkiScanLimitHits?: number; publicSpkiParserCalls?: number; publicSpkiMemoHits?: number; publicSpkiMemoEntries?: number };
 }
 export interface ScanResult {
   findings: Finding[];
