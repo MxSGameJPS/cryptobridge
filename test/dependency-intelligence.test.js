@@ -62,7 +62,8 @@ test('manifest and lock root must agree on direct dependency declarations',()=>{
 });
 
 test('isolated fuzz dependencies enter both manifest coverage and advisory queries', () => {
-  const paths = [...lockfiles, ...lockfiles.map(path => path.replace(/-lock\\.json$/, '.json'))];
+  const paths = [...lockfiles, ...lockfiles.map(path => path.replace(/-lock\.json$/, '.json'))];
+  assert.doesNotThrow(() => checkDependencyManifestCoverage(paths));
   assert.throws(() => checkDependencyManifestCoverage(paths.filter(path => path !== 'reference/fuzz/package.json')), /scope changed/);
   assert.throws(() => checkDependencyManifestCoverage(paths.filter(path => path !== 'reference/fuzz/package-lock.json')), /scope changed/);
   const manifest = JSON.parse(readFileSync(new URL('../reference/fuzz/package.json', import.meta.url), 'utf8'));
