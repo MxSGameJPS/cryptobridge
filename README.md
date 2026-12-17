@@ -19,6 +19,8 @@ Version 0.1.0 is an experimental Research Preview. Both npm packages were publis
 
 **Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
 
+**Review governance:** Saulo Pavanello is currently the sole human maintainer. Maintainer review, automated tests and AI-assisted evaluations are not independent human approval. See [current review limitations](doc/contributing.html#single-maintainer-review).
+
 ## Install from npm
 
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
