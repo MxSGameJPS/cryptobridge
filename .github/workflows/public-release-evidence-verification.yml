@@ -1,0 +1,99 @@
+name: Public release evidence verification
+on:
+  push:
+    branches: ['research/osps-level3-release-evidence-20261217']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-sbom-vex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Retrieve exact published packages without installation
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.0.tgz' --output 'evidence/cryptobridge-research-0.1.0.tgz'
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-runtime-research/-/cryptobridge-runtime-research-0.1.0.tgz' --output 'evidence/cryptobridge-runtime-research-0.1.0.tgz'
+          node scripts/public-release-manifest.js prepare evidence > evidence/public-release-manifest.json
+          sha256sum evidence/*.tgz evidence/public-release-manifest.json
+      - name: Verify actual maintainer signature against fresh public archives
+        run: |
+          set -euo pipefail
+          cmp reviews/public-release-manifest-0.1.0-unsigned.json evidence/public-release-manifest.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const data = JSON.parse(readFileSync('reviews/public-release-signature-0.1.0.json', 'utf8'));
+          const sig = Buffer.from(data.signature, 'base64');
+          assert.equal(sig.length, 64);
+          assert.equal(createHash('sha256').update(sig).digest('hex'), '4e09360e18b8602ddc0ef3f29d7f4a74f133e8e4fe507b4bbd772b8ea93fe61e');
+          assert.equal(createHash('sha256').update(readFileSync('evidence/public-release-manifest.json')).digest('hex'), '7e106844944ade72910504793eaf4f55b0360fc01b2f16d615d1c4bb234eaa97');
+          writeFileSync('evidence/public-release-manifest.sig', sig);
+          writeFileSync('evidence/maintainer-public.pem', data.publicKeyPem);
+          JS
+          node scripts/public-release-manifest.js verify evidence
+          openssl pkeyutl -verify -rawin -pubin -inkey evidence/maintainer-public.pem -in evidence/public-release-manifest.json -sigfile evidence/public-release-manifest.sig
+      - name: Generate public artifact SBOM and VEX
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 8388608 'https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz' --output evidence/typescript-5.8.3.tgz
+          node scripts/public-release-sbom-vex.js evidence
+      - name: Validate generated documents with pinned CycloneDX CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker pull "$image"
+          for file in toolkit.public.sbom.json runtime.public.sbom.json toolkit.public.vex.json runtime.public.vex.json; do
+            docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/evidence:/data:ro" "$image" validate --input-file "/data/$file" --input-version v1_6 --fail-on-errors
+            printf 'DOCUMENT_BEGIN %s\n' "$file"
+            cat "evidence/$file"
+            printf 'DOCUMENT_END %s\n' "$file"
+          done
+      - name: Compare regenerated documents with preserved evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in toolkit.public.sbom.json runtime.public.sbom.json toolkit.public.vex.json runtime.public.vex.json; do
+            cmp "evidence/$file" "reviews/osps-public-0.1.0/$file"
+          done
+          sha256sum evidence/*.public.sbom.json evidence/*.public.vex.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: level3-public-sbom-vex
+          path: evidence/*.json
+          retention-days: 14
+  portal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node --test test/verify-public-portal.test.js
+      - name: Compare public response bytes with captured deployment UIDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          node scripts/verify-public-portal.js | tee evidence/portal-verification.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: public-portal-byte-verification
+          path: evidence/
+          retention-days: 14
