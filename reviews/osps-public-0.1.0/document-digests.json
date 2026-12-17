@@ -1,0 +1,12 @@
+{
+  "sourceRevision": "8800c173d168c8248e6e3d108b16d0dc0cfdfecc",
+  "run": 49969060532,
+  "job": 154022532512,
+  "documentHashes": {
+    "runtime.public.sbom.json": "11fe67461193b5e2a878e032ef4f9cb070468ff4fbc2c64cad47a43798a0a6e9",
+    "toolkit.public.sbom.json": "1f98318bf9e024faa14c4f403a59b307c0cfacbc756b68359755d3f8f5585e41",
+    "runtime.public.vex.json": "ffec8e1c283eae44b46998a49cca3cb8445619e900135bdc1ea1d74d74eb3a7d",
+    "toolkit.public.vex.json": "70123bf4159a273d80c2a34d769f4612edd6b5f51d03c9fe69ed24fa0b80bc3d"
+  },
+  "scope": "SHA-256 reported by CI after fresh archive verification, CycloneDX validation and byte comparison. Not a new release signature."
+}

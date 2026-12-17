@@ -1,0 +1,564 @@
+{
+  "deployment": "dpl_C6xMjcjUxgYCYy48RkACHiCPncE2",
+  "origin": "https://cryptobridge001.vercel.app",
+  "matched": 61,
+  "expectedPublicFiles": 61,
+  "workerMatches": true,
+  "results": [
+    {
+      "path": "src/.vercel/output/config.json",
+      "providerUid": "673d6369f609dec40c9b3731b905baab5971d259",
+      "outcome": "not-publicly-addressable"
+    },
+    {
+      "path": "src/.vercel/output/static/404.html",
+      "providerUid": "8affb45d613578e64b2a7e4dd8abb24950852c23",
+      "status": 200,
+      "bytes": 1825,
+      "sha1": "8affb45d613578e64b2a7e4dd8abb24950852c23",
+      "sha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/404/index.html",
+      "providerUid": "8affb45d613578e64b2a7e4dd8abb24950852c23",
+      "status": 200,
+      "bytes": 1825,
+      "sha1": "8affb45d613578e64b2a7e4dd8abb24950852c23",
+      "sha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/index.html",
+      "providerUid": "8affb45d613578e64b2a7e4dd8abb24950852c23",
+      "status": 200,
+      "bytes": 1825,
+      "sha1": "8affb45d613578e64b2a7e4dd8abb24950852c23",
+      "sha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/__next._not-found.__PAGE__.txt",
+      "providerUid": "50363ce7d79755e9ebef9144c06c80a01c9af557",
+      "status": 200,
+      "bytes": 3751,
+      "sha1": "50363ce7d79755e9ebef9144c06c80a01c9af557",
+      "sha256": "14c928e17b19abd7e380b8c08887b640b9b2f2f146317dd461b083dc2c1a740f",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/__next._tree.txt",
+      "providerUid": "aa60b20bee88b72eb2a2b64bc5853be2e8157306",
+      "status": 200,
+      "bytes": 164,
+      "sha1": "aa60b20bee88b72eb2a2b64bc5853be2e8157306",
+      "sha256": "e39f4400da78d1918b75f63e26fa820ea3e72e65ba6bc680e2ee4afd0838bfe9",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_not-found/index.txt",
+      "providerUid": "bd4bc7c3187fb18a5f4164f795f089b5a655ee65",
+      "status": 200,
+      "bytes": 4267,
+      "sha1": "bd4bc7c3187fb18a5f4164f795f089b5a655ee65",
+      "sha256": "5a002a6d487fcd81eb8b3d3509c6f38d196504c1ac7dd4984c26af4f86e8a86a",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "providerUid": "896bab7c7c80f96cbb95e04658b28b4452cdcd9c",
+      "status": 200,
+      "bytes": 38390,
+      "sha1": "896bab7c7c80f96cbb95e04658b28b4452cdcd9c",
+      "sha256": "798e9777e34e4ded91080d0e0ddac3aab00c6e61fd11497a3c96a0f2655d41f8",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/__next._tree.txt",
+      "providerUid": "898a1277f34ef447f609e7dc785cc33ba4a3f1a5",
+      "status": 200,
+      "bytes": 271,
+      "sha1": "898a1277f34ef447f609e7dc785cc33ba4a3f1a5",
+      "sha256": "a87f6407783dd5d00c8e52a9b7465c16792925a6b1eac85f99b1eb9809484448",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "providerUid": "3f4899d0f1d29d89df1ae015f694c8714284cfb0",
+      "status": 200,
+      "bytes": 112594,
+      "sha1": "3f4899d0f1d29d89df1ae015f694c8714284cfb0",
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "providerUid": "eca43862eddcafe4c7383cafd7d55c11d8b3d088",
+      "status": 200,
+      "bytes": 229533,
+      "sha1": "eca43862eddcafe4c7383cafd7d55c11d8b3d088",
+      "sha256": "9e3bccbf1f87771f9f01becdb8ed6d8b5b876eaf83768ae15d150665a252b246",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "providerUid": "6b1fd31808558df3c1c37960741a9854841a9944",
+      "status": 200,
+      "bytes": 16905,
+      "sha1": "6b1fd31808558df3c1c37960741a9854841a9944",
+      "sha256": "d30f2e262e40e8a2fc439a5dbd94f50ca6b58eb91a3ef12069a9b36083eaa64f",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "providerUid": "26561b5dae795663e1bb6bda6de3079371a5ffa6",
+      "status": 200,
+      "bytes": 13756,
+      "sha1": "26561b5dae795663e1bb6bda6de3079371a5ffa6",
+      "sha256": "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2gcfsfb3zf0sp.js",
+      "providerUid": "d6ffa0a078bb226b14117bc9ae6b3be2db2fcef3",
+      "status": 200,
+      "bytes": 10394,
+      "sha1": "d6ffa0a078bb226b14117bc9ae6b3be2db2fcef3",
+      "sha256": "7475c14280785042a775b644f2b45fc63e6d5c65841a3e65a5484ae0092fc026",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "providerUid": "479d660bf4dc327ec47e795e42a42966bc45488f",
+      "status": 200,
+      "bytes": 903,
+      "sha1": "479d660bf4dc327ec47e795e42a42966bc45488f",
+      "sha256": "3ddf163d52bf8934ff0553ac6940ed6cf7f93867ff771315e0483c41bda0d35a",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "providerUid": "674328b6d2e8062f2423c2a913ae4b052e2186d0",
+      "status": 200,
+      "bytes": 188498,
+      "sha1": "674328b6d2e8062f2423c2a913ae4b052e2186d0",
+      "sha256": "c446d5c056db45bc6ee0a7787731549b9798e6e50dbbfc7de4a7980c8b5d4121",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/3u54-uet8h-cb.css",
+      "providerUid": "853c7753f00bf1414e68b66530a8ac1b6de089b9",
+      "status": 200,
+      "bytes": 16774,
+      "sha1": "853c7753f00bf1414e68b66530a8ac1b6de089b9",
+      "sha256": "69a31f940a1251b4350a9048275adabd0b0a938643dfb2cc4c6814b7f0ad6c3e",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "providerUid": "289ff31e5d5a2f4cdbffd27415ff37676500988f",
+      "status": 200,
+      "bytes": 10548,
+      "sha1": "289ff31e5d5a2f4cdbffd27415ff37676500988f",
+      "sha256": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/kQVyw437CZbKvS5YVMIoP/_buildManifest.js",
+      "providerUid": "e8cf7adcc68be2b4cb8913d46b913ab4a71668bc",
+      "status": 200,
+      "bytes": 219,
+      "sha1": "e8cf7adcc68be2b4cb8913d46b913ab4a71668bc",
+      "sha256": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/kQVyw437CZbKvS5YVMIoP/_clientMiddlewareManifest.js",
+      "providerUid": "9ae8c9aa991e3f34f0594f8c728c7fcc9fbb6f3d",
+      "status": 200,
+      "bytes": 96,
+      "sha1": "9ae8c9aa991e3f34f0594f8c728c7fcc9fbb6f3d",
+      "sha256": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/kQVyw437CZbKvS5YVMIoP/_ssgManifest.js",
+      "providerUid": "772462e222547db9430e61cb269a65482ec0ea6b",
+      "status": 200,
+      "bytes": 96,
+      "sha1": "772462e222547db9430e61cb269a65482ec0ea6b",
+      "sha256": "9f68d4130b8c93ac5b741b77082e93fc357c10d41cfbf6895267140937561707",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/agents.html",
+      "providerUid": "e04e369a432e53e9e1fca21c619272575f7b2742",
+      "status": 200,
+      "bytes": 11075,
+      "sha1": "e04e369a432e53e9e1fca21c619272575f7b2742",
+      "sha256": "bc314551b3b7cbd24eb09b78e2d5582e1f4fcc9b178a97f87c14b1478c8f7632",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/architecture.html",
+      "providerUid": "9259d4af117177599c22ea26a9fa27f501463abd",
+      "status": 200,
+      "bytes": 22481,
+      "sha1": "9259d4af117177599c22ea26a9fa27f501463abd",
+      "sha256": "93ad3649f8f095a222fcf67c3632ec09a5034894cb3a9607b1320d548f51bc89",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/build-record.json",
+      "providerUid": "45ba93c2bde62c4ce35f7073c268f3994faafb9c",
+      "status": 200,
+      "bytes": 2022,
+      "sha1": "45ba93c2bde62c4ce35f7073c268f3994faafb9c",
+      "sha256": "7b9a58c01104d901e4b4cd9e4f8f832e43c73345b8b538db54cd7ba8579b4083",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/compatibility.html",
+      "providerUid": "364bdfff0ac7bb46714186f0f7f83fe3bbed7889",
+      "status": 200,
+      "bytes": 17529,
+      "sha1": "364bdfff0ac7bb46714186f0f7f83fe3bbed7889",
+      "sha256": "4609e9d40c3175bc278855d80d0dae7b35a68453b9bb7a9b3eb434650d739443",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/contributing.html",
+      "providerUid": "1978e75e74e67562ce42ea2131d2d05941b4a0d6",
+      "status": 200,
+      "bytes": 24223,
+      "sha1": "1978e75e74e67562ce42ea2131d2d05941b4a0d6",
+      "sha256": "1928a66c1be5923051bbfdf989a7efad1d6dfc48b3047a6182b04a20b568afc7",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/external-evaluations.html",
+      "providerUid": "ff493dece6c0d41b7c7fab4c4b5f30f3d75fca31",
+      "status": 200,
+      "bytes": 44556,
+      "sha1": "ff493dece6c0d41b7c7fab4c4b5f30f3d75fca31",
+      "sha256": "fe7f8157806199b3b72c283eca8c666787b3375c31e69b62ef0974578458800f",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/getting-started.html",
+      "providerUid": "a14c188f4e77d3cbb7a0f7ff7a9957861fceed46",
+      "status": 200,
+      "bytes": 46162,
+      "sha1": "a14c188f4e77d3cbb7a0f7ff7a9957861fceed46",
+      "sha256": "046bcfe848e17acb0ca2d241d862eb842c874c53089d7a9ffb3b6a8d209a8a5c",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/index.html",
+      "providerUid": "9c6d0c8cf8d32263c4524ce289ab3125c9ab79ef",
+      "status": 200,
+      "bytes": 23644,
+      "sha1": "9c6d0c8cf8d32263c4524ce289ab3125c9ab79ef",
+      "sha256": "d9f9b022852809fed5909bb1da919ab3b0cc551da5b68724bafed63109e8743d",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/language.js",
+      "providerUid": "bc0801547ce435993722d2d9c73c6104d1d5a775",
+      "status": 200,
+      "bytes": 11332,
+      "sha1": "bc0801547ce435993722d2d9c73c6104d1d5a775",
+      "sha256": "9a40decbf3b40d6f5ac0f7a2611aaf0744215be087c53746b10f2e9038c6ba2e",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/manifest.mjs",
+      "providerUid": "4178ffb2d276fe7a1306a19f0041b6fc0bcf7e5f",
+      "status": 200,
+      "bytes": 4140,
+      "sha1": "4178ffb2d276fe7a1306a19f0041b6fc0bcf7e5f",
+      "sha256": "2e00a4fe249c62903941c704442247cc4ab0099cd3441099f9d178638ab055b8",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/mcp-setup.html",
+      "providerUid": "08074e26e89abccb273784a5cbc1097bb0892f72",
+      "status": 200,
+      "bytes": 13183,
+      "sha1": "08074e26e89abccb273784a5cbc1097bb0892f72",
+      "sha256": "f00ab78d0bc0ce4605b2014dd3b6bbc624055debf66f8f1278dbd7cc641094df",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/phase-1-readiness.html",
+      "providerUid": "7821df0bd5353849728c15556e1441a729e08ad5",
+      "status": 200,
+      "bytes": 40263,
+      "sha1": "7821df0bd5353849728c15556e1441a729e08ad5",
+      "sha256": "d0d3bdcab6c43f1467a106f3da39eb77cd4cdd083123a809663220b0a1b50314",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/portal.css",
+      "providerUid": "d8d4836c2618a203942f190b36170bb1142fb251",
+      "status": 200,
+      "bytes": 8214,
+      "sha1": "d8d4836c2618a203942f190b36170bb1142fb251",
+      "sha256": "3424ee3b16c67d97598d7199915ffaaef5c4d0d7c6117443356544233b3775bb",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/portal.mjs",
+      "providerUid": "1b020e7bb53a4dba82371be1590d405a97b2bcdc",
+      "status": 200,
+      "bytes": 4689,
+      "sha1": "1b020e7bb53a4dba82371be1590d405a97b2bcdc",
+      "sha256": "350b762b0f7760ccafd52d712b6aad7c1402acd285f2864ad3a29c99e9c6c94e",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/research.html",
+      "providerUid": "89d28316aec4334c4d2ac4aea22641dffb175d7b",
+      "status": 200,
+      "bytes": 67314,
+      "sha1": "89d28316aec4334c4d2ac4aea22641dffb175d7b",
+      "sha256": "1188059d5928c9d7612b79c48e369b0f1ae6d1a1bc87e0b1ef164944e496c230",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/roadmap.html",
+      "providerUid": "2dc834d832a67aed5b6b237b137f8d1468145cfc",
+      "status": 200,
+      "bytes": 24943,
+      "sha1": "2dc834d832a67aed5b6b237b137f8d1468145cfc",
+      "sha256": "68656c934725c92268f1beff504d9e02f9e3687dfa1a3dcf0b2e95cfd931159f",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/runtime.html",
+      "providerUid": "ad01c0b2e7eeaca1d207d3ed2e0714fce40169da",
+      "status": 200,
+      "bytes": 13203,
+      "sha1": "ad01c0b2e7eeaca1d207d3ed2e0714fce40169da",
+      "sha256": "6fdf13b87e6bf71ec2a1102e14f89304fe7a13cf02473b98e459d2ea26fda342",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/search-index.json",
+      "providerUid": "03d45c24fe70609c8c199cf3ff2f008d50d04d6e",
+      "status": 200,
+      "bytes": 291774,
+      "sha1": "03d45c24fe70609c8c199cf3ff2f008d50d04d6e",
+      "sha256": "e98f3cf2946a03d62a6ffb622f9a36791d5682d6850183c959323c2bf538ea46",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/search.mjs",
+      "providerUid": "c970f9338aad9e707f869982de00bc80d871ff92",
+      "status": 200,
+      "bytes": 1174,
+      "sha1": "c970f9338aad9e707f869982de00bc80d871ff92",
+      "sha256": "979f9cbd7a7534eb9e3f0985bd5c102b68b8f594365234ccd3b3de588d284279",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/docs/security.html",
+      "providerUid": "21b5fe5066f55f047520de6decf6b7d6385da49a",
+      "status": 200,
+      "bytes": 44901,
+      "sha1": "21b5fe5066f55f047520de6decf6b7d6385da49a",
+      "sha256": "2ad79a9fe2cb220c24b6893fa6b02f550a76692f94c7d755013b50cce3b0350c",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/error-page.css",
+      "providerUid": "890558565ce614bae90e787a19398e789e23fe8b",
+      "status": 200,
+      "bytes": 1014,
+      "sha1": "890558565ce614bae90e787a19398e789e23fe8b",
+      "sha256": "7ca58a3cd09c17ca21b8db869506f2647b7b0b0d5ff75d9d9678cb2fab9ee4b3",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/es/__next.$d$locale.__PAGE__.txt",
+      "providerUid": "6f99dcda78229b908cf32ef901a722f47ae7810e",
+      "status": 200,
+      "bytes": 38984,
+      "sha1": "6f99dcda78229b908cf32ef901a722f47ae7810e",
+      "sha256": "1438fdceb25cf0f9bdd393963fbdcf2eeaf3a66224f7509f292ac03e185c25d9",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/es/__next._tree.txt",
+      "providerUid": "76eb27b0f9ce29d52ffe2d64967e199b1f09cbe3",
+      "status": 200,
+      "bytes": 305,
+      "sha1": "76eb27b0f9ce29d52ffe2d64967e199b1f09cbe3",
+      "sha256": "bbd81559a0139469d1a821ce37db4d261e925466c05eb64b101f187f99522cdf",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/es/index.html",
+      "providerUid": "704cea60c4bb12ffa8549814adf98a2e879ba049",
+      "status": 200,
+      "bytes": 70157,
+      "sha1": "704cea60c4bb12ffa8549814adf98a2e879ba049",
+      "sha256": "cd8dd5afab873a945fb84a539769c2f316bcc8f37b76574945878a6115384ab4",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/es/index.txt",
+      "providerUid": "924391b75864dbb851d06970ba0ec65ae35e3102",
+      "status": 200,
+      "bytes": 39617,
+      "sha1": "924391b75864dbb851d06970ba0ec65ae35e3102",
+      "sha256": "d38ba1d31dd3775a9ac1d45a7c8231d33a3dd076271eac36e7682fc5cf1c7980",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/examples/demo.mjs.txt",
+      "providerUid": "a9a38a54a4a683f45dd67cd6d762fb4ada0d3797",
+      "status": 200,
+      "bytes": 183,
+      "sha1": "a9a38a54a4a683f45dd67cd6d762fb4ada0d3797",
+      "sha256": "91303f9541b5ef1272d5bf118d4cdd63309a523821b85045dd0a6f51aeb16991",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/icon.svg",
+      "providerUid": "ce0b1decd0dad25e69047bb3e50575a4d67d3bdc",
+      "status": 200,
+      "bytes": 303,
+      "sha1": "ce0b1decd0dad25e69047bb3e50575a4d67d3bdc",
+      "sha256": "55fc5c33d7793df9beca8564c428b6e33e54ffc01cafdade97e52971b1360da0",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/index.html",
+      "providerUid": "dd2c9a844bb0aa67ea450ef94c1117bfc7ee7444",
+      "status": 200,
+      "bytes": 69109,
+      "sha1": "dd2c9a844bb0aa67ea450ef94c1117bfc7ee7444",
+      "sha256": "1bb31016d4858ece6b070d0b71423035b7b26c50702053c95009a3f473e1f33a",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/index.txt",
+      "providerUid": "94157a43a75c6d9031b8f566a8e5576e31580463",
+      "status": 200,
+      "bytes": 39016,
+      "sha1": "94157a43a75c6d9031b8f566a8e5576e31580463",
+      "sha256": "1d957dae34f9b49deac0b6c0b7033c6dd9b2bf4f7cc23c14d2b5d4cd953d6136",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/bridge.mjs",
+      "providerUid": "8e219cfe4e4cd3a18ba378d60e7e7eb0256894ac",
+      "status": 200,
+      "bytes": 8016,
+      "sha1": "8e219cfe4e4cd3a18ba378d60e7e7eb0256894ac",
+      "sha256": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/build-record.json",
+      "providerUid": "1cc1f5f37d0291798ecb830b5c1f703afa34c042",
+      "status": 200,
+      "bytes": 261,
+      "sha1": "1cc1f5f37d0291798ecb830b5c1f703afa34c042",
+      "sha256": "4966ba6aa78942d93bec3fdfdc584f7ad1d9bb12aa400ee955f16c704eafa029",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/experiment.mjs",
+      "providerUid": "112e0f6f278f10a452fc0077a0d695212ca59efb",
+      "status": 200,
+      "bytes": 2621,
+      "sha1": "112e0f6f278f10a452fc0077a0d695212ca59efb",
+      "sha256": "1d6593769a439350f770d4193cbaf86b042f08a53adcedda56e888551e827232",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/protocol.mjs",
+      "providerUid": "073ad86b1c3ad3982ab5844b4309eb44ff132144",
+      "status": 200,
+      "bytes": 2863,
+      "sha1": "073ad86b1c3ad3982ab5844b4309eb44ff132144",
+      "sha256": "8554af737a3c9824932e354919a9accfa0ba5baeac66e568fe4cac5f4d2ae14f",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/playground/worker.mjs",
+      "providerUid": "9250ca1dfa4a2ecace4929d1fc91962de78b16ea",
+      "status": 200,
+      "bytes": 13875,
+      "sha1": "9250ca1dfa4a2ecace4929d1fc91962de78b16ea",
+      "sha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/__next.$d$locale.__PAGE__.txt",
+      "providerUid": "0353381ee1835eeae0947f72580dbbb8f485ef66",
+      "status": 200,
+      "bytes": 38852,
+      "sha1": "0353381ee1835eeae0947f72580dbbb8f485ef66",
+      "sha256": "859ea2317c698e348f6fc302be995a16928509fa7ec36d0617698eb89ccb358a",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/__next._tree.txt",
+      "providerUid": "7fc73a76752a4a08eb2e7183dbc639ef1ce4ec18",
+      "status": 200,
+      "bytes": 308,
+      "sha1": "7fc73a76752a4a08eb2e7183dbc639ef1ce4ec18",
+      "sha256": "045afedb442e06e8f4407a11ca0e6681cb366aa849b305c6e44fae6415eb52a2",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/index.html",
+      "providerUid": "8697b2f40260a0cdbb8a6c4984cdfde69f7c0714",
+      "status": 200,
+      "bytes": 69955,
+      "sha1": "8697b2f40260a0cdbb8a6c4984cdfde69f7c0714",
+      "sha256": "55989d07991fbf64aa07e24eee22137896c9b45c772a9404af910e2720646440",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/pt-br/index.txt",
+      "providerUid": "cb22334855eb06677d98b3872a04b38c9196996b",
+      "status": 200,
+      "bytes": 39478,
+      "sha1": "cb22334855eb06677d98b3872a04b38c9196996b",
+      "sha256": "f365b8d1bcfa14a42fff69e1f80403e8fe1a23b3ac60ce5d9b06c6f74c71768d",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/robots.txt",
+      "providerUid": "20fbdab9cd9cedaabb4017e370f0c192ecdb8fb2",
+      "status": 200,
+      "bytes": 79,
+      "sha1": "20fbdab9cd9cedaabb4017e370f0c192ecdb8fb2",
+      "sha256": "07ead160ec72ab0d38889a54a8ea8e8acb66052ef4b379465a9fb2281f343fee",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/share-card.png",
+      "providerUid": "db4f9cb57c950b9b4d0991992544a515fdfc27b9",
+      "status": 200,
+      "bytes": 24492,
+      "sha1": "db4f9cb57c950b9b4d0991992544a515fdfc27b9",
+      "sha256": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698",
+      "outcome": "uid-matched"
+    },
+    {
+      "path": "src/.vercel/output/static/sitemap.xml",
+      "providerUid": "7aa1565dc1256f7d1dc70f2cec75cf837d5b40ba",
+      "status": 200,
+      "bytes": 1348,
+      "sha1": "7aa1565dc1256f7d1dc70f2cec75cf837d5b40ba",
+      "sha256": "ce6b6bc997845217d0fcc1ada76057df76fea138c032ff8ed963a3092caa34c7",
+      "outcome": "uid-matched"
+    }
+  ],
+  "scope": "Public HTTP response bodies compared with provider UIDs; not a complete component SBOM or independent deployment provenance. Nonpublic config excluded."
+}
