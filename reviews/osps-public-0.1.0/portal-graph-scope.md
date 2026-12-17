@@ -1,0 +1,7 @@
+# Portal component evidence and scope — 2026-12-17
+
+[Native graph run #1](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49972710483) passed on 80a7e23253405e7f2926e5ed596a7895c5c7bbad: 61/61 public asset correspondence before analysis, 2,839 graph records, 755 module records, six installed package identities referenced, and 19 vendored names with unresolved versions. [Preserved summary](portal-module-graph-summary.json). These are not yet verified shipped identities. The source-map experiment was negative. The two preserved input SBOMs are not represented as complete shipped-component SBOMs.
+
+The next campaign reads only bounded, sanitized schema field names and scalar structural metadata from the pinned analyzer export, and inspects the actual installed Next vendored package manifests for the 19 known names. It records missing, invalid, or unversioned manifests as unresolved. It does not substitute the externally installed React or React DOM version for an internal vendored copy. Any manifest version is evidence of an installed vendored package, not proof of inclusion in a particular public chunk.
+
+CI #1833: both Node 22 and Node 24 self-inventory steps passed; Node 22 job succeeded and Node 24 job remained running at observation. The global incomplete status is preserved. QA-02.02 remains open pending reliable shipped scope and official association. VM-05.03 remains open pending remediation and enforcement. No new production changes, publication or protection changes. AI-assisted research.

@@ -1,0 +1,62 @@
+{
+  "graphSha256": "a766a1a7c4e5d7186c81d205099c31159188d665b310a2583a91da0a3b9754cb",
+  "lines": 2839,
+  "pathReferences": 6161,
+  "recordTypes": {
+    "group": 53,
+    "meta": 1,
+    "module": 755,
+    "output": 129,
+    "part": 1897,
+    "route": 4
+  },
+  "installedReferences": [
+    {
+      "name": "@swc/helpers",
+      "version": "0.5.24"
+    },
+    {
+      "name": "client-only",
+      "version": "0.0.1"
+    },
+    {
+      "name": "next",
+      "version": "16.5.1"
+    },
+    {
+      "name": "react",
+      "version": "19.3.1"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1"
+    },
+    {
+      "name": "styled-jsx",
+      "version": "5.1.6"
+    }
+  ],
+  "unresolvedReferences": [],
+  "vendoredNamesVersionUnresolved": [
+    "@edge-runtime/cookies",
+    "@opentelemetry/api",
+    "bytes",
+    "cookie",
+    "fast-jwt",
+    "fresh",
+    "hash.js",
+    "next-server",
+    "path-to-regexp",
+    "process",
+    "react",
+    "react-dom",
+    "react-server-dom-turbopack",
+    "scheduler",
+    "source-map",
+    "stacktrace-parser",
+    "string-hash",
+    "superstruct",
+    "ws"
+  ],
+  "scope": "Unclassified graph references across exported record types. Not proof of client inclusion, exact chunk attribution, full vendored versions or complete distributed SBOM."
+}
