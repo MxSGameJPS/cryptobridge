@@ -9,7 +9,7 @@ const manifest = JSON.parse(await readFile(new URL('sdk-package.json', base), 'u
 
 test('SDK reference lock preserves the verified artifact and complete fixed graph', () => {
   assert.deepEqual(verifySdkLock(bytes, manifest), {
-    sha256: expectedLockSha256, packageCount: 94, sdkVersion: '1.25.3'
+    sha256: expectedLockSha256, packageCount: 95, sdkVersion: '1.32.2'
   });
 });
 
@@ -19,7 +19,7 @@ test('SDK reference rejects altered lock bytes and mismatched manifests', () => 
   assert.throws(() => verifySdkLock(bytes.toString(), manifest), TypeError);
   for (const changed of [
     { ...manifest, private: false },
-    { ...manifest, dependencies: { '@modelcontextprotocol/sdk': '^1.25.3' } },
+    { ...manifest, dependencies: { '@modelcontextprotocol/sdk': '^1.32.2' } },
     { ...manifest, dependencies: { ...manifest.dependencies, extra: '1.0.0' } },
     { ...manifest, version: '1.0.0' }
   ]) assert.throws(() => verifySdkLock(bytes, changed), /manifest mismatch/);

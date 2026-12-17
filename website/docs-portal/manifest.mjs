@@ -1,6 +1,6 @@
 export const groups = [
   { id: 'start', pages: ['index', 'getting-started', 'architecture', 'compatibility'] },
-  { id: 'engineering', pages: ['runtime', 'agents', 'mcp-setup', 'security'] },
+  { id: 'engineering', pages: ['runtime', 'agents', 'mcp-setup', 'security', 'openssf-supply-chain'] },
   { id: 'research', pages: ['research', 'external-evaluations', 'phase-1-readiness', 'roadmap', 'contributing'] }
 ];
 export const labels = {
@@ -12,6 +12,7 @@ export const labels = {
   agents: ['Agent integration', 'Integração de agentes', 'Integración de agentes'],
   'mcp-setup': ['MCP setup', 'Configuração do MCP', 'Configuración de MCP'],
   security: ['Security', 'Segurança', 'Seguridad'],
+  'openssf-supply-chain': ['Supply chain security', 'Segurança da cadeia de suprimentos', 'Seguridad de la cadena de suministro'],
   research: ['Research', 'Pesquisa', 'Investigación'],
   'external-evaluations': ['External evaluations', 'Avaliações externas', 'Evaluaciones externas'],
   'phase-1-readiness': ['Phase 1 readiness', 'Prontidão da Fase 1', 'Preparación de la Fase 1'],

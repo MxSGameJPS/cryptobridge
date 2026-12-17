@@ -30,7 +30,7 @@ test('unreviewed dependency manifest paths fail closed',()=>{
     assert.throws(()=>checkDependencyManifestCoverage([...expected,path]),/scope changed/i);
   }
   assert.throws(()=>checkDependencyManifestCoverage(expected.filter(path=>path!=='website/package.json')),/scope changed/i);
-  assert.throws(()=>checkDependencyManifestCoverage(expected.filter(path=>path!=='.github/semgrep-requirements.txt')),/scope changed/i);
+  assert.throws(()=>checkDependencyManifestCoverage(expected.filter(path=>path!=='.github/semgrep-requirements.txt')),/hashed dependency lock must accompany/i);
 });
 
 test('supplemental upstream advisory blocks affected wcmatch even if OSV omits it',()=>{
