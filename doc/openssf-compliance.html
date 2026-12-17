@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenSSF Best Practices and Security Analysis | CryptoBridge</title><link rel="stylesheet" href="styles.css"><script defer src="language.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><p class="brand">CryptoBridge <span>v0.1.1 · Research preview</span></p><nav aria-label="Documentation"><a href="index.html">Home</a> <a href="getting-started.html">Quick start</a> <a href="architecture.html">Architecture</a> <a href="compatibility.html">Compatibility</a> <a href="runtime.html">Runtime</a> <a href="agents.html">Agent integration</a> <a href="mcp-setup.html">MCP setup</a> <a href="security.html">Security</a> <a href="openssf-supply-chain.html">Supply chain</a> <a href="research.html">Research</a> <a href="external-evaluations.html">External evaluations</a> <a href="openssf-compliance.html">OpenSSF</a> <a href="roadmap.html">Roadmap</a> <a href="phase-1-readiness.html">Phase 1 readiness</a> <a href="contributing.html">Contributing</a></nav></header><main id="main"><h1>OpenSSF Best Practices and Security Analysis</h1>
+<section>
+  <h2>Scope and status</h2>
+  <p>This page links the Analysis criteria of the <a href="https://www.bestpractices.dev/en/projects/18199/passing">OpenSSF Best Practices badge entry</a> to reproducible evidence. The badge is a self-assessment by the project. It is not a certification, a professional audit or a claim that CryptoBridge is free of vulnerabilities.</p>
+</section>
+<section id="tools">
+  <h2>Analysis tools</h2>
+  <table><thead><tr><th scope="col">Tool</th><th scope="col">Configuration</th><th scope="col">Executions</th></tr></thead><tbody>
+    <tr><td>CodeQL (action v4.39.7, pinned)</td><td><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/.github/workflows/codeql.yml">codeql.yml</a>, <code>security-extended</code> queries</td><td>Pushes, pull requests to main, daily and manual</td></tr>
+    <tr><td>Semgrep Community Edition 1.189.0 (hash-locked)</td><td><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/.github/workflows/semgrep.yml">semgrep.yml</a>, <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/.semgrep.yml">project rules</a> and 62 security rule directories from the community repository at commit <code>bcee624f7732</code></td><td>Pushes, pull requests to main, daily and manual</td></tr>
+    <tr><td>CryptoBridge Discovery</td><td><a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/scripts/self-inventory-gate.js">Self-inventory gate</a></td><td>Continuous integration</td></tr>
+    <tr><td>Node.js test runner</td><td>Functional, adversarial, regression and <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/test/fuzz-boundaries.test.js">seeded fuzz tests</a></td><td>Continuous integration on Node.js 22 and 24</td></tr>
+  </tbody></table>
+  <p>No tool is a Runtime dependency. Community rules are fetched at a fixed commit, so results change only through a reviewed update. They are not copied into this repository because their license does not allow redistribution. New upstream rules therefore need a manual commit update. Analysis covers reviews, fixtures and tests as well as shipped code; no broad exclusion is configured. A successful workflow means that the analysis ran, not that it found nothing. Only high-confidence project rules in shipped packages block a change automatically.</p>
+</section>
+<section id="triage">
+  <h2>Static analysis triage</h2>
+  <p>CodeQL opened 28 alerts at <code>e273323</code> and two more at <code>26d5549</code>. Semgrep opened 11 at <code>26d5549</code>. The triage was AI-assisted and awaits maintainer acceptance. No alert was dismissed. Pinning the rules gave the remaining Semgrep results new numbers, up to #66; GitHub therefore shows #35–38 as fixed although that code did not change. The <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/security-analysis/2026-12-15-triage.json">triage record</a> contains each rationale.</p>
+  <table><thead><tr><th scope="col">Alerts</th><th scope="col">Subject</th><th scope="col">Disposition</th></tr></thead><tbody>
+    <tr><td>CodeQL #1–8, #11–20; Semgrep #33–35</td><td>Review fixtures and probes</td><td>Preserved evidence; not shipped</td></tr>
+    <tr><td>CodeQL #9, #10, #21, #22</td><td>Website policy checker</td><td>Closed by the corrected checker</td></tr>
+    <tr><td>CodeQL #40</td><td>Comment opener could reappear after removal</td><td>Fixed at <code>f2b3f3b</code>. The checked copy is never rendered.</td></tr>
+    <tr><td>CodeQL #41</td><td>Script tag could reappear after removal</td><td>Fixed at <code>f2b3f3b</code>. The build already rejected that result.</td></tr>
+    <tr><td>CodeQL #23</td><td>File system race in the source reader</td><td>Residual risk; see below</td></tr>
+    <tr><td>CodeQL #67</td><td>Controlled mutation regression in test/filesystem-security.test.js</td><td>Proposed test-only disposition; authenticated reviewer confirmed js/file-system-race, high, line 158, in the controlled mutation test. Not dismissed; maintainer decision pending.</td></tr>
+    <tr><td>CodeQL #24–28; Semgrep #36–39</td><td>Maintainer scripts, tests and playground worker</td><td>Not exploitable in the reviewed scope</td></tr>
+    <tr><td>Semgrep #29</td><td>Slow lockfile expression</td><td><strong>Confirmed and fixed</strong></td></tr>
+    <tr><td>Semgrep #30–32</td><td>Expressions built from fixed rules</td><td>Not confirmed at the input limits</td></tr>
+  </tbody></table>
+</section>
+<section id="regular-expressions">
+  <h2>Regular expression resistance</h2>
+  <p>Finding <code>SA-2026-12-15-01</code>: a hostile Yarn Modern or pnpm lockfile within the accepted size could keep the CLI and the exported <code>inventory()</code> function busy. The original <code>--max-duration-ms</code> option did not limit this step; the candidate now shares the source and inventory processing budget. The finding affects availability only.</p>
+  <table><thead><tr><th scope="col">Lockfile</th><th scope="col">Published 0.1.0</th><th scope="col">Corrected source</th></tr></thead><tbody>
+    <tr><td>Yarn Modern, 0.8 MB</td><td>12.0 s</td><td>0.4 s</td></tr>
+    <tr><td>pnpm, 0.8 MB</td><td>5.5 s</td><td>0.4 s</td></tr>
+    <tr><td>Yarn Modern, 7.9 MB</td><td>88.4 s</td><td>0.7 s</td></tr>
+  </tbody></table>
+  <p>Only <code>cryptobridge-research</code> 0.1.0 is affected. <code>cryptobridge-runtime-research</code> does not contain this code. No corrected package is published yet. Until then, do not analyze untrusted projects with 0.1.0 unless the process has an external time limit.</p>
+  <p>The maintainer gave the finding a provisional medium priority. The proposed vector is <code>CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H</code>, score 5.5. The availability rating is debatable because service returns when parsing ends; a low rating gives 3.3. The definitive classification is pending.</p>
+  <h3>Analysis of all package expressions</h3>
+  <p>Recheck 4.6.2 analyzed the 256 distinct expressions in <code>packages/</code>, offline and with resource limits. It is not a project dependency. The <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/security-analysis/2026-12-15-recheck.json">analysis record</a> lists each group separately.</p>
+  <table><thead><tr><th scope="col">Result</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
+    <tr><td>Safe by automaton analysis</td><td>237</td><td>239</td></tr>
+    <tr><td>No attack found by fuzzing; not a proof</td><td>15</td><td>17</td></tr>
+    <tr><td>Vulnerable</td><td>4</td><td>0</td></tr>
+    <tr><td>Inconclusive</td><td>0</td><td>0</td></tr>
+    <tr><td>Not analyzed</td><td>0</td><td>0</td></tr>
+  </tbody></table>
+  <p>Two of the four were the Yarn expressions above. The other two had no practical effect at their input limits and were also corrected. Alerts #30–32 were not confirmed: their slowest inputs took 39 ms or less. Two earlier statements on this page were wrong: the first reported no slow input, and the second described only the pnpm case.</p>
+  <p>Measurements come from one host. Expressions outside <code>packages/</code> were not analyzed. <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/test/regex-resistance.test.js">Regression tests</a> run in continuous integration.</p>
+</section>
+<section id="inventory-budget"><h2>Inventory processing limits</h2><p>CR-01 (CWE-407) was independently reproduced in Toolkit 0.1.0 and the earlier 0.1.1 candidate. Workspace patterns are normalized once per npm graph or comparison, not once per package. The existing 20,000-package and 100,000-edge ceilings remain. npm resolution now also bounds candidate probes to 1,000,000 and trace expansion to 50,000 steps and 128 entries per path. Exceeding graph limits produces a warning, not a complete graph. The isolated inventory worker defaults to 30,000 ms (range 1–120,000 ms), with a V8 old-generation limit of 256 MiB; this is not a total process memory ceiling. The CLI passes the remaining source-analysis budget to inventory. Timeout or worker exhaustion must discard partial inventory data and set <code>incomplete: true</code>; Guardian cannot report a clean check on that basis. RV-01 in c505d70 reproduced a native Node abort during module initialization (64/480 Windows CLI trials). The follow-up waits for a readiness message before sending start, cancels without processing when the budget has expired during startup, and terminates only after initialization. The startup time still counts toward the deadline, but startup and cleanup can extend elapsed time. Very short budgets can be inconclusive; the V8 limit is not a process-wide RSS or concurrency limit. Concurrent callers must bound their own parallelism. Exact follow-up CI and independent revalidation are required; no new package has been published.</p><p lang="pt-BR">O inventário agora tem orçamento de processamento próprio, compartilhado com Discovery na CLI. Resultado incompleto não equivale a aprovação. A validação da candidata permanece pendente.</p></section>
+<section id="file-races">
+  <h2>File system race</h2>
+  <p>The source reader checks a path, opens it and checks it again. These steps are not atomic. In local stress runs on Linux, replacing the file or its parent directory with a symbolic link never returned outside content in more than 1.2 million reads. However, a same-size rewrite produced 723 accepted reads that mixed old and new content. The reader is therefore not an atomic snapshot.</p>
+  <p>The risk depends on who can write to the analyzed directory. Analyze a directory that no other process is changing, such as a clean checkout. Windows, macOS and network file systems were not stressed.</p>
+  <h3>Effect on reports</h3>
+  <p>A concurrent writer can change a gate result. In one experiment, both versions of a file were blocked at rest. While another process alternated them in two partial writes, 310 of 10,972 scans reported no violation. With truncate and rewrite, 664 of 19,157 scans saw an empty file and also gave no warning. With atomic rename, no scan was wrong. Reports contain no source digest, so this error cannot be detected later, and plans and CBOM files inherit it.</p>
+  <p>The follow-up mitigation requires two bounded positional reads of the same open file to agree byte for byte, retaining the existing identity and metadata checks. A mismatch is rejected rather than analyzed. Deterministic regression tests cover changed bytes, short reads, growth, truncation and empty input. Matching reads still do not prove an atomic file or directory snapshot; a concurrent writer can present the same intermediate state twice. Analyze an immutable checkout and record its revision. CI #1750 passed controlled real-file mutations across the 64 KiB comparison boundary, including overwrite, truncation and growth, on the tested filesystem matrix. Uncontrolled concurrent stress revalidation and the integrity severity decision remain pending. Discovery now rechecks analyzed UTF-8 text by internal SHA-256 digest and rechecks directory identity and change times before returning. Changes, read failures or an exhausted verification budget mark coverage incomplete; confirmed violations retain precedence. Digests are not exported. A paused writer, changes between observations or changes after verification can still evade detection. The CLI inventory runs separately, not in a shared atomic snapshot. Exact-candidate regression and stress validation remain pending.</p>
+</section>
+<section id="dynamic">
+  <h2>Dynamic analysis</h2>
+  <p id="history">Earlier evaluations also found problems by running the software. The triage record reconciles 14 of those findings with their original labels, latest reviewer classification, current tests and residual limits. The original labels are not CVSS scores. Whether any of them was an exploitable vulnerability under the OpenSSF definition is a pending maintainer decision.</p>
+  <p>The fuzz tests alter source files, lockfiles, policies, MCP messages and frames, CBOM evidence, migration snapshots, signatures and keys. They use synthetic data, a recorded default seed and a fixed iteration count. To reproduce or extend a run:</p>
+  <pre><code>CRYPTOBRIDGE_FUZZ_SEED=1 CRYPTOBRIDGE_FUZZ_ITERATIONS=1500 node --test test/fuzz-boundaries.test.js</code></pre>
+  <p>Seeds 1, 2 and 3 with 1500 iterations, and the default seed with 200, completed without failures on Node.js 22. CLI arguments are covered by the existing tests, not by the fuzz tests.</p>
+  <p id="coverage">Local Linux measurement of <code>packages/**/*.js</code> on 2026-12-15, with the changes described on this page. Coverage measures execution, not detection accuracy or security.</p>
+  <table><thead><tr><th scope="col">Node.js</th><th scope="col">Lines</th><th scope="col">Branches</th><th scope="col">Functions</th></tr></thead><tbody>
+    <tr><td>22.23.5</td><td>98.46%</td><td>94.11%</td><td>97.47%</td></tr>
+    <tr><td>24.24.0</td><td>98.94%</td><td>94.13%</td><td>98.39%</td></tr>
+  </tbody></table>
+</section>
+<section id="browser-test">
+  <h2>Unstable browser tests</h2>
+  <p>The Chromium test failed in <a href="https://github.com/MxSGameJPS/cryptobridge/actions/runs/49599363819/attempts/1">Website #74, attempt 1</a>, and passed for the same revision in Website #73 and in a rerun. The rerun did not correct the cause. The documentation portal lost a language choice made before its module loaded. Delaying that module reproduced the same error in two of two local runs. The portal now keeps the choice, and a new test holds the module until after the click. No time limit or assertion was relaxed.</p>
+  <p>A separate failure occurred in <a href="https://github.com/MxSGameJPS/cryptobridge/actions/runs/49610836577/job/152779361879">Website #76</a>: native key generation in WebKit returned an intermittent error, while Website #75 passed for the same revision. Website #23 recorded the same error. This provider defect remains open. The Playground reports an unknown result and does not retry, so the check can fail again.</p>
+</section>
+<section id="capacity">
+  <h2>Capacity limits</h2>
+  <p>The project inventories its own repository with a limit of 10,000 findings. The c505d70 review measured 9,692, leaving 308; this is historical, not a new measurement. At the limit the gate fails, which blocks changes but does not hide the truncation. New reviews, tests or documentation can cause this without a security problem. A website build left in the working tree also reached the limit in one local run.</p>
+  <table><thead><tr><th scope="col">Page</th><th scope="col">Characters</th><th scope="col">Must be below</th></tr></thead><tbody>
+    <tr><td>Roadmap</td><td>19,998</td><td>20,000</td></tr>
+    <tr><td>Phase 1 readiness</td><td>34,977</td><td>35,000</td></tr>
+    <tr><td>Security</td><td>39,901</td><td>40,000</td></tr>
+    <tr><td>Getting started</td><td>39,509</td><td>40,000</td></tr>
+  </tbody></table>
+  <p>No limit was raised. One more shared navigation link adds about 46 characters, enough to exceed the first two limits. The triage record lists options such as archiving generated evidence with digests and condensing historical text into pinned links.</p>
+</section>
+<section id="corrective-release">
+  <h2>Proposed corrective release</h2>
+  <p>Version 0.1.1 of <code>cryptobridge-research</code> is staged in the source manifest as a private corrective Research Preview, pending CI and release authorization. The candidate includes regular-expression fixes, source consistency checks, npm workspace normalization, inventory processing limits and coverage propagation. These controls reduce risk but do not establish an atomic snapshot. The Runtime package would stay at 0.1.0. Private preview packaging now uses an independent Runtime version and verifies each archive against its own version; the historical 0.1.0 publication assertions remain tied to that release. The Toolkit source and lockfile now specify 0.1.1; the Runtime preview remains 0.1.0. The published 0.1.0 evidence is unchanged. The private package gate is enabled on same-repository pull requests targeting main. A separate pinned npm 12.2.3 packaging and clean-install check compares installed bytes, exercises the candidate policy gate and checks Runtime isolation. CI #1763 validated 830/830 tests on Node 24, 827/830 on Node 22 (three skips), and canonical archive reproducibility across five environments, but the npm 12 check failed when its JSON pack output did not match the assumed array structure. The follow-up derives expected names from the private manifests, records raw npm output, and computes integrity from the archive bytes; it retains canonical installed-file equality checks. CI #1765 at c505d70 passed all 17 jobs, including npm 12.2.3; the separate CodeQL check remained red for alert #67. The AI re-evaluation validated both availability fixes and packaging but found RV-01 and confirmed residual non-atomic source reads. New revision evidence and maintainer decisions remain pending. CI, private archive digests and clean-install checks are required for this candidate. No registry artifact is published by this change. Initial candidate CI #1745 failed in two MCP version assertions and two historical lock comparisons. The follow-up reads the server version from the tested manifest and compares the complete historical lock except the two consistent root release version fields. Dependency versions, integrity, URLs and other lock metadata remain checked. CI #1750 passed all 16 executed jobs, with one private packaging job skipped; Node 24 passed 821 tests and Node 22 passed 818 with three skips. Private previews reproduced across five environments with unchanged digests. This evidence applies to revision 9bf4778aa08f9a9af5718e1c0491a447446f2a4c. Public artifacts still require separate validation. Publication and a security advisory need separate maintainer authorization. External Semgrep rules, Recheck and review records are not part of the packages.</p>
+</section>
+<section id="response">
+  <h2>Finding response</h2>
+  <p>Each finding is reviewed for severity, exploitability and applicability. A confirmed exploitable vulnerability of medium or higher severity must be corrected promptly, with a traceable change and a regression test. Findings from earlier AI evaluations keep their original identifiers in the <a href="https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json">disposition register</a> and the <a href="external-evaluations.html">evaluation chronology</a>; CVSS scores were not assigned retroactively. Report suspected vulnerabilities through the <a href="security.html">security guide</a>.</p>
+</section>
+<section id="criteria">
+  <h2>Criteria and evidence</h2>
+  <table><thead><tr><th scope="col">Criterion</th><th scope="col">Evidence</th></tr></thead><tbody>
+    <tr><td><code>static_analysis_common_vulnerabilities</code></td><td><a href="#tools">CodeQL and Semgrep security rules</a></td></tr>
+    <tr><td><code>static_analysis_often</code></td><td><a href="#tools">Push, pull request and daily executions</a></td></tr>
+    <tr><td><code>static_analysis_fixed</code></td><td><a href="#triage">Triage</a> and <a href="#response">response process</a></td></tr>
+    <tr><td><code>dynamic_analysis_fixed</code></td><td><a href="#dynamic">Fuzz and regression tests</a>, <a href="#regular-expressions">confirmed finding</a> and <a href="#history">historical reconciliation</a></td></tr>
+  </tbody></table>
+</section>
+<section lang="pt-BR">
+  <h2>Resumo em português</h2>
+  <p>O CryptoBridge usa CodeQL e Semgrep Community Edition, com regras fixadas por commit, em cada push, em pull requests para a main e diariamente. A triagem confirmou duas vulnerabilidades de disponibilidade: <code>SA-2026-12-15-01</code> (Yarn Modern e pnpm) e <code>CR-01</code> (complexidade do inventário npm). As correções estão na candidata privada, mas a versão publicada <code>cryptobridge-research</code> 0.1.0 continua afetada; o Runtime não é afetado. As severidades propostas permanecem pendentes de aceitação. O Toolkit 0.1.1 está em preparação privada, sem publicação autorizada; o Runtime permanece 0.1.0. Uma escrita simultânea pode fazer o relatório indicar, por engano, ausência de violação: analise uma cópia imutável. O mantenedor ainda não aceitou a triagem. O selo OpenSSF é uma autoavaliação, não uma certificação, auditoria profissional ou garantia de ausência de vulnerabilidades.</p>
+</section>
+</main><footer>CryptoBridge · Saulo Pavanello · Founder and maintainer · Experimental, unaudited software</footer></body>
+</html>

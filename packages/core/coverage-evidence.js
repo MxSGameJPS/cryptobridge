@@ -12,7 +12,7 @@ export function coverageEvidence(report, { ignoreMissingRootManifest = false } =
   const publicSpkiLimited = ['publicSpkiContextLimitHits', 'publicSpkiScanLimitHits'].some(name =>
     resolver && Object.hasOwn(resolver, name) && resolver[name] !== 0);
   const analysisIncomplete = Boolean(publicSpkiLimited || !report.coverage || report.coverage.truncated !== false ||
-    report.skipped?.length || report.semanticSkipped?.length || report.lexicalSkipped?.length || inventoryWarning);
+    report.skipped?.length || report.semanticSkipped?.length || report.lexicalSkipped?.length || report.inventory?.incomplete === true || inventoryWarning);
   return {
     analysisIncomplete,
     publicSpkiLimited,

@@ -5,6 +5,7 @@ import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
 import { analyzeSource, createSourceResolver } from './semantic.js';
 import { lexicalFindings, classifyFindings, escapedLiteralFindings, fileRole } from './lexical.js';
 import { standaloneScript } from './markup.js';
+import { sourceDigest, directoryStamp, revalidateSources } from './source-integrity.js';
 
 const infrastructure = new Set(['node_modules', '.git']);
 const generated = new Set(['.next', 'dist', 'coverage']);
@@ -76,6 +77,8 @@ async function scanInternal(root, options, authorizedScope) {
   const skipped = [];
   const operations = [];
   const sources = new Map();
+  const sourceEvidence = new Map();
+  const directoryEvidence = new Map();
   const enumeratedDirectories = new Map();
   const lexicalByFile = new Map();
   const scopeExclusions = [];
@@ -108,7 +111,7 @@ async function scanInternal(root, options, authorizedScope) {
     }
     const entries = [];
     try {
-      await verifyDirectory(scope, dir);
+      const initialStamp = await directoryStamp(scope, dir);
       const handle = await opendir(dir, { bufferSize: 64 });
       for await (const entry of handle) {
         if (timeLimit()) { skipped.push(display(dir) || '.'); return; }
@@ -122,12 +125,17 @@ async function scanInternal(root, options, authorizedScope) {
         coverage.entriesEnumerated++;
         entries.push(entry);
       }
-      await verifyDirectory(scope, dir);
+      if (await directoryStamp(scope, dir) !== initialStamp) {
+        coverage.truncated = true;
+        skipped.push(display(dir) || '.');
+        return;
+      }
+      directoryEvidence.set(dir, initialStamp);
     } catch {
       skipped.push(display(dir) || '.');
       return;
     }
-    enumeratedDirectories.set(display(dir) || '.', new Set(entries.map(entry => entry.name.toLowerCase().replace(/[. ]+$/, ''))));
+    enumeratedDirectories.set(display(dir) || '.', new Set(entries.map(entry => entry.name.toLowerCase().replace(/(?<![. ])[. ]+$/, ''))));
     entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     for (const entry of entries) {
       if (stopped) break;
@@ -200,6 +208,7 @@ async function scanInternal(root, options, authorizedScope) {
           }
           sourceBytes += bytes;
           coverage.filesRead++;
+          sourceEvidence.set(path, { digest: sourceDigest(source), limit });
           const lexical = lexicalFindings(file, source, Math.min(evidencePerFile, evidenceTotal - findings.length), role, expired);
           if (lexical.truncated) {
             coverage.truncated = true;
@@ -260,6 +269,18 @@ async function scanInternal(root, options, authorizedScope) {
       } else semanticSkipped.push({ file, reason: semantic.status });
     } catch {
       semanticSkipped.push({ file, reason: 'analysis-error' });
+    }
+  }
+  const unstable = await revalidateSources(scope, sourceEvidence, directoryEvidence, expired, restricted);
+  if (unstable.length) {
+    coverage.truncated = true;
+    const alreadySkipped = new Set(skipped);
+    for (const path of unstable) {
+      const file = display(path) || '.';
+      if (!alreadySkipped.has(file)) {
+        alreadySkipped.add(file);
+        skipped.push(file);
+      }
     }
   }
   for (const finding of findings) delete finding.offset;

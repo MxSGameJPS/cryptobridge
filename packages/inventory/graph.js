@@ -20,13 +20,14 @@ function dependencyNames(metadata, root) {
   return names;
 }
 
-function resolveDependency(packages, location, name, peer) {
+function resolveDependency(packages, location, name, peer, countProbe) {
   let parent = location;
   if (peer && parent) {
     const index = parent.lastIndexOf('node_modules/');
     parent = index === -1 ? parent.split('/').slice(0, -1).join('/') : parent.slice(0, index).replace(/\/$/, '');
   }
   while (true) {
+    countProbe();
     const candidate = (parent ? parent + '/' : '') + 'node_modules/' + name;
     if (own(packages, candidate)) return candidate;
     if (!parent) return null;
@@ -55,6 +56,10 @@ export function dependencyGraph(lock) {
     const targetName = packages[metadata.resolved].name ?? metadata.resolved.split('/').at(-1);
     if (packageName.test(name) && targetName === name) links.set(location, metadata.resolved);
   }
+  let probes = 0;
+  const countProbe = () => {
+    if (++probes > 1000000) throw new Error('Dependency graph resolution limit');
+  };
   const nodes = [];
   const edges = [];
   const unresolved = [];
@@ -83,7 +88,7 @@ export function dependencyGraph(lock) {
     for (const [name, kinds] of dependencyNames(metadata, location === '' || workspaces.has(location))) {
       for (const kind of kinds) {
         if (edges.length + unresolved.length >= 100000) throw new Error('Dependency graph exceeds edge limit');
-        const target = resolveDependency(packages, location, name, kind === 'peerDependencies');
+        const target = resolveDependency(packages, location, name, kind === 'peerDependencies', countProbe);
         const resolved = links.get(target) ?? target;
         if (resolved !== null && packages[resolved] && !packages[resolved].link) {
           edges.push({ from: location, to: resolved, name, kind });
@@ -122,10 +127,12 @@ export function traceDependencies(graph, targets) {
       queue.push(child);
     }
   }
+  let steps = 0;
   return [...new Set(targets)].sort().map(location => {
     const path = [];
     if (previous.has(location)) {
       for (let current = location; current !== null; current = previous.get(current)) {
+        if (++steps > 50000 || path.length >= 128) throw new Error('Dependency graph trace limit');
         path.push(current);
       }
       path.reverse();

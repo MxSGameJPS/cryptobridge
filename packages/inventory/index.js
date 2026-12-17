@@ -1,4 +1,6 @@
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { performance } from 'node:perf_hooks';
 import { lstat, opendir } from 'node:fs/promises';
 import { safeLocation, workspacePatterns, matchesWorkspace } from './workspaces.js';
 import { readSource, openScope, verifyDirectory } from '../core/read-source.js';
@@ -94,7 +96,61 @@ async function workspaceManifests(scope, manifest, result) {
   }
 }
 
-export async function inventory(root) {
+function incompleteInventory(warning) {
+  return { dependencies: [], resolved: [], warnings: [warning], graph: null,
+    workspaces: [], lockfiles: [], incomplete: true };
+}
+
+export async function inventory(root, { maxDurationMs = 30000 } = {}) {
+  if (!Number.isSafeInteger(maxDurationMs) || maxDurationMs < 1 || maxDurationMs > 120000) {
+    throw new TypeError('Expected maxDurationMs between 1 and 120000');
+  }
+  const deadline = performance.now() + maxDurationMs;
+  const path = resolve(root);
+  return new Promise((resolveResult, reject) => {
+    const worker = new Worker(new URL('./worker.js', import.meta.url), {
+      workerData: path, execArgv: [], env: {},
+      resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 }
+    });
+    let result;
+    let error;
+    let timedOut = false;
+    let started = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      if (started) worker.terminate().catch(reject);
+    }, Math.max(0, deadline - performance.now()));
+    worker.on('message', value => {
+      if (value === 'ready') {
+        if (timedOut || performance.now() >= deadline) {
+          timedOut = true;
+          worker.postMessage('cancel');
+        } else {
+          started = true;
+          worker.postMessage('start');
+        }
+      } else if (started) result = value;
+    });
+    worker.once('messageerror', value => {
+      error = value;
+      if (started) worker.terminate().catch(reject);
+      else worker.postMessage('cancel');
+    });
+    worker.once('error', value => { error = value; });
+    worker.once('exit', code => {
+      clearTimeout(timer);
+      if (timedOut || performance.now() >= deadline) {
+        resolveResult(incompleteInventory('Inventory processing time limit reached'));
+      } else if (error?.code === 'ERR_WORKER_OUT_OF_MEMORY') {
+        resolveResult(incompleteInventory('Inventory worker memory limit reached'));
+      } else if (error) reject(error);
+      else if (code !== 0 || !result) resolveResult(incompleteInventory('Inventory worker did not complete'));
+      else resolveResult(result);
+    });
+  });
+}
+
+export async function collectInventory(root) {
   const result = { dependencies: [], resolved: [], warnings: [], graph: null, workspaces: [], lockfiles: [] };
   let manifest;
   const scope = await openScope(root);
@@ -251,7 +307,8 @@ export async function inventory(root) {
     if (Object.hasOwn(lock.packages, '') && lock.packages[''] && typeof lock.packages[''] === 'object') {
       try {
         const graph = dependencyGraph(lock);
-        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, workspacePatterns(lock.packages[''].workspaces).patterns));
+        const { patterns } = workspacePatterns(lock.packages[''].workspaces);
+        const lockedWorkspaces = graph.nodes.filter(location => matchesWorkspace(location, patterns));
         if (JSON.stringify(lockedWorkspaces.sort()) !== JSON.stringify(result.workspaces)) result.warnings.push('Workspace manifests and npm lockfile entries differ');
         result.graph = {
           packageCount: graph.nodes.length,

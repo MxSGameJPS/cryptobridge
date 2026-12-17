@@ -292,6 +292,20 @@ try {
     await context.close();
     console.log('Documentation ' + width + 'px: portal navigation, local search, language state, fragments and layout PASS');
   }
+  {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    let release;
+    const gate = new Promise(done => { release = done; });
+    await page.route('**/docs/portal.mjs', async route => { await gate; await route.continue(); });
+    await page.goto(origin + '/docs/security.html?lang=pt', { waitUntil: 'commit' });
+    await page.locator('.language-control button[data-language="en"]').click();
+    release();
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && !location.search.includes('lang=') &&
+      document.querySelector('[data-doc-page="security"]')?.textContent === 'Security');
+    await context.close();
+    console.log('Documentation language selection before the portal module loads: PASS');
+  }
   evidence.errorPage = [];
   for (const width of [1440, 360]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -398,7 +412,7 @@ try {
   assert.ok(!serverRequests.some(request => request.pathname === '/__test__/docs-blocked'));
   evidence.docsPolicy = { ...docsProbe, pages: docsRecord.pages.length };
   await docsContext.close();
-  console.log(engine + ' documentation CSP: 13 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
+  console.log(engine + ' documentation CSP: 15 headers, local index allowed, inline scripts/eval/cross-origin fetch blocked');
   const landingContext = await browser.newContext();
   const landingPage = await landingContext.newPage();
   evidence.landingPolicy = [];
