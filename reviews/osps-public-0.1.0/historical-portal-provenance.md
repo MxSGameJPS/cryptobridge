@@ -1,0 +1,9 @@
+# Historical portal provenance research — 2026-12-17
+
+The Vercel production deployment was created 2026-12-15T03:32:30.186Z. The latest main commit before that time was b80a3fa886b59b5fa1099aa42cafaa5a073c6807 (03:11:52Z), the authorized public portal preparation. This is a plausible candidate, not proof of the original build revision. Historical lockfile blobs a24f97889464d486beeecc6753e8d1fc21f35868 and cf7c580690d38ee7f3cfa3b02ba92bdab316e37a differ only in root engines metadata; all 66 non-root entries match. No assertion that all 66 components shipped.
+
+A staged workflow checks out that exact source separately, audits the historical npm lockfile before installation, generates a candidate build-input CycloneDX SBOM via npm, validates its schema, builds the website in public-release mode with no deployment, and compares the fresh export to the 61 captured public SHA-256 values. Differences fail the reproduction check; no normalizing or ignoring differences to claim reproducibility. The fresh build and its input SBOM cannot substitute for deployed bytes or a complete component-to-output attribution. Results pending.
+
+The [official VEX adoption check](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49969858886) succeeded; [notice update](https://github.com/MxSGameJPS/CryptoBridge/issues/20#issuecomment-7794263303) links the adopted files. CodeQL #93, Semgrep #92 and WebKitGTK #14 also succeeded at the adoption revision. CI #1823 and Website #142 were still running at observation.
+
+QA-02.02 remains open: exact historical provenance, compiled component coverage, and delivery association. VM-05.03 remains open: seven known advisories, trusted integration and policy enforcement. No protections, dependencies, production portal, or released packages are modified. Prepared with ChatGPT assistance; no independent audit or DCO attestation.
