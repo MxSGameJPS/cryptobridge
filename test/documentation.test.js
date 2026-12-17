@@ -499,3 +499,16 @@ test('initial npm release evidence separates public artifacts from private CI pr
   assert.equal(release.toolkitCli.probeSuites, false);
   assert.equal(release.toolkitCli.suiteStates, 'unknown');
 });
+
+
+test('single-maintainer disclosure distinguishes review from independent approval', async () => {
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  const contributing = source.get('contributing.html');
+  assert.match(readme, /sole human maintainer/);
+  assert.match(readme, /not independent human approval/);
+  assert.ok(readme.includes('doc/contributing.html#single-maintainer-review'));
+  assert.ok(contributing.includes('id="single-maintainer-review"'));
+  assert.ok(contributing.includes('OSPS-QA-07.01'));
+  assert.match(contributing, /maturity level 3/);
+  assert.match(contributing, /Existing branch protections and mandatory automated checks remain in effect/);
+});

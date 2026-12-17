@@ -75,3 +75,15 @@
 .nav a, .languages a, .github { display: inline-flex; align-items: center; min-height: 28px; min-width: 24px; }
 .main, .footerInner { overflow-wrap: anywhere; }
 @media (max-width: 420px) { .packageHeader { flex-wrap: wrap; }.packageStats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 70px), 1fr)); }.reportMeta { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }.navInner { align-items: flex-start; }.heroCopy { min-width: 0; } }
+
+.recognition { display: inline-flex; align-items: center; gap: 11px; max-width: 100%; margin-top: 22px; padding: 10px 14px; border: 1px solid #a3bbb0; background: #e9efe9; color: #214d3e; text-decoration: none; }
+.recognition > span:nth-child(2) { display: grid; gap: 3px; min-width: 0; }
+.recognition strong { font-size: 14px; line-height: 1.4; font-weight: 700; }
+.recognition small { font-size: 11px; line-height: 1.4; color: #365e50; }
+.recognitionMark { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 50%; font-size: 14px; }
+.recognitionArrow { margin-left: 6px; font-size: 15px; flex: none; }
+.recognition:hover { border-color: #214d3e; }
+.recognition:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.recognition:focus-visible { outline: 2px solid var(--navy); outline-offset: 4px; }
+.recognitionNote { border-left: 3px solid #547e6b; padding: 12px 16px; margin: 0 0 24px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+@media (max-width: 420px) { .recognition { padding: 9px 10px; gap: 8px; }.recognition strong { font-size: 13px; }.recognition small { font-size: 11px; } }

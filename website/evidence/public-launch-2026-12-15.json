@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-15",
+  "version": "0.1.0 Research Preview",
+  "sourceRevision": "b80a3fa886b59b5fa1099aa42cafaa5a073c6807",
+  "ci": {
+    "general": {
+      "runId": 49453028484,
+      "successfulJobs": 17
+    },
+    "website": {
+      "runId": 49453028462,
+      "conclusion": "success",
+      "browserReferences": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ]
+    }
+  },
+  "artifact": {
+    "id": 16838792197,
+    "archiveDigest": "sha256:fa965bd300c332bd981acab726899e89f1c77c6424dabbe3416b3665080676f0",
+    "archiveDigestSource": "GitHub API metadata; ZIP digest not independently recomputed",
+    "exportMode": "public-release",
+    "files": 61,
+    "bytes": 1830292,
+    "workerSha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+    "shareCardSha256": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698",
+    "exportChecksSource": "maintainer PowerShell output"
+  },
+  "deployment": {
+    "id": "dpl_C6xMjcjUxgYCYy48RkACHiCPncE2",
+    "officialOrigin": "https://cryptobridge001.vercel.app",
+    "generatedOrigin": "https://cryptobridge-efjx3fs1o-saulo-pavanellos-projects.vercel.app",
+    "previousProtectedDeployment": "dpl_FoGsRAWGHuaL8XjbgzCvY4pmHPqP",
+    "mode": "prebuilt",
+    "readySecondsReportedByCli": 7,
+    "protection": "prod_deployment_urls_and_all_previews",
+    "configuration": {
+      "version": 3,
+      "routes": [
+        {
+          "src": "^/(.*)$",
+          "headers": {
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "DENY",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+          },
+          "continue": true
+        },
+        {
+          "src": "^/playground/worker.mjs$",
+          "headers": {
+            "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'"
+          },
+          "continue": true
+        },
+        {
+          "src": "^/docs/(.*)$",
+          "headers": {
+            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+          },
+          "continue": true
+        },
+        {
+          "src": "^/(.*)$",
+          "headers": {
+            "X-Robots-Tag": "noindex, nofollow"
+          },
+          "missing": [
+            {
+              "type": "host",
+              "value": {
+                "eq": "cryptobridge001.vercel.app"
+              }
+            }
+          ],
+          "continue": true
+        },
+        {
+          "src": "^/$",
+          "dest": "/index.html"
+        },
+        {
+          "src": "^/pt-br/?$",
+          "dest": "/pt-br/index.html"
+        },
+        {
+          "src": "^/es/?$",
+          "dest": "/es/index.html"
+        },
+        {
+          "handle": "filesystem"
+        },
+        {
+          "src": "^/.*$",
+          "dest": "/404.html",
+          "status": 404
+        }
+      ]
+    }
+  },
+  "anonymousChecks": {
+    "source": "maintainer curl output",
+    "officialPaths": [
+      {
+        "path": "/",
+        "status": 200,
+        "xRobotsTag": null
+      },
+      {
+        "path": "/robots.txt",
+        "status": 200,
+        "xRobotsTag": null
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 200,
+        "xRobotsTag": null
+      },
+      {
+        "path": "/docs/index.html",
+        "status": 200,
+        "xRobotsTag": null
+      }
+    ],
+    "generatedPath": {
+      "path": "/",
+      "status": 302,
+      "redirect": "Vercel SSO",
+      "xRobotsTag": "noindex"
+    }
+  },
+  "authenticatedChecks": {
+    "source": "Vercel authenticated fetch",
+    "generatedPaths": [
+      {
+        "path": "/",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/pt-br/",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/es/",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/docs/index.html",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/robots.txt",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/playground/worker.mjs",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      },
+      {
+        "path": "/share-card.png",
+        "status": 200,
+        "xRobotsTag": "noindex, nofollow"
+      }
+    ],
+    "missingPathStatus": 404,
+    "sitemapLocations": 16,
+    "officialPaths": [
+      {
+        "path": "/",
+        "status": 200,
+        "xRobotsTag": null
+      },
+      {
+        "path": "/robots.txt",
+        "status": 200,
+        "xRobotsTag": null
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 200,
+        "xRobotsTag": null
+      },
+      {
+        "path": "/docs/index.html",
+        "status": 200,
+        "xRobotsTag": null
+      }
+    ],
+    "workerAndDocumentationCsp": "matched configured policy"
+  },
+  "limitations": [
+    "No independent Git SHA attestation by Vercel",
+    "Archive digest metadata not independently recomputed",
+    "No complete hosted byte comparison",
+    "Actual crawler indexing and social card previews not verified",
+    "No independent professional audit",
+    "Phase 2 and new npm publication not authorized"
+  ]
+}
