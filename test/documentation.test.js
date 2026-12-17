@@ -512,3 +512,13 @@ test('single-maintainer disclosure distinguishes review from independent approva
   assert.match(contributing, /maturity level 3/);
   assert.match(contributing, /Existing branch protections and mandatory automated checks remain in effect/);
 });
+
+test('contribution guidance records the two-PR limit and protected integration order', async () => {
+  const agents = await readFile(resolve(root, 'instrucao', 'AGENTS.md'), 'utf8');
+  const guide = source.get('contributing.html');
+  assert.match(agents, /at most two open pull requests in this repository, including drafts/);
+  assert.match(agents, /verify the resulting main CI/);
+  assert.match(agents, /Do not create duplicate PRs, bypass failing checks/);
+  assert.ok(guide.includes('id="pull-request-capacity"'));
+  assert.match(guide, /at most two open pull requests, including drafts/);
+});
