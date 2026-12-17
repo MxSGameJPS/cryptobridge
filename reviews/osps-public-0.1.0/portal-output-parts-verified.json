@@ -1,0 +1,231 @@
+{
+  "graphSha256": "2b44cb6481a2f42135e5f078c83c4b3318ad709050361d6f3dc93a895541cc6a",
+  "expected": 9,
+  "matchedOutputs": 9,
+  "withNonzeroParts": 9,
+  "partRows": 672,
+  "coverageLabels": [
+    "exact",
+    "not_a_chunk"
+  ],
+  "ignoredOutputCategories": [
+    "other-path"
+  ],
+  "unmappedStaticPaths": [],
+  "outputs": [
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+      "bytes": 112594,
+      "outputRecords": 4,
+      "coverage": [
+        "not_a_chunk"
+      ],
+      "parts": [
+        {
+          "kind": "installed-package",
+          "name": "next",
+          "version": "16.5.1",
+          "records": 4
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "sha256": "9e3bccbf1f87771f9f01becdb8ed6d8b5b876eaf83768ae15d150665a252b246",
+      "bytes": 229533,
+      "outputRecords": 4,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "installed-package",
+          "name": "next",
+          "version": "16.5.1",
+          "records": 76
+        },
+        {
+          "kind": "vendored",
+          "name": "react-dom",
+          "version": null,
+          "parent": "next",
+          "parentVersion": "16.5.1",
+          "records": 8
+        },
+        {
+          "kind": "vendored",
+          "name": "scheduler",
+          "version": null,
+          "parent": "next",
+          "parentVersion": "16.5.1",
+          "records": 8
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "sha256": "d30f2e262e40e8a2fc439a5dbd94f50ca6b58eb91a3ef12069a9b36083eaa64f",
+      "bytes": 16905,
+      "outputRecords": 4,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "installed-package",
+          "name": "@swc/helpers",
+          "version": "0.5.24",
+          "records": 4
+        },
+        {
+          "kind": "installed-package",
+          "name": "next",
+          "version": "16.5.1",
+          "records": 20
+        },
+        {
+          "kind": "vendored",
+          "name": "react",
+          "version": null,
+          "parent": "next",
+          "parentVersion": "16.5.1",
+          "records": 16
+        },
+        {
+          "kind": "vendored",
+          "name": "process",
+          "version": null,
+          "parent": "next",
+          "parentVersion": "16.5.1",
+          "records": 4
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "sha256": "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43",
+      "bytes": 13756,
+      "outputRecords": 4,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "installed-package",
+          "name": "next",
+          "version": "16.5.1",
+          "records": 60
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2gcfsfb3zf0sp.js",
+      "sha256": "7475c14280785042a775b644f2b45fc63e6d5c65841a3e65a5484ae0092fc026",
+      "bytes": 10394,
+      "outputRecords": 2,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "unresolved-or-project",
+          "name": null,
+          "version": null,
+          "records": 18
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "sha256": "3ddf163d52bf8934ff0553ac6940ed6cf7f93867ff771315e0483c41bda0d35a",
+      "bytes": 903,
+      "outputRecords": 2,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "unresolved-or-project",
+          "name": null,
+          "version": null,
+          "records": 2
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "sha256": "c446d5c056db45bc6ee0a7787731549b9798e6e50dbbfc7de4a7980c8b5d4121",
+      "bytes": 188498,
+      "outputRecords": 4,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "installed-package",
+          "name": "@swc/helpers",
+          "version": "0.5.24",
+          "records": 4
+        },
+        {
+          "kind": "installed-package",
+          "name": "next",
+          "version": "16.5.1",
+          "records": 404
+        },
+        {
+          "kind": "vendored",
+          "name": "react-dom",
+          "version": null,
+          "parent": "next",
+          "parentVersion": "16.5.1",
+          "records": 8
+        },
+        {
+          "kind": "vendored",
+          "name": "react-server-dom-turbopack",
+          "version": null,
+          "parent": "next",
+          "parentVersion": "16.5.1",
+          "records": 12
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/3u54-uet8h-cb.css",
+      "sha256": "69a31f940a1251b4350a9048275adabd0b0a938643dfb2cc4c6814b7f0ad6c3e",
+      "bytes": 16774,
+      "outputRecords": 2,
+      "coverage": [
+        "exact"
+      ],
+      "parts": [
+        {
+          "kind": "unresolved-or-project",
+          "name": null,
+          "version": null,
+          "records": 8
+        }
+      ]
+    },
+    {
+      "path": "src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "sha256": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1",
+      "bytes": 10548,
+      "outputRecords": 4,
+      "coverage": [
+        "not_a_chunk"
+      ],
+      "parts": [
+        {
+          "kind": "unresolved-or-project",
+          "name": null,
+          "version": null,
+          "records": 16
+        }
+      ]
+    }
+  ],
+  "scope": "Analyzer output and nonzero part references joined to exact reproduced public filenames. Analyzer coverage labels preserved without interpreting them as completeness. No attribution by basename; unknown versions and unmapped assets stay unresolved."
+}

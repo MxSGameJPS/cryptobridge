@@ -1,0 +1,43 @@
+{
+  "upstreamRepository": "https://github.com/vercel/next.js",
+  "tag": "v16.5.1",
+  "sourceRevision": "22ab07987c4de8e903097dd651c3a8ee99816a2a",
+  "recipe": "packages/next/taskfile.js",
+  "observations": [
+    {
+      "name": "react",
+      "version": "19.3.0-canary-89d7b2b4-20261123",
+      "declaredAlias": "react-builtin",
+      "source": "package.json",
+      "status": "upstream-build-input-candidate"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.0-canary-89d7b2b4-20261123",
+      "declaredAlias": "react-dom-builtin",
+      "source": "package.json",
+      "status": "upstream-build-input-candidate"
+    },
+    {
+      "name": "react-server-dom-turbopack",
+      "version": "19.3.0-canary-89d7b2b4-20261123",
+      "declaredAlias": "react-server-dom-turbopack",
+      "source": "package.json",
+      "status": "upstream-build-input-candidate"
+    },
+    {
+      "name": "scheduler",
+      "version": "0.28.0-canary-89d7b2b4-20261123",
+      "declaredAlias": "scheduler-builtin",
+      "source": "package.json",
+      "status": "upstream-build-input-candidate"
+    },
+    {
+      "name": "process",
+      "version": "0.11.10",
+      "source": "packages/next/package.json",
+      "status": "upstream-build-input-candidate"
+    }
+  ],
+  "scope": "Versions declared by the exact upstream release source and vendoring recipe. Not independently verified against the installed vendored file bodies. Do not substitute them for unknown observed versions without corroboration."
+}
