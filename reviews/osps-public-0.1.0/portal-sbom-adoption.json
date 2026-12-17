@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-17",
+  "status": "officially-adopted-with-disclosed-incomplete-composition",
+  "maintainer": "Saulo Pavanello",
+  "authorization": "Autorizo a adoção oficial do SBOM refinado do portal, preservando suas limitações, e a preparação e ativação do enforcement obrigatório da política SCA, condicionada à revisão humana exigida. Não autorizo supressão indevida de vulnerabilidades, merge sem revisão, publicação npm ou início da Fase 2.",
+  "portal": "https://cryptobridge001.vercel.app",
+  "deployment": "dpl_C6xMjcjUxgYCYy48RkACHiCPncE2",
+  "document": "https://github.com/MxSGameJPS/CryptoBridge/blob/f34ee47b3db514afd8e0cac3abcc355ee70a9ac7/reviews/osps-public-0.1.0/portal.public.refined.draft.sbom.json",
+  "documentSha256": "50f35144f9031917f4da327a23716271705d8d28da15e452441c5519150a0586",
+  "documentRevision": 2,
+  "verificationRun": "https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49976512122",
+  "scope": {
+    "publicFiles": 61,
+    "correlatedOutputs": 9,
+    "observedLibraries": 7,
+    "versionedLibraries": 6,
+    "composition": "incomplete"
+  },
+  "limitations": [
+    "Process version unset; 0.11.10 is the declared upstream input, not a direct original file match",
+    "44 route-level project/generated/unresolved part records; two output coverage labels not_a_chunk",
+    "No exhaustive dependency edges, independent build attestation or independent audit",
+    "Retrospective external association; no production deployment or modification to npm archives",
+    "Required SCA activation is separate and conditional on human review"
+  ]
+}

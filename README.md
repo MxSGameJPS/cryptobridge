@@ -16,6 +16,8 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
+See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html).
+
 ## Install from npm
 
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
