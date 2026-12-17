@@ -1,0 +1,263 @@
+{
+  "schema": {
+    "group": {
+      "count": 53,
+      "fields": {
+        "id": [
+          "number"
+        ],
+        "kind": [
+          "string"
+        ],
+        "outputs": [
+          "array"
+        ],
+        "route": [
+          "string"
+        ],
+        "trigger_join": [
+          "string"
+        ],
+        "trigger_module_ident": [
+          "string"
+        ],
+        "type": [
+          "string"
+        ]
+      }
+    },
+    "meta": {
+      "count": 1,
+      "fields": {
+        "module_index_hash": [
+          "string"
+        ],
+        "route_count": [
+          "number"
+        ],
+        "schema_version": [
+          "number"
+        ],
+        "selected_routes": [
+          "number"
+        ],
+        "snapshot_name": [
+          "string"
+        ],
+        "type": [
+          "string"
+        ]
+      }
+    },
+    "module": {
+      "count": 755,
+      "fields": {
+        "dependencies": [
+          "object"
+        ],
+        "ident": [
+          "string"
+        ],
+        "path": [
+          "string"
+        ],
+        "type": [
+          "string"
+        ]
+      }
+    },
+    "output": {
+      "count": 129,
+      "fields": {
+        "async_loaders": [
+          "array"
+        ],
+        "coverage": [
+          "string"
+        ],
+        "filename": [
+          "string"
+        ],
+        "modules": [
+          "array"
+        ],
+        "route": [
+          "string"
+        ],
+        "type": [
+          "string"
+        ]
+      }
+    },
+    "part": {
+      "count": 1897,
+      "fields": {
+        "compressed_size": [
+          "number"
+        ],
+        "filename": [
+          "string"
+        ],
+        "route": [
+          "string"
+        ],
+        "size": [
+          "number"
+        ],
+        "source_path": [
+          "string"
+        ],
+        "type": [
+          "string"
+        ]
+      }
+    },
+    "route": {
+      "count": 4,
+      "fields": {
+        "coverage": [
+          "object"
+        ],
+        "entries": [
+          "array"
+        ],
+        "route": [
+          "string"
+        ],
+        "type": [
+          "string"
+        ]
+      }
+    }
+  },
+  "vendors": [
+    {
+      "name": "@edge-runtime/cookies",
+      "manifestName": "@edge-runtime/cookies",
+      "version": "6.0.0",
+      "manifestSha256": "84dec8086a6d6a1176ff52a54dbc4542aeca7241214a0cf7d5af2870ee422db2",
+      "status": "manifest-version-observed"
+    },
+    {
+      "name": "@opentelemetry/api",
+      "manifestName": "@opentelemetry/api",
+      "version": null,
+      "manifestSha256": "a7352d5f47b67b86f38d634360f761fa2356a4256f42a5239a12892b6b08074a",
+      "status": "unresolved"
+    },
+    {
+      "name": "bytes",
+      "manifestName": "bytes",
+      "version": null,
+      "manifestSha256": "f67cda9a406b0173dd8bce3165b246a7461f0b6aa8b1db5d773a8d858e618e0d",
+      "status": "unresolved"
+    },
+    {
+      "name": "cookie",
+      "manifestName": "cookie",
+      "version": null,
+      "manifestSha256": "202616a73f282bc2c6243db8781e044d0fa1090d15b0a35eea88431ebcb8ac84",
+      "status": "unresolved"
+    },
+    {
+      "name": "fast-jwt",
+      "manifestName": "fast-jwt",
+      "version": null,
+      "manifestSha256": "30a7f8475f6d0b3ae8c90ec35a9e11c28af2a9d9a6960daee3b6fe2f97e1ec72",
+      "status": "unresolved"
+    },
+    {
+      "name": "fresh",
+      "manifestName": "fresh",
+      "version": null,
+      "manifestSha256": "0f8f39469d55646a4a359833c464529df8720059c1db552f9e94036c06ac4f47",
+      "status": "unresolved"
+    },
+    {
+      "name": "hash.js",
+      "status": "unresolved"
+    },
+    {
+      "name": "next-server",
+      "status": "unresolved"
+    },
+    {
+      "name": "path-to-regexp",
+      "manifestName": "path-to-regexp",
+      "version": null,
+      "manifestSha256": "5bf6a22265a08b61b2ab9e05a77cea0dd0f078dd086d17769a2c5b4f93a7426a",
+      "status": "unresolved"
+    },
+    {
+      "name": "process",
+      "manifestName": "process",
+      "version": null,
+      "manifestSha256": "f1c6ff9dc88ded25db7f9e314b18124c8e5648c8fa4de324968d6c83914a5cfd",
+      "status": "unresolved"
+    },
+    {
+      "name": "react",
+      "manifestName": "react-builtin",
+      "version": null,
+      "manifestSha256": "fb4380ed22c1097c949a85521bd0a79f93605f7f8f8e21536d842694c5116eb8",
+      "status": "unresolved"
+    },
+    {
+      "name": "react-dom",
+      "manifestName": "react-dom-builtin",
+      "version": null,
+      "manifestSha256": "712ab1adfd466f020cd280d675fdbd346f1530d02172171e5817e81337ea2d2d",
+      "status": "unresolved"
+    },
+    {
+      "name": "react-server-dom-turbopack",
+      "manifestName": "react-server-dom-turbopack-builtin",
+      "version": null,
+      "manifestSha256": "baa7cf749d2c9f7c4d2fa3ec12611a7eb5ab63d5ffeb95485f89e403c2a68091",
+      "status": "unresolved"
+    },
+    {
+      "name": "scheduler",
+      "manifestName": "scheduler-builtin",
+      "version": null,
+      "manifestSha256": "dd051684f59e6c0bdcc2a3b32f11ffebe6f11979cc6e677f2bc85c9d60471072",
+      "status": "unresolved"
+    },
+    {
+      "name": "source-map",
+      "manifestName": "source-map",
+      "version": null,
+      "manifestSha256": "64b17ef1036027151303e0d09a47a0507901878accd7f6d8276a71c06a2e4312",
+      "status": "unresolved"
+    },
+    {
+      "name": "stacktrace-parser",
+      "manifestName": "stacktrace-parser",
+      "version": null,
+      "manifestSha256": "72e32b3357e6fab245dc57c202a274cdd75020cd23ce6a1a9916bfa6127d80cf",
+      "status": "unresolved"
+    },
+    {
+      "name": "string-hash",
+      "manifestName": "string-hash",
+      "version": null,
+      "manifestSha256": "afb2563fe191f4e7eecc9e6bf1131f07da3f855e6e51b2d517206ae737b343b0",
+      "status": "unresolved"
+    },
+    {
+      "name": "superstruct",
+      "manifestName": "superstruct",
+      "version": null,
+      "manifestSha256": "30e83d602cf8471740fa94fe38c3bedbdf400aabe94160154557f558c5ee7fd8",
+      "status": "unresolved"
+    },
+    {
+      "name": "ws",
+      "manifestName": "ws",
+      "version": null,
+      "manifestSha256": "40f71b1fd703434f93cf2d4f34a68ccdd884de8b70b5ab05b2ee197726e19b26",
+      "status": "unresolved"
+    }
+  ],
+  "scope": "Graph schema and installed vendor metadata only; not shipped-component attribution."
+}
