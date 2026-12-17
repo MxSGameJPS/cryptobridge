@@ -1,0 +1,47 @@
+name: Opengrep isolated evaluation
+
+on:
+  push:
+    branches: [security/osps-sca-enforcement-20261217]
+    paths:
+      - '.github/workflows/opengrep-evaluation.yml'
+      - 'scripts/evaluate-opengrep.mjs'
+      - '.semgrep.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install upstream-pinned Cosign
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5
+      - name: Verify release before execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/opengrep-evaluation"
+          mkdir -m 700 "$dir"
+          base=https://github.com/opengrep/opengrep/releases/download/v2.1.0
+          for name in opengrep_linux_x86 opengrep_linux_x86.cert opengrep_linux_x86.sig; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 180000000 "$base/$name" -o "$dir/$name"
+          done
+          cd "$dir"
+          printf '%s\n' \
+            'd6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974  opengrep_linux_x86' \
+            '79521096561c52bb71c911fc0ed3533a9cea3a98f2ca2cc4c5c15f9708611b56  opengrep_linux_x86.cert' \
+            '762eb7481a63cee1b545ac960892e34ee7e09295d8234dff9a290df161c2acda  opengrep_linux_x86.sig' | sha256sum --check --strict
+          cosign verify-blob --certificate opengrep_linux_x86.cert --signature opengrep_linux_x86.sig \
+            --certificate-identity 'https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/main' \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' opengrep_linux_x86
+          chmod 500 opengrep_linux_x86
+      - name: Evaluate synthetic rules only (no SARIF upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/evaluate-opengrep.mjs "$RUNNER_TEMP/opengrep-evaluation/opengrep_linux_x86"
