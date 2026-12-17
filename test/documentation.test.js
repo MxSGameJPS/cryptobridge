@@ -581,6 +581,8 @@ test('incremental REUSE annotations do not cover evidence or third-party directo
     'reference/browser/patched-gate.js',
     'reference/browser/research-summary.js',
     'reference/browser/webkitgtk.Dockerfile',
+    'reference/fuzz/package.json',
+    'reference/fuzz/properties.js',
     'reference/pq/package.json',
     'reference/schema/package.json'
   ]);
@@ -622,4 +624,25 @@ test('schema reference pins reviewed fast-uri remediation without changing Ajv',
   assert.equal(entry.version, '3.1.9');
   assert.equal(entry.resolved, 'https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz');
   assert.equal(entry.integrity, 'sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==');
+});
+
+test('property tests use an isolated, exact two-package lock and audit before execution', async () => {
+  const manifest = JSON.parse(await readFile(resolve(root, 'reference/fuzz/package.json'), 'utf8'));
+  const lock = JSON.parse(await readFile(resolve(root, 'reference/fuzz/package-lock.json'), 'utf8'));
+  assert.equal(manifest.private, true);
+  assert.deepEqual(manifest.devDependencies, { 'fast-check': '4.11.0' });
+  assert.deepEqual(manifest.overrides, { 'pure-rand': '8.4.2' });
+  assert.deepEqual(Object.keys(lock.packages).sort(), ['', 'node_modules/fast-check', 'node_modules/pure-rand']);
+  assert.equal(lock.packages['node_modules/fast-check'].integrity, 'sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==');
+  assert.equal(lock.packages['node_modules/pure-rand'].integrity, 'sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==');
+  const rootManifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+  const runtimeManifest = JSON.parse(await readFile(resolve(root, 'runtime/package.json'), 'utf8'));
+  for (const item of [rootManifest, runtimeManifest]) {
+    for (const scope of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+      assert.equal(Object.hasOwn(item[scope] ?? {}, 'fast-check'), false);
+      assert.equal(Object.hasOwn(item[scope] ?? {}, 'pure-rand'), false);
+    }
+  }
+  const workflow = await readFile(resolve(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /cd reference\/fuzz\n\s+npm audit --package-lock-only --include=dev --audit-level=low[^\n]*\n\s+npm ci --ignore-scripts[^\n]*\n\s+git diff --exit-code -- package-lock\.json\n\s+node --test properties\.js/);
 });

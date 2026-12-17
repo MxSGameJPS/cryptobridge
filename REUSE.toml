@@ -433,6 +433,8 @@ path = [
   "reference/browser/patched-gate.js",
   "reference/browser/research-summary.js",
   "reference/browser/webkitgtk.Dockerfile",
+  "reference/fuzz/package.json",
+  "reference/fuzz/properties.js",
   "reference/pq/package.json",
   "reference/schema/package.json"
 ]

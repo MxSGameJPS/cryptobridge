@@ -24,6 +24,15 @@ jobs:
         run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Audit and execute isolated property tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd reference/fuzz
+          npm audit --package-lock-only --include=dev --audit-level=low --registry=https://registry.npmjs.org
+          npm ci --ignore-scripts --include=dev --no-audit --no-fund --registry=https://registry.npmjs.org
+          git diff --exit-code -- package-lock.json
+          node --test properties.js
       - if: matrix.node == 24
         name: Reproduce private previews under restrictive and executable source permissions
         shell: bash
