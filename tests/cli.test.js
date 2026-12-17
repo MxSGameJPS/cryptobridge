@@ -438,3 +438,75 @@ test('CLI operation budget remains explicit and fail-closed in both check modes'
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('a source rejected by the reader cannot clear either policy mode', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-reader-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    const source = join(root, 'app.js');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(source, "require('crypto').createHash('md5');");
+    for (const mode of ['--strict', '--investigative']) {
+      assert.equal(run('check', root, '--policy', policy, mode).code, 1);
+    }
+    await writeFile(source, Buffer.alloc(1024 * 1024 + 1, 32));
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode);
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.ok(report.skipped.includes('app.js'));
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('shared processing budget cannot produce a clean policy outcome when inventory expires', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-inventory-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), '{}');
+    for (const mode of ['--strict', '--investigative']) {
+      const result = run('check', root, '--policy', policy, mode, '--max-duration-ms', '1');
+      assert.equal(result.code, 2, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.inventory.incomplete, true);
+      assert.equal(report.check.incomplete, true);
+      assert.equal(report.check.outcome, 'inconclusive');
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('RV-01 CLI deadline sweep retains reports and prioritizes observed violations', { timeout: 120000 }, async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-inventory-startup-gate-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, JSON.stringify({ version: 'fixture', statuses: { MD5: 'blocked' } }));
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'app.js'), "import { createHash } from 'node:crypto'; createHash('md5');");
+    for (const mode of ['--strict', '--investigative']) {
+      for (const budget of [60, 140, 180, 200, 240, 280, 400, 30000]) {
+        const result = run('check', root, '--policy', policy, mode, '--max-duration-ms', String(budget));
+        assert.ok([1, 2].includes(result.code), JSON.stringify({ mode, budget, code: result.code, stderr: result.stderr }));
+        const report = JSON.parse(result.stdout);
+        if (report.blockedOperations.length) {
+          assert.equal(result.code, 1);
+          assert.equal(report.check.outcome, 'blocked');
+        } else {
+          assert.equal(result.code, 2);
+          assert.equal(report.check.incomplete, true);
+          assert.equal(report.check.outcome, 'inconclusive');
+        }
+        if (report.inventory.incomplete) assert.equal(report.check.incomplete, true);
+        if (budget === 30000) assert.equal(report.blockedOperations.length, 1);
+      }
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

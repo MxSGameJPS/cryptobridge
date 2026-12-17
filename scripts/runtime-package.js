@@ -3,6 +3,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+// EN: Runtime releases are independent of Toolkit security patches.
+// ES: Las versiones del Runtime son independientes de los parches del Toolkit.
+// PT: As versões do Runtime são independentes das correções do Toolkit.
+export const runtimeVersion = '0.1.0';
 const files = [
   'packages/bridge/index.js',
   'packages/bridge/index.d.ts',
@@ -22,7 +26,7 @@ export async function buildRuntimePackage(destination) {
   const full = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   const manifest = {
     name: 'cryptobridge-runtime-research',
-    version: full.version,
+    version: runtimeVersion,
     private: true,
     type: 'module',
     engines: full.engines,

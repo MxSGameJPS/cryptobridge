@@ -85,18 +85,26 @@ async function search() {
 }
 
 input.addEventListener('input', search);
-controls?.addEventListener('click', event => {
-  const button = event.target.closest('button[data-language]');
-  if (!button) return;
-  language = button.dataset.language;
+function applyLanguage(next) {
+  language = next;
   const url = new URL(location.href);
   if (language === 'en') url.searchParams.delete('lang');
   else url.searchParams.set('lang',language);
   history.replaceState(null,'',url);
+}
+controls?.addEventListener('click', event => {
+  const button = event.target.closest('button[data-language]');
+  if (!button) return;
+  applyLanguage(button.dataset.language);
   updateShell();
   syncToc();
   void search();
 });
+// EN: language.js runs first; honor a selection made before this module loaded.
+// ES: language.js se ejecuta primero; respetar una selección hecha antes de cargar este módulo.
+// PT: language.js executa primeiro; respeitar uma seleção feita antes de este módulo carregar.
+const selected = controls?.querySelector('button[aria-pressed="true"]')?.dataset.language;
+if (selected && selected !== language) applyLanguage(selected);
 const translationStatus = document.querySelector('.language-status');
 if (translationStatus) new MutationObserver(syncToc).observe(translationStatus,{ childList: true, characterData: true, subtree: true });
 if (matchMedia('(max-width: 760px)').matches) document.querySelector('.navigation').open = false;

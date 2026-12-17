@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { inventory } from '../packages/inventory/index.js';
 import { dependencyGraph, traceDependencies } from '../packages/inventory/graph.js';
 
@@ -151,5 +153,68 @@ test('npm shrinkwrap takes precedence over package-lock and is not silently bypa
     assert.equal(invalid.resolved.length, 0);
     assert.equal(invalid.lockfiles[1].status, 'unreadable');
     assert.ok(invalid.warnings.length);
+  });
+});
+
+test('CR-01 retains inventory results at the npm package and workspace-pattern limits', async () => {
+  const workspaces = Array.from({ length: 128 }, (_, index) => 'packages/group-' + index + '/*');
+  const packages = { '': { workspaces }, 'node_modules/jose': { version: '1.0.0' } };
+  for (let index = 0; index < 19998; index++) packages['node_modules/fixture-' + index] = {};
+  await fixture({ 'package.json': {}, 'package-lock.json': { lockfileVersion: 3, packages } }, async root => {
+    const result = await inventory(root, { maxDurationMs: 30000 });
+    assert.equal(result.incomplete, undefined);
+    assert.equal(result.graph.packageCount, 20000);
+    assert.equal(result.graph.edgeCount, 0);
+    assert.equal(result.resolved[0].name, 'jose');
+    assert.deepEqual(result.warnings, []);
+  });
+});
+
+test('inventory returns explicit incomplete evidence when its worker budget expires', async () => {
+  await fixture({ 'package.json': { dependencies: { jose: '1' } } }, async root => {
+    await assert.rejects(inventory(root, { maxDurationMs: 0 }), /maxDurationMs/);
+    const result = await inventory(root, { maxDurationMs: 1 });
+    assert.equal(result.incomplete, true);
+    assert.deepEqual(result.warnings, ['Inventory processing time limit reached']);
+    assert.deepEqual(result.dependencies, []);
+    const completed = await inventory(root);
+    assert.equal(completed.incomplete, undefined);
+    assert.equal(completed.dependencies[0].name, 'jose');
+  });
+});
+
+test('npm dependency tracing rejects excessive path expansion', () => {
+  const nodes = ['', ...Array.from({ length: 128 }, (_, index) => 'node_modules/fixture-' + index)];
+  const edges = nodes.slice(1).map((to, index) => ({ from: nodes[index], to }));
+  assert.throws(() => traceDependencies({ nodes, edges }, [nodes.at(-1)]), /trace limit/);
+  assert.deepEqual(traceDependencies({ nodes, edges }, [nodes[1]])[0].path, nodes.slice(0, 2));
+});
+
+test('RV-01 inventory deadlines during startup do not abort the caller', { timeout: 120000 }, async () => {
+  await fixture({ 'package.json': { dependencies: { jose: '1' } } }, async root => {
+    const moduleUrl = new URL('../packages/inventory/index.js', import.meta.url).href;
+    const script = `
+      import assert from 'node:assert/strict';
+      import { inventory } from ${JSON.stringify(moduleUrl)};
+      for (let repeat = 0; repeat < 2; repeat++) {
+        for (const maxDurationMs of [1, 20, 60, 100, 140, 150, 180, 200, 220, 240, 280, 400]) {
+          const result = await inventory(process.argv[1], { maxDurationMs });
+          if (result.incomplete) {
+            assert.deepEqual(result.warnings, ['Inventory processing time limit reached']);
+            assert.deepEqual(result.dependencies, []);
+          } else {
+            assert.deepEqual(result.warnings, []);
+            assert.equal(result.dependencies[0].name, 'jose');
+          }
+        }
+      }
+      const complete = await inventory(process.argv[1]);
+      assert.equal(complete.dependencies[0].name, 'jose');
+      assert.equal(complete.incomplete, undefined);
+      console.log('completed');
+    `;
+    const { stdout } = await promisify(execFile)(process.execPath,
+      ['--input-type=module', '-e', script, root], { timeout: 110000 });
+    assert.equal(stdout.trim(), 'completed');
   });
 });
