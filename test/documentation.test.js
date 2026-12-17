@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { dirname, resolve, relative, isAbsolute } from 'node:path';
+import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -562,7 +562,26 @@ test('incremental REUSE annotations do not cover evidence or third-party directo
   assert.ok(paths.includes('packages/migration/decision.js'));
   assert.equal(new Set(paths).size, paths.length, 'duplicate annotation path');
   for (const path of paths) {
-    assert.doesNotMatch(path, /[*?]|^(?:reviews|reference|test|tests)\//);
+    assert.doesNotMatch(path, /[*?]|^(?:reviews|reference)\/|^(?:test|tests)\/fixtures\/|^website\/evidence\//);
+    if (/^(?:test|tests)\//.test(path)) assert.match(path, /\.test\.js$/);
     await readFile(resolve(root, path));
   }
+});
+
+
+test('recognition annotations cover the current package source tree without globs', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  const names = await readdir(resolve(root, 'packages'), { recursive: true });
+  for (const name of names.filter(name => /\.(?:js|d\.ts)$/.test(name))) {
+    const path = 'packages/' + name.split(sep).join('/');
+    assert.ok(paths.has(path), 'Missing explicit source annotation: ' + path);
+  }
+  const provenance = await readFile(resolve(root, 'instrucao', 'reuse-provenance.md'), 'utf8');
+  assert.match(provenance, /Identity is not a license grant/);
+  assert.match(provenance, /No historical files are reclassified/);
+  const codeql = await readFile(resolve(root, '.github', 'workflows', 'codeql.yml'), 'utf8');
+  assert.match(codeql, /\npermissions:\n  contents: read\n\njobs:/);
+  assert.match(codeql, /\n    permissions:\n      contents: read\n      security-events: write\n      actions: read\n/);
+  assert.equal((codeql.match(/security-events: write/g) ?? []).length, 1);
 });

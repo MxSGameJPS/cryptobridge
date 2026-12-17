@@ -1,0 +1,41 @@
+<!-- SPDX-FileCopyrightText: 2026 Saulo Pavanello -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# REUSE provenance triage — 2026-12-17
+
+Inventory revision: `abed75121f2335f00d7c265dc1ef46f0dbb0c73e`. Classification under the existing Apache-2.0 LICENSE and NOTICE is limited to explicit project-maintained source, documentation and selected regression code. Existing attribution remains binding; this is not legal clearance. No historical files are reclassified. External vectors, reports, fixtures, generated artifacts, design assets and unknown provenance remain pending.
+
+## Historical evidence inventory
+
+The Git tree contains 799 paths under reviews/, 596 distinct blob identities, 52 repeated-content groups and 203 repeated occurrences beyond the first instance. 0 nonempty evidence files match a current non-review, non-reference, non-test project blob in this snapshot. Identity is not a license grant. Retain every original path, object, attribution and recorded disposition.
+
+| Path group | Files |
+| --- | ---: |
+| reviews/claude-opus-evidence | 3 |
+| reviews/claude-opus-fase1-evidence | 13 |
+| reviews/claude-opus-fase1-r3-evidence | 75 |
+| reviews/claude-opus-fase1-r3.md | 1 |
+| reviews/claude-opus-fase1-r4-evidence | 209 |
+| reviews/claude-opus-fase1-r4.md | 1 |
+| reviews/claude-opus-fase1-r5-evidence | 213 |
+| reviews/claude-opus-fase1-r5-revalidacao-evidence | 141 |
+| reviews/claude-opus-fase1-r5-revalidacao.md | 1 |
+| reviews/claude-opus-fase1-r5.md | 1 |
+| reviews/claude-opus-fase1-r5.pdf | 1 |
+| reviews/claude-opus-fase1.md | 1 |
+| reviews/claude-opus-remediation.md | 1 |
+| reviews/claude-opus.md | 1 |
+| reviews/codex-astra-evidence | 18 |
+| reviews/codex-astra-remediation.md | 1 |
+| reviews/codex-astra.md | 1 |
+| reviews/codex-fase1 | 113 |
+| reviews/npm-publication-0.1.0.json | 1 |
+| reviews/phase-1-dispositions.json | 1 |
+| reviews/security-analysis | 2 |
+
+Reproduce using `git ls-tree -r -z <revision> -- reviews` and group blob object IDs without changing the files. Within each provenance group, identify source revision, generator, original author/rightsholder, license and redistributability; inspect one exact blob per group only after establishing equivalent rights for each occurrence. Preserve original notices, review transcripts and hashes; if a group has mixed provenance, split it. Use explicit path annotations and retain unknowns until the maintainer establishes permission. AI-assisted review output is not automatically a human author's copyrighted work. No claim of complete REUSE compliance.
+
+## Scorecard findings and decisions
+
+Recognition diagnostics #5 ([run](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/50131993511)) reported 6.5/10 with local repository identity file://. and unknown commit; REUSE recognized 34/1207. The root LICENSE and LICENSES/Apache-2.0.txt have identical text after whitespace normalization; do not relabel the license to improve a heuristic. CodeQL write permissions are narrowed to its analysis job, preserving that job's effective permissions. The fuzz-boundaries test already exists; the local Scorecard did not detect a supported integration. No claim of OSS-Fuzz or equivalent integration. No automatic Dependabot configuration is introduced because of the global PR limit. Security settings remain unchanged.
+
+Pinned-dependency diagnostics identified six npm-command warnings: historical replay script, preview npm12 script and four CI consumer installations. Local preview tarballs are checked separately; the typed consumer and npm12 bootstrap still require exact integrity review. Keep historical replay bytes unchanged. The 11 Scorecard advisory IDs include six already observed in the Semgrep Python scope and five pending cross-check against the schema reference remediation in PR #22. Do not waive or equate the local diagnostic to a complete SCA inventory. SCA #28 remains blocked, and Opengrep replacement is not authorized.
