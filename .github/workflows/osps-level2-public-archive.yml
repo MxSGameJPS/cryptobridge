@@ -1,0 +1,34 @@
+name: OSPS Level 2 public archive evidence
+on:
+  push:
+    branches: ['research/osps-level2-preflight-20261216']
+    paths: ['.github/workflows/osps-level2-public-archive.yml','scripts/public-release-manifest.js','test/public-release-manifest.test.js']
+permissions:
+  contents: read
+jobs:
+  public-archive-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify synthetic positive and negative cases
+        run: node --test test/public-release-manifest.test.js
+      - name: Retrieve exact published packages without installation
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.0.tgz' --output 'evidence/cryptobridge-research-0.1.0.tgz'
+          curl --fail --silent --show-error --proto '=https' --max-time 60 --max-filesize 1048576 'https://registry.npmjs.org/cryptobridge-runtime-research/-/cryptobridge-runtime-research-0.1.0.tgz' --output 'evidence/cryptobridge-runtime-research-0.1.0.tgz'
+          node scripts/public-release-manifest.js prepare evidence > evidence/public-release-manifest.json
+          sha256sum evidence/*.tgz evidence/public-release-manifest.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: osps-level2-public-archive-evidence
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error

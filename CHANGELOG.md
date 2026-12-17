@@ -15,9 +15,11 @@ This record distinguishes published releases from private candidates. See the [r
 
 ### Validation and limitations
 
-Candidate identity: `8b43f636bbb62d87e26b28c8bf6fdf09935290a3`. [CI #1769](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49709892737) passed 17 jobs; the separate CodeQL check remained failing. Severity and residual risk dispositions, final evidence and publication approval remain pending. OpenSSF research branches are not part of this candidate.
+The frozen corrective candidate `715964e4444af4b32afa0cfe99262023a49653d9` passed [CI #1802](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49915646415) (18/18), Website #131, CodeQL #74, Semgrep #73 and the corrected WebKitGTK portal gate. Earlier CI #1769 passed 17 jobs while a separate CodeQL check remained failing. The current candidate is private and not yet integrated. Residual risk, human review and release authorization remain pending. The Level 2 documentation follow-up is separate from the frozen package identity.
 
 ## 0.1.0 — 2026-12-14 — Research Preview
+
+Retrospective release notes, linked to the exact original public archive identities in [public release evidence](doc/contributing.html#public-release). No package bytes are changed or republished.
 
 ### Added
 
