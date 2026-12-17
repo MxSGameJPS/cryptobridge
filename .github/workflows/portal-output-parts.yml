@@ -177,6 +177,20 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/portal-output-parts.js "$RUNNER_TEMP/portal-graph.jsonl" | tee evidence/portal-output-parts.json
+      - name: Test incomplete SBOM draft generation
+        run: node --test test/portal-public-sbom-draft.test.js
+      - name: Generate research-only portal SBOM
+        run: node scripts/portal-public-sbom-draft.js evidence/portal-analyzed-build-comparison.json evidence/portal-output-parts.json evidence/portal.public.draft.sbom.json
+      - name: Validate research-only portal SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -v "$PWD/evidence:/data:ro" "$image" validate --input-file /data/portal.public.draft.sbom.json --input-version v1_6 --fail-on-errors
+          sha256sum evidence/portal.public.draft.sbom.json
+          echo DOCUMENT_BEGIN portal.public.draft.sbom.json
+          cat evidence/portal.public.draft.sbom.json
+          echo DOCUMENT_END portal.public.draft.sbom.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

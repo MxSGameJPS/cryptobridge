@@ -5,6 +5,10 @@ const path='src/.vercel/output/static/_next/static/chunks/a.js';
 test('public paths match only recognized complete output paths',()=>{
  assert.equal(publicPath('static/chunks/a.js'),path);
  assert.equal(publicPath('/_next/static/chunks/a.js'),path);
+ assert.equal(publicPath('[client-fs]/_next/static/chunks/a.js'),path);
+ assert.equal(publicPath('[server-fs]/_next/static/chunks/a.js'),null);
+ assert.equal(publicPath('[client-fs]/_next/static/chunks/../a.js'),null);
+ assert.equal(publicPath('[client-fs]/_next/static/chunks/a.js?x'),null);
  assert.equal(publicPath('server/chunks/a.js'),null);
  assert.equal(publicPath('a.js'),null);
  assert.equal(publicPath('static/chunks/../a.js'),null);

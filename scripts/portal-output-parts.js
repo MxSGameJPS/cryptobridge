@@ -7,7 +7,7 @@ import {attributeSource} from './attribute-portal-bundles.js';
 const prefix='src/.vercel/output/static/';
 export function publicPath(name){
   if(typeof name!=='string'||name.length>1024||name.includes('\\')||name.includes('?')||name.includes('#'))return null;
-  const value=name.replace(/^\/_next\//,'_next/').replace(/^\/?static\/chunks\//,'_next/static/chunks/').replace(/^\.next\/static\/chunks\//,'_next/static/chunks/');
+  const value=name.replace(/^\[client-fs\]\/_next\//,'_next/').replace(/^\/_next\//,'_next/').replace(/^\/?static\/chunks\//,'_next/static/chunks/').replace(/^\.next\/static\/chunks\//,'_next/static/chunks/');
   if(!/^_next\/static\/chunks\/[A-Za-z0-9_.-]+\.(?:js|css)$/.test(value)||value.split('/').some(x=>x==='..'||x==='.'))return null;
   return prefix+value;
 }
