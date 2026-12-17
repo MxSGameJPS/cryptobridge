@@ -1,0 +1,429 @@
+{
+  "revision": "72b171244c6f07d98a6f51cb4947495e7bf4dd88",
+  "run": 49971006452,
+  "portal": {
+    "job": 154028972149,
+    "sourceRevision": "b80a3fa886b59b5fa1099aa42cafaa5a073c6807",
+    "controlledBuildId": "kQVyw437CZbKvS5YVMIoP",
+    "node": "24.22.3",
+    "npm": "11.19.1",
+    "exact": 61,
+    "expected": 61,
+    "extra": [],
+    "comparison": [
+      {
+        "path": "404.html",
+        "expectedSha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+        "actualSha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+        "outcome": "exact"
+      },
+      {
+        "path": "404/index.html",
+        "expectedSha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+        "actualSha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+        "outcome": "exact"
+      },
+      {
+        "path": "_not-found/index.html",
+        "expectedSha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+        "actualSha256": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b",
+        "outcome": "exact"
+      },
+      {
+        "path": "_not-found/__next._not-found.__PAGE__.txt",
+        "expectedSha256": "14c928e17b19abd7e380b8c08887b640b9b2f2f146317dd461b083dc2c1a740f",
+        "actualSha256": "14c928e17b19abd7e380b8c08887b640b9b2f2f146317dd461b083dc2c1a740f",
+        "outcome": "exact"
+      },
+      {
+        "path": "_not-found/__next._tree.txt",
+        "expectedSha256": "e39f4400da78d1918b75f63e26fa820ea3e72e65ba6bc680e2ee4afd0838bfe9",
+        "actualSha256": "e39f4400da78d1918b75f63e26fa820ea3e72e65ba6bc680e2ee4afd0838bfe9",
+        "outcome": "exact"
+      },
+      {
+        "path": "_not-found/index.txt",
+        "expectedSha256": "5a002a6d487fcd81eb8b3d3509c6f38d196504c1ac7dd4984c26af4f86e8a86a",
+        "actualSha256": "5a002a6d487fcd81eb8b3d3509c6f38d196504c1ac7dd4984c26af4f86e8a86a",
+        "outcome": "exact"
+      },
+      {
+        "path": "__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+        "expectedSha256": "798e9777e34e4ded91080d0e0ddac3aab00c6e61fd11497a3c96a0f2655d41f8",
+        "actualSha256": "798e9777e34e4ded91080d0e0ddac3aab00c6e61fd11497a3c96a0f2655d41f8",
+        "outcome": "exact"
+      },
+      {
+        "path": "__next._tree.txt",
+        "expectedSha256": "a87f6407783dd5d00c8e52a9b7465c16792925a6b1eac85f99b1eb9809484448",
+        "actualSha256": "a87f6407783dd5d00c8e52a9b7465c16792925a6b1eac85f99b1eb9809484448",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/0cz1d0mv5g_q7.js",
+        "expectedSha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+        "actualSha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/0rv3z29efv-iz.js",
+        "expectedSha256": "9e3bccbf1f87771f9f01becdb8ed6d8b5b876eaf83768ae15d150665a252b246",
+        "actualSha256": "9e3bccbf1f87771f9f01becdb8ed6d8b5b876eaf83768ae15d150665a252b246",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/0uyl-6artxdov.js",
+        "expectedSha256": "d30f2e262e40e8a2fc439a5dbd94f50ca6b58eb91a3ef12069a9b36083eaa64f",
+        "actualSha256": "d30f2e262e40e8a2fc439a5dbd94f50ca6b58eb91a3ef12069a9b36083eaa64f",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/12zzghlqdi8c5.js",
+        "expectedSha256": "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43",
+        "actualSha256": "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/2gcfsfb3zf0sp.js",
+        "expectedSha256": "7475c14280785042a775b644f2b45fc63e6d5c65841a3e65a5484ae0092fc026",
+        "actualSha256": "7475c14280785042a775b644f2b45fc63e6d5c65841a3e65a5484ae0092fc026",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/2q7zyzh0_d1wm.css",
+        "expectedSha256": "3ddf163d52bf8934ff0553ac6940ed6cf7f93867ff771315e0483c41bda0d35a",
+        "actualSha256": "3ddf163d52bf8934ff0553ac6940ed6cf7f93867ff771315e0483c41bda0d35a",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/2x7jesw69k26x.js",
+        "expectedSha256": "c446d5c056db45bc6ee0a7787731549b9798e6e50dbbfc7de4a7980c8b5d4121",
+        "actualSha256": "c446d5c056db45bc6ee0a7787731549b9798e6e50dbbfc7de4a7980c8b5d4121",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/3u54-uet8h-cb.css",
+        "expectedSha256": "69a31f940a1251b4350a9048275adabd0b0a938643dfb2cc4c6814b7f0ad6c3e",
+        "actualSha256": "69a31f940a1251b4350a9048275adabd0b0a938643dfb2cc4c6814b7f0ad6c3e",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+        "expectedSha256": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1",
+        "actualSha256": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/kQVyw437CZbKvS5YVMIoP/_buildManifest.js",
+        "expectedSha256": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea",
+        "actualSha256": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/kQVyw437CZbKvS5YVMIoP/_clientMiddlewareManifest.js",
+        "expectedSha256": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a",
+        "actualSha256": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a",
+        "outcome": "exact"
+      },
+      {
+        "path": "_next/static/kQVyw437CZbKvS5YVMIoP/_ssgManifest.js",
+        "expectedSha256": "9f68d4130b8c93ac5b741b77082e93fc357c10d41cfbf6895267140937561707",
+        "actualSha256": "9f68d4130b8c93ac5b741b77082e93fc357c10d41cfbf6895267140937561707",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/agents.html",
+        "expectedSha256": "bc314551b3b7cbd24eb09b78e2d5582e1f4fcc9b178a97f87c14b1478c8f7632",
+        "actualSha256": "bc314551b3b7cbd24eb09b78e2d5582e1f4fcc9b178a97f87c14b1478c8f7632",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/architecture.html",
+        "expectedSha256": "93ad3649f8f095a222fcf67c3632ec09a5034894cb3a9607b1320d548f51bc89",
+        "actualSha256": "93ad3649f8f095a222fcf67c3632ec09a5034894cb3a9607b1320d548f51bc89",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/build-record.json",
+        "expectedSha256": "7b9a58c01104d901e4b4cd9e4f8f832e43c73345b8b538db54cd7ba8579b4083",
+        "actualSha256": "7b9a58c01104d901e4b4cd9e4f8f832e43c73345b8b538db54cd7ba8579b4083",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/compatibility.html",
+        "expectedSha256": "4609e9d40c3175bc278855d80d0dae7b35a68453b9bb7a9b3eb434650d739443",
+        "actualSha256": "4609e9d40c3175bc278855d80d0dae7b35a68453b9bb7a9b3eb434650d739443",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/contributing.html",
+        "expectedSha256": "1928a66c1be5923051bbfdf989a7efad1d6dfc48b3047a6182b04a20b568afc7",
+        "actualSha256": "1928a66c1be5923051bbfdf989a7efad1d6dfc48b3047a6182b04a20b568afc7",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/external-evaluations.html",
+        "expectedSha256": "fe7f8157806199b3b72c283eca8c666787b3375c31e69b62ef0974578458800f",
+        "actualSha256": "fe7f8157806199b3b72c283eca8c666787b3375c31e69b62ef0974578458800f",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/getting-started.html",
+        "expectedSha256": "046bcfe848e17acb0ca2d241d862eb842c874c53089d7a9ffb3b6a8d209a8a5c",
+        "actualSha256": "046bcfe848e17acb0ca2d241d862eb842c874c53089d7a9ffb3b6a8d209a8a5c",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/index.html",
+        "expectedSha256": "d9f9b022852809fed5909bb1da919ab3b0cc551da5b68724bafed63109e8743d",
+        "actualSha256": "d9f9b022852809fed5909bb1da919ab3b0cc551da5b68724bafed63109e8743d",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/language.js",
+        "expectedSha256": "9a40decbf3b40d6f5ac0f7a2611aaf0744215be087c53746b10f2e9038c6ba2e",
+        "actualSha256": "9a40decbf3b40d6f5ac0f7a2611aaf0744215be087c53746b10f2e9038c6ba2e",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/manifest.mjs",
+        "expectedSha256": "2e00a4fe249c62903941c704442247cc4ab0099cd3441099f9d178638ab055b8",
+        "actualSha256": "2e00a4fe249c62903941c704442247cc4ab0099cd3441099f9d178638ab055b8",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/mcp-setup.html",
+        "expectedSha256": "f00ab78d0bc0ce4605b2014dd3b6bbc624055debf66f8f1278dbd7cc641094df",
+        "actualSha256": "f00ab78d0bc0ce4605b2014dd3b6bbc624055debf66f8f1278dbd7cc641094df",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/phase-1-readiness.html",
+        "expectedSha256": "d0d3bdcab6c43f1467a106f3da39eb77cd4cdd083123a809663220b0a1b50314",
+        "actualSha256": "d0d3bdcab6c43f1467a106f3da39eb77cd4cdd083123a809663220b0a1b50314",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/portal.css",
+        "expectedSha256": "3424ee3b16c67d97598d7199915ffaaef5c4d0d7c6117443356544233b3775bb",
+        "actualSha256": "3424ee3b16c67d97598d7199915ffaaef5c4d0d7c6117443356544233b3775bb",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/portal.mjs",
+        "expectedSha256": "350b762b0f7760ccafd52d712b6aad7c1402acd285f2864ad3a29c99e9c6c94e",
+        "actualSha256": "350b762b0f7760ccafd52d712b6aad7c1402acd285f2864ad3a29c99e9c6c94e",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/research.html",
+        "expectedSha256": "1188059d5928c9d7612b79c48e369b0f1ae6d1a1bc87e0b1ef164944e496c230",
+        "actualSha256": "1188059d5928c9d7612b79c48e369b0f1ae6d1a1bc87e0b1ef164944e496c230",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/roadmap.html",
+        "expectedSha256": "68656c934725c92268f1beff504d9e02f9e3687dfa1a3dcf0b2e95cfd931159f",
+        "actualSha256": "68656c934725c92268f1beff504d9e02f9e3687dfa1a3dcf0b2e95cfd931159f",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/runtime.html",
+        "expectedSha256": "6fdf13b87e6bf71ec2a1102e14f89304fe7a13cf02473b98e459d2ea26fda342",
+        "actualSha256": "6fdf13b87e6bf71ec2a1102e14f89304fe7a13cf02473b98e459d2ea26fda342",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/search-index.json",
+        "expectedSha256": "e98f3cf2946a03d62a6ffb622f9a36791d5682d6850183c959323c2bf538ea46",
+        "actualSha256": "e98f3cf2946a03d62a6ffb622f9a36791d5682d6850183c959323c2bf538ea46",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/search.mjs",
+        "expectedSha256": "979f9cbd7a7534eb9e3f0985bd5c102b68b8f594365234ccd3b3de588d284279",
+        "actualSha256": "979f9cbd7a7534eb9e3f0985bd5c102b68b8f594365234ccd3b3de588d284279",
+        "outcome": "exact"
+      },
+      {
+        "path": "docs/security.html",
+        "expectedSha256": "2ad79a9fe2cb220c24b6893fa6b02f550a76692f94c7d755013b50cce3b0350c",
+        "actualSha256": "2ad79a9fe2cb220c24b6893fa6b02f550a76692f94c7d755013b50cce3b0350c",
+        "outcome": "exact"
+      },
+      {
+        "path": "error-page.css",
+        "expectedSha256": "7ca58a3cd09c17ca21b8db869506f2647b7b0b0d5ff75d9d9678cb2fab9ee4b3",
+        "actualSha256": "7ca58a3cd09c17ca21b8db869506f2647b7b0b0d5ff75d9d9678cb2fab9ee4b3",
+        "outcome": "exact"
+      },
+      {
+        "path": "es/__next.$d$locale.__PAGE__.txt",
+        "expectedSha256": "1438fdceb25cf0f9bdd393963fbdcf2eeaf3a66224f7509f292ac03e185c25d9",
+        "actualSha256": "1438fdceb25cf0f9bdd393963fbdcf2eeaf3a66224f7509f292ac03e185c25d9",
+        "outcome": "exact"
+      },
+      {
+        "path": "es/__next._tree.txt",
+        "expectedSha256": "bbd81559a0139469d1a821ce37db4d261e925466c05eb64b101f187f99522cdf",
+        "actualSha256": "bbd81559a0139469d1a821ce37db4d261e925466c05eb64b101f187f99522cdf",
+        "outcome": "exact"
+      },
+      {
+        "path": "es/index.html",
+        "expectedSha256": "cd8dd5afab873a945fb84a539769c2f316bcc8f37b76574945878a6115384ab4",
+        "actualSha256": "cd8dd5afab873a945fb84a539769c2f316bcc8f37b76574945878a6115384ab4",
+        "outcome": "exact"
+      },
+      {
+        "path": "es/index.txt",
+        "expectedSha256": "d38ba1d31dd3775a9ac1d45a7c8231d33a3dd076271eac36e7682fc5cf1c7980",
+        "actualSha256": "d38ba1d31dd3775a9ac1d45a7c8231d33a3dd076271eac36e7682fc5cf1c7980",
+        "outcome": "exact"
+      },
+      {
+        "path": "examples/demo.mjs.txt",
+        "expectedSha256": "91303f9541b5ef1272d5bf118d4cdd63309a523821b85045dd0a6f51aeb16991",
+        "actualSha256": "91303f9541b5ef1272d5bf118d4cdd63309a523821b85045dd0a6f51aeb16991",
+        "outcome": "exact"
+      },
+      {
+        "path": "icon.svg",
+        "expectedSha256": "55fc5c33d7793df9beca8564c428b6e33e54ffc01cafdade97e52971b1360da0",
+        "actualSha256": "55fc5c33d7793df9beca8564c428b6e33e54ffc01cafdade97e52971b1360da0",
+        "outcome": "exact"
+      },
+      {
+        "path": "index.html",
+        "expectedSha256": "1bb31016d4858ece6b070d0b71423035b7b26c50702053c95009a3f473e1f33a",
+        "actualSha256": "1bb31016d4858ece6b070d0b71423035b7b26c50702053c95009a3f473e1f33a",
+        "outcome": "exact"
+      },
+      {
+        "path": "index.txt",
+        "expectedSha256": "1d957dae34f9b49deac0b6c0b7033c6dd9b2bf4f7cc23c14d2b5d4cd953d6136",
+        "actualSha256": "1d957dae34f9b49deac0b6c0b7033c6dd9b2bf4f7cc23c14d2b5d4cd953d6136",
+        "outcome": "exact"
+      },
+      {
+        "path": "playground/bridge.mjs",
+        "expectedSha256": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479",
+        "actualSha256": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479",
+        "outcome": "exact"
+      },
+      {
+        "path": "playground/build-record.json",
+        "expectedSha256": "4966ba6aa78942d93bec3fdfdc584f7ad1d9bb12aa400ee955f16c704eafa029",
+        "actualSha256": "4966ba6aa78942d93bec3fdfdc584f7ad1d9bb12aa400ee955f16c704eafa029",
+        "outcome": "exact"
+      },
+      {
+        "path": "playground/experiment.mjs",
+        "expectedSha256": "1d6593769a439350f770d4193cbaf86b042f08a53adcedda56e888551e827232",
+        "actualSha256": "1d6593769a439350f770d4193cbaf86b042f08a53adcedda56e888551e827232",
+        "outcome": "exact"
+      },
+      {
+        "path": "playground/protocol.mjs",
+        "expectedSha256": "8554af737a3c9824932e354919a9accfa0ba5baeac66e568fe4cac5f4d2ae14f",
+        "actualSha256": "8554af737a3c9824932e354919a9accfa0ba5baeac66e568fe4cac5f4d2ae14f",
+        "outcome": "exact"
+      },
+      {
+        "path": "playground/worker.mjs",
+        "expectedSha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+        "actualSha256": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78",
+        "outcome": "exact"
+      },
+      {
+        "path": "pt-br/__next.$d$locale.__PAGE__.txt",
+        "expectedSha256": "859ea2317c698e348f6fc302be995a16928509fa7ec36d0617698eb89ccb358a",
+        "actualSha256": "859ea2317c698e348f6fc302be995a16928509fa7ec36d0617698eb89ccb358a",
+        "outcome": "exact"
+      },
+      {
+        "path": "pt-br/__next._tree.txt",
+        "expectedSha256": "045afedb442e06e8f4407a11ca0e6681cb366aa849b305c6e44fae6415eb52a2",
+        "actualSha256": "045afedb442e06e8f4407a11ca0e6681cb366aa849b305c6e44fae6415eb52a2",
+        "outcome": "exact"
+      },
+      {
+        "path": "pt-br/index.html",
+        "expectedSha256": "55989d07991fbf64aa07e24eee22137896c9b45c772a9404af910e2720646440",
+        "actualSha256": "55989d07991fbf64aa07e24eee22137896c9b45c772a9404af910e2720646440",
+        "outcome": "exact"
+      },
+      {
+        "path": "pt-br/index.txt",
+        "expectedSha256": "f365b8d1bcfa14a42fff69e1f80403e8fe1a23b3ac60ce5d9b06c6f74c71768d",
+        "actualSha256": "f365b8d1bcfa14a42fff69e1f80403e8fe1a23b3ac60ce5d9b06c6f74c71768d",
+        "outcome": "exact"
+      },
+      {
+        "path": "robots.txt",
+        "expectedSha256": "07ead160ec72ab0d38889a54a8ea8e8acb66052ef4b379465a9fb2281f343fee",
+        "actualSha256": "07ead160ec72ab0d38889a54a8ea8e8acb66052ef4b379465a9fb2281f343fee",
+        "outcome": "exact"
+      },
+      {
+        "path": "share-card.png",
+        "expectedSha256": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698",
+        "actualSha256": "95b41ec306c6bc0afbdb6bcc5bf71e87cc4b9749a07293b798d1859f757eb698",
+        "outcome": "exact"
+      },
+      {
+        "path": "sitemap.xml",
+        "expectedSha256": "ce6b6bc997845217d0fcc1ada76057df76fea138c032ff8ed963a3092caa34c7",
+        "actualSha256": "ce6b6bc997845217d0fcc1ada76057df76fea138c032ff8ed963a3092caa34c7",
+        "outcome": "exact"
+      }
+    ]
+  },
+  "inventory": {
+    "job": 154028972677,
+    "scopes": [
+      {
+        "name": "full",
+        "findings": 10000,
+        "operations": 311,
+        "files": 1015,
+        "bytes": 5337977,
+        "truncated": true,
+        "lexicalSkipped": 20,
+        "semanticSkipped": 101,
+        "skipped": 0,
+        "unsupported": 436
+      },
+      {
+        "name": "non-review",
+        "findings": 4914,
+        "operations": 198,
+        "files": 404,
+        "bytes": 2667222,
+        "truncated": false,
+        "lexicalSkipped": 0,
+        "semanticSkipped": 21,
+        "skipped": 0,
+        "unsupported": 62
+      },
+      {
+        "name": "review",
+        "findings": 5230,
+        "operations": 113,
+        "files": 611,
+        "bytes": 2670755,
+        "truncated": false,
+        "lexicalSkipped": 0,
+        "semanticSkipped": 80,
+        "skipped": 0,
+        "unsupported": 374
+      }
+    ]
+  },
+  "limitations": [
+    "Controlled historical build, not an attestation of original environment",
+    "Build-input dependency inventory is not complete component-to-output attribution",
+    "Equal counts alone do not prove semantic equivalence",
+    "Global scan remains truncated"
+  ]
+}
