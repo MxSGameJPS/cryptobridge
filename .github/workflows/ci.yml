@@ -24,6 +24,15 @@ jobs:
         run: node --check packages/cli/index.js
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Audit and execute isolated property tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd reference/fuzz
+          npm audit --package-lock-only --include=dev --audit-level=low --registry=https://registry.npmjs.org
+          npm ci --ignore-scripts --include=dev --no-audit --no-fund --registry=https://registry.npmjs.org
+          git diff --exit-code -- package-lock.json
+          node --test properties.js
       - if: matrix.node == 24
         name: Reproduce private previews under restrictive and executable source permissions
         shell: bash
@@ -850,7 +859,7 @@ jobs:
           node -e "const {createBridge}=require('cryptobridge-runtime-research'); if(typeof createBridge!=='function')process.exit(1)"
           typed="$RUNNER_TEMP/typed-consumer"
           mkdir -p "$typed"
-          npm install --prefix "$typed" --ignore-scripts --no-audit --no-fund "$archive" "$runtime_archive" typescript@5.8.3 @types/node@22.15.3
+          bash "$GITHUB_WORKSPACE/scripts/preview-typed-consumer.sh" "$GITHUB_WORKSPACE" "$out" "$typed" "$archive" "$runtime_archive" "$parser_archive"
           cp "$GITHUB_WORKSPACE/test/fixtures/runtime-types.mts.txt" "$typed/runtime-types.mts"
           cp "$GITHUB_WORKSPACE/test/fixtures/webcrypto-types.mts.txt" "$typed/webcrypto-types.mts"
           cd "$typed"
