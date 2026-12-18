@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const doc = resolve(root, 'doc');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const reviewedArchive = JSON.parse(await readFile(resolve(root, 'instrucao/reuse-authorized-review-material.json'), 'utf8'));
+const archiveIndex = JSON.parse(await readFile(resolve(root, 'instrucao/reuse-authorized-review-material.json'), 'utf8'));
+const reviewedArchive = { entries: archiveIndex.rows.map(row => Object.fromEntries(archiveIndex.columns.map((key, index) => [key, row[index]]))) };
 const reviewedArchivePaths = new Set(reviewedArchive.entries.map(entry => entry.path));
 const pages = (await readdir(doc)).filter(name => name.endsWith('.html')).sort();
 const source = new Map(await Promise.all(pages.map(async name => [name, await readFile(resolve(doc, name), 'utf8')])));
@@ -847,6 +848,9 @@ test('mixed-source reviews distinguish project artifacts from unresolved origina
 test('authorized historical review annotations are explicit and bound to reviewed bytes', async () => {
   const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
   const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  assert.equal(archiveIndex.schemaVersion, 2);
+  assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
+  assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
   assert.equal(reviewedArchive.entries.length, 419);
   assert.equal(reviewedArchivePaths.size, 419);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
