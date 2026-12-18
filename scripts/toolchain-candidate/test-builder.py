@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Saulo Pavanello
+import hashlib
+import importlib.util
+import io
+from pathlib import Path
+import tarfile
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, HERE / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+npm = load("build_npm", "build-npm.py")
+semgrep = load("prepare_semgrep", "prepare-semgrep.py")
+
+
+class CandidateTests(unittest.TestCase):
+    def test_reject_corrupt_archive(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            digest = hashlib.sha512(b"expected").hexdigest()
+            (root / (digest + ".tgz")).write_bytes(b"corrupt")
+            with self.assertRaisesRegex(ValueError, "integrity mismatch"):
+                npm.artifact(root, "https://registry.npmjs.org/x/-/x-1.tgz", digest, False)
+
+    def test_reject_archive_escape_and_symlink(self):
+        for name, link in [("package/../escape", False), ("package/link", True)]:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as root:
+                root = Path(root)
+                archive = root / "test.tgz"
+                with tarfile.open(archive, "w:gz") as tar:
+                    member = tarfile.TarInfo(name)
+                    if link:
+                        member.type = tarfile.SYMTYPE
+                        member.linkname = "/tmp"
+                        tar.addfile(member)
+                    else:
+                        member.size = 1
+                        tar.addfile(member, io.BytesIO(b"x"))
+                with self.assertRaises(ValueError):
+                    npm.extract(archive, root / "output")
+                self.assertFalse((root / "escape").exists())
+
+    def test_reject_patch_input(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            (root / "file").write_text("unexpected")
+            with self.assertRaisesRegex(ValueError, "patch input"):
+                npm.apply_edits(root, {"path": "file", "beforeSha256": "0" * 64})
+
+    def test_reject_changed_baseline(self):
+        with self.assertRaisesRegex(ValueError, "baseline lock"):
+            semgrep.prepare(b"changed")
+
+    def test_reject_reused_output_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, "must not exist"):
+                npm.build(root, root, False)
+
+
+if __name__ == "__main__":
+    unittest.main()

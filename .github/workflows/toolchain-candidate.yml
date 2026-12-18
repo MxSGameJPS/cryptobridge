@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Saulo Pavanello
+name: Experimental toolchain reconstruction
+on:
+  push:
+    branches: [security/osps-sca-enforcement-20261217]
+    paths:
+      - 'scripts/toolchain-candidate/**'
+      - '.github/workflows/toolchain-candidate.yml'
+      - '.github/semgrep-requirements.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconstruct-npm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test fail-closed candidate reconstruction
+        run: python3 scripts/toolchain-candidate/test-builder.py
+      - name: Reconstruct without executing upstream npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/toolchain-candidate/build-npm.py "$RUNNER_TEMP/tool-cache" "$RUNNER_TEMP/tool-one" --download
+          python3 scripts/toolchain-candidate/build-npm.py "$RUNNER_TEMP/tool-cache" "$RUNNER_TEMP/tool-two"
+          cmp "$RUNNER_TEMP/tool-one/inventory.json" "$RUNNER_TEMP/tool-two/inventory.json"
+      - name: Check reconstructed toolchain identities
+        run: node scripts/toolchain-candidate/check-intelligence.mjs npm "$RUNNER_TEMP/tool-one/inventory.json"
+  semgrep-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Generate candidate hash lock and install exact wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/toolchain-candidate/prepare-semgrep.py .github/semgrep-requirements.txt "$RUNNER_TEMP/semgrep-candidate.txt"
+          python3 -m venv "$RUNNER_TEMP/semgrep-candidate"
+          "$RUNNER_TEMP/semgrep-candidate/bin/pip" install --require-hashes --only-binary :all: --no-deps -r "$RUNNER_TEMP/semgrep-candidate.txt"
+      - name: Check installed Python toolchain identities
+        run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-candidate/bin/python"
+      - name: Require declared dependency compatibility
+        if: always()
+        run: '"$RUNNER_TEMP/semgrep-candidate/bin/pip" check'

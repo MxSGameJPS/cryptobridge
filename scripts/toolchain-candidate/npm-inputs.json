@@ -1,0 +1,163 @@
+{
+  "status": "experimental-only",
+  "npm": {
+    "version": "12.2.3",
+    "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+    "sha512": "a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5"
+  },
+  "roots": [
+    "node_modules/glob",
+    "node_modules/minimatch",
+    "node_modules/tar"
+  ],
+  "packages": {
+    "node_modules/glob": {
+      "version": "15.0.8",
+      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.8.tgz",
+      "integrity": "sha512-7VD35dP9lPgD6E8QIlQcFxUv28cu04HE7EsLOzb4fvbJmdy3NazgLGMd+SGrZWjob0ZPYubRz95Am9M7bH/RDQ==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/glob/node_modules/path-scurry": {
+      "version": "4.1.4",
+      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.4.tgz",
+      "integrity": "sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/minimatch": {
+      "version": "11.0.18",
+      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.18.tgz",
+      "integrity": "sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/minimatch/node_modules/@isaacs/nonrecursive-glob-match": {
+      "version": "1.1.9",
+      "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz",
+      "integrity": "sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/minimatch/node_modules/brace-expansion": {
+      "version": "5.1.6",
+      "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+      "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+      "license": "MIT"
+    },
+    "node_modules/minimatch/node_modules/brace-expansion/node_modules/balanced-match": {
+      "version": "4.0.4",
+      "resolved": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+      "integrity": "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==",
+      "license": "MIT"
+    },
+    "node_modules/tar": {
+      "version": "8.1.9",
+      "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz",
+      "integrity": "sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg==",
+      "license": "BlueOak-1.0.0"
+    }
+  },
+  "patches": [
+    {
+      "path": "lib/utils/tar.js",
+      "upstreamLicense": "Artistic-2.0",
+      "beforeSha256": "4e2b3f4dd2d35e3eb31fe27c91ca89798e832aa813db946c8773fffab50ceae6",
+      "afterSha256": "be17a5924b7d8098aeca01e61da78c299cc8047d736fd8e21d553f4569ba773b",
+      "edits": [
+        {
+          "start": 56,
+          "end": 57,
+          "replacement": "  await tar.t({\n    input: tarball,\n"
+        },
+        {
+          "start": 72,
+          "end": 73,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "node_modules/libnpmdiff/lib/tarball.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "fb5db8efd2c8c708ab556ceeaa808083032b6ef6a4f86e843c9aef3e55e0a2a7",
+      "afterSha256": "f5d04655f4bb2f5bcde250aa1a3349ef6cc3e313fb364c63f0a9afebd3cadd09",
+      "edits": [
+        {
+          "start": 1,
+          "end": 1,
+          "replacement": "const { buffer } = require('node:stream/consumers')\n"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "replacement": "      buffer(tar.c(tarCreateOptions(manifest), files))\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/libnpmdiff/lib/untar.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "945beeab5e36f3f0097570fb52767e51b1dd0fb5b214c32ac3028f71ea37a9f2",
+      "afterSha256": "85ca29fc1bc27b7e5816ee61392105f8d151b15fa8a06dcbaa74431f99a3d5d0",
+      "edits": [
+        {
+          "start": 9,
+          "end": 12,
+          "replacement": "const untar = async ({ files, refs }, { filterFiles, item, prefix }) => {\n  await tar.list({\n    input: item,\n    onEntry: async entry => {\n      const path = entry.path\n"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "replacement": "          content = Buffer.from(await entry.bytes())\n"
+        },
+        {
+          "start": 56,
+          "end": 60,
+          "replacement": ""
+        },
+        {
+          "start": 70,
+          "end": 71,
+          "replacement": "    await untar({\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/pacote/lib/dir.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "8ac1c50bdb3a74d6c3e3730185b681fe3f474b3e907cc0614b905338c3b55339",
+      "afterSha256": "c455a04663d3f1f66447c8f28d4dbf51ddd57ea089d2eeeb81bb43192364b802",
+      "edits": [
+        {
+          "start": 85,
+          "end": 86,
+          "replacement": "        const source = require('node:stream').Readable.fromWeb(tar.c(options, files))\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/pacote/lib/fetcher.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "b7d5a642322323017f778d113729a87dd340d4155bab90c44089b8b0ffced486",
+      "afterSha256": "97de9d75f4f5da296e62c1d7cad78a0ddff36623f8b8da5dc81fa771c0aaf19b",
+      "edits": [
+        {
+          "start": 388,
+          "end": 399,
+          "replacement": "    return tar.x({ ...this.#tarxOptions({ cwd: dest }), input: tarball })\n      .then(() => ({\n        resolved: this.resolved,\n        integrity: this.integrity && String(this.integrity),\n        from: this.from,\n      }))\n      .catch(er => {\n"
+        },
+        {
+          "start": 401,
+          "end": 402,
+          "replacement": "        throw er\n"
+        },
+        {
+          "start": 403,
+          "end": 409,
+          "replacement": ""
+        }
+      ]
+    }
+  ],
+  "expectedTree": {
+    "files": 2379,
+    "sha256": "a450c9af7c83916e89ce085bd952cc6a2b8062b425b6c2f7efe4fb788430e08e"
+  }
+}
