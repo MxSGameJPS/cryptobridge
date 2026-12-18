@@ -1,11 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Saulo Pavanello
 """Bounded synthetic contract tests, not scanner parity or full MCP validation."""
+import asyncio
 from importlib import import_module
 from itertools import product
 import hashlib
 import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from semgrep.target_manager import TargetManager
 
@@ -43,6 +49,51 @@ class SemgrepContracts(unittest.TestCase):
         for name in modules:
             with self.subTest(module=name):
                 self.assertIsNotNone(import_module(name))
+
+    def test_mcp_registration_with_mocked_oauth_metadata(self):
+        from semgrep.commands.mcp import setup_mcp_server
+        from semgrep.mcp.server import deregister_tools, register
+        metadata = {"issuer": "https://fixture.invalid", "jwks_uri": "https://fixture.invalid/jwks",
+                    "introspection_endpoint": "https://fixture.invalid/introspect"}
+        with patch("semgrep.mcp.utilities.utils.get_oauth_authorization_server_metadata",
+                   return_value=metadata):
+            server = setup_mcp_server("localhost", 8000)
+            register(server)
+            deregister_tools(server, "stdio")
+            names = sorted(tool.name for tool in asyncio.run(server.list_tools()))
+        self.assertEqual(names, ["get_abstract_syntax_tree", "get_supported_languages",
+                                "semgrep_findings", "semgrep_rule_schema", "semgrep_scan",
+                                "semgrep_scan_supply_chain", "semgrep_scan_with_custom_rule"])
+
+    def test_scanner_respects_rule_path_boundaries(self):
+        with tempfile.TemporaryDirectory(prefix="cb-scanner-fixture-") as directory:
+            root = Path(directory)
+            rules = {"rules": [{"id": "candidate-path-control", "languages": ["javascript"],
+                     "pattern": "eval($X)", "message": "synthetic positive",
+                     "severity": "ERROR", "paths": {"include": ["src/**"],
+                                                "exclude": ["src/vendor/**"]}}]}
+            (root / "rules.json").write_text(json.dumps(rules))
+            for relative, source in {
+                "src/positive.js": "eval(input);",
+                "src/negative.js": "JSON.parse(input);",
+                "src/vendor/excluded.js": "eval(input);",
+                "outside/excluded.js": "eval(input);",
+            }.items():
+                file = root / relative
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(source + "\n")
+            executable = Path(sys.executable).parent / "semgrep"
+            result = subprocess.run(
+                [str(executable), "scan", "--config", "rules.json", "--metrics=off",
+                 "--no-git-ignore", "--json", "--error", "--strict", "."],
+                cwd=root, env={"PATH": "/usr/bin:/bin", "HOME": str(root),
+                               "LANG": "C.UTF-8", "SEMGREP_SEND_METRICS": "off"},
+                capture_output=True, text=True, timeout=60, check=False)
+            self.assertEqual(result.returncode, 1, result.stderr[-2000:])
+            report = json.loads(result.stdout)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual([(item["path"], item["start"]["line"]) for item in report["results"]],
+                             [("src/positive.js", 1)])
 
     def test_path_matrix(self):
         patterns = ["*.js", "*.ts", "src/**", "/src/**", "vendor/", "**/test?.js",

@@ -49,6 +49,35 @@ try {
       process.chdir(originalCwd);
     }
   });
+  await test('release-age exclusions and TUF delegation stay bounded',()=>{
+    const {isReleaseAgeExcluded,trustedSpecName}=require(join(root,'node_modules/@npmcli/arborist/lib/release-age-exclude.js'));
+    const spec=require('npm-package-arg');
+    assert.equal(isReleaseAgeExcluded('@trusted/pkg',['@trusted/*']),true);
+    assert.equal(isReleaseAgeExcluded('@other/pkg',['@trusted/*']),false);
+    for(const pattern of ['!foo','#foo','@(foo|bar)']) {
+      assert.equal(isReleaseAgeExcluded('other',[pattern]),false);
+    }
+    assert.equal(trustedSpecName(spec('trusted@npm:untrusted@1.0.0')),'untrusted');
+    assert.equal(isReleaseAgeExcluded(trustedSpecName(spec('trusted@npm:untrusted@1.0.0')),['trusted']),false);
+    const {DelegatedRole}=require(join(root,'node_modules/@tufjs/models/dist/role.js'));
+    const role=new DelegatedRole({name:'fixture',keyIDs:['fixture'],threshold:1,terminating:false,paths:['safe/*.tgz']});
+    assert.equal(role.isDelegatedPath('safe/good.tgz'),true);
+    for(const path of ['unsafe/good.tgz','safe/nested/good.tgz','safe/good.zip','safe2/good.tgz']) {
+      assert.equal(role.isDelegatedPath(path),false);
+    }
+  });
+  await test('workspace discovery honors exclusions and overrides',async()=>{
+    const cwd=join(workspace,'workspaces');await mkdir(cwd);
+    for(const name of ['a','b','c']) {
+      const dir=join(cwd,'packages',name); await mkdir(dir,{recursive:true});
+      await writeFile(join(dir,'package.json'),JSON.stringify({name:'fixture-'+name,version:'1.0.0'}));
+    }
+    const map=require('@npmcli/map-workspaces');
+    const selected=await map({cwd,pkg:{workspaces:['packages/*','!packages/b']}});
+    assert.deepEqual([...selected.keys()].sort(),['fixture-a','fixture-c']);
+    const restored=await map({cwd,pkg:{workspaces:['packages/*','!packages/b','packages/b']}});
+    assert.deepEqual([...restored.keys()].sort(),['fixture-a','fixture-b','fixture-c']);
+  });
   await test('node-gyp streamed header extraction preserves checksum and rejects mismatches',async()=>{
     const folder=join(workspace,'node-v24.0.0');
     await mkdir(join(folder,'include','node'),{recursive:true});
