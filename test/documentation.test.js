@@ -851,8 +851,8 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(archiveIndex.schemaVersion, 2);
   assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
   assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
-  assert.equal(reviewedArchive.entries.length, 726);
-  assert.equal(reviewedArchivePaths.size, 726);
+  assert.equal(reviewedArchive.entries.length, 775);
+  assert.equal(reviewedArchivePaths.size, 775);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
@@ -862,8 +862,8 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-analysis-report').length, 100);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-project-record').length, 31);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-probe').length, 53);
-  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'recorded-observation').length, 66);
-  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'structured-observation').length, 44);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'recorded-observation').length, 105);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'structured-observation').length, 54);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'historical-cbom-xml').length, 3);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'checksum-record').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'archive-integration-guide').length, 3);
@@ -876,9 +876,9 @@ test('authorized historical review annotations are explicit and bound to reviewe
       assert.match(entry.path, /^reviews\/(?:claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?-evidence\/.+\.(?:mjs|ts|sh|diff)|codex-astra-evidence\/[^/]+\.(?:mjs|py|sh)|codex-fase1\/avaliacao-fase-1\/[^/]+\.(?:mjs|py|sh))$/);
       assert.ok(!entry.path.includes('/fixtures/'));
     } else if (entry.kind === 'recorded-observation') {
-      assert.match(entry.path, /^reviews\/(?:claude-opus-fase1(?:-r[345](?:-revalidacao)?)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.txt$/);
+      assert.match(entry.path, /^reviews\/(?:claude-opus-fase1(?:-r[345](?:-revalidacao)?)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.(?:txt|log)$/);
     } else if (entry.kind === 'structured-observation') {
-      assert.match(entry.path, /^reviews\/(?:codex-fase1\/avaliacao-fase-1\/evidencias|claude-opus-fase1-r[45](?:-revalidacao)?-evidence|codex-astra-evidence)\/.+\.json(?:\.txt)?$/);
+      assert.match(entry.path, /^reviews\/(?:codex-fase1\/avaliacao-fase-1\/evidencias|claude-opus-fase1-r[45](?:-revalidacao)?-evidence|codex-astra-evidence)\/(?:.+\.json(?:\.txt)?|replay\/(?:benchmark|escala|lab|p08|worker)\.txt)$/);
     } else if (entry.kind === 'historical-cbom-xml') {
       assert.match(entry.path, /^reviews\/codex-fase1\/avaliacao-fase-1\/evidencias\/(?:auto\/cryptobridge-cbom|codex(?:22|24)\/cbom)\.xml$/);
     } else if (entry.kind === 'checksum-record') {
