@@ -851,8 +851,8 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(archiveIndex.schemaVersion, 2);
   assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
   assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
-  assert.equal(reviewedArchive.entries.length, 550);
-  assert.equal(reviewedArchivePaths.size, 550);
+  assert.equal(reviewedArchive.entries.length, 626);
+  assert.equal(reviewedArchivePaths.size, 626);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
@@ -861,11 +861,18 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-reproduction-guide').length, 1);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-analysis-report').length, 100);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-project-record').length, 31);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-probe').length, 20);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'recorded-observation').length, 56);
   for (const entry of reviewedArchive.entries) {
     assert.ok(annotated.has(entry.path), entry.path);
     if (entry.kind === 'generated-analysis-report' || entry.kind === 'generated-project-record') {
       assert.match(entry.path, /^reviews\/(?:claude-opus-fase1-r[345](?:-revalidacao)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.json(?:\.txt)?$/);
       assert.ok(!entry.path.includes('/fixtures/'));
+    } else if (entry.kind === 'original-probe') {
+      assert.match(entry.path, /^reviews\/claude-opus-fase1-r[345](?:-revalidacao)?-evidence\/.+\.(?:mjs|ts|sh)$/);
+      assert.ok(!entry.path.includes('/fixtures/'));
+    } else if (entry.kind === 'recorded-observation') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus-fase1-r[345](?:-revalidacao)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.txt$/);
     } else assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?\.md$|^reviews\/claude-opus-fase1-r[345](?:-revalidacao)?-evidence\/fixtures\/|^reviews\/claude-opus-fase1-r5(?:-revalidacao)?-evidence\/probes\/make(?:3|-variantes)\.mjs$|^reviews\/codex-fase1\/avaliacao-fase-1\/(?:parecer|README)\.md$/);
     assert.match(entry.importRevision, /^[a-f0-9]{40}$/);
     const bytes = await readFile(resolve(root, entry.path));
