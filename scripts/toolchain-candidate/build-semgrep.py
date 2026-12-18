@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 from pathlib import Path, PurePosixPath
 import stat
 import zipfile
@@ -85,6 +86,20 @@ def wheel_info(name, mode=0o644):
     return info
 
 
+def encode_record(rows, record_path):
+    lines = []
+    for path, digest, size in sorted(rows):
+        require(safe_name(path) and re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_./+@-]*", path),
+                "Unsafe RECORD path")
+        if path == record_path:
+            require(digest == size == "", "Invalid RECORD self entry")
+        else:
+            require(re.fullmatch(r"sha256=[A-Za-z0-9_-]{43}", digest) and
+                    re.fullmatch(r"(?:0|[1-9][0-9]*)", size), "Invalid RECORD fields")
+        lines.append(f"{path},{digest},{size}\n")
+    return "".join(lines).encode("ascii")
+
+
 def build(source, output):
     require(source.name == UPSTREAM_FILE and source.is_file() and not source.is_symlink(),
             "Unexpected upstream wheel")
@@ -149,9 +164,7 @@ def build(source, output):
                 outgoing.writestr(wheel_info(target), data)
                 rows.append([target, record_digest(hashlib.sha256(data)), str(len(data))])
             target = new_name(RECORD)
-            text = io.StringIO()
-            csv.writer(text, lineterminator="\n").writerows(sorted(rows + [[target, "", ""]]))
-            outgoing.writestr(wheel_info(target), text.getvalue().encode())
+            outgoing.writestr(wheel_info(target), encode_record(rows + [[target, "", ""]], target))
         digest = sha256_file(output)
         require(digest == EXPECTED_SHA256, "Candidate wheel hash mismatch")
         return digest

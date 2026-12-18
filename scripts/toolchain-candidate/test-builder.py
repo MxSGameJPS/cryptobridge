@@ -71,6 +71,19 @@ class CandidateTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertFalse(wheel.safe_name(name))
 
+    def test_record_encoding_rejects_ambiguous_fields(self):
+        record = "pkg.dist-info/RECORD"
+        digest = "sha256=" + "A" * 43
+        self.assertEqual(wheel.encode_record([["pkg/file.py", digest, "12"], [record, "", ""]], record),
+                         f"{record},,\npkg/file.py,{digest},12\n".encode())
+        for row in (["=formula", digest, "12"], ["+formula", digest, "12"],
+                    ["-formula", digest, "12"], ["@formula", digest, "12"],
+                    ["pkg/file,extra", digest, "12"], ["pkg/a\nfile", digest, "12"],
+                    ["pkg/../escape", digest, "12"], ["pkg/file", "=formula", "12"],
+                    ["pkg/file", digest, "-1"], [record, digest, "12"]):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                wheel.encode_record([row], record)
+
     def test_reject_changed_baseline(self):
         with self.assertRaisesRegex(ValueError, "baseline lock"):
             semgrep.prepare(b"changed")

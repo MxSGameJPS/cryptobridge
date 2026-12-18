@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Saulo Pavanello
 """Bounded synthetic contract tests, not scanner parity or full MCP validation."""
 import asyncio
-from importlib import import_module, metadata
+from importlib import metadata
 from itertools import product
 import hashlib
 import json
@@ -38,30 +38,42 @@ class SemgrepContracts(unittest.TestCase):
                 self.assertEqual(any(TargetManager._globmatch(path, p) for p in compiled), expected)
 
     def test_mcp_import_contract(self):
-        modules = [
-            "semgrep.commands.mcp",
-            "semgrep.mcp.server",
-            "semgrep.mcp.semgrep_context",
-            "semgrep.mcp.utilities.utils",
-            "semgrep.mcp.utilities.tracing",
-            "semgrep.mcp.utilities.token_verifier",
-        ]
-        for name in modules:
-            with self.subTest(module=name):
-                self.assertIsNotNone(import_module(name))
+        import semgrep.commands.mcp
+        import semgrep.mcp.server
+        import semgrep.mcp.semgrep_context
+        import semgrep.mcp.utilities.utils
+        import semgrep.mcp.utilities.tracing
+        import semgrep.mcp.utilities.token_verifier
+
+        for module in (semgrep.commands.mcp, semgrep.mcp.server, semgrep.mcp.semgrep_context,
+                       semgrep.mcp.utilities.utils, semgrep.mcp.utilities.tracing,
+                       semgrep.mcp.utilities.token_verifier):
+            with self.subTest(module=module.__name__):
+                self.assertIsNotNone(module)
 
     def test_variant_mcp_command_fails_closed(self):
         if metadata.version("semgrep") != "1.189.0+cryptobridge.1":
             self.fail("Expected the identified local scan-only variant")
-        for name in ("semgrep", "pysemgrep"):
-            with tempfile.TemporaryDirectory(prefix="cb-mcp-disabled-") as directory:
-                result = subprocess.run(
-                    [str(Path(sys.executable).parent / name), "mcp", "--transport", "stdio"],
-                    cwd=directory, env={"PATH": "/usr/bin:/bin", "HOME": directory,
-                                        "LANG": "C.UTF-8", "SEMGREP_SEND_METRICS": "off"},
-                    capture_output=True, text=True, timeout=20, check=False)
+        with tempfile.TemporaryDirectory(prefix="cb-mcp-disabled-") as directory:
+            options = {"cwd": directory, "env": {"PATH": "/usr/bin:/bin", "HOME": directory,
+                       "LANG": "C.UTF-8", "SEMGREP_SEND_METRICS": "off"},
+                       "capture_output": True, "text": True, "timeout": 20, "check": False,
+                       "shell": False}
+            results = (
+                subprocess.run(["semgrep", "mcp", "--transport", "stdio"],
+                               executable=self.entrypoint("semgrep"), **options),
+                subprocess.run(["pysemgrep", "mcp", "--transport", "stdio"],
+                               executable=self.entrypoint("pysemgrep"), **options),
+            )
+            for result in results:
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("CryptoBridge experimental scan-only wheel", result.stderr)
+
+    def entrypoint(self, name):
+        self.assertIn(name, ("semgrep", "pysemgrep"))
+        path = Path(sys.prefix) / "bin" / name
+        self.assertTrue(path.is_absolute() and path.is_file() and not path.is_symlink())
+        return str(path)
 
     def test_mcp_registration_with_mocked_oauth_metadata(self):
         from semgrep.commands.mcp import setup_mcp_server
@@ -95,10 +107,10 @@ class SemgrepContracts(unittest.TestCase):
                 file = root / relative
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text(source + "\n")
-            executable = Path(sys.executable).parent / "semgrep"
             result = subprocess.run(
-                [str(executable), "scan", "--config", "rules.json", "--metrics=off",
+                ["semgrep", "scan", "--config", "rules.json", "--metrics=off",
                  "--no-git-ignore", "--json", "--error", "--strict", "."],
+                executable=self.entrypoint("semgrep"), shell=False,
                 cwd=root, env={"PATH": "/usr/bin:/bin", "HOME": str(root),
                                "LANG": "C.UTF-8", "SEMGREP_SEND_METRICS": "off"},
                 capture_output=True, text=True, timeout=60, check=False)
