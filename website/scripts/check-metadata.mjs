@@ -48,7 +48,7 @@ test('rejects invalid, preview and credential-bearing origins and unknown locale
 
 test('tracked PNG matches the dimensions, digest and size contract', async () => {
   const bytes = await readFile(new URL('../public/share-card.png', import.meta.url));
-  assert.deepEqual(verifyShareCard(bytes), { width: 1200, height: 630, bytes: 24492, sha256: shareCard.sha256 });
+  assert.deepEqual(verifyShareCard(bytes), { width: 1200, height: 630, bytes: 34532, sha256: shareCard.sha256 });
   const changed = Buffer.from(bytes);
   changed[changed.length - 1] ^= 1;
   assert.throws(() => verifyShareCard(changed), /digest/);
