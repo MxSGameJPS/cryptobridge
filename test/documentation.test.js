@@ -751,17 +751,17 @@ test('public corrective Toolkit smoke evidence distinguishes registry observatio
   for (const key of ['independentSignatureVerified', 'registryProvenanceVerified', 'fullPublicMatrixVerified', 'publicationAuthorized']) assert.equal(record[key], false);
 });
 
-test('reviewed synthetic regressions are annotated without licensing external vectors', async () => {
+test('reviewed synthetic regressions and separately licensed vector data are annotated', async () => {
   const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
   const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
   for (const path of ["test/adversarial-regressions.test.js","test/review-import-residuals.test.js","test/review-residuals.test.js"]) assert.ok(paths.has(path));
-  assert.ok(!paths.has('tests/vectors.test.js'));
+  assert.ok(paths.has('tests/vectors.test.js'));
   assert.ok(paths.has('scripts/revalidate-claude.js'));
   assert.ok(paths.has('scripts/revalidate-codex.js'));
   assert.ok(source.get('contributing.html').includes('id="synthetic-regression-provenance"'));
 });
 
-test('replay and artwork annotations keep archived inputs and external vectors separate', async () => {
+test('replay and artwork annotations keep external vector terms separate', async () => {
   const read = path => readFile(resolve(root, path), 'utf8');
   const annotations = await read('REUSE.toml');
   const record = await read('instrucao/reuse-provenance.md');
@@ -774,7 +774,7 @@ test('replay and artwork annotations keep archived inputs and external vectors s
     assert.ok(paths.has(path), path);
     assert.ok(record.includes('| `' + path + '` |'), path);
   }
-  assert.equal(paths.has('tests/vectors.test.js'), false);
+  assert.equal(paths.has('tests/vectors.test.js'), true);
   assert.ok(source.get('contributing.html').includes('id="replay-artwork-provenance"'));
   const card = await stat(resolve(root, 'website/public/share-card.png'));
   assert.ok((await read('website/README.md')).includes('(' + card.size.toLocaleString('en-US') + ' bytes)'));
@@ -818,12 +818,12 @@ test('structured metadata and regression annotations are bound to individually r
     assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
   }
   for (const path of ['tests/vectors.test.js']) {
-    assert.ok(!annotated.has(path), 'Mixed-origin material remains pending: ' + path);
+    assert.ok(annotated.has(path), 'Mixed-origin material has separately documented licenses: ' + path);
   }
   assert.ok(source.get('contributing.html').includes('id="structured-metadata-provenance"'));
 });
 
-test('mixed-source reviews distinguish project artifacts from unresolved original material', async () => {
+test('mixed-source reviews distinguish project artifacts from separately licensed material', async () => {
   const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
   const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
   const record = await readFile(resolve(root, 'instrucao/reuse-provenance.md'), 'utf8');
@@ -838,7 +838,7 @@ test('mixed-source reviews distinguish project artifacts from unresolved origina
     const bytes = await readFile(resolve(root, path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
   }
-  for (const path of ['tests/vectors.test.js']) assert.ok(!annotated.has(path), path);
+  for (const path of ['tests/vectors.test.js']) assert.ok(annotated.has(path), path);
   assert.match(section, /RFC 8032 section 7\.1/);
   assert.match(section, /TLP 5\.0/);
   assert.ok(source.get('contributing.html').includes('id="mixed-replay-provenance"'));
@@ -851,8 +851,8 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(archiveIndex.schemaVersion, 2);
   assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
   assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
-  assert.equal(reviewedArchive.entries.length, 794);
-  assert.equal(reviewedArchivePaths.size, 794);
+  assert.equal(reviewedArchive.entries.length, 800);
+  assert.equal(reviewedArchivePaths.size, 800);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
@@ -869,6 +869,7 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'archive-integration-guide').length, 3);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'project-review-record').length, 6);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'replay-adapter').length, 1);
+  for (const kind of ['mixed-vector-test', 'mixed-font-document', 'mixed-delivery-archive', 'mixed-windows-font-document', 'bibliographic-observation', 'reproduction-archive']) assert.equal(reviewedArchive.entries.filter(entry => entry.kind === kind).length, 1);
   for (const entry of reviewedArchive.entries) {
     assert.ok(annotated.has(entry.path), entry.path);
     if (entry.kind === 'generated-analysis-report' || entry.kind === 'generated-project-record') {
@@ -883,6 +884,17 @@ test('authorized historical review annotations are explicit and bound to reviewe
       assert.match(entry.path, /^reviews\/(?:codex-fase1\/avaliacao-fase-1\/evidencias|claude-opus-fase1-r[45](?:-revalidacao)?-evidence|codex-astra-evidence)\/(?:.+\.json(?:\.txt)?|replay\/(?:benchmark|escala|lab|p08|worker)\.txt)$/);
     } else if (entry.kind === 'project-review-record') {
       assert.match(entry.path, /^reviews\/(?:claude-opus-remediation\.md|codex-astra(?:-remediation)?\.md|phase-1-dispositions\.json|security-analysis\/2026-12-15-(?:recheck|triage)\.json)$/);
+    } else if (entry.kind === 'mixed-vector-test') {
+      assert.equal(entry.path, 'tests/vectors.test.js');
+      assert.match(reuse, /"Apache-2.0 AND CC0-1.0"/);
+    } else if (entry.kind === 'mixed-font-document' || entry.kind === 'mixed-delivery-archive') {
+      assert.equal(entry.path, entry.kind === 'mixed-font-document' ? 'reviews/codex-fase1/avaliacao-fase-1/parecer.pdf' : 'reviews/codex-fase1/avaliacao-cryptobridge-7e8502a.zip');
+      assert.match(reuse, /"Apache-2.0 AND OFL-1.1 AND LicenseRef-DejaVu-2.37"/);
+    } else if (entry.kind === 'mixed-windows-font-document') {
+      assert.equal(entry.path, 'reviews/claude-opus-fase1-r5.pdf');
+      assert.match(reuse, /"Apache-2.0 AND LicenseRef-Microsoft-Document-Embedding"/);
+    } else if (entry.kind === 'bibliographic-observation' || entry.kind === 'reproduction-archive') {
+      assert.equal(entry.path, entry.kind === 'bibliographic-observation' ? 'reviews/codex-astra-evidence/fontes.json' : 'reviews/codex-astra-evidence/repeticao.zip');
     } else if (entry.kind === 'replay-adapter') {
       assert.equal(entry.path, 'scripts/revalidate-claude.js');
     } else if (entry.kind === 'historical-cbom-xml') {
@@ -908,6 +920,9 @@ test('authorized historical review annotations are explicit and bound to reviewe
     if (entry.kind === 'historical-cbom-xml') assert.match(bytes.toString('utf8'), /http:\/\/cyclonedx\.org\/schema\/bom\/1\.6/);
     if (entry.kind === 'checksum-record') assert.ok(bytes.toString('utf8').trim().split(/\r?\n/).every(line => /^[a-f0-9]{64} [ *].+$/.test(line)));
     if (entry.kind === 'synthetic-fixture') assert.ok(!bytes.toString('utf8').startsWith('"use strict";'));
+  }
+  for (const license of ['CC0-1.0', 'OFL-1.1', 'LicenseRef-DejaVu-2.37', 'LicenseRef-Microsoft-Document-Embedding']) {
+    assert.ok((await readFile(resolve(root, 'LICENSES', license + '.txt'), 'utf8')).length > 100);
   }
   assert.ok(annotated.has('instrucao/reuse-authorized-review-material.json'));
   assert.ok(source.get('contributing.html').includes('id="authorized-review-material"'));

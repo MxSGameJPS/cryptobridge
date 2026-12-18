@@ -1366,3 +1366,41 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Mixed licenses: original harness and published vector data are not relicensed.
+[[annotations]]
+path = [
+  "tests/vectors.test.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Saulo Pavanello", "Ed25519 reference implementation authors (public-domain test data; PyCA CC0 distribution)"]
+SPDX-License-Identifier = "Apache-2.0 AND CC0-1.0"
+
+# Original report and archive; retain separate embedded-font rights and notices.
+[[annotations]]
+path = [
+  "reviews/codex-fase1/avaliacao-fase-1/parecer.pdf",
+  "reviews/codex-fase1/avaliacao-cryptobridge-7e8502a.zip"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Saulo Pavanello", "2010 Google Corporation", "2012 Red Hat, Inc.", "2003 Bitstream, Inc.", "DejaVu font contributors", "Tavmjong Bah (Arev glyphs, where applicable)"]
+SPDX-License-Identifier = "Apache-2.0 AND OFL-1.1 AND LicenseRef-DejaVu-2.37"
+
+# Historical document only; Microsoft fonts remain separately restricted.
+[[annotations]]
+path = [
+  "reviews/claude-opus-fase1-r5.pdf"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Saulo Pavanello", "2025 Microsoft Corporation", "2003, 2007 Ralph Hancock and John Hudson (embedded font name notices)"]
+SPDX-License-Identifier = "Apache-2.0 AND LicenseRef-Microsoft-Document-Embedding"
+
+# Original bibliographic compilation and reproduction, with sources attributed.
+[[annotations]]
+path = [
+  "reviews/codex-astra-evidence/fontes.json",
+  "reviews/codex-astra-evidence/repeticao.zip"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

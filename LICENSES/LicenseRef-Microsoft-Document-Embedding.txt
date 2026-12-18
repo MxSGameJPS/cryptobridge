@@ -1,0 +1,32 @@
+Microsoft Windows embedded-font permission reference (document-only)
+
+Copyright 2025 Microsoft Corporation. All rights reserved.
+The Segoe UI font name records also retain notices for Hebrew OpenType
+layout logic by Ralph Hancock and John Hudson (2003, 2007). The PDF
+subsets contain no GSUB or GPOS layout tables.
+
+This reference records existing Microsoft permissions; it is not an
+open-source font license and does not grant new rights. It applies only
+to Microsoft font subsets embedded in the identified historical PDF.
+
+Microsoft Product Terms, Font Components, Images, and Sounds:
+"Customer may only embed fonts in content as permitted by the embedding restrictions in the fonts"
+https://www.microsoft.com/licensing/terms/en-US/product/ForallSoftware/All
+
+The Microsoft Font redistribution FAQ describes distribution of documents
+containing Windows fonts as permitted when the application follows the
+OpenType or TrueType document-embedding requirements and is not subject
+to restrictive application licensing. It distinguishes document
+embedding from standalone font or application redistribution.
+https://learn.microsoft.com/en-us/typography/fonts/font-faq
+
+OpenType OS/2 fsType definition: value 8 is editable embedding, with
+temporary loading in an embedding-aware application. The no-subsetting
+and bitmap-only flags are not set in the four embedded font subsets.
+https://learn.microsoft.com/en-us/typography/opentype/spec/os2#fstype
+
+The underlying applicable Microsoft software license and font embedding
+restrictions govern. No standalone font extraction, installation,
+conversion, modification or redistribution rights are claimed.
+The Apache-2.0 license for the CryptoBridge report content does not
+apply to the Microsoft fonts. Preserve all embedded copyright notices.
