@@ -57,13 +57,13 @@ jobs:
             for (const id of ['architecture','demo','playground','install','evidence','roadmap']) assert.ok(html.includes('id="' + id + '"'), path + ': ' + id);
           }
           const docs = JSON.parse(await readFile('out/docs/build-record.json','utf8'));
-          assert.equal(docs.pages.length,14);
+          assert.equal(docs.pages.length,15);
           for (const record of docs.pages) {
             const page = await readFile('out/docs/' + record.page + '.html','utf8');
             assert.ok(page.includes('id="docs-search"'));
             assert.ok(page.includes('class="toc"'));
           }
-          console.log('Three static locale routes and 14 documentation pages: PASS');
+          console.log('Three static locale routes and 15 documentation pages: PASS');
           JS
       - name: Record static export size and integrity
         run: node scripts/check-static-budget.mjs

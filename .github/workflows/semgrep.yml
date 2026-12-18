@@ -27,10 +27,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install hash-locked Semgrep
-        run: |
-          python3 -m venv "$RUNNER_TEMP/semgrep"
-          "$RUNNER_TEMP/semgrep/bin/pip" install --require-hashes --only-binary :all: -r .github/semgrep-requirements.txt
+      - name: Reconstruct verified scan-only Semgrep candidate
+        run: bash scripts/toolchain-candidate/install-semgrep-candidate.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/semgrep-tool"
+
+      - name: Check installed scanner vulnerability intelligence
+        run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-tool/venv/bin/python"
 
       - name: Fetch community rules at a reviewed commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -50,7 +51,7 @@ jobs:
           while IFS= read -r directory; do configs+=(--config "$directory"); done < <(
             cd "$rules" && find "$PWD"/{javascript,typescript,python,generic/secrets,yaml/github-actions} -type d -name security -prune | sort)
           test "${#configs[@]}" -gt 100
-          "$RUNNER_TEMP/semgrep/bin/semgrep" scan --metrics=off "${configs[@]}" \
+          bash scripts/toolchain-candidate/run-semgrep-isolated.sh "$RUNNER_TEMP/semgrep-tool/venv/bin/semgrep" "${configs[@]}" \
             --sarif --output "$RUNNER_TEMP/semgrep.sarif" .
 
       - name: Upload results to code scanning
@@ -61,4 +62,4 @@ jobs:
           category: semgrep
 
       - name: Block high-confidence findings in shipped packages
-        run: '"$RUNNER_TEMP/semgrep/bin/semgrep" scan --metrics=off --error --severity ERROR --config .semgrep.yml index.js packages'
+        run: 'bash scripts/toolchain-candidate/run-semgrep-isolated.sh "$RUNNER_TEMP/semgrep-tool/venv/bin/semgrep" --error --severity ERROR --config .semgrep.yml index.js packages'

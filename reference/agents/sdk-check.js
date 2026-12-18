@@ -12,7 +12,7 @@ const lock = verifySdkLock(await readFile(join(resolve(prefix), 'package-lock.js
   JSON.parse(await readFile(join(resolve(prefix), 'package.json'), 'utf8')));
 const sdkRoot = join(resolve(prefix), 'node_modules', '@modelcontextprotocol', 'sdk');
 const manifest = JSON.parse(await readFile(join(sdkRoot, 'package.json'), 'utf8'));
-assert.equal(manifest.version, '1.25.3');
+assert.equal(manifest.version, '1.32.2');
 const { Client } = await import(pathToFileURL(join(sdkRoot, 'dist/esm/client/index.js')).href);
 const { StdioClientTransport } = await import(pathToFileURL(join(sdkRoot, 'dist/esm/client/stdio.js')).href);
 const root = await mkdtemp(join(tmpdir(), 'cb-sdk-reference-'));

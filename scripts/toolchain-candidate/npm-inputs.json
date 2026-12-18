@@ -1,0 +1,612 @@
+{
+  "status": "experimental-only",
+  "npm": {
+    "version": "12.2.3",
+    "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+    "sha512": "a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5",
+    "variantVersion": "12.2.3+cryptobridge.1"
+  },
+  "roots": [
+    "node_modules/glob",
+    "node_modules/minimatch",
+    "node_modules/tar"
+  ],
+  "packages": {
+    "node_modules/glob": {
+      "version": "15.0.8",
+      "resolved": "https://registry.npmjs.org/glob/-/glob-15.0.8.tgz",
+      "integrity": "sha512-7VD35dP9lPgD6E8QIlQcFxUv28cu04HE7EsLOzb4fvbJmdy3NazgLGMd+SGrZWjob0ZPYubRz95Am9M7bH/RDQ==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/glob/node_modules/path-scurry": {
+      "version": "4.1.4",
+      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.4.tgz",
+      "integrity": "sha512-BbWFe6YCp4XxBVXBsoZwkQWr+hvVJnfVQNIQ8uE1OqLklAdM2WMRtY4qrMQZHyLT7bQPrkoA4HZB7grXy9vCRw==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/minimatch": {
+      "version": "11.0.18",
+      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.18.tgz",
+      "integrity": "sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/minimatch/node_modules/@isaacs/nonrecursive-glob-match": {
+      "version": "1.1.9",
+      "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz",
+      "integrity": "sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==",
+      "license": "BlueOak-1.0.0"
+    },
+    "node_modules/minimatch/node_modules/brace-expansion": {
+      "version": "5.1.6",
+      "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
+      "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+      "license": "MIT"
+    },
+    "node_modules/minimatch/node_modules/brace-expansion/node_modules/balanced-match": {
+      "version": "4.0.4",
+      "resolved": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+      "integrity": "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==",
+      "license": "MIT"
+    },
+    "node_modules/tar": {
+      "version": "8.1.9",
+      "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz",
+      "integrity": "sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg==",
+      "license": "BlueOak-1.0.0"
+    }
+  },
+  "patches": [
+    {
+      "path": "lib/utils/tar.js",
+      "upstreamLicense": "Artistic-2.0",
+      "beforeSha256": "4e2b3f4dd2d35e3eb31fe27c91ca89798e832aa813db946c8773fffab50ceae6",
+      "afterSha256": "be17a5924b7d8098aeca01e61da78c299cc8047d736fd8e21d553f4569ba773b",
+      "edits": [
+        {
+          "start": 56,
+          "end": 57,
+          "replacement": "  await tar.t({\n    input: tarball,\n"
+        },
+        {
+          "start": 72,
+          "end": 73,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "node_modules/libnpmdiff/lib/tarball.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "fb5db8efd2c8c708ab556ceeaa808083032b6ef6a4f86e843c9aef3e55e0a2a7",
+      "afterSha256": "f5d04655f4bb2f5bcde250aa1a3349ef6cc3e313fb364c63f0a9afebd3cadd09",
+      "edits": [
+        {
+          "start": 1,
+          "end": 1,
+          "replacement": "const { buffer } = require('node:stream/consumers')\n"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "replacement": "      buffer(tar.c(tarCreateOptions(manifest), files))\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/libnpmdiff/lib/untar.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "945beeab5e36f3f0097570fb52767e51b1dd0fb5b214c32ac3028f71ea37a9f2",
+      "afterSha256": "85ca29fc1bc27b7e5816ee61392105f8d151b15fa8a06dcbaa74431f99a3d5d0",
+      "edits": [
+        {
+          "start": 9,
+          "end": 12,
+          "replacement": "const untar = async ({ files, refs }, { filterFiles, item, prefix }) => {\n  await tar.list({\n    input: item,\n    onEntry: async entry => {\n      const path = entry.path\n"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "replacement": "          content = Buffer.from(await entry.bytes())\n"
+        },
+        {
+          "start": 56,
+          "end": 60,
+          "replacement": ""
+        },
+        {
+          "start": 70,
+          "end": 71,
+          "replacement": "    await untar({\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/pacote/lib/dir.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "8ac1c50bdb3a74d6c3e3730185b681fe3f474b3e907cc0614b905338c3b55339",
+      "afterSha256": "c455a04663d3f1f66447c8f28d4dbf51ddd57ea089d2eeeb81bb43192364b802",
+      "edits": [
+        {
+          "start": 85,
+          "end": 86,
+          "replacement": "        const source = require('node:stream').Readable.fromWeb(tar.c(options, files))\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/pacote/lib/fetcher.js",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "b7d5a642322323017f778d113729a87dd340d4155bab90c44089b8b0ffced486",
+      "afterSha256": "97de9d75f4f5da296e62c1d7cad78a0ddff36623f8b8da5dc81fa771c0aaf19b",
+      "edits": [
+        {
+          "start": 388,
+          "end": 399,
+          "replacement": "    return tar.x({ ...this.#tarxOptions({ cwd: dest }), input: tarball })\n      .then(() => ({\n        resolved: this.resolved,\n        integrity: this.integrity && String(this.integrity),\n        from: this.from,\n      }))\n      .catch(er => {\n"
+        },
+        {
+          "start": 401,
+          "end": 402,
+          "replacement": "        throw er\n"
+        },
+        {
+          "start": 403,
+          "end": 409,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "lib/commands/stage/download.js",
+      "upstreamLicense": "Artistic-2.0",
+      "beforeSha256": "2db24308b3221cb1a0260c654961727c648c4490d8910c0c10c1f4c24e0546c5",
+      "afterSha256": "0834152b7a7820eed402c6fac673cec6fab3e8802435fc35f1815a2f3d1416f7",
+      "edits": [
+        {
+          "start": 47,
+          "end": 49,
+          "replacement": "    await tar.t({\n      input: tarballData,\n      async onEntry (entry) {\n"
+        },
+        {
+          "start": 50,
+          "end": 57,
+          "replacement": "          manifestJson = JSON.parse(Buffer.from(await entry.bytes()).toString())\n"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "node_modules/node-gyp/lib/install.js",
+      "upstreamLicense": "MIT",
+      "beforeSha256": "f0a0017fec48692a8eb8922b6eaff8d12f4a4eb1af4e42f23efa3e8797dff2c3",
+      "afterSha256": "3a3f65a15dabd577e45a6f12ee514330e0412c6c05ea164eaf320b3868d2085f",
+      "edits": [
+        {
+          "start": 233,
+          "end": 234,
+          "replacement": "              async source => tar.extract({\n                input: source,\n"
+        },
+        {
+          "start": 240,
+          "end": 240,
+          "replacement": "            if (!Object.hasOwn(contentShasums, path.basename(release.tarballUrl).trim())) {\n              throw new Error('Download checksum was not completed')\n            }\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@npmcli/arborist/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "2d71fc64d1f1780a6e01a2c12c8392ffb815cf52f6c98f9ab84e7c70a635c7d1",
+      "afterSha256": "c6aa7782c893725f8d43ec3039f6537b2649681afee1450cbdd761d56318a80b",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"10.0.5\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "replacement": "    \"minimatch\": \"11.0.18\",\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@npmcli/map-workspaces/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "050cde9bfd9195a16cd4ae4e7ad593ebc844f8c4b686f2ca783d69746407020d",
+      "afterSha256": "80f8b95be68cf10d585fd519fa54577703c7ed712e4a7aee62254dbb7fcdbf77",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"6.0.0\",\"reviewedDependencyOverrides\":{\"glob\":{\"from\":\"^13.0.0\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "replacement": "    \"glob\": \"15.0.8\",\n    \"minimatch\": \"11.0.18\"\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@npmcli/package-json/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "f5f79d1542c3a7e002a6112dce89fca253377daaedb49b63fabc4deea7c8c384",
+      "afterSha256": "217a9704b2494f2ec6bd9b960386023937a90762b1a0e1445232643e03e23856",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"8.0.0\",\"reviewedDependencyOverrides\":{\"glob\":{\"from\":\"^13.0.0\",\"to\":\"15.0.8\"}}},\n"
+        },
+        {
+          "start": 32,
+          "end": 33,
+          "replacement": "    \"glob\": \"15.0.8\",\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@tufjs/models/package.json",
+      "upstreamLicense": "MIT",
+      "beforeSha256": "ebc1c01ce6b4ff90d5d2dd20789163ec5c64dd05afb485cde04365866e586e59",
+      "afterSha256": "bf6675752068195b53dffbe930fd754eca8d83aaeaf35206c21edaaf061c54f4",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"5.0.0\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.2.1\",\"to\":\"11.0.18\"}}},\n"
+        },
+        {
+          "start": 31,
+          "end": 32,
+          "replacement": "    \"minimatch\": \"11.0.18\"\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/cacache/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "c428f91c3bc010eddd534a256504c74c6c9c1263178880b192bc2c462ae6f938",
+      "afterSha256": "41853e2610240afaacc3616ab941139c63be6061eac10e31014aa20d8ff7baa5",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"21.0.1\",\"reviewedDependencyOverrides\":{\"glob\":{\"from\":\"^13.0.0\",\"to\":\"15.0.8\"}}},\n"
+        },
+        {
+          "start": 50,
+          "end": 51,
+          "replacement": "    \"glob\": \"15.0.8\",\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/libnpmdiff/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "f474d7e9a0a6e4f4cba59f2dc0d51faefad21e4af55b56ccea212e1a426d85b9",
+      "afterSha256": "df507a36aa304ec10010ddccbe3ed31faefd8cd1ee28c3370322a489a2eb6050",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"9.0.5\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.1\",\"to\":\"8.1.9\"},\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+        },
+        {
+          "start": 53,
+          "end": 54,
+          "replacement": "    \"minimatch\": \"11.0.18\",\n"
+        },
+        {
+          "start": 56,
+          "end": 57,
+          "replacement": "    \"tar\": \"8.1.9\"\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/node-gyp/package.json",
+      "upstreamLicense": "MIT",
+      "beforeSha256": "038c5fdecbe6b54483dc803a74530ce0efb85e6460fa5875d81c2aa5d59a84b9",
+      "afterSha256": "1068267efb4ccc591b75fa3b2e597051e86d27f0516131ab6eeb90fe1a6c0631",
+      "edits": [
+        {
+          "start": 14,
+          "end": 14,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"13.0.0\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.4\",\"to\":\"8.1.9\"}}},\n"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "replacement": "    \"tar\": \"8.1.9\",\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/npm-packlist/node_modules/ignore-walk/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "d7119f0f3ea970d6bf75ad0f391dca2a35ac3e14f28afa162ffe7a303d001f5d",
+      "afterSha256": "3fcc8bc8f4d40008e94844c9d31ee322557ccdd6b73749792e40adab9395d071",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"9.0.0\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+        },
+        {
+          "start": 41,
+          "end": 42,
+          "replacement": "    \"minimatch\": \"11.0.18\"\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/npm-packlist/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "d11f2880b951f0b3856f20269ef581aa81ca3986d18a51d737c74b609d13e9fb",
+      "afterSha256": "706796b4e3fd6aee13bc2dc4dc151af41f703e5f8da4d2f567ad04fc3a3b3b17",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"11.3.0\",\"reviewedDependencyOverrides\":{\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"}}},\n"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "replacement": "    \"glob\": \"15.0.8\",\n"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/pacote/package.json",
+      "upstreamLicense": "ISC",
+      "beforeSha256": "9e94fa709325911bbfbce7617209ab3aceabce938f240b03a6ed0d5780b8ff2e",
+      "afterSha256": "f341b8eec36a93fc614d5cc88e7a7c9595817874d5302ef6eea6db063b986d0f",
+      "edits": [
+        {
+          "start": 3,
+          "end": 3,
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"22.0.1\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.4.3\",\"to\":\"8.1.9\"}}},\n"
+        },
+        {
+          "start": 64,
+          "end": 65,
+          "replacement": "    \"tar\": \"8.1.9\"\n"
+        }
+      ]
+    },
+    {
+      "path": "package.json",
+      "upstreamLicense": "Artistic-2.0",
+      "beforeSha256": "3505d44ebff0d0a0eac3372a0b3bd61d7278e4dab0b5af84c310fe23a8c627cd",
+      "afterSha256": "d920456a84c44ccff1291d085aa15dc35a79220a44d71323e92a92c0d70e7328",
+      "edits": [
+        {
+          "start": 1,
+          "end": 2,
+          "replacement": "  \"version\": \"12.2.3+cryptobridge.1\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.1.9\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.18\"}}},\n"
+        },
+        {
+          "start": 70,
+          "end": 71,
+          "replacement": "    \"glob\": \"15.0.8\",\n"
+        },
+        {
+          "start": 88,
+          "end": 89,
+          "replacement": "    \"minimatch\": \"11.0.18\",\n"
+        },
+        {
+          "start": 111,
+          "end": 112,
+          "replacement": "    \"tar\": \"8.1.9\",\n"
+        }
+      ]
+    }
+  ],
+  "expectedTree": {
+    "files": 2343,
+    "sha256": "442884dfc87077a33d8d3a4bf24fc8b681a532af86bda930da7e4a9e2f1f5d08"
+  },
+  "declaredOverrides": [
+    {
+      "path": "node_modules/@npmcli/arborist/package.json",
+      "name": "@npmcli/arborist",
+      "upstreamVersion": "10.0.5",
+      "version": "10.0.5",
+      "overrides": {
+        "minimatch": {
+          "from": "^10.0.3",
+          "to": "11.0.18"
+        }
+      }
+    },
+    {
+      "path": "node_modules/@npmcli/map-workspaces/package.json",
+      "name": "@npmcli/map-workspaces",
+      "upstreamVersion": "6.0.0",
+      "version": "6.0.0",
+      "overrides": {
+        "glob": {
+          "from": "^13.0.0",
+          "to": "15.0.8"
+        },
+        "minimatch": {
+          "from": "^10.0.3",
+          "to": "11.0.18"
+        }
+      }
+    },
+    {
+      "path": "node_modules/@npmcli/package-json/package.json",
+      "name": "@npmcli/package-json",
+      "upstreamVersion": "8.0.0",
+      "version": "8.0.0",
+      "overrides": {
+        "glob": {
+          "from": "^13.0.0",
+          "to": "15.0.8"
+        }
+      }
+    },
+    {
+      "path": "node_modules/@tufjs/models/package.json",
+      "name": "@tufjs/models",
+      "upstreamVersion": "5.0.0",
+      "version": "5.0.0",
+      "overrides": {
+        "minimatch": {
+          "from": "^10.2.1",
+          "to": "11.0.18"
+        }
+      }
+    },
+    {
+      "path": "node_modules/cacache/package.json",
+      "name": "cacache",
+      "upstreamVersion": "21.0.1",
+      "version": "21.0.1",
+      "overrides": {
+        "glob": {
+          "from": "^13.0.0",
+          "to": "15.0.8"
+        }
+      }
+    },
+    {
+      "path": "node_modules/libnpmdiff/package.json",
+      "name": "libnpmdiff",
+      "upstreamVersion": "9.0.5",
+      "version": "9.0.5",
+      "overrides": {
+        "tar": {
+          "from": "^7.5.1",
+          "to": "8.1.9"
+        },
+        "minimatch": {
+          "from": "^10.0.3",
+          "to": "11.0.18"
+        }
+      }
+    },
+    {
+      "path": "node_modules/node-gyp/package.json",
+      "name": "node-gyp",
+      "upstreamVersion": "13.0.0",
+      "version": "13.0.0",
+      "overrides": {
+        "tar": {
+          "from": "^7.5.4",
+          "to": "8.1.9"
+        }
+      }
+    },
+    {
+      "path": "node_modules/npm-packlist/node_modules/ignore-walk/package.json",
+      "name": "ignore-walk",
+      "upstreamVersion": "9.0.0",
+      "version": "9.0.0",
+      "overrides": {
+        "minimatch": {
+          "from": "^10.0.3",
+          "to": "11.0.18"
+        }
+      }
+    },
+    {
+      "path": "node_modules/npm-packlist/package.json",
+      "name": "npm-packlist",
+      "upstreamVersion": "11.3.0",
+      "version": "11.3.0",
+      "overrides": {
+        "glob": {
+          "from": "^13.0.6",
+          "to": "15.0.8"
+        }
+      }
+    },
+    {
+      "path": "node_modules/pacote/package.json",
+      "name": "pacote",
+      "upstreamVersion": "22.0.1",
+      "version": "22.0.1",
+      "overrides": {
+        "tar": {
+          "from": "^7.4.3",
+          "to": "8.1.9"
+        }
+      }
+    },
+    {
+      "path": "package.json",
+      "name": "npm",
+      "upstreamVersion": "12.2.3",
+      "version": "12.2.3+cryptobridge.1",
+      "overrides": {
+        "tar": {
+          "from": "^7.5.22",
+          "to": "8.1.9"
+        },
+        "glob": {
+          "from": "^13.0.6",
+          "to": "15.0.8"
+        },
+        "minimatch": {
+          "from": "^10.2.5",
+          "to": "11.0.18"
+        }
+      }
+    }
+  ],
+  "removedRoots": [
+    {
+      "path": "node_modules/@isaacs/fs-minipass",
+      "tree": {
+        "files": 6,
+        "sha256": "b3e314674c2cc967dd91b46b2407c294af30f1b26d10bb9cca53ab6706565ba7"
+      }
+    },
+    {
+      "path": "node_modules/balanced-match",
+      "tree": {
+        "files": 6,
+        "sha256": "175c4855d90b2534dfbdcb5515c2961ef070e9c9989ebe72c626c5ad1b6d55c2"
+      }
+    },
+    {
+      "path": "node_modules/brace-expansion",
+      "tree": {
+        "files": 6,
+        "sha256": "10beda9ec8c0f4b48418b15990a53cc1f37d259a7448f9fb9240de9df517dca9"
+      }
+    },
+    {
+      "path": "node_modules/chownr",
+      "tree": {
+        "files": 6,
+        "sha256": "ced8c78e67baebc2973b2df9c5ed4d2b3062a4ab46a6129be8b6bd0a75c32005"
+      }
+    },
+    {
+      "path": "node_modules/path-scurry",
+      "tree": {
+        "files": 6,
+        "sha256": "678eb226cca1f673c6732d6a7e43bea5e816fab85b6526785d0acc85166d8a3b"
+      }
+    },
+    {
+      "path": "node_modules/yallist",
+      "tree": {
+        "files": 6,
+        "sha256": "01ad9aa4e923219fedc62423cdda0cc65ee9fcc274d4ac7432b4a1db98b97863"
+      }
+    }
+  ]
+}

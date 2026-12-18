@@ -84,10 +84,10 @@ test('release sitemap preparation is explicit, canonical and limited to the appr
   assert.equal(xml, releaseSitemap(origin + '/'));
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'));
   assert.ok(xml.endsWith('</urlset>\n'));
-  const expected = ['/', '/pt-br/', '/es/', '/docs/index.html', '/docs/getting-started.html', '/docs/architecture.html', '/docs/compatibility.html', '/docs/runtime.html', '/docs/agents.html', '/docs/mcp-setup.html', '/docs/security.html', '/docs/research.html', '/docs/external-evaluations.html', '/docs/openssf-compliance.html', '/docs/phase-1-readiness.html', '/docs/roadmap.html', '/docs/contributing.html'];
+  const expected = ['/', '/pt-br/', '/es/', '/docs/index.html', '/docs/getting-started.html', '/docs/architecture.html', '/docs/compatibility.html', '/docs/runtime.html', '/docs/agents.html', '/docs/mcp-setup.html', '/docs/security.html', '/docs/openssf-supply-chain.html', '/docs/research.html', '/docs/external-evaluations.html', '/docs/openssf-compliance.html', '/docs/phase-1-readiness.html', '/docs/roadmap.html', '/docs/contributing.html'];
   const actual = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
   assert.deepEqual(actual, expected.map(path => origin + path));
-  assert.equal(new Set(actual).size, 17);
+  assert.equal(new Set(actual).size, 18);
   for (const invalid of [undefined, null, 'https://example.invalid', 'https://cryptobridge-eight.vercel.app', origin + '/?lang=pt']) {
     assert.throws(() => releaseSitemap(invalid), TypeError);
   }

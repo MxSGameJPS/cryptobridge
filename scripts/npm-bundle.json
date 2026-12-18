@@ -1,0 +1,887 @@
+{
+  "archiveSha512": "a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5",
+  "manifests": [
+    {
+      "path": "package/node_modules/@gar/promise-retry/package.json",
+      "name": "@gar/promise-retry",
+      "version": "1.0.3",
+      "manifestSha256": "eb1b40048ddbbd28e4bb0f663b10054ce27733ff0d65cfa4e6698ad2633d2ade"
+    },
+    {
+      "path": "package/node_modules/@isaacs/fs-minipass/package.json",
+      "name": "@isaacs/fs-minipass",
+      "version": "4.0.1",
+      "manifestSha256": "ab8c1c2bce664e4c76b1937fa1a28f00ca5231a70cf0c1f78dd473101a9d2a88"
+    },
+    {
+      "path": "package/node_modules/@isaacs/string-locale-compare/package.json",
+      "name": "@isaacs/string-locale-compare",
+      "version": "1.1.0",
+      "manifestSha256": "45b3f486e72a9d0e0279cda0003713dde115b7d0d75c4acfa7129cffb97e4ab3"
+    },
+    {
+      "path": "package/node_modules/@npmcli/agent/node_modules/agent-base/package.json",
+      "name": "agent-base",
+      "version": "9.0.0",
+      "manifestSha256": "13df46dd018fcf2e4231a0f47a1a007dd7d5441d9f8efb108f50f9fb64a17138"
+    },
+    {
+      "path": "package/node_modules/@npmcli/agent/node_modules/http-proxy-agent/package.json",
+      "name": "http-proxy-agent",
+      "version": "9.1.0",
+      "manifestSha256": "03703c6c566b00d8fd85ba57cd6460b14d0b762f694e26f0efbfe4e5384e3081"
+    },
+    {
+      "path": "package/node_modules/@npmcli/agent/node_modules/https-proxy-agent/package.json",
+      "name": "https-proxy-agent",
+      "version": "9.1.0",
+      "manifestSha256": "50d17385a8c63c0ed0e138069617d4d9236ce92bddbe6f52cfec0e3a834c97a0"
+    },
+    {
+      "path": "package/node_modules/@npmcli/agent/package.json",
+      "name": "@npmcli/agent",
+      "version": "5.0.2",
+      "manifestSha256": "598f837be03377b5b833183e3cead342746cf06f64739f30a68ecf891601f66e"
+    },
+    {
+      "path": "package/node_modules/@npmcli/arborist/package.json",
+      "name": "@npmcli/arborist",
+      "version": "10.0.5",
+      "manifestSha256": "2d71fc64d1f1780a6e01a2c12c8392ffb815cf52f6c98f9ab84e7c70a635c7d1"
+    },
+    {
+      "path": "package/node_modules/@npmcli/config/package.json",
+      "name": "@npmcli/config",
+      "version": "11.2.1",
+      "manifestSha256": "c580793a116b0be664642a950f08e63a7ac3b5792c752e941ea085a9f1832e0b"
+    },
+    {
+      "path": "package/node_modules/@npmcli/fs/package.json",
+      "name": "@npmcli/fs",
+      "version": "6.0.0",
+      "manifestSha256": "c787a9ac214de77c77d34d548f285b6382137ba7984c368c086411c398115173"
+    },
+    {
+      "path": "package/node_modules/@npmcli/git/package.json",
+      "name": "@npmcli/git",
+      "version": "8.0.0",
+      "manifestSha256": "b0e0740849424292739df11d1330e58337f21ca2f7dcdced6fd23f6edb1a5dd6"
+    },
+    {
+      "path": "package/node_modules/@npmcli/installed-package-contents/node_modules/npm-bundled/package.json",
+      "name": "npm-bundled",
+      "version": "6.0.0",
+      "manifestSha256": "a9e0a0aa2df9d83a94f44301cbb279afc44cc6a2dd6660fd92f856ba78bf1a25"
+    },
+    {
+      "path": "package/node_modules/@npmcli/installed-package-contents/node_modules/npm-normalize-package-bin/package.json",
+      "name": "npm-normalize-package-bin",
+      "version": "6.0.0",
+      "manifestSha256": "9ebac37059e17adaf6d0b062d6614ec77c4f03ab6959688f3e8b8db0a57978eb"
+    },
+    {
+      "path": "package/node_modules/@npmcli/installed-package-contents/package.json",
+      "name": "@npmcli/installed-package-contents",
+      "version": "5.0.0",
+      "manifestSha256": "ba9ea32ea0a810ab5c08014a998f407e04f9a0c38c26c6610827bf40db6040e1"
+    },
+    {
+      "path": "package/node_modules/@npmcli/map-workspaces/package.json",
+      "name": "@npmcli/map-workspaces",
+      "version": "6.0.0",
+      "manifestSha256": "050cde9bfd9195a16cd4ae4e7ad593ebc844f8c4b686f2ca783d69746407020d"
+    },
+    {
+      "path": "package/node_modules/@npmcli/metavuln-calculator/package.json",
+      "name": "@npmcli/metavuln-calculator",
+      "version": "10.0.0",
+      "manifestSha256": "e771a90b1e14b042bf87c653fc86fccaab1cb9ecf469cb3c1f0bd4abaff9c6db"
+    },
+    {
+      "path": "package/node_modules/@npmcli/name-from-folder/package.json",
+      "name": "@npmcli/name-from-folder",
+      "version": "5.0.0",
+      "manifestSha256": "e24d1c255ffcf24c660a7352c3c2ed5990a7f4d41c409597d32979816d40eddc"
+    },
+    {
+      "path": "package/node_modules/@npmcli/node-gyp/package.json",
+      "name": "@npmcli/node-gyp",
+      "version": "6.0.0",
+      "manifestSha256": "b0017afac8507e491663adf5c12c155c63b5cd1aa4cd852f6c8e4ff51caea966"
+    },
+    {
+      "path": "package/node_modules/@npmcli/package-json/package.json",
+      "name": "@npmcli/package-json",
+      "version": "8.0.0",
+      "manifestSha256": "f5f79d1542c3a7e002a6112dce89fca253377daaedb49b63fabc4deea7c8c384"
+    },
+    {
+      "path": "package/node_modules/@npmcli/promise-spawn/package.json",
+      "name": "@npmcli/promise-spawn",
+      "version": "10.0.1",
+      "manifestSha256": "4264ddc25bf6fa7900a49d56c76254cd7624487c192697ee0dd817c770a2300a"
+    },
+    {
+      "path": "package/node_modules/@npmcli/query/package.json",
+      "name": "@npmcli/query",
+      "version": "5.0.0",
+      "manifestSha256": "3a40e24de5508329d3c41c098704defe72c94790ed01aeccbf4bef544c069888"
+    },
+    {
+      "path": "package/node_modules/@npmcli/redact/package.json",
+      "name": "@npmcli/redact",
+      "version": "5.0.0",
+      "manifestSha256": "9954e4f5b0e7aa04fa807982012f0e558119121c56e0666c541d47256dfaba47"
+    },
+    {
+      "path": "package/node_modules/@npmcli/run-script/package.json",
+      "name": "@npmcli/run-script",
+      "version": "11.0.0",
+      "manifestSha256": "dcc9ad8e7cd50a1689d42b203990b5bed0ea4425b3fdf4c87d584b3a3fc94bce"
+    },
+    {
+      "path": "package/node_modules/@sigstore/bundle/package.json",
+      "name": "@sigstore/bundle",
+      "version": "5.0.0",
+      "manifestSha256": "410d257b34acb53ca90eec9663e626a040de96e1f2e6e069913a32d4287e1e98"
+    },
+    {
+      "path": "package/node_modules/@sigstore/core/package.json",
+      "name": "@sigstore/core",
+      "version": "4.0.1",
+      "manifestSha256": "55d00d9cfae15f310382659245d3829fc9a5a615953bf8691127bbb80d1bd44a"
+    },
+    {
+      "path": "package/node_modules/@sigstore/protobuf-specs/package.json",
+      "name": "@sigstore/protobuf-specs",
+      "version": "0.5.1",
+      "manifestSha256": "a4650a93b61175e9a063745f9449c6f3d1a28a3bdec0528937e16ec7d3f68353"
+    },
+    {
+      "path": "package/node_modules/@sigstore/sign/package.json",
+      "name": "@sigstore/sign",
+      "version": "5.0.0",
+      "manifestSha256": "2fa6f7d1310b9186d5b690ffe471f0b2c3148748bea2ba69cf71a79b33bebab0"
+    },
+    {
+      "path": "package/node_modules/@sigstore/tuf/package.json",
+      "name": "@sigstore/tuf",
+      "version": "5.0.0",
+      "manifestSha256": "d9744179103dd60c3c8d63caf6ecc3acfb1f8b040a0ae4e3adc790833a12ba59"
+    },
+    {
+      "path": "package/node_modules/@sigstore/verify/package.json",
+      "name": "@sigstore/verify",
+      "version": "4.1.0",
+      "manifestSha256": "51daef12d4a095e7af587778ecfdd5e46b31c7012d3518c53ef57f6d749b36c8"
+    },
+    {
+      "path": "package/node_modules/@tufjs/canonical-json/package.json",
+      "name": "@tufjs/canonical-json",
+      "version": "2.0.0",
+      "manifestSha256": "8c09f4774a7dddb18c24d85cc833c8a847b829f87ce45f1c2a74a61a23a4f4fd"
+    },
+    {
+      "path": "package/node_modules/@tufjs/models/package.json",
+      "name": "@tufjs/models",
+      "version": "5.0.0",
+      "manifestSha256": "ebc1c01ce6b4ff90d5d2dd20789163ec5c64dd05afb485cde04365866e586e59"
+    },
+    {
+      "path": "package/node_modules/abbrev/package.json",
+      "name": "abbrev",
+      "version": "5.0.0",
+      "manifestSha256": "cde9446d72d605fdfe65bbadea7a3946feb2ef49a4e653535e46bbef80fb2b06"
+    },
+    {
+      "path": "package/node_modules/aproba/package.json",
+      "name": "aproba",
+      "version": "2.1.0",
+      "manifestSha256": "101af34140df8cc001408d7efff7f6a87967228755caa846276ab6e72dfe0e7a"
+    },
+    {
+      "path": "package/node_modules/archy/package.json",
+      "name": "archy",
+      "version": "1.0.0",
+      "manifestSha256": "110f0d7b53d31af7e873b09aaeed3f951bed467697ce3b672fb7e8a9b8a4925a"
+    },
+    {
+      "path": "package/node_modules/balanced-match/package.json",
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "manifestSha256": "c984e6ae5c41fac085a07a732b665b22e0a26f28b61c692ba18ff458a8ecc95a"
+    },
+    {
+      "path": "package/node_modules/bin-links/node_modules/cmd-shim/package.json",
+      "name": "cmd-shim",
+      "version": "9.0.2",
+      "manifestSha256": "a4754b0e8bc55c89760a2d25b9265719d6b5f43385809b1653d3cd921d3b9737"
+    },
+    {
+      "path": "package/node_modules/bin-links/node_modules/npm-normalize-package-bin/package.json",
+      "name": "npm-normalize-package-bin",
+      "version": "6.0.0",
+      "manifestSha256": "9ebac37059e17adaf6d0b062d6614ec77c4f03ab6959688f3e8b8db0a57978eb"
+    },
+    {
+      "path": "package/node_modules/bin-links/node_modules/read-cmd-shim/package.json",
+      "name": "read-cmd-shim",
+      "version": "7.0.1",
+      "manifestSha256": "0fb552bd9d59e48a374fde324fbc6eaeec4462cb35896a21e372f2fc700906be"
+    },
+    {
+      "path": "package/node_modules/bin-links/package.json",
+      "name": "bin-links",
+      "version": "7.0.1",
+      "manifestSha256": "577eff65d89314e5e1ca4a0c794a8b0ebb00d25a10ac56a65fea6187458e8f84"
+    },
+    {
+      "path": "package/node_modules/binary-extensions/package.json",
+      "name": "binary-extensions",
+      "version": "3.1.0",
+      "manifestSha256": "c95ce9b04471a79747ec6168c4da875fd00bd10b6175aa186ec31addd6cbcacc"
+    },
+    {
+      "path": "package/node_modules/brace-expansion/package.json",
+      "name": "brace-expansion",
+      "version": "5.0.12",
+      "manifestSha256": "8af7dc0916002266f3b01459ef691d9f834d8ecdb0e021263280a50b913d85fa"
+    },
+    {
+      "path": "package/node_modules/cacache/package.json",
+      "name": "cacache",
+      "version": "21.0.1",
+      "manifestSha256": "c428f91c3bc010eddd534a256504c74c6c9c1263178880b192bc2c462ae6f938"
+    },
+    {
+      "path": "package/node_modules/chalk/package.json",
+      "name": "chalk",
+      "version": "5.6.2",
+      "manifestSha256": "ef029c254479723c952a24c0d8d758378bd8ddf031f5bd6f027f65e1a3d030f3"
+    },
+    {
+      "path": "package/node_modules/chownr/package.json",
+      "name": "chownr",
+      "version": "3.0.0",
+      "manifestSha256": "4300e90fdd91ec7035047473c60f880251a9801bd786302729d4277751d3b948"
+    },
+    {
+      "path": "package/node_modules/ci-info/package.json",
+      "name": "ci-info",
+      "version": "4.4.0",
+      "manifestSha256": "1d38ded11841182cf7d0d5b664c48c8e56c3a85cd8990a7711cb73c2bc0d8f7e"
+    },
+    {
+      "path": "package/node_modules/cidr-regex/package.json",
+      "name": "cidr-regex",
+      "version": "6.0.0",
+      "manifestSha256": "7cc853c1ebe3fbc10acd8cb3cd2176855245728f56386a49484d45f7af410eae"
+    },
+    {
+      "path": "package/node_modules/common-ancestor-path/package.json",
+      "name": "common-ancestor-path",
+      "version": "2.0.0",
+      "manifestSha256": "dab80c41d237fbbf76fda3cf19245c36325d8e6ec565d8088b8c79432aa7ebd8"
+    },
+    {
+      "path": "package/node_modules/cssesc/package.json",
+      "name": "cssesc",
+      "version": "3.0.0",
+      "manifestSha256": "23f134be44f2877c298ca56c5464ebbe190ddb49c3ce9b82be3c73a64512d014"
+    },
+    {
+      "path": "package/node_modules/debug/package.json",
+      "name": "debug",
+      "version": "4.4.3",
+      "manifestSha256": "ea8e33d63fe5f3a4c36609b6c3df8e2ef1f8b8ba2fc3a2e1e53cb27291f384af"
+    },
+    {
+      "path": "package/node_modules/diff/package.json",
+      "name": "diff",
+      "version": "8.0.4",
+      "manifestSha256": "372a1ad33bcaded0234d5d327d1164c18968ee3f2e9f362ddd22e4489e91e369"
+    },
+    {
+      "path": "package/node_modules/env-paths/package.json",
+      "name": "env-paths",
+      "version": "2.2.1",
+      "manifestSha256": "b92833e5851ec53bd4cd8093f6099d0c6e6818c4374ec1d09aa25d4f9ba91ec4"
+    },
+    {
+      "path": "package/node_modules/exponential-backoff/package.json",
+      "name": "exponential-backoff",
+      "version": "3.1.3",
+      "manifestSha256": "c3076cc23aa8d9f5123900305b9c174af612bfef91211c658ab914611dd86fa8"
+    },
+    {
+      "path": "package/node_modules/fastest-levenshtein/package.json",
+      "name": "fastest-levenshtein",
+      "version": "1.0.16",
+      "manifestSha256": "1678454ed179a645bc098b43276d816966f88d134195664538d4de1af13a61b4"
+    },
+    {
+      "path": "package/node_modules/fs-minipass/package.json",
+      "name": "fs-minipass",
+      "version": "3.0.3",
+      "manifestSha256": "e90117e65341117ce56ab6aaa8b59291210601f69c63996fbe446a9a30237fc6"
+    },
+    {
+      "path": "package/node_modules/glob/package.json",
+      "name": "glob",
+      "version": "13.0.6",
+      "manifestSha256": "5a28ef9a1f5252feb47ffe288a6350fe99b18311462e6a9cdacbdd0bb4be6be9"
+    },
+    {
+      "path": "package/node_modules/graceful-fs/package.json",
+      "name": "graceful-fs",
+      "version": "4.2.11",
+      "manifestSha256": "5747d4ba6b17165c6ecac30ab3a331715f41c7ad546e1f1574dab1bdcb116181"
+    },
+    {
+      "path": "package/node_modules/hosted-git-info/package.json",
+      "name": "hosted-git-info",
+      "version": "10.1.1",
+      "manifestSha256": "4ee05f78a84ae12a87a88a8374ae594e6d3f564070f516a764e9b1ebd529bc22"
+    },
+    {
+      "path": "package/node_modules/http-cache-semantics/package.json",
+      "name": "http-cache-semantics",
+      "version": "4.3.0",
+      "manifestSha256": "dbe99941ed2092d43257294405cfb389a476ef54a029488b51125e6f3a777fde"
+    },
+    {
+      "path": "package/node_modules/iconv-lite/package.json",
+      "name": "iconv-lite",
+      "version": "0.7.3",
+      "manifestSha256": "f24ad03476d51470a5b069e65b03ef6383d615897ffe2239edf22584ea0e3d03"
+    },
+    {
+      "path": "package/node_modules/ini/package.json",
+      "name": "ini",
+      "version": "7.0.0",
+      "manifestSha256": "8fa8b0d70252d57858bae47eae4d4b8d19c83f316dddd0d4565f5626cc51e194"
+    },
+    {
+      "path": "package/node_modules/init-package-json/package.json",
+      "name": "init-package-json",
+      "version": "9.0.0",
+      "manifestSha256": "816d2f8927475a11f6f4bf3408b2ff0c28970f6cb63e3c1892c36da69e7d7013"
+    },
+    {
+      "path": "package/node_modules/ip-address/package.json",
+      "name": "ip-address",
+      "version": "10.7.5",
+      "manifestSha256": "74056993016e6856ed4fe8e9bcd95f630753c970e8493ff9c6c7db38ad04e9db"
+    },
+    {
+      "path": "package/node_modules/is-cidr/package.json",
+      "name": "is-cidr",
+      "version": "7.0.0",
+      "manifestSha256": "49aca85989e2830eb67bf12e95d1d778b4646f748ea1399e597251b02d7c523b"
+    },
+    {
+      "path": "package/node_modules/isexe/package.json",
+      "name": "isexe",
+      "version": "4.0.0",
+      "manifestSha256": "1889746f84d1e2a524353a2e31464995b808f24457f0dd55d6fd9da638f978ed"
+    },
+    {
+      "path": "package/node_modules/json-parse-even-better-errors/package.json",
+      "name": "json-parse-even-better-errors",
+      "version": "6.0.0",
+      "manifestSha256": "2bbd08ac4290a63c55fe5ed28bade9aff1d7630ba86568adffd0a10712fde320"
+    },
+    {
+      "path": "package/node_modules/json-stringify-nice/package.json",
+      "name": "json-stringify-nice",
+      "version": "1.1.4",
+      "manifestSha256": "b1517d9a73d96ecf3b9c8b868f48e2bea71b8e13631bfceb2d7e9ce5830e69fa"
+    },
+    {
+      "path": "package/node_modules/jsonparse/package.json",
+      "name": "jsonparse",
+      "version": "1.3.1",
+      "manifestSha256": "fd84a394475582d3aca1da89b9d2dbb193ba7952da9f8c01a5a5474505185a29"
+    },
+    {
+      "path": "package/node_modules/just-diff-apply/package.json",
+      "name": "just-diff-apply",
+      "version": "5.5.0",
+      "manifestSha256": "1b721a43b3cff361a573c58e9769ccdc4350351d07d91ce69b72a2363406e61a"
+    },
+    {
+      "path": "package/node_modules/just-diff/package.json",
+      "name": "just-diff",
+      "version": "6.0.2",
+      "manifestSha256": "1df75d52a92778b327ec79137008038e49fcbb35f1b6518f6ffbeba86d797a3b"
+    },
+    {
+      "path": "package/node_modules/libnpmaccess/package.json",
+      "name": "libnpmaccess",
+      "version": "11.0.0",
+      "manifestSha256": "0cd4fe29ee0b77290231dd55d7cbd0e3e5cb8fd0952087065491376b3c4aa262"
+    },
+    {
+      "path": "package/node_modules/libnpmdiff/package.json",
+      "name": "libnpmdiff",
+      "version": "9.0.5",
+      "manifestSha256": "f474d7e9a0a6e4f4cba59f2dc0d51faefad21e4af55b56ccea212e1a426d85b9"
+    },
+    {
+      "path": "package/node_modules/libnpmexec/package.json",
+      "name": "libnpmexec",
+      "version": "11.0.6",
+      "manifestSha256": "fb16f3fb87974b2080aef20be3da46bb75cf758751601e381dba0ab4a045c4b8"
+    },
+    {
+      "path": "package/node_modules/libnpmfund/package.json",
+      "name": "libnpmfund",
+      "version": "8.0.5",
+      "manifestSha256": "b2ac299bb216c2e16090937e3fd2ea2af1796953d4d6ecdf96b32bc1bfb685a2"
+    },
+    {
+      "path": "package/node_modules/libnpmorg/package.json",
+      "name": "libnpmorg",
+      "version": "9.0.0",
+      "manifestSha256": "b8df36a3346a0484bf6d3e1b162d19b75a6d8d210c35f7191bf0078fad972c04"
+    },
+    {
+      "path": "package/node_modules/libnpmpack/package.json",
+      "name": "libnpmpack",
+      "version": "10.0.5",
+      "manifestSha256": "bc5be7851701e2299403c7943695cee5a530ad3f6a3773d84c0f807ebb3babd9"
+    },
+    {
+      "path": "package/node_modules/libnpmpublish/package.json",
+      "name": "libnpmpublish",
+      "version": "12.0.1",
+      "manifestSha256": "b3c11b3f08adb1a2ebb0dc443a1ed17d8838398405598bd9fcd8f1451e9902cb"
+    },
+    {
+      "path": "package/node_modules/libnpmsearch/package.json",
+      "name": "libnpmsearch",
+      "version": "10.0.0",
+      "manifestSha256": "c5626cffd6ca6aaab862173741840b7900532d47d7543bec046ebcd8fd1149f4"
+    },
+    {
+      "path": "package/node_modules/libnpmteam/package.json",
+      "name": "libnpmteam",
+      "version": "9.0.0",
+      "manifestSha256": "640626cd8e76738123e9d236c3da7426a86b44c53f209375655b932a46db895c"
+    },
+    {
+      "path": "package/node_modules/libnpmversion/package.json",
+      "name": "libnpmversion",
+      "version": "9.0.0",
+      "manifestSha256": "c1d2e2273555734170020ceba06915cead4aa5da3f27bdf066380520b147a38e"
+    },
+    {
+      "path": "package/node_modules/lru-cache/package.json",
+      "name": "lru-cache",
+      "version": "11.5.2",
+      "manifestSha256": "c1a8f6f3a568f41be739be2ac46520312d1af6918f2c9f66ae53990a7c50b3cf"
+    },
+    {
+      "path": "package/node_modules/make-fetch-happen/package.json",
+      "name": "make-fetch-happen",
+      "version": "16.0.1",
+      "manifestSha256": "81aef6b930cb2462c5f5e9215c3d0ed4e682ae6277709870bf4bbf20ff13fda1"
+    },
+    {
+      "path": "package/node_modules/minimatch/package.json",
+      "name": "minimatch",
+      "version": "10.2.5",
+      "manifestSha256": "4b3a08a7ad20dead8bbe4b4fe97a2746bded7c51d218ef3034eb4e330ad31f08"
+    },
+    {
+      "path": "package/node_modules/minipass-collect/package.json",
+      "name": "minipass-collect",
+      "version": "2.0.1",
+      "manifestSha256": "042ab826c5440a7d01a1cafae44c54840618319e2e64ed40df006c542b0768f8"
+    },
+    {
+      "path": "package/node_modules/minipass-fetch/package.json",
+      "name": "minipass-fetch",
+      "version": "6.0.0",
+      "manifestSha256": "85d571df43959eef6c201e9c9023764126dfd3a5ac861efd17bb97e2d671ddba"
+    },
+    {
+      "path": "package/node_modules/minipass-flush/package.json",
+      "name": "minipass-flush",
+      "version": "1.0.6",
+      "manifestSha256": "5cd4f9c037105f2670d8afc2e0aa8c9b2fd3415fc067f79b4e17665f92e38517"
+    },
+    {
+      "path": "package/node_modules/minipass-pipeline/node_modules/minipass/package.json",
+      "name": "minipass",
+      "version": "3.3.6",
+      "manifestSha256": "e99f6b67ba6e5cda438efb7a23dd399ee5c2070af69ce77720d95de5fb42921e"
+    },
+    {
+      "path": "package/node_modules/minipass-pipeline/node_modules/yallist/package.json",
+      "name": "yallist",
+      "version": "4.0.0",
+      "manifestSha256": "c56b604bce814520105739e9559142ea9d4417454ebb933fd5687ca1d8d89bd5"
+    },
+    {
+      "path": "package/node_modules/minipass-pipeline/package.json",
+      "name": "minipass-pipeline",
+      "version": "1.2.4",
+      "manifestSha256": "c20f059ca6012af5a3d255948c7ab1fccc06ad1d0019c669b08ba251cd4b281d"
+    },
+    {
+      "path": "package/node_modules/minipass-sized/package.json",
+      "name": "minipass-sized",
+      "version": "2.0.0",
+      "manifestSha256": "7d80091eb5694c3e3509c46b3297bb5e9567cc2e6bed79c18d5e4881015ea360"
+    },
+    {
+      "path": "package/node_modules/minipass/package.json",
+      "name": "minipass",
+      "version": "7.1.3",
+      "manifestSha256": "b8ab116187d5e9375d494f17437eb862cbee4b329c21f15412c6a5170ec2f55c"
+    },
+    {
+      "path": "package/node_modules/minizlib/package.json",
+      "name": "minizlib",
+      "version": "3.1.0",
+      "manifestSha256": "3e3b206f94f3bd444f18fed847d8caeacb84925c628ae3d87805bc1dd6c4c470"
+    },
+    {
+      "path": "package/node_modules/ms/package.json",
+      "name": "ms",
+      "version": "2.1.3",
+      "manifestSha256": "1a6b4d9739790c0b94ab96c8cc0507e281c164c311ff4fbf5e57fb8d26290b40"
+    },
+    {
+      "path": "package/node_modules/mute-stream/package.json",
+      "name": "mute-stream",
+      "version": "4.0.0",
+      "manifestSha256": "401a1c29257d624c1a28f6e869a7154a260f544bb41ad586694e59796def2fe8"
+    },
+    {
+      "path": "package/node_modules/negotiator/package.json",
+      "name": "negotiator",
+      "version": "1.0.0",
+      "manifestSha256": "a33b5a293825b22957629dafe778ea4164e577499418cd907d937b874f27675a"
+    },
+    {
+      "path": "package/node_modules/node-gyp/package.json",
+      "name": "node-gyp",
+      "version": "13.0.0",
+      "manifestSha256": "038c5fdecbe6b54483dc803a74530ce0efb85e6460fa5875d81c2aa5d59a84b9"
+    },
+    {
+      "path": "package/node_modules/nopt/package.json",
+      "name": "nopt",
+      "version": "10.0.1",
+      "manifestSha256": "a5c1fbef2c901cc729793a855eb7a1c9f8f8f1bc7e6a38e98375b625c235f8b6"
+    },
+    {
+      "path": "package/node_modules/npm-audit-report/package.json",
+      "name": "npm-audit-report",
+      "version": "8.0.0",
+      "manifestSha256": "952067366295b176543510003d054373b3b3f7395c546987775b2eb18914a817"
+    },
+    {
+      "path": "package/node_modules/npm-install-checks/package.json",
+      "name": "npm-install-checks",
+      "version": "9.0.0",
+      "manifestSha256": "70867910a30197020e69c5a18423ae5cf8e90386c88b5fa07b0be6f7670cc9da"
+    },
+    {
+      "path": "package/node_modules/npm-package-arg/package.json",
+      "name": "npm-package-arg",
+      "version": "14.0.0",
+      "manifestSha256": "5f4e94a829ee5893b15168657c3a6268258961c86ab5230ff08ee4a2f6fe0f2b"
+    },
+    {
+      "path": "package/node_modules/npm-packlist/node_modules/ignore-walk/package.json",
+      "name": "ignore-walk",
+      "version": "9.0.0",
+      "manifestSha256": "d7119f0f3ea970d6bf75ad0f391dca2a35ac3e14f28afa162ffe7a303d001f5d"
+    },
+    {
+      "path": "package/node_modules/npm-packlist/package.json",
+      "name": "npm-packlist",
+      "version": "11.3.0",
+      "manifestSha256": "d11f2880b951f0b3856f20269ef581aa81ca3986d18a51d737c74b609d13e9fb"
+    },
+    {
+      "path": "package/node_modules/npm-pick-manifest/node_modules/npm-normalize-package-bin/package.json",
+      "name": "npm-normalize-package-bin",
+      "version": "6.0.0",
+      "manifestSha256": "9ebac37059e17adaf6d0b062d6614ec77c4f03ab6959688f3e8b8db0a57978eb"
+    },
+    {
+      "path": "package/node_modules/npm-pick-manifest/package.json",
+      "name": "npm-pick-manifest",
+      "version": "12.0.0",
+      "manifestSha256": "a900dadba69e0677aab7d4c9da8308e3e5558e574c7c945bed0e498f967c36c7"
+    },
+    {
+      "path": "package/node_modules/npm-profile/package.json",
+      "name": "npm-profile",
+      "version": "13.0.1",
+      "manifestSha256": "a71ffcbb222a2af2736766fb53639260553762bf8876020dd22b0bbba4a1b405"
+    },
+    {
+      "path": "package/node_modules/npm-registry-fetch/package.json",
+      "name": "npm-registry-fetch",
+      "version": "20.0.1",
+      "manifestSha256": "5bbf80cc6d910b5b260493202d67176e4bd7abf28ece92f424fdcc2a657c6686"
+    },
+    {
+      "path": "package/node_modules/npm-user-validate/package.json",
+      "name": "npm-user-validate",
+      "version": "5.0.0",
+      "manifestSha256": "869a4eb2d0545c9d3978909f264fc020dac551b1424209d769c69f5eb1aae0c8"
+    },
+    {
+      "path": "package/node_modules/p-map/package.json",
+      "name": "p-map",
+      "version": "7.0.5",
+      "manifestSha256": "0f0878691c8061be2207af35c88800a65a1984ccc3a29f18ba87c99c640cd980"
+    },
+    {
+      "path": "package/node_modules/pacote/package.json",
+      "name": "pacote",
+      "version": "22.0.1",
+      "manifestSha256": "9e94fa709325911bbfbce7617209ab3aceabce938f240b03a6ed0d5780b8ff2e"
+    },
+    {
+      "path": "package/node_modules/parse-conflict-json/package.json",
+      "name": "parse-conflict-json",
+      "version": "6.0.0",
+      "manifestSha256": "41c4463d7f0a6f96274bd54fba566b62b1017a52fb15f961fac0f7cf679e57f1"
+    },
+    {
+      "path": "package/node_modules/path-scurry/package.json",
+      "name": "path-scurry",
+      "version": "2.0.2",
+      "manifestSha256": "fb54fe908dbe5f288bd1c5d7429f033c4f527f435c3d3a583ee0ce9e78992087"
+    },
+    {
+      "path": "package/node_modules/postcss-selector-parser/package.json",
+      "name": "postcss-selector-parser",
+      "version": "7.1.6",
+      "manifestSha256": "79862171d30cf8588a494297919e0e5c3220c99c5fc5cc90df2189a681732758"
+    },
+    {
+      "path": "package/node_modules/proc-log/package.json",
+      "name": "proc-log",
+      "version": "7.0.0",
+      "manifestSha256": "7238052df3a59ae915652dd280efb74d5020ec4e414ec4f4d8356ae3325ab96a"
+    },
+    {
+      "path": "package/node_modules/proggy/package.json",
+      "name": "proggy",
+      "version": "4.0.0",
+      "manifestSha256": "fc365eeaab0c30878536a397103e405837e5751b1ba57a31678b4ad63e88f339"
+    },
+    {
+      "path": "package/node_modules/promise-all-reject-late/package.json",
+      "name": "promise-all-reject-late",
+      "version": "1.0.1",
+      "manifestSha256": "ef9ce306616fe550aaefdb5d3770bf9d0dddce3b512bca8f1e621f0401850fae"
+    },
+    {
+      "path": "package/node_modules/promise-call-limit/package.json",
+      "name": "promise-call-limit",
+      "version": "3.0.2",
+      "manifestSha256": "ff202bc02a6d7369f69c8abaf4b12b9af44f2f0c03bc07802cd629f7cb369be2"
+    },
+    {
+      "path": "package/node_modules/promzard/package.json",
+      "name": "promzard",
+      "version": "4.0.0",
+      "manifestSha256": "992e703c854191d48f46cf124fd8d42c830a6c1533b97949db0d65ff8f698871"
+    },
+    {
+      "path": "package/node_modules/proxy-agent-negotiate/package.json",
+      "name": "proxy-agent-negotiate",
+      "version": "1.1.0",
+      "manifestSha256": "7b7c2579ea138d20d4f7699ca78ef16c526f35168dbf694f1d47cc861b0954d4"
+    },
+    {
+      "path": "package/node_modules/qrcode-terminal/package.json",
+      "name": "qrcode-terminal",
+      "version": "0.12.0",
+      "manifestSha256": "25c89a03126b144a0080c0200a25037d0f2fb0a49177506776cfb492210955cd"
+    },
+    {
+      "path": "package/node_modules/read/package.json",
+      "name": "read",
+      "version": "6.0.0",
+      "manifestSha256": "223b413622d1252e11a4544ddac6897c4be15e7e683d3d15cae7c99a8d9b9a79"
+    },
+    {
+      "path": "package/node_modules/safer-buffer/package.json",
+      "name": "safer-buffer",
+      "version": "2.1.2",
+      "manifestSha256": "4247a3a63c45a6a7ced1557fe4dd9d2a163af4915d594b95e5867b69a53edb52"
+    },
+    {
+      "path": "package/node_modules/semver/package.json",
+      "name": "semver",
+      "version": "7.8.6",
+      "manifestSha256": "0a3f93689bb0be4e2fcdabc585da62ae24695f1abefc6974d68968c8918af381"
+    },
+    {
+      "path": "package/node_modules/signal-exit/package.json",
+      "name": "signal-exit",
+      "version": "4.1.0",
+      "manifestSha256": "cd1c6cfa95782e432dd2affaa88c3a6dda7f46c8088d91f3acc0fba79dce5075"
+    },
+    {
+      "path": "package/node_modules/sigstore/package.json",
+      "name": "sigstore",
+      "version": "5.0.0",
+      "manifestSha256": "efdd5c6b58f7f179aa562c2a467e387dbe1f08b54a51f553932963043ad0695d"
+    },
+    {
+      "path": "package/node_modules/smart-buffer/package.json",
+      "name": "smart-buffer",
+      "version": "4.2.0",
+      "manifestSha256": "188644cdf467d6a768ad25ed3ee8eb845dc5cb29aadc4c88ca7c5cb5f631d66a"
+    },
+    {
+      "path": "package/node_modules/socks-proxy-agent/node_modules/agent-base/package.json",
+      "name": "agent-base",
+      "version": "9.0.0",
+      "manifestSha256": "13df46dd018fcf2e4231a0f47a1a007dd7d5441d9f8efb108f50f9fb64a17138"
+    },
+    {
+      "path": "package/node_modules/socks-proxy-agent/package.json",
+      "name": "socks-proxy-agent",
+      "version": "10.1.0",
+      "manifestSha256": "727412a5f08e72b6097b6d16b64b151dbb45baca9742e251492fab862b11a688"
+    },
+    {
+      "path": "package/node_modules/socks/package.json",
+      "name": "socks",
+      "version": "2.8.9",
+      "manifestSha256": "eaddd44b758b8d53f4a9c11807748a7372319ef6b4ee680ac5e48ca64aece161"
+    },
+    {
+      "path": "package/node_modules/spdx-exceptions/package.json",
+      "name": "spdx-exceptions",
+      "version": "2.5.0",
+      "manifestSha256": "0af9bd4b68c9e3d1bc7a9208881cbde84da140d564a3bb42cf53184c6e83f2e3"
+    },
+    {
+      "path": "package/node_modules/spdx-expression-parse/package.json",
+      "name": "spdx-expression-parse",
+      "version": "4.0.0",
+      "manifestSha256": "3e8b59ed9c34d30597c8e5e3da963fe23ae97f5f20611ae523f842a7b243c044"
+    },
+    {
+      "path": "package/node_modules/spdx-license-ids/package.json",
+      "name": "spdx-license-ids",
+      "version": "3.0.23",
+      "manifestSha256": "669d0ba75505d331031cf79b0d208393601307f41cd4ae4355ce99e6eaef4c8c"
+    },
+    {
+      "path": "package/node_modules/ssri/package.json",
+      "name": "ssri",
+      "version": "14.0.0",
+      "manifestSha256": "915c1addb2ba51bebb0ddf25c3bf8b75717f7063d8705258478f2b84d34a970d"
+    },
+    {
+      "path": "package/node_modules/supports-color/package.json",
+      "name": "supports-color",
+      "version": "10.2.2",
+      "manifestSha256": "f208d0897ad657613dbd6199357f1b2c082d975fffa316933cad58851eff00ed"
+    },
+    {
+      "path": "package/node_modules/tar/package.json",
+      "name": "tar",
+      "version": "7.5.22",
+      "manifestSha256": "31b18f4fb83ba7183f54fa9e2cdca610897108c37ba80570c2c6fa7ccf112d97"
+    },
+    {
+      "path": "package/node_modules/text-table/package.json",
+      "name": "text-table",
+      "version": "0.2.0",
+      "manifestSha256": "2b410792046c1bf8bca05d26236cc1e301011ea67546b9c6a0416c417fa6d8b6"
+    },
+    {
+      "path": "package/node_modules/tiny-relative-date/package.json",
+      "name": "tiny-relative-date",
+      "version": "2.0.2",
+      "manifestSha256": "c8361a4c2576f99ba715996bb4f8ab45a5e1bb16d70a0e860858a1c85369b503"
+    },
+    {
+      "path": "package/node_modules/tinyglobby/node_modules/fdir/package.json",
+      "name": "fdir",
+      "version": "6.5.0",
+      "manifestSha256": "aca49395d61ef383a09f74555c66ed45817ca2b5724e710a4dc9e0471b83d8f5"
+    },
+    {
+      "path": "package/node_modules/tinyglobby/node_modules/picomatch/package.json",
+      "name": "picomatch",
+      "version": "4.0.5",
+      "manifestSha256": "fb7766f5f9c724e13e075760a95d16f87cdb327143d153a913135fde267ec615"
+    },
+    {
+      "path": "package/node_modules/tinyglobby/package.json",
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "manifestSha256": "bd2b2af3c9ba0580f1acfb22c55d0b6d29abf683af5cac8a2efe82fa7c943f23"
+    },
+    {
+      "path": "package/node_modules/treeverse/package.json",
+      "name": "treeverse",
+      "version": "3.0.0",
+      "manifestSha256": "f3f8ef63cba6010d27629a7e08eb87d62ad1f12056d1e6a4e32de79a159a95d4"
+    },
+    {
+      "path": "package/node_modules/tuf-js/package.json",
+      "name": "tuf-js",
+      "version": "6.0.0",
+      "manifestSha256": "1bd2ac16aa3b56fd96294c4e84a1bed6054d27f3616345256d507ebb75a52aca"
+    },
+    {
+      "path": "package/node_modules/undici/package.json",
+      "name": "undici",
+      "version": "6.29.1",
+      "manifestSha256": "df5d9c505f8db601e62bf67eb835117985e549cfbbb61c4c1a84c55d57ab3532"
+    },
+    {
+      "path": "package/node_modules/util-deprecate/package.json",
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "manifestSha256": "7bba467f049074957e693fc06672848b040c38fa071b6eed8690f5fbe090a8b2"
+    },
+    {
+      "path": "package/node_modules/validate-npm-package-name/package.json",
+      "name": "validate-npm-package-name",
+      "version": "8.0.0",
+      "manifestSha256": "44cacea7161bec3b3a0ac8912db0fe93345a0925e6cfad3bcf9e7d92fab7b70d"
+    },
+    {
+      "path": "package/node_modules/walk-up-path/package.json",
+      "name": "walk-up-path",
+      "version": "4.0.0",
+      "manifestSha256": "6a64187fa9c6078376375304a297f003a694164087f0b4bdf534c547fca41837"
+    },
+    {
+      "path": "package/node_modules/which/package.json",
+      "name": "which",
+      "version": "7.0.0",
+      "manifestSha256": "e1d612f9c8449c223ac61ee9afee5c4d568d601af878204a40583ccbe966e621"
+    },
+    {
+      "path": "package/node_modules/write-file-atomic/package.json",
+      "name": "write-file-atomic",
+      "version": "8.0.0",
+      "manifestSha256": "6e5ed60378a3bcc4c12a7ecbb10bdf46dace69ae542ae9f71f9b9cc3ad04a0c7"
+    },
+    {
+      "path": "package/node_modules/yallist/package.json",
+      "name": "yallist",
+      "version": "5.0.0",
+      "manifestSha256": "1b9d47057ce39814531ff93f668823b4fa03e7d23945449c274a1ff6d4cc297f"
+    }
+  ]
+}

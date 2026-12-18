@@ -1,0 +1,60 @@
+name: Opengrep isolated evaluation
+
+on:
+  push:
+    branches: [security/osps-sca-enforcement-20261217]
+    paths:
+      - '.github/workflows/opengrep-evaluation.yml'
+      - 'scripts/evaluate-opengrep.mjs'
+      - '.semgrep.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install upstream-pinned Cosign
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5
+      - name: Verify release before execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/opengrep-evaluation"
+          mkdir -m 700 "$dir"
+          base=https://github.com/opengrep/opengrep/releases/download/v2.2.0
+          for name in opengrep_linux_x86 opengrep_linux_x86.cert opengrep_linux_x86.sig; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 180 --max-filesize 180000000 "$base/$name" -o "$dir/$name"
+          done
+          cd "$dir"
+          printf '%s\n' \
+            'c5c4eaa125fb86348107e90faedee4fb8dfcd69b02eede3d035a7dd798e73a74  opengrep_linux_x86' \
+            '04b9c573ec8313da16029345b4e2fc666e29b95e54044a376fb412b97fd84f6e  opengrep_linux_x86.cert' \
+            'cde66dcf1840eb1718155f726dee61b3d012fedc9aaead74f4c20878807cf6fa  opengrep_linux_x86.sig' | sha256sum --check --strict
+          cosign verify-blob --certificate opengrep_linux_x86.cert --signature opengrep_linux_x86.sig \
+            --certificate-identity 'https://github.com/opengrep/opengrep/.github/workflows/rolling-release.yml@refs/heads/main' \
+            --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' opengrep_linux_x86
+          chmod 500 opengrep_linux_x86
+      - name: Evaluate synthetic rules only (no SARIF upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"
+          gid="$(id -g)"
+          test "$uid" -ne 0
+          node_bin="$(command -v node)"
+          original_net="$(readlink /proc/self/ns/net)"
+          sudo -n unshare --net -- setpriv --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs -- \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/opengrep-evaluation" LANG=C.UTF-8 \
+            /bin/bash -euc '
+              test "$(id -u)" = "$1"
+              test "$(id -u)" -ne 0
+              test "$(readlink /proc/self/ns/net)" != "$2"
+              test "$(cat /proc/self/status | grep "^CapEff:" | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
+              exec "$3" "$4" "$5"
+            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/evaluate-opengrep.mjs" "$RUNNER_TEMP/opengrep-evaluation/opengrep_linux_x86"
