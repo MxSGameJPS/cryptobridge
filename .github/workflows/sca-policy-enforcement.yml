@@ -23,12 +23,18 @@ jobs:
           node-version: 24
       - name: Test dependency policy fail-closed behavior
         run: node --test test/dependency-audit.test.js test/dependency-intelligence.test.js
+      - name: Reconstruct actual toolchain inventories
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/toolchain-candidate/build-npm.py "$RUNNER_TEMP/sca-npm-cache" "$RUNNER_TEMP/sca-npm" --download
+          bash scripts/toolchain-candidate/install-semgrep-candidate.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/sca-semgrep"
       - name: Evaluate known malicious packages and dependency vulnerabilities
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p evidence
-          node scripts/check-dependency-intelligence.js | tee evidence/osv.json
+          node scripts/check-dependency-intelligence.js "$RUNNER_TEMP/sca-npm/inventory.json" "$RUNNER_TEMP/sca-semgrep/venv/bin/python" | tee evidence/osv.json
       - name: Cross-check npm advisory intelligence
         if: always()
         shell: bash

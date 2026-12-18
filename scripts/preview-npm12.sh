@@ -12,18 +12,16 @@ work=$(cd "$4" && pwd)
 tool="$work/npm-tool"
 archives="$work/archives"
 evidence="$canonical/npm12"
-mkdir "$tool" "$archives" "$evidence" "$work/toolkit" "$work/runtime" "$work/project"
+mkdir "$archives" "$evidence" "$work/toolkit" "$work/runtime" "$work/project"
 
-npm_archive="$tool/npm-12.2.3.tgz"
 npm_integrity='a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5'
-curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 60 --max-filesize 33554432 'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz' -o "$npm_archive"
-printf '%s  %s\n' "$npm_integrity" "$npm_archive" | sha512sum --check --strict
+python3 "$root/scripts/toolchain-candidate/build-npm.py" "$work/npm-cache" "$tool" --download
+node "$root/scripts/toolchain-candidate/check-intelligence.mjs" npm "$tool/inventory.json"
+node "$root/scripts/toolchain-candidate/check-npm-contracts.mjs" "$tool/package"
 printf '%s  npm-12.2.3.tgz\n' "$npm_integrity" > "$evidence/npm-bootstrap.sha512"
-tar -xzf "$npm_archive" --no-same-owner --no-same-permissions -C "$tool"
-node -e "const assert=require('node:assert/strict'); const p=require(process.argv[1]); assert.equal(p.name,'npm'); assert.equal(p.version,'12.2.3');" "$tool/package/package.json"
 npm12() { node "$tool/package/bin/npm-cli.js" "$@"; }
 version=$(npm12 --version)
-test "$version" = 12.2.3
+test "$version" = 12.2.3+cryptobridge.1
 printf '%s\n' "$version" > "$evidence/npm-version.txt"
 node --version > "$evidence/node-version.txt"
 

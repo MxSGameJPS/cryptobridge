@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {lockfiles} from '../scripts/check-dependency-audit.js';
-import {bundledEntries,npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock,buildArchiveEntries} from '../scripts/check-dependency-intelligence.js';
+import {bundledEntries,npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock,buildArchiveEntries,classifyFindings,npmCandidateEntries,pythonCandidateEntries} from '../scripts/check-dependency-intelligence.js';
 const fixture={lockfileVersion:3,packages:{'':{},'node_modules/example':{version:'1.2.3',resolved:'https://registry.npmjs.org/example/-/example-1.2.3.tgz',integrity:'sha512-'+Buffer.alloc(64).toString('base64'),license:'MIT'}}};
 test('exact npm identities and license review',()=>{
   const values=npmEntries(fixture,'fixture');assert.equal(values[0].package.name,'example');assert.equal(values[0].licenseReview,false);
@@ -124,4 +124,42 @@ test('archive changes and inventory omissions, substitutions or duplicates stop 
     mutate(changed.manifests);
     assert.throws(() => bundledEntries(changed), /Unreviewed npm bundle/);
   }
+});
+
+test('historical source findings remain visible and fail closed if active, new or malicious',()=>{
+  const original={package:{ecosystem:'npm',name:'tar'},version:'7.5.22'};
+  const replacement={package:{ecosystem:'npm',name:'tar'},version:'7.5.23'};
+  const old={...original,id:'GHSA-25mm-r35j-6hgm',kind:'known-advisory'};
+  const unexpected={...old,id:'GHSA-unreviewed'};
+  const malicious={...old,id:'MAL-new',kind:'malicious-package'};
+  const a=classifyFindings([old,unexpected,malicious],[replacement],[original]);
+  assert.equal(a.historicalInputFindings.length,1);
+  assert.deepEqual(a.blocking,[unexpected,malicious]);
+  assert.deepEqual(classifyFindings([old],[original],[original]).blocking,[old]);
+  assert.deepEqual(classifyFindings([old],[replacement],[]).blocking,[old]);
+});
+
+test('installed Python candidate must exactly match the reviewed lock and provenance',()=>{
+  const baseline=readFileSync(new URL('../.github/semgrep-requirements.txt',import.meta.url),'utf8');
+  const versions=new Map([['semgrep','1.189.0+cryptobridge.1'],['mcp','1.30.0'],['wcmatch','13.0.1']]);
+  const installed={distributions:[...pythonEntries(baseline).map(e=>[e.package.name,versions.get(e.package.name)??e.version]),['pip','26.3']],
+    semgrepProvenance:{status:'experimental-scan-only',upstreamName:'semgrep',upstreamVersion:'1.189.0',
+      upstreamWheelSha256:'9e811f0c93b0ca03a3c7400aa9ba9626ff665ca077172070a0d0f97c45f88739',variantVersion:versions.get('semgrep')}};
+  assert.equal(queries(pythonCandidateEntries(structuredClone(installed),baseline)).length,69);
+  for(const modify of [
+    x=>x.distributions.pop(),
+    x=>x.distributions.push(['unreviewed','1.2.3']),
+    x=>{x.distributions.find(x=>x[0]==='mcp')[1]='1.29.0';},
+    x=>{x.semgrepProvenance.upstreamVersion='other';}
+  ]) {
+    const changed=structuredClone(installed);modify(changed);
+    assert.throws(()=>pythonCandidateEntries(changed,baseline));
+  }
+  assert.throws(()=>pythonCandidateEntries(installed,baseline+'\n'));
+});
+
+test('npm candidate cannot claim a reviewed tree with an incomplete identity inventory',()=>{
+  const config=JSON.parse(readFileSync(new URL('../scripts/toolchain-candidate/npm-inputs.json',import.meta.url),'utf8'));
+  assert.throws(()=>npmCandidateEntries({status:'experimental-only',tree:config.expectedTree,
+    identities:[{name:'npm',version:config.npm.variantVersion}]},config),/Unreviewed reconstructed npm inventory/);
 });

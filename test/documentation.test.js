@@ -576,14 +576,16 @@ test('npm 12 preview pins the bootstrap archive before extraction or execution',
   const script = await readFile(resolve(root, 'scripts/preview-npm12.sh'), 'utf8');
   const digest = 'a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5';
   assert.ok(script.includes("npm_integrity='" + digest + "'"));
-  assert.ok(script.includes("'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz'"));
-  const download = script.indexOf('curl --fail');
-  const verify = script.indexOf('sha512sum --check --strict');
-  const extract = script.indexOf('tar -xzf "$npm_archive"');
-  const execute = script.indexOf('npm12()');
-  assert.ok(download >= 0 && download < verify && verify < extract && extract < execute);
-  assert.match(script, /set -euo pipefail/);
-  assert.match(script, /--proto '=https' --proto-redir '=https'/);
+  const config=JSON.parse(await readFile(resolve(root,'scripts/toolchain-candidate/npm-inputs.json'),'utf8'));
+  assert.equal(config.npm.sha512,digest);
+  assert.equal(config.npm.url,'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz');
+  const build=script.indexOf('build-npm.py');
+  const intelligence=script.indexOf('check-intelligence.mjs');
+  const contracts=script.indexOf('check-npm-contracts.mjs');
+  const execute=script.indexOf('npm12()');
+  assert.ok(build>=0 && build<intelligence && intelligence<contracts && contracts<execute);
+  assert.match(script,/set -euo pipefail/);
+  assert.doesNotMatch(script,/tar -xzf|curl --fail/);
   assert.doesNotMatch(script, /npm install[^\n]*npm@12\.2\.3/);
 });
 

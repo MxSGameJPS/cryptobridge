@@ -86,10 +86,12 @@ export function buildArchiveEntries(typedSource, npmSource) {
     exactLine(typedSource, "fetch_archive '" + url + "' \"$" + pin.variable + '" "$' + pin.hashVariable + '"');
   }
   const version = '12.2.3';
-  exactLine(npmSource, 'npm_archive="$tool/npm-' + version + '.tgz"');
   exactLine(npmSource, "npm_integrity='" + bootstrapSha512 + "'");
-  assert.equal(npmSource.split(/\r?\n/).filter(line => /^\s*curl\s+/.test(line)).length, 1, 'Unreviewed npm bootstrap download');
-  exactLine(npmSource, "curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 60 --max-filesize 33554432 'https://registry.npmjs.org/npm/-/npm-" + version + ".tgz' -o \"$npm_archive\"");
+  exactLine(npmSource, 'python3 "$root/scripts/toolchain-candidate/build-npm.py" "$work/npm-cache" "$tool" --download');
+  exactLine(npmSource, 'node "$root/scripts/toolchain-candidate/check-intelligence.mjs" npm "$tool/inventory.json"');
+  exactLine(npmSource, 'node "$root/scripts/toolchain-candidate/check-npm-contracts.mjs" "$tool/package"');
+  exactLine(npmSource, "printf '%s  npm-12.2.3.tgz\\n' \"$npm_integrity\" > \"$evidence/npm-bootstrap.sha512\"");
+  assert.equal(npmSource.split(/\r?\n/).filter(line => /^\s*curl\s+/.test(line)).length,0,'Unreviewed npm bootstrap download');
   return [...pins.map(pin => ({package:{ecosystem:'npm',name:pin.name},version:pin.version,source:typedPath,license:null,licenseReview:true})),
     {package:{ecosystem:'npm',name:'npm'},version,source:npmPath,license:null,licenseReview:true}];
 }
@@ -146,6 +148,144 @@ export function mergeFindings(...groups) {
   return [...byIdentity.values()];
 }
 
+const historicalAdvisories = [
+  {
+    "package": {
+      "ecosystem": "npm",
+      "name": "tar"
+    },
+    "version": "7.5.22",
+    "ids": [
+      "GHSA-25mm-r35j-6hgm",
+      "GHSA-343g-5v7x-x325",
+      "GHSA-3wwj-8j6r-q339",
+      "GHSA-4pf9-5fpx-xmr6",
+      "GHSA-5qxq-cgm8-6j7r",
+      "GHSA-6wwr-g865-f46r",
+      "GHSA-72fp-85cc-g945",
+      "GHSA-7c32-79xj-j3jp",
+      "GHSA-9239-v992-p74f",
+      "GHSA-98v3-7xjr-fg83",
+      "GHSA-9hmx-4f52-v64x",
+      "GHSA-ffhw-4r4q-5cwv",
+      "GHSA-gvrf-jx37-rjv5",
+      "GHSA-hqgx-p3r3-2cfg",
+      "GHSA-jmj2-9c5q-vw73",
+      "GHSA-mhqm-9wj8-w7r4",
+      "GHSA-mpg7-vg3p-wc3m",
+      "GHSA-p96f-8xj2-g85p",
+      "GHSA-ph3c-p786-j4rp",
+      "GHSA-qv2w-fc3h-pm27",
+      "GHSA-rgjp-p5j7-w36x",
+      "GHSA-wpwg-r92p-fjjh",
+      "GHSA-xm6h-2993-3ch9"
+    ]
+  },
+  {
+    "package": {
+      "ecosystem": "npm",
+      "name": "glob"
+    },
+    "version": "13.0.6",
+    "ids": [
+      "GHSA-3g3m-2fjr-6pw4",
+      "GHSA-c6wh-w8c3-cv3g",
+      "GHSA-qxr8-q827-836c"
+    ]
+  },
+  {
+    "package": {
+      "ecosystem": "npm",
+      "name": "minimatch"
+    },
+    "version": "10.2.5",
+    "ids": [
+      "GHSA-c859-jr93-m5j4",
+      "GHSA-g3hv-75wg-m249"
+    ]
+  },
+  {
+    "package": {
+      "ecosystem": "PyPI",
+      "name": "mcp"
+    },
+    "version": "1.29.0",
+    "ids": [
+      "GHSA-5h93-6whr-6q8j",
+      "GHSA-84m7-p3x7-pcfv",
+      "GHSA-qx49-fqc8-xw99",
+      "GHSA-rwrf-2pqf-9j8j",
+      "GHSA-w4fh-qvv9-3v23"
+    ]
+  },
+  {
+    "package": {
+      "ecosystem": "PyPI",
+      "name": "wcmatch"
+    },
+    "version": "8.5.2",
+    "ids": [
+      "GHSA-53pm-wgxf-c6qf",
+      "GHSA-5fhc-4v76-7q52"
+    ]
+  }
+];
+const identity = entry => JSON.stringify([entry.package.ecosystem, entry.package.name, entry.version]);
+
+export function classifyFindings(findings, active, historical) {
+  const activeIds = new Set(active.map(identity));
+  const historicalIds = new Set(historical.map(identity));
+  const reviewed = new Map(historicalAdvisories.map(row => [identity(row), new Set(row.ids)]));
+  const blocking = [], historicalInputFindings = [];
+  for (const finding of findings) {
+    const key = identity(finding);
+    if (finding.kind === 'known-advisory' && !activeIds.has(key) && historicalIds.has(key)
+        && reviewed.get(key)?.has(finding.id)) {
+      historicalInputFindings.push({...finding, disposition:'replaced-identity-not-in-active-inventory'});
+    } else {
+      blocking.push(finding);
+    }
+  }
+  return {blocking, historicalInputFindings};
+}
+
+export function npmCandidateEntries(report, config) {
+  assert.equal(report.status, 'experimental-only');
+  assert.deepEqual(report.tree, config.expectedTree);
+  assert.equal(createHash('sha256').update(JSON.stringify(report.identities)).digest('hex'),
+    '864765de60fca8ca94aa0c6fc2561a196e826f48f42a506805fef81a371997c6', 'Unreviewed reconstructed npm inventory');
+  assert.equal(config.npm.sha512, bootstrapSha512);
+  assert.equal(config.npm.version, '12.2.3');
+  const entries = report.identities.map(({name, version, path, manifestSha256}) => ({
+    package:{ecosystem:'npm',name},version,source:'reconstructed-npm/'+path,manifestSha256,license:null,licenseReview:true
+  }));
+  assert.deepEqual(entries.filter(e=>e.package.name==='npm').map(e=>e.version),[config.npm.variantVersion]);
+  return [...entries,{package:{ecosystem:'npm',name:'npm'},version:config.npm.version,source:'upstream-npm-alias',license:null,licenseReview:true}];
+}
+export function pythonCandidateEntries(installed, baseline) {
+  const replacements = new Map([['mcp','1.30.0'],['wcmatch','13.0.1'],['semgrep','1.189.0+cryptobridge.1']]);
+  assert.equal(createHash('sha256').update(baseline).digest('hex'),'262d109e1f4a94c67eebfa53247df02fb05204816a3e199e5437477bec7952c9','Unreviewed original Python lock');
+  const expected = pythonEntries(baseline).map(e=>[e.package.name,replacements.get(e.package.name)??e.version]);
+  expected.push(['pip','26.3']);
+  const actual = installed.distributions.map(([name,version])=>[name.toLowerCase().replace(/[-_.]+/g,'-'),version]);
+  assert.deepEqual(actual.sort(),expected.sort(),'Unexpected installed Python inventory');
+  const provenance = installed.semgrepProvenance;
+  assert.equal(provenance.status,'experimental-scan-only');
+  assert.equal(provenance.upstreamName,'semgrep');
+  assert.equal(provenance.upstreamVersion,'1.189.0');
+  assert.equal(provenance.upstreamWheelSha256,'9e811f0c93b0ca03a3c7400aa9ba9626ff665ca077172070a0d0f97c45f88739');
+  assert.equal(provenance.variantVersion,replacements.get('semgrep'));
+  return [...actual.map(([name,version])=>({package:{ecosystem:'PyPI',name},version,source:'installed-semgrep',license:null,licenseReview:true})),
+    {package:{ecosystem:'PyPI',name:'semgrep'},version:'1.189.0',source:'upstream-semgrep-alias',license:null,licenseReview:true}];
+}
+export function readPythonCandidate(interpreter) {
+  const result = spawnSync(interpreter,['-I','-c',
+    'import importlib.metadata as m,json;print(json.dumps({"distributions":[[d.metadata["Name"],d.version] for d in m.distributions()],"semgrepProvenance":json.loads(m.distribution("semgrep").read_text("cryptobridge-provenance.json"))}))'],
+    {encoding:'utf8',timeout:15000,maxBuffer:1024*1024});
+  assert.equal(result.status,0);
+  return JSON.parse(result.stdout);
+}
+
 async function request(batch) {
   const response = await fetch('https://api.osv.dev/v1/querybatch',{
     method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({queries:batch}),redirect:'error',signal:AbortSignal.timeout(30000)
@@ -165,16 +305,30 @@ async function main() {
     checkManifestLock(JSON.parse(readFileSync(path.replace(/-lock\.json$/,'.json'),'utf8')),lock);
     return npmEntries(lock,path);
   });
-  if(paths.includes(pythonLock))entries.push(...pythonEntries(readFileSync(pythonLock,'utf8')));
-  entries.push(...buildArchiveEntries(readFileSync('scripts/preview-typed-consumer.sh','utf8'),readFileSync('scripts/preview-npm12.sh','utf8')));
+  assert.equal(process.argv.length,4,'Both actual toolchain inventories are required');
+  const baseline = readFileSync(pythonLock,'utf8');
+  const npmReport = JSON.parse(readFileSync(process.argv[2],'utf8'));
+  const npmConfig = JSON.parse(readFileSync('scripts/toolchain-candidate/npm-inputs.json','utf8'));
+  const pythonInstalled = readPythonCandidate(process.argv[3]);
+  const candidateEntries = [...npmCandidateEntries(npmReport,npmConfig),...pythonCandidateEntries(pythonInstalled,baseline)];
+  entries.push(...buildArchiveEntries(readFileSync('scripts/preview-typed-consumer.sh','utf8'),readFileSync('scripts/preview-npm12.sh','utf8')),...candidateEntries);
   const bundled = bundledEntries(JSON.parse(readFileSync('scripts/npm-bundle.json','utf8')));
-  entries.push(...bundled);
-  const items = queries(entries);
+  const historical = [...bundled,...pythonEntries(baseline)];
+  const items = queries([...entries,...historical]);
   assert.ok(items.length>0 && items.length<=2000);
   const osvFindings=[];
   for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);osvFindings.push(...evaluateBatch(batch,await request(batch)));}
-  const findings=mergeFindings(osvFindings,supplementalFindings(items));
-  const report={npmBundle:{archiveSha512:bootstrapSha512, manifests:bundled.length, identities:queries(bundled).length},scope:paths.includes(pythonLock)?'Nine active npm lockfiles, three reviewed build archive identities including inventory of npm bundled dependencies and pinned Semgrep Python requirements':'Nine active npm lockfiles and three reviewed build archive identities including inventory of npm bundled dependencies; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Build archive checks cover direct and inventoried bundled identities in OSV, not arbitrary shell downloads or complete npm advisory cross-check; other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
+  const allFindings=mergeFindings(osvFindings,supplementalFindings(items));
+  const {blocking:findings,historicalInputFindings}=classifyFindings(allFindings,entries,historical);
+  const report={
+    npmBundle:{archiveSha512:bootstrapSha512,manifests:bundled.length,identities:queries(bundled).length},
+    scope:'Nine npm locks, typed archives, reconstructed npm and installed Semgrep identities; original inputs also queried',
+    activeToolchain:{npmTree:npmReport.tree,identities:queries(candidateEntries)},
+    queried:items.length,activeQueryCount:queries(entries).length,findings,historicalInputFindings,
+    licenseReview:[...entries,...historical].filter(e=>e.licenseReview),
+    limitations:['Known intelligence only, not malware-free assurance; original source records retained; new historical advisories and all malicious-package reports block','License metadata is not distribution review','Bounded manifest discovery; arbitrary shell downloads, hosted runner tools and complete native binary inventory are outside this check'],
+    outcome:findings.length?'blocked':'clear'
+  };
   console.log(JSON.stringify(report,null,2));
   process.exitCode=findings.length?1:0;
 }
