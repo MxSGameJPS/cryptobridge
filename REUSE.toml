@@ -499,3 +499,44 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  ".github/semgrep-requirements.txt",
+  "reference/agents/modern-sdk-package-lock.json",
+  "reference/agents/sdk-package-lock.json",
+  "reference/browser/package-lock.json",
+  "reference/browser-candidate/package-lock.json",
+  "reference/fuzz/package-lock.json",
+  "reference/pq/package-lock.json",
+  "reference/schema/package-lock.json",
+  "website/package-lock.json"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "reference/browser/webkit-parameters-3.json",
+  "reference/browser/webkit-research-1.json",
+  "reference/browser/webkit-research-2.json",
+  "reference/browser/webkitgtk-ci-1394.json",
+  "reference/browser/webkitgtk-research-2.json",
+  "website/evidence/hosted-validation-2026-12-14.json",
+  "website/evidence/hosted-validation-2026-12-15.json",
+  "website/evidence/official-review-2026-12-15.json",
+  "website/evidence/public-launch-2026-12-15.json"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "test/claude-phase1-p0.test.js",
+  "test/codex-priority-remediation.test.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

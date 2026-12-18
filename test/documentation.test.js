@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { buildRuntimePackage } from '../scripts/runtime-package.js';
@@ -551,7 +552,7 @@ test('recognition diagnostics preserve PR capacity and private release boundarie
 });
 
 
-test('incremental REUSE annotations do not cover evidence or third-party directories', async () => {
+test('incremental REUSE annotations only cover individually reviewed evidence and first-party paths', async () => {
   const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
   const guide = source.get('contributing.html');
   assert.match(guide, /Incremental REUSE classification/);
@@ -588,13 +589,33 @@ test('incremental REUSE annotations do not cover evidence or third-party directo
     'reference/pq/package.json',
     'reference/schema/package.json',
     'reference/browser/fixed-width-ed25519.json',
-    'reference/validation-inputs.json'
+    'reference/validation-inputs.json',
+    'reference/agents/modern-sdk-package-lock.json',
+    'reference/agents/sdk-package-lock.json',
+    'reference/browser/package-lock.json',
+    'reference/browser-candidate/package-lock.json',
+    'reference/fuzz/package-lock.json',
+    'reference/pq/package-lock.json',
+    'reference/schema/package-lock.json',
+    'reference/browser/webkit-parameters-3.json',
+    'reference/browser/webkit-research-1.json',
+    'reference/browser/webkit-research-2.json',
+    'reference/browser/webkitgtk-ci-1394.json',
+    'reference/browser/webkitgtk-research-2.json'
   ]);
   for (const path of reviewedReferencePaths) assert.ok(paths.includes(path), 'Missing reviewed reference annotation: ' + path);
+  const reviewedPortalRecords = new Set([
+    'website/evidence/hosted-validation-2026-12-14.json',
+    'website/evidence/hosted-validation-2026-12-15.json',
+    'website/evidence/official-review-2026-12-15.json',
+    'website/evidence/public-launch-2026-12-15.json'
+  ]);
+  for (const path of reviewedPortalRecords) assert.ok(paths.includes(path), 'Missing reviewed portal record: ' + path);
   const reviewedTypeFixtures = new Set(['test/fixtures/runtime-types.mts.txt', 'test/fixtures/webcrypto-types.mts.txt']);
   for (const path of reviewedTypeFixtures) assert.ok(paths.includes(path));
   for (const path of paths) {
-    assert.doesNotMatch(path, /[*?]|^reviews\/|^website\/evidence\//);
+    assert.doesNotMatch(path, /[*?]|^reviews\//);
+    if (path.startsWith('website/evidence/')) assert.ok(reviewedPortalRecords.has(path), 'Unreviewed portal record: ' + path);
     if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
     if (/^(?:test|tests)\/fixtures\//.test(path)) assert.ok(reviewedTypeFixtures.has(path), 'Unreviewed test fixture: ' + path);
     else if (/^(?:test|tests)\//.test(path)) assert.match(path, /\.test\.js$/);
@@ -733,4 +754,47 @@ test('replay and artwork annotations keep archived inputs and external vectors s
   assert.ok(source.get('contributing.html').includes('id="replay-artwork-provenance"'));
   const card = await stat(resolve(root, 'website/public/share-card.png'));
   assert.ok((await read('website/README.md')).includes('(' + card.size.toLocaleString('en-US') + ' bytes)'));
+});
+
+
+test('structured metadata and regression annotations are bound to individually reviewed bytes', async () => {
+  const read = path => readFile(resolve(root, path), 'utf8');
+  const reuse = await read('REUSE.toml');
+  const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  const record = await read('instrucao/reuse-provenance.md');
+  const section = record.split('## Individually reviewed dependency metadata, structured records and synthetic regressions — 2026-12-18')[1];
+  assert.ok(section);
+  const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
+  const expected = [
+    '.github/semgrep-requirements.txt',
+    'reference/agents/modern-sdk-package-lock.json',
+    'reference/agents/sdk-package-lock.json',
+    'reference/browser/package-lock.json',
+    'reference/browser-candidate/package-lock.json',
+    'reference/fuzz/package-lock.json',
+    'reference/pq/package-lock.json',
+    'reference/schema/package-lock.json',
+    'website/package-lock.json',
+    'reference/browser/webkit-parameters-3.json',
+    'reference/browser/webkit-research-1.json',
+    'reference/browser/webkit-research-2.json',
+    'reference/browser/webkitgtk-ci-1394.json',
+    'reference/browser/webkitgtk-research-2.json',
+    'website/evidence/hosted-validation-2026-12-14.json',
+    'website/evidence/hosted-validation-2026-12-15.json',
+    'website/evidence/official-review-2026-12-15.json',
+    'website/evidence/public-launch-2026-12-15.json',
+    'test/claude-phase1-p0.test.js',
+    'test/codex-priority-remediation.test.js'
+  ];
+  assert.deepEqual([...reviewed.keys()].sort(), expected.slice().sort());
+  for (const path of expected) {
+    assert.ok(annotated.has(path), path);
+    const bytes = await readFile(resolve(root, path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
+  }
+  for (const path of ['tests/vectors.test.js', 'scripts/revalidate-claude.js', 'scripts/revalidate-codex.js']) {
+    assert.ok(!annotated.has(path), 'Mixed-origin material remains pending: ' + path);
+  }
+  assert.ok(source.get('contributing.html').includes('id="structured-metadata-provenance"'));
 });
