@@ -66,6 +66,31 @@ export function pythonEntries(input) {
   assert.equal(new Set(out.map(e=>e.package.name)).size,out.length);
   return out;
 }
+export function buildArchiveEntries(typedSource, npmSource) {
+  const exactLine = (source, expected) => {
+    assert.equal(source.split(/\r?\n/).filter(line => line.trim() === expected).length, 1, 'Unreviewed build archive pin or invocation');
+  };
+  const typedPath = 'scripts/preview-typed-consumer.sh';
+  const npmPath = 'scripts/preview-npm12.sh';
+  const pins = [
+    {name:'@types/node',version:'22.15.3',archive:'node-types-22.15.3.tgz',variable:'node_types',hashVariable:'node_integrity',integrity:'sha512-lX7HFZeHf4QG/J7tBZqrCAXwz9J5RD56Y6MpP0eJkka8p+K0RY/yBTW7CYFJ4VGCclxqOLKmiGP5juQc6MKgcw=='},
+    {name:'undici-types',version:'6.21.0',archive:'undici-types-6.21.0.tgz',variable:'undici_types',hashVariable:'undici_integrity',integrity:'sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=='}
+  ];
+  assert.equal(typedSource.split(/\r?\n/).filter(line => /^\s*fetch_archive\s+/.test(line)).length, pins.length, 'Unreviewed typed consumer archive download');
+  for (const pin of pins) {
+    const url = 'https://registry.npmjs.org/' + pin.name + '/-/' + pin.name.split('/').at(-1) + '-' + pin.version + '.tgz';
+    exactLine(typedSource, pin.variable + '="$downloads/' + pin.archive + '"');
+    exactLine(typedSource, pin.hashVariable + "='" + pin.integrity + "'");
+    exactLine(typedSource, "fetch_archive '" + url + "' \"$" + pin.variable + '" "$' + pin.hashVariable + '"');
+  }
+  const version = '12.2.3';
+  exactLine(npmSource, 'npm_archive="$tool/npm-' + version + '.tgz"');
+  exactLine(npmSource, "npm_integrity='a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5'");
+  assert.equal(npmSource.split(/\r?\n/).filter(line => /^\s*curl\s+/.test(line)).length, 1, 'Unreviewed npm bootstrap download');
+  exactLine(npmSource, "curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 60 --max-filesize 33554432 'https://registry.npmjs.org/npm/-/npm-" + version + ".tgz' -o \"$npm_archive\"");
+  return [...pins.map(pin => ({package:{ecosystem:'npm',name:pin.name},version:pin.version,source:typedPath,license:null,licenseReview:true})),
+    {package:{ecosystem:'npm',name:'npm'},version,source:npmPath,license:null,licenseReview:true}];
+}
 export function queries(entries) {
   const map = new Map();
   for (const {package:p,version} of entries) map.set(JSON.stringify([p.ecosystem,p.name,version]),{package:p,version});
@@ -130,12 +155,13 @@ async function main() {
     return npmEntries(lock,path);
   });
   if(paths.includes(pythonLock))entries.push(...pythonEntries(readFileSync(pythonLock,'utf8')));
+  entries.push(...buildArchiveEntries(readFileSync('scripts/preview-typed-consumer.sh','utf8'),readFileSync('scripts/preview-npm12.sh','utf8')));
   const items = queries(entries);
   assert.ok(items.length>0 && items.length<=2000);
   const osvFindings=[];
   for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);osvFindings.push(...evaluateBatch(batch,await request(batch)));}
   const findings=mergeFindings(osvFindings,supplementalFindings(items));
-  const report={scope:paths.includes(pythonLock)?'Nine active npm lockfiles and pinned Semgrep Python requirements':'Nine active npm lockfiles; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
+  const report={scope:paths.includes(pythonLock)?'Nine active npm lockfiles, three reviewed build archive identities and pinned Semgrep Python requirements':'Nine active npm lockfiles and three reviewed build archive identities; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Build archive checks cover three direct identities in OSV, not npm bundled dependencies, arbitrary shell downloads or complete npm advisory cross-check; other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
   console.log(JSON.stringify(report,null,2));
   process.exitCode=findings.length?1:0;
 }

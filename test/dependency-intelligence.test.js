@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {lockfiles} from '../scripts/check-dependency-audit.js';
-import {npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock} from '../scripts/check-dependency-intelligence.js';
+import {npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock,buildArchiveEntries} from '../scripts/check-dependency-intelligence.js';
 const fixture={lockfileVersion:3,packages:{'':{},'node_modules/example':{version:'1.2.3',resolved:'https://registry.npmjs.org/example/-/example-1.2.3.tgz',integrity:'sha512-'+Buffer.alloc(64).toString('base64'),license:'MIT'}}};
 test('exact npm identities and license review',()=>{
   const values=npmEntries(fixture,'fixture');assert.equal(values[0].package.name,'example');assert.equal(values[0].licenseReview,false);
@@ -74,4 +74,24 @@ test('isolated fuzz dependencies enter both manifest coverage and advisory queri
     {package:{ecosystem:'npm',name:'fast-check'},version:'4.11.0'},
     {package:{ecosystem:'npm',name:'pure-rand'},version:'8.4.2'}
   ]);
+});
+
+test('reviewed build archive identities enter OSV scope and pin drift fails closed', () => {
+  const typed = readFileSync(new URL('../scripts/preview-typed-consumer.sh', import.meta.url), 'utf8');
+  const bootstrap = readFileSync(new URL('../scripts/preview-npm12.sh', import.meta.url), 'utf8');
+  const entries = buildArchiveEntries(typed, bootstrap);
+  assert.deepEqual(queries(entries), [
+    {package:{ecosystem:'npm',name:'@types/node'},version:'22.15.3'},
+    {package:{ecosystem:'npm',name:'undici-types'},version:'6.21.0'},
+    {package:{ecosystem:'npm',name:'npm'},version:'12.2.3'}
+  ]);
+  assert.ok(entries.every(entry => entry.licenseReview === true));
+  for (const [a,b] of [
+    [typed.replace('22.15.3.tgz','22.15.4.tgz'),bootstrap],
+    [typed.replace('sha512-lX7','sha512-AAA'),bootstrap],
+    [typed + "\nfetch_archive 'unexpected' x y\n",bootstrap],
+    [typed,bootstrap.replace('npm-12.2.3.tgz','npm-12.2.4.tgz')],
+    [typed,bootstrap.replace('a2f98d45','deadbeef')],
+    [typed,bootstrap + "\ncurl https://example.invalid/file\n"]
+  ]) assert.throws(() => buildArchiveEntries(a,b), /Unreviewed/);
 });

@@ -23,3 +23,9 @@ Opengrep 2.2.0 (released 2026-12-16, tag commit 9978e7fc9109cad51f34b7ee1aa6e856
 ## Reconciliation with consolidated main — 2026-12-17
 
 PR #26 integrated into main `41f5aa098bb1d0900cb4e252057d58cce1d5a2d2`; its tested synthetic merge tree matched the actual integrated tree. The candidate preserves the six newly integrated CI, CodeQL, property-test, archive-verification and regression-test paths, the four identical fuzz/schema manifest and lock blobs, and all three release integrity documentation sections. No advisory, package identity, policy gate, permissions or production scanner has been removed or weakened. The SCA gate must be rerun and its known seven Python tooling findings remain unresolved until verified remediation. Level 3 activation remains deferred; no publication or protection change is authorized. AI-assisted reconciliation.
+
+## Build archive scope checkpoint — 2026-12-17
+
+The proposed SCA check now inventories three direct build archive identities in its OSV queries: npm 12.2.3, @types/node 22.15.3 and undici-types 6.21.0. The verifier checks the reviewed archive paths, exact hash pins and download invocations; unexpected changes stop the evaluation. This bounded check is not a shell analyzer, does not enumerate npm's bundled dependencies and does not extend the nine-lockfile npm audit to these archives. License review and complete bundled dependency inventory remain pending. No advisory or existing gate is removed. Results require fresh CI.
+
+Upstream latest release v1.190.0 (2026-12-17) still declares mcp 1.29.0 and wcmatch ~=8.3. The upstream MCP update PR #12057 remains open. The seven findings from SCA #38 remain unresolved; no incompatible override or scanner substitution. The branch must still reconcile with portal main f6c846dfdd1b18137ab39ec29acefd4c24bb4f43. AI-assisted changes.
