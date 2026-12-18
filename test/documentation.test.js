@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const doc = resolve(root, 'doc');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const reviewedArchive = JSON.parse(await readFile(resolve(root, 'instrucao/reuse-authorized-review-material.json'), 'utf8'));
+const reviewedArchivePaths = new Set(reviewedArchive.entries.map(entry => entry.path));
 const pages = (await readdir(doc)).filter(name => name.endsWith('.html')).sort();
 const source = new Map(await Promise.all(pages.map(async name => [name, await readFile(resolve(doc, name), 'utf8')])));
 
@@ -615,7 +617,7 @@ test('incremental REUSE annotations only cover individually reviewed evidence an
   for (const path of reviewedTypeFixtures) assert.ok(paths.includes(path));
   for (const path of paths) {
     assert.doesNotMatch(path, /[*?]/);
-    if (path.startsWith('reviews/')) assert.equal(path, 'reviews/npm-publication-0.1.0.json', 'Unreviewed archive annotation: ' + path);
+    if (path.startsWith('reviews/')) assert.ok(path === 'reviews/npm-publication-0.1.0.json' || reviewedArchivePaths.has(path), 'Unreviewed archive annotation: ' + path);
     if (path.startsWith('website/evidence/')) assert.ok(reviewedPortalRecords.has(path), 'Unreviewed portal record: ' + path);
     if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
     if (/^(?:test|tests)\/fixtures\//.test(path)) assert.ok(reviewedTypeFixtures.has(path), 'Unreviewed test fixture: ' + path);
@@ -829,7 +831,7 @@ test('mixed-source reviews distinguish project artifacts from unresolved origina
   const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
   const expected = ['reviews/npm-publication-0.1.0.json', 'scripts/revalidate-codex.js'];
   assert.deepEqual([...reviewed.keys()].sort(), expected);
-  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')), [expected[0]]);
+  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')).sort(), [expected[0], ...reviewedArchivePaths].sort());
   for (const path of expected) {
     assert.ok(annotated.has(path), path);
     const bytes = await readFile(resolve(root, path));
@@ -839,4 +841,25 @@ test('mixed-source reviews distinguish project artifacts from unresolved origina
   assert.match(section, /RFC 8032 section 7\.1/);
   assert.match(section, /TLP 5\.0/);
   assert.ok(source.get('contributing.html').includes('id="mixed-replay-provenance"'));
+});
+
+
+test('authorized historical review annotations are explicit and bound to reviewed bytes', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  assert.equal(reviewedArchive.entries.length, 299);
+  assert.equal(reviewedArchivePaths.size, 299);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 5);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
+  for (const entry of reviewedArchive.entries) {
+    assert.ok(annotated.has(entry.path), entry.path);
+    assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345])?)?\.md$|^reviews\/claude-opus-fase1-r[345]-evidence\/fixtures\//);
+    assert.match(entry.importRevision, /^[a-f0-9]{40}$/);
+    const bytes = await readFile(resolve(root, entry.path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, 'Provenance review required: ' + entry.path);
+    assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), entry.gitBlob);
+    if (entry.kind === 'synthetic-fixture') assert.ok(!bytes.toString('utf8').startsWith('"use strict";'));
+  }
+  assert.ok(annotated.has('instrucao/reuse-authorized-review-material.json'));
+  assert.ok(source.get('contributing.html').includes('id="authorized-review-material"'));
 });

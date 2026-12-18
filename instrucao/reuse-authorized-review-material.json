@@ -1,0 +1,2405 @@
+{
+  "schemaVersion": 1,
+  "authorizationDate": "2026-12-18",
+  "authorization": {
+    "maintainer": "Saulo Pavanello",
+    "decision": "Confirmed and authorized Apache-2.0 classification limited to material over which he holds rights; external material and uncertain provenance excluded.",
+    "source": "explicit project conversation, not a signed legal opinion"
+  },
+  "basis": "Prior report-to-delivery text correspondence, exact archived bytes, inspection of distinct synthetic fixture contents and group context. Fixtures are short synthetic API calls or minimal manifests, not bundled dependency code or standards vectors. Repeated bytes are reviewed in each named delivery group. The original reports contain project assessment observations, project snippets and source references; external references and third-party rights are not relicensed.",
+  "excluded": "Compiler-emitted fixtures (9), revalidation fixtures (106), other archive logs, probes, original ZIP/PDF, mixed-source artifacts, third-party code and unresolved origins. No independent legal clearance.",
+  "entries": [
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/aes128/a.mjs",
+      "sha256": "9e938ce422524d13f183b0ce5be9627448173951a59d3d6f7d26e69a04ed61d3",
+      "gitBlob": "cd95bb51b9f705289fa6044e7c77cd1bed230ab8",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/aes128/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/aes256/a.mjs",
+      "sha256": "d7129658400455b21b9e81aef8c273d65a2554e2b3967ad4e23bde06a9b9f5e4",
+      "gitBlob": "e6aebaeae9b011f5516110a8fa686af014848694",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/aes256/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/k256/a.mjs",
+      "sha256": "575e6ae5582437ead16dc931cac771ca851e5468dd06d5695cc2234debf4c5ed",
+      "gitBlob": "7c69c0c393c7f4a9f41edee9de2ee39973a7d1e2",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/k256/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/mldsa44/a.mjs",
+      "sha256": "314fac8ff69d2de72fd7a1e2e6cd87edd3ca7a7003bb0aec2a212b570d8365bd",
+      "gitBlob": "7fb01fb1e1193aa0c115d4ad3fdbb7c214aee6c4",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/mldsa44/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/mldsa87/a.mjs",
+      "sha256": "2258a5fbc0c502a73a5be486db1809e2803b06ab06f9b397ba25afb954334abe",
+      "gitBlob": "c5368f1f1d7d93d88631f31b3f1de976a7f0a4c2",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/mldsa87/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/oaep/a.mjs",
+      "sha256": "3d68b1b7a075d37ee56e33b8acbe5bc7c44da35de5cf9e03f5e89f7c950a69ae",
+      "gitBlob": "61782bf3ebefa6340fbb42a0052f10fd6fa31922",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/oaep/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/p256/a.mjs",
+      "sha256": "c59bcfd663a000376616a34668139c99b66853ca534af9b36bf7f53121fcfc41",
+      "gitBlob": "ca4a6123d8fa6259a071002f3cf0aa3447dde3e7",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/p256/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/pkcs1/a.mjs",
+      "sha256": "1fe43682b7434536e26841f287890f7f221919808f0bfe37b99725e98c3b41cf",
+      "gitBlob": "a80566c97c89e5e6c6f60aa17549a86c85a02e53",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/pkcs1/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/rsa1024/a.mjs",
+      "sha256": "1f771d1dd11aca0e4328319f2083fb9f19ee4deeff28f8013cc16706d1b3e8e3",
+      "gitBlob": "7d59bda4c9ca27f7b60a062ae1161cc5075a6f8b",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/rsa1024/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/rsa4096/a.mjs",
+      "sha256": "103f18d87dd854b4845d21eb71fac878459cd81be9bf372b8f0350cff022e6c4",
+      "gitBlob": "b9529df045889db507ca06a0327e15132ecc6038",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/rsa4096/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/sha1hash/a.mjs",
+      "sha256": "26a6497d807e18473c97b63a53ee1945878d52922e0340a8ec016bf861a62859",
+      "gitBlob": "15c9a842341480a84796295e3a605176ee541380",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/sha1hash/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/sha1sig/a.mjs",
+      "sha256": "013c00e709da4410ddb733637a48b9611e5b470bf95cc00ed3f98d4a2ae399be",
+      "gitBlob": "9556eb9a4abcfc3513084786456f0ae927afba7b",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/sha1sig/package.json",
+      "sha256": "44bc9407888f8ad1e93551be1954799f82eed48d35e22c5c28787939a2bbdb6e",
+      "gitBlob": "22f50772a2daf49744b9aad6aa851f6b4cff79c6",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e1/a.mjs",
+      "sha256": "64def4fe8a07bb555112203170ffea0d3d518961c51a8d43c71216ce9e0effcd",
+      "gitBlob": "7f588554a0a1a8c7bf6044fc28915e200f1467a0",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e1/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e10/a.mjs",
+      "sha256": "db29bf574af44513ceb13c4e7fffe37982992e26a1fa9ef29f494e792053d513",
+      "gitBlob": "dae8a020c995a223a292cafbaa45fc8d6f94ebea",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e10/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e11/a.mjs",
+      "sha256": "9470b0f71d92ce5a1af6a12a80abf2c6f9dc632a54a4b3af022d8e486a64436d",
+      "gitBlob": "01ae6a59cc5f1281afe85162c7ad9fbb69ab9b8b",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e11/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e2/a.mjs",
+      "sha256": "e1164cd8fd1fe001b5c0a92f3ff78389ace8a0997d2a3319568733841f1f1650",
+      "gitBlob": "643abb85a6c16af721f87c7abb84b68af25bb025",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e2/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e3/a.mjs",
+      "sha256": "cf4b7e35cbf3f6c06318640bba18ec0ec472af694d33a5586fe1cce5c84e2312",
+      "gitBlob": "89926353a0f3b5005e45856eec86843756ab60bf",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e3/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e4/a.mjs",
+      "sha256": "c430fb1ed3e62ee094bde7aacbc17942727be1b3dc3df44f3c730200e6643428",
+      "gitBlob": "30156b292b43e4c30d4deab8657ee6345741827c",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e4/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e5/a.mjs",
+      "sha256": "5508c823b0dce648acde093ef66342f4d6bf8b5608a2119af0ae86b8b640d0c3",
+      "gitBlob": "b951a32ea5dc2e7f3ac379d2eb3555b6afcbf153",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e5/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e6/a.mjs",
+      "sha256": "b8e2f205cd595df658df4091028a2114e0df9449d953299a1e2ec3a1cc2eb176",
+      "gitBlob": "f62822d72bcfa443db40727e441cfe08319d4f35",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e6/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e7/a.mjs",
+      "sha256": "08fea3a19ca0e57d10b12361d681c0f5a07438a2213f794e992a32fc8460fd9b",
+      "gitBlob": "d725f9498f2a44dcafad52e832926d70e2e46220",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e7/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e8/a.mjs",
+      "sha256": "4a20a6f3f399244435083964aa767ec953c81bba4354bed854fc93b85ca4af4b",
+      "gitBlob": "93a0cdeee5cbe95d032a80b62e9836acd1086a86",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e8/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e9/a.mjs",
+      "sha256": "1fc1c601fa6f5f1bae03f5668cbd25fefaebe4cdf434894f7cef51c2252c1502",
+      "gitBlob": "317ecbf869c1251f553f16930a9a07c4b5a3a145",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/esc/e9/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/mig/a.mjs",
+      "sha256": "f7fe1c02dba349e5e33592ca37d54f823947d962294c2640f8c05cbaf6c5dae2",
+      "gitBlob": "944225ddcb6047b71b51e26842be2495f071b483",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/mig/package.json",
+      "sha256": "da69cb4cee1e4bb04d6780ecb16cb91fc4ba2b03fab4b2da2800324e01de91fe",
+      "gitBlob": "3c42e18691076c43379a229c80e9fd4fd9666265",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wc/a.mjs",
+      "sha256": "b05b22d6fc742cac1c00198cabaa61e9bb8e293722ba0600a3302661180fa0cf",
+      "gitBlob": "0da3b02527b4d4dc4f34988fd7a9f45828e93396",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wc2/a.mjs",
+      "sha256": "7b7e34b1aa604500d0f89a8ef90869fb1212a89689247ccf4dcce348004bcbf3",
+      "gitBlob": "f6ee5d9f06c8de05ae232649c83a5616de922c2c",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wc2/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wc4/a.mjs",
+      "sha256": "2215bedc922f047067612c16dd1632a76d11d55cd5ec5e4a313e1e3a4b712f33",
+      "gitBlob": "71251c0add4e39552bf595c0125c0c614301c858",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wc4/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wcr-oc/a.mjs",
+      "sha256": "6588d3a0c61dbad70436726f00cc691d496055c8746ef20d421c947f672a20b8",
+      "gitBlob": "3f7f0fa847dcdf7ad375c4dbf6f21a324f5b409b",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wcr-oc/package.json",
+      "sha256": "8dd50b664de8e595e9e672d00445c42add4448b7f6cdb35ca3171aba3cd2fda5",
+      "gitBlob": "ab3d9c5e64adf2fa3df197150382b89cdd4b4c37",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wcr-param/a.mjs",
+      "sha256": "4bd9dbb0d77495a0b12a593f041a6910f966ef4ae188a66e5ab7ce741112af01",
+      "gitBlob": "e9ac7a988d4bf0ab81ad202931dd973829ad6262",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/wcr-param/package.json",
+      "sha256": "8dd50b664de8e595e9e672d00445c42add4448b7f6cdb35ca3171aba3cd2fda5",
+      "gitBlob": "ab3d9c5e64adf2fa3df197150382b89cdd4b4c37",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r3.md",
+      "sha256": "06448f7eae2efe75bf50e50aa8d6cd7fe58268df13913d89b224959f2bb19b88",
+      "gitBlob": "658367b206f797ec42faf36c3fa7be771e8992ac",
+      "report": "claude-opus-fase1-r3.md",
+      "importRevision": "5a625ccd1341a11fe2834c8159f975869f606c62",
+      "kind": "original-report"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a01/a.mjs",
+      "sha256": "256306f65170372a08631388e7630505e721bab36f4a98dfe3686d78c493c18f",
+      "gitBlob": "f0f9a888a836ca6036cbe5f1b86bde544bc20c7c",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a01/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a02/a.mjs",
+      "sha256": "d8f272d5d462c325aaa9960ef5ea002f7cd21dce76aeb6587bdb13ed143ed56f",
+      "gitBlob": "6fb6d513d3db951a5d06067e5b34abed2c31a363",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a02/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a03/a.mjs",
+      "sha256": "d93be1b54a6ef137bfb2990ad198ec8447db511e163930089bb2228a7d2e1982",
+      "gitBlob": "9be8a19afdf8d95e94f630feaf985c1e7812266e",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a03/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a04/a.mjs",
+      "sha256": "d269854da07ac12b5080245e0a75890b4bbb09e17f26b35b9f729fe24b1fe175",
+      "gitBlob": "f12cadf479031360e9711e05b9205410ed1f1483",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a04/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a05/a.mjs",
+      "sha256": "c71abddd7507f22622bfcf0d01871afe0ea42c3e81f17946aff521e8a5cdae1b",
+      "gitBlob": "cdd5c61d37e87652d912091ecae87b7e5c6d69fb",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a05/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a06/a.mjs",
+      "sha256": "92c45b3b6ef566792107d94c8231966edefb1a693f284b26c17cbb8143c7ea26",
+      "gitBlob": "6b993250ab5b3f8d5b4349bfa3333a33df471143",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a06/lib.mjs",
+      "sha256": "fca9b1c8fb80566d5f99b73ca03498ff0519c374605ea8fc074a940adc9dc19a",
+      "gitBlob": "8f3e1ee7fb8e5d8025aed3294a2d8bfcf77d46ad",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a06/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a07/a.mjs",
+      "sha256": "19563551dcc2e6f356306a7272508008fb0df204e9110f3096dd25291a3ab9ba",
+      "gitBlob": "79aafb176b418d27fecc93c6a163ed3b1b75b562",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a07/lib.mjs",
+      "sha256": "613a99a9d9975e22f732d6e69b992826bae01b710f82bc6b10b9d823fadc1c49",
+      "gitBlob": "2a2eda6cf64f4c682f77567e3e483ca9e5d5fdac",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a07/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a08/a.mjs",
+      "sha256": "3d32a5bcf9c6c6ec7c1b4571cccb0d59878df00bb43ef41673dfadf2b5b35fb7",
+      "gitBlob": "c043d8eb58e4c2ba3c67b423d82d76d8c173c85f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a08/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a09/a.mjs",
+      "sha256": "c637b7f5ad1cf56baebd9c00fdacb32e403def2863c8f9bdf8fe822b95598f73",
+      "gitBlob": "0b31a370ada7ebe4c2754914520b892dd98dc8cb",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a09/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a10/a.mjs",
+      "sha256": "7c74f9004b911060cad45d7ebe0a9a53398f7f3ec9661e7257597fc5626167fd",
+      "gitBlob": "80b949db5b631912eaf0bd8e39c1a7437f8a7327",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a10/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a11/a.mjs",
+      "sha256": "d3d4a475dab27afb9fc5aff18a444e7062993d9385ad9d16ac3b3accc31fd2e0",
+      "gitBlob": "6205d48aed70cba6adc30c816409195b5257df79",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a11/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a12/a.mjs",
+      "sha256": "901556fd9383f37138840cc22b9a82a470ada0d69c721054cb6c2ae233b49847",
+      "gitBlob": "6502bfa46805fef970ef7fd1114a927c93195659",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a12/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a13/a.mjs",
+      "sha256": "1d4e9a8c1fa1efe11ae77168cee5b8a7b567a5aec0cb02171717bb2639f9a0bf",
+      "gitBlob": "04cb2acbebf8e2bb366f6443539cbc29c5427b5c",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a13/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a14/a.mjs",
+      "sha256": "be1b4d8d5f16c4dcf671ae62df310ccaab23a2d5812925b85d5876b1016212fa",
+      "gitBlob": "248078b3fc5c521b2ebcbe38729b442f281d67b8",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a14/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a15/a.mjs",
+      "sha256": "2802609d7e7d19fdbfed3c8108a6731dfdfff491bb5446f4e54e2345a3c91651",
+      "gitBlob": "7810d45807a9d875b6795eaca6bd91ad4777d7b5",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a15/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a16/a.mjs",
+      "sha256": "60ce7b0c31a9628f8db7b7934959009d7f80f190b649d04b96163ea17c4f9d3b",
+      "gitBlob": "5f5363d7f2605b6aab65aefd6c3194f0fc44e41a",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a16/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a17/a.mjs",
+      "sha256": "793d479d4e86a2885b3fe09286890e092fab0f00b4f547eb2739b2eda6e19aca",
+      "gitBlob": "8002aebc6dd549e30b471549e2809c63afd30a82",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/a17/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b01/a.mjs",
+      "sha256": "ac0dfa28eac455ddcb75a00f368232d7cca521f8530340c84937ca603b00c996",
+      "gitBlob": "a466f0b3fc6f330854eea43e000e47005c657101",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b01/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b02/a.mjs",
+      "sha256": "6eea5ae219179583058ff6f30113507b16522427714e7dc13f1e6d44376d039f",
+      "gitBlob": "b3bcf6811ed7378a4251eabf4e5417409d3f73b7",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b02/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b03/a.mjs",
+      "sha256": "3d7f170d78bf0b81356fc4a08cdf0ec7ec747c7ed6af611ec1899794eee28473",
+      "gitBlob": "9bb7d98d8349aabeabb15e060bcf62566a52119b",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b03/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b04/a.mjs",
+      "sha256": "889cfc4dc72450579648962288b12dbe05236b629eb4f5ec6f178cd2a3596afe",
+      "gitBlob": "df2f5ac20cbfefe1d1dd49ed7058a93d7320f699",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b04/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b05/a.mjs",
+      "sha256": "084c4786a275a15305b1b5c4f26752b457c57d5d8ea18330cdbe110c98960188",
+      "gitBlob": "9f0ea7faba3b34a66525f0857f0570b2cdad8901",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b05/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b06/a.cjs",
+      "sha256": "6b13fe6393c104b673de3d9530412b5da05f974671545d526a154293329da5d5",
+      "gitBlob": "6e6f6151ca9986d5bf913945c0ce6d261e2f3f21",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/adv/b06/package.json",
+      "sha256": "d2b63e38a0a7b0872a4327fb3341a246dfbd4219bdf8edc85802389aba753274",
+      "gitBlob": "69797deae6c157ca6db1369eba7e18c226b9b27a",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f01/a.mjs",
+      "sha256": "270e9d7f9bd687feab2fba02322939014e478e30b95a95645c98c0580f0f0e1e",
+      "gitBlob": "4dde57de80451ebf255b43a26f2e91fa61999c8e",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f01/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f02/a.mjs",
+      "sha256": "46bf48eda1bf89e0ffa19583384d53705154c4a8bb99d7ae767403f7bebdb117",
+      "gitBlob": "69a80e299b99b51fda72b2d44a16d9a86b5f9f00",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f02/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f03/a.mjs",
+      "sha256": "9aaeed55397519913082e49dd37642984dc89723bd0c368e3ed6e5d3a146c7a2",
+      "gitBlob": "d93932924b4e2400360fb648cf1e28e44f508ce2",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f03/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f04/a.mjs",
+      "sha256": "682d3a6e8f29041bbf4eb16b56e4452fa515d39e16e8c9936dcf05d74e1772c5",
+      "gitBlob": "2278396e10fcfbcfc29e757e5784b5711d857e11",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f04/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f05/a.mjs",
+      "sha256": "ed999fd269cd91d922fd2efd573355b328e4bb1c4cbae834df56293415a1e697",
+      "gitBlob": "63ebf9df05aa37b552bae61c865e37ddc2f0427a",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f05/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f06/a.mjs",
+      "sha256": "f3404a19e60bbfd00c2c7843d939b3236c5d91bfb25d38ee255c103564309c74",
+      "gitBlob": "1de2a276034c0da17b956aed4d7aa8a72a35e65d",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f06/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f07/a.mjs",
+      "sha256": "d965de47fb1390fb81342b82987512188ff0b23722fb183e96bfa9ab358ff056",
+      "gitBlob": "fb63f00e5f71dd1121ee3093ec989485b9a992c7",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/fp/f07/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/bad1.json",
+      "sha256": "995b152dbfdfb4416e796972cbdb654ba256ec2a3490c4abf8aa607e70d2b973",
+      "gitBlob": "61dc44ec0dbdbfde20d0591e61ed5685e379d0ca",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/bad2.json",
+      "sha256": "4617bd2dfaf702bd99ff916be678c9f935507376f63628a2028db6b89071e005",
+      "gitBlob": "82f8c53023fccc41748b3388067631bfa09cafbd",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/bad3.json",
+      "sha256": "32ce610ffeb3883d48d13f467c26cfcc0b49c92e223fc46ec0c772e1923c2e28",
+      "gitBlob": "716205bbfb4811ac2bbe2ef08db816d9a5db8f2d",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/md5-param.json",
+      "sha256": "4ad25868e062f1b633e5f0737182a3c56d0e4c424769b21c6843df5771fda27c",
+      "gitBlob": "21fb2a06a57a9d5f577101d1cbd4fcd685f3be4e",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p01/a.mjs",
+      "sha256": "ebb725b01aa5b014d9340d068d4cf54b002aeca67bcd5c4a17953112fd2721cf",
+      "gitBlob": "9c4276193762c430f00ae9f12e487251da4a8398",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p01/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p02/a.mjs",
+      "sha256": "52d80d07acfe15cec039a1fefd33fec8e65e9916657952ec6b6281485d765d62",
+      "gitBlob": "2bb06402db992038f403f9ae736cdb0a2fab5178",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p02/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p03/a.mjs",
+      "sha256": "942f9e339518d72eabacd3074fdabd9bf1e1e625c341fc663ed6596c5e02a752",
+      "gitBlob": "623557af80e9d5c7eed96e047601a7e6c3c47b1d",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p03/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p04/a.mjs",
+      "sha256": "7f94495a0aa4e44bc1396b7c0eb6c433b8a77b1d01868065aca73508500d0840",
+      "gitBlob": "57e0deade641420b54ec441b7d80cb514980755c",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p04/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p05/a.mjs",
+      "sha256": "840b082bac4e9f15c1889ceabf6ec58878110cad4db42339fd7e57078f9685ca",
+      "gitBlob": "cdf38684665b909a373a4acd1c579c968f648be4",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p05/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p06/a.mjs",
+      "sha256": "e3edff5a4629501617a6f92a13ed7fe75b661c3d764cbc981b999d7e5c8028d5",
+      "gitBlob": "7fe716be22e4542aead2059a2d86e80fbbb573ba",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p06/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p07/a.mjs",
+      "sha256": "ac126be666d11a506b236a3af42cfcd134fcca2f867a3484826a7aee26297449",
+      "gitBlob": "f19da3f0901ae84ca43651a52b212467a2771e95",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p07/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p08/a.mjs",
+      "sha256": "0df09a6f38deaeaad83d906b9b79f687ad64397b4cc540714baec74d1b715072",
+      "gitBlob": "5a39e20eb4b0e9a85d24fdc50b8bb74bee7dccf9",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p08/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p09/a.mjs",
+      "sha256": "e2c7fbe2524639cc6dd3d0810784cac3e5f63f2aa7378cd045059b1e4139cea1",
+      "gitBlob": "64d4f74dea60f6e1ad40f59f92fbd7846da63338",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p09/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p10/a.mjs",
+      "sha256": "5ec8a76008d3a840546eb33b6528b0ed44bb756498ff03e6c222aa6ab3750b50",
+      "gitBlob": "ab7517ddd3d994f5b81a03bfce7c6d2bb10a1d08",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/pp/p10/package.json",
+      "sha256": "12ac8dd1e1262df8e2c434e3f874d6f445fd28dd0e85c830d1519fe364749684",
+      "gitBlob": "d075b9bc11586ec6154260a83e1987833c19856f",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e1/a.mjs",
+      "sha256": "64def4fe8a07bb555112203170ffea0d3d518961c51a8d43c71216ce9e0effcd",
+      "gitBlob": "7f588554a0a1a8c7bf6044fc28915e200f1467a0",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e1/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e10/a.mjs",
+      "sha256": "db29bf574af44513ceb13c4e7fffe37982992e26a1fa9ef29f494e792053d513",
+      "gitBlob": "dae8a020c995a223a292cafbaa45fc8d6f94ebea",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e10/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e11/a.mjs",
+      "sha256": "9470b0f71d92ce5a1af6a12a80abf2c6f9dc632a54a4b3af022d8e486a64436d",
+      "gitBlob": "01ae6a59cc5f1281afe85162c7ad9fbb69ab9b8b",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e11/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e2/a.mjs",
+      "sha256": "e1164cd8fd1fe001b5c0a92f3ff78389ace8a0997d2a3319568733841f1f1650",
+      "gitBlob": "643abb85a6c16af721f87c7abb84b68af25bb025",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e2/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e3/a.mjs",
+      "sha256": "cf4b7e35cbf3f6c06318640bba18ec0ec472af694d33a5586fe1cce5c84e2312",
+      "gitBlob": "89926353a0f3b5005e45856eec86843756ab60bf",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e3/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e4/a.mjs",
+      "sha256": "c430fb1ed3e62ee094bde7aacbc17942727be1b3dc3df44f3c730200e6643428",
+      "gitBlob": "30156b292b43e4c30d4deab8657ee6345741827c",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e4/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e5/a.mjs",
+      "sha256": "5508c823b0dce648acde093ef66342f4d6bf8b5608a2119af0ae86b8b640d0c3",
+      "gitBlob": "b951a32ea5dc2e7f3ac379d2eb3555b6afcbf153",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e5/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e6/a.mjs",
+      "sha256": "b8e2f205cd595df658df4091028a2114e0df9449d953299a1e2ec3a1cc2eb176",
+      "gitBlob": "f62822d72bcfa443db40727e441cfe08319d4f35",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e6/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e7/a.mjs",
+      "sha256": "08fea3a19ca0e57d10b12361d681c0f5a07438a2213f794e992a32fc8460fd9b",
+      "gitBlob": "d725f9498f2a44dcafad52e832926d70e2e46220",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e7/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e8/a.mjs",
+      "sha256": "4a20a6f3f399244435083964aa767ec953c81bba4354bed854fc93b85ca4af4b",
+      "gitBlob": "93a0cdeee5cbe95d032a80b62e9836acd1086a86",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e8/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e9/a.mjs",
+      "sha256": "1fc1c601fa6f5f1bae03f5668cbd25fefaebe4cdf434894f7cef51c2252c1502",
+      "gitBlob": "317ecbf869c1251f553f16930a9a07c4b5a3a145",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4-evidence/fixtures/r3-esc/e9/package.json",
+      "sha256": "5e87b363e7c36257075214cff0dc03d29dfdfa28d46266979da547e6d9f16496",
+      "gitBlob": "0fcc769eed52d845c4577324e1e8e24199488426",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r4.md",
+      "sha256": "22ca25f61dda62be3f1769d498fdfca31cbffcafbec4a6499f60fe05deee9ed2",
+      "gitBlob": "61f592c6d350855727edafdac45bbc81916ac67b",
+      "report": "claude-opus-fase1-r4.md",
+      "importRevision": "659edc19e4f4b57c5caef9717105efdd9477fdd3",
+      "kind": "original-report"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c01/a.mjs",
+      "sha256": "6e3b3f060469a0623a5ebb05842ecdd553ad588312f09b09bd21296455e38e10",
+      "gitBlob": "b3fe51ca6d2a721c18faf1e4103fdff2185563e7",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c01/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c02/a.mjs",
+      "sha256": "4fa67bf83418c10663b7abc5022bd3cfa5b71776d372641c778c055bec329e89",
+      "gitBlob": "73b71b3206a0d862378f261eb9575044dc757fe1",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c02/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c03/a.mjs",
+      "sha256": "feec2f568792000bc6c0bf6c1ccc34d29050ee411e887ac883d4ef03bbf0623d",
+      "gitBlob": "b99156993641d44dd4f11ea0d173ca9b008389f7",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c03/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c04/a.mjs",
+      "sha256": "5b9b3740ac42d4c409490bc08a353cf702c2105c5ffbf61a439ad37b01946dca",
+      "gitBlob": "b7eb244566cd96cd37966b9387574b1dd6774255",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c04/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c05/a.mjs",
+      "sha256": "14b6c5c2a6805665de2fb5fda2e483b54e67ec53feb5aa61d004d1b5abbea317",
+      "gitBlob": "015d03a463ca98cf98be38d4192926be6d279102",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c05/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c06/a.mjs",
+      "sha256": "75249d670ba6da6dd78d8f25f0b7395ef4c24b217bd5c3390c04594c6caf1e8b",
+      "gitBlob": "8374e311db77e4e6a506157b1652d138e69ed7e5",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c06/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c07/a.mjs",
+      "sha256": "eafafe56f6ad7b4e37ac581e8c749c423d6654782832fd8b238b649ad44bd814",
+      "gitBlob": "1d5520c911e5e2fb3cd478a46800d3c164bcd4f4",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c07/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c08/a.cjs",
+      "sha256": "cc8b8396d3c66180a21ecad4d20cd6688de28e5dee6a982918f3b5d852aa16c2",
+      "gitBlob": "e1d0dd08a0da8211467729a4caca4cdc1ae00dcc",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c08/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c09/a.cjs",
+      "sha256": "af2324a3a1be0bd05509c86b356fbf43df600ad0e36ebf63fb93400d63034ce0",
+      "gitBlob": "76b0b1af8b06e1f47de5072dc41544736c490f21",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c09/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c10/a.cjs",
+      "sha256": "5a3e7293ade4604ad9ae9b865f1dea616d006f71953500b7f2ba9110d49946c8",
+      "gitBlob": "f4b19faffa309974640010bea856da9886f40b8f",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c10/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c11/a.mjs",
+      "sha256": "4fe1dafd8951dfc8af20d1bece121be49ac7de50a2b74028329786ac6044f99f",
+      "gitBlob": "5a75452a4c5b7a90a0b38345c124e884846a8fd4",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c11/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c12/a.mjs",
+      "sha256": "6e51034f179ccdc062e9d8614eb869580496fbb19eeac6a26a99d26099f75932",
+      "gitBlob": "6f6b6c796053db117a525bda1968220008ee3fcc",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c12/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c13/a.mjs",
+      "sha256": "8bcfce7277d686c4361febd05428d6502e004abf32dfba35dd76dd15980a2745",
+      "gitBlob": "b84c27b296ac1a996dbddeb6d206a0b871a7d369",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c13/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c14/a.mjs",
+      "sha256": "311a5a5f1f8296d16623d0880848c79f93045bd1cdfac606809737e73cb5db9d",
+      "gitBlob": "e1a1ebcaf3873081175c17f18292c850064511a8",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c14/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c15/a.mjs",
+      "sha256": "77306a7c386e67823c258d9b38f757fc74b41fd58a9e4ca2cb7929e034f9c632",
+      "gitBlob": "be24f3dc41650ee87150161f2abd22bd5a7c1e60",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c15/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c16/a.mjs",
+      "sha256": "7b464284010cbc9abf26e09cf66f35c158dde12cc367803a4eeb4003adb60f64",
+      "gitBlob": "d2eb46975685b2b214af2a66f9b56ef565fd57a5",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c16/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c17/a.mjs",
+      "sha256": "8a0968321356b6f59775b0feeb3d47b3e82522af321b122ed1d79a52cfbc12a8",
+      "gitBlob": "db7c1d0d3da28fee8b865d148857b1961b8aca5e",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c17/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c18/a.mjs",
+      "sha256": "417a7a023525a12c4112fcaa8c51ac91fa9e0e336f8b51fe2b9c5133651a0c2f",
+      "gitBlob": "09aeec946a1e1c7a2f559984ab952b43c4eae007",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c18/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c19/a.mjs",
+      "sha256": "b43b9617bbadf9b0f9431e3a7cbab5eea3307d1d55fd8e2ec0b96ed64a15a573",
+      "gitBlob": "19977c14e17969c898b4c1dfeb756f03759d16eb",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c19/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c20/a.ts",
+      "sha256": "60f2add0cc50f480178d6059c388b3828534fce412414dba5b39b6c1d52ddbb5",
+      "gitBlob": "cf6f7a32ec61456f14837ef04aa514e8c699333f",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c20/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c21/a.ts",
+      "sha256": "8bcc19e384ba91e9f3088b7b7f1b3d9fb102e6428e1c79ca7659b7104139805f",
+      "gitBlob": "3078f2faa6aaeab210b2045589f4f0db431e5029",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c21/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c22/a.mjs",
+      "sha256": "dca2e22b18dc5982f82347f0404edf6da5694d118eca40e2553940da5e44c93a",
+      "gitBlob": "eb8a200eefbbf2349baa836e3a1371b64a6e9253",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c22/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c23/a.mjs",
+      "sha256": "00df71e984c174d976af27d87fd592a6eab8e741f27f3203cdc4519fbe4f612f",
+      "gitBlob": "64f3bf13390c101319182f1953b0aa2fdc5d7d47",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c23/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c24/a.mjs",
+      "sha256": "460c83aed021ebfab1169eadf656e046e624b2ac20b35539ed37ab429e8aecda",
+      "gitBlob": "b836d58719a4c7631c089ccbf642a1d91d071892",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c24/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c25/a.mjs",
+      "sha256": "671b0bf0b66b2e13896e2fd1984f0b727df71f6bfead46874cabca0f4451ec86",
+      "gitBlob": "45ea05f230239a88b1e4516c5ea5e7af4131b409",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c25/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c26/a.cjs",
+      "sha256": "f53bddb217455602d0f262d97b1874ed2416eafdea3cb0c1d685e6c18ce2af3c",
+      "gitBlob": "c9db2b0ba5f82b2596e8d58e72596064b22f492a",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c26/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c27/a.cjs",
+      "sha256": "6b9218752e8a90f60d471ccf8b9260af9afbf046e99eddc2e34a7d27cd7fd46d",
+      "gitBlob": "47bed2c44673a643cacfc7a5bb3d39a09fa98b7a",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c27/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c28/a.mjs",
+      "sha256": "2f987e08f6d1e72f2d9a9192aa59f4f8d7193f2b3b338af8b688bf16f7f0b265",
+      "gitBlob": "8b4b5413d7f3d639958590cf4ed594675011d7d5",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/acq/c28/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m1_dynamic-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m1_dynamic-ts/a.ts",
+      "sha256": "16a0ecba8a5cdab957361374ef0494c184392145064c6066907859337b8bd595",
+      "gitBlob": "28db4a5aeb82a1742589816a56cc7cb582e941dc",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m1_dynamic-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m2_concat-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m2_concat-ts/a.ts",
+      "sha256": "23ad8838fb76ea6cb19b3ec5a96ed81cb9c5f8d071b4fe59c89f7a248792846f",
+      "gitBlob": "ac5a56025b4d34c9321a11b2227dbb9ecc8dbd99",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m2_concat-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m3_rsa1024-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m3_rsa1024-ts/a.ts",
+      "sha256": "77a8cfb0c8d942bad4eb291709205d1eb71a51105be1484855b1bdb65a672855",
+      "gitBlob": "9eb557cb8ba6a807aad2529c05ae21816e222239",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m3_rsa1024-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m4_cipher-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m4_cipher-ts/a.ts",
+      "sha256": "feb87dd8d3f3bf877ac74bc84085c239768d5916e1c86932988933fcf67dc9bc",
+      "gitBlob": "3f4418c2e163cffe38fe00229035dbcc51cfe236",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m4_cipher-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m5_esimport-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m5_esimport-ts/a.ts",
+      "sha256": "eda5b53886163adb017bc069fb1235c3181c06d73592f044720d884d36b89a35",
+      "gitBlob": "9f44046e339a0a22ce898ea5182175a511ddbe65",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m5_esimport-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m6_alias-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m6_alias-ts/a.ts",
+      "sha256": "5d41e2a326962c111c4e2c6ca28640ffc79b34657aa1d4fa3363e983b789a5bc",
+      "gitBlob": "1fa9c6e0886f0e120afd13401d700a66b2638f66",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m6_alias-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m7_exportimport-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m7_exportimport-ts/a.ts",
+      "sha256": "640789bb9e02bdc9c80c29b668266d4bcef8d74d144efcb9551724e505ce8f2f",
+      "gitBlob": "c41fa636804e155a7ff55df0209aefb24dc4a758",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m7_exportimport-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m8_jwt-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m8_jwt-ts/a.ts",
+      "sha256": "8d8348cb6dc9f2ec22f79a6ee3c2b557c6d1d3a3b16f4a4b25b1e583882b395e",
+      "gitBlob": "d43cd93619c3ea2742a699c5a1b35fcb42fcf38f",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m8_jwt-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m9_jwtes-js/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m9_jwtes-ts/a.ts",
+      "sha256": "44b03a53c7575052cdc8c1bf2f26ab33c1537b9f492524428047647bd6618e6e",
+      "gitBlob": "a753afe8c6e9f116eab1cd31e97544fc237b5467",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m9_jwtes-ts/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g01/a.mjs",
+      "sha256": "9d73885acdfbb310416ab14db9805d47afc0aad9d162b25462f49af29a88d48e",
+      "gitBlob": "cf466c59134b3bfbb04adb8a540b8e7c6f9cfe22",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g01/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g02/a.mjs",
+      "sha256": "b56f9787e627de50cfacc744d45f2fe77dd330afd455c261588f40db3c3393ac",
+      "gitBlob": "4a8b147b21fa8f36adcf2209a72c48758ef5c093",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g02/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g03/a.mjs",
+      "sha256": "2cd22fb792613948d1e3c216b1aa33062adf51c42a62469a0629435b368b53e6",
+      "gitBlob": "aad96e76916109ddce81552300b99f01a91ac5f8",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g03/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g04/a.mjs",
+      "sha256": "4c5e2a9fc32f2077817633f6fca90d39215bbf7e51dcdbb3a6c1f6de1bb2149d",
+      "gitBlob": "8e89b311fc6d38ae27a1e71cec754e0acc7d1191",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g04/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g05/a.mjs",
+      "sha256": "9a1a73b5dca87e26495a7cb3a2f56c3a4be0d321b77d5475a108f9ea13e1d524",
+      "gitBlob": "702742d81558b64561c5385eda5ca17cf19067b4",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g05/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g06/a.mjs",
+      "sha256": "2039379a0aceca753eed14fa1e3dbc93392bdc389da87dca1a0799468864d78f",
+      "gitBlob": "abf341a6558051cd0076bf58a89374b10d9e9011",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g06/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g07/a.mjs",
+      "sha256": "34458412347af0c91e4b9cc6484a6166f338899937ca77a85848d714ca10968e",
+      "gitBlob": "22e4559411d9cf36659707ea6987f620cbbbb8e5",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g07/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g08/a.mjs",
+      "sha256": "bd594482c2c9b2454d0b7e5563ee67c2002d543ac79ff19f0af56b3e1c4db6cc",
+      "gitBlob": "7a278a69d031c9800bef7e786a169666bc0417d1",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g08/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g09/a.mjs",
+      "sha256": "51ea0806cdafa6e3c8adf9b8fe64f63449493814159daa1c363cb08b8a1751a1",
+      "gitBlob": "07c33e83b225d8ce785e617517c0dc2ca556e5fd",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g09/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g10/a.mjs",
+      "sha256": "5de00123b04d533a6c3d03fe3fe6d458647a0d7c0d2e363aa39138e5c79f1dbd",
+      "gitBlob": "9be89fb517bdd586a4458783cf8ba0d5ae5766a3",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g10/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g11/a.mjs",
+      "sha256": "454fd0b08bd8b9cd130bb8a93231b7526aaab7b6d37edd7ae583ba43917ea308",
+      "gitBlob": "b584993a6e1d10f4873a04c2465cd610717450de",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g11/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g12/a.mjs",
+      "sha256": "fe1dd52dbcd2ce71b9db13e3172b7a36349b0878780002a211b2237e89327797",
+      "gitBlob": "289f058e4a364673f4d87f29bdd6968c2585537e",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/fp/g12/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k01/a.ts",
+      "sha256": "8116d334cb5add560152261c5e5bc2fe0ff2822da540bc8c60d692751caf5496",
+      "gitBlob": "e4439e4458ac17035a7680c231ef1069b261cc7d",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k01/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k02/a.ts",
+      "sha256": "8aec3cc0c6be0811caa5f3b5d80d40847f913a0ec4c122aa9f54c9889d6fbfed",
+      "gitBlob": "f47ac2f852b3f63ba7632cf7dc93dc28132e0477",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k02/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k03/a.mjs",
+      "sha256": "c6e9e7f9d5cdf8f8777eecf5a7f52324f177b0240ae6530984b3910efc325995",
+      "gitBlob": "f1b8ca444eee7ebaed2ebeb55718cf1f6e64e93f",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k03/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k04/a.mjs",
+      "sha256": "a74650e7de524d086163f82a4a10f35d7f63be21d726ffc7a79b67c4144484f4",
+      "gitBlob": "f98ba9e562d42376ada9e8e27b0a0d94cf271ffd",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k04/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k05/a.cjs",
+      "sha256": "83e6eb0d4cebece5fc9c120d05f5af533108c194638e459abfa49eac0ca3e384",
+      "gitBlob": "624e2276f39a4db36058de1cef016745a77fcdc7",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k05/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k06/a.mjs",
+      "sha256": "288af661ae82b5c34dc0d65ee0b309a7c7bca340acf757899adb3609da79ede1",
+      "gitBlob": "3afdfc2e92f2208197463b99212ac74a4387d5a0",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k06/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k07/a.ts",
+      "sha256": "7d9b1d808f52fa4d3f68f733f6cfce8e5d8eaa8e6b5899a20a7ff9d381879515",
+      "gitBlob": "a0ee31554638dfde61e9dbf94f3ce43bfb1d68b1",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k07/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k08/a.ts",
+      "sha256": "acf36a0c25609214ba892df8a6f6ddf7eeada55495e6baab9ce1ffa277496b12",
+      "gitBlob": "9fe99d145088d89f4c32a0831dc070824406ebe6",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k08/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k09/a.ts",
+      "sha256": "c98f6f9e5056e9fb8fcaaf27abd701f7c29820266e2e2988b8908ed97a1775f5",
+      "gitBlob": "9c25e7df22645767773842566004bf37551a43f8",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k09/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k10/a.ts",
+      "sha256": "a0376bc1feedd56124d047bb31b68ace4cf3b34047f513a790617f13d84f8a2b",
+      "gitBlob": "794faf4fc454650d788c733e0a85c418278a014d",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/lit/k10/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/prec/h01/a.mjs",
+      "sha256": "a8f09afd578a0b6cef5b45ec4b5f8aaa3de70e69dba9010b3e6d3cc517e24a83",
+      "gitBlob": "27fcdc261710faae965af182de207c5c63097a64",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/prec/h01/package.json",
+      "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
+      "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5.md",
+      "sha256": "cdc2fa0f3becbde7580a18b5668dbf4ffb7233cb24e5981ac14abdecce19daaa",
+      "gitBlob": "1e73642aae98ac30a83ca02d7c4ee905cc80fbbe",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "original-report"
+    },
+    {
+      "path": "reviews/claude-opus-fase1.md",
+      "sha256": "8f6983bf94b9ff70008e6834fa03d3cdf02a9d755622fc173e4d41dfd49232b9",
+      "gitBlob": "359589212feea3e81550e37da49261df9792b9e2",
+      "report": "claude-opus-fase1.md",
+      "importRevision": "81294aa52b690d0bd5fba0697bab5c5e9ea73ca7",
+      "kind": "original-report"
+    },
+    {
+      "path": "reviews/claude-opus.md",
+      "sha256": "d054a0646e00b7ae69d222c6e06d31bd526682e166f65d529587a45d44d60cd9",
+      "gitBlob": "614f33f6f940bbbde9d4b3fce42162929f55df77",
+      "report": "claude-opus.md",
+      "importRevision": "b2a1ae0f62e37419f64790b822c4ed80e89ccb2c",
+      "kind": "original-report"
+    }
+  ]
+}
