@@ -108,6 +108,17 @@ def tree_inventory(tree):
     return {"files": len(records), "sha256": digest}, identities
 
 
+def remove_obsolete(tree, item):
+    relative = item["path"]
+    require(re.fullmatch(r"node_modules/(?:@[^/]+/)?[^/]+", relative) and
+            all(part not in (".", "..") for part in PurePosixPath(relative).parts),
+            "Unexpected removal path")
+    path = tree / relative
+    require(path.is_dir() and not path.is_symlink() and
+            tree_inventory(path)[0] == item["tree"], "Unexpected obsolete subtree")
+    shutil.rmtree(path)
+
+
 def build(cache, output, download):
     config = json.loads((ROOT / "npm-inputs.json").read_text())
     require(config["status"] == "experimental-only", "Unexpected candidate status")
@@ -125,6 +136,8 @@ def build(cache, output, download):
             extract(artifact(cache, item["resolved"], digest, download), tree / path)
         for patch in config["patches"]:
             apply_edits(tree, patch)
+        for item in config["removedRoots"]:
+            remove_obsolete(tree, item)
         summary, identities = tree_inventory(tree)
         require(summary == config["expectedTree"], "Candidate tree does not match reviewed bytes")
         report = {"status": "experimental-only", "tree": summary, "identities": identities}

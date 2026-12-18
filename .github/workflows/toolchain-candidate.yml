@@ -45,8 +45,9 @@ jobs:
               test "$(id -u)" = "$1"
               test "$(readlink /proc/self/ns/net)" != "$2"
               test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
-              exec "$3" "$4" "$5"
-            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/npm-compat-probe.mjs" "$RUNNER_TEMP/tool-one/package"
+              "$3" "$4" "$6"
+              exec "$3" "$5" "$6"
+            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/check-npm-contracts.mjs" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/npm-compat-probe.mjs" "$RUNNER_TEMP/tool-one/package"
   semgrep-compatibility:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

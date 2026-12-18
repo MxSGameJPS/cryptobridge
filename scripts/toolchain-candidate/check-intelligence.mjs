@@ -16,6 +16,11 @@ if (kind === 'npm') {
   entries = report.identities.map(({name, version}) => ({
     package: {ecosystem: 'npm', name}, version
   }));
+  const npm = entries.filter(e => e.package.name === 'npm');
+  assert.deepEqual(npm, [{package: {ecosystem:'npm', name:'npm'}, version:config.npm.variantVersion}]);
+  assert.equal(config.npm.version, '12.2.3');
+  upstreamAliases.push({package:{ecosystem:'npm',name:'npm'},version:config.npm.version});
+  entries.push(...upstreamAliases);
 } else if (kind === 'python') {
   const result = spawnSync(input, ['-I', '-c',
     'import importlib.metadata as m,json;print(json.dumps({"distributions":[[d.metadata["Name"],d.version] for d in m.distributions()],"semgrepProvenance":json.loads(m.distribution("semgrep").read_text("cryptobridge-provenance.json"))}))'],

@@ -75,6 +75,23 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "baseline lock"):
             semgrep.prepare(b"changed")
 
+    def test_reject_unreviewed_removal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "node_modules" / "fixture"
+            path.mkdir(parents=True)
+            (path / "file").write_text("reviewed")
+            summary = npm.tree_inventory(path)[0]
+            (path / "file").write_text("changed")
+            with self.assertRaisesRegex(ValueError, "Unexpected obsolete subtree"):
+                npm.remove_obsolete(root, {"path": "node_modules/fixture", "tree": summary})
+            self.assertTrue(path.exists())
+            with self.assertRaisesRegex(ValueError, "Unexpected removal path"):
+                npm.remove_obsolete(root, {"path": "node_modules/..", "tree": summary})
+            (path / "file").write_text("reviewed")
+            npm.remove_obsolete(root, {"path": "node_modules/fixture", "tree": summary})
+            self.assertFalse(path.exists())
+
     def test_reject_reused_output_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

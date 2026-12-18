@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 
 const root=resolve(process.argv[2]);
 const require=createRequire(join(root,'package.json'));
@@ -77,6 +78,56 @@ try {
     assert.deepEqual([...selected.keys()].sort(),['fixture-a','fixture-c']);
     const restored=await map({cwd,pkg:{workspaces:['packages/*','!packages/b','packages/b']}});
     assert.deepEqual([...restored.keys()].sort(),['fixture-a','fixture-b','fixture-c']);
+  });
+  await test('package-json discovery and cache glob stay inside selected trees',async()=>{
+    const dir=join(workspace,'normalize');await mkdir(join(dir,'bin'),{recursive:true});
+    await mkdir(join(dir,'man'),{recursive:true});
+    await writeFile(join(dir,'package.json'),JSON.stringify({name:'fixture-normalize',version:'1.0.0',directories:{bin:'bin',man:'man'}}));
+    await writeFile(join(dir,'bin','tool.js'),'console.log(1);');
+    await writeFile(join(dir,'bin','.hidden'),'not exported');
+    await writeFile(join(dir,'man','tool.1'),'synthetic manual');
+    await writeFile(join(dir,'man','ignored.txt'),'not a manual');
+    await writeFile(join(dir,'README.md'),'synthetic readme');
+    await writeFile(join(dir,'binding.gyp'),'{}');
+    const Pkg=require('@npmcli/package-json');
+    const prepared=(await Pkg.prepare(dir)).content;
+    assert.deepEqual(prepared.bin,{'tool.js':'bin/tool.js'});
+    assert.deepEqual(prepared.man,['man/tool.1']);
+    assert.equal(prepared.gypfile,true);
+    assert.equal(prepared.scripts.install,'node-gyp rebuild');
+    const cacheGlob=require(join(root,'node_modules/cacache/lib/util/glob.js'));
+    const paths=await cacheGlob('bin\\*.js',{cwd:dir});
+    assert.deepEqual(paths,['bin/tool.js']);
+  });
+  await test('offline npm pack, install, diff and query preserve boundaries',async()=>{
+    const home=join(workspace,'consumer-home');await mkdir(home);
+    const dir=join(workspace,'pack-fixture');await mkdir(dir);
+    await mkdir(join(dir,'lib'));
+    await writeFile(join(dir,'package.json'),JSON.stringify({name:'fixture-pack',version:'1.0.0',files:['lib/**'],scripts:{prepack:'exit 99'}}));
+    await writeFile(join(dir,'lib','public.js'),'export const fixture=1;');
+    await writeFile(join(dir,'lib','secret.txt'),'not for distribution');
+    await writeFile(join(dir,'lib','.npmignore'),'secret.txt\n');
+    await writeFile(join(dir,'.npmrc'),'# synthetic private config');
+    const out=join(workspace,'pack-out');await mkdir(out);
+    const run=(args,cwd)=>{
+      const result=spawnSync(process.execPath,[join(root,'bin','npm-cli.js'),...args],
+        {cwd,env:{PATH:'/usr/bin:/bin',HOME:home,LANG:'C.UTF-8',npm_config_cache:join(home,'cache'),npm_config_update_notifier:'false'},
+          encoding:'utf8',timeout:60000,maxBuffer:2*1024*1024});
+      assert.ifError(result.error);assert.equal(result.status,0,result.stderr);return result.stdout;
+    };
+    const packed=JSON.parse(run(['pack','--offline','--ignore-scripts','--json','--pack-destination',out],dir))['fixture-pack'];
+    assert.deepEqual(packed.files.map(x=>x.path).sort(),['lib/public.js','package.json']);
+    const archivePath=join(out,packed.filename);
+    const target=join(workspace,'consumer');await mkdir(target);
+    await writeFile(join(target,'package.json'),JSON.stringify({name:'fixture-consumer',version:'1.0.0',private:true}));
+    run(['install','--offline','--ignore-scripts','--no-audit','--no-fund',archivePath],target);
+    const installed=join(target,'node_modules','fixture-pack');
+    assert.equal(await readFile(join(installed,'lib','public.js'),'utf8'),'export const fixture=1;');
+    assert.deepEqual(await readdir(join(installed,'lib')),['public.js']);
+    const results=JSON.parse(run(['query',':path(node_modules/fixture-*)','--offline'],target));
+    assert.deepEqual(results.map(x=>x.name),['fixture-pack']);
+    const diff=run(['diff','--offline','--ignore-scripts','--diff='+installed,'--diff='+installed,'--diff-name-only'],target);
+    assert.equal(diff.trim(),'');
   });
   await test('node-gyp streamed header extraction preserves checksum and rejects mismatches',async()=>{
     const folder=join(workspace,'node-v24.0.0');
