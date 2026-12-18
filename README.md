@@ -10,15 +10,15 @@
 ![MCP](https://img.shields.io/badge/MCP-local-555555)
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
-![Published version](https://img.shields.io/badge/Published-0.1.0%20Research%20Preview-9A5800)
-![Toolkit candidate](https://img.shields.io/badge/Toolkit-0.1.1%20private%20candidate-555555)
+![Published Toolkit](https://img.shields.io/badge/Toolkit-0.1.1%20Research%20Preview-9A5800)
+![Published Runtime](https://img.shields.io/badge/Runtime-0.1.0%20Research%20Preview-555555)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/projects/18199)
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
-Version 0.1.0 is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
+CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks for version 0.1.0. Toolkit 0.1.1 was published on 2026-12-17 and its public archive was verified by the maintainer against the authorized SHA-256 and SHA-512. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-The Toolkit source is now a private 0.1.1 corrective candidate, not a registry release. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). The published Toolkit 0.1.0 has known availability issues; avoid analyzing untrusted projects with it until a corrected release is available, or enforce an external process deadline.
+The published Toolkit 0.1.1 is the corrective Research Preview; the source manifest remains private. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). Upgrade Toolkit 0.1.0 because of known availability issues. Continue to use immutable source snapshots and external resource limits for untrusted input. [Publication verification](doc/contributing.html#corrective-publication).
 
 See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html).
 
@@ -31,12 +31,12 @@ See the [official release-associated SBOMs and supply chain policy](doc/openssf-
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
 
 ```bash
-npm install --save-exact --ignore-scripts cryptobridge-research@0.1.0
+npm install --save-exact --ignore-scripts cryptobridge-research@0.1.1
 # Or, for native signature and KEM operations only:
 npm install --save-exact --ignore-scripts cryptobridge-runtime-research@0.1.0
 ```
 
-The Toolkit provides the installed CLI: `npx --no-install cryptobridge capabilities`. See the [public release evidence](doc/contributing.html#public-release) for exact archive digests, test scope and limitations. Both tags resolve to 0.1.0 at the recorded checkpoint. This is not production assurance.
+The Toolkit provides the installed CLI: `npx --no-install cryptobridge capabilities`. See the [public release evidence](doc/contributing.html#public-release) for exact archive digests, test scope and limitations. Both Toolkit tags resolve to 0.1.1; both Runtime tags remain at 0.1.0 at the 2026-12-17 checkpoint. This is not production assurance.
 
 ## Quick start from source
 
@@ -108,7 +108,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. A versão 0.1.0 está publicada no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O Toolkit 0.1.1 e o Runtime 0.1.0 estão publicados no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 
