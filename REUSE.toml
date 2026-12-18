@@ -550,3 +550,15 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+
+# New first-party build evidence tooling and synthetic regression.
+[[annotations]]
+path = [
+  "scripts/preview-build-evidence.js",
+  "scripts/preview-evidence-files.js",
+  "test/preview-build-evidence.test.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
