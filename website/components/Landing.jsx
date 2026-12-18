@@ -25,7 +25,7 @@ function Specimen({ t }) {
     </div>
     <div className={styles.connector} aria-hidden="true"><span/><span>↓</span><span/></div>
     <div className={styles.report}>
-      <div className={styles.specimenLabel}><span>{t.report}</span><code>0.1.0</code></div>
+      <div className={styles.specimenLabel}><span>{t.report}</span><code>{capture.scannerVersion}</code></div>
       <p className={styles.command}>$ cryptobridge scan ./fixture</p>
       <div className={styles.operations}>{capture.operations.map(op => <div key={op.line} className={styles.operation}><span className={styles.line}>0{op.line}</span><code>{op.algorithm}</code><code className={op.status === 'review' ? styles.amber : styles.green}>{op.status}</code></div>)}</div>
       <div className={styles.reportMeta}><span>CBOM</span><code>CycloneDX 1.6</code><span>Policy</span><code>{capture.policyVersion}</code></div>
@@ -75,9 +75,9 @@ export default function Landing({ locale }) {
         <section className={styles.docsEntry} aria-labelledby="docs-entry-title"><div><p className={styles.kicker}>{t.docsKicker}</p><h2 id="docs-entry-title">{t.docsTitle}</h2><p>{t.docsIntro}</p><a className={styles.primary} href={docs()}>{t.documentation} ↗</a></div><div className={styles.docsLinks}>{t.docsLinks.map(([name,label,description]) => <a key={name} href={docs(name)}><strong>{label}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div></section>
         <section id="install" className={styles.section}><SectionHead kicker={t.installKicker} title={t.installTitle} description={t.installIntro}/>
           <div className={styles.packageGrid}>{release.packages.map((p,i) => <article key={p.id} className={styles.package}>
-            <div className={styles.packageHeader}><div><p className={styles.kicker}>{p.name}</p><h3>{t.packageLabels[i][0]}</h3></div><span className={styles.version}>v{release.version}</span></div>
+            <div className={styles.packageHeader}><div><p className={styles.kicker}>{p.name}</p><h3>{t.packageLabels[i][0]}</h3></div><span className={styles.version}>v{p.version}</span></div>
             <p>{t.packageLabels[i][1]}</p><div className={styles.packageStats}><div><strong>{p.compressed}</strong><small>{t.compressed}</small></div><div><strong>{p.dependencies}</strong><small>{t.dependencies}</small></div><div><strong>{p.files}</strong><small>{t.files}</small></div></div>
-            <CodeBlock code={'npm install --save-exact --ignore-scripts ' + p.name + '@0.1.0'} label="npm" t={t}/>
+            <CodeBlock code={'npm install --save-exact --ignore-scripts ' + p.name + '@' + p.version} label="npm" t={t}/>
             <a className={styles.textLink} href={'https://www.npmjs.com/package/' + p.name}>{t.registry} ↗</a>
           </article>)}</div>
           <div className={styles.example}><div><h3>{t.signatureTitle}</h3><p>{t.signatureNote}</p></div><CodeBlock code={signatureExample} label="verify.mjs" t={t}/></div>
@@ -86,7 +86,7 @@ export default function Landing({ locale }) {
           <p className={styles.recognitionNote}>{t.recognitionNote}</p>
           <div className={styles.evidenceList}>{t.evidenceCards.map(([name,description],i) => <article key={name}><span className={styles.number}>0{i+1}</span><h3>{name}</h3><p>{description}</p><a className={styles.textLink} href={evidenceLinks[i]}>{t.secondary} ↗</a></article>)}</div>
           <div className={styles.evidenceColumns}>
-            <div className={styles.hashes}><h3>{t.hashTitle}</h3><p>{t.hashNote}</p>{release.packages.map(p => <details key={p.id}><summary>{p.name}@{release.version}</summary><CodeBlock code={'SHA-256\n' + p.sha256 + '\n\nSHA-512\n' + p.integrity} label={t.integrityLabel} t={t}/></details>)}</div>
+            <div className={styles.hashes}><h3>{t.hashTitle}</h3><p>{t.hashNote}</p>{release.packages.map(p => <details key={p.id}><summary>{p.name}@{p.version}</summary><CodeBlock code={'SHA-256\n' + p.sha256 + '\n\nSHA-512\n' + p.integrity} label={t.integrityLabel} t={t}/></details>)}</div>
             <div className={styles.limits}><h3>{t.limitsTitle}</h3><ul>{t.limits.map(value => <li key={value}>{value}</li>)}</ul><a className={styles.textLink} href={docs('phase-1-readiness')}>{t.documentation} ↗</a></div>
           </div>
         </section>

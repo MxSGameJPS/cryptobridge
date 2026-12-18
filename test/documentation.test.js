@@ -56,7 +56,7 @@ test('documentation home agrees with package version, license and release status
   assert.ok(home.includes('v' + manifest.version));
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
-  assert.match(home, /0\.1\.0 is published on npm; source manifests remain private/i);
+  assert.match(home, /Toolkit 0\.1\.1 is published on npm; source manifests remain private/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
 
@@ -693,4 +693,15 @@ test('CodeQL write permissions are limited to the analysis job', async () => {
   assert.match(codeql, /\npermissions:\n  contents: read\n\njobs:/);
   assert.match(codeql, /\n    permissions:\n      contents: read\n      security-events: write\n      actions: read\n/);
   assert.equal((codeql.match(/security-events: write/g) ?? []).length, 1);
+});
+
+
+test('corrective publication records the exact public artifact separately from private previews', async () => {
+  const guide = source.get('contributing.html');
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  assert.ok(guide.includes('id="corrective-publication"'));
+  for (const digest of ['8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb','sha512-3vMMFuiVD49Dl61ih6E9TIl1RAs1LMr/QnrYgX30vFd4fgqJBhRH+6AhyoMZ/3NNV6oy0Cr2dLL2G+UWL5oRsw==','08f8dba28f6142fc3f860b03eaf0ce2d421b8a72054adc0ab3616e4512e5c5b3']) assert.ok(guide.includes(digest));
+  assert.match(readme, /cryptobridge-research@0\.1\.1/);
+  assert.match(readme, /cryptobridge-runtime-research@0\.1\.0/);
+  assert.equal(manifest.private, true);
 });
