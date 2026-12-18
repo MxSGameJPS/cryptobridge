@@ -847,13 +847,17 @@ test('mixed-source reviews distinguish project artifacts from unresolved origina
 test('authorized historical review annotations are explicit and bound to reviewed bytes', async () => {
   const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
   const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
-  assert.equal(reviewedArchive.entries.length, 299);
-  assert.equal(reviewedArchivePaths.size, 299);
-  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 5);
+  assert.equal(reviewedArchive.entries.length, 419);
+  assert.equal(reviewedArchivePaths.size, 419);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-fixture').length, 9);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generator').length, 2);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-reproduction-guide').length, 1);
   for (const entry of reviewedArchive.entries) {
     assert.ok(annotated.has(entry.path), entry.path);
-    assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345])?)?\.md$|^reviews\/claude-opus-fase1-r[345]-evidence\/fixtures\//);
+    assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?\.md$|^reviews\/claude-opus-fase1-r[345](?:-revalidacao)?-evidence\/fixtures\/|^reviews\/claude-opus-fase1-r5(?:-revalidacao)?-evidence\/probes\/make(?:3|-variantes)\.mjs$|^reviews\/codex-fase1\/avaliacao-fase-1\/(?:parecer|README)\.md$/);
     assert.match(entry.importRevision, /^[a-f0-9]{40}$/);
     const bytes = await readFile(resolve(root, entry.path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, 'Provenance review required: ' + entry.path);

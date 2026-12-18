@@ -7,7 +7,7 @@
     "source": "explicit project conversation, not a signed legal opinion"
   },
   "basis": "Prior report-to-delivery text correspondence, exact archived bytes, inspection of distinct synthetic fixture contents and group context. Fixtures are short synthetic API calls or minimal manifests, not bundled dependency code or standards vectors. Repeated bytes are reviewed in each named delivery group. The original reports contain project assessment observations, project snippets and source references; external references and third-party rights are not relicensed.",
-  "excluded": "Compiler-emitted fixtures (9), revalidation fixtures (106), other archive logs, probes, original ZIP/PDF, mixed-source artifacts, third-party code and unresolved origins. No independent legal clearance.",
+  "excluded": "Other unreviewed archive logs, probes, original ZIP/PDF, mixed-source artifacts, third-party code and unresolved origins. No independent legal clearance.",
   "entries": [
     {
       "path": "reviews/claude-opus-fase1-r3-evidence/fixtures/cb/aes128/a.mjs",
@@ -1794,6 +1794,15 @@
       "kind": "synthetic-fixture"
     },
     {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m1_dynamic-js/a.js",
+      "sha256": "3f43f1819d7430df6f5a7585fc7cfd4decb3897e372f9aeae421121183b8b8b8",
+      "gitBlob": "4cd7859a42de448e2abdbca5e5d976b015afaebb",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
+    },
+    {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m1_dynamic-js/package.json",
       "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
       "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
@@ -1816,6 +1825,15 @@
       "report": "claude-opus-fase1-r5.md",
       "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
       "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m2_concat-js/a.js",
+      "sha256": "973c634f62711108bcc26db9b3c8cb102cedaee38e1cb3e42a20645547922939",
+      "gitBlob": "da1595cb09896e33db35ca6da35918f77491c7a2",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
     },
     {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m2_concat-js/package.json",
@@ -1842,6 +1860,15 @@
       "kind": "synthetic-fixture"
     },
     {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m3_rsa1024-js/a.js",
+      "sha256": "9642e3f4d65224b5ba6cc344ec69e3cdf68da18103a0a315250d6811a596f1fe",
+      "gitBlob": "f647d95032d041201ff5a6ed1d669d1d3c3f317c",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
+    },
+    {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m3_rsa1024-js/package.json",
       "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
       "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
@@ -1864,6 +1891,15 @@
       "report": "claude-opus-fase1-r5.md",
       "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
       "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m4_cipher-js/a.js",
+      "sha256": "d232e66f707b2b8a5d87151833afa8e81d5975d6754ca5dfb157adb462032fd5",
+      "gitBlob": "7bf5a8c60a0644f8d244b95ea0f819c8797f2443",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
     },
     {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m4_cipher-js/package.json",
@@ -1890,6 +1926,15 @@
       "kind": "synthetic-fixture"
     },
     {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m5_esimport-js/a.js",
+      "sha256": "973c634f62711108bcc26db9b3c8cb102cedaee38e1cb3e42a20645547922939",
+      "gitBlob": "da1595cb09896e33db35ca6da35918f77491c7a2",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
+    },
+    {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m5_esimport-js/package.json",
       "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
       "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
@@ -1912,6 +1957,15 @@
       "report": "claude-opus-fase1-r5.md",
       "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
       "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m6_alias-js/a.js",
+      "sha256": "61afa0808f2693086f4d3169daf8147ecaf5265154cffc6e6ad7964c6749b911",
+      "gitBlob": "e53dcffe5e5d396d6c6335033d1ab235ce683aee",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
     },
     {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m6_alias-js/package.json",
@@ -1938,6 +1992,15 @@
       "kind": "synthetic-fixture"
     },
     {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m7_exportimport-js/a.js",
+      "sha256": "dd8b9d1003ec886a4e06d740ce1ed6c5662007f54d3287dd4ad295a3fda3ac1b",
+      "gitBlob": "7495842a3315070dea7c76f6f0080abdd8cc496b",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
+    },
+    {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m7_exportimport-js/package.json",
       "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
       "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
@@ -1962,6 +2025,15 @@
       "kind": "synthetic-fixture"
     },
     {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m8_jwt-js/a.js",
+      "sha256": "ec6f80069217426e07601b29a90414073a7bd54fb613772e07ec0b3b799bdd68",
+      "gitBlob": "2f51968cf3c266154cceead785ad3308a1d20cf1",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
+    },
+    {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m8_jwt-js/package.json",
       "sha256": "195565e149415926c96b9fcda751d2d451ae5cd600b5c0c2f4d1c4d03f55ce20",
       "gitBlob": "a0d2ecb649e66d17e3c4939e2314eba98270aa68",
@@ -1984,6 +2056,15 @@
       "report": "claude-opus-fase1-r5.md",
       "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
       "kind": "synthetic-fixture"
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m9_jwtes-js/a.js",
+      "sha256": "ec6f80069217426e07601b29a90414073a7bd54fb613772e07ec0b3b799bdd68",
+      "gitBlob": "2f51968cf3c266154cceead785ad3308a1d20cf1",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generated-fixture",
+      "basis": "Reproduced by project-pinned TypeScript 5.8.3 transpileModule from corresponding authorized TS source; exact byte comparison."
     },
     {
       "path": "reviews/claude-opus-fase1-r5-evidence/fixtures/eq/m9_jwtes-js/package.json",
@@ -2378,6 +2459,987 @@
       "kind": "synthetic-fixture"
     },
     {
+      "path": "reviews/claude-opus-fase1-r5-evidence/probes/make3.mjs",
+      "sha256": "67e2ce38f812ebf6a6794a642874de61ee50cf162d57f38fdf4d0da124db4f5a",
+      "gitBlob": "76677889915b3bb191ca309c567f3b6eb1d06c66",
+      "report": "claude-opus-fase1-r5.md",
+      "importRevision": "208d44978763b300b654c78f187be5b6131baa58",
+      "kind": "generator",
+      "basis": "Reviewed synthetic source generator and compiler invocation; no bundled TypeScript implementation."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v01_node_prefix-js/a.js",
+      "sha256": "1e117f669b4bd87538ec419746f258b17bef55d36947dfd0c9302424ca921132",
+      "gitBlob": "4919c438710f0b01403708d8a29e60e0fc6bc7dd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v01_node_prefix-js/package.json",
+      "sha256": "f2dbf908dad5ed1ced0d8a70410c563e82a27f87d53ebd997c9618752fe81c81",
+      "gitBlob": "29c3ad34fbf2a46aee312ff3830b7a434a3ffedc",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v01_node_prefix-ts/a.ts",
+      "sha256": "8250d74b0b0c239b3cf3b2f4cd0bb4757d4e7ebc4fe319bb42fd116ec481c9e4",
+      "gitBlob": "c99c663a4695e10fccd62a9db78c75c118631af3",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v01_node_prefix-ts/package.json",
+      "sha256": "a6cdd5cada482efa4ecf8781f05824125e49f5d575e2b529d17abd6040fe8be3",
+      "gitBlob": "4c1410c4fc52ded94ab1cd51ed5c024b006953b4",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v02_cts-js/a.js",
+      "sha256": "1e117f669b4bd87538ec419746f258b17bef55d36947dfd0c9302424ca921132",
+      "gitBlob": "4919c438710f0b01403708d8a29e60e0fc6bc7dd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v02_cts-js/package.json",
+      "sha256": "d4d87e4b620facda88d44694c817036385a9a3a03aa9094cfd1ad1727346910b",
+      "gitBlob": "9650b47abf53ddbc4d487ba3fa13224c848404b2",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v02_cts-ts/a.cts",
+      "sha256": "dbf975daaa0ebe5642140a7eb21054aa59070a98b0769f297077fbf17a646628",
+      "gitBlob": "5c375b6f2dabc430c122b141e43cfaa4c065c1bd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v02_cts-ts/package.json",
+      "sha256": "d6647b2c2351b8dd35dca64f633fd45140e7b940b824d99be9eb1ed5b8f237a5",
+      "gitBlob": "149f2eb6a759ca528ecb112c2cc555a7682d7c98",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v03_mts-js/a.js",
+      "sha256": "1e117f669b4bd87538ec419746f258b17bef55d36947dfd0c9302424ca921132",
+      "gitBlob": "4919c438710f0b01403708d8a29e60e0fc6bc7dd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v03_mts-js/package.json",
+      "sha256": "8ceb8104c54574a417cd8edaad30a8ce2d6f6ff657b8c4ad17d31036336c38c3",
+      "gitBlob": "0b46aaf5d5cdf686c01f1eb27b80deb8210ccc76",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v03_mts-ts/a.mts",
+      "sha256": "a0f88092dc51cf81879569fb80db69e7298b881ef06d1706c4fa5faf481cecc8",
+      "gitBlob": "9cb2535da5df99d0f4231cfff7f1f60f1edfe7bb",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v03_mts-ts/package.json",
+      "sha256": "e4545a6ec8af61e45f585ced07e5e2177b8f215839e121546e4cb48766098975",
+      "gitBlob": "db190e706ce5aad502c549359eef2a634510cba0",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v04_tsx-js/a.js",
+      "sha256": "1e117f669b4bd87538ec419746f258b17bef55d36947dfd0c9302424ca921132",
+      "gitBlob": "4919c438710f0b01403708d8a29e60e0fc6bc7dd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v04_tsx-js/package.json",
+      "sha256": "f1f21cb92b682bc7b5f3d926a0853c73eb401ce4fa8c2edf4b7258902e6cbbc0",
+      "gitBlob": "1c6b8398da19311b564874ff0ef2334711123dc9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v04_tsx-ts/a.tsx",
+      "sha256": "dbf975daaa0ebe5642140a7eb21054aa59070a98b0769f297077fbf17a646628",
+      "gitBlob": "5c375b6f2dabc430c122b141e43cfaa4c065c1bd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v04_tsx-ts/package.json",
+      "sha256": "77ebff306de25a3cda9c3199332503390d484d813238679b5882224ea4520630",
+      "gitBlob": "0c31bc5c92eb948e08f356acb0da8b3c3b1a00d9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v05_destructure-js/a.js",
+      "sha256": "5ad779728aaca1f2dc6cbcf355099bad3a2ecf2fc52302060aa2de689741f288",
+      "gitBlob": "821aa7ffdfa8d52ddee4117d608371448c83fd1d",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v05_destructure-js/package.json",
+      "sha256": "440094eb83edd95da03790e89bd890dea72231ecfd864c0092c4b692392c03aa",
+      "gitBlob": "02e54c79056ae2a5ae7056827d08a0c31562685d",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v05_destructure-ts/a.ts",
+      "sha256": "149cabf8f1d08eb48a6a5097f60331d27baf3e68c4b4caede27598aa0ffca7c4",
+      "gitBlob": "470a6f46cc2d0d159fc6abb609712a152c1f103c",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v05_destructure-ts/package.json",
+      "sha256": "9099f2a6593c68b00e66d13982eb101729474ced23bf479bf410c6afda725605",
+      "gitBlob": "5b9a3e1e4a3b12416bbc425bf66821d600c2d4d6",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v06_alias-js/a.js",
+      "sha256": "9e2574a40009ef7358240d045dc9760a2e9c0c791baec642de5da6420c81d249",
+      "gitBlob": "4872df5771f8bacad2cb5cc7690350891ba517b2",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v06_alias-js/package.json",
+      "sha256": "584a42bc1e64f2f2ea735719091e7bd7378796e961f35227987665888408e33e",
+      "gitBlob": "a751c99fd1feba372c635cf7af7e2b8ca584fa5c",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v06_alias-ts/a.ts",
+      "sha256": "6bdce445093edf507d043d32e89826bffa63b842eac16d046cdca17b6d2620ce",
+      "gitBlob": "2595a120096de2e80b522b9f7a1787fb85010610",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v06_alias-ts/package.json",
+      "sha256": "457c45b7521c940f54154524e7a5c410ec4eb44a0bba45ff284f3fb919fd6738",
+      "gitBlob": "9aec185f9330a640fa87b5b27a63b8921388d7db",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v07_method_alias-js/a.js",
+      "sha256": "2d7de8289ef82c0f14453a13801412e99b7f0eb6a27e6893eeda9e35d2775c2d",
+      "gitBlob": "a6bd0fcc0a49b9a8759a1e4dcec6b3cc1053f44a",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v07_method_alias-js/package.json",
+      "sha256": "b37d4dfbab7ed8a763fcbc9619b279d76c7ed8be6857f50dbf833fc203dccb6f",
+      "gitBlob": "423d8a2de23d4f04b92695a479156a0a5a5e16f3",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v07_method_alias-ts/a.ts",
+      "sha256": "2e97706a4ccd6f7828fcd763cdcda6db3f7a0bc50618c19477b68b74122e9487",
+      "gitBlob": "e6b408ac770b94c3a8ccfc1e96ce01f5c7eca474",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v07_method_alias-ts/package.json",
+      "sha256": "8e491b34d3ea08d07bdd3edd38acd1c46594c0fa0c2429a52c69eb953a8c838a",
+      "gitBlob": "bef585f7617474b8364ee9382045424e422a489d",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v08_argument-js/a.js",
+      "sha256": "f20bf4655505ea2bd32745e199b2bff2b125b6c8ad8984f5c3da3ce7a8c75506",
+      "gitBlob": "6cf25cd21631c4bc0bdcd4ccb2bd75938f4f19c1",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v08_argument-js/package.json",
+      "sha256": "c2e3a49429275bae2263ec6f2fd1bdaa786165fb64ecab7875ad0a64fe8606c4",
+      "gitBlob": "344e244823f91aed5929283e6384e9bce3d3d18b",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v08_argument-ts/a.ts",
+      "sha256": "b7d89951d2e23604fc7c0eb0af992307ed642584c1bfbf1190f92d187fd865a8",
+      "gitBlob": "d416933b272495dab0f7dae04577583bc16e4ec2",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v08_argument-ts/package.json",
+      "sha256": "293c9c54175282fcbab2d8f2aa7f09fafbfbf32c5032cdf8a43fc872e7a0fd9e",
+      "gitBlob": "a6d3ad41895e0461fa68a9c680ac4b16a7d861bb",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v09_computed-js/a.js",
+      "sha256": "97d0e732777bf468c4efacf30b7a69446409130f7544ef5a618e5f233c304c4d",
+      "gitBlob": "aee903903eec901524f28e478756dfa2e3ab7b3d",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v09_computed-js/package.json",
+      "sha256": "ce384193893025794c55d09954f953c73536f48d8b26cb92f049cc75a4e2e790",
+      "gitBlob": "2f603672ca275364f543c605924c758b431a75e4",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v09_computed-ts/a.ts",
+      "sha256": "119555f30d2168af3391d552a9441fe65d28f460245ab599916a90e1d9693566",
+      "gitBlob": "b3f79f29d1ee5f326ee73eff4e244177c9322a55",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v09_computed-ts/package.json",
+      "sha256": "b2634f4fd08d469434a37062b2fd9271143ebd7e5dfd97a38a4b6ec7d848ad8a",
+      "gitBlob": "84096b2345aa0b9f894682a771604c517d5c1d00",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v10_webcrypto-js/a.js",
+      "sha256": "73376e0e71868364ec48edfb6cb29ebecacc4f918cd6e62a3e8e99b09c3cdd91",
+      "gitBlob": "d6e98247796469cb72e78c8995abe387a7806c56",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v10_webcrypto-js/package.json",
+      "sha256": "0463a29b28859c1d640c31dc3a6cae02a386710472bd99a7eba57b3fa95ed13e",
+      "gitBlob": "9046f06442e4ecd447337ea6a39bfed686d5f794",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v10_webcrypto-ts/a.ts",
+      "sha256": "e9ad65b2c26bc1ec6a04b6ad635fb8dce39a40650126687478108ee6b1d93375",
+      "gitBlob": "727642ceab2020a6a14383002486cff245604671",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v10_webcrypto-ts/package.json",
+      "sha256": "524697282c1451c390dbeb9fbd02fa9bb09e825a45ab9ed097e752f69fcc498b",
+      "gitBlob": "6ce8253f73547d75e106685e487afc7723164c0e",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v11_return-js/a.js",
+      "sha256": "0592ecbe3e87eb6becde91158b31b764e6d03bbfc4ffc6769f428ca1f18abbbe",
+      "gitBlob": "aeaac1f4f643d57510b420a70314df3ab6278b99",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v11_return-js/package.json",
+      "sha256": "994aa0af0e351a8f03f813f5fe1eaec31ce65d7619bedda3f9276db5486ac287",
+      "gitBlob": "ee6f920c974dc29cfa83bcbcd43fedabba0faa0c",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v11_return-ts/a.ts",
+      "sha256": "356632afa1f887dfcdc5286b5995ae37bd14fc49707865614b7184f90f63f51d",
+      "gitBlob": "5d8977ccab9ee399ec2b3921b9acf01e7898ef06",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v11_return-ts/package.json",
+      "sha256": "967ee16eec432400bd25cbeb09391941af447bbbf0ad7435a3423dd3b484bc50",
+      "gitBlob": "a9d2120b3c8facd90b6d681f07d0f9030352d5a5",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v12_object-js/a.js",
+      "sha256": "a7abd8e7752067e44ab82e3ecf8bf9bf52c253c44f4d60bd12df548a7a35eaa2",
+      "gitBlob": "0181e4fb6eead097c34b08a6a35a85c251d20e14",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v12_object-js/package.json",
+      "sha256": "8c63c5b0420b266393cb14fd7281204d72162b39555fd0f515287a9713f0d5b4",
+      "gitBlob": "a963a5898f98bc47703a8485d96014df3c84c953",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v12_object-ts/a.ts",
+      "sha256": "7a3019f08c19e8b5a909afb970370287dccf4194c559e9ba3180c6f183acfd16",
+      "gitBlob": "3876725c9b52301c6eb60a81f1de15acdf3c2586",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v12_object-ts/package.json",
+      "sha256": "aa2fbf7486d3fede03c64f9cb9e8ae6f66e4c29cfcdffef88b42704c5bc58d99",
+      "gitBlob": "56c169b5969c7239cbcfce12eed6afe9b23873ea",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v13_exports_assign-js/a.js",
+      "sha256": "45ad7e094e267d87f6976f65bf15a9e6b70db14729d05e448fa418029a2289c0",
+      "gitBlob": "81ca2e97e17b4abbcd7cd6cb2dc67106cc230cbe",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v13_exports_assign-js/package.json",
+      "sha256": "3d84b762fd865e84ccd4f34f1ecd52f342424f70ae91c4e7e4df90b0111f694e",
+      "gitBlob": "8acb3a1d424f90ece0e991240032cbf3973d38c9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v13_exports_assign-ts/a.ts",
+      "sha256": "b586093f5fa24faa99078295e38226e64bc834345c3a5ad236a84f8d9bc5e379",
+      "gitBlob": "be1ecf5186fd88d84299fec625713e470e144505",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v13_exports_assign-ts/package.json",
+      "sha256": "36c646a15625c7f7dde21099835d0da11f325512ccc1a29cc6948fba65f11eec",
+      "gitBlob": "18f1f8a14dec97cc9ff9307a13c8f7bc39993738",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v14_entity_alias-ts/a.ts",
+      "sha256": "d009485946660af551b86e0b74f26dc7cf376b3bcec63053f747f5c105461d05",
+      "gitBlob": "5a98b73253917d31e28b857fb8cad91355321397",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v14_entity_alias-ts/package.json",
+      "sha256": "d3107226624e0a89b74cea2781bf48145efe0e63cc5e81e7097e4a23e9b57ee3",
+      "gitBlob": "1120fbaa07c3717817f6e5e713240f6b7dc4dbb4",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v15_entity_alias_eq-ts/a.ts",
+      "sha256": "7b5cff577a4b0ee411d777780a3f408d7a9a198d1fc3c057c66add76ba739e45",
+      "gitBlob": "87a52d51c448b97003856e5e8563364cf66dd7d9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v15_entity_alias_eq-ts/package.json",
+      "sha256": "dd2b334332362c2f29beff6c9d6b1d9dac97dd1599eb11295a8c39c4d768d3ac",
+      "gitBlob": "4ba398c2118ae6afacdf1757947ae197fd53d254",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v16_entity_alias_dyn-ts/a.ts",
+      "sha256": "9f5b6a590e0cd9286049ec986d58fee6b663e806ee071741940eaeae83c1e186",
+      "gitBlob": "6a2c7b8ff3f322fc4b9879023d85f99440aa45a7",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v16_entity_alias_dyn-ts/package.json",
+      "sha256": "b0155ae1a9722bc04322d0f4e3feeb7d180d156b91de693b0abf81ab64756afb",
+      "gitBlob": "9468f56308a1a512aa0176b57c7ebc7b27a7ce5e",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v17_process_eq-ts/a.ts",
+      "sha256": "c889301bdf6773f1951fa12d27aa58fbe83a5715ad2d9756b112e9d9da671dad",
+      "gitBlob": "a879590b7bf80575bb8601df6540957a08b24c13",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v17_process_eq-ts/package.json",
+      "sha256": "a69e6f48500fb300de3d3f96005513361bf6c7f1fc82565e1d0fd1116061756e",
+      "gitBlob": "bdd241d4edce4486319b5efa4d3ab35f066e5ded",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v18_module_eq-js/a.js",
+      "sha256": "e791f07abe5b8b74bc582e5791aa3a5634d464f6cea3bb2500fee4bdba3e6b5e",
+      "gitBlob": "d0ade0e293c8e25c03914a2117037577b5b516c8",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v18_module_eq-js/package.json",
+      "sha256": "258cf5267bb7945ac661321d028eb63ca50374d4b40b3cd5471760a974971b38",
+      "gitBlob": "0eb498fd42049c3e55ea568793170925649d06ad",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v18_module_eq-ts/a.ts",
+      "sha256": "50ce35877375342a0a547323d0c735f5223277ed2d5c43d58349ef4a2eda57cc",
+      "gitBlob": "dc885f5b3e96b394990d86eb7891694d0d4bb086",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v18_module_eq-ts/package.json",
+      "sha256": "b8d08b491d4ca950203d0ecbf967dd653c6197328a27640ac528dca0da189fce",
+      "gitBlob": "03d5e1e37491098cd5cb6eb9af982fd686b14fd8",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v19_jose-js/a.js",
+      "sha256": "17dd8e512f8748ad554575f5f2e3ad6658250477137c9ca967226563c61e14c0",
+      "gitBlob": "86e856130341f7ace58266017707981f4e8737d7",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v19_jose-js/package.json",
+      "sha256": "3887d2119bcd0e771d54749a7bcc025745d4af781ac4b756d45e94a1452ed3da",
+      "gitBlob": "f96623ba44412bad340f1ac0f669b1375e0dff2f",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v19_jose-ts/a.ts",
+      "sha256": "68d92b41714a26d298ff59cc44e9333e36b48ab23fde877861b6a24572f27bef",
+      "gitBlob": "15bb92cb63f791dad8ba7398b3662bc8ab9a4fc4",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v19_jose-ts/package.json",
+      "sha256": "7e200331948cffd943b7060e8506c9bacfd8692aa226a6888f9a6b224f490751",
+      "gitBlob": "b3821e239de51409c620bbd6ff888539dde332f2",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v20_reexport_two-ts/a.ts",
+      "sha256": "f7f786b09635a18027aa6fa2a4c7c9d0b4675f8bc49acf2bba0f729bb1f396f7",
+      "gitBlob": "796b5ad3a0e657d699e57da1ef62cafcada7d612",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v20_reexport_two-ts/lib.ts",
+      "sha256": "640789bb9e02bdc9c80c29b668266d4bcef8d74d144efcb9551724e505ce8f2f",
+      "gitBlob": "c41fa636804e155a7ff55df0209aefb24dc4a758",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v20_reexport_two-ts/package.json",
+      "sha256": "b815eec35cffdb969a9626c785b07218cd4da1f782b1257a77558460a7fdf14d",
+      "gitBlob": "237fe8daef384ac9ad792d59062e6aaacefe3930",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v21_rsa_params-js/a.js",
+      "sha256": "0487663007c33bfd1749e0f8d5bdaedbd57fa3fedd5a0c6d34d44118a22f365e",
+      "gitBlob": "bca1731209e92e47106e3b6ec852a860bcdcfaf1",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v21_rsa_params-js/package.json",
+      "sha256": "f93893a5bc72bd9fa6d852dd177192374a7da51d48984c20652d2699421477a8",
+      "gitBlob": "0bd07c8e02b965a405061d850b1875516cfac915",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v21_rsa_params-ts/a.ts",
+      "sha256": "b9dcb3118c1d2270e3c46530bb38e426458fa8b0ae896537f470fc9f7121fbd8",
+      "gitBlob": "999ce2a32e629b6105dfbf7cc903900e23d450d9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v21_rsa_params-ts/package.json",
+      "sha256": "4a6f55e048a02f95475205fee7453b5aad90bb40459806b3711de552a9ab30d0",
+      "gitBlob": "3ed5b8c55e10f549d6e471140f38a2977e7527e8",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v22_template-ts/a.ts",
+      "sha256": "85121cc83e0ba3c7b5f656b429985c5bcb6ce5a0b8eda3ff019d59030f264736",
+      "gitBlob": "0902c3017172a67d07dd67758bd6bd762abf18fc",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v22_template-ts/package.json",
+      "sha256": "0cb40f8453e0085018992c0a647f66a8e8e33615e702aef5c1fe67318bc59e06",
+      "gitBlob": "637c76cfaa728c152ef06e6c40921afa72c7186a",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v23_process_named/a.mjs",
+      "sha256": "d1bb202fe5f9d7997f1f57bbc28546dd8e3dbb732cb009e8222755b3e9042f9a",
+      "gitBlob": "19e1494dfd44ab135ca908a73b8be73cd050cbc0",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v23_process_named/package.json",
+      "sha256": "fb270fcf4fa151c7b4631dd15c48602fcf8189d15ee968bc0e5c4a171062caec",
+      "gitBlob": "fa100e4d24f31774539fb6bbdab7e93c0cf39073",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v24_process_ns/a.mjs",
+      "sha256": "b8d37916597cf536ef7e32e8d7674ffd44667ccfed43887bf70d8360921a46e3",
+      "gitBlob": "89ed12e54dc91a1280f88083118586c4c990408c",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v24_process_ns/package.json",
+      "sha256": "57af894447d78c27e8b40943fd2ee89d6b31fc8b29e6b5ba0b3a5b75d749a12d",
+      "gitBlob": "347a28419de3804247ecd3620a255f4ebe05b457",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v25_process_require/a.js",
+      "sha256": "b1f5b52fa9a4e43f7a5c61b2db2c5fc6554d238d7163ffbef7d2214c54cf8ca9",
+      "gitBlob": "0fba1eab71a7d1e603f8d9ef062b0a5be650aaf3",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v25_process_require/package.json",
+      "sha256": "2687d7e6c9d731fd21046e8ac4f4e1c5ab8dd5bdb26321bd22da09241087b14c",
+      "gitBlob": "1437924b619e16b95abebfaa616167dbdc8accc6",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v26_process_default_as/a.mjs",
+      "sha256": "803c48fae313b5371c261a2237ffc0ba3df55450e2916f2833d8b12adb1d208b",
+      "gitBlob": "82ae8ff0f2c45e5ebb6334f37795a9d2874b1b9a",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/v26_process_default_as/package.json",
+      "sha256": "1f4cc7c555f8463c0484a059a0fa34c91d57e55e3393dccd548dbad6cacaec8b",
+      "gitBlob": "34b8d95bc3d36fb1972709b0d7899be00ef6b7f9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w01_fs/a.ts",
+      "sha256": "a16894dcb4df82c658b786a384a26c4b40f5bd94ded8dc0a809bd19dd5adeb54",
+      "gitBlob": "96f87394862f4176cf91065368ce8194c15582d9",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w01_fs/package.json",
+      "sha256": "f8d62244e16d5d2fd01f697353cec4d5e01b2b9aefa0202e1b15c5df1fd11570",
+      "gitBlob": "67c1073cda762c07712607c24de22116dad6a5ef",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w02_many/a.ts",
+      "sha256": "519f8e16d3b1f75a109929f6c2eb8baa56ddfe726efd5f933ddc62b5b9fa8ffc",
+      "gitBlob": "7b0c0b3ae6542f5b13eef06492a1520eedf1677e",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w02_many/package.json",
+      "sha256": "5a8d7a488431441f1d961b5d8ba3feff1686fd568f10770f3c37d4cdd2eb7d30",
+      "gitBlob": "703d79960385266aa787241356713776fcc3c2c8",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w03_type_only/a.ts",
+      "sha256": "2280a8f98ddb5d2839b24c0c6fb5a14f7f9d5550a4c384fde76dd391ad665d27",
+      "gitBlob": "a4445c48c8aa5b19e551065ed61cd142bcb5bc0f",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w03_type_only/package.json",
+      "sha256": "8fa6af505acb1e684302bc517ba2fa0c6e6917a8a9fad1bda7eb140bc93910d1",
+      "gitBlob": "d7d42ee34ad12d1692735293090649c18979f2a5",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w04_internal_ns/a.ts",
+      "sha256": "7e145bc99ef35bb99f729130dfe086557779a493c35c4acfccbf7d84d4bdd097",
+      "gitBlob": "3e301b37db0aab298fb9a018a8001ad5aa474542",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w04_internal_ns/package.json",
+      "sha256": "f790f513ea0cb92ef88fc6418d31bca42b95612e686fbf936e447072e6c05315",
+      "gitBlob": "29f9099e6635145218fc721b3b34d42db3345938",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w05_export_fs/a.ts",
+      "sha256": "dffa1eafeabf8c0117e0f955e24872b14e447954632d4b7f846fe61dc1150063",
+      "gitBlob": "d25022e5ee87b08793cb9432ee876f9d3b775c3d",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w05_export_fs/package.json",
+      "sha256": "c6da288160576097cef5ab311b3f39d2a61b35276fa185e6257c6cb03255fb10",
+      "gitBlob": "b80b19ad1989e76db267100039c32376382e77ae",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w06_random/a.ts",
+      "sha256": "847e755620bc88b0fbd63347b2e5310156f67b924231396a6136d738cd4180e9",
+      "gitBlob": "97caf036374d10afb30dddb6f15080eea771779f",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w06_random/package.json",
+      "sha256": "152211dacd35f650295e9f1ac235b8b6573e9b686fd70bfe4c69abaeb2f0de96",
+      "gitBlob": "b540482fb16f5397b7c1aa2a3d74e80288432bd6",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w07_global_fetch/a.js",
+      "sha256": "f4643f4706fdf8167df63c959bf587c5af8bdfc38f085c23da336c8bd27d5d68",
+      "gitBlob": "ee3c7dcd84e7f45ca79ea42e88e3141d504621bd",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w07_global_fetch/f.js",
+      "sha256": "6e66e366f0aefb84ad8110afcd9b2245702c643c831edf8316ff048fec739d2e",
+      "gitBlob": "bd816eaba4ca3be8e4d68cfc0ae9f64b5aa712cc",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w07_global_fetch/package.json",
+      "sha256": "7a144e93ebd9f0f284229498aa5cfc9cd5eb6bf8826e7d768676d1eb2fc67cb5",
+      "gitBlob": "5599b6b5409fdcada92033779ef3d2e03b047802",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w08_global_alias/a.js",
+      "sha256": "b2f4124d54ba337a2d5afe424f1aa16acfe0a1d56bbca98280fd7431c4c4f33e",
+      "gitBlob": "b538cf7bb661f98680ccc3f973d6b2337cd8fd69",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w08_global_alias/package.json",
+      "sha256": "c41d11490c236b38b02924f274f0c2d33b59c8aa9abcdce58d55e8e2c2b44516",
+      "gitBlob": "6883aa8000318f2f0deefa6aeb75a81bd228e3ae",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w09_process_env/a.mjs",
+      "sha256": "136580f43235447c59db4c4b00059399d2627a4c233254d0d0283af9c747ca52",
+      "gitBlob": "477a97488391e3085226b74f84b101c1313c8c4b",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w09_process_env/package.json",
+      "sha256": "ccc38da8f763c6f49ab886a52140b767ff8a2e04a2a827c2d8ab53a2bdcd8feb",
+      "gitBlob": "9366948e46d7f51f00dde7aefa6334f358965e48",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w10_jest_mock/a.js",
+      "sha256": "92d25812b7699b36df08b691b5e0843e7beac5801a86e892e7de826c235f60e1",
+      "gitBlob": "2d32e7743a9c82dc4a408931820455757d29f293",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/fixtures/w10_jest_mock/package.json",
+      "sha256": "70fb0f32eccf0fed4ea22a8d379ee2189b544261810af51de968b3b0b22f6b21",
+      "gitBlob": "06308a4f54568831adbe14db4cb57c14fe555807",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "revalidation-fixture",
+      "basis": "Reproduced using archived make-variantes.mjs in fresh temporary directory; exact bytes and relative paths matched."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao-evidence/probes/make-variantes.mjs",
+      "sha256": "15617cd33e84aca45f6498e952a8b7b4a414ceabdb003980e9491710761f459f",
+      "gitBlob": "0b6c640aaf9b65fc63d87ccd789948d251737940",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "generator",
+      "basis": "Reviewed original generator writes only synthetic source and minimal fixture manifests."
+    },
+    {
+      "path": "reviews/claude-opus-fase1-r5-revalidacao.md",
+      "sha256": "643527f00c51b0093050d16e4200157d1e49fcb0925d695b2e02bc2ebdab3a92",
+      "gitBlob": "a5b3d1a590dc0b7d3939a3f2649a7388fbe9d7a6",
+      "report": "claude-opus-fase1-r5-revalidacao.md",
+      "importRevision": "f04c4de0dc15fd91a931e07bd66fe70ae26a2202",
+      "kind": "original-report",
+      "basis": "Reviewed report and archive import; evaluator attribution preserved."
+    },
+    {
       "path": "reviews/claude-opus-fase1-r5.md",
       "sha256": "cdc2fa0f3becbde7580a18b5668dbf4ffb7233cb24e5981ac14abdecce19daaa",
       "gitBlob": "1e73642aae98ac30a83ca02d7c4ee905cc80fbbe",
@@ -2400,6 +3462,29 @@
       "report": "claude-opus.md",
       "importRevision": "b2a1ae0f62e37419f64790b822c4ed80e89ccb2c",
       "kind": "original-report"
+    },
+    {
+      "path": "reviews/codex-fase1/avaliacao-fase-1/README.md",
+      "sha256": "1c3c0b6449c21a5bc3f1c919c3d2ff26a58ae6477a47bb4c449ca9b0d54d5b44",
+      "gitBlob": "5ef378dd73cb8f8ae5fcc77c00812248c2e78aef",
+      "report": "codex-fase1/avaliacao-fase-1/parecer.md",
+      "importRevision": "df6b74b1ac3d8bec6d77e022dca0f9fde77824e0",
+      "kind": "original-reproduction-guide",
+      "basis": "Exact bytes in original preserved Codex delivery ZIP and Git import; project-specific assessment or reproduction guide, not outside software."
+    },
+    {
+      "path": "reviews/codex-fase1/avaliacao-fase-1/parecer.md",
+      "sha256": "50b05a7f05bb6d8ae73648abf2fca626cc231a08ffc7a3fedcabd3495329726f",
+      "gitBlob": "4b68b5a3f136d521e9cdeb59b71102e6ed6c6e6a",
+      "report": "codex-fase1/avaliacao-fase-1/parecer.md",
+      "importRevision": "df6b74b1ac3d8bec6d77e022dca0f9fde77824e0",
+      "kind": "original-report",
+      "basis": "Exact bytes in original preserved Codex delivery ZIP and Git import; project-specific assessment or reproduction guide, not outside software."
     }
-  ]
+  ],
+  "followupBasis": {
+    "revalidation": "106 files reproduced exactly from reviewed make-variantes.mjs (SHA-256 15617cd33e84aca45f6498e952a8b7b4a414ceabdb003980e9491710761f459f); import revision f04c4de0dc15fd91a931e07bd66fe70ae26a2202.",
+    "emitted": "9 compiled files reproduced with TypeScript 5.8.3; compared full bytes to the archived JavaScript; selected source generator reviewed. No TypeScript source bundled.",
+    "codex": "2 documentation files exactly matched in original ZIP and import commit df6b74b1ac3d8bec6d77e022dca0f9fde77824e0; other entries, PDF and ZIP remain pending."
+  }
 }
