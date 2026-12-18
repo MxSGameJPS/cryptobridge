@@ -81,3 +81,17 @@ Use `node scripts/review-provenance-inventory.js <exact-commit>` to produce a de
 ## Reconciliation with public portal revision — 2026-12-17
 
 Main f6c846dfdd1b18137ab39ec29acefd4c24bb4f43 is incorporated into this draft. Sixteen main-only paths retain their exact blob identities; the contributing guide and documentation tests preserve both corrective release evidence and the recognition changes. Recognition diagnostics #14 reported local Scorecard 7.9/10 and REUSE metadata for 382/1214 files, zero invalid expressions, missing license texts or read errors. No additional licensing claims are made by this reconciliation. Fresh CI and full-repository diagnostics required. No historical files are reclassified. No merge into main, public score publication, registry publication or protection change. AI-assisted reconciliation.
+
+## Synthetic regression provenance — 2026-12-17
+
+Recognition diagnostics #15 ([run](https://github.com/MxSGameJPS/cryptobridge/actions/runs/50208621391)) retained 382/1214 files with both metadata fields, zero invalid SPDX expressions, missing license texts and read errors, and a local Scorecard result of 7.9/10. The SCA #40 and #41 runs each checked 239 identities and retained seven Python tooling findings; the nine npm lock audits were clear. Neither SCA nor full-repository REUSE passed.
+
+The following three project-maintained tests were inspected in full at the pinned draft revision. Their file histories show maintainer-attributed commits implementing project-specific regression cases. Under the existing LICENSE and NOTICE, annotate only these implementations; keep AI assistance and historical reviewer attribution intact. Commit attribution alone is not legal proof of authorship or permission. No original review transcripts, external vector bytes, evidence files or generated locks are reclassified.
+
+| Path | Reviewed blob | Path history (oldest first) | Basis |
+| --- | --- | --- | --- |
+| `test/adversarial-regressions.test.js` | `ffffdd9cf78f875141ed9ef19daf785233ca70bb` | [9378709](https://github.com/MxSGameJPS/cryptobridge/commit/93787090f1fb5e75a03d9c537678ccaed727ac39) | Project synthetic seeded semantic corpus and temporary byte/depth fixtures. |
+| `test/review-import-residuals.test.js` | `20b371aa48f3ad00dfdfdc7eb7f615b06e725bfe` | [c0d6c84](https://github.com/MxSGameJPS/cryptobridge/commit/c0d6c84ae86720db2283b64c220518de5204b1e6), [d1fb80c](https://github.com/MxSGameJPS/cryptobridge/commit/d1fb80cf14d6bfcc3656df3b596825488bc5bf50) | Project synthetic TypeScript re-export, enum, extension and cycle tests. |
+| `test/review-residuals.test.js` | `2bc8336d7283f1ba4978da90e0b93fff26ac8041` | [9f2d046](https://github.com/MxSGameJPS/cryptobridge/commit/9f2d046d110b6e56860fbb426a81a25fa8567ff7), [87b4cdb](https://github.com/MxSGameJPS/cryptobridge/commit/87b4cdb02d8e7092ec93e0fa2d59077916ab8772) | Project synthetic API calls and passive markup cases; references to package APIs are not redistributed library source. |
+
+Do not extend these annotations to tests/vectors.test.js, which embeds RFC 8032 vectors, or to mixed replay scripts and fixtures without separate provenance review. Expected coverage is three additional classified files, not a measured result. Full REUSE lint and CI must be rerun. AI-assisted review.

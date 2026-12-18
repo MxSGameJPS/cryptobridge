@@ -467,3 +467,14 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Individually reviewed synthetic regression implementations; archived reviewer inputs remain unclassified.
+[[annotations]]
+path = [
+  "test/adversarial-regressions.test.js",
+  "test/review-import-residuals.test.js",
+  "test/review-residuals.test.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

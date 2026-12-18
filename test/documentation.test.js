@@ -705,3 +705,13 @@ test('corrective publication records the exact public artifact separately from p
   assert.match(readme, /cryptobridge-runtime-research@0\.1\.0/);
   assert.equal(manifest.private, true);
 });
+
+test('reviewed synthetic regressions are annotated without licensing external vectors', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  for (const path of ["test/adversarial-regressions.test.js","test/review-import-residuals.test.js","test/review-residuals.test.js"]) assert.ok(paths.has(path));
+  assert.ok(!paths.has('tests/vectors.test.js'));
+  assert.ok(!paths.has('scripts/revalidate-claude.js'));
+  assert.ok(!paths.has('scripts/revalidate-codex.js'));
+  assert.ok(source.get('contributing.html').includes('id="synthetic-regression-provenance"'));
+});
