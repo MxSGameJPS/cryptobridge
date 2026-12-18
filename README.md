@@ -16,7 +16,7 @@
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
-CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks for version 0.1.0. Toolkit 0.1.1 was published on 2026-12-17 and its public archive was verified by the maintainer against the authorized SHA-256 and SHA-512. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
+CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks for version 0.1.0. Toolkit 0.1.1 was published on 2026-12-17 and its public archive was verified by the maintainer against the authorized SHA-256 and SHA-512. A subsequent [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011) verified installed-file equality, imports and CLI discovery on Linux. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
 The published Toolkit 0.1.1 is the corrective Research Preview; the source manifest remains private. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). Upgrade Toolkit 0.1.0 because of known availability issues. Continue to use immutable source snapshots and external resource limits for untrusted input. [Publication verification](doc/contributing.html#corrective-publication).
 

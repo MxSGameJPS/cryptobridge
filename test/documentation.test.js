@@ -728,6 +728,26 @@ test('corrective publication records the exact public artifact separately from p
   assert.equal(manifest.private, true);
 });
 
+test('public corrective Toolkit smoke evidence distinguishes registry observations from source CI', async () => {
+  const guide = source.get('contributing.html');
+  const section = guide.split('id="public-toolkit-smoke-011"')[1]?.split('</section>')[0];
+  assert.ok(section);
+  for (const expected of ['Node 24.24.0', 'npm 11.21.3', 'cryptobridge-research@0.1.1', '132 files', '951905 bytes', 'seven declared package exports', 'exit 0', 'exited 2', 'not a rerun', 'independent signature verification']) assert.ok(section.includes(expected), expected);
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  assert.ok(readme.includes('doc/contributing.html#public-toolkit-smoke-011'));
+  const record = JSON.parse(await readFile(resolve(root, 'instrucao/public-toolkit-smoke-011.json'), 'utf8'));
+  assert.equal(record.archive.sha256, '8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb');
+  assert.equal(record.archive.integrity, record.install.lock.packages['node_modules/cryptobridge-research'].integrity);
+  assert.equal(record.archive.installedFileCount, 132);
+  assert.equal(record.imports.passed.length, 7);
+  assert.equal(record.scan.exitCode, 0);
+  assert.equal(record.scan.missingManifest.exitCode, 2);
+  assert.ok(record.scan.report.operations.some(item => item.algorithm === 'SHA-256' && item.method === 'createHash'));
+  assert.deepEqual(record.scan.report.inventory.warnings, []);
+  assert.ok(record.scan.missingManifest.report.inventory.warnings.includes('No root package.json'));
+  for (const key of ['independentSignatureVerified', 'registryProvenanceVerified', 'fullPublicMatrixVerified', 'publicationAuthorized']) assert.equal(record[key], false);
+});
+
 test('reviewed synthetic regressions are annotated without licensing external vectors', async () => {
   const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
   const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));

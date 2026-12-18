@@ -27,6 +27,7 @@ SPDX-License-Identifier = "Apache-2.0"
 path = [
   "doc/styles.css",
   "instrucao/AGENTS.md",
+  "instrucao/public-toolkit-smoke-011.json",
   "instrucao/mcp-setup.md",
   "packages/bridge/index.js",
   "packages/bridge/index.d.ts",
