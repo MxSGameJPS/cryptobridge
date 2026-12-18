@@ -59,21 +59,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          upstream="$RUNNER_TEMP/semgrep-1.189.0-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-manylinux_2_34_x86_64.whl"
-          variant_name="semgrep-1.189.0+cryptobridge.1-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-manylinux_2_34_x86_64.whl"
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 85000000 'https://files.pythonhosted.org/packages/0b/79/02f1fcff3b474a5f46d3502f51c894bf4f1d99e401061474b0bf4cb723f0/semgrep-1.189.0-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-manylinux_2_34_x86_64.whl' -o "$upstream"
-          python3 scripts/toolchain-candidate/build-semgrep.py "$upstream" "$RUNNER_TEMP/variant-one/$variant_name"
-          python3 scripts/toolchain-candidate/build-semgrep.py "$upstream" "$RUNNER_TEMP/variant-two/$variant_name"
-          cmp "$RUNNER_TEMP/variant-one/$variant_name" "$RUNNER_TEMP/variant-two/$variant_name"
-          python3 scripts/toolchain-candidate/prepare-semgrep.py .github/semgrep-requirements.txt "$RUNNER_TEMP/semgrep-candidate.txt" --wheel "$RUNNER_TEMP/variant-one/$variant_name"
-          python3 -m venv --without-pip "$RUNNER_TEMP/semgrep-candidate"
-          wheel="$RUNNER_TEMP/pip-26.3-py3-none-any.whl"
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 5000000 'https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl' -o "$wheel"
-          printf '%s  %s\n' 'f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13' "$wheel" | sha256sum --check --strict
-          "$RUNNER_TEMP/semgrep-candidate/bin/python" -I -c 'import runpy,sys; wheel=sys.argv.pop(1);sys.path.insert(0,wheel);runpy.run_module("pip",run_name="__main__")' "$wheel" install --no-index --no-deps --no-cache-dir --disable-pip-version-check "$wheel"
-          "$RUNNER_TEMP/semgrep-candidate/bin/pip" install --disable-pip-version-check --require-hashes --only-binary :all: --no-deps -r "$RUNNER_TEMP/semgrep-candidate.txt"
+          bash scripts/toolchain-candidate/install-semgrep-candidate.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/semgrep-candidate"
       - name: Check installed Python toolchain identities
-        run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-candidate/bin/python"
+        run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-candidate/venv/bin/python"
       - name: Test Semgrep contracts without network
         shell: bash
         run: |
@@ -89,7 +77,7 @@ jobs:
               test "$(readlink /proc/self/ns/net)" != "$2"
               test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
               exec "$3" "$4"
-            ' _ "$uid" "$original_net" "$RUNNER_TEMP/semgrep-candidate/bin/python" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/test-semgrep-compat.py"
+            ' _ "$uid" "$original_net" "$RUNNER_TEMP/semgrep-candidate/venv/bin/python" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/test-semgrep-compat.py"
       - name: Require declared dependency compatibility
         if: always()
-        run: '"$RUNNER_TEMP/semgrep-candidate/bin/pip" check'
+        run: '"$RUNNER_TEMP/semgrep-candidate/venv/bin/pip" check'
