@@ -540,3 +540,13 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+
+[[annotations]]
+path = [
+  "scripts/revalidate-codex.js",
+  "reviews/npm-publication-0.1.0.json"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"

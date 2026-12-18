@@ -614,7 +614,8 @@ test('incremental REUSE annotations only cover individually reviewed evidence an
   const reviewedTypeFixtures = new Set(['test/fixtures/runtime-types.mts.txt', 'test/fixtures/webcrypto-types.mts.txt']);
   for (const path of reviewedTypeFixtures) assert.ok(paths.includes(path));
   for (const path of paths) {
-    assert.doesNotMatch(path, /[*?]|^reviews\//);
+    assert.doesNotMatch(path, /[*?]/);
+    if (path.startsWith('reviews/')) assert.equal(path, 'reviews/npm-publication-0.1.0.json', 'Unreviewed archive annotation: ' + path);
     if (path.startsWith('website/evidence/')) assert.ok(reviewedPortalRecords.has(path), 'Unreviewed portal record: ' + path);
     if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
     if (/^(?:test|tests)\/fixtures\//.test(path)) assert.ok(reviewedTypeFixtures.has(path), 'Unreviewed test fixture: ' + path);
@@ -733,7 +734,7 @@ test('reviewed synthetic regressions are annotated without licensing external ve
   for (const path of ["test/adversarial-regressions.test.js","test/review-import-residuals.test.js","test/review-residuals.test.js"]) assert.ok(paths.has(path));
   assert.ok(!paths.has('tests/vectors.test.js'));
   assert.ok(!paths.has('scripts/revalidate-claude.js'));
-  assert.ok(!paths.has('scripts/revalidate-codex.js'));
+  assert.ok(paths.has('scripts/revalidate-codex.js'));
   assert.ok(source.get('contributing.html').includes('id="synthetic-regression-provenance"'));
 });
 
@@ -764,7 +765,7 @@ test('structured metadata and regression annotations are bound to individually r
   const record = await read('instrucao/reuse-provenance.md');
   const section = record.split('## Individually reviewed dependency metadata, structured records and synthetic regressions — 2026-12-18')[1];
   assert.ok(section);
-  const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
+  const reviewed = new Map([...section.split('## Mixed replay follow-up')[0].matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
   const expected = [
     '.github/semgrep-requirements.txt',
     'reference/agents/modern-sdk-package-lock.json',
@@ -793,8 +794,29 @@ test('structured metadata and regression annotations are bound to individually r
     const bytes = await readFile(resolve(root, path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
   }
-  for (const path of ['tests/vectors.test.js', 'scripts/revalidate-claude.js', 'scripts/revalidate-codex.js']) {
+  for (const path of ['tests/vectors.test.js', 'scripts/revalidate-claude.js']) {
     assert.ok(!annotated.has(path), 'Mixed-origin material remains pending: ' + path);
   }
   assert.ok(source.get('contributing.html').includes('id="structured-metadata-provenance"'));
+});
+
+test('mixed-source reviews distinguish project artifacts from unresolved original material', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  const record = await readFile(resolve(root, 'instrucao/reuse-provenance.md'), 'utf8');
+  const section = record.split('## Mixed replay follow-up and first archived project record — 2026-12-18')[1];
+  assert.ok(section);
+  const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
+  const expected = ['reviews/npm-publication-0.1.0.json', 'scripts/revalidate-codex.js'];
+  assert.deepEqual([...reviewed.keys()].sort(), expected);
+  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')), [expected[0]]);
+  for (const path of expected) {
+    assert.ok(annotated.has(path), path);
+    const bytes = await readFile(resolve(root, path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
+  }
+  for (const path of ['tests/vectors.test.js', 'scripts/revalidate-claude.js']) assert.ok(!annotated.has(path), path);
+  assert.match(section, /RFC 8032 section 7\.1/);
+  assert.match(section, /TLP 5\.0/);
+  assert.ok(source.get('contributing.html').includes('id="mixed-replay-provenance"'));
 });
