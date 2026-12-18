@@ -42,8 +42,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/toolchain-candidate/prepare-semgrep.py .github/semgrep-requirements.txt "$RUNNER_TEMP/semgrep-candidate.txt"
-          python3 -m venv "$RUNNER_TEMP/semgrep-candidate"
-          "$RUNNER_TEMP/semgrep-candidate/bin/pip" install --require-hashes --only-binary :all: --no-deps -r "$RUNNER_TEMP/semgrep-candidate.txt"
+          python3 -m venv --without-pip "$RUNNER_TEMP/semgrep-candidate"
+          wheel="$RUNNER_TEMP/pip-26.3-py3-none-any.whl"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 5000000 'https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl' -o "$wheel"
+          printf '%s  %s\n' 'f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13' "$wheel" | sha256sum --check --strict
+          "$RUNNER_TEMP/semgrep-candidate/bin/python" -I -c 'import runpy,sys; wheel=sys.argv.pop(1);sys.path.insert(0,wheel);runpy.run_module("pip",run_name="__main__")' "$wheel" install --no-index --no-deps --no-cache-dir --disable-pip-version-check "$wheel"
+          "$RUNNER_TEMP/semgrep-candidate/bin/pip" install --disable-pip-version-check --require-hashes --only-binary :all: --no-deps -r "$RUNNER_TEMP/semgrep-candidate.txt"
       - name: Check installed Python toolchain identities
         run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-candidate/bin/python"
       - name: Require declared dependency compatibility
