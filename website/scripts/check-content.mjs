@@ -22,6 +22,10 @@ assert.equal(release.source, '258103cc443347418032d90368f8cc968e0f336f');
 assert.equal(release.packages[0].sha256, '8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb');
 assert.equal(release.packages[0].integrity, 'sha512-3vMMFuiVD49Dl61ih6E9TIl1RAs1LMr/QnrYgX30vFd4fgqJBhRH+6AhyoMZ/3NNV6oy0Cr2dLL2G+UWL5oRsw==');
 assert.equal(capture.scannerVersion, '0.1.0');
+assert.equal(capture.archiveSha256, '10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380');
+const demo = await readFile(new URL('../components/DemoPanel.jsx', import.meta.url), 'utf8');
+assert.ok(demo.includes('release.packages[0].version'));
+assert.ok(!demo.includes('cryptobridge-research@0.1.0'));
 for (const t of Object.values(copy)) {
   assert.ok(t.status.includes('v0.1.1'));
   assert.ok(t.metrics.some(([count, label]) => count === '841' && label.includes('#1933')));

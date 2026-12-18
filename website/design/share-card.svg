@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
   <title id="title">CryptoBridge — Find the cryptography in your code.</title>
-  <desc id="desc">Research Preview 0.1.0. Cryptographic agility for JavaScript and Node.js. Discovery, policy evaluation and assisted migration. Experimental, no independent professional audit.</desc>
+  <desc id="desc">Research Preview 0.1.1. Cryptographic agility for JavaScript and Node.js. Discovery, policy evaluation and assisted migration. Experimental, no independent professional audit.</desc>
   <rect width="1200" height="630" fill="#f7f5ef"/>
   <rect x="840" width="360" height="630" fill="#152c3d"/>
   <path d="M56 60H784" stroke="#152c3d" stroke-width="3"/>
@@ -18,7 +18,7 @@
     <text x="56" y="434">JavaScript and Node.js.</text>
   </g>
   <path d="M56 492H784" stroke="#c9c8bf" stroke-width="1.5"/>
-  <text x="56" y="534" font-family="Lato, sans-serif" font-size="21" font-weight="700" fill="#182b39">v0.1.0  ·  Apache-2.0  ·  Research Preview</text>
+  <text x="56" y="534" font-family="Lato, sans-serif" font-size="21" font-weight="700" fill="#182b39">v0.1.1  ·  Apache-2.0  ·  Research Preview</text>
   <text x="56" y="566" font-family="Lato, sans-serif" font-size="18" fill="#52606a">Experimental · No independent professional audit</text>
   <g transform="translate(880 78) scale(7)" fill="none" stroke="#d2eaf3" stroke-width="1.35" stroke-linejoin="round">
     <path d="M1 24H39M5 24V15L14 6H26L35 15V24M14 6V24M26 6V24M5 15H35"/>

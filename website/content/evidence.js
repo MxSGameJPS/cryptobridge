@@ -15,7 +15,7 @@ export const release = Object.freeze({
 export const fixture = "import { createHash } from 'node:crypto';\nexport const hash = createHash('sha256').update('test').digest('hex');\nexport const legacy = createHash('md5').update('test').digest('hex');\n";
 export const signatureExample = "import { createBridge } from 'cryptobridge-runtime-research';\n\nconst bridge = createBridge({ allowedSuites: ['ed25519'] });\nconst { privateKey, publicKey } = bridge.generate('ed25519');\nconst message = Buffer.from('CryptoBridge');\nconst signature = bridge.sign('ed25519', privateKey, message);\nconsole.log(bridge.verify('ed25519', publicKey, message, signature));";
 export const capture = {
-  source: 'demo.mjs', scannerVersion: '0.1.0', policyVersion: '0.6.1',
+  source: 'demo.mjs', scannerVersion: '0.1.0', archiveSha256: '10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380', policyVersion: '0.6.1',
   node: '22.16.0', scannerBuild: 'db94d1fb3ce7cdcc62536d94ea83fd5144f11eb88e19fa64580d3223d8df087e',
   operations: [
     { line: 2, algorithm: 'SHA-256', purpose: 'hash', confidence: 'static-call', status: 'verify-context' },
