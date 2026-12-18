@@ -30,6 +30,23 @@ jobs:
           cmp "$RUNNER_TEMP/tool-one/inventory.json" "$RUNNER_TEMP/tool-two/inventory.json"
       - name: Check reconstructed toolchain identities
         run: node scripts/toolchain-candidate/check-intelligence.mjs npm "$RUNNER_TEMP/tool-one/inventory.json"
+      - name: Test reconstructed npm compatibility without network
+        shell: bash
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"
+          gid="$(id -g)"
+          test "$uid" -ne 0
+          node_bin="$(command -v node)"
+          original_net="$(readlink /proc/self/ns/net)"
+          sudo -n unshare --net -- setpriv --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs -- \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" LANG=C.UTF-8 \
+            /bin/bash -euc '
+              test "$(id -u)" = "$1"
+              test "$(readlink /proc/self/ns/net)" != "$2"
+              test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
+              exec "$3" "$4" "$5"
+            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/test-npm-compat.mjs" "$RUNNER_TEMP/tool-one/package"
   semgrep-compatibility:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -50,6 +67,22 @@ jobs:
           "$RUNNER_TEMP/semgrep-candidate/bin/pip" install --disable-pip-version-check --require-hashes --only-binary :all: --no-deps -r "$RUNNER_TEMP/semgrep-candidate.txt"
       - name: Check installed Python toolchain identities
         run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-candidate/bin/python"
+      - name: Test Semgrep contracts without network
+        shell: bash
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"
+          gid="$(id -g)"
+          test "$uid" -ne 0
+          original_net="$(readlink /proc/self/ns/net)"
+          sudo -n unshare --net -- setpriv --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs -- \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" LANG=C.UTF-8 SEMGREP_SEND_METRICS=off \
+            /bin/bash -euc '
+              test "$(id -u)" = "$1"
+              test "$(readlink /proc/self/ns/net)" != "$2"
+              test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
+              exec "$3" "$4"
+            ' _ "$uid" "$original_net" "$RUNNER_TEMP/semgrep-candidate/bin/python" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/test-semgrep-compat.py"
       - name: Require declared dependency compatibility
         if: always()
         run: '"$RUNNER_TEMP/semgrep-candidate/bin/pip" check'

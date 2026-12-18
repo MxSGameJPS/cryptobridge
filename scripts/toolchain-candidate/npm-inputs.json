@@ -154,10 +154,51 @@
           "replacement": ""
         }
       ]
+    },
+    {
+      "path": "lib/commands/stage/download.js",
+      "upstreamLicense": "Artistic-2.0",
+      "beforeSha256": "2db24308b3221cb1a0260c654961727c648c4490d8910c0c10c1f4c24e0546c5",
+      "afterSha256": "0834152b7a7820eed402c6fac673cec6fab3e8802435fc35f1815a2f3d1416f7",
+      "edits": [
+        {
+          "start": 47,
+          "end": 49,
+          "replacement": "    await tar.t({\n      input: tarballData,\n      async onEntry (entry) {\n"
+        },
+        {
+          "start": 50,
+          "end": 57,
+          "replacement": "          manifestJson = JSON.parse(Buffer.from(await entry.bytes()).toString())\n"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "node_modules/node-gyp/lib/install.js",
+      "upstreamLicense": "MIT",
+      "beforeSha256": "f0a0017fec48692a8eb8922b6eaff8d12f4a4eb1af4e42f23efa3e8797dff2c3",
+      "afterSha256": "3a3f65a15dabd577e45a6f12ee514330e0412c6c05ea164eaf320b3868d2085f",
+      "edits": [
+        {
+          "start": 233,
+          "end": 234,
+          "replacement": "              async source => tar.extract({\n                input: source,\n"
+        },
+        {
+          "start": 240,
+          "end": 240,
+          "replacement": "            if (!Object.hasOwn(contentShasums, path.basename(release.tarballUrl).trim())) {\n              throw new Error('Download checksum was not completed')\n            }\n"
+        }
+      ]
     }
   ],
   "expectedTree": {
     "files": 2379,
-    "sha256": "a450c9af7c83916e89ce085bd952cc6a2b8062b425b6c2f7efe4fb788430e08e"
+    "sha256": "a29e8c0c80cb334ffd3a5763588fb70db855ca53e588dac2edf2b4f67d6860c8"
   }
 }
