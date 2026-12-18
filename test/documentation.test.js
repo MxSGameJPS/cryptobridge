@@ -756,7 +756,7 @@ test('reviewed synthetic regressions are annotated without licensing external ve
   const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
   for (const path of ["test/adversarial-regressions.test.js","test/review-import-residuals.test.js","test/review-residuals.test.js"]) assert.ok(paths.has(path));
   assert.ok(!paths.has('tests/vectors.test.js'));
-  assert.ok(!paths.has('scripts/revalidate-claude.js'));
+  assert.ok(paths.has('scripts/revalidate-claude.js'));
   assert.ok(paths.has('scripts/revalidate-codex.js'));
   assert.ok(source.get('contributing.html').includes('id="synthetic-regression-provenance"'));
 });
@@ -817,7 +817,7 @@ test('structured metadata and regression annotations are bound to individually r
     const bytes = await readFile(resolve(root, path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
   }
-  for (const path of ['tests/vectors.test.js', 'scripts/revalidate-claude.js']) {
+  for (const path of ['tests/vectors.test.js']) {
     assert.ok(!annotated.has(path), 'Mixed-origin material remains pending: ' + path);
   }
   assert.ok(source.get('contributing.html').includes('id="structured-metadata-provenance"'));
@@ -832,13 +832,13 @@ test('mixed-source reviews distinguish project artifacts from unresolved origina
   const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
   const expected = ['reviews/npm-publication-0.1.0.json', 'scripts/revalidate-codex.js'];
   assert.deepEqual([...reviewed.keys()].sort(), expected);
-  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')).sort(), [expected[0], ...reviewedArchivePaths].sort());
+  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')).sort(), [expected[0], ...[...reviewedArchivePaths].filter(path => path.startsWith('reviews/'))].sort());
   for (const path of expected) {
     assert.ok(annotated.has(path), path);
     const bytes = await readFile(resolve(root, path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
   }
-  for (const path of ['tests/vectors.test.js', 'scripts/revalidate-claude.js']) assert.ok(!annotated.has(path), path);
+  for (const path of ['tests/vectors.test.js']) assert.ok(!annotated.has(path), path);
   assert.match(section, /RFC 8032 section 7\.1/);
   assert.match(section, /TLP 5\.0/);
   assert.ok(source.get('contributing.html').includes('id="mixed-replay-provenance"'));
@@ -851,8 +851,8 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(archiveIndex.schemaVersion, 2);
   assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
   assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
-  assert.equal(reviewedArchive.entries.length, 775);
-  assert.equal(reviewedArchivePaths.size, 775);
+  assert.equal(reviewedArchive.entries.length, 794);
+  assert.equal(reviewedArchivePaths.size, 794);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
@@ -862,11 +862,13 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-analysis-report').length, 100);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-project-record').length, 31);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-probe').length, 53);
-  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'recorded-observation').length, 105);
-  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'structured-observation').length, 54);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'recorded-observation').length, 111);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'structured-observation').length, 60);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'historical-cbom-xml').length, 3);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'checksum-record').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'archive-integration-guide').length, 3);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'project-review-record').length, 6);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'replay-adapter').length, 1);
   for (const entry of reviewedArchive.entries) {
     assert.ok(annotated.has(entry.path), entry.path);
     if (entry.kind === 'generated-analysis-report' || entry.kind === 'generated-project-record') {
@@ -879,6 +881,10 @@ test('authorized historical review annotations are explicit and bound to reviewe
       assert.match(entry.path, /^reviews\/(?:claude-opus-fase1(?:-r[345](?:-revalidacao)?)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.(?:txt|log)$/);
     } else if (entry.kind === 'structured-observation') {
       assert.match(entry.path, /^reviews\/(?:codex-fase1\/avaliacao-fase-1\/evidencias|claude-opus-fase1-r[45](?:-revalidacao)?-evidence|codex-astra-evidence)\/(?:.+\.json(?:\.txt)?|replay\/(?:benchmark|escala|lab|p08|worker)\.txt)$/);
+    } else if (entry.kind === 'project-review-record') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus-remediation\.md|codex-astra(?:-remediation)?\.md|phase-1-dispositions\.json|security-analysis\/2026-12-15-(?:recheck|triage)\.json)$/);
+    } else if (entry.kind === 'replay-adapter') {
+      assert.equal(entry.path, 'scripts/revalidate-claude.js');
     } else if (entry.kind === 'historical-cbom-xml') {
       assert.match(entry.path, /^reviews\/codex-fase1\/avaliacao-fase-1\/evidencias\/(?:auto\/cryptobridge-cbom|codex(?:22|24)\/cbom)\.xml$/);
     } else if (entry.kind === 'checksum-record') {
