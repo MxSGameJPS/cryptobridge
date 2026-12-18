@@ -919,7 +919,10 @@ test('authorized historical review annotations are explicit and bound to reviewe
       const record = JSON.parse(bytes.toString('utf8'));
       assert.ok(record && typeof record === 'object');
     }
-    if (entry.kind === 'historical-cbom-xml') assert.match(bytes.toString('utf8'), /http:\/\/cyclonedx\.org\/schema\/bom\/1\.6/);
+    if (entry.kind === 'historical-cbom-xml') {
+      const [, rootElement] = bytes.toString('utf8').split(/\r?\n/, 3);
+      assert.equal(rootElement, '<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">');
+    }
     if (entry.kind === 'checksum-record') assert.ok(bytes.toString('utf8').trim().split(/\r?\n/).every(line => /^[a-f0-9]{64} [ *].+$/.test(line)));
     if (entry.kind === 'synthetic-fixture') assert.ok(!bytes.toString('utf8').startsWith('"use strict";'));
   }
