@@ -1,14 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { buildRuntimePackage } from '../scripts/runtime-package.js';
-import { dirname, resolve, relative, isAbsolute } from 'node:path';
+import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const doc = resolve(root, 'doc');
 const manifest = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const archiveIndex = JSON.parse(await readFile(resolve(root, 'instrucao/reuse-authorized-review-material.json'), 'utf8'));
+const reviewedArchive = { entries: archiveIndex.rows.map(row => Object.fromEntries(archiveIndex.columns.map((key, index) => [key, row[index]]))) };
+const reviewedArchivePaths = new Set(reviewedArchive.entries.map(entry => entry.path));
 const pages = (await readdir(doc)).filter(name => name.endsWith('.html')).sort();
 const source = new Map(await Promise.all(pages.map(async name => [name, await readFile(resolve(doc, name), 'utf8')])));
 
@@ -537,6 +541,111 @@ test('archival branch cleanup preserves exact tips and does not claim integratio
   assert.match(guide, /Archiving is not integration/);
 });
 
+
+test('recognition diagnostics preserve PR capacity and private release boundaries', async () => {
+  const guide = source.get('contributing.html');
+  assert.ok(guide.includes('id="supply-chain-recognition"'));
+  assert.match(guide, /Automatic Dependabot version-update proposals are deferred/);
+  assert.match(guide, /do not disable security alerts or security-update settings/);
+  for (const name of ['scorecard.yml', 'recognition-diagnostics.yml']) {
+    const workflow = await readFile(resolve(root, '.github', 'workflows', name), 'utf8');
+    assert.match(workflow, /publish_results: false/);
+    assert.doesNotMatch(workflow, /id-token:\\s*write/);
+  }
+});
+
+
+test('incremental REUSE annotations only cover individually reviewed evidence and first-party paths', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const guide = source.get('contributing.html');
+  assert.match(guide, /Incremental REUSE classification/);
+  assert.match(guide, /not a legal provenance audit/);
+  const paths = [...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]);
+  assert.ok(paths.includes('packages/bridge/webcrypto.js'));
+  assert.ok(paths.includes('instrucao/AGENTS.md'));
+  assert.ok(paths.includes('packages/core/read-source.js'));
+  assert.ok(paths.includes('packages/reports/cbom-xml.js'));
+  assert.ok(paths.includes('packages/migration/decision.js'));
+  assert.equal(new Set(paths).size, paths.length, 'duplicate annotation path');
+  const reviewedReferencePaths = new Set([
+    'reference/agents/failed-worker.js',
+    'reference/agents/modern-sdk-check.js',
+    'reference/agents/modern-sdk-lock.js',
+    'reference/agents/modern-sdk-package.json',
+    'reference/agents/oversized-worker.js',
+    'reference/agents/sdk-check.js',
+    'reference/agents/sdk-lock.js',
+    'reference/agents/sdk-package.json',
+    'reference/agents/stalled-worker.js',
+    'reference/browser-candidate/package.json',
+    'reference/browser/checks.js',
+    'reference/browser/generation-parameters.js',
+    'reference/browser/generation.js',
+    'reference/browser/identity.js',
+    'reference/browser/outcomes.js',
+    'reference/browser/package.json',
+    'reference/browser/patched-gate.js',
+    'reference/browser/research-summary.js',
+    'reference/browser/webkitgtk.Dockerfile',
+    'reference/fuzz/package.json',
+    'reference/fuzz/properties.js',
+    'reference/pq/package.json',
+    'reference/schema/package.json',
+    'reference/browser/fixed-width-ed25519.json',
+    'reference/validation-inputs.json',
+    'reference/agents/modern-sdk-package-lock.json',
+    'reference/agents/sdk-package-lock.json',
+    'reference/browser/package-lock.json',
+    'reference/browser-candidate/package-lock.json',
+    'reference/fuzz/package-lock.json',
+    'reference/pq/package-lock.json',
+    'reference/schema/package-lock.json',
+    'reference/browser/webkit-parameters-3.json',
+    'reference/browser/webkit-research-1.json',
+    'reference/browser/webkit-research-2.json',
+    'reference/browser/webkitgtk-ci-1394.json',
+    'reference/browser/webkitgtk-research-2.json'
+  ]);
+  for (const path of reviewedReferencePaths) assert.ok(paths.includes(path), 'Missing reviewed reference annotation: ' + path);
+  const reviewedPortalRecords = new Set([
+    'website/evidence/hosted-validation-2026-12-14.json',
+    'website/evidence/hosted-validation-2026-12-15.json',
+    'website/evidence/official-review-2026-12-15.json',
+    'website/evidence/public-launch-2026-12-15.json'
+  ]);
+  for (const path of reviewedPortalRecords) assert.ok(paths.includes(path), 'Missing reviewed portal record: ' + path);
+  const reviewedTypeFixtures = new Set(['test/fixtures/runtime-types.mts.txt', 'test/fixtures/webcrypto-types.mts.txt']);
+  for (const path of reviewedTypeFixtures) assert.ok(paths.includes(path));
+  for (const path of paths) {
+    assert.doesNotMatch(path, /[*?]/);
+    if (path.startsWith('reviews/')) assert.ok(['reviews/npm-publication-0.1.0.json','reviews/osps-public-0.1.0/portal-sbom-adoption.json'].includes(path) || reviewedArchivePaths.has(path), 'Unreviewed archive annotation: ' + path);
+    if (path.startsWith('website/evidence/')) assert.ok(reviewedPortalRecords.has(path), 'Unreviewed portal record: ' + path);
+    if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
+    if (/^(?:test|tests)\/fixtures\//.test(path)) assert.ok(reviewedTypeFixtures.has(path), 'Unreviewed test fixture: ' + path);
+    else if (/^(?:test|tests)\//.test(path)) assert.match(path, /\.test\.js$/);
+    await readFile(resolve(root, path));
+  }
+});
+
+
+test('recognition annotations cover the current package source tree without globs', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  const names = await readdir(resolve(root, 'packages'), { recursive: true });
+  for (const name of names.filter(name => /\.(?:js|d\.ts)$/.test(name))) {
+    const path = 'packages/' + name.split(sep).join('/');
+    assert.ok(paths.has(path), 'Missing explicit source annotation: ' + path);
+  }
+  const provenance = await readFile(resolve(root, 'instrucao', 'reuse-provenance.md'), 'utf8');
+  assert.match(provenance, /Identity is not a license grant/);
+  assert.match(provenance, /No historical files are reclassified/);
+  const codeql = await readFile(resolve(root, '.github', 'workflows', 'codeql.yml'), 'utf8');
+  assert.match(codeql, /\npermissions:\n  contents: read\n\njobs:/);
+  assert.match(codeql, /\n    permissions:\n      contents: read\n      security-events: write\n      actions: read\n/);
+  assert.equal((codeql.match(/security-events: write/g) ?? []).length, 1);
+});
+
+
 test('schema reference pins reviewed fast-uri remediation without changing Ajv', async () => {
   const manifest = JSON.parse(await readFile(resolve(root, 'reference/schema/package.json'), 'utf8'));
   const lock = JSON.parse(await readFile(resolve(root, 'reference/schema/package-lock.json'), 'utf8'));
@@ -622,4 +731,204 @@ test('corrective publication records the exact public artifact separately from p
   assert.match(readme, /cryptobridge-research@0\.1\.1/);
   assert.match(readme, /cryptobridge-runtime-research@0\.1\.0/);
   assert.equal(manifest.private, true);
+});
+
+test('public corrective Toolkit smoke evidence distinguishes registry observations from source CI', async () => {
+  const guide = source.get('contributing.html');
+  const section = guide.split('id="public-toolkit-smoke-011"')[1]?.split('</section>')[0];
+  assert.ok(section);
+  for (const expected of ['Node 24.24.0', 'npm 11.21.3', 'cryptobridge-research@0.1.1', '132 files', '951905 bytes', 'seven declared package exports', 'exit 0', 'exited 2', 'not a rerun', 'independent signature verification']) assert.ok(section.includes(expected), expected);
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  assert.ok(readme.includes('doc/contributing.html#public-toolkit-smoke-011'));
+  const record = JSON.parse(await readFile(resolve(root, 'instrucao/public-toolkit-smoke-011.json'), 'utf8'));
+  assert.equal(record.archive.sha256, '8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb');
+  assert.equal(record.archive.integrity, record.install.lock.packages['node_modules/cryptobridge-research'].integrity);
+  assert.equal(record.archive.installedFileCount, 132);
+  assert.equal(record.imports.passed.length, 7);
+  assert.equal(record.scan.exitCode, 0);
+  assert.equal(record.scan.missingManifest.exitCode, 2);
+  assert.ok(record.scan.report.operations.some(item => item.algorithm === 'SHA-256' && item.method === 'createHash'));
+  assert.deepEqual(record.scan.report.inventory.warnings, []);
+  assert.ok(record.scan.missingManifest.report.inventory.warnings.includes('No root package.json'));
+  for (const key of ['independentSignatureVerified', 'registryProvenanceVerified', 'fullPublicMatrixVerified', 'publicationAuthorized']) assert.equal(record[key], false);
+});
+
+test('reviewed synthetic regressions and separately licensed vector data are annotated', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const paths = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  for (const path of ["test/adversarial-regressions.test.js","test/review-import-residuals.test.js","test/review-residuals.test.js"]) assert.ok(paths.has(path));
+  assert.ok(paths.has('tests/vectors.test.js'));
+  assert.ok(paths.has('scripts/revalidate-claude.js'));
+  assert.ok(paths.has('scripts/revalidate-codex.js'));
+  assert.ok(source.get('contributing.html').includes('id="synthetic-regression-provenance"'));
+});
+
+test('replay and artwork annotations keep external vector terms separate', async () => {
+  const read = path => readFile(resolve(root, path), 'utf8');
+  const annotations = await read('REUSE.toml');
+  const record = await read('instrucao/reuse-provenance.md');
+  const paths = new Set([...annotations.matchAll(/^\s*"([^"]+)",?\s*$/gm)].map(match => match[1]));
+  for (const path of [
+    'scripts/claude-cli-bridge-check.js', 'test/claude-cli-bridge-check.test.js',
+    'test/phase1-dispositions.test.js', 'test/r5-import-equals.test.js',
+    'website/public/icon.svg', 'website/design/share-card.svg', 'website/public/share-card.png'
+  ]) {
+    assert.ok(paths.has(path), path);
+    assert.ok(record.includes('| `' + path + '` |'), path);
+  }
+  assert.equal(paths.has('tests/vectors.test.js'), true);
+  assert.ok(source.get('contributing.html').includes('id="replay-artwork-provenance"'));
+  const card = await stat(resolve(root, 'website/public/share-card.png'));
+  assert.ok((await read('website/README.md')).includes('(' + card.size.toLocaleString('en-US') + ' bytes)'));
+});
+
+
+test('structured metadata and regression annotations are bound to individually reviewed bytes', async () => {
+  const read = path => readFile(resolve(root, path), 'utf8');
+  const reuse = await read('REUSE.toml');
+  const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  const record = await read('instrucao/reuse-provenance.md');
+  const section = record.split('## Individually reviewed dependency metadata, structured records and synthetic regressions — 2026-12-18')[1];
+  assert.ok(section);
+  const reviewed = new Map([...section.split('## Mixed replay follow-up')[0].matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
+  const expected = [
+    '.github/semgrep-requirements.txt',
+    'reference/agents/modern-sdk-package-lock.json',
+    'reference/agents/sdk-package-lock.json',
+    'reference/browser/package-lock.json',
+    'reference/browser-candidate/package-lock.json',
+    'reference/fuzz/package-lock.json',
+    'reference/pq/package-lock.json',
+    'reference/schema/package-lock.json',
+    'website/package-lock.json',
+    'reference/browser/webkit-parameters-3.json',
+    'reference/browser/webkit-research-1.json',
+    'reference/browser/webkit-research-2.json',
+    'reference/browser/webkitgtk-ci-1394.json',
+    'reference/browser/webkitgtk-research-2.json',
+    'website/evidence/hosted-validation-2026-12-14.json',
+    'website/evidence/hosted-validation-2026-12-15.json',
+    'website/evidence/official-review-2026-12-15.json',
+    'website/evidence/public-launch-2026-12-15.json',
+    'test/claude-phase1-p0.test.js',
+    'test/codex-priority-remediation.test.js'
+  ];
+  assert.deepEqual([...reviewed.keys()].sort(), expected.slice().sort());
+  for (const path of expected) {
+    assert.ok(annotated.has(path), path);
+    const bytes = await readFile(resolve(root, path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
+  }
+  for (const path of ['tests/vectors.test.js']) {
+    assert.ok(annotated.has(path), 'Mixed-origin material has separately documented licenses: ' + path);
+  }
+  assert.ok(source.get('contributing.html').includes('id="structured-metadata-provenance"'));
+});
+
+test('mixed-source reviews distinguish project artifacts from separately licensed material', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  const record = await readFile(resolve(root, 'instrucao/reuse-provenance.md'), 'utf8');
+  const section = record.split('## Mixed replay follow-up and first archived project record — 2026-12-18')[1];
+  assert.ok(section);
+  const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
+  const expected = ['reviews/npm-publication-0.1.0.json', 'reviews/osps-public-0.1.0/portal-sbom-adoption.json', 'scripts/revalidate-codex.js'];
+  assert.deepEqual([...reviewed.keys()].sort(), expected);
+  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')).sort(), [...expected.filter(path=>path.startsWith('reviews/')), ...[...reviewedArchivePaths].filter(path => path.startsWith('reviews/'))].sort());
+  for (const path of expected) {
+    assert.ok(annotated.has(path), path);
+    const bytes = await readFile(resolve(root, path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), reviewed.get(path), 'Provenance review required: ' + path);
+  }
+  for (const path of ['tests/vectors.test.js']) assert.ok(annotated.has(path), path);
+  assert.match(section, /RFC 8032 section 7\.1/);
+  assert.match(section, /TLP 5\.0/);
+  assert.ok(source.get('contributing.html').includes('id="mixed-replay-provenance"'));
+});
+
+
+test('authorized historical review annotations are explicit and bound to reviewed bytes', async () => {
+  const reuse = await readFile(resolve(root, 'REUSE.toml'), 'utf8');
+  const annotated = new Set([...reuse.matchAll(/^\s*"([^"]+)"[,]?\s*$/gm)].map(match => match[1]));
+  assert.equal(archiveIndex.schemaVersion, 2);
+  assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
+  assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
+  assert.equal(reviewedArchive.entries.length, 800);
+  assert.equal(reviewedArchivePaths.size, 800);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-fixture').length, 9);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generator').length, 2);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-reproduction-guide').length, 1);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-analysis-report').length, 100);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-project-record').length, 31);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-probe').length, 53);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'recorded-observation').length, 111);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'structured-observation').length, 60);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'historical-cbom-xml').length, 3);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'checksum-record').length, 7);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'archive-integration-guide').length, 3);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'project-review-record').length, 6);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'replay-adapter').length, 1);
+  for (const kind of ['mixed-vector-test', 'mixed-font-document', 'mixed-delivery-archive', 'mixed-windows-font-document', 'bibliographic-observation', 'reproduction-archive']) assert.equal(reviewedArchive.entries.filter(entry => entry.kind === kind).length, 1);
+  for (const entry of reviewedArchive.entries) {
+    assert.ok(annotated.has(entry.path), entry.path);
+    if (entry.kind === 'generated-analysis-report' || entry.kind === 'generated-project-record') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus-fase1-r[345](?:-revalidacao)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.json(?:\.txt)?$/);
+      assert.ok(!entry.path.includes('/fixtures/'));
+    } else if (entry.kind === 'original-probe') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?-evidence\/.+\.(?:mjs|ts|sh|diff)|codex-astra-evidence\/[^/]+\.(?:mjs|py|sh)|codex-fase1\/avaliacao-fase-1\/[^/]+\.(?:mjs|py|sh))$/);
+      assert.ok(!entry.path.includes('/fixtures/'));
+    } else if (entry.kind === 'recorded-observation') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus-fase1(?:-r[345](?:-revalidacao)?)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.(?:txt|log)$/);
+    } else if (entry.kind === 'structured-observation') {
+      assert.match(entry.path, /^reviews\/(?:codex-fase1\/avaliacao-fase-1\/evidencias|claude-opus-fase1-r[45](?:-revalidacao)?-evidence|codex-astra-evidence)\/(?:.+\.json(?:\.txt)?|replay\/(?:benchmark|escala|lab|p08|worker)\.txt)$/);
+    } else if (entry.kind === 'project-review-record') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus-remediation\.md|codex-astra(?:-remediation)?\.md|phase-1-dispositions\.json|security-analysis\/2026-12-15-(?:recheck|triage)\.json)$/);
+    } else if (entry.kind === 'mixed-vector-test') {
+      assert.equal(entry.path, 'tests/vectors.test.js');
+      assert.match(reuse, /"Apache-2.0 AND CC0-1.0"/);
+    } else if (entry.kind === 'mixed-font-document' || entry.kind === 'mixed-delivery-archive') {
+      assert.equal(entry.path, entry.kind === 'mixed-font-document' ? 'reviews/codex-fase1/avaliacao-fase-1/parecer.pdf' : 'reviews/codex-fase1/avaliacao-cryptobridge-7e8502a.zip');
+      assert.match(reuse, /"Apache-2.0 AND OFL-1.1 AND LicenseRef-DejaVu-2.37"/);
+    } else if (entry.kind === 'mixed-windows-font-document') {
+      assert.equal(entry.path, 'reviews/claude-opus-fase1-r5.pdf');
+      assert.match(reuse, /"Apache-2.0 AND LicenseRef-Microsoft-Document-Embedding"/);
+    } else if (entry.kind === 'bibliographic-observation' || entry.kind === 'reproduction-archive') {
+      assert.equal(entry.path, entry.kind === 'bibliographic-observation' ? 'reviews/codex-astra-evidence/fontes.json' : 'reviews/codex-astra-evidence/repeticao.zip');
+    } else if (entry.kind === 'replay-adapter') {
+      assert.equal(entry.path, 'scripts/revalidate-claude.js');
+    } else if (entry.kind === 'historical-cbom-xml') {
+      assert.match(entry.path, /^reviews\/codex-fase1\/avaliacao-fase-1\/evidencias\/(?:auto\/cryptobridge-cbom|codex(?:22|24)\/cbom)\.xml$/);
+    } else if (entry.kind === 'checksum-record') {
+      assert.match(entry.path, /^reviews\/(?:codex-fase1\/avaliacao-fase-1\/(?:evidencias\/preview\/)?|claude-opus-fase1-r[45](?:-revalidacao)?-evidence\/(?:ci\/)?)SHA256SUMS$/);
+    } else if (entry.kind === 'archive-integration-guide') {
+      assert.match(entry.path, /^reviews\/(?:codex-fase1\/README|codex-astra-evidence\/(?:README|etapa-a))\.md$/);
+    } else assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?\.md$|^reviews\/claude-opus-fase1-r[345](?:-revalidacao)?-evidence\/fixtures\/|^reviews\/claude-opus-fase1-r5(?:-revalidacao)?-evidence\/probes\/make(?:3|-variantes)\.mjs$|^reviews\/codex-fase1\/avaliacao-fase-1\/(?:parecer|README)\.md$/);
+    assert.match(entry.importRevision, /^[a-f0-9]{40}$/);
+    const bytes = await readFile(resolve(root, entry.path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, 'Provenance review required: ' + entry.path);
+    assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), entry.gitBlob);
+    if (entry.kind.startsWith('generated-') && entry.kind !== 'generated-fixture') {
+      const record = JSON.parse(bytes.toString('utf8'));
+      assert.ok(record && typeof record === 'object' && !Array.isArray(record));
+      if (entry.kind === 'generated-analysis-report') assert.ok(record.bomFormat === 'CycloneDX' || (record.scannerVersion && Array.isArray(record.findings) && Array.isArray(record.operations)));
+    }
+    if (entry.kind === 'structured-observation') {
+      const record = JSON.parse(bytes.toString('utf8'));
+      assert.ok(record && typeof record === 'object');
+    }
+    if (entry.kind === 'historical-cbom-xml') {
+      const [, rootElement] = bytes.toString('utf8').split(/\r?\n/, 3);
+      assert.equal(rootElement, '<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">');
+    }
+    if (entry.kind === 'checksum-record') assert.ok(bytes.toString('utf8').trim().split(/\r?\n/).every(line => /^[a-f0-9]{64} [ *].+$/.test(line)));
+    if (entry.kind === 'synthetic-fixture') assert.ok(!bytes.toString('utf8').startsWith('"use strict";'));
+  }
+  for (const license of ['CC0-1.0', 'OFL-1.1', 'LicenseRef-DejaVu-2.37', 'LicenseRef-Microsoft-Document-Embedding']) {
+    assert.ok((await readFile(resolve(root, 'LICENSES', license + '.txt'), 'utf8')).length > 100);
+  }
+  assert.ok(annotated.has('instrucao/reuse-authorized-review-material.json'));
+  assert.ok(source.get('contributing.html').includes('id="authorized-review-material"'));
 });

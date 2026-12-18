@@ -774,6 +774,7 @@ jobs:
           source="$RUNNER_TEMP/preview-source"
           mkdir -p "$consumer"
           umask 022
+          node scripts/preview-build-evidence.js capture "$GITHUB_WORKSPACE" "$RUNNER_TEMP/package-preview-capture.json"
           bash scripts/preview-pack.sh "$GITHUB_WORKSPACE" "$source" "$out"
           node scripts/preview-digests.js "$out"
           node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; const expected=JSON.parse(process.env.EXPECTED_PREVIEW); assert.equal(expected.revision,process.env.GITHUB_SHA); assert.deepEqual(JSON.parse(readFileSync(process.argv[1],'utf8')),expected.packages);" "$out/archive-digests.json"
@@ -878,6 +879,9 @@ jobs:
           cd "$out"
           sha256sum ./*.tgz > SHA256SUMS
           printf '%s\n' "$GITHUB_SHA" > commit.txt
+          cd "$GITHUB_WORKSPACE"
+          node scripts/preview-build-evidence.js finalize "$GITHUB_WORKSPACE" "$RUNNER_TEMP/package-preview-capture.json" "$out" "$parser_archive" "$RUNNER_TEMP/npm12-preview"
+          node scripts/preview-build-evidence.js verify "$out"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cryptobridge-preview-${{ github.sha }}

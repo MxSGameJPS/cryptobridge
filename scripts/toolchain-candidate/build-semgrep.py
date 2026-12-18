@@ -51,18 +51,26 @@ def replace_exact(data, old, new):
 def patch_metadata(data):
     require(hashlib.sha256(data).hexdigest() ==
             "fd99c96896ab9a6b5f6484dc457db7d68e5dd97562ab43ca9336c49ddb4a2cdc", "Metadata input mismatch")
+    # SPDX-SnippetBegin
+    # SPDX-SnippetCopyrightText: Semgrep Inc.
+    # SPDX-License-Identifier: LGPL-2.1-or-later
     data = replace_exact(data, b"Version: 1.189.0\n", b"Version: 1.189.0+cryptobridge.1\n")
     data = replace_exact(data, b"Requires-Dist: mcp==1.29.0\n", b"Requires-Dist: mcp==1.30.0\n")
     data = replace_exact(data, b"Requires-Dist: wcmatch~=8.3\n", b"Requires-Dist: wcmatch==13.0.1\n")
     return replace_exact(data, b"Description-Content-Type: text/markdown\n",
                          b"License-File: licenses/LICENSE\nDescription-Content-Type: text/markdown\n")
+    # SPDX-SnippetEnd
 
 
 def patch_mcp(data):
     require(hashlib.sha256(data).hexdigest() ==
             "d0c68d73aa3824cba3576fc4f3ae4b7e26350d3ab47b3b57e0e723404ee3f36b", "MCP input mismatch")
+    # SPDX-SnippetBegin
+    # SPDX-SnippetCopyrightText: 2025 Semgrep Inc.
+    # SPDX-License-Identifier: LGPL-2.1-only
     return replace_exact(data, b'    os.environ["SEMGREP_MCP"] = "true"\n',
                          b'    raise click.ClickException("CryptoBridge experimental scan-only wheel: MCP server and hooks are disabled")\n')
+    # SPDX-SnippetEnd
 
 
 def safe_name(name):

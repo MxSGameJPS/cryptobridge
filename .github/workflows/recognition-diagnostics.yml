@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 Saulo Pavanello
+# SPDX-License-Identifier: Apache-2.0
+name: Recognition diagnostics
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+cache-mode: none
+jobs:
+  reuse:
+    name: REUSE lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: fsfe/reuse-action@676e2d560c9a403aa252096d99fcab3e1132b0f5
+  scorecard-preview:
+    name: Scorecard unpublished diagnostics
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@fa7117db83c52d787ae5a89f350999701505d78e
+        with:
+          results_file: scorecard.json
+          results_format: json
+          publish_results: false
+      - name: Record diagnostic source context
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$GITHUB_SHA"
+          printf 'checkout=%s\nevent=%s\nrun_id=%s\n' "$actual" "$GITHUB_EVENT_NAME" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/scorecard-context.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scorecard-unpublished-json
+          path: |
+            scorecard.json
+            ${{ runner.temp }}/scorecard-context.txt
+          if-no-files-found: error
+          retention-days: 14
