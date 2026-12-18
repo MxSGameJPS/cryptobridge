@@ -851,21 +851,31 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.equal(archiveIndex.schemaVersion, 2);
   assert.deepEqual(archiveIndex.columns, ['path', 'sha256', 'gitBlob', 'report', 'importRevision', 'kind', 'basis']);
   assert.ok(archiveIndex.rows.every(row => row.length === archiveIndex.columns.length));
-  assert.equal(reviewedArchive.entries.length, 419);
-  assert.equal(reviewedArchivePaths.size, 419);
+  assert.equal(reviewedArchive.entries.length, 550);
+  assert.equal(reviewedArchivePaths.size, 550);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-report').length, 7);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'synthetic-fixture').length, 294);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'revalidation-fixture').length, 106);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-fixture').length, 9);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generator').length, 2);
   assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'original-reproduction-guide').length, 1);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-analysis-report').length, 100);
+  assert.equal(reviewedArchive.entries.filter(entry => entry.kind === 'generated-project-record').length, 31);
   for (const entry of reviewedArchive.entries) {
     assert.ok(annotated.has(entry.path), entry.path);
-    assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?\.md$|^reviews\/claude-opus-fase1-r[345](?:-revalidacao)?-evidence\/fixtures\/|^reviews\/claude-opus-fase1-r5(?:-revalidacao)?-evidence\/probes\/make(?:3|-variantes)\.mjs$|^reviews\/codex-fase1\/avaliacao-fase-1\/(?:parecer|README)\.md$/);
+    if (entry.kind === 'generated-analysis-report' || entry.kind === 'generated-project-record') {
+      assert.match(entry.path, /^reviews\/(?:claude-opus-fase1-r[345](?:-revalidacao)?-evidence|codex-fase1\/avaliacao-fase-1\/evidencias)\/.+\.json(?:\.txt)?$/);
+      assert.ok(!entry.path.includes('/fixtures/'));
+    } else assert.match(entry.path, /^reviews\/claude-opus(?:-fase1(?:-r[345](?:-revalidacao)?)?)?\.md$|^reviews\/claude-opus-fase1-r[345](?:-revalidacao)?-evidence\/fixtures\/|^reviews\/claude-opus-fase1-r5(?:-revalidacao)?-evidence\/probes\/make(?:3|-variantes)\.mjs$|^reviews\/codex-fase1\/avaliacao-fase-1\/(?:parecer|README)\.md$/);
     assert.match(entry.importRevision, /^[a-f0-9]{40}$/);
     const bytes = await readFile(resolve(root, entry.path));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, 'Provenance review required: ' + entry.path);
     assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), entry.gitBlob);
+    if (entry.kind.startsWith('generated-') && entry.kind !== 'generated-fixture') {
+      const record = JSON.parse(bytes.toString('utf8'));
+      assert.ok(record && typeof record === 'object' && !Array.isArray(record));
+      if (entry.kind === 'generated-analysis-report') assert.ok(record.bomFormat === 'CycloneDX' || (record.scannerVersion && Array.isArray(record.findings) && Array.isArray(record.operations)));
+    }
     if (entry.kind === 'synthetic-fixture') assert.ok(!bytes.toString('utf8').startsWith('"use strict";'));
   }
   assert.ok(annotated.has('instrucao/reuse-authorized-review-material.json'));
