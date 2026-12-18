@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Saulo Pavanello
+name: Experimental toolchain reconstruction
+on:
+  push:
+    branches: [security/osps-sca-enforcement-20261217]
+    paths:
+      - 'scripts/toolchain-candidate/**'
+      - '.github/workflows/toolchain-candidate.yml'
+      - '.github/semgrep-requirements.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconstruct-npm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test fail-closed candidate reconstruction
+        run: python3 scripts/toolchain-candidate/test-builder.py
+      - name: Reconstruct without executing upstream npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/toolchain-candidate/build-npm.py "$RUNNER_TEMP/tool-cache" "$RUNNER_TEMP/tool-one" --download
+          python3 scripts/toolchain-candidate/build-npm.py "$RUNNER_TEMP/tool-cache" "$RUNNER_TEMP/tool-two"
+          cmp "$RUNNER_TEMP/tool-one/inventory.json" "$RUNNER_TEMP/tool-two/inventory.json"
+      - name: Check reconstructed toolchain identities
+        run: node scripts/toolchain-candidate/check-intelligence.mjs npm "$RUNNER_TEMP/tool-one/inventory.json"
+      - name: Test reconstructed npm compatibility without network
+        shell: bash
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"
+          gid="$(id -g)"
+          test "$uid" -ne 0
+          node_bin="$(command -v node)"
+          original_net="$(readlink /proc/self/ns/net)"
+          sudo -n unshare --net -- setpriv --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs -- \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" LANG=C.UTF-8 \
+            /bin/bash -euc '
+              test "$(id -u)" = "$1"
+              test "$(readlink /proc/self/ns/net)" != "$2"
+              test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
+              "$3" "$4" "$6"
+              exec "$3" "$5" "$6"
+            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/check-npm-contracts.mjs" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/npm-compat-probe.mjs" "$RUNNER_TEMP/tool-one/package"
+  semgrep-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Generate candidate hash lock and install exact wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/toolchain-candidate/install-semgrep-candidate.sh "$GITHUB_WORKSPACE" "$RUNNER_TEMP/semgrep-candidate"
+      - name: Check installed Python toolchain identities
+        run: node scripts/toolchain-candidate/check-intelligence.mjs python "$RUNNER_TEMP/semgrep-candidate/venv/bin/python"
+      - name: Test Semgrep contracts without network
+        shell: bash
+        run: |
+          set -euo pipefail
+          uid="$(id -u)"
+          gid="$(id -g)"
+          test "$uid" -ne 0
+          original_net="$(readlink /proc/self/ns/net)"
+          sudo -n unshare --net -- setpriv --reuid "$uid" --regid "$gid" --clear-groups --no-new-privs -- \
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" LANG=C.UTF-8 SEMGREP_SEND_METRICS=off \
+            /bin/bash -euc '
+              test "$(id -u)" = "$1"
+              test "$(readlink /proc/self/ns/net)" != "$2"
+              test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
+              exec "$3" "$4"
+            ' _ "$uid" "$original_net" "$RUNNER_TEMP/semgrep-candidate/venv/bin/python" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/test-semgrep-compat.py"
+      - name: Require declared dependency compatibility
+        if: always()
+        run: '"$RUNNER_TEMP/semgrep-candidate/venv/bin/pip" check'

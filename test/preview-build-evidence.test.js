@@ -8,12 +8,13 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sourceIdentity, invocationFrom, capture, finalize, verifyPreviewEvidence } from '../scripts/preview-build-evidence.js';
 import { digest, integrity, writeRecord } from '../scripts/preview-evidence-files.js';
+import { inspectNpmPreview } from '../scripts/preview-npm-materials.js';
 
 const linux = { skip: process.platform !== 'linux' ? 'The evidence collector is used in the Ubuntu preview job' : false };
 const sourceFiles = [
   '.github/workflows/ci.yml','.gitattributes','package.json','package-lock.json','index.js','index.d.ts','README.md','SECURITY.md','LICENSE','NOTICE',
   'scripts/preview-pack.sh','scripts/preview-digests.js','scripts/preview-provenance.js','scripts/preview-files.js','scripts/preview-typed-consumer.sh',
-  'scripts/preview-npm12.sh','scripts/runtime-package.js','scripts/import-footprint.js','scripts/preview-build-evidence.js','scripts/preview-evidence-files.js',
+  'scripts/preview-npm12.sh','scripts/runtime-package.js','scripts/import-footprint.js','scripts/preview-build-evidence.js','scripts/preview-evidence-files.js','scripts/preview-npm-materials.js',
   'test/fixtures/runtime-types.mts.txt','test/fixtures/webcrypto-types.mts.txt','reference/agents/modern-sdk-package.json',
   'reference/agents/modern-sdk-package-lock.json','reference/agents/modern-sdk-check.js','reference/agents/modern-sdk-lock.js',
   'packages/core/index.js','policies/example.json','doc/index.html','.gitignore'
@@ -108,7 +109,7 @@ function fixture(t) {
 test('collects exact source, subjects, and all existing synthetic evidence files without claiming trust',linux,t=>{
   const x=fixture(t);
   const result=x.finish();
-  assert.equal(result.capture.source.inputs.length,29);
+  assert.equal(result.capture.source.inputs.length,30);
   assert.equal(result.artifacts.length,33);
   assert.equal(result.subjects.length,2);
   assert.equal(result.capture.source.commit,x.source.commit);
@@ -232,4 +233,47 @@ test('workflow preserves existing checks and records capture before packing and 
   const doc=readFileSync(new URL('../doc/contributing.html',import.meta.url),'utf8');
   assert.match(doc,/id="package-preview-build-evidence"/);
   assert.match(doc,/No SLSA level, independent attestation/);
+});
+
+test('binds reconstructed npm materials and rejects altered tree, inventory or version',linux,t=>{
+  const x=fixture(t);
+  const candidateDir=join(x.root,'scripts/toolchain-candidate');
+  mkdirSync(candidateDir,{recursive:true});
+  const builderPath=join(candidateDir,'build-npm.py');
+  writeFileSync(builderPath,readFileSync(new URL('../scripts/toolchain-candidate/build-npm.py',import.meta.url)));
+  const cache=join(x.npm12,'npm-cache'), tree=join(x.npm12,'npm-tool/package');
+  mkdirSync(cache);mkdirSync(tree);
+  const archive=digest('npm-12.2.3.tgz',bootstrap), replacement=digest('replacement.tgz',Buffer.from('synthetic replacement'));
+  writeFileSync(join(cache,archive.sha512+'.tgz'),bootstrap);
+  writeFileSync(join(cache,replacement.sha512+'.tgz'),'synthetic replacement');
+  const version='12.2.3+cryptobridge.1';
+  json(join(tree,'package.json'),{name:'npm',version});
+  const row=digest('package.json',readFileSync(join(tree,'package.json')));
+  const summary={files:1,sha256:createHash('sha256').update(JSON.stringify([['package.json','file',420,row.sha256]])).digest('hex')};
+  const config={status:'experimental-only',npm:{version:'12.2.3',variantVersion:version,sha512:archive.sha512,
+    url:'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz'},packages:{'node_modules/replacement':{
+      resolved:'https://registry.npmjs.org/replacement/-/replacement-1.0.0.tgz',integrity:integrity(replacement)}},expectedTree:summary};
+  json(join(candidateDir,'npm-inputs.json'),config);
+  const report={status:'experimental-only',tree:summary,identities:[{name:'npm',version,path:'package.json',manifestSha256:row.sha256}]};
+  const reportPath=join(x.npm12,'npm-tool/inventory.json');
+  json(reportPath,report);
+  writeFileSync(join(x.root,'scripts/preview-npm12.sh'),'npm_integrity=\''+archive.sha512+'\'\npython3 "$root/scripts/toolchain-candidate/build-npm.py" "$work/npm-cache" "$tool" --download\n');
+  const versionPath=join(x.out,'npm12/npm-version.txt');
+  writeFileSync(versionPath,version+'\n');
+  const result=inspectNpmPreview(x.root,x.out,x.npm12);
+  assert.deepEqual(result.npmBootstrap,archive);
+  assert.equal(result.npmCandidate.version,version);
+  assert.deepEqual(result.npmCandidate.tree,summary);
+  assert.equal(result.npmCandidate.sources.length,2);
+  writeFileSync(versionPath,'12.2.3\n');
+  assert.throws(()=>inspectNpmPreview(x.root,x.out,x.npm12));
+  writeFileSync(versionPath,version+'\n');
+  json(reportPath,{...report,identities:[]});
+  assert.throws(()=>inspectNpmPreview(x.root,x.out,x.npm12),/identities differ/);
+  json(reportPath,report);
+  writeFileSync(join(tree,'package.json'),'tampered');
+  assert.throws(()=>inspectNpmPreview(x.root,x.out,x.npm12));
+  json(join(tree,'package.json'),{name:'npm',version});
+  writeFileSync(join(cache,replacement.sha512+'.tgz'),'tampered');
+  assert.throws(()=>inspectNpmPreview(x.root,x.out,x.npm12),/material hash mismatch/);
 });

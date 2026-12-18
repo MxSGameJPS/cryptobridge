@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { npmPreviewSourcePaths, inspectNpmPreview } from './preview-npm-materials.js';
 import { runtimeVersion } from './runtime-package.js';
 import { canonicalDirectory, outside, readEvidence, digest, integrity, inventory, snapshot, git, readJson, writeRecord, sha1Pattern } from './preview-evidence-files.js';
 
@@ -18,7 +19,7 @@ const requiredSources = [
   'scripts/preview-pack.sh', 'scripts/preview-digests.js', 'scripts/preview-provenance.js',
   'scripts/preview-files.js', 'scripts/preview-typed-consumer.sh', 'scripts/preview-npm12.sh',
   'scripts/runtime-package.js', 'scripts/import-footprint.js', 'scripts/preview-build-evidence.js',
-  'scripts/preview-evidence-files.js', 'test/fixtures/runtime-types.mts.txt', 'test/fixtures/webcrypto-types.mts.txt',
+  'scripts/preview-evidence-files.js', 'scripts/preview-npm-materials.js', 'test/fixtures/runtime-types.mts.txt', 'test/fixtures/webcrypto-types.mts.txt',
   'reference/agents/modern-sdk-package.json', 'reference/agents/modern-sdk-package-lock.json',
   'reference/agents/modern-sdk-check.js', 'reference/agents/modern-sdk-lock.js'
 ];
@@ -43,13 +44,14 @@ export function sourceIdentity(root) {
   assert.match(commit, sha1Pattern);
   assert.match(tree, sha1Pattern);
   assert.equal(git(root, 'status', '--porcelain=v1', '--untracked-files=all'), '', 'Checkout not clean');
+  const scopedSources = [...requiredSources, ...npmPreviewSourcePaths(root)];
   const entries = git(root, 'ls-tree', '-r', '-z', 'HEAD').split('\0').filter(Boolean).map(line => {
     const tab = line.indexOf('\t');
     const [mode,type,blob] = line.slice(0,tab).split(' ');
     return { mode,type,blob,path:line.slice(tab+1) };
-  }).filter(entry => requiredSources.includes(entry.path) || copiedDirs.some(dir => entry.path.startsWith(dir + '/')));
+  }).filter(entry => scopedSources.includes(entry.path) || copiedDirs.some(dir => entry.path.startsWith(dir + '/')));
   assert.ok(entries.length <= 2048);
-  for (const required of requiredSources) assert.ok(entries.some(entry => entry.path === required), 'Missing source: ' + required);
+  for (const required of scopedSources) assert.ok(entries.some(entry => entry.path === required), 'Missing source: ' + required);
   for (const dir of copiedDirs) {
     const expected = entries.filter(entry => entry.path.startsWith(dir + '/')).map(entry => entry.path.slice(dir.length + 1)).sort();
     assert.ok(expected.length);
@@ -180,22 +182,13 @@ export function inspectPreview(root, out, checkoutSha, comparison, parser, npm12
   assert.equal(mcp.archiveSha256,subjects[0].sha256);
   const sdkLock = digest('reference/agents/modern-sdk-package-lock.json',readEvidence(root,'reference/agents/modern-sdk-package-lock.json'));
   assert.equal(mcp.lockSha256,sdkLock.sha256);
-  const npmScript = readEvidence(root,'scripts/preview-npm12.sh').toString('utf8');
-  const versionPin = [...npmScript.matchAll(/^npm_archive="\$tool\/npm-([0-9]+\.[0-9]+\.[0-9]+)\.tgz"$/gm)];
-  const hashPin = [...npmScript.matchAll(/^npm_integrity='([a-f0-9]{128})'$/gm)];
-  assert.equal(versionPin.length,1,'Expected one npm bootstrap version pin');
-  assert.equal(hashPin.length,1,'Expected one npm bootstrap hash pin');
-  const npm12Version = versionPin[0][1];
-  const bootstrap = digest('npm-'+npm12Version+'.tgz',readEvidence(npm12Root,'npm-tool/npm-'+npm12Version+'.tgz'));
-  assert.equal(bootstrap.sha512,hashPin[0][1]);
-  assert.equal(readEvidence(out,'npm12/npm-bootstrap.sha512').toString('utf8'),bootstrap.sha512+'  '+bootstrap.path+'\n');
-  assert.equal(readEvidence(out,'npm12/npm-version.txt').toString('utf8'),npm12Version+'\n');
+  const npmMaterials = inspectNpmPreview(root,out,npm12Root);
   const alternate = packages.map(p=>digest(p.path,readEvidence(npm12Root,'archives/'+p.path)));
   assert.equal(readEvidence(out,'npm12/SHA256SUMS').toString('utf8'),checksumText(alternate));
   for (const [index,kind] of ['toolkit','runtime'].entries()) requireFileRecord(out,'npm12/'+kind+'-files.json',alternate[index]);
   assert.deepEqual(snapshot(out,expectedPaths),artifacts,'Preview changed during inspection');
   assert.deepEqual(inventory(out),expectedPaths);
-  return { subjects,artifacts,platformComparison:comparison,externalMaterials:{parser:parserEntry,npmBootstrap:bootstrap,npm12Archives:alternate,
+  return { subjects,artifacts,platformComparison:comparison,externalMaterials:{parser:parserEntry,...npmMaterials,npm12Archives:alternate,
     typedConsumerMaterialEvidence:'typed-consumer-integrity.json',mcpLock:sdkLock} };
 }
 

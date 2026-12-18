@@ -618,7 +618,7 @@ test('incremental REUSE annotations only cover individually reviewed evidence an
   for (const path of reviewedTypeFixtures) assert.ok(paths.includes(path));
   for (const path of paths) {
     assert.doesNotMatch(path, /[*?]/);
-    if (path.startsWith('reviews/')) assert.ok(path === 'reviews/npm-publication-0.1.0.json' || reviewedArchivePaths.has(path), 'Unreviewed archive annotation: ' + path);
+    if (path.startsWith('reviews/')) assert.ok(['reviews/npm-publication-0.1.0.json','reviews/osps-public-0.1.0/portal-sbom-adoption.json'].includes(path) || reviewedArchivePaths.has(path), 'Unreviewed archive annotation: ' + path);
     if (path.startsWith('website/evidence/')) assert.ok(reviewedPortalRecords.has(path), 'Unreviewed portal record: ' + path);
     if (path.startsWith('reference/')) assert.ok(reviewedReferencePaths.has(path), 'Unreviewed reference annotation: ' + path);
     if (/^(?:test|tests)\/fixtures\//.test(path)) assert.ok(reviewedTypeFixtures.has(path), 'Unreviewed test fixture: ' + path);
@@ -685,14 +685,16 @@ test('npm 12 preview pins the bootstrap archive before extraction or execution',
   const script = await readFile(resolve(root, 'scripts/preview-npm12.sh'), 'utf8');
   const digest = 'a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5';
   assert.ok(script.includes("npm_integrity='" + digest + "'"));
-  assert.ok(script.includes("'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz'"));
-  const download = script.indexOf('curl --fail');
-  const verify = script.indexOf('sha512sum --check --strict');
-  const extract = script.indexOf('tar -xzf "$npm_archive"');
-  const execute = script.indexOf('npm12()');
-  assert.ok(download >= 0 && download < verify && verify < extract && extract < execute);
-  assert.match(script, /set -euo pipefail/);
-  assert.match(script, /--proto '=https' --proto-redir '=https'/);
+  const config=JSON.parse(await readFile(resolve(root,'scripts/toolchain-candidate/npm-inputs.json'),'utf8'));
+  assert.equal(config.npm.sha512,digest);
+  assert.equal(config.npm.url,'https://registry.npmjs.org/npm/-/npm-12.2.3.tgz');
+  const build=script.indexOf('build-npm.py');
+  const intelligence=script.indexOf('check-intelligence.mjs');
+  const contracts=script.indexOf('check-npm-contracts.mjs');
+  const execute=script.indexOf('npm12()');
+  assert.ok(build>=0 && build<intelligence && intelligence<contracts && contracts<execute);
+  assert.match(script,/set -euo pipefail/);
+  assert.doesNotMatch(script,/tar -xzf|curl --fail/);
   assert.doesNotMatch(script, /npm install[^\n]*npm@12\.2\.3/);
 });
 
@@ -830,9 +832,9 @@ test('mixed-source reviews distinguish project artifacts from separately license
   const section = record.split('## Mixed replay follow-up and first archived project record — 2026-12-18')[1];
   assert.ok(section);
   const reviewed = new Map([...section.matchAll(/^\| `([^`]+)` \| `[a-f0-9]{40}` \| `([a-f0-9]{64})` \|/gm)].map(match => [match[1], match[2]]));
-  const expected = ['reviews/npm-publication-0.1.0.json', 'scripts/revalidate-codex.js'];
+  const expected = ['reviews/npm-publication-0.1.0.json', 'reviews/osps-public-0.1.0/portal-sbom-adoption.json', 'scripts/revalidate-codex.js'];
   assert.deepEqual([...reviewed.keys()].sort(), expected);
-  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')).sort(), [expected[0], ...[...reviewedArchivePaths].filter(path => path.startsWith('reviews/'))].sort());
+  assert.deepEqual([...annotated].filter(path => path.startsWith('reviews/')).sort(), [...expected.filter(path=>path.startsWith('reviews/')), ...[...reviewedArchivePaths].filter(path => path.startsWith('reviews/'))].sort());
   for (const path of expected) {
     assert.ok(annotated.has(path), path);
     const bytes = await readFile(resolve(root, path));

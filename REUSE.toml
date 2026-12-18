@@ -1404,3 +1404,23 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Reviewed first-party SCA policy, inventory metadata and adoption record.
+[[annotations]]
+path = [
+  ".github/workflows/opengrep-evaluation.yml",
+  ".github/workflows/sca-policy-enforcement.yml",
+  "doc/openssf-supply-chain.html",
+  "instrucao/required-sca-activation.md",
+  "reviews/osps-public-0.1.0/portal-sbom-adoption.json",
+  "scripts/check-dependency-audit.js",
+  "scripts/check-dependency-intelligence.js",
+  "scripts/evaluate-opengrep.mjs",
+  "scripts/inventory-npm-bundle.py",
+  "scripts/npm-bundle.json",
+  "test/dependency-audit.test.js",
+  "test/dependency-intelligence.test.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
