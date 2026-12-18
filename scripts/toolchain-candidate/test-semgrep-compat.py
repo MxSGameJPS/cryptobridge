@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Saulo Pavanello
 """Bounded synthetic contract tests, not scanner parity or full MCP validation."""
 import asyncio
-from importlib import import_module
+from importlib import import_module, metadata
 from itertools import product
 import hashlib
 import json
@@ -49,6 +49,19 @@ class SemgrepContracts(unittest.TestCase):
         for name in modules:
             with self.subTest(module=name):
                 self.assertIsNotNone(import_module(name))
+
+    def test_variant_mcp_command_fails_closed(self):
+        if metadata.version("semgrep") != "1.189.0+cryptobridge.1":
+            self.fail("Expected the identified local scan-only variant")
+        for name in ("semgrep", "pysemgrep"):
+            with tempfile.TemporaryDirectory(prefix="cb-mcp-disabled-") as directory:
+                result = subprocess.run(
+                    [str(Path(sys.executable).parent / name), "mcp", "--transport", "stdio"],
+                    cwd=directory, env={"PATH": "/usr/bin:/bin", "HOME": directory,
+                                        "LANG": "C.UTF-8", "SEMGREP_SEND_METRICS": "off"},
+                    capture_output=True, text=True, timeout=20, check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("CryptoBridge experimental scan-only wheel", result.stderr)
 
     def test_mcp_registration_with_mocked_oauth_metadata(self):
         from semgrep.commands.mcp import setup_mcp_server

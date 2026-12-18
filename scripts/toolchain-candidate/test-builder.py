@@ -20,6 +20,7 @@ def load(name, filename):
 
 npm = load("build_npm", "build-npm.py")
 semgrep = load("prepare_semgrep", "prepare-semgrep.py")
+wheel = load("build_semgrep", "build-semgrep.py")
 
 
 class CandidateTests(unittest.TestCase):
@@ -55,6 +56,20 @@ class CandidateTests(unittest.TestCase):
             (root / "file").write_text("unexpected")
             with self.assertRaisesRegex(ValueError, "patch input"):
                 npm.apply_edits(root, {"path": "file", "beforeSha256": "0" * 64})
+
+    def test_reject_modified_semgrep_wheel(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / wheel.UPSTREAM_FILE
+            source.write_bytes(b"not the reviewed wheel")
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                wheel.build(source, root / wheel.VARIANT_FILE)
+            self.assertFalse((root / wheel.VARIANT_FILE).exists())
+
+    def test_reject_unsafe_wheel_paths(self):
+        for name in ("../escape", "/absolute", "package/../escape", "package\\escape", "package//file"):
+            with self.subTest(name=name):
+                self.assertFalse(wheel.safe_name(name))
 
     def test_reject_changed_baseline(self):
         with self.assertRaisesRegex(ValueError, "baseline lock"):

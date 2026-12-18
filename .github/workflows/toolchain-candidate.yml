@@ -46,7 +46,7 @@ jobs:
               test "$(readlink /proc/self/ns/net)" != "$2"
               test "$(grep "^CapEff:" /proc/self/status | tr -s "[:space:]" " " | cut -d" " -f2)" = 0000000000000000
               exec "$3" "$4" "$5"
-            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/test-npm-compat.mjs" "$RUNNER_TEMP/tool-one/package"
+            ' _ "$uid" "$original_net" "$node_bin" "$GITHUB_WORKSPACE/scripts/toolchain-candidate/npm-compat-probe.mjs" "$RUNNER_TEMP/tool-one/package"
   semgrep-compatibility:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -58,7 +58,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/toolchain-candidate/prepare-semgrep.py .github/semgrep-requirements.txt "$RUNNER_TEMP/semgrep-candidate.txt"
+          upstream="$RUNNER_TEMP/semgrep-1.189.0-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-manylinux_2_34_x86_64.whl"
+          variant_name="semgrep-1.189.0+cryptobridge.1-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-manylinux_2_34_x86_64.whl"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 85000000 'https://files.pythonhosted.org/packages/0b/79/02f1fcff3b474a5f46d3502f51c894bf4f1d99e401061474b0bf4cb723f0/semgrep-1.189.0-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-manylinux_2_34_x86_64.whl' -o "$upstream"
+          python3 scripts/toolchain-candidate/build-semgrep.py "$upstream" "$RUNNER_TEMP/variant-one/$variant_name"
+          python3 scripts/toolchain-candidate/build-semgrep.py "$upstream" "$RUNNER_TEMP/variant-two/$variant_name"
+          cmp "$RUNNER_TEMP/variant-one/$variant_name" "$RUNNER_TEMP/variant-two/$variant_name"
+          python3 scripts/toolchain-candidate/prepare-semgrep.py .github/semgrep-requirements.txt "$RUNNER_TEMP/semgrep-candidate.txt" --wheel "$RUNNER_TEMP/variant-one/$variant_name"
           python3 -m venv --without-pip "$RUNNER_TEMP/semgrep-candidate"
           wheel="$RUNNER_TEMP/pip-26.3-py3-none-any.whl"
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 5000000 'https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl' -o "$wheel"
