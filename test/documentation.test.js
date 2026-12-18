@@ -715,3 +715,22 @@ test('reviewed synthetic regressions are annotated without licensing external ve
   assert.ok(!paths.has('scripts/revalidate-codex.js'));
   assert.ok(source.get('contributing.html').includes('id="synthetic-regression-provenance"'));
 });
+
+test('replay and artwork annotations keep archived inputs and external vectors separate', async () => {
+  const read = path => readFile(resolve(root, path), 'utf8');
+  const annotations = await read('REUSE.toml');
+  const record = await read('instrucao/reuse-provenance.md');
+  const paths = new Set([...annotations.matchAll(/^\s*"([^"]+)",?\s*$/gm)].map(match => match[1]));
+  for (const path of [
+    'scripts/claude-cli-bridge-check.js', 'test/claude-cli-bridge-check.test.js',
+    'test/phase1-dispositions.test.js', 'test/r5-import-equals.test.js',
+    'website/public/icon.svg', 'website/design/share-card.svg', 'website/public/share-card.png'
+  ]) {
+    assert.ok(paths.has(path), path);
+    assert.ok(record.includes('| `' + path + '` |'), path);
+  }
+  assert.equal(paths.has('tests/vectors.test.js'), false);
+  assert.ok(source.get('contributing.html').includes('id="replay-artwork-provenance"'));
+  const card = await stat(resolve(root, 'website/public/share-card.png'));
+  assert.ok((await read('website/README.md')).includes('(' + card.size.toLocaleString('en-US') + ' bytes)'));
+});

@@ -478,3 +478,24 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "scripts/claude-cli-bridge-check.js",
+  "test/claude-cli-bridge-check.test.js",
+  "test/phase1-dispositions.test.js",
+  "test/r5-import-equals.test.js"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "website/design/share-card.svg",
+  "website/public/icon.svg",
+  "website/public/share-card.png"
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Saulo Pavanello"
+SPDX-License-Identifier = "Apache-2.0"
