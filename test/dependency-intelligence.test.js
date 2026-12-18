@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {lockfiles} from '../scripts/check-dependency-audit.js';
-import {npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock,buildArchiveEntries} from '../scripts/check-dependency-intelligence.js';
+import {bundledEntries,npmEntries,pythonEntries,queries,evaluateBatch,checkDependencyManifestCoverage,supplementalFindings,mergeFindings,checkManifestLock,buildArchiveEntries} from '../scripts/check-dependency-intelligence.js';
 const fixture={lockfileVersion:3,packages:{'':{},'node_modules/example':{version:'1.2.3',resolved:'https://registry.npmjs.org/example/-/example-1.2.3.tgz',integrity:'sha512-'+Buffer.alloc(64).toString('base64'),license:'MIT'}}};
 test('exact npm identities and license review',()=>{
   const values=npmEntries(fixture,'fixture');assert.equal(values[0].package.name,'example');assert.equal(values[0].licenseReview,false);
@@ -94,4 +94,34 @@ test('reviewed build archive identities enter OSV scope and pin drift fails clos
     [typed,bootstrap.replace('a2f98d45','deadbeef')],
     [typed,bootstrap + "\ncurl https://example.invalid/file\n"]
   ]) assert.throws(() => buildArchiveEntries(a,b), /Unreviewed/);
+});
+
+const inventory = JSON.parse(readFileSync(new URL('../scripts/npm-bundle.json', import.meta.url), 'utf8'));
+test('bootstrap keeps nested and scoped evidence but queries each exact identity once', () => {
+  const entries = bundledEntries(inventory);
+  assert.equal(entries.length, 147);
+  assert.equal(new Set(entries.map(entry => entry.source)).size, 147);
+  assert.equal(queries(entries).length, 144);
+  assert.ok(entries.some(entry => entry.source.endsWith('/@npmcli/agent/node_modules/agent-base/package.json')));
+  for (const [name, version] of [['glob','13.0.6'], ['tar','7.5.22'], ['minimatch','10.2.5']]) {
+    const entry = entries.find(item => item.package.name === name);
+    assert.equal(entry.version, version);
+    assert.equal(entry.package.ecosystem, 'npm');
+    assert.equal(entry.licenseReview, true);
+  }
+});
+
+test('archive changes and inventory omissions, substitutions or duplicates stop SCA', () => {
+  assert.throws(() => bundledEntries({...inventory, archiveSha512:'0'.repeat(128)}), /archive mismatch/);
+  for (const mutate of [
+    rows => rows.pop(),
+    rows => rows.push(rows[0]),
+    rows => { rows[0].version = '0.0.0'; },
+    rows => { rows[0].manifestSha256 = 'a'.repeat(64); },
+    rows => { rows[0].path = rows[1].path; }
+  ]) {
+    const changed = structuredClone(inventory);
+    mutate(changed.manifests);
+    assert.throws(() => bundledEntries(changed), /Unreviewed npm bundle/);
+  }
 });

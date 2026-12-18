@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -8,6 +9,7 @@ import { lockfiles, validateLockfile, checkLockfileCoverage } from './check-depe
 const namePattern = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/;
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const safeLicenses = new Set(['Apache-2.0','MIT','ISC','BSD-2-Clause','BSD-3-Clause','0BSD']);
+const bootstrapSha512 = 'a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5';
 const pythonLock = '.github/semgrep-requirements.txt';
 const dependencyManifest = /(?:^|\/)(?:[^/]*package(?:-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.ya?ml|bun\.lockb?|[^/]*(?:requirements|constraints)[^/]*\.txt|pyproject\.toml|setup\.py|setup\.cfg|Pipfile(?:\.lock)?|poetry\.lock|uv\.lock|Cargo\.(?:toml|lock)|go\.(?:mod|sum)|Gemfile(?:\.lock)?|composer\.(?:json|lock)|Dockerfile[^/]*|[^/]*\.csproj|packages\.lock\.json|pom\.xml|build\.gradle(?:\.kts)?|gradle\.lockfile)$/i;
 const historicalFixture = /^reviews\/claude-opus-fase1-(?:r3|r4|r5|r5-revalidacao)-evidence\/fixtures\/.+\/package\.json$/;
@@ -85,11 +87,20 @@ export function buildArchiveEntries(typedSource, npmSource) {
   }
   const version = '12.2.3';
   exactLine(npmSource, 'npm_archive="$tool/npm-' + version + '.tgz"');
-  exactLine(npmSource, "npm_integrity='a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5'");
+  exactLine(npmSource, "npm_integrity='" + bootstrapSha512 + "'");
   assert.equal(npmSource.split(/\r?\n/).filter(line => /^\s*curl\s+/.test(line)).length, 1, 'Unreviewed npm bootstrap download');
   exactLine(npmSource, "curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 60 --max-filesize 33554432 'https://registry.npmjs.org/npm/-/npm-" + version + ".tgz' -o \"$npm_archive\"");
   return [...pins.map(pin => ({package:{ecosystem:'npm',name:pin.name},version:pin.version,source:typedPath,license:null,licenseReview:true})),
     {package:{ecosystem:'npm',name:'npm'},version,source:npmPath,license:null,licenseReview:true}];
+}
+export function bundledEntries(inventory) {
+  assert.equal(inventory.archiveSha512, bootstrapSha512, 'Bootstrap archive mismatch');
+  const digest = createHash('sha256').update(JSON.stringify(inventory)).digest('hex');
+  assert.equal(digest, '070d80d846fd3e4a648228f5348c0387925f155e02cfd53b786838466f2d6f90', 'Unreviewed npm bundle inventory');
+  return inventory.manifests.map(({name, version, path, manifestSha256}) => ({
+    package: {ecosystem:'npm', name}, version, source:'npm-12.2.3.tgz/' + path,
+    manifestSha256, license:null, licenseReview:true
+  }));
 }
 export function queries(entries) {
   const map = new Map();
@@ -156,12 +167,14 @@ async function main() {
   });
   if(paths.includes(pythonLock))entries.push(...pythonEntries(readFileSync(pythonLock,'utf8')));
   entries.push(...buildArchiveEntries(readFileSync('scripts/preview-typed-consumer.sh','utf8'),readFileSync('scripts/preview-npm12.sh','utf8')));
+  const bundled = bundledEntries(JSON.parse(readFileSync('scripts/npm-bundle.json','utf8')));
+  entries.push(...bundled);
   const items = queries(entries);
   assert.ok(items.length>0 && items.length<=2000);
   const osvFindings=[];
   for(let i=0;i<items.length;i+=50){const batch=items.slice(i,i+50);osvFindings.push(...evaluateBatch(batch,await request(batch)));}
   const findings=mergeFindings(osvFindings,supplementalFindings(items));
-  const report={scope:paths.includes(pythonLock)?'Nine active npm lockfiles, three reviewed build archive identities and pinned Semgrep Python requirements':'Nine active npm lockfiles and three reviewed build archive identities; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Build archive checks cover three direct identities in OSV, not npm bundled dependencies, arbitrary shell downloads or complete npm advisory cross-check; other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
+  const report={npmBundle:{archiveSha512:bootstrapSha512, manifests:bundled.length, identities:queries(bundled).length},scope:paths.includes(pythonLock)?'Nine active npm lockfiles, three reviewed build archive identities including inventory of npm bundled dependencies and pinned Semgrep Python requirements':'Nine active npm lockfiles and three reviewed build archive identities including inventory of npm bundled dependencies; no Semgrep workflow or Python lock present',queried:items.length,findings,licenseReview:entries.filter(e=>e.licenseReview),limitations:['Known intelligence only; supplemental upstream wcmatch advisory does not constitute complete secondary advisory coverage; not malware-free assurance','License metadata is not distribution review','Build archive checks cover direct and inventoried bundled identities in OSV, not arbitrary shell downloads or complete npm advisory cross-check; other ecosystems and build tools require review; manifest discovery is bounded to recognized filenames; historical audit fixtures excluded from installation scope'],outcome:findings.length?'blocked':'clear'};
   console.log(JSON.stringify(report,null,2));
   process.exitCode=findings.length?1:0;
 }

@@ -35,3 +35,15 @@ Upstream latest release v1.190.0 (2026-12-17) still declares mcp 1.29.0 and wcma
 CI #1942 completed successfully (16 jobs passed; package-preview skipped). SCA #39 passed all 17 policy tests, queried 239 distinct identities including the three build archives, and reported all nine npm lock audits clear. Seven Python tooling advisory records remained; the gate correctly blocked. No new finding appeared for the three direct archive identities. These are observations for 6380d7b14fe1d37f5321a98693b65a3eecc9302f, not this reconciled candidate.
 
 Reconcile only the existing draft with main f6c846dfdd1b18137ab39ec29acefd4c24bb4f43: 11 main-only paths copied with original Git blob identities; seven overlapping paths preserve the release text, new share card size and proposed supply-chain links and 18-URL sitemap expectation. Historical SBOM associations are not extended to new bytes. No merge into main, publication, scanner replacement or protection change. AI-assisted reconciliation.
+
+## Reproducing the npm bootstrap inventory
+
+From the repository root on Linux, use a local copy of the exact npm archive referenced by scripts/preview-npm12.sh. Run the generator only after reviewing the pin. It checks the archive before parsing. Never run the downloaded npm for inventory generation.
+
+```sh
+python3 scripts/inventory-npm-bundle.py /path/to/npm-12.2.3.tgz > /tmp/npm-bundle-review.json
+cmp scripts/npm-bundle.json /tmp/npm-bundle-review.json
+node --test test/dependency-intelligence.test.js test/dependency-audit.test.js
+```
+
+For a bootstrap update, review the archive origin, SHA-512, nested package paths, versions, manifest hashes, license evidence and advisory changes before updating the inventory, expected counts and SHA-256 of the JSON.stringify serialization. Review aliases and layout changes separately. The PR-controlled digest detects drift but cannot replace independent review. Preserve the supplemental wcmatch advisory. A change in reported coverage requires a fresh SCA run before considering activation.

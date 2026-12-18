@@ -20,7 +20,7 @@ CryptoBridge is an experimental Research Preview. Both npm packages were publish
 
 The published Toolkit 0.1.1 is the corrective Research Preview; the source manifest remains private. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). Upgrade Toolkit 0.1.0 because of known availability issues. Continue to use immutable source snapshots and external resource limits for untrusted input. [Publication verification](doc/contributing.html#corrective-publication).
 
-See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html).
+See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html). The proposed SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
 **Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
 
