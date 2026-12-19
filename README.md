@@ -13,9 +13,11 @@
 ![Published Toolkit](https://img.shields.io/badge/Toolkit-0.1.1%20Research%20Preview-9A5800)
 ![Published Runtime](https://img.shields.io/badge/Runtime-0.1.0%20Research%20Preview-555555)
 
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/projects/18199)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/badge)](https://www.bestpractices.dev/projects/18199)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/en/projects/18199/baseline-3)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18199/badge)](https://www.bestpractices.dev/en/projects/18199/passing)
 [![REUSE status](https://api.reuse.software/badge/github.com/MxSGameJPS/cryptobridge)](https://api.reuse.software/info/github.com/MxSGameJPS/cryptobridge)
+
+**OpenSSF (2026-12-19):** Baseline Level 3 and Passing (100% each); [Silver in progress](https://www.bestpractices.dev/en/projects/18199/silver). [Public self-assessment and limitations](doc/openssf-compliance.html#recognition-status).
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
@@ -27,9 +29,9 @@ See the [official release-associated SBOMs and supply chain policy](doc/openssf-
 
 **Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
 
-**Review governance:** Saulo Pavanello is currently the sole human maintainer. Maintainer review, automated tests and AI-assisted evaluations are not independent human approval. See [current review limitations](doc/contributing.html#single-maintainer-review). Independent human review: awaiting the formal community launch and invitation. The public Research Preview packages and repository already exist; Saulo Pavanello has focused on conformity, validation and testing before initiating organized community review. Developers, localization contributors and application security (AppSec) specialists will be invited after that launch to review the work independently. This is not completed review, approval, certification or an audit.
+**Review governance:** Saulo Pavanello is the sole human maintainer. Maintainer review, CI and AI assessments are not independent human approval. The OpenSSF entry records maintainer-reported verbal academic approval of SCA controls; written confirmation is pending. Broader independent community review remains planned. [Current limitations](doc/contributing.html#single-maintainer-review).
 
-**Consolidation checkpoint (2026-12-18):** main `c07182e` passed seven workflows; REUSE 3.3 lint verified 1,244/1,244 files, local Scorecard diagnostic 7.9/10 (not a public score), and SCA #67 reported zero blocking findings within scope. [Evidence and limitations](doc/contributing.html#supply-chain-recognition). The SCA check is now required on main (17 required checks in total). Both [negative tests](doc/openssf-supply-chain.html#required-sca-verification) verified fail-closed enforcement; independent review and Baseline 3 remain unfulfilled.
+**Consolidation checkpoint (2026-12-18):** main `c07182e` passed seven workflows; REUSE 3.3 verified 1,244/1,244 files; local Scorecard diagnostic 7.9/10 (not a public score); SCA #67 found zero blocking findings within scope. [Evidence and limitations](doc/contributing.html#supply-chain-recognition). [SCA negative tests](doc/openssf-supply-chain.html#required-sca-verification) verified fail-closed enforcement; subsequent [REUSE activation](doc/openssf-supply-chain.html#required-reuse-verification) records 18 required checks.
 
 ## Install from npm
 
@@ -113,7 +115,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O Toolkit 0.1.1 e o Runtime 0.1.0 estão publicados no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit 0.1.1 e o Runtime 0.1.0 estão publicados no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 

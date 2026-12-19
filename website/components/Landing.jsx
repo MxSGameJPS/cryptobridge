@@ -54,7 +54,11 @@ export default function Landing({ locale }) {
       <div className={styles.main}>
         <section className={styles.hero}>
           <div className={styles.heroCopy}><div className={styles.issue}><span>{t.eyebrow}</span><span>{t.status}</span></div>
-            <a className={styles.recognition} data-recognition="openssf-baseline" href={recognition.url} referrerPolicy="no-referrer"><span className={styles.recognitionMark} aria-hidden="true">✓</span><span><strong>{recognition.label}</strong><small>{t.recognitionAction}</small></span><span className={styles.recognitionArrow} aria-hidden="true">↗</span></a>
+            <div className={styles.recognitions}>
+              <a className={styles.recognition} data-recognition="openssf-baseline" href={recognition.url} referrerPolicy="no-referrer"><span className={styles.recognitionMark} aria-hidden="true">✓</span><span><strong>{recognition.label}</strong><small>{t.recognitionAction}</small></span><span className={styles.recognitionArrow} aria-hidden="true">↗</span></a>
+              <a className={styles.recognition} data-recognition="openssf-passing" href={recognition.passingUrl} referrerPolicy="no-referrer"><span className={styles.recognitionMark} aria-hidden="true">✓</span><span><strong>{recognition.passingLabel}</strong><small>{t.recognitionAction}</small></span><span className={styles.recognitionArrow} aria-hidden="true">↗</span></a>
+              <a className={styles.silverRecognition} data-recognition="openssf-silver" href={recognition.silverUrl} referrerPolicy="no-referrer"><strong>{t.silverLabel}</strong><small>{t.silverAction} ↗</small></a>
+            </div>
             <h1>{t.title}</h1><p className={styles.lead}>{t.lead}</p><p className={styles.heroText}>{t.heroText}</p>
             <div className={styles.actions}><a className={styles.primary} href="#install">{t.primary} <span aria-hidden="true">↓</span></a><a className={styles.secondary} href="#evidence">{t.secondary} <span aria-hidden="true">↗</span></a><a className={styles.secondary} href={docs("getting-started")}>{t.documentation} <span aria-hidden="true">↗</span></a></div>
           </div>
@@ -83,7 +87,7 @@ export default function Landing({ locale }) {
           <div className={styles.example}><div><h3>{t.signatureTitle}</h3><p>{t.signatureNote}</p></div><CodeBlock code={signatureExample} label="verify.mjs" t={t}/></div>
         </section>
         <section id="evidence" className={styles.section}><SectionHead kicker={t.evidenceKicker} title={t.evidenceTitle} description={t.evidenceIntro}/>
-          <p className={styles.recognitionNote}>{t.recognitionNote} <a className={styles.textLink} href={docs('contributing') + '#supply-chain-recognition'}>{t.documentation} ↗</a></p>
+          <p className={styles.recognitionNote}>{t.recognitionNote} <a className={styles.textLink} href={docs('openssf-compliance') + '#recognition-status'}>{t.documentation} ↗</a></p>
           <div className={styles.evidenceList}>{t.evidenceCards.map(([name,description],i) => <article key={name}><span className={styles.number}>0{i+1}</span><h3>{name}</h3><p>{description}</p><a className={styles.textLink} href={evidenceLinks[i]}>{t.secondary} ↗</a></article>)}</div>
           <div className={styles.evidenceColumns}>
             <div className={styles.hashes}><h3>{t.hashTitle}</h3><p>{t.hashNote}</p>{release.packages.map(p => <details key={p.id}><summary>{p.name}@{p.version}</summary><CodeBlock code={'SHA-256\n' + p.sha256 + '\n\nSHA-512\n' + p.integrity} label={t.integrityLabel} t={t}/></details>)}</div>

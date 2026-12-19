@@ -68,8 +68,10 @@ for (const page of landingPages) {
   const locale = ogLocales[landingPages.indexOf(page)];
   assert.ok(head.includes('property="og:locale" content="' + locale + '"'), page);
   for (const alternate of ogLocales.filter(value => value !== locale)) assert.ok(head.includes('property="og:locale:alternate" content="' + alternate + '"'), page);
-  assert.equal((html.match(/data-recognition="openssf-baseline"/g) || []).length, 1, page + ': recognition link');
-  assert.match(html, /href="https:\/\/www\.bestpractices\.dev\/en\/projects\/18199"/);
+  for (const [kind, slug] of [['baseline', 'baseline-3'], ['passing', 'passing'], ['silver', 'silver']]) {
+    assert.equal((html.match(new RegExp('data-recognition="openssf-' + kind + '"', 'g')) || []).length, 1, page + ': ' + kind + ' recognition link');
+    assert.ok(html.includes('href="https://www.bestpractices.dev/en/projects/18199/' + slug + '"'), page + ': ' + kind + ' source');
+  }
   assert.doesNotMatch(html, /<img\b[^>]*src="https:\/\/www\.bestpractices\.dev/);
   const result = verifyLandingPolicy(html);
   landingCsp.push({ page, inlineHashes: result.inlineHashes });

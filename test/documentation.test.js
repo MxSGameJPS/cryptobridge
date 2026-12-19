@@ -940,6 +940,29 @@ test('required SCA enforcement evidence separates technical validation from inde
   assert.ok(supply.includes('id="required-sca-verification"'));
   for (const id of ['7859406403', '7859671410', '7859680547', '50434035642', '50434757752']) assert.ok(supply.includes(id));
   assert.match(supply, /All other 16 required checks passed/);
-  assert.match(supply, /Baseline 3 are not declared fulfilled/);
+  assert.match(supply, /At the 2026-12-18 checkpoint, OSPS-VM-05\.03 and Baseline 3 were not declared fulfilled/);
+  assert.match(supply, /written confirmation remains pending/);
+  assert.ok(supply.includes('openssf-compliance.html#recognition-status'));
   assert.ok(contributing.includes('openssf-supply-chain.html#required-sca-verification'));
+});
+
+
+test('OpenSSF recognition preserves current badge status and independent review limitations', async () => {
+  const readme = await readFile(resolve(root, 'README.md'), 'utf8');
+  const compliance = source.get('openssf-compliance.html');
+  const contributing = source.get('contributing.html');
+  const index = source.get('index.html');
+  assert.ok(compliance.includes('id="recognition-status"'));
+  for (const slug of ['baseline-3', 'passing', 'silver']) {
+    const url = 'https://www.bestpractices.dev/en/projects/18199/' + slug;
+    assert.ok(compliance.includes(url));
+    assert.ok(readme.includes(url));
+  }
+  assert.match(compliance, /Baseline Level 3<\/a> \(100%/);
+  assert.match(compliance, /Passing<\/a> \(100%\)/);
+  assert.match(compliance, /Silver<\/a> is in progress, not awarded/);
+  assert.match(compliance, /written confirmation is pending/);
+  assert.match(compliance, /not independent certification/);
+  assert.match(contributing, /formal written confirmation is pending/);
+  assert.ok(index.includes('openssf-compliance.html#recognition-status'));
 });

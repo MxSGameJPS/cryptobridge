@@ -1,7 +1,9 @@
 export const copy = {
   "en": {
     "recognitionAction": "View the public assessment",
-    "recognitionNote": "OpenSSF Baseline 2 awarded on December 17, 2026, based on the project's public self-assessment. This is a best-practices milestone, not an independent security audit or a claim of Baseline 3. Main checkpoint c07182e: seven successful workflows; REUSE 3.3 lint passed (1,244/1,244 files). Local Scorecard diagnostic: 7.9/10, not a public rating. SCA #67: zero blocking findings within scope; SCA required on main; two negative tests verified (PR #30 and #31). Independent human review awaits formal community launch.",
+    "recognitionNote": "OpenSSF Baseline 3 and Passing were publicly confirmed at 100% on December 19, 2026. Silver is in progress. These milestones reflect the project's self-assessment, not an independent security audit or guarantee. The public record reports verbal academic review of SCA controls, with written confirmation pending. Broader independent community review remains planned.",
+    "silverLabel": "Silver — in progress",
+    "silverAction": "View current progress",
     "title": "Find the cryptography in your code.",
     "description": "Explore CryptoBridge, an open-source research toolkit for cryptographic discovery, policy evaluation, CBOM, native cryptography and assisted migration in JavaScript and Node.js.",
     "skip": "Skip to content",
@@ -158,7 +160,7 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Review the work. Challenge the results.",
-    "contribute": "Try CryptoBridge in a disposable project. Reproduce findings, report missed operations, and help validate interoperability. Security issues should follow the responsible disclosure guidance. Independent human review: awaiting the formal community launch and invitation. The public Research Preview packages and repository already exist; Saulo Pavanello has focused on conformity, validation and testing before initiating organized community review. Developers, localization contributors and application security (AppSec) specialists will be invited after that launch to review the work independently. This is not completed review, approval, certification or an audit.",
+    "contribute": "Try CryptoBridge in a disposable project. Reproduce findings, report missed operations, and help validate interoperability. Security issues should follow the responsible disclosure guidance. Broader independent human review: awaiting the formal community launch and invitation. The public Research Preview packages and repository already exist; Saulo Pavanello has focused on conformity, validation and testing before initiating organized community review. Developers, localization contributors and application security (AppSec) specialists will be invited after that launch to review the work independently. The planned community review is not completed and the OpenSSF milestones are not a professional audit.",
     "github": "Explore GitHub",
     "security": "Security reporting",
     "documentation": "Technical documentation",
@@ -209,7 +211,9 @@ export const copy = {
   },
   "pt-br": {
     "recognitionAction": "Consultar avaliação pública",
-    "recognitionNote": "OpenSSF Baseline 2 concedido em 17 de dezembro de 2026, com base na autoavaliação pública do projeto. É um marco de boas práticas, não uma auditoria independente de segurança nem uma declaração de Baseline 3. Checkpoint da main c07182e: sete workflows aprovados; REUSE 3.3 aprovado (1.244/1.244 arquivos). Diagnóstico local Scorecard: 7,9/10, não é nota pública. SCA #67: zero achados bloqueantes no escopo; SCA obrigatório na main; dois testes negativos verificados (PR #30 e #31). Revisão humana independente aguarda lançamento formal.",
+    "recognitionNote": "OpenSSF Baseline 3 e Passing foram confirmados publicamente em 100% em 19 de dezembro de 2026. O Silver está em andamento. Esses marcos refletem a autoavaliação do projeto, não uma auditoria independente ou garantia de segurança. O registro público informa revisão acadêmica verbal dos controles SCA, com confirmação escrita pendente. A revisão independente mais ampla pela comunidade continua prevista.",
+    "silverLabel": "Silver — em andamento",
+    "silverAction": "Consultar progresso atual",
     "title": "Encontre a criptografia no seu código.",
     "description": "Conheça o CryptoBridge, toolkit de pesquisa aberto para descoberta criptográfica, políticas, CBOM, criptografia nativa e migração assistida em JavaScript e Node.js.",
     "skip": "Ir para o conteúdo",
@@ -366,7 +370,7 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Revise o trabalho. Questione os resultados.",
-    "contribute": "Experimente o CryptoBridge em um projeto descartável. Reproduza achados, relate operações não identificadas e ajude a validar a interoperabilidade. Problemas de segurança devem seguir a orientação de divulgação responsável. Revisão humana independente: aguardando o lançamento oficial e o convite à comunidade. Os pacotes Research Preview e o repositório já são públicos; Saulo Pavanello priorizou conformidade, validações e testes antes de iniciar a revisão comunitária organizada. Após o lançamento, desenvolvedores, colaboradores de localização e especialistas em segurança de aplicações (AppSec) serão convidados a revisar o trabalho de forma independente. A revisão ainda não foi realizada e não constitui certificação ou auditoria.",
+    "contribute": "Experimente o CryptoBridge em um projeto descartável. Reproduza achados, relate operações não identificadas e ajude a validar a interoperabilidade. Problemas de segurança devem seguir a orientação de divulgação responsável. Revisão humana independente mais ampla: aguardando o lançamento oficial e o convite à comunidade. Os pacotes Research Preview e o repositório já são públicos; Saulo Pavanello priorizou conformidade, validações e testes antes de iniciar a revisão comunitária organizada. Após o lançamento, desenvolvedores, colaboradores de localização e especialistas em segurança de aplicações (AppSec) serão convidados a revisar o trabalho de forma independente. A revisão comunitária prevista ainda não foi concluída e os marcos OpenSSF não são uma auditoria profissional.",
     "github": "Explorar GitHub",
     "security": "Relatar segurança",
     "documentation": "Documentação técnica",
@@ -417,7 +421,9 @@ export const copy = {
   },
   "es": {
     "recognitionAction": "Consultar la evaluación pública",
-    "recognitionNote": "OpenSSF Baseline 2 otorgado el 17 de diciembre de 2026, según la autoevaluación pública del proyecto. Es un hito de buenas prácticas, no una auditoría independiente de seguridad ni una declaración de Baseline 3. Checkpoint de main c07182e: siete workflows aprobados; REUSE 3.3 aprobado (1.244/1.244 archivos). Diagnóstico local Scorecard: 7,9/10, no es una puntuación pública. SCA #67: cero hallazgos bloqueantes en el alcance; SCA obligatorio en main; dos pruebas negativas verificadas (PR #30 y #31). La revisión humana independiente espera el lanzamiento formal.",
+    "recognitionNote": "OpenSSF Baseline 3 y Passing se confirmaron públicamente al 100% el 19 de diciembre de 2026. Silver está en curso. Estos hitos reflejan la autoevaluación del proyecto, no una auditoría independiente ni una garantía de seguridad. El registro público informa de una revisión académica verbal de los controles SCA, con confirmación escrita pendiente. La revisión independiente más amplia por la comunidad sigue prevista.",
+    "silverLabel": "Silver — en curso",
+    "silverAction": "Consultar el progreso actual",
     "title": "Encuentra la criptografía en tu código.",
     "description": "Conoce CryptoBridge, un toolkit abierto de investigación para descubrimiento criptográfico, políticas, CBOM, criptografía nativa y migración asistida en JavaScript y Node.js.",
     "skip": "Ir al contenido",
@@ -574,7 +580,7 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Revisa el trabajo. Cuestiona los resultados.",
-    "contribute": "Prueba CryptoBridge en un proyecto desechable. Reproduce hallazgos, informa operaciones omitidas y ayuda a validar la interoperabilidad. Los problemas de seguridad deben seguir la guía de divulgación responsable. Revisión humana independiente: a la espera del lanzamiento oficial y la invitación a la comunidad. Los paquetes Research Preview y el repositorio ya son públicos; Saulo Pavanello priorizó la conformidad, las validaciones y las pruebas antes de iniciar una revisión comunitaria organizada. Tras el lanzamiento se invitará a desarrolladores, colaboradores de localización y especialistas en seguridad de aplicaciones (AppSec) a revisar el trabajo de forma independiente. La revisión aún no se ha realizado y no constituye certificación ni auditoría.",
+    "contribute": "Prueba CryptoBridge en un proyecto desechable. Reproduce hallazgos, informa operaciones omitidas y ayuda a validar la interoperabilidad. Los problemas de seguridad deben seguir la guía de divulgación responsable. Revisión humana independiente más amplia: a la espera del lanzamiento oficial y la invitación a la comunidad. Los paquetes Research Preview y el repositorio ya son públicos; Saulo Pavanello priorizó la conformidad, las validaciones y las pruebas antes de iniciar una revisión comunitaria organizada. Tras el lanzamiento se invitará a desarrolladores, colaboradores de localización y especialistas en seguridad de aplicaciones (AppSec) a revisar el trabajo de forma independiente. La revisión comunitaria prevista aún no ha concluido y los hitos OpenSSF no son una auditoría profesional.",
     "github": "Explorar GitHub",
     "security": "Informar de seguridad",
     "documentation": "Documentación técnica",

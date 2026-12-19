@@ -26,4 +26,4 @@ export const capture = {
   inventoryWarning: 'No root package.json'
 };
 
-export const recognition = Object.freeze({ label: 'OpenSSF Baseline 2', url: 'https://www.bestpractices.dev/en/projects/18199', date: '2026-12-17' });
+export const recognition = Object.freeze({ label: 'OpenSSF Baseline 3', url: 'https://www.bestpractices.dev/en/projects/18199/baseline-3', passingLabel: 'OpenSSF Passing', passingUrl: 'https://www.bestpractices.dev/en/projects/18199/passing', silverUrl: 'https://www.bestpractices.dev/en/projects/18199/silver', verified: '2026-12-19' });

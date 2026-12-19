@@ -50,15 +50,12 @@ assert.ok(hosted.results.every(item => Number.isSafeInteger(item.bytes) && item.
 assert.equal(hosted.results.find(item => item.path === '/playground/worker.mjs').bytes, 13875);
 console.log('Static hosting configuration, manual deployment gate and historical evidence consistency: PASS');
 
-assert.deepEqual(recognition, { label: 'OpenSSF Baseline 2', url: 'https://www.bestpractices.dev/en/projects/18199', date: '2026-12-17' });
+assert.deepEqual(recognition, { label: 'OpenSSF Baseline 3', url: 'https://www.bestpractices.dev/en/projects/18199/baseline-3', passingLabel: 'OpenSSF Passing', passingUrl: 'https://www.bestpractices.dev/en/projects/18199/passing', silverUrl: 'https://www.bestpractices.dev/en/projects/18199/silver', verified: '2026-12-19' });
 for (const t of Object.values(copy)) {
   assert.ok(t.recognitionAction.trim());
-  assert.ok(t.recognitionNote.includes('Baseline 2') && t.recognitionNote.includes('Baseline 3'));
-}
-
-for (const t of Object.values(copy)) {
-  assert.ok(t.recognitionNote.includes('c07182e') && t.recognitionNote.includes('SCA #67'));
-  assert.ok(t.recognitionNote.includes('REUSE 3.3'));
-  assert.ok(t.recognitionNote.includes('PR #30') && t.recognitionNote.includes('#31'));
+  assert.ok(t.recognitionNote.includes('Baseline 3') && t.recognitionNote.includes('Passing') && t.recognitionNote.includes('100%'));
+  assert.ok(t.recognitionNote.includes('Silver') && t.silverLabel.includes('Silver'));
+  assert.doesNotMatch(t.silverLabel, /\d+%|✓/);
+  assert.ok(t.silverAction.trim());
   assert.ok(t.contribute.includes('AppSec') && t.contribute.includes('Saulo Pavanello'));
 }
