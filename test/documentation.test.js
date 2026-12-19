@@ -932,3 +932,14 @@ test('authorized historical review annotations are explicit and bound to reviewe
   assert.ok(annotated.has('instrucao/reuse-authorized-review-material.json'));
   assert.ok(source.get('contributing.html').includes('id="authorized-review-material"'));
 });
+
+
+test('required SCA enforcement evidence separates technical validation from independent review', () => {
+  const supply = source.get('openssf-supply-chain.html');
+  const contributing = source.get('contributing.html');
+  assert.ok(supply.includes('id="required-sca-verification"'));
+  for (const id of ['7859406403', '7859671410', '7859680547', '50434035642', '50434757752']) assert.ok(supply.includes(id));
+  assert.match(supply, /All other 16 required checks passed/);
+  assert.match(supply, /Baseline 3 are not declared fulfilled/);
+  assert.ok(contributing.includes('openssf-supply-chain.html#required-sca-verification'));
+});

@@ -83,7 +83,7 @@ export default function Landing({ locale }) {
           <div className={styles.example}><div><h3>{t.signatureTitle}</h3><p>{t.signatureNote}</p></div><CodeBlock code={signatureExample} label="verify.mjs" t={t}/></div>
         </section>
         <section id="evidence" className={styles.section}><SectionHead kicker={t.evidenceKicker} title={t.evidenceTitle} description={t.evidenceIntro}/>
-          <p className={styles.recognitionNote}>{t.recognitionNote}</p>
+          <p className={styles.recognitionNote}>{t.recognitionNote} <a className={styles.textLink} href={docs('contributing') + '#supply-chain-recognition'}>{t.documentation} ↗</a></p>
           <div className={styles.evidenceList}>{t.evidenceCards.map(([name,description],i) => <article key={name}><span className={styles.number}>0{i+1}</span><h3>{name}</h3><p>{description}</p><a className={styles.textLink} href={evidenceLinks[i]}>{t.secondary} ↗</a></article>)}</div>
           <div className={styles.evidenceColumns}>
             <div className={styles.hashes}><h3>{t.hashTitle}</h3><p>{t.hashNote}</p>{release.packages.map(p => <details key={p.id}><summary>{p.name}@{p.version}</summary><CodeBlock code={'SHA-256\n' + p.sha256 + '\n\nSHA-512\n' + p.integrity} label={t.integrityLabel} t={t}/></details>)}</div>
