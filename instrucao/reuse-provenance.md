@@ -1,5 +1,3 @@
-<!-- SPDX-FileCopyrightText: 2026 Saulo Pavanello -->
-<!-- SPDX-License-Identifier: Apache-2.0 -->
 # REUSE provenance triage — 2026-12-17
 
 Inventory revision: `abed75121f2335f00d7c265dc1ef46f0dbb0c73e`. Classification under the existing Apache-2.0 LICENSE and NOTICE is limited to explicit project-maintained source, documentation and selected regression code. Existing attribution remains binding; this is not legal clearance. No historical files are reclassified. External vectors, reports, fixtures, generated artifacts, design assets and unknown provenance remain pending.

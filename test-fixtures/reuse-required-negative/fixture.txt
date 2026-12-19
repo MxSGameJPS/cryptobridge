@@ -1,2 +1,0 @@
-Synthetic text fixture for a controlled negative licensing-metadata test.
-Intentionally omits copyright and license identifiers. Do not merge or distribute.
