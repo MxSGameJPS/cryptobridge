@@ -55,3 +55,9 @@ for (const t of Object.values(copy)) {
   assert.ok(t.recognitionAction.trim());
   assert.ok(t.recognitionNote.includes('Baseline 2') && t.recognitionNote.includes('Baseline 3'));
 }
+
+for (const t of Object.values(copy)) {
+  assert.ok(t.recognitionNote.includes('c07182e') && t.recognitionNote.includes('SCA #67'));
+  assert.ok(t.recognitionNote.includes('REUSE 3.3'));
+  assert.ok(t.contribute.includes('AppSec') && t.contribute.includes('Saulo Pavanello'));
+}
