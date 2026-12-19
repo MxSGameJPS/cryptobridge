@@ -1,7 +1,7 @@
 export const copy = {
   "en": {
     "recognitionAction": "View the public assessment",
-    "recognitionNote": "OpenSSF Baseline 2 awarded on December 17, 2026, based on the project's public self-assessment. This is a best-practices milestone, not an independent security audit or a claim of Baseline 3. Main checkpoint c07182e: seven successful workflows; REUSE 3.3 lint passed (1,244/1,244 files). Local Scorecard diagnostic: 7.9/10, not a public rating. SCA #67: zero blocking findings within scope; required-check activation not yet verified.",
+    "recognitionNote": "OpenSSF Baseline 2 awarded on December 17, 2026, based on the project's public self-assessment. This is a best-practices milestone, not an independent security audit or a claim of Baseline 3. Main checkpoint c07182e: seven successful workflows; REUSE 3.3 lint passed (1,244/1,244 files). Local Scorecard diagnostic: 7.9/10, not a public rating. SCA #67: zero blocking findings within scope; SCA required on main; two negative tests verified (PR #30 and #31). Independent human review awaits formal community launch.",
     "title": "Find the cryptography in your code.",
     "description": "Explore CryptoBridge, an open-source research toolkit for cryptographic discovery, policy evaluation, CBOM, native cryptography and assisted migration in JavaScript and Node.js.",
     "skip": "Skip to content",
@@ -209,7 +209,7 @@ export const copy = {
   },
   "pt-br": {
     "recognitionAction": "Consultar avaliação pública",
-    "recognitionNote": "OpenSSF Baseline 2 concedido em 17 de dezembro de 2026, com base na autoavaliação pública do projeto. É um marco de boas práticas, não uma auditoria independente de segurança nem uma declaração de Baseline 3. Checkpoint da main c07182e: sete workflows aprovados; REUSE 3.3 aprovado (1.244/1.244 arquivos). Diagnóstico local Scorecard: 7,9/10, não é nota pública. SCA #67: zero achados bloqueantes no escopo; ativação obrigatória ainda não verificada.",
+    "recognitionNote": "OpenSSF Baseline 2 concedido em 17 de dezembro de 2026, com base na autoavaliação pública do projeto. É um marco de boas práticas, não uma auditoria independente de segurança nem uma declaração de Baseline 3. Checkpoint da main c07182e: sete workflows aprovados; REUSE 3.3 aprovado (1.244/1.244 arquivos). Diagnóstico local Scorecard: 7,9/10, não é nota pública. SCA #67: zero achados bloqueantes no escopo; SCA obrigatório na main; dois testes negativos verificados (PR #30 e #31). Revisão humana independente aguarda lançamento formal.",
     "title": "Encontre a criptografia no seu código.",
     "description": "Conheça o CryptoBridge, toolkit de pesquisa aberto para descoberta criptográfica, políticas, CBOM, criptografia nativa e migração assistida em JavaScript e Node.js.",
     "skip": "Ir para o conteúdo",
@@ -417,7 +417,7 @@ export const copy = {
   },
   "es": {
     "recognitionAction": "Consultar la evaluación pública",
-    "recognitionNote": "OpenSSF Baseline 2 otorgado el 17 de diciembre de 2026, según la autoevaluación pública del proyecto. Es un hito de buenas prácticas, no una auditoría independiente de seguridad ni una declaración de Baseline 3. Checkpoint de main c07182e: siete workflows aprobados; REUSE 3.3 aprobado (1.244/1.244 archivos). Diagnóstico local Scorecard: 7,9/10, no es una puntuación pública. SCA #67: cero hallazgos bloqueantes en el alcance; activación obligatoria aún no verificada.",
+    "recognitionNote": "OpenSSF Baseline 2 otorgado el 17 de diciembre de 2026, según la autoevaluación pública del proyecto. Es un hito de buenas prácticas, no una auditoría independiente de seguridad ni una declaración de Baseline 3. Checkpoint de main c07182e: siete workflows aprobados; REUSE 3.3 aprobado (1.244/1.244 archivos). Diagnóstico local Scorecard: 7,9/10, no es una puntuación pública. SCA #67: cero hallazgos bloqueantes en el alcance; SCA obligatorio en main; dos pruebas negativas verificadas (PR #30 y #31). La revisión humana independiente espera el lanzamiento formal.",
     "title": "Encuentra la criptografía en tu código.",
     "description": "Conoce CryptoBridge, un toolkit abierto de investigación para descubrimiento criptográfico, políticas, CBOM, criptografía nativa y migración asistida en JavaScript y Node.js.",
     "skip": "Ir al contenido",

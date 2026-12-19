@@ -26,7 +26,7 @@ See the [official release-associated SBOMs and supply chain policy](doc/openssf-
 
 **Review governance:** Saulo Pavanello is currently the sole human maintainer. Maintainer review, automated tests and AI-assisted evaluations are not independent human approval. See [current review limitations](doc/contributing.html#single-maintainer-review). Independent human review: awaiting the formal community launch and invitation. The public Research Preview packages and repository already exist; Saulo Pavanello has focused on conformity, validation and testing before initiating organized community review. Developers, localization contributors and application security (AppSec) specialists will be invited after that launch to review the work independently. This is not completed review, approval, certification or an audit.
 
-**Consolidation checkpoint (2026-12-18):** main `c07182e` passed seven workflows; REUSE 3.3 lint verified 1,244/1,244 files, local Scorecard diagnostic 7.9/10 (not a public score), and SCA #67 reported zero blocking findings within scope. [Evidence and limitations](doc/contributing.html#supply-chain-recognition). Required-check activation is not yet verified.
+**Consolidation checkpoint (2026-12-18):** main `c07182e` passed seven workflows; REUSE 3.3 lint verified 1,244/1,244 files, local Scorecard diagnostic 7.9/10 (not a public score), and SCA #67 reported zero blocking findings within scope. [Evidence and limitations](doc/contributing.html#supply-chain-recognition). The SCA check is now required on main (17 required checks in total). Both [negative tests](doc/openssf-supply-chain.html#required-sca-verification) verified fail-closed enforcement; independent review and Baseline 3 remain unfulfilled.
 
 ## Install from npm
 

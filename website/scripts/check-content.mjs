@@ -59,5 +59,6 @@ for (const t of Object.values(copy)) {
 for (const t of Object.values(copy)) {
   assert.ok(t.recognitionNote.includes('c07182e') && t.recognitionNote.includes('SCA #67'));
   assert.ok(t.recognitionNote.includes('REUSE 3.3'));
+  assert.ok(t.recognitionNote.includes('PR #30') && t.recognitionNote.includes('#31'));
   assert.ok(t.contribute.includes('AppSec') && t.contribute.includes('Saulo Pavanello'));
 }
