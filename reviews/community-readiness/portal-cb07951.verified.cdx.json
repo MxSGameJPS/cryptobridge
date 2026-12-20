@@ -1,0 +1,2968 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "portal:cb07951d8f1a7e39fbef3c30a9fc0bb8821daed3",
+      "name": "cryptobridge-website",
+      "version": "0.1.0",
+      "description": "Static portal CI export and build lock; deployment identities correlated by SHA-1 for all 64 entries. Lock version is independent of Toolkit version.",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6fc2856112eed5f1f815abb4be3df54d4b3629d32d8a1bbc67c673f0fcf63664"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://cryptobridge001.vercel.app/"
+        },
+        {
+          "type": "build-system",
+          "url": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/50581125857"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:source-revision",
+        "value": "cb07951d8f1a7e39fbef3c30a9fc0bb8821daed3"
+      },
+      {
+        "name": "cryptobridge:deployment",
+        "value": "dpl_2Jf6ppHTSj8dWtmfF7WaW29RbuCw"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "63 static files plus one deployment config; 66 npm lock resolutions; root hash is CI ZIP including browser evidence; uploaded identifiers matched SHA-1 of all local files, public alias confirmed at this deployment; staged HTTP check passed by maintainer; independent direct HTTP response equality not established by this SBOM."
+      },
+      {
+        "name": "cryptobridge:unresolved-lock-edges",
+        "value": "[[\"node_modules/@next/safe-image-optimization\",\"@next/safe-image-optimization-wasm32\"],[\"node_modules/next\",\"@opentelemetry/api\"],[\"node_modules/next\",\"@playwright/test\"],[\"node_modules/next\",\"babel-plugin-react-compiler\"],[\"node_modules/next\",\"sass\"]]"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/config.json",
+      "name": "src/.vercel/output/config.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "514166e33a5c21960fc03cf97307a5eacb6732fac8fded2891cc342429aa6e13"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2dac265a9a838f004558aa12f16faf2886f6ebd4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/404.html",
+      "name": "src/.vercel/output/static/404.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/404/index.html",
+      "name": "src/.vercel/output/static/404/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "name": "src/.vercel/output/static/__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "649b373997338f7cebfd7131a2855889e80547ca60d861e650c8eed7340de885"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2886efe776efa3560b874f0684b741c8404b5745"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/__next._tree.txt",
+      "name": "src/.vercel/output/static/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "977a80b242412aabf2fa5dafaf11dc398f8ca14cc80e41606758ddcc8da7ee40"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "33d8b41b40c1d6742d6b444adeb5d018a46ea825"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/DuxBRKlMOVkFjfldQKXFD/_buildManifest.js",
+      "name": "src/.vercel/output/static/_next/static/DuxBRKlMOVkFjfldQKXFD/_buildManifest.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "e8cf7adcc68be2b4cb8913d46b913ab4a71668bc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/DuxBRKlMOVkFjfldQKXFD/_clientMiddlewareManifest.js",
+      "name": "src/.vercel/output/static/_next/static/DuxBRKlMOVkFjfldQKXFD/_clientMiddlewareManifest.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9ae8c9aa991e3f34f0594f8c728c7fcc9fbb6f3d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/DuxBRKlMOVkFjfldQKXFD/_ssgManifest.js",
+      "name": "src/.vercel/output/static/_next/static/DuxBRKlMOVkFjfldQKXFD/_ssgManifest.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f68d4130b8c93ac5b741b77082e93fc357c10d41cfbf6895267140937561707"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "772462e222547db9430e61cb269a65482ec0ea6b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "3f4899d0f1d29d89df1ae015f694c8714284cfb0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e3bccbf1f87771f9f01becdb8ed6d8b5b876eaf83768ae15d150665a252b246"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "eca43862eddcafe4c7383cafd7d55c11d8b3d088"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d30f2e262e40e8a2fc439a5dbd94f50ca6b58eb91a3ef12069a9b36083eaa64f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "6b1fd31808558df3c1c37960741a9854841a9944"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "26561b5dae795663e1bb6bda6de3079371a5ffa6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "name": "src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ddf163d52bf8934ff0553ac6940ed6cf7f93867ff771315e0483c41bda0d35a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "479d660bf4dc327ec47e795e42a42966bc45488f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c446d5c056db45bc6ee0a7787731549b9798e6e50dbbfc7de4a7980c8b5d4121"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "674328b6d2e8062f2423c2a913ae4b052e2186d0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/3aoc2i4rruosl.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/3aoc2i4rruosl.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8730259ac1a9cebc04b68f246503e8d48cae56030841b83c8c4c6e1f1efebf1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9f1a52c7335a7f7fb26cc83b7fe1662c0905d32b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/3e4xmzlgz66w6.css",
+      "name": "src/.vercel/output/static/_next/static/chunks/3e4xmzlgz66w6.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6ca195572e068609a3c90cfc0c9bee22bf156218c37dfd093ac8f2fe3c1e16a4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "709017ecd7bd64b23bb39edeeb23b486574ddcb9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "289ff31e5d5a2f4cdbffd27415ff37676500988f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/__next._not-found.__PAGE__.txt",
+      "name": "src/.vercel/output/static/_not-found/__next._not-found.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "69700185d588f1b65bed608e6167157a06116d390421031d76819bbaccd4c98b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "4d471d5ca2f18974450a90d81de893e54a4c961d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/__next._tree.txt",
+      "name": "src/.vercel/output/static/_not-found/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b0a4f26f558a8bf5e7c0fc085e1a577ed93915d395a3bf4377eebc843e53105"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "aa661fdd4d683871023b3b7e0728657b7f2e3374"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/index.html",
+      "name": "src/.vercel/output/static/_not-found/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8a6591854b7a4dedfb2e781a8364727ca7ec47487e399a56fe2e865e373bc1b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/index.txt",
+      "name": "src/.vercel/output/static/_not-found/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af45ea70d776aadef5a2d481fc767398c086d3fb52d957cf95840c09fe97bc68"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "f0f01b9a211522da27f478ed217a261e8fe3e5e0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/agents.html",
+      "name": "src/.vercel/output/static/docs/agents.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "006f15bb898c2a12e79dd8ae79deefd7fa9fcb4eb6e6b71879e7334308514804"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "0254fa2d0ddc42a0d1a87b248d8b46b8663c7f97"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/architecture.html",
+      "name": "src/.vercel/output/static/docs/architecture.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2d919a243b115d44c2b361264728d6b91aaca466d77b6e3731e34583da237193"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "fdf5a1cc43a4d5d32b76b708de15fdbd4e8f5bee"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/build-record.json",
+      "name": "src/.vercel/output/static/docs/build-record.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33eb37ce5c0f20d935dda31c65fa556848d536186d671cb1127c664228feec15"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c2098a0b82dff1f936acd4638f27c639aa158b11"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/compatibility.html",
+      "name": "src/.vercel/output/static/docs/compatibility.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7842dbf186833c8786f7f4785fc8b2c928ffa48d6fdb6a44b66bcdc97a5500a7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a1a1a82f30c8f85b6a578fec0e917147f6793615"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/contributing.html",
+      "name": "src/.vercel/output/static/docs/contributing.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "425de4cb6cb95b2b7214dc13e0a7c7a4cdbfb0f408795520755f2501f4a49c58"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "3ae84ee2fb3bbf4a931e29a1af081151e8e60b3c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/external-evaluations.html",
+      "name": "src/.vercel/output/static/docs/external-evaluations.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e65c7e00b95d94495dd26daeecc11e2eff5ad4b8309617557aaf4c0fdbc2db2d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2861b5b9a41d26a3c3f7f7aea9b5c152379625c5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/getting-started.html",
+      "name": "src/.vercel/output/static/docs/getting-started.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e172b6bfd384520b80abbdd24878fb1a349b5eccad9a8d4aa8ab304136e75044"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "cd55530caf770814e81aa706dc07253245245b72"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/index.html",
+      "name": "src/.vercel/output/static/docs/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59053a05ee02ab535a8fbf3618e45d807223fe2c784f61721c9cf10ee72c0add"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c4420e6eed85e56761d8f2208dc06d3a90b63e3c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/language.js",
+      "name": "src/.vercel/output/static/docs/language.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdfe57d1e23886964a77bf3767b64a61e9046c89e20bf403c3223ff13f2e4a53"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "0aaa9e93699f7b97f5a22352c03a169c6e68312d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/manifest.mjs",
+      "name": "src/.vercel/output/static/docs/manifest.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a35c83b68f2b91ca0701b93179a38f880d93b11e2fa18c366bb6071a3b32f443"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "108f895f04286432aa8598bd899613f0b7945e4d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/mcp-setup.html",
+      "name": "src/.vercel/output/static/docs/mcp-setup.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "967e9cd90916e2e3735ef4e873c7e70d056206df095d145731cb299db0dfffad"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "5df5f8cda087247ae7e64e6c156d33e840ac71e3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/openssf-compliance.html",
+      "name": "src/.vercel/output/static/docs/openssf-compliance.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a615e387ca4d62028fb822564cf2dd6bbde03667d22b4de392f405d50114228d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "fef6c3b44f337aede6107e3b2f7ff54de62bda4e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/openssf-supply-chain.html",
+      "name": "src/.vercel/output/static/docs/openssf-supply-chain.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0b4eecf73d07f876e63904626d4ea0d582d8d9a12f84ed3f0f801841d6c2d9a3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "453fb158252d07b084b2ea1d061338e3c62f14c5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/phase-1-readiness.html",
+      "name": "src/.vercel/output/static/docs/phase-1-readiness.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4628b2643695369c2fd4c0604a076ddc47111d28f3ef8946519f5d7860f61882"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "418b1d44463ea059d8156d88880ce28ba6ecdc50"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/portal.css",
+      "name": "src/.vercel/output/static/docs/portal.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3424ee3b16c67d97598d7199915ffaaef5c4d0d7c6117443356544233b3775bb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "d8d4836c2618a203942f190b36170bb1142fb251"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/portal.mjs",
+      "name": "src/.vercel/output/static/docs/portal.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "249761ae7b43d265eb52714b6e5e07dffdbb741ee9e5bfba5259a13311428bcf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "5b34d9b2c1f0cd6b1afb9b9cf33fec2d9ec6f5ec"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/research.html",
+      "name": "src/.vercel/output/static/docs/research.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "88463603ea660abd0b3dc58913d9095f2296e2c87a2f32225b719a5d8f923ae6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "bd14b9fe4533c34f7c3819338c3781bdcf36f854"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/roadmap.html",
+      "name": "src/.vercel/output/static/docs/roadmap.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8c0175f6f198c680b92f63857a1740f2b92ac6c9dcfb6e83970abaae8ebcf079"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "fb22e56e49b5380799f603ebe2aaae04864cd204"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/runtime.html",
+      "name": "src/.vercel/output/static/docs/runtime.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c09f30234cee2921411db4af5861583ff0dd9f690fdc0e79cb350e8f756ff1f6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "932719338e979326306f5484b1d5a6fb50e5d62b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/search-index.json",
+      "name": "src/.vercel/output/static/docs/search-index.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a172911cd43fdb00621f41833d4a30ca92f28f632876f8b733bf8d98a52fe411"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "1559a6e235de404991e0d23368a7e1b7cd85a47b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/search.mjs",
+      "name": "src/.vercel/output/static/docs/search.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "979f9cbd7a7534eb9e3f0985bd5c102b68b8f594365234ccd3b3de588d284279"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c970f9338aad9e707f869982de00bc80d871ff92"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/security.html",
+      "name": "src/.vercel/output/static/docs/security.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6ff8bdcd575171364b85aa9a06e4afa028e7eb48087a44dbf6e4957acbe3cfab"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "671fe2e3095eb68e48e47892f1823f19c6f13939"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/error-page.css",
+      "name": "src/.vercel/output/static/error-page.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ca58a3cd09c17ca21b8db869506f2647b7b0b0d5ff75d9d9678cb2fab9ee4b3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "890558565ce614bae90e787a19398e789e23fe8b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/__next.$d$locale.__PAGE__.txt",
+      "name": "src/.vercel/output/static/es/__next.$d$locale.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0d8e0132b197470fc67564ef81a176e7af7d6b41a1cfacdcfbe8e26b012b065b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "dfb0c17907757ffb1f65840a7fc42ccab648d176"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/__next._tree.txt",
+      "name": "src/.vercel/output/static/es/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "35c44e25e31c51c50e4094fd3bf5dcaabee943a88f8303603aa625cbed3f3c28"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "e69f91e9e398049bae445e0361d5752fab51ac73"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/index.html",
+      "name": "src/.vercel/output/static/es/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c79c16474ecd9b5063d5bb31f1d0db5d548abba82be77c341d342b79c29977b7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c78632cf0fe4e54b16148c71a24f62a0ff73cd47"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/index.txt",
+      "name": "src/.vercel/output/static/es/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b8b63874de650d742207926e3ec42639cfb29fd2bf604f4a4332c6e841adb286"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "e555496acdd6f2340cac3b19536494aea4607d17"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/examples/demo.mjs.txt",
+      "name": "src/.vercel/output/static/examples/demo.mjs.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "91303f9541b5ef1272d5bf118d4cdd63309a523821b85045dd0a6f51aeb16991"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a9a38a54a4a683f45dd67cd6d762fb4ada0d3797"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/icon.svg",
+      "name": "src/.vercel/output/static/icon.svg",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55fc5c33d7793df9beca8564c428b6e33e54ffc01cafdade97e52971b1360da0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "ce0b1decd0dad25e69047bb3e50575a4d67d3bdc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/index.html",
+      "name": "src/.vercel/output/static/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a539d05d4310c957fc06ecb2ca9d69cedd56c078fed95bf5a9af869d101ff5c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "f3c3734245c5af46c87f590f7075faccc4432f7f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/index.txt",
+      "name": "src/.vercel/output/static/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "55d452369b1c5812b08beb22da0d6436bba7e0bebc7b24624b62e8f1bd2e1501"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8704bf88f90025bae276c97796d862e6e7df6642"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/bridge.mjs",
+      "name": "src/.vercel/output/static/playground/bridge.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8e219cfe4e4cd3a18ba378d60e7e7eb0256894ac"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/build-record.json",
+      "name": "src/.vercel/output/static/playground/build-record.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4966ba6aa78942d93bec3fdfdc584f7ad1d9bb12aa400ee955f16c704eafa029"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "1cc1f5f37d0291798ecb830b5c1f703afa34c042"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/experiment.mjs",
+      "name": "src/.vercel/output/static/playground/experiment.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1d6593769a439350f770d4193cbaf86b042f08a53adcedda56e888551e827232"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "112e0f6f278f10a452fc0077a0d695212ca59efb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/protocol.mjs",
+      "name": "src/.vercel/output/static/playground/protocol.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8554af737a3c9824932e354919a9accfa0ba5baeac66e568fe4cac5f4d2ae14f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "073ad86b1c3ad3982ab5844b4309eb44ff132144"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/worker.mjs",
+      "name": "src/.vercel/output/static/playground/worker.mjs",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65bbf277c32a57b9bdb333ed1a33054ccebdcf394e264fc037ac8d3c90299b78"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9250ca1dfa4a2ecace4929d1fc91962de78b16ea"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/__next.$d$locale.__PAGE__.txt",
+      "name": "src/.vercel/output/static/pt-br/__next.$d$locale.__PAGE__.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "54df781abe1d34e90a09a0221ba15aff45e15d6e445787de4458151a92765252"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "15fcbfea6d93883806240fc8f315136ec870f59e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/__next._tree.txt",
+      "name": "src/.vercel/output/static/pt-br/__next._tree.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e7805fc994f27c75cba0a0b7386c1010e0e556f2299e4431cd41d769598ad6f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "31db225bdf711771096b29394acbb9d6e0ee2bb6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/index.html",
+      "name": "src/.vercel/output/static/pt-br/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4f9409e445ec7f3eab15450bffe4d90dc05d942d20ee18e94b2a0fe002d0024f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8c1a278a0f17d493d6ccc7ca4c9c3c9ffa6d9a79"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/index.txt",
+      "name": "src/.vercel/output/static/pt-br/index.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f4fa5c812f51d58047e78608d21aea2df3bd9832d2d303f9af57f41e05964bda"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2b283cc095c20c18dfa97757a72cb6d5d302f52f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/robots.txt",
+      "name": "src/.vercel/output/static/robots.txt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07ead160ec72ab0d38889a54a8ea8e8acb66052ef4b379465a9fb2281f343fee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "20fbdab9cd9cedaabb4017e370f0c192ecdb8fb2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/share-card.png",
+      "name": "src/.vercel/output/static/share-card.png",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7417785d03949fa0d73340833671a3f31805974a4754722f0915a7570273ae0b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "64468318afaa5d25a7826e65b5d5ce946ed519e7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/sitemap.xml",
+      "name": "src/.vercel/output/static/sitemap.xml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ecf2ed679cf6bb2f3c90e2f2e7e0c44e6875b8247c5fc4a917efeed9eda7d901"
+        }
+      ],
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a70c674e98f35266812e42113e570dc277e4aebf"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@emnapi/runtime",
+      "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "purl": "pkg:npm/%40emnapi/runtime@1.11.3",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5f3e13a72922ed7caba5b50ad6347502174075a5f2861638959de778ba1d9a1a6e59fcb63c040de41e3ab00894e2588e5c62e41f2a67fea53e8ef7d64826182c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/colour",
+      "name": "@img/colour",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40img/colour@1.1.0",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4ddefaabb8f9ee8fed2d57604bbe3a7180117d2cb193c8847d1c5ec0bf61e0e3336216d6e1301ca69974993e1ecaa5dd761e8bfe3c2833be66a3b8b16bfa4279"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-darwin-arm64",
+      "name": "@img/sharp-darwin-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "29800349bee4fee101b07e2a44e4ededddcacb0ffa12127b53771f0274b794d2da85e94c5a92e408d92461011c0b47efa36079bf8cdb452fa236f70044a4b9ec"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-darwin-x64",
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2663ebc8dcd6688315809a74c2d187f429f3836cbd899042874669c9da635fcd46aeb27a4d5e5f759da2a98ff8d5dcd764d8bbcd47cd0ab3843bf832c5bf56cc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-freebsd-wasm32",
+      "name": "@img/sharp-freebsd-wasm32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2c92895cfcc412874f9bfb31a2318cdc7cb0f9944b13288659bee46c548aa78e4ccaee73e8dcfc02d5ef3f144f60baaba2f7f9edf571daf3098e9f10a722b593"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-darwin-arm64",
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "309886a46e9ccc378cccae94767aeb08b609128b86b4bb6caa26592bc30e9348be18fb8a43e95ca6dec7762dbc8794343cb1a98134a6d40756b40c529fa083f8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-darwin-x64",
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8c52716c6616918da1795c23341306ab40b7a7f8973b5f399a74d75c798cb1253efbf81425129169ec8490d5c032ae3f1b94bed30808f5c8098bab8f23e375c7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linux-arm",
+      "name": "@img/sharp-libvips-linux-arm",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "af1cfad82216de7bbc9d542d8cdccbb31537239f74bc5dcac83e56225180c64151005f124600b1bb0243c4c5031684570e884716e04ef65dca34e058e057cfcd"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linux-arm64",
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ba86c5012556e3670a3c16fe57393f212ceaf4f3b327606ead916f66a6a64dcb730717001dcf263818379be931cb01e80da385ce265e4e0eae09c32fdecdef90"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linux-ppc64",
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "186350af15b51a5cd2ac0614d6cd1ee947fcc36e3179f1a7ab175e0b99de6ccabfdef1b9ce19f59de8ef50e12608ff7b2b65bc3a71378e4cfe9898986689d1f6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linux-riscv64",
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "18f915929619d125089edab8ad55b9addc3d3036023079d1938ae4ee351bf64c811da2b8859232cda728e5ce2c71b70eae286bc74d23bb69a86085706906fbea"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linux-s390x",
+      "name": "@img/sharp-libvips-linux-s390x",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7ae13289802263342c41a3220f6a33747221bfacfbce940043ff8317853eacaf965f93bf1ceb68506e20cc4f510c6dd29c7d787e399bd1da081133a64972179d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linux-x64",
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "dd5183b1118519589dcfa00878b598c4d968eb2662cd5904af43b77607b1eabb0d1ed0a6ea38088fa6ec7927ce6a69fc36afc7730e8967d4f14d3e404a3cbe4a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linuxmusl-arm64",
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f472fc0f7a617251deb763bbb580dcda20af5d6c0ae772b602af2f021c913f4b0695a68f90dae33d220707466fef4395fe4d9710e7ccfd1fd339065fe58a93b8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-libvips-linuxmusl-x64",
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.5",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8ea2ae9433d9b9c2c9be71a122d03c878f1e22257c35b379a4f8587efd8a398000ec986e2922c8cab9215dc4a83a97931a9a7a33d00b10f591dd6483d6559316"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linux-arm",
+      "name": "@img/sharp-linux-arm",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "06dfaea49f70cfc53becb445017f89b3c9b8615efbad227341aa6ba22ba35a9fa2b868b1adbe4aedf881e39af8cfa1a0af66cd2adc0e4c0018cff4307cbb468f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linux-arm64",
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5dc745b9fdd516a0676dee86ccad87255ae6e2ac59163bd5b7b3143b7fa4218daf555b7ddbfe91827165c983ebda320c3188762f4bb7cba0aee755bebe50de5e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linux-ppc64",
+      "name": "@img/sharp-linux-ppc64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "92338bdc3c8d36d319a7fc8c30d8da9391742eb001d2d764236de6ab9bcb06a2816d3ff3e3e5e6dc122de7cf23ff5388ba3dbfcd3dfb07a1eeb8beb928b0d425"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linux-riscv64",
+      "name": "@img/sharp-linux-riscv64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3f2df19b3c7d29d7e89f5db963c9a1531b72fbc1d3d34d8466f5e93bfe42865054b2c2fbff04ec762a2a7bdd2cb2070a51a701218e973d60c2372de06b7bceee"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linux-s390x",
+      "name": "@img/sharp-linux-s390x",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cda528c25564c7b04d84b8781704e2477acf2b6e01ce0752df557614175864f54fa828debe55a3f94ca812f023504b1a540201056bc9df2904c4b80c008cffad"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linux-x64",
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cf7fd3cd5ec75b2d38bb260a27064fa1421b88a7858436427c36e74acf1089d717353f842169b94eabde60246a729377a6b759b06e2ba79f0899d3d95e678a41"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linuxmusl-arm64",
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d599b5165b3b300ad8e4f6140dbf4d5e39b5da82829a13284f481ddaefa0233cd7511b447b4d19ee204e62680799e48e936be742dd6643bdf0be746858b4f902"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-linuxmusl-x64",
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3d6e20892d4472427dc51b2c31aa81ca86a96e2a48947a9e8ac9de171cf231f7ba0f35a6ee5d27ecfffaa585e2b0d2951b46022e91a2d8eed21e56a9d2a9fb16"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-wasm32",
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ac79e495741125bcaa71b4972ba98a49ea7d33d5ccef4c6d89841fc26960ce5583817badcef0d744bf128b695895ebb2a56d5510da99a2ea6c88a244692d248e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-webcontainers-wasm32",
+      "name": "@img/sharp-webcontainers-wasm32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "37b070e7c335c293462dd5bb8b43d0efd32ba7d6ed15e3c911e7baf240f5b9cc4170c6c4c1b4071abcc296a0d9d52ede3432b92ee4aab3aeb55705bd2e294094"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-win32-arm64",
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2a9cc686a5be82b8b80d0236a9635258596e5f25fa01db3ef48fb302f7d3cc12463d5efb33c7f1ee9352aedfd4f4b898a604302c5c48365d10a4a724603e61dc"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-win32-ia32",
+      "name": "@img/sharp-win32-ia32",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "73feb2972eac4036340b87fde5627bf7c2baa64cd511332bc42a1679a6404bb1bf18a750020257659e35d0a85395ed31b265589f500f2608ae4844512205f815"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@img/sharp-win32-x64",
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.6",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1148036e6a2baf82d8c065c7c618a855a7771e40aede4155bae0f3210a842ab93a5f0382c5710882a41c84c759a737dbd6b9d62dafe30e50b664b539873eb335"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/env",
+      "name": "@next/env",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/env@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0f59b77b2be710acfb8b61ed62b720869ac4bd1e5618b23501f55a591989cdd5b2da096a89ba7daf4dd41a176ac91e5754a98b56f9fb780048bc30deeb6d8280"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization",
+      "name": "@next/safe-image-optimization",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2a5625184628f0973cd27d3440df5dd9400b3b957ddac93cfdbee2475fc0160544b6653e8172b9396092048b7e6b7fa350f7b8725397122f0b690b9754a11b2f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-darwin-arm64",
+      "name": "@next/safe-image-optimization-darwin-arm64",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-darwin-arm64@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "78b98da905176f5e7f47175ac7f549020ba6bad16a952b39a5c598158bffdf8517688f6e4da82e84170f0a44a5256ceba66b4b843591fe217ce9e7e699c82524"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-darwin-x64",
+      "name": "@next/safe-image-optimization-darwin-x64",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-darwin-x64@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4a9a87caf08afa3b64dccfb9f4e556d374cc841cd388221406c5f24658f0cb06d8e794da8a11477a1d0b6c8c44c788c8090fdb48ffd6b5a0f80b306362a53c26"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-freebsd-wasm",
+      "name": "@next/safe-image-optimization-freebsd-wasm",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-freebsd-wasm@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4bfc69260a53f3dea1e3cd7438079eba4b4c52fa58664b9fc99366b49b7522a27fff46bf9d1ac38d2f2037651966a91d899dba9866100b1063f13a4e6dc0f31e"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-linux-arm64-gnu",
+      "name": "@next/safe-image-optimization-linux-arm64-gnu",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-linux-arm64-gnu@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a59621786e88850ab5d9504874bb5402d6ead723cdccd40461fa99257aad435f8fd7dade8efe385b1aed7dedc96807223a8f944d778cfab4bd1480abc1627bff"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-linux-arm64-musl",
+      "name": "@next/safe-image-optimization-linux-arm64-musl",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-linux-arm64-musl@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8369527539a99d4d942ee81b26d361ce157aebd612a4f63a6f2ceeed857feea574de36ea6a07c7f0fe188a6500b21d7d59736a8204986dd47552543fff3d67d5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-linux-riscv64-gnu",
+      "name": "@next/safe-image-optimization-linux-riscv64-gnu",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-linux-riscv64-gnu@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "37547a0f39e4875ecfd1830d081439d4bf76c04b220cff5a37c5f2b1c025d28095ef0528a5328b2b8f0563b59044d876e23c2638e5035bb20df902f950b37c4c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-linux-x64-gnu",
+      "name": "@next/safe-image-optimization-linux-x64-gnu",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-linux-x64-gnu@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "af104611205341d7e2b119a8f8581e4025653d6e4c40d2c6dc0e92491b1736f40a3bb2bde2379571ab8a342fead5754b6cbc4448123208497c1a7efae88a998b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-linux-x64-musl",
+      "name": "@next/safe-image-optimization-linux-x64-musl",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-linux-x64-musl@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2848b86a691d21959c8e1b3ca75a1a76d73260c245733c209afdf2bb0a0215ebce7f55f65f3d2790cd73bba1c59f039440caa7ce931a0dc7310641a8bdb3eab6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-webcontainers-wasm",
+      "name": "@next/safe-image-optimization-webcontainers-wasm",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-webcontainers-wasm@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "22199227ee5f4c85505bc6d6aadbe2210a38dd166e8959a825a08e07ce818b6b51ae8bf519dac53af03d75ba14257cb8b200b2dfcc31b7611ad1a2d62e11b5fb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-win32-arm64-msvc",
+      "name": "@next/safe-image-optimization-win32-arm64-msvc",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-win32-arm64-msvc@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3f534dd8bcc85e167bf7f17954ff815110024a8a85ed49c64fd5e6f1f1858384871518f1037913d1ccdd10f9129183a736da5c51ce46e2090e34157d9d34f891"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/safe-image-optimization-win32-x64-msvc",
+      "name": "@next/safe-image-optimization-win32-x64-msvc",
+      "version": "0.0.5",
+      "purl": "pkg:npm/%40next/safe-image-optimization-win32-x64-msvc@0.0.5",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4e019fdeefdd9c66679c777e04f067642f34523eeab79646545f2c1f6c9ce7ea933d9644467a8084b5b6febe8a4c275ffc4d1d2095a691aeca60eb72179cea8f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-darwin-arm64",
+      "name": "@next/swc-darwin-arm64",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-darwin-arm64@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e85a9b6ac4f6fdedaca4d2ffe1a05ef4e91e293af2e8232a1d0e8816938b34fead642c58a29a40210a5768a6f6cf7e6da3e268b57877d76386e911ada742965f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-darwin-x64",
+      "name": "@next/swc-darwin-x64",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-darwin-x64@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3a8e0ea6fcfebd5644b486bc68c77c567810b30b82bfef53fdeaf0916424e74dea4d3bfec747bb5fe24e17bfc979044b88333c5bf3255a52a4af405cb0df58d5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-linux-arm64-gnu",
+      "name": "@next/swc-linux-arm64-gnu",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-linux-arm64-gnu@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1f03d2fb3f86d611ed99ee9d66815119173a7ed616294134bd350ac3850e001dde67043bc431b4ee7aa97bdafbec20b7542084e38fc3eb3293f84512e7f33d54"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-linux-arm64-musl",
+      "name": "@next/swc-linux-arm64-musl",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-linux-arm64-musl@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1140e2d24074be2915ce0eeef69b589e170d227e64dc4926b00af5541e534cba173682ae9333c2945429668fa5eac4948f53d85056deabdf26722e3a2c2f78b5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-linux-x64-gnu",
+      "name": "@next/swc-linux-x64-gnu",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-linux-x64-gnu@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "626c5d5ddb2a3a11bbf246a85385d68b99c8babb7740c12be16d652bf7b73529c35647cdf15ec765ece4eb5a265ed0750f89f1adf56ff65dfd65dd8bfa49335d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-linux-x64-musl",
+      "name": "@next/swc-linux-x64-musl",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-linux-x64-musl@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d9df126b9b190ce06db0f159b383e89f3154e8e779b952d6a1f6daed96d455520193a9839e2980b7262853c44af497e05096289414495916802fb96601387cc4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-win32-arm64-msvc",
+      "name": "@next/swc-win32-arm64-msvc",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-win32-arm64-msvc@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7b55aa6636b541c8457f8536e65b40f20496ce191ded35511df7772b840c4e8f62386d3358a2393f3ff6769f8435a6e1e49b44faebfb5d035f5aef407a70d74f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@next/swc-win32-x64-msvc",
+      "name": "@next/swc-win32-x64-msvc",
+      "version": "16.5.1",
+      "purl": "pkg:npm/%40next/swc-win32-x64-msvc@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c56caa903b52db57773f229d4121dbe84a8b01e09e3d64800ee9b7adb904b98b18fd962826d4b4749faa2ee9b867c08032b19152f0caaeefbffb92ce1fc042f8"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/@swc/helpers",
+      "name": "@swc/helpers",
+      "version": "0.5.24",
+      "purl": "pkg:npm/%40swc/helpers@0.5.24",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ead717a38900f078063bb01599ac01e7b4588bfa6204f6151d570ee9d5e35fe499c3c1a81e68b6eb6b29e2fd876b690d3fd0b1f38a9e8b6ef24fe7e34b597182"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/baseline-browser-mapping",
+      "name": "baseline-browser-mapping",
+      "version": "2.11.44",
+      "purl": "pkg:npm/baseline-browser-mapping@2.11.44",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3cba49600639d84438339c102ef7f73f8c5437962430a82f4a3e1b971370529847ec0aa01f35d2b1c2e0d711951c9a7443b6d600e36f4d0f0d8d4a3747911123"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/caniuse-lite",
+      "name": "caniuse-lite",
+      "version": "1.0.30001833",
+      "purl": "pkg:npm/caniuse-lite@1.0.30001833",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5c97279d8155db85e6c2d8f3496b8bd245f1233553ee8ed5dc541ebe817f8df327e0060b86bdc5197033530c92f36997c955ba5fd8bdadbe12801fe350f3d814"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/client-only",
+      "name": "client-only",
+      "version": "0.0.1",
+      "purl": "pkg:npm/client-only@0.0.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "215dcebb48d233366b777a59e3c9cb913f4303b020d699cfcda8908695bb73745b72aab3bf3cd5bbe2fc81fa8ca7ff08336310b528aa682c6badc7eef08f2b30"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/detect-libc",
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "purl": "pkg:npm/detect-libc@2.1.2",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "06d8f604e38ef37a375b21f9f5ef0c817b3111055c6ab9143a9118aee6c1d2eaf09cdd74c90dfae2bb22072535d67665a966199b4e62fe87fb8a8e26ce2841b5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/nanoid",
+      "name": "nanoid",
+      "version": "3.3.20",
+      "purl": "pkg:npm/nanoid@3.3.20",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b8a760d86dc63422909fd6f260ea716c6aab4f67c63b9291b7927ff1bde9a24f2b4faab119617a871332262118b407fe155c98b83f6145a0ea5f9b8f15827865"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/next",
+      "name": "next",
+      "version": "16.5.1",
+      "purl": "pkg:npm/next@16.5.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c46c5f3f3f7e6040a9fc273d6b229a218bc027d42fb0721c237108d9d7df5f47f85d137a2494ce1aecacef3655bd03df6020b9b6eadac30f6a7e9523ae11821f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/picocolors",
+      "name": "picocolors",
+      "version": "1.1.1",
+      "purl": "pkg:npm/picocolors@1.1.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c5c787dac9e1b5be4cf658aa0ec984c39ea57b7efa993664117fe311bfd1c4d1727a036e97b78db250973fd1438ff2dcbb45fc284c8c71e3f69eda5a1eb0c454"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/postcss",
+      "name": "postcss",
+      "version": "8.5.23",
+      "purl": "pkg:npm/postcss@8.5.23",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "839d39f3acebe1b666c0589395f94cbbc1346c34dbe48e607abb60c002a6b1d5254d022166dba7cd4943d564b3c1c5563e8015a6cac0eaf95f083ee85ef47082"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/react",
+      "name": "react",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react@19.3.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/react-dom",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react-dom@19.3.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6346c0473e77961102d4d302012b34fe3f9f681ff3aaddd1f21a6f8357bcfbad59549e142f451d0b87016d77d931c22e86b7e07882d32def9978109abd03ed29"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/scheduler",
+      "name": "scheduler",
+      "version": "0.28.0",
+      "purl": "pkg:npm/scheduler@0.28.0",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8eea2b7c2988908c3cb53fa9e415d29ba3c98d017fc9c11898acb3511088b7f45a64884bf8fba56d0f58bb6cf51dd3890dda834e5c40d7ec4a0661d726c73303"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/semver",
+      "name": "semver",
+      "version": "7.8.6",
+      "purl": "pkg:npm/semver@7.8.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/sharp",
+      "name": "sharp",
+      "version": "0.35.6",
+      "purl": "pkg:npm/sharp@0.35.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e8c4f1dbf0622ad288aa6606e3d468be36b0f694a4fc233cc380f2ea03023c52b0f99a4afe2730209427106964233091f874b86ab501cf134ceac13d0a037278"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/source-map-js",
+      "name": "source-map-js",
+      "version": "1.3.0",
+      "purl": "pkg:npm/source-map-js@1.3.0",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a5d5157c859c2b490280af37d626ea9190dc2fb23dce58e33aed134059c0f9f890eb2d4262a601ed19133871cee39146320e4ffccbe4ffee13a10ee001800be5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/styled-jsx",
+      "name": "styled-jsx",
+      "version": "5.1.6",
+      "purl": "pkg:npm/styled-jsx@5.1.6",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a925720d378ca2d76f418a0758b346c111491c2fa2f99bdd051628b0e1600be5a0d6fc787eb376fd11bf340ed262aaaf28d2dfdfd3f62d2440da9bba9f45d864"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "lock:node_modules/tslib",
+      "name": "tslib",
+      "version": "2.9.1",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "properties": [
+        {
+          "name": "cryptobridge:scope",
+          "value": "build-lock-resolution; not necessarily bundled or deployed"
+        },
+        {
+          "name": "npm:optional",
+          "value": "true"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "portal:cb07951d8f1a7e39fbef3c30a9fc0bb8821daed3",
+      "dependsOn": [
+        "lock:node_modules/next",
+        "lock:node_modules/react",
+        "lock:node_modules/react-dom"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@emnapi/runtime",
+      "dependsOn": [
+        "lock:node_modules/tslib"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/colour",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-darwin-arm64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-darwin-arm64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-darwin-x64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-darwin-x64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-freebsd-wasm32",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-wasm32"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-darwin-arm64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-darwin-x64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linux-arm",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linux-arm64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linux-ppc64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linux-riscv64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linux-s390x",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linux-x64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linuxmusl-arm64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-libvips-linuxmusl-x64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linux-arm",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linux-arm"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linux-arm64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linux-arm64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linux-ppc64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linux-ppc64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linux-riscv64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linux-riscv64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linux-s390x",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linux-s390x"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linux-x64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linux-x64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linuxmusl-arm64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linuxmusl-arm64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-linuxmusl-x64",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-libvips-linuxmusl-x64"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-wasm32",
+      "dependsOn": [
+        "lock:node_modules/@emnapi/runtime"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-webcontainers-wasm32",
+      "dependsOn": [
+        "lock:node_modules/@img/sharp-wasm32"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-win32-arm64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-win32-ia32",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@img/sharp-win32-x64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/env",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization",
+      "dependsOn": [
+        "lock:node_modules/@next/safe-image-optimization-darwin-arm64",
+        "lock:node_modules/@next/safe-image-optimization-darwin-x64",
+        "lock:node_modules/@next/safe-image-optimization-freebsd-wasm",
+        "lock:node_modules/@next/safe-image-optimization-linux-arm64-gnu",
+        "lock:node_modules/@next/safe-image-optimization-linux-arm64-musl",
+        "lock:node_modules/@next/safe-image-optimization-linux-riscv64-gnu",
+        "lock:node_modules/@next/safe-image-optimization-linux-x64-gnu",
+        "lock:node_modules/@next/safe-image-optimization-linux-x64-musl",
+        "lock:node_modules/@next/safe-image-optimization-webcontainers-wasm",
+        "lock:node_modules/@next/safe-image-optimization-win32-arm64-msvc",
+        "lock:node_modules/@next/safe-image-optimization-win32-x64-msvc"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-darwin-arm64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-darwin-x64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-freebsd-wasm",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-linux-arm64-gnu",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-linux-arm64-musl",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-linux-riscv64-gnu",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-linux-x64-gnu",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-linux-x64-musl",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-webcontainers-wasm",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-win32-arm64-msvc",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/safe-image-optimization-win32-x64-msvc",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-darwin-arm64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-darwin-x64",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-linux-arm64-gnu",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-linux-arm64-musl",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-linux-x64-gnu",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-linux-x64-musl",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-win32-arm64-msvc",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@next/swc-win32-x64-msvc",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/@swc/helpers",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/baseline-browser-mapping",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/caniuse-lite",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/client-only",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/detect-libc",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/nanoid",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/next",
+      "dependsOn": [
+        "lock:node_modules/@next/env",
+        "lock:node_modules/@next/safe-image-optimization",
+        "lock:node_modules/@next/swc-darwin-arm64",
+        "lock:node_modules/@next/swc-darwin-x64",
+        "lock:node_modules/@next/swc-linux-arm64-gnu",
+        "lock:node_modules/@next/swc-linux-arm64-musl",
+        "lock:node_modules/@next/swc-linux-x64-gnu",
+        "lock:node_modules/@next/swc-linux-x64-musl",
+        "lock:node_modules/@next/swc-win32-arm64-msvc",
+        "lock:node_modules/@next/swc-win32-x64-msvc",
+        "lock:node_modules/@swc/helpers",
+        "lock:node_modules/baseline-browser-mapping",
+        "lock:node_modules/caniuse-lite",
+        "lock:node_modules/postcss",
+        "lock:node_modules/react",
+        "lock:node_modules/react-dom",
+        "lock:node_modules/sharp",
+        "lock:node_modules/styled-jsx"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/picocolors",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/postcss",
+      "dependsOn": [
+        "lock:node_modules/nanoid",
+        "lock:node_modules/picocolors",
+        "lock:node_modules/source-map-js"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/react",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/react-dom",
+      "dependsOn": [
+        "lock:node_modules/react",
+        "lock:node_modules/scheduler"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/scheduler",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/semver",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/sharp",
+      "dependsOn": [
+        "lock:node_modules/@img/colour",
+        "lock:node_modules/@img/sharp-darwin-arm64",
+        "lock:node_modules/@img/sharp-darwin-x64",
+        "lock:node_modules/@img/sharp-freebsd-wasm32",
+        "lock:node_modules/@img/sharp-libvips-darwin-arm64",
+        "lock:node_modules/@img/sharp-libvips-darwin-x64",
+        "lock:node_modules/@img/sharp-libvips-linux-arm",
+        "lock:node_modules/@img/sharp-libvips-linux-arm64",
+        "lock:node_modules/@img/sharp-libvips-linux-ppc64",
+        "lock:node_modules/@img/sharp-libvips-linux-riscv64",
+        "lock:node_modules/@img/sharp-libvips-linux-s390x",
+        "lock:node_modules/@img/sharp-libvips-linux-x64",
+        "lock:node_modules/@img/sharp-libvips-linuxmusl-arm64",
+        "lock:node_modules/@img/sharp-libvips-linuxmusl-x64",
+        "lock:node_modules/@img/sharp-linux-arm",
+        "lock:node_modules/@img/sharp-linux-arm64",
+        "lock:node_modules/@img/sharp-linux-ppc64",
+        "lock:node_modules/@img/sharp-linux-riscv64",
+        "lock:node_modules/@img/sharp-linux-s390x",
+        "lock:node_modules/@img/sharp-linux-x64",
+        "lock:node_modules/@img/sharp-linuxmusl-arm64",
+        "lock:node_modules/@img/sharp-linuxmusl-x64",
+        "lock:node_modules/@img/sharp-webcontainers-wasm32",
+        "lock:node_modules/@img/sharp-win32-arm64",
+        "lock:node_modules/@img/sharp-win32-ia32",
+        "lock:node_modules/@img/sharp-win32-x64",
+        "lock:node_modules/detect-libc",
+        "lock:node_modules/semver"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/source-map-js",
+      "dependsOn": []
+    },
+    {
+      "ref": "lock:node_modules/styled-jsx",
+      "dependsOn": [
+        "lock:node_modules/client-only",
+        "lock:node_modules/react"
+      ]
+    },
+    {
+      "ref": "lock:node_modules/tslib",
+      "dependsOn": []
+    }
+  ]
+}
