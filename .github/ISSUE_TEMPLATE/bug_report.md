@@ -21,4 +21,4 @@ No secrets, personal data, private source or customer data.
 
 ## Evidence and limitations
 
-Include sanitized logs and uncertainty. Do not include external code patches while contribution licensing is under review.
+Include sanitized logs and uncertainty. For proposed fixes, use a fork and a pull request for review; no integration is implied.

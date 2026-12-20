@@ -3,7 +3,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 ## Scope and authorization
 
-External code contributions are on hold pending licensing review and maintainer approval. This template does not authorize submission, integration or release.
+External proposals are welcome for review through forks and pull requests. Submission is not acceptance; no merge into main is permitted without documented human review of the exact revision, all required checks passing, verified licensing and provenance, and explicit approval from Saulo Pavanello. Project-wide licensing review remains pending.
 
 ## Changes and rationale
 
@@ -12,7 +12,7 @@ External code contributions are on hold pending licensing review and maintainer 
 - [ ] Relevant tests and documentation updated.
 - [ ] Exact revision and actual CI results recorded.
 - [ ] Security, privacy, compatibility and resource impacts considered.
-- [ ] Third-party notices and AI assistance disclosed where applicable.
+- [ ] I have authority to submit these changes under the project's Apache-2.0 license; third-party terms/notices and relevant AI assistance are disclosed.
 - [ ] No private data or sensitive vulnerability details included.
 - [ ] No unapproved publication, migration, Phase 2 or protection reduction.
 

@@ -13,4 +13,4 @@ SPDX-License-Identifier: Apache-2.0 -->
 
 ## Suggested clarification and references
 
-Do not submit code patches or sensitive information. Use Discussions for open-ended proposals and SECURITY.md for vulnerabilities.
+Submit proposed changes through a fork and pull request for review. Do not submit sensitive information. Use Discussions for open-ended proposals and SECURITY.md for vulnerabilities.

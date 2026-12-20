@@ -1424,13 +1424,3 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Saulo Pavanello"
 SPDX-License-Identifier = "Apache-2.0"
-
-# Candidate first-party inventory records; no redistribution or licensing claims for embedded components.
-[[annotations]]
-path = [
-  "reviews/community-readiness/toolkit-0.1.1.candidate.cdx.json",
-  "reviews/community-readiness/portal-current.candidate.cdx.json"
-]
-precedence = "closest"
-SPDX-FileCopyrightText = "2026 Saulo Pavanello"
-SPDX-License-Identifier = "Apache-2.0"

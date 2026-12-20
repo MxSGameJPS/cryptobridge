@@ -160,7 +160,7 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Review the work. Challenge the results.",
-    "contribute": "Try CryptoBridge in a disposable project. Reproduce results and discuss non-sensitive findings. Saulo Pavanello invites developers and AppSec specialists to the public Discussions; independent human review remains pending. External code contributions are on hold pending license review. Report vulnerabilities privately. OpenSSF milestones are not a professional audit.",
+    "contribute": "Try CryptoBridge in a disposable project. Reproduce results and discuss non-sensitive findings. Saulo Pavanello invites developers and AppSec specialists to the public Discussions; independent human review remains pending. External pull requests are welcome for review; integration requires human review, license clearance, passing checks and explicit maintainer approval. Report vulnerabilities privately. OpenSSF milestones are not a professional audit.",
     "github": "Join Discussions",
     "security": "Security reporting",
     "documentation": "Technical documentation",
@@ -370,7 +370,7 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Revise o trabalho. Questione os resultados.",
-    "contribute": "Experimente em um projeto descartável e discuta achados não sensíveis. Saulo Pavanello convida desenvolvedores e especialistas AppSec às discussões públicas; a revisão humana independente permanece pendente. Contribuições externas de código aguardam revisão de licenciamento. Relate vulnerabilidades em privado. Os marcos OpenSSF não são auditoria profissional.",
+    "contribute": "Experimente em um projeto descartável e discuta achados não sensíveis. Saulo Pavanello convida desenvolvedores e especialistas AppSec às discussões públicas; a revisão humana independente permanece pendente. Pull requests externas são bem-vindas para análise; a integração exige revisão humana, licenciamento verificado, checks aprovados e autorização expressa do mantenedor. Relate vulnerabilidades em privado. Os marcos OpenSSF não são auditoria profissional.",
     "github": "Participar das discussões",
     "security": "Relatar segurança",
     "documentation": "Documentação técnica",
@@ -580,7 +580,7 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Revisa el trabajo. Cuestiona los resultados.",
-    "contribute": "Prueba en un proyecto desechable y comparte hallazgos no sensibles. Saulo Pavanello invita a desarrolladores y especialistas AppSec a las discusiones públicas; la revisión humana independiente sigue pendiente. Las contribuciones externas de código esperan la revisión de licencias. Informa de vulnerabilidades en privado. Los hitos OpenSSF no son una auditoría profesional.",
+    "contribute": "Prueba en un proyecto desechable y comparte hallazgos no sensibles. Saulo Pavanello invita a desarrolladores y especialistas AppSec a las discusiones públicas; la revisión humana independiente sigue pendiente. Las pull requests externas son bienvenidas para revisión; la integración exige revisión humana, licencias verificadas, controles aprobados y autorización expresa del mantenedor. Informa de vulnerabilidades en privado. Los hitos OpenSSF no son una auditoría profesional.",
     "github": "Participar en discusiones",
     "security": "Informar de seguridad",
     "documentation": "Documentación técnica",
