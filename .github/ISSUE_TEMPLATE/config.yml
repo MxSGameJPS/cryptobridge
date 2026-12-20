@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Saulo Pavanello
+# SPDX-License-Identifier: Apache-2.0
+blank_issues_enabled: false
+contact_links:
+  - name: Community discussions and ideas
+    url: https://github.com/MxSGameJPS/cryptobridge/discussions
+    about: Ask questions, suggest improvements and share non-sensitive research.
+  - name: Private vulnerability reporting
+    url: https://github.com/MxSGameJPS/cryptobridge/security/advisories
+    about: Report suspected security vulnerabilities privately.

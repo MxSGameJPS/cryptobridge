@@ -124,7 +124,7 @@ export const copy = {
       ],
       [
         "Public registry verification",
-        "Maintainer-run Windows verification: exact SHA-256 and SHA-512 matched, both Toolkit tags resolve to 0.1.1, and Runtime integrity is unchanged. Public 0.1.1 installation testing is not recorded here."
+        "Maintainer-run Windows verification: exact SHA-256 and SHA-512 matched, both Toolkit tags resolve to 0.1.1, and Runtime integrity is unchanged. A separate Linux consumer smoke test verified installed-file equality, imports and CLI discovery."
       ],
       [
         "External AI evaluations",
@@ -160,8 +160,8 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Review the work. Challenge the results.",
-    "contribute": "Try CryptoBridge in a disposable project. Reproduce findings, report missed operations, and help validate interoperability. Security issues should follow the responsible disclosure guidance. Broader independent human review: awaiting the formal community launch and invitation. The public Research Preview packages and repository already exist; Saulo Pavanello has focused on conformity, validation and testing before initiating organized community review. Developers, localization contributors and application security (AppSec) specialists will be invited after that launch to review the work independently. The planned community review is not completed and the OpenSSF milestones are not a professional audit.",
-    "github": "Explore GitHub",
+    "contribute": "Try CryptoBridge in a disposable project. Reproduce results and discuss non-sensitive findings. Saulo Pavanello invites developers and AppSec specialists to the public Discussions; independent human review remains pending. External pull requests are welcome for review; integration requires human review, license clearance, passing checks and explicit maintainer approval. Report vulnerabilities privately. OpenSSF milestones are not a professional audit.",
+    "github": "Join Discussions",
     "security": "Security reporting",
     "documentation": "Technical documentation",
     "footer": "Saulo Pavanello — Founder and maintainer. AI-assisted engineering with documented attribution.",
@@ -334,7 +334,7 @@ export const copy = {
       ],
       [
         "Verificação do registro público",
-        "Verificação Windows pelo mantenedor: SHA-256 e SHA-512 exatos, ambas as tags do Toolkit em 0.1.1 e integridade do Runtime preservada. Não há aqui registro de teste de instalação pública da versão 0.1.1."
+        "Verificação Windows pelo mantenedor: SHA-256 e SHA-512 exatos, ambas as tags do Toolkit em 0.1.1 e integridade do Runtime preservada. Um smoke test separado no Linux verificou igualdade dos arquivos instalados, imports e descoberta pela CLI."
       ],
       [
         "Avaliações externas por IA",
@@ -370,8 +370,8 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Revise o trabalho. Questione os resultados.",
-    "contribute": "Experimente o CryptoBridge em um projeto descartável. Reproduza achados, relate operações não identificadas e ajude a validar a interoperabilidade. Problemas de segurança devem seguir a orientação de divulgação responsável. Revisão humana independente mais ampla: aguardando o lançamento oficial e o convite à comunidade. Os pacotes Research Preview e o repositório já são públicos; Saulo Pavanello priorizou conformidade, validações e testes antes de iniciar a revisão comunitária organizada. Após o lançamento, desenvolvedores, colaboradores de localização e especialistas em segurança de aplicações (AppSec) serão convidados a revisar o trabalho de forma independente. A revisão comunitária prevista ainda não foi concluída e os marcos OpenSSF não são uma auditoria profissional.",
-    "github": "Explorar GitHub",
+    "contribute": "Experimente em um projeto descartável e discuta achados não sensíveis. Saulo Pavanello convida desenvolvedores e especialistas AppSec às discussões públicas; a revisão humana independente permanece pendente. Pull requests externas são bem-vindas para análise; a integração exige revisão humana, licenciamento verificado, checks aprovados e autorização expressa do mantenedor. Relate vulnerabilidades em privado. Os marcos OpenSSF não são auditoria profissional.",
+    "github": "Participar das discussões",
     "security": "Relatar segurança",
     "documentation": "Documentação técnica",
     "footer": "Saulo Pavanello — Idealizador e mantenedor. Engenharia assistida por IA com atribuição documentada.",
@@ -544,7 +544,7 @@ export const copy = {
       ],
       [
         "Verificación del registro público",
-        "Verificación Windows por el mantenedor: SHA-256 y SHA-512 exactos, ambas etiquetas de Toolkit en 0.1.1 e integridad de Runtime intacta. Aquí no consta una prueba de instalación pública de 0.1.1."
+        "Verificación Windows por el mantenedor: SHA-256 y SHA-512 exactos, ambas etiquetas de Toolkit en 0.1.1 e integridad de Runtime intacta. Una prueba de consumo separada en Linux verificó igualdad de archivos instalados, imports y descubrimiento por CLI."
       ],
       [
         "Evaluaciones externas por IA",
@@ -580,8 +580,8 @@ export const copy = {
       ]
     ],
     "contributeTitle": "Revisa el trabajo. Cuestiona los resultados.",
-    "contribute": "Prueba CryptoBridge en un proyecto desechable. Reproduce hallazgos, informa operaciones omitidas y ayuda a validar la interoperabilidad. Los problemas de seguridad deben seguir la guía de divulgación responsable. Revisión humana independiente más amplia: a la espera del lanzamiento oficial y la invitación a la comunidad. Los paquetes Research Preview y el repositorio ya son públicos; Saulo Pavanello priorizó la conformidad, las validaciones y las pruebas antes de iniciar una revisión comunitaria organizada. Tras el lanzamiento se invitará a desarrolladores, colaboradores de localización y especialistas en seguridad de aplicaciones (AppSec) a revisar el trabajo de forma independiente. La revisión comunitaria prevista aún no ha concluido y los hitos OpenSSF no son una auditoría profesional.",
-    "github": "Explorar GitHub",
+    "contribute": "Prueba en un proyecto desechable y comparte hallazgos no sensibles. Saulo Pavanello invita a desarrolladores y especialistas AppSec a las discusiones públicas; la revisión humana independiente sigue pendiente. Las pull requests externas son bienvenidas para revisión; la integración exige revisión humana, licencias verificadas, controles aprobados y autorización expresa del mantenedor. Informa de vulnerabilidades en privado. Los hitos OpenSSF no son una auditoría profesional.",
+    "github": "Participar en discusiones",
     "security": "Informar de seguridad",
     "documentation": "Documentación técnica",
     "footer": "Saulo Pavanello — Fundador y mantenedor. Ingeniería asistida por IA con atribución documentada.",

@@ -97,7 +97,7 @@ export default function Landing({ locale }) {
         <section id="roadmap" className={styles.section}><SectionHead kicker={t.roadmapKicker} title={t.roadmapTitle}/>
           <div className={styles.roadmap}>{t.roadmap.map(([n,title,description]) => <article key={n}><span className={styles.number}>{n}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
         </section>
-        <section className={styles.contribute}><div><p className={styles.kicker}>{t.contributionLabel}</p><h2>{t.contributeTitle}</h2></div><div><p>{t.contribute}</p><div className={styles.actions}><a className={styles.primary} href={repo}>{t.github} ↗</a><a className={styles.secondary} href={repo + '/blob/main/SECURITY.md'}>{t.security}</a></div></div></section>
+        <section className={styles.contribute}><div><p className={styles.kicker}>{t.contributionLabel}</p><h2>{t.contributeTitle}</h2></div><div><p>{t.contribute}</p><div className={styles.actions}><a className={styles.primary} href={repo + '/discussions'}>{t.github} ↗</a><a className={styles.secondary} href={repo + '/blob/main/SECURITY.md'}>{t.security}</a></div></div></section>
       </div>
     </main>
     <footer className={styles.footer}><div className={styles.footerInner}><div><strong className={styles.brand}><Brand/></strong><p>{t.footer}</p><p>{t.disclaimer}</p></div><div><a href={docs()}>{t.documentation} ↗</a><a href={repo + '/blob/main/LICENSE'}>Apache-2.0 ↗</a></div></div></footer>

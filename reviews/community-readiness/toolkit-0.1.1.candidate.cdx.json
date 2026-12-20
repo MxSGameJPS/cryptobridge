@@ -1,0 +1,99 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/cryptobridge-research@0.1.1",
+      "name": "cryptobridge-research",
+      "version": "0.1.1",
+      "purl": "pkg:npm/cryptobridge-research@0.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "def30c16e8950f8f4397ad6287a13d4c8975440b352ccaff427ad8817df4bc57787e0a89061447fba021ca8319ff734d57aa32d02af674b2f61be5162f9a11b3"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:status",
+        "value": "candidate-not-adopted"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "Observed installed npm package identities and declared dependencies from the exact published archive's 2026-12-18 consumer smoke record; excludes host, build tools, embedded third-party source and native providers"
+      },
+      {
+        "name": "cryptobridge:source-evidence",
+        "value": "instrucao/public-toolkit-smoke-011.json @ 5f34f3b03631feb616a9e6466062ef565198f90f"
+      },
+      {
+        "name": "cryptobridge:archive-bytes",
+        "value": "252219"
+      },
+      {
+        "name": "cryptobridge:installed-file-count",
+        "value": "132"
+      },
+      {
+        "name": "cryptobridge:limitations",
+        "value": "Historical recorded archive verification, not a new download, independent signature, complete SBOM or legal clearance"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@5.8.3",
+      "name": "typescript",
+      "version": "5.8.3",
+      "purl": "pkg:npm/typescript@5.8.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a757625ba4ea2fd2f4ee7371bd130cee130cc387395cea3fd626cbe1a0081a6480b7db254c4d57830e4a5aea1fdae4cebc283d058ed9462f86685fbbb1f80f79"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/cryptobridge-research@0.1.1",
+      "dependsOn": [
+        "pkg:npm/typescript@5.8.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typescript@5.8.3",
+      "dependsOn": []
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "pkg:npm/cryptobridge-research@0.1.1"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,10 @@ Before every npm publication, ask Saulo Pavanello for explicit authorization spe
 
 The maintained public project criteria are in [roadmap](../doc/roadmap.html), [readiness](../doc/phase-1-readiness.html), [security](../doc/security.html) and [contributing](../doc/contributing.html). Internal maintainer workflow instructions are kept outside the tracked repository.
 
+## External contributions and integration approval
+
+Maintainer decision (2026-12-20): proposals from external contributors may be submitted through forks and pull requests for analysis. Submission is not acceptance. No change may merge into main until its exact revision has documented human review, confirmed licensing and provenance, all required checks passing, and explicit approval from Saulo Pavanello. CI and AI review are not substitutes for human review; no automatic or bypass merge. Project-wide external acceptance licensing review remains pending. Do not grant elevated access by default.
+
 ## Pull request capacity and integration order
 
 Maintainer decision (2026-12-17): allow at most two open pull requests in this repository, including drafts. Prefer one active integration at a time. Before opening or reopening another PR when two are open, integrate the next eligible PR into main through the normal protected workflow and verify the resulting main CI. Do not create duplicate PRs, bypass failing checks or close active work merely to evade the cap. If existing work exceeds the cap, explicitly defer lower-priority drafts, preserve their exact branch heads and evidence, and record their pending gates. Reconcile deferred work against current main before resuming. Handoff summaries must include this rule, the current open PRs, integration order, main revision, CI and unresolved alerts. Close security findings only after documented verification and use the correct disposition; successful CI alone does not establish that an alert is fixed.

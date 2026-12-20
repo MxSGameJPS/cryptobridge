@@ -1,0 +1,759 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "portal:dpl_GL74mFZu5zxxuirs9qfw3exYFLF9",
+      "name": "CryptoBridge public portal",
+      "version": "deployment-dpl_GL74mFZu5zxxuirs9qfw3exYFLF9",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://cryptobridge001.vercel.app/"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:status",
+        "value": "candidate-not-adopted"
+      },
+      {
+        "name": "cryptobridge:deployment",
+        "value": "dpl_GL74mFZu5zxxuirs9qfw3exYFLF9"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "Complete Vercel uploaded file listing at observation 2026-12-20, not a verified dependency graph"
+      },
+      {
+        "name": "cryptobridge:coverage",
+        "value": "incomplete"
+      },
+      {
+        "name": "cryptobridge:limitations",
+        "value": "Opaque Vercel file identifiers are not verified cryptographic hashes. Component provenance, bundled package versions, graph and actual public response equality require verification. No historical SBOM claims transferred."
+      },
+      {
+        "name": "cryptobridge:file-count",
+        "value": "64"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/config.json",
+      "name": "src/.vercel/output/config.json",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2dac265a9a838f004558aa12f16faf2886f6ebd4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/404.html",
+      "name": "src/.vercel/output/static/404.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/404/index.html",
+      "name": "src/.vercel/output/static/404/index.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/index.html",
+      "name": "src/.vercel/output/static/_not-found/index.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8affb45d613578e64b2a7e4dd8abb24950852c23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/__next._not-found.__PAGE__.txt",
+      "name": "src/.vercel/output/static/_not-found/__next._not-found.__PAGE__.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c783abdbfc432131c9967d0e9e024eaf9b5e4b23"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/__next._tree.txt",
+      "name": "src/.vercel/output/static/_not-found/__next._tree.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a519721e7131fb1229b2fbfc2413fb0cad90b936"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_not-found/index.txt",
+      "name": "src/.vercel/output/static/_not-found/index.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a799b332122def1dd97296b91ea5b02cf9b6e81b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "name": "src/.vercel/output/static/__next.!KGVuZ2xpc2gp.__PAGE__.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9b3f9a9a6921f32cc72604449503dccaa77e055f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/__next._tree.txt",
+      "name": "src/.vercel/output/static/__next._tree.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9cfdff82e599abbe165751dc616a308b076ec67d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "3f4899d0f1d29d89df1ae015f694c8714284cfb0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/0rv3z29efv-iz.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "eca43862eddcafe4c7383cafd7d55c11d8b3d088"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/0uyl-6artxdov.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "6b1fd31808558df3c1c37960741a9854841a9944"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/12zzghlqdi8c5.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "26561b5dae795663e1bb6bda6de3079371a5ffa6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "name": "src/.vercel/output/static/_next/static/chunks/2q7zyzh0_d1wm.css",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "479d660bf4dc327ec47e795e42a42966bc45488f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/2x7jesw69k26x.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "674328b6d2e8062f2423c2a913ae4b052e2186d0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/3aoc2i4rruosl.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/3aoc2i4rruosl.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9f1a52c7335a7f7fb26cc83b7fe1662c0905d32b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/3e4xmzlgz66w6.css",
+      "name": "src/.vercel/output/static/_next/static/chunks/3e4xmzlgz66w6.css",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "709017ecd7bd64b23bb39edeeb23b486574ddcb9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "name": "src/.vercel/output/static/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "289ff31e5d5a2f4cdbffd27415ff37676500988f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/dv1DH5o138INqwluAtWXe/_buildManifest.js",
+      "name": "src/.vercel/output/static/_next/static/dv1DH5o138INqwluAtWXe/_buildManifest.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "e8cf7adcc68be2b4cb8913d46b913ab4a71668bc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/dv1DH5o138INqwluAtWXe/_clientMiddlewareManifest.js",
+      "name": "src/.vercel/output/static/_next/static/dv1DH5o138INqwluAtWXe/_clientMiddlewareManifest.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9ae8c9aa991e3f34f0594f8c728c7fcc9fbb6f3d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/_next/static/dv1DH5o138INqwluAtWXe/_ssgManifest.js",
+      "name": "src/.vercel/output/static/_next/static/dv1DH5o138INqwluAtWXe/_ssgManifest.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "772462e222547db9430e61cb269a65482ec0ea6b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/agents.html",
+      "name": "src/.vercel/output/static/docs/agents.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "0254fa2d0ddc42a0d1a87b248d8b46b8663c7f97"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/architecture.html",
+      "name": "src/.vercel/output/static/docs/architecture.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "fdf5a1cc43a4d5d32b76b708de15fdbd4e8f5bee"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/build-record.json",
+      "name": "src/.vercel/output/static/docs/build-record.json",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "7b788499256d42b4a1e9329bc017cd7711b5d8e2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/compatibility.html",
+      "name": "src/.vercel/output/static/docs/compatibility.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a1a1a82f30c8f85b6a578fec0e917147f6793615"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/contributing.html",
+      "name": "src/.vercel/output/static/docs/contributing.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "f785d15238d1009ac33696feed73e9e52c3a26c2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/external-evaluations.html",
+      "name": "src/.vercel/output/static/docs/external-evaluations.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2861b5b9a41d26a3c3f7f7aea9b5c152379625c5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/getting-started.html",
+      "name": "src/.vercel/output/static/docs/getting-started.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "cd55530caf770814e81aa706dc07253245245b72"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/index.html",
+      "name": "src/.vercel/output/static/docs/index.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c4420e6eed85e56761d8f2208dc06d3a90b63e3c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/language.js",
+      "name": "src/.vercel/output/static/docs/language.js",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "0aaa9e93699f7b97f5a22352c03a169c6e68312d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/manifest.mjs",
+      "name": "src/.vercel/output/static/docs/manifest.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "108f895f04286432aa8598bd899613f0b7945e4d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/mcp-setup.html",
+      "name": "src/.vercel/output/static/docs/mcp-setup.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "5df5f8cda087247ae7e64e6c156d33e840ac71e3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/openssf-compliance.html",
+      "name": "src/.vercel/output/static/docs/openssf-compliance.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "fef6c3b44f337aede6107e3b2f7ff54de62bda4e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/openssf-supply-chain.html",
+      "name": "src/.vercel/output/static/docs/openssf-supply-chain.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "453fb158252d07b084b2ea1d061338e3c62f14c5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/phase-1-readiness.html",
+      "name": "src/.vercel/output/static/docs/phase-1-readiness.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "418b1d44463ea059d8156d88880ce28ba6ecdc50"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/portal.css",
+      "name": "src/.vercel/output/static/docs/portal.css",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "d8d4836c2618a203942f190b36170bb1142fb251"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/portal.mjs",
+      "name": "src/.vercel/output/static/docs/portal.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "5b34d9b2c1f0cd6b1afb9b9cf33fec2d9ec6f5ec"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/research.html",
+      "name": "src/.vercel/output/static/docs/research.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "bd14b9fe4533c34f7c3819338c3781bdcf36f854"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/roadmap.html",
+      "name": "src/.vercel/output/static/docs/roadmap.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "fb22e56e49b5380799f603ebe2aaae04864cd204"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/runtime.html",
+      "name": "src/.vercel/output/static/docs/runtime.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "932719338e979326306f5484b1d5a6fb50e5d62b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/search-index.json",
+      "name": "src/.vercel/output/static/docs/search-index.json",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "683857c1f5727c371c8ed9f929c0b3fa50cb0757"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/search.mjs",
+      "name": "src/.vercel/output/static/docs/search.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c970f9338aad9e707f869982de00bc80d871ff92"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/docs/security.html",
+      "name": "src/.vercel/output/static/docs/security.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "671fe2e3095eb68e48e47892f1823f19c6f13939"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/error-page.css",
+      "name": "src/.vercel/output/static/error-page.css",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "890558565ce614bae90e787a19398e789e23fe8b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/__next.$d$locale.__PAGE__.txt",
+      "name": "src/.vercel/output/static/es/__next.$d$locale.__PAGE__.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "2c155d4f4acc8cd8132549dcf98997cbf6313f0e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/__next._tree.txt",
+      "name": "src/.vercel/output/static/es/__next._tree.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "1512b5967e00ba69014c982e246c97b88ca7ae66"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/index.html",
+      "name": "src/.vercel/output/static/es/index.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "db995d943935301fcda57b9f61060e8c21371c96"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/es/index.txt",
+      "name": "src/.vercel/output/static/es/index.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "66d89590a434b16cea53ab0f35cdfb292c0103d9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/examples/demo.mjs.txt",
+      "name": "src/.vercel/output/static/examples/demo.mjs.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a9a38a54a4a683f45dd67cd6d762fb4ada0d3797"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/icon.svg",
+      "name": "src/.vercel/output/static/icon.svg",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "ce0b1decd0dad25e69047bb3e50575a4d67d3bdc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/index.html",
+      "name": "src/.vercel/output/static/index.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "5787fa707cf85440ba41c2fc0268612cb19f5b4c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/index.txt",
+      "name": "src/.vercel/output/static/index.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "84cb0c88d7932b3e7cfc2e4255d0c30db42ca470"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/bridge.mjs",
+      "name": "src/.vercel/output/static/playground/bridge.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8e219cfe4e4cd3a18ba378d60e7e7eb0256894ac"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/build-record.json",
+      "name": "src/.vercel/output/static/playground/build-record.json",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "1cc1f5f37d0291798ecb830b5c1f703afa34c042"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/experiment.mjs",
+      "name": "src/.vercel/output/static/playground/experiment.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "112e0f6f278f10a452fc0077a0d695212ca59efb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/protocol.mjs",
+      "name": "src/.vercel/output/static/playground/protocol.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "073ad86b1c3ad3982ab5844b4309eb44ff132144"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/playground/worker.mjs",
+      "name": "src/.vercel/output/static/playground/worker.mjs",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "9250ca1dfa4a2ecace4929d1fc91962de78b16ea"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/__next.$d$locale.__PAGE__.txt",
+      "name": "src/.vercel/output/static/pt-br/__next.$d$locale.__PAGE__.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "8b0ca7a2394d8f402f25e2ddeab0eef0ddf86aca"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/__next._tree.txt",
+      "name": "src/.vercel/output/static/pt-br/__next._tree.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "c53c3723f1024495782f7dbcc39edb559b4527a8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/index.html",
+      "name": "src/.vercel/output/static/pt-br/index.html",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "424e44726538973f076c9ba670d21fffa8c003c2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/pt-br/index.txt",
+      "name": "src/.vercel/output/static/pt-br/index.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "10ed50a59fb224481a0daf8e24f82a5ac9a7bd3c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/robots.txt",
+      "name": "src/.vercel/output/static/robots.txt",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "20fbdab9cd9cedaabb4017e370f0c192ecdb8fb2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/share-card.png",
+      "name": "src/.vercel/output/static/share-card.png",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "64468318afaa5d25a7826e65b5d5ce946ed519e7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/.vercel/output/static/sitemap.xml",
+      "name": "src/.vercel/output/static/sitemap.xml",
+      "properties": [
+        {
+          "name": "vercel:file-uid",
+          "value": "a70c674e98f35266812e42113e570dc277e4aebf"
+        }
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "portal:dpl_GL74mFZu5zxxuirs9qfw3exYFLF9"
+      ]
+    }
+  ]
+}
