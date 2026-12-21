@@ -27,13 +27,14 @@ test('expression analysis record keeps separate and complete result groups', asy
   }
 });
 
-test('corrective candidate retains private manifests, exact lock version and independent Runtime', async () => {
+test('source candidate retains private manifests, exact lock version and independent Runtime', async () => {
   const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
   const triage = await read('2026-12-15-triage.json');
   const historical = JSON.parse(await readFile(new URL('../reviews/npm-publication-0.1.0.json', import.meta.url), 'utf8'));
   const { runtimeVersion } = await import('../scripts/runtime-package.js');
-  assert.equal(manifest.version, triage.correctiveReleaseProposal.version);
+  assert.equal(triage.correctiveReleaseProposal.version, '0.1.1');
+  assert.equal(manifest.version, '0.1.2');
   assert.equal(lock.version, manifest.version);
   assert.equal(lock.packages[''].version, manifest.version);
   assert.equal(manifest.private, true);

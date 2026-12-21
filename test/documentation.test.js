@@ -57,7 +57,7 @@ test('documentation local links and fragment targets exist', async () => {
 
 test('documentation home agrees with package version, license and release status', () => {
   const home = source.get('index.html');
-  assert.ok(home.includes('v' + manifest.version));
+  assert.ok(home.includes('Source candidate v' + manifest.version + ' is unpublished'));
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
   assert.match(home, /Toolkit 0\.1\.1 is published on npm; source manifests remain private/i);
