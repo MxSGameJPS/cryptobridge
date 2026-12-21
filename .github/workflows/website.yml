@@ -3,11 +3,13 @@ on:
   push:
     paths:
       - 'website/**'
+      - 'reference/website-webkit/**'
       - 'doc/**'
       - '.github/workflows/website.yml'
   pull_request:
     paths:
       - 'website/**'
+      - 'reference/website-webkit/**'
       - 'doc/**'
       - '.github/workflows/website.yml'
 permissions:
@@ -78,18 +80,29 @@ jobs:
           node "$dir/node_modules/playwright-core/cli.js" install --only-shell chromium
       - name: Chromium smoke test
         run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" chromium
-      - name: Install isolated Firefox and WebKit references
-        id: multi-browser-reference
+      - name: Install isolated Firefox reference
+        id: firefox-reference
         shell: bash
         run: |
           set -euo pipefail
           cli="$RUNNER_TEMP/website-browser/node_modules/playwright-core/cli.js"
-          node "$cli" install --with-deps firefox webkit
+          node "$cli" install --with-deps firefox
       - name: Firefox smoke test
         run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" firefox
+      - name: Install isolated website WebKit reference
+        if: ${{ !cancelled() }}
+        id: website-webkit-reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/website-webkit"
+          mkdir -p "$dir"
+          cp ../reference/website-webkit/package*.json "$dir/"
+          npm ci --prefix "$dir" --ignore-scripts --no-audit --no-fund
+          node "$dir/node_modules/playwright-core/cli.js" install --with-deps webkit
       - name: WebKit smoke test
-        if: ${{ !cancelled() && steps.multi-browser-reference.outcome == 'success' }}
-        run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-browser/node_modules/playwright-core/index.mjs" webkit
+        if: ${{ !cancelled() && steps.website-webkit-reference.outcome == 'success' }}
+        run: node scripts/check-browser.mjs "$RUNNER_TEMP/website-webkit/node_modules/playwright-core/index.mjs" webkit
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

@@ -163,3 +163,14 @@ test('npm candidate cannot claim a reviewed tree with an incomplete identity inv
   assert.throws(()=>npmCandidateEntries({status:'experimental-only',tree:config.expectedTree,
     identities:[{name:'npm',version:config.npm.variantVersion}]},config),/Unreviewed reconstructed npm inventory/);
 });
+
+test('website WebKit reference is isolated, exactly pinned and covered by advisory queries', () => {
+  const base = '../reference/website-webkit/';
+  const manifest = JSON.parse(readFileSync(new URL(base + 'package.json', import.meta.url), 'utf8'));
+  const locked = JSON.parse(readFileSync(new URL(base + 'package-lock.json', import.meta.url), 'utf8'));
+  assert.deepEqual(manifest.dependencies, { 'playwright-core': '1.66.1' });
+  assert.doesNotThrow(() => checkManifestLock(manifest, locked));
+  assert.ok(queries(npmEntries(locked)).some(entry => entry.package.name === 'playwright-core' && entry.version === '1.66.1'));
+  const paths = [...lockfiles, ...lockfiles.map(path => path.replace(/-lock\.json$/, '.json'))];
+  assert.throws(() => checkDependencyManifestCoverage(paths.filter(path => path !== 'reference/website-webkit/package.json')), /scope changed/);
+});
