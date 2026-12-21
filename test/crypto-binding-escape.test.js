@@ -233,3 +233,13 @@ test('R3-02 bounded receiver graph requires all origins and uses to be closed', 
     assert.deepEqual(rejected.operations, [], source);
   }
 });
+
+test('pilot KeyObject type checks do not mark safe CommonJS destructuring as escape', () => {
+  const prefix = "const {KeyObject, createPrivateKey, createSecretKey} = require('crypto');";
+  const source = prefix + " if (!(key instanceof KeyObject)) { key = createPrivateKey(key); } createSecretKey(key);";
+  const result = analyzeSource('fixture.js', source);
+  assert.equal(result.escapedCryptoBinding, undefined);
+  assert.deepEqual(result.operations.map(o => o.method), ['createPrivateKey', 'createSecretKey']);
+  assert.equal(analyzeSource('fixture.js', source + ' consume(KeyObject);').escapedCryptoBinding, true);
+  assert.equal(analyzeSource('fixture.js', source + ' consume(createPrivateKey);').escapedCryptoBinding, true);
+});

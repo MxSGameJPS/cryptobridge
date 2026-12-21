@@ -12,7 +12,7 @@ export function staticParameterEvidence(operation) {
   const domain = purpose === 'key-management' ? 'key' :
     ['encryption', 'decryption'].includes(purpose) ? 'content' : undefined;
   const permitted = library === 'jose' && (domain || ['signature', 'verification', 'key-generation', 'key-import'].includes(purpose)) ||
-    library === 'jsonwebtoken' && ['signature', 'verification'].includes(purpose);
+    ['jsonwebtoken', 'jws'].includes(library) && ['signature', 'verification'].includes(purpose);
   const jose = permitted && typeof identifier === 'string' && joseFamily(identifier, domain) === name &&
     typeof name === 'string' ? { joseAlgorithm: identifier } : {};
   if (operation.library === 'jose' && typeof suite === 'string') {

@@ -49,6 +49,10 @@ function safeReceiverReferences(context, symbol, state = { seen: new Set(), rema
     }
     const parent = use.parent;
     if (ts.isCallExpression(parent) && parent.expression === use && !parent.questionDotToken) continue;
+    const binding = normalizeBinding(importBinding(context.checker, ref));
+    if (use === ref && cryptoBinding(binding) && binding.method === 'KeyObject' &&
+        ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword &&
+        parent.right === ref) continue;
     if (!constVariable(parent) || parent.initializer !== use) return false;
     if (ts.isIdentifier(parent.name)) {
       if (!safeReceiverReferences(context, context.checker.getSymbolAtLocation(parent.name), state)) return false;
@@ -191,7 +195,7 @@ function joseBuilderBinding(context, expression) {
 
 function callee(context, expression) {
   const binding = directBinding(context, expression);
-  if (binding?.method) return binding;
+  if (binding?.method) return binding.library === 'jws' ? directBinding(context, expression, 0, true) : binding;
   return closedWebCryptoParameterBinding(context, expression) ??
     closedWebCryptoFlowBinding(context, expression) ?? joseBuilderBinding(context, expression);
 }
@@ -845,6 +849,13 @@ function operationArguments(context, binding, args) {
     const argument = args[index];
     return { purpose, values: [{ argument, field: 'name', allowString: true }] };
   }
+  if (library === 'jws') {
+    if (['sign', 'createSign'].includes(method)) {
+      return { purpose: 'signature', values: [{ jwsHeader: true, argument: args[0] }] };
+    }
+    if (method === 'verify') return { purpose: 'verification', values: [args[1]] };
+    return;
+  }
   if (library === 'jsonwebtoken') {
     if (method === 'sign') return { purpose: 'signature', values: [{ jwtOptions: true, argument: args[2] }] };
     if (method === 'verify') {
@@ -1417,6 +1428,12 @@ function operationValue(context, value, state) {
   if (value?.jweKind) return constant(context, value.argument, state);
   if (value?.nativeKeyImport) return nativeKeyImportType(context, value.binding, value.argument);
   if (value?.jwtOptions) return jwtSigningAlgorithm(context, value.argument, state);
+  if (value?.jwsHeader) {
+    const options = localRecord(context, value.argument, state);
+    const header = plainOptions(options) ? unwrapKeyExpression(property(options, 'header')) : undefined;
+    if (plainOptions(header)) return constant(context, property(header, 'alg'), state);
+    return;
+  }
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
   if (value && Object.hasOwn(value, 'field')) {
     const raw = value.allowString ? constant(context, value.argument, state) : undefined;
@@ -1561,7 +1578,10 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const closedCandidates = [];
   let escapedCryptoBinding = false;
   let unresolvedCryptoAcquisition = false;
-  const safeAlias = declaration => constVariable(declaration) && (ts.isIdentifier(declaration.name)
+  const safeAlias = declaration => (constVariable(declaration) ||
+    ts.isIdentifier(declaration.name) && ts.isVariableDeclarationList(declaration.parent) &&
+    ts.isVariableStatement(declaration.parent.parent) && !declaration.parent.parent.modifiers?.length &&
+    requireModule(checker, declaration.initializer) === 'jws') && (ts.isIdentifier(declaration.name)
     ? safeReceiverReferences(context, checker.getSymbolAtLocation(declaration.name))
     : ts.isObjectBindingPattern(declaration.name) && declaration.name.elements.every(element =>
       !element.initializer && !element.dotDotDotToken && ts.isIdentifier(element.name) &&

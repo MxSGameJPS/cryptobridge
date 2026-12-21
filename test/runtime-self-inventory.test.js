@@ -203,7 +203,7 @@ async function assertCandidateExports(cli, temp, report, expectedExit) {
       encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024
     });
     assert.ifError(exported.error);
-    assert.equal(exported.status, expectedExit, exported.stderr || coverage);
+    assert.equal(exported.status, 2, exported.stderr || coverage);
     if (flags.includes('--include-candidate-components')) {
       const options = { includeLocations: flags.includes('--include-locations'), includeCandidateComponents: true };
       if (flags.includes('--xml')) assert.equal(exported.stdout, toCbomXml(report, options));

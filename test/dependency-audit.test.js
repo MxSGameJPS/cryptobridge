@@ -50,8 +50,10 @@ test('diagnostics classify failures without returning arbitrary stderr or creden
   assert.equal(auditDiagnostic({}, 'clear'), null);
 });
 
-test('fuzz lock is mandatory in the reviewed nine-lockfile scope', () => {
-  assert.equal(lockfiles.length, 9);
+test('fuzz and website WebKit locks are mandatory in the reviewed ten-lockfile scope', () => {
+  assert.equal(lockfiles.length, 10);
+  assert.ok(lockfiles.includes('reference/website-webkit/package-lock.json'));
+  assert.throws(() => checkLockfileCoverage(lockfiles.filter(path => path !== 'reference/website-webkit/package-lock.json')), /scope changed/);
   assert.ok(lockfiles.includes('reference/fuzz/package-lock.json'));
   assert.throws(() => checkLockfileCoverage(lockfiles.filter(path => path !== 'reference/fuzz/package-lock.json')), /scope changed/);
 });

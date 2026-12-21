@@ -14,7 +14,7 @@ test('CBOM groups static evidence, excludes lexical mentions and retains unknown
   assert.equal(bom.components.length, 1);
   assert.equal(bom.components[0].cryptoProperties.algorithmProperties.primitive, 'kem');
   assert.equal(bom.components[0].properties[2].value, '2');
-  assert.equal(bom.properties[1].value, '1');
+  assert.equal(bom.properties.find(p => p.name === 'cryptobridge:unresolved-operations').value, '1');
   assert.ok(!JSON.stringify(bom).includes('private.js'));
   assert.deepEqual(toCbom(report), bom);
 });

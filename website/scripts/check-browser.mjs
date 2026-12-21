@@ -2,17 +2,22 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createPublicKey, verify } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve, extname, sep } from 'node:path';
+import { resolve, dirname, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { copy } from '../content/copy.js';
 import { recognition } from '../content/evidence.js';
+import { browserReferenceIdentity } from '../../reference/browser/identity.js';
 import { errorPolicy } from '../lib/error-page.mjs';
 
 const engine = process.argv[3] ?? 'chromium';
 assert.ok(['chromium', 'firefox', 'webkit'].includes(engine), 'Unknown browser engine');
 const browserType = (await import(pathToFileURL(process.argv[2]).href))[engine];
+const browserPackage = dirname(resolve(process.argv[2]));
+const reference = browserReferenceIdentity(engine,
+  JSON.parse(await readFile(resolve(browserPackage, 'package.json'), 'utf8')),
+  JSON.parse(await readFile(resolve(browserPackage, 'browsers.json'), 'utf8')));
 const evidenceDir = 'browser-evidence/' + engine;
-const evidence = { engine, version: null, cases: [], workerPolicy: null, screenshots: engine === 'webkit' ? 'omitted: Playwright 1.56.1 injects inline style for WebKit screenshot synchronization' : 'enabled' };
+const evidence = { engine, ...reference, version: null, cases: [], workerPolicy: null, screenshots: engine === 'webkit' ? 'omitted: avoid screenshot synchronization style injection on WebKit' : 'enabled' };
 const root = resolve('out');
 import { indexingEnabled } from '../lib/site-review.mjs';
 const indexing = indexingEnabled();

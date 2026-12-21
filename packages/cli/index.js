@@ -22,7 +22,7 @@ import { benchmark } from '../laboratory/benchmark.js';
 const [command, ...args] = process.argv.slice(2);
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: scan|plan|check [directory] [--policy file] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
+const usage = 'Usage: --help|-h, --version|-v, scan|plan|check [directory] [--policy file (required for check)] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
 
 function scanArguments(args) {
   let root = '.';
@@ -68,7 +68,12 @@ function scanArguments(args) {
 }
 
 try {
-  if (command === 'capabilities' && (args.length === 0 || args.length === 1 && args[0] === '--probe-suites')) {
+  if (['--help', '-h'].includes(command) && args.length === 0) {
+    console.log(usage);
+    console.log('check requires an explicit --policy file; exit codes: 0 no violation detected, 1 blocked, 2 inconclusive, 3 error.');
+  } else if (['--version', '-v'].includes(command) && args.length === 0) {
+    console.log(manifest.version);
+  } else if (command === 'capabilities' && (args.length === 0 || args.length === 1 && args[0] === '--probe-suites')) {
     print(capabilities({ probeSuites: args.length === 1 }));
   } else if (command === 'lab' && args.length <= 1) {
     const report = laboratory(args.length ? Number(args[0]) : 5);
@@ -89,7 +94,9 @@ try {
       ...(args.includes('--document-metadata') ? { serialNumber: 'urn:uuid:' + randomUUID(), timestamp: new Date().toISOString() } : {}) };
     if (args.includes('--xml')) process.stdout.write(toCbomXml(report, options));
     else print(toCbom(report, options));
-    if (coverageEvidence(report).analysisIncomplete) process.exitCode = 2;
+    const coverage = coverageEvidence(report);
+    if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.unreviewedExclusion ||
+        report.operations.some(item => typeof item.algorithm !== 'string' || !item.algorithm)) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
     stage = 'report comparison';
     const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
@@ -97,7 +104,10 @@ try {
     if (difference.warnings.length) process.exitCode = 2;
   } else if (['scan', 'plan', 'check'].includes(command)) {
     const { root, policyPath, strict, options } = scanArguments(args);
-    if (command === 'check' && !policyPath) throw new Error('check requires an explicit --policy file');
+    if (command === 'check' && !policyPath) {
+      stage = 'missing explicit policy';
+      throw new Error('check requires an explicit --policy file');
+    }
     stage = 'policy input';
     const active = policyPath ? await loadPolicy(policyPath) : policy;
     if (policyPath) {
@@ -188,7 +198,9 @@ try {
   }
 } catch (error) {
   const code = ['ENOENT', 'EACCES', 'EPERM', 'ENOTDIR', 'EISDIR', 'ELOOP', 'EBUSY', 'EMFILE', 'ENFILE', 'EINVAL'].includes(error?.code) ? error.code : null;
-  console.error('CryptoBridge: ' + stage + ' failed' + (code ? ' (' + code + ')' : '') + '.');
+  console.error('CryptoBridge: ' + (stage === 'missing explicit policy' ? 'arguments or operation' : stage) + ' failed' + (code ? ' (' + code + ')' : '') + '.');
+  if (stage === 'missing explicit policy') console.error('check requires an explicit --policy file; see --help.');
+  if (stage === 'policy input') console.error('Provide a readable policy JSON with a valid version and statuses; see --help.');
   if (stage === 'arguments or operation') console.error(usage);
   process.exitCode = command === 'check' ? 3 : 2;
 }

@@ -95,5 +95,5 @@ export function compareReports(before, after) {
 }
 
 export async function readReport(path) {
-  return JSON.parse(await readSource(path, 16 * 1024 * 1024));
+  return JSON.parse((await readSource(path, 16 * 1024 * 1024)).replace(/^\uFEFF/, ''));
 }

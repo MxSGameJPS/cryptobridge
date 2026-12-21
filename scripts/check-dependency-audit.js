@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 export const lockfiles = [
   'package-lock.json', 'website/package-lock.json',
   'reference/browser/package-lock.json', 'reference/browser-candidate/package-lock.json',
+  'reference/website-webkit/package-lock.json',
   'reference/pq/package-lock.json', 'reference/schema/package-lock.json',
   'reference/agents/sdk-package-lock.json', 'reference/agents/modern-sdk-package-lock.json',
   'reference/fuzz/package-lock.json',
