@@ -37,7 +37,7 @@ function exportedRandomReference(node, binding) {
     object.parent.initializer === object;
 }
 
-function nativeBinding(context, node) {
+function trackedBinding(context, node) {
   const { checker } = context;
   if (ts.isIdentifier(node)) {
     const parent = node.parent;
@@ -49,7 +49,7 @@ function nativeBinding(context, node) {
     const declaration = symbol?.declarations?.[0];
     if (declaration?.name === node) return;
     const binding = cachedBinding(checker, declaration, node);
-    if (cryptoBinding(binding) || ['webcrypto', 'webcrypto-root'].includes(binding?.library)) return binding;
+    if (cryptoBinding(binding) || ['webcrypto', 'webcrypto-root', 'jws'].includes(binding?.library)) return binding;
     if (node.text === 'crypto' && !symbol?.declarations?.length) return { library: 'webcrypto-root' };
     return;
   }
@@ -58,11 +58,11 @@ function nativeBinding(context, node) {
     return { library: 'webcrypto-root' };
   }
   const library = requireModule(checker, node) ?? dynamicModule(node);
-  if (library === 'crypto' || library === 'node:crypto') return { library };
+  if (['crypto', 'node:crypto', 'jws'].includes(library)) return { library };
 }
 
 export function hasEscapedCryptoBinding(context, node, safeAlias) {
-  const binding = nativeBinding(context, node);
+  const binding = trackedBinding(context, node);
   if (!binding || binding.method === 'constants') return false;
   for (let parent = node.parent; parent && !ts.isStatement(parent); parent = parent.parent) {
     if (ts.isTypeNode(parent)) return false;

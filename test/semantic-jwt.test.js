@@ -527,3 +527,51 @@ test('JOSE builder receiver normalization preserves only bounded underlying evid
     assert.deepEqual(result.operations, [], body);
   }
 });
+
+test('pilot JWS direct calls preserve JOSE identifiers and dynamic algorithm uncertainty', () => {
+  const source = `
+    const jws = require('jws');
+    jws.sign({header: {alg: 'RS256'}, payload, secret: key});
+    jws.createSign({header: {alg: 'PS512'}, payload, privateKey: key});
+    jws.verify(token, 'HS256', key);
+    jws.sign({header, payload, secret: key});
+    jws.verify(token, decoded.header.alg, key);
+    jws.sign({header: {alg: 'HS256', ...overrides}, payload});
+    jws.sign({header: {alg: 'HS256'}, ...overrides});
+    jws.sign({header: {alg: 'none'}, payload});
+  `;
+  const result = analyzeSource('fixture.js', source);
+  assert.deepEqual(result.operations.map(o => [o.method, o.algorithm, o.parameters?.joseAlgorithm]), [
+    ['sign', 'RSA', 'RS256'], ['createSign', 'RSA', 'PS512'], ['verify', 'HMAC', 'HS256'],
+    ['sign', null, undefined], ['verify', null, undefined], ['sign', null, undefined],
+    ['sign', null, undefined], ['sign', 'none', 'none']
+  ]);
+  assert.equal(result.escapedCryptoBinding, undefined);
+});
+
+test('JWS ESM, destructuring, and escaped or shadowed handles', () => {
+  for (const source of [
+    "import {sign as signJws} from 'jws'; signJws({header:{alg:'ES256'}});",
+    "const {sign} = require('jws'); sign({header:{alg:'ES256'}});",
+    "import * as jws from 'jws'; jws.sign({header:{alg:'ES256'}});",
+    "var jws = require('jws'); jws.sign({header:{alg:'ES256'}});"
+  ]) {
+    assert.equal(analyzeSource('fixture.js', source).operations[0]?.algorithm, 'P-256', source);
+  }
+  for (const source of [
+    "const jws = require('jws'); jws.sign = fake; jws.sign({header:{alg:'ES256'}});",
+    "const jws = require('jws'); consume(jws); jws.sign({header:{alg:'ES256'}});",
+    "var jws = require('jws'); jws = fake; jws.sign({header:{alg:'ES256'}});"
+  ]) {
+    const result = analyzeSource('fixture.js', source);
+    assert.deepEqual(result.operations, [], source);
+    assert.equal(result.escapedCryptoBinding, true, source);
+  }
+  assert.deepEqual(analyzeSource('fixture.js', "function f(jws) { jws.sign({header:{alg:'ES256'}}); }").operations, []);
+});
+
+test('JWS decode is not verification and an unmodified var binding does not escape', () => {
+  const report = analyzeSource('decode.js', "var jws = require('jws'); module.exports = function (token) { return jws.decode(token); };");
+  assert.deepEqual(report.operations, []);
+  assert.equal(report.escapedCryptoBinding, undefined);
+});

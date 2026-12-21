@@ -24,7 +24,7 @@ const algorithms = new Map([
 
 function familyOf(raw, binding, jweKind) {
   if (typeof raw !== 'string') return;
-  if (binding?.library === 'jsonwebtoken' || binding?.library === 'jose') return joseFamily(raw, jweKind);
+  if (['jsonwebtoken', 'jws', 'jose'].includes(binding?.library)) return joseFamily(raw, jweKind);
   if (binding?.webWrapping) {
     return new Map([['aes-kw', 'AES-KW'], ['aes-cbc', 'AES-CBC'], ['aes-gcm', 'AES-GCM'],
       ['aes-ctr', 'AES-CTR'], ['rsa-oaep', 'RSA']]).get(raw.toLowerCase());
@@ -64,7 +64,7 @@ export function algorithmEvidence(raw, binding, jweKind) {
     const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
     const pq = /^ml-(kem|dsa)-(512|768|1024|44|65|87)$/.exec(name);
     const parameters = {};
-    if (binding?.library === 'jose' || binding?.library === 'jsonwebtoken') parameters.joseAlgorithm = raw;
+    if (['jose', 'jws', 'jsonwebtoken'].includes(binding?.library)) parameters.joseAlgorithm = raw;
     const jweSize = jweKind && /^A(128|192|256)(?:KW|GCM|GCMKW)$/.exec(raw);
     if (jweSize && ['AES-KW', 'AES-GCM'].includes(algorithm)) parameters.parameterSetIdentifier = jweSize[1];
     if (aes && algorithm === 'AES-' + aes[2].toUpperCase()) parameters.parameterSetIdentifier = aes[1];

@@ -241,6 +241,9 @@ export function toCbom(report, options = {}) {
     properties: [
       ...(projection ? [{ name: 'cryptobridge:candidate-components', value: projection.status }] : []),
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
+      { name: 'cryptobridge:static-operations', value: String(report.operations.length) },
+      { name: 'cryptobridge:resolved-operations', value: String(report.operations.length - unresolved) },
+      { name: 'cryptobridge:algorithm-coverage', value: unresolved ? 'unresolved operations retained' : 'no reported unresolved operations' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },
       ...(unresolvedPurposes.size ? [{ name: 'cryptobridge:unresolved-by-purpose', value: JSON.stringify(Object.fromEntries([...unresolvedPurposes].sort())) }] : []),
       ...(Array.isArray(report.findings) ? [{ name: 'cryptobridge:lexical-findings', value: String(report.findings.length) }] : []),

@@ -51,7 +51,8 @@ export function exportRegisteredCbom(report) {
       lexicalSkipped: report.lexicalSkipped, inventory: report.inventory
     }, { includeLocations: false });
     cbom.properties = cbom.properties.filter(property =>
-      !['cryptobridge:candidate-groups', 'cryptobridge:candidate-group-detail', 'cryptobridge:candidate-location-detail'].includes(property.name));
+      !['cryptobridge:candidate-groups', 'cryptobridge:candidate-group-detail', 'cryptobridge:candidate-location-detail',
+        'cryptobridge:static-operations', 'cryptobridge:resolved-operations', 'cryptobridge:algorithm-coverage'].includes(property.name));
     if (cbom.properties.some(property => property.name === 'cryptobridge:possible-algorithm-counts')) {
       cbom.properties.push({ name: 'cryptobridge:candidate-group-disclosure', value: 'omitted: minimized export' });
     }

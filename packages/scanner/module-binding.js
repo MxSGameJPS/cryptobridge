@@ -1,6 +1,6 @@
 import ts from 'typescript';
 
-const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
+const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
 function moduleName(node) {
   const declaration = ts.findAncestor(node, ts.isImportDeclaration);
   const name = declaration?.moduleSpecifier;
@@ -17,10 +17,9 @@ export function requireModule(checker, expression) {
 }
 
 function commonBinding(checker, declaration) {
-  if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
-      (declaration.parent.flags & ts.NodeFlags.Const)) {
+  if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)) {
     const library = requireModule(checker, declaration.initializer);
-    if (library) return { library };
+    if (library && (library === 'jws' || declaration.parent.flags & ts.NodeFlags.Const)) return { library };
   }
   if (ts.isBindingElement(declaration) && !declaration.initializer && !declaration.dotDotDotToken &&
       ts.isObjectBindingPattern(declaration.parent)) {

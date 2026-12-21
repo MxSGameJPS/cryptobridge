@@ -16,6 +16,12 @@ export function directLiteralAttribution(context, binding, value, raw, algorithm
   if (cryptoBinding(binding) && literalAttributionMethods.has(binding.method)) {
     return literalAlgorithmLocation(context, value, raw, algorithm, callLine);
   }
+  if (binding.library === 'jws') {
+    const options = unwrapKeyExpression(value?.argument);
+    const header = plainOptions(options) ? unwrapKeyExpression(property(options, 'header')) : undefined;
+    const literal = value?.jwsHeader ? (plainOptions(header) ? property(header, 'alg') : undefined) : value;
+    return literalAlgorithmLocation(context, literal, raw, algorithm, callLine);
+  }
   if (binding.library !== 'webcrypto' || typeof raw !== 'string') return {};
   const name = raw.toUpperCase();
   const aes = /^(?:AES-CBC|AES-CTR|AES-GCM)$/.test(name);

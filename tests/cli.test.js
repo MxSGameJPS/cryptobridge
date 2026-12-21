@@ -510,3 +510,65 @@ test('RV-01 CLI deadline sweep retains reports and prioritizes observed violatio
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('CLI help and version aliases succeed and explicit policy diagnostics remain fail-closed', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const flag of ['--version', '-v']) {
+    const result = run(flag);
+    assert.equal(result.code, 0);
+    assert.equal(result.stdout.trim(), manifest.version);
+    assert.equal(result.stderr, '');
+  }
+  for (const flag of ['--help', '-h']) {
+    const result = run(flag);
+    assert.equal(result.code, 0);
+    assert.match(result.stdout, /explicit --policy file/);
+    assert.equal(result.stderr, '');
+    assert.notEqual(run(flag, 'unexpected').code, 0);
+  }
+  const missing = run('check', '.');
+  assert.equal(missing.code, 3);
+  assert.equal(missing.stdout, '');
+  assert.match(missing.stderr, /requires an explicit --policy file/);
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-pilot-policy-'));
+  try {
+    const policy = join(root, 'policy.json');
+    await writeFile(policy, '{"version":"test","statuses":{"SHA-256":"secret-invalid-value"}}');
+    const invalid = run('check', root, '--policy', policy);
+    assert.equal(invalid.code, 3);
+    assert.match(invalid.stderr, /valid version and statuses/);
+    assert.doesNotMatch(invalid.stderr, /secret-invalid-value/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('CBOM and diff accept one leading UTF-8 BOM and retain unresolved algorithm coverage', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-pilot-bom-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await writeFile(join(root, 'app.js'), "const jws = require('jws'); jws.verify(token, dynamic, key);");
+    const scan = run('scan', root);
+    assert.equal(scan.code, 0);
+    const report = join(root, 'report.json');
+    await writeFile(report, '\uFEFF' + scan.stdout, 'utf8');
+    const bom = run('cbom', report, '--include-candidate-components');
+    assert.equal(bom.code, 2);
+    assert.equal(bom.stderr, '');
+    const value = JSON.parse(bom.stdout);
+    assert.deepEqual(value.components, []);
+    const props = Object.fromEntries(value.properties.map(p => [p.name, p.value]));
+    assert.equal(props['cryptobridge:static-operations'], '1');
+    assert.equal(props['cryptobridge:resolved-operations'], '0');
+    assert.equal(props['cryptobridge:unresolved-operations'], '1');
+    assert.equal(props['cryptobridge:algorithm-coverage'], 'unresolved operations retained');
+    const xml = run('cbom', report, '--xml');
+    assert.equal(xml.code, 2);
+    assert.match(xml.stdout, /name="cryptobridge:unresolved-operations">1</);
+    assert.equal(run('diff', report, report).code, 0);
+    await writeFile(report, '\uFEFF\uFEFF' + scan.stdout);
+    assert.equal(run('cbom', report).stdout, '');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
