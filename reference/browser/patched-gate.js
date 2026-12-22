@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
 
-export function assertPatchedWebKitEvidence(report) {
-  assert.equal(report.packageVersion, '2.54.3-1~deb13u1');
+export const currentWebKitReference = Object.freeze({
+  packageVersion: '2.54.5-1~deb13u1', browserVersion: '2.54.5'
+});
+export const historicalWebKitReference = Object.freeze({
+  packageVersion: '2.54.3-1~deb13u1', browserVersion: '2.54.3'
+});
+
+export function assertPatchedWebKitEvidence(report, reference = currentWebKitReference) {
+  assert.ok(reference === currentWebKitReference || reference === historicalWebKitReference,
+    'Unreviewed WebKit reference');
+  assert.equal(report.packageVersion, reference.packageVersion);
   assert.equal(report.enginePackage, report.packageVersion);
-  assert.equal(report.browserVersion, '2.54.3');
+  assert.equal(report.browserVersion, reference.browserVersion);
   assert.deepEqual(report.fixedWidth.map(row => row.id),
     ['control', 'signature-s-leading-zero', 'public-leading-zero', 'signature-r-leading-zero']);
   for (const row of report.fixedWidth) {

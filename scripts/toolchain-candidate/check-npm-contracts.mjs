@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Saulo Pavanello
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -49,8 +49,12 @@ for (const node of tree.inventory.values()) {
 }
 assert.equal(changed, 11);
 assert.equal(reviewed, 15);
-assert.equal(tree.inventory.size, 146);
-assert.equal(edges, 349);
+assert.equal(tree.inventory.size, 144);
+assert.equal(edges, 341);
+for (const name of ['promzard','init-package-json']) {
+  assert.ok(![...tree.inventory.values()].some(node=>node.package.name===name), 'Removed package still present');
+  assert.throws(()=>require.resolve(name), {code:'MODULE_NOT_FOUND'});
+}
 const home = await mkdtemp(join(tmpdir(), 'cb-npm-contracts-'));
 try {
   const result = spawnSync(process.execPath, [join(root, 'bin/npm-cli.js'),
@@ -63,8 +67,21 @@ try {
   const report = JSON.parse(result.stdout);
   assert.equal(report.version, config.npm.variantVersion);
   assert.deepEqual(report.problems ?? [], []);
+  const project = join(home, 'init-fixture');
+  await mkdir(project);
+  for (const command of ['init','create','innit']) {
+    const init = spawnSync(process.execPath, [join(root, 'bin/npm-cli.js'), command, '--yes', '--offline'],
+      {cwd: project, env: {PATH:'/usr/bin:/bin', HOME:home, LANG:'C.UTF-8',
+        npm_config_cache:join(home,'cache'), npm_config_update_notifier:'false'},
+        encoding:'utf8', timeout:60000, maxBuffer:4*1024*1024});
+    assert.ifError(init.error);
+    assert.notEqual(init.status, 0);
+    assert.match(init.stderr,/npm init is disabled in the internal packaging candidate/);
+    assert.deepEqual(await readdir(project), []);
+  }
+
 } finally {
   await rm(home, {recursive:true, force:true});
 }
 console.log(JSON.stringify({variant: config.npm.variantVersion, packages:tree.inventory.size,
-  declaredOverrides:reviewed, adaptedManifests:changed, checkedEdges:edges, problems:[]}));
+  declaredOverrides:reviewed, adaptedManifests:changed, checkedEdges:edges, problems:[],removedPackages:['promzard','init-package-json'],disabledAliasesChecked:3}));
