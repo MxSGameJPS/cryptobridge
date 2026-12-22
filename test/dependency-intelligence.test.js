@@ -174,3 +174,16 @@ test('website WebKit reference is isolated, exactly pinned and covered by adviso
   const paths = [...lockfiles, ...lockfiles.map(path => path.replace(/-lock\.json$/, '.json'))];
   assert.throws(() => checkDependencyManifestCoverage(paths.filter(path => path !== 'reference/website-webkit/package.json')), /scope changed/);
 });
+
+test('Promzard original advisory remains visible; active variant findings and malware always block',()=>{
+  const original={package:{ecosystem:'npm',name:'promzard'},version:'4.0.0'};
+  const variant={...original,version:'4.0.0+cryptobridge.1'};
+  const advisory={...original,id:'GHSA-fc4x-77cm-c82f',kind:'known-advisory'};
+  const active={...advisory,version:variant.version};
+  const unknown={...advisory,id:'GHSA-new'};
+  const malware={...advisory,id:'MAL-new',kind:'malicious-package'};
+  const result=classifyFindings([advisory,active,unknown,malware],[variant],[original]);
+  assert.equal(result.historicalInputFindings.length,1);
+  assert.deepEqual(result.blocking,[active,unknown,malware]);
+  assert.deepEqual(classifyFindings([advisory],[original],[original]).blocking,[advisory]);
+});

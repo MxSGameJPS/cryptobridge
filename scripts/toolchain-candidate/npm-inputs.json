@@ -4,7 +4,7 @@
     "version": "12.2.3",
     "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
     "sha512": "a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5",
-    "variantVersion": "12.2.3+cryptobridge.1"
+    "variantVersion": "12.2.3+cryptobridge.2"
   },
   "roots": [
     "node_modules/glob",
@@ -386,17 +386,22 @@
       "path": "package.json",
       "upstreamLicense": "Artistic-2.0",
       "beforeSha256": "3505d44ebff0d0a0eac3372a0b3bd61d7278e4dab0b5af84c310fe23a8c627cd",
-      "afterSha256": "d920456a84c44ccff1291d085aa15dc35a79220a44d71323e92a92c0d70e7328",
+      "afterSha256": "7ffc34222e34f3a29514d0f3bd5d0c17ed4b55212a6707c2fbfecbe4dcb35653",
       "edits": [
         {
           "start": 1,
           "end": 2,
-          "replacement": "  \"version\": \"12.2.3+cryptobridge.1\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.1.9\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"version\": \"12.2.3+cryptobridge.2\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.1.9\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.18\"}}},\n"
         },
         {
           "start": 70,
           "end": 71,
           "replacement": "    \"glob\": \"15.0.8\",\n"
+        },
+        {
+          "start": 74,
+          "end": 75,
+          "replacement": ""
         },
         {
           "start": 88,
@@ -407,13 +412,46 @@
           "start": 111,
           "end": 112,
           "replacement": "    \"tar\": \"8.1.9\",\n"
+        },
+        {
+          "start": 144,
+          "end": 145,
+          "replacement": ""
+        }
+      ]
+    },
+    {
+      "path": "lib/commands/init.js",
+      "upstreamLicense": "Artistic-2.0",
+      "beforeSha256": "8f757b29f436c3a08fa935a2eb74ed6ffaba9c5b5d9b5fb4b1cb9aba6c3e8757",
+      "afterSha256": "7ce35cbfab37f3a9f1fc1ea55f6719f18934f387a775735cc0858474b703efa3",
+      "edits": [
+        {
+          "start": 0,
+          "end": 10,
+          "replacement": ""
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "replacement": "class Init extends BaseCommand {\n  static name = 'init'\n  static description = 'Disabled in the internal CryptoBridge packaging candidate'\n  static workspaces = true\n"
+        },
+        {
+          "start": 14,
+          "end": 50,
+          "replacement": "  async exec () {\n    throw new Error('npm init is disabled in the internal packaging candidate (GHSA-fc4x-77cm-c82f)')\n"
+        },
+        {
+          "start": 52,
+          "end": 236,
+          "replacement": "  async execWorkspaces () {\n    return this.exec()\n"
         }
       ]
     }
   ],
   "expectedTree": {
-    "files": 2343,
-    "sha256": "442884dfc87077a33d8d3a4bf24fc8b681a532af86bda930da7e4a9e2f1f5d08"
+    "files": 2336,
+    "sha256": "3b364db930c048150262f5c5b80b857d73b19cb4125f92c5edba84fcf5572c80"
   },
   "declaredOverrides": [
     {
@@ -548,7 +586,7 @@
       "path": "package.json",
       "name": "npm",
       "upstreamVersion": "12.2.3",
-      "version": "12.2.3+cryptobridge.1",
+      "version": "12.2.3+cryptobridge.2",
       "overrides": {
         "tar": {
           "from": "^7.5.22",
@@ -606,6 +644,20 @@
       "tree": {
         "files": 6,
         "sha256": "01ad9aa4e923219fedc62423cdda0cc65ee9fcc274d4ac7432b4a1db98b97863"
+      }
+    },
+    {
+      "path": "node_modules/init-package-json",
+      "tree": {
+        "files": 4,
+        "sha256": "039e483ce88d56087736fb489d3f29f7cb0e4cb187d33e4857d65bca7bbe0e44"
+      }
+    },
+    {
+      "path": "node_modules/promzard",
+      "tree": {
+        "files": 3,
+        "sha256": "2d4eea18bff842fd95be5354202ae957a8854f305564b367b51176a666e22164"
       }
     }
   ]

@@ -246,7 +246,7 @@ test('binds reconstructed npm materials and rejects altered tree, inventory or v
   const archive=digest('npm-12.2.3.tgz',bootstrap), replacement=digest('replacement.tgz',Buffer.from('synthetic replacement'));
   writeFileSync(join(cache,archive.sha512+'.tgz'),bootstrap);
   writeFileSync(join(cache,replacement.sha512+'.tgz'),'synthetic replacement');
-  const version='12.2.3+cryptobridge.1';
+  const version='12.2.3+cryptobridge.2';
   json(join(tree,'package.json'),{name:'npm',version});
   const row=digest('package.json',readFileSync(join(tree,'package.json')));
   const summary={files:1,sha256:createHash('sha256').update(JSON.stringify([['package.json','file',420,row.sha256]])).digest('hex')};

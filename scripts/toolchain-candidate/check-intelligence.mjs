@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { evaluateBatch, mergeFindings, queries, supplementalFindings, npmCandidateEntries, pythonCandidateEntries, readPythonCandidate } from '../check-dependency-intelligence.js';
+import { evaluateBatch, mergeFindings, queries, supplementalFindings, npmCandidateEntries, pythonCandidateEntries, readPythonCandidate, classifyFindings } from '../check-dependency-intelligence.js';
 
 const [kind, input] = process.argv.slice(2);
 let entries;
@@ -17,7 +17,10 @@ if (kind === 'npm') {
   throw new Error('Expected npm inventory or Python interpreter');
 }
 const upstreamAliases=entries.filter(e=>e.source.startsWith('upstream-')).map(({package:p,version})=>({package:p,version}));
-const items = queries(entries);
+const historical = kind === 'npm'
+  ? [{package:{ecosystem:'npm',name:'promzard'},version:'4.0.0'}]
+  : [];
+const items = queries([...entries,...historical]);
 assert.ok(items.length > 0 && items.length <= 2000);
 for (const {package: p, version} of items) {
   assert.match(p.name, /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/);
@@ -34,6 +37,7 @@ for (let i = 0; i < items.length; i += 50) {
   findings.push(...evaluateBatch(batch, JSON.parse(response.stdout)));
 }
 const merged = mergeFindings(findings, supplementalFindings(items));
+const {blocking, historicalInputFindings} = classifyFindings(merged, entries, historical);
 console.log(JSON.stringify({scope: 'experimental toolchain only', queried: items.length, upstreamAliases,
-  outcome: merged.length ? 'blocked' : 'no-known-advisories', findings: merged}, null, 2));
-process.exitCode = merged.length ? 1 : 0;
+  outcome: blocking.length ? 'blocked' : 'no-known-advisories', findings: blocking, historicalInputFindings}, null, 2));
+process.exitCode = blocking.length ? 1 : 0;
