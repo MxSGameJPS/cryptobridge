@@ -5,7 +5,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { release } from 'node:os';
-import { assertPatchedWebKitEvidence } from '../reference/browser/patched-gate.js';
+import { assertPatchedWebKitEvidence, currentWebKitReference } from '../reference/browser/patched-gate.js';
 
 const output = process.argv[2];
 assert.ok(output, 'Expected report path');
@@ -66,7 +66,7 @@ function fixtures() {
   });
 }
 try {
-  assert.equal(packageVersion, '2.54.3-1~deb13u1');
+  assert.equal(packageVersion, currentWebKitReference.packageVersion);
   assert.equal(report.enginePackage, packageVersion);
   await new Promise((done, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', done); });
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -98,7 +98,7 @@ try {
     session = opened.sessionId;
     assert.ok(typeof session === 'string' && session.length > 0);
     report.browserVersion = opened.capabilities.browserVersion;
-    assert.equal(report.browserVersion, '2.54.3');
+    assert.equal(report.browserVersion, currentWebKitReference.browserVersion);
     try {
       await command('POST', '/session/' + session + '/timeouts', { script: 120000, pageLoad: 30000 });
       await command('POST', '/session/' + session + '/url', { url: origin });
