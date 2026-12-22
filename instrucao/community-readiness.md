@@ -9,6 +9,8 @@ SPDX-License-Identifier: Apache-2.0 -->
 - GitHub Actions Node 20 migration plan: inventory warnings and exact pinned action revisions; review upstream Node 24-compatible releases, source and advisories. Update pinned SHAs in a separate reviewed PR, preserving permissions, check names, fail-closed behavior and all existing required tests. Validate every affected workflow; do not disable checks or change runtime support. No workflow update in this community PR.
 - Maintainer reported completion of Social preview replacement and Community category change on 2026-12-20; the administrative settings were not independently verified. Keep official badge links, omit unauthorized trademark symbols and simulated seals.
 
+Toolkit 0.1.2 was subsequently published. The adopted 0.1.1 SBOM remains historical; do not reuse its identity for 0.1.2. See the [0.1.2 release changelog](../doc/contributing.html#toolkit-012-release) for the pending artifact-bound inventory and release evidence.
+
 ## 2026-12-20 inventory candidates
 
 - Toolkit candidate: SHA-256 de4202a5689c340f3732082213a798aae8e78b8157693708ee4ecc667dd1d8e1; based on the recorded public smoke install lock and verified historical archive digest, not a fresh registry download.

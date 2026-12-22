@@ -10,7 +10,7 @@
 ![MCP](https://img.shields.io/badge/MCP-local-555555)
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
-![Published Toolkit](https://img.shields.io/badge/Toolkit-0.1.1%20Research%20Preview-9A5800)
+![Published Toolkit](https://img.shields.io/badge/Toolkit-0.1.2%20Research%20Preview-9A5800)
 ![Published Runtime](https://img.shields.io/badge/Runtime-0.1.0%20Research%20Preview-555555)
 
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/en/projects/18199/baseline-3)
@@ -21,9 +21,9 @@
 
 CryptoBridge helps developers discover cryptographic operations and dependencies, evaluate versioned policies and prepare evidence-based migration reviews. Static analysis is separate from cryptographic execution, which relies on established native providers.
 
-CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14 and passed maintainer-run public installation checks for version 0.1.0. Toolkit 0.1.1 was published on 2026-12-17 and its public archive was verified by the maintainer against the authorized SHA-256 and SHA-512. A subsequent [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011) verified installed-file equality, imports and CLI discovery on Linux. Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
+CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14. The corrective `cryptobridge-research@0.1.1` was published on 2026-12-17 and passed a [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011). Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-The published Toolkit 0.1.1 is the corrective Research Preview; source candidate 0.1.2 remains private and unpublished. The independent Runtime remains at 0.1.0. See [security analysis and release status](doc/openssf-compliance.html#corrective-release). Upgrade Toolkit 0.1.0 because of known availability issues. Continue to use immutable source snapshots and external resource limits for untrusted input. [Publication verification](doc/contributing.html#corrective-publication).
+Toolkit 0.1.2 was published on 2026-12-22 under `research-preview`, with JWT/JWS discovery, CBOM coverage and UTF-8 BOM input fixes, explicit Guardian policy diagnostics and CLI help/version flags. Runtime remains at 0.1.0. [Changelog and publication evidence](doc/contributing.html#toolkit-012-release). Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
 
 See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
@@ -38,12 +38,12 @@ See the [official release-associated SBOMs and supply chain policy](doc/openssf-
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
 
 ```bash
-npm install --save-exact --ignore-scripts cryptobridge-research@0.1.1
+npm install --save-exact --ignore-scripts cryptobridge-research@0.1.2
 # Or, for native signature and KEM operations only:
 npm install --save-exact --ignore-scripts cryptobridge-runtime-research@0.1.0
 ```
 
-The Toolkit provides the installed CLI: `npx --no-install cryptobridge capabilities`. See the [public release evidence](doc/contributing.html#public-release) for exact archive digests, test scope and limitations. Both Toolkit tags resolve to 0.1.1; both Runtime tags remain at 0.1.0 at the 2026-12-17 checkpoint. This is not production assurance.
+Verify with `npx --no-install cryptobridge --version` and `--help`. Pin exact versions; `research-preview` publication is recorded, but no current `latest` tag is asserted. [Release evidence](doc/contributing.html#toolkit-012-release) distinguishes registry observations from source CI. Installation is not production assurance.
 
 ## Quick start from source
 
@@ -60,7 +60,7 @@ npm run scan -- plan .
 npm run scan -- capabilities
 ```
 
-Node.js 22 and 24 are tested. Native post-quantum capabilities depend on the Node build. The example policy is illustrative: exit 1 indicates a definite block, 2 inconclusive evidence and 3 an execution or configuration error. Exit 0 is not proof of security.
+Node.js 22 and 24 are tested. Native post-quantum capabilities depend on the Node build. Guardian requires an explicit policy and defaults to strict. Exit 1 is a definite block, 2 inconclusive and 3 an error. Investigative mode may return 0 with unresolved or lexical-only evidence; exit 0 is not proof of security.
 
 For private package previews, follow the [installation guide](doc/getting-started.html) and [reproduction procedure](doc/contributing.html).
 
@@ -103,7 +103,7 @@ All HTML guides provide English, Brazilian Portuguese and Spanish controls. Engl
 
 Claude Opus 5.5 and OpenAI Codex issued favorable technical opinions on their respective assessed revisions within the JavaScript Research Preview scope. These external AI assessments are not a professional audit. The [evaluation chronology](doc/external-evaluations.html) records 59 historical findings and their progression. The residual documentation and packaging corrections passed [CI #1625](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49190003555), including identical archive digests across five platform builds. The editorial revision passed [CI #1633](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49194055219), 17/17 jobs. The consolidation passed [main CI #1636](https://github.com/MxSGameJPS/CryptoBridge/actions/runs/49198625768), 17/17 jobs; see the [consolidation checkpoint](doc/external-evaluations.html#consolidation).
 
-Static analysis can omit operations or require manual investigation. External CBOM conversion is not established as lossless. Migration does not authorize or execute replacements.
+Static analysis can omit operations or require manual investigation. A CBOM with zero components can retain unresolved operations; it does not establish absence of cryptography. External CBOM conversion is not established as lossless. Migration does not authorize or execute replacements.
 
 The [phase-1-dispositions.json](https://github.com/MxSGameJPS/CryptoBridge/blob/main/reviews/phase-1-dispositions.json), [third review](https://github.com/MxSGameJPS/CryptoBridge/blob/5a625ccd1341a11fe2834c8159f975869f606c62/reviews/claude-opus-fase1-r3.md), [historical README](https://github.com/MxSGameJPS/CryptoBridge/blob/f7b8938ac871d73217bc0e67dfe0c9da0bc4325a/README.md) and [pre-editorial README](https://github.com/MxSGameJPS/CryptoBridge/blob/9f0231c0fe0e75979de4b908fdab60aa3c53a0a7/README.md) preserve the development record. See [individual dispositions](doc/research.html#phase-1-dispositions) for the historical reconciliation.
 
@@ -115,7 +115,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit 0.1.1 e o Runtime 0.1.0 estão publicados no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit 0.1.2 e o Runtime 0.1.0 estão publicados no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 

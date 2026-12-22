@@ -57,10 +57,15 @@ test('documentation local links and fragment targets exist', async () => {
 
 test('documentation home agrees with package version, license and release status', () => {
   const home = source.get('index.html');
-  assert.ok(home.includes('Source candidate v' + manifest.version + ' is unpublished'));
+  assert.ok(home.includes('Toolkit ' + manifest.version + ' is published on npm'));
+  assert.doesNotMatch(home, /Source candidate v0\.1\.2 is unpublished/);
+  const readme = source.get('getting-started.html');
+  assert.ok(readme.includes('cryptobridge-research@' + manifest.version));
+  assert.ok(source.get('contributing.html').includes('id="toolkit-012-release"'));
+  for (const html of source.values()) assert.doesNotMatch(html, /<span>v0\.1\.1 · Research preview<\/span>/);
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
-  assert.match(home, /Toolkit 0\.1\.1 is published on npm; source manifests remain private/i);
+  assert.match(home, /Toolkit 0\.1\.2 is published on npm; source manifests remain private/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
 
@@ -731,6 +736,9 @@ test('corrective publication records the exact public artifact separately from p
   assert.ok(guide.includes('id="corrective-publication"'));
   for (const digest of ['8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb','sha512-3vMMFuiVD49Dl61ih6E9TIl1RAs1LMr/QnrYgX30vFd4fgqJBhRH+6AhyoMZ/3NNV6oy0Cr2dLL2G+UWL5oRsw==','08f8dba28f6142fc3f860b03eaf0ce2d421b8a72054adc0ab3616e4512e5c5b3']) assert.ok(guide.includes(digest));
   assert.match(readme, /cryptobridge-research@0\.1\.1/);
+  assert.match(readme, /npm install --save-exact --ignore-scripts cryptobridge-research@0\.1\.2/);
+  assert.match(readme, /doc\/contributing\.html#toolkit-012-release/);
+  assert.doesNotMatch(readme, /0\.1\.2 remains private and unpublished/);
   assert.match(readme, /cryptobridge-runtime-research@0\.1\.0/);
   assert.equal(manifest.private, true);
 });

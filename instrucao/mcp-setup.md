@@ -12,4 +12,4 @@ Prefer source-only sessions when only Discovery is needed. Grant each project by
 
 Stop and disable the new entry on failure. Do not broaden permissions to resolve an error. Ask before removing configuration or the separate checkout; never delete user projects or reports.
 
-The transport candidate permits at most one bounded oversized-line discard per session. Treat a null-ID parse error as a protocol failure for the current request; do not retry automatically, broaden grants or assume that the client recovered. Check the exact approved revision and its CI before installation.
+The local MCP transport permits at most one bounded oversized-line discard per session. Treat a null-ID parse error as a protocol failure for the current request; do not retry automatically, broaden grants or assume that the client recovered. Check the exact approved revision and its CI before installation.

@@ -4,7 +4,7 @@ Use JavaScript ESM, modular responsibilities and node:test. Keep technical docum
 
 Never invent cryptographic primitives, fabricate findings or claim certification. Require explicit approval for migrations and key changes. Preserve uncertainty and original review evidence. Maintain Runtime independence and versioned policies.
 
-Every functional change requires relevant tests and matching documentation. Verify the actual CI results for the resulting revision, including platform, interoperability, resource and private packaging checks as applicable. Never represent a pending or failed check as successful. Distinguish external AI assessments from professional independent security audits.
+Every functional change requires relevant tests and matching documentation. After an authorized release, reconcile the published version, README, HTML changelog and installation instructions against the registry evidence; preserve historical release records and badges. Private source manifests do not imply that an exact version has never been published. Do not edit immutable registry archives, infer dist-tags, relabel SBOMs or deploy the portal without separate authorization. Verify the actual CI results for the resulting revision, including platform, interoperability, resource and private packaging checks as applicable. Never represent a pending or failed check as successful. Distinguish external AI assessments from professional independent security audits.
 
 Phase 1 is the authorized scope. A passing CI, a release approval or a general instruction to continue is not Phase 2 authorization. Only Saulo Pavanello can explicitly authorize Phase 2. Authorization to publish npm is also a separate explicit decision.
 

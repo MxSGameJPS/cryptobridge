@@ -30,6 +30,7 @@ for (const page of pages) {
   assert.ok(built.includes('aria-current="page"'));
   assert.ok(built.includes('href="' + page + '.html" aria-current="page"'));
   assert.ok(built.includes('id="docs-search"'));
+  assert.ok(built.includes('Toolkit v0.1.2 / Runtime v0.1.0'));
   assert.ok(built.includes('<meta name="robots" content="' + robotsDirective(indexingEnabled()).replace(/\s/g, '') + '">'));
   assert.ok(built.includes('<main id="main" tabindex="-1">'));
   assert.ok(built.includes('class="toc"'));
