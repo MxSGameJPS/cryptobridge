@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 - GitHub Actions Node 20 migration plan: inventory warnings and exact pinned action revisions; review upstream Node 24-compatible releases, source and advisories. Update pinned SHAs in a separate reviewed PR, preserving permissions, check names, fail-closed behavior and all existing required tests. Validate every affected workflow; do not disable checks or change runtime support. No workflow update in this community PR.
 - Maintainer reported completion of Social preview replacement and Community category change on 2026-12-20; the administrative settings were not independently verified. Keep official badge links, omit unauthorized trademark symbols and simulated seals.
 
-Toolkit 0.1.2 was subsequently published. The adopted 0.1.1 SBOM remains historical; do not reuse its identity for 0.1.2. See the [0.1.2 release changelog](../doc/contributing.html#toolkit-012-release) for the pending artifact-bound inventory and release evidence.
+Toolkit 0.1.2 was subsequently published. The adopted 0.1.1 SBOM remains historical; do not reuse its identity for 0.1.2. See the [0.1.2 release changelog](../doc/contributing.html#toolkit-012-release) for the release evidence.
 
 ## 2026-12-20 inventory candidates
 
@@ -34,3 +34,11 @@ Resumo PT-BR: inventários vinculados aos artefatos distribuídos, com validaç�
 ## Packaging correction for the self-inventory budget
 
 CI 50582639995 on the initial PR head `cefb3632cb53c6a4b5b407748af51762b3a88d27` failed the self-inventory gate on Node 22 and 24: lexical findings reached the existing 10,000 limit and coverage was truncated. The gate correctly rejected incomplete analysis. Preserve the complete, unmodified standard CycloneDX JSONs in [verified-sboms-20261220.zip](../reviews/community-readiness/verified-sboms-20261220.zip) (SHA-256 `64c6123c77fc2f099da915c33986266dd562157b8befdae4cf9919939c13029d`, 22,662 bytes) with SHA256SUMS. This is a versioned evidence archive, consistent with other ZIP records already in reviews/. The JSON hashes above are unchanged; verify by extracting the archive and checking SHA256SUMS, then validate each JSON against CycloneDX 1.6. Archive integrity and exact decompressed bytes were checked locally. No scanner exclusion, limit, source, policy, dependency, workflow, or test is changed; fresh CI is mandatory. The archive does not claim its generated data is source code or that embedded JSON is scanned as source by Discovery.
+
+## 2026-12-23 Toolkit 0.1.2 closure candidate
+
+- Fresh public archive digests, registry tags, an isolated installed dependency graph and all 263 installed files verified. Runtime 0.1.0 archive unchanged. Git v0.1.2 tag absent; no tag was created.
+- [Candidate SBOM](../reviews/community-readiness/toolkit-0.1.2.candidate.cdx.json) validated against the pinned CycloneDX 1.6.2 schemas; [distribution evidence](../reviews/community-readiness/toolkit-0.1.2.distribution-evidence.json) binds the exact bytes. Incomplete composition; no adoption, signature verification, audit or certification claim.
+- Portal source candidate updates three languages and sharing artwork, preserves historical fixture and recognition. A reviewed merge and explicit deployment authorization remain separate.
+
+- Benchmark protocol v1.1 is a separate maintained document, preserving v1.0 verbatim. For the next comparative study freeze the 0.1.2 archive before scanning, build manual ground truth for 5–10 real consumer applications first, and separate exploratory from confirmatory results. External AI reproduction matched 56 lexical findings and seven unresolved operations; principal synthetic fixture had nine correct, one partial and one unresolved call. Investigative exit 0 with 34 RSA lexical indicators, empty candidate CBOM, dynamic default, none allowlist, HMAC identity, noise, generic migration and output encoding are recorded limitations, not fixed by this documentation change.

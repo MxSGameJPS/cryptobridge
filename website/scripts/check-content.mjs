@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { copy } from '../content/copy.js';
-import { release, capture, fixture, recognition } from '../content/evidence.js';
+import { release, historicalRelease011, capture, fixture, recognition } from '../content/evidence.js';
 
 assert.deepEqual(Object.keys(copy), ['en', 'pt-br', 'es']);
 function shape(value) {
@@ -17,19 +17,21 @@ assert.deepEqual(capture.operations.map(item => [item.algorithm, item.status]), 
 assert.equal(capture.cbom.coverage, 'incomplete or unknown');
 assert.equal(capture.migration.approvalRequired, true);
 assert.equal(release.packages[1].dependencies, 0);
-assert.deepEqual(release.packages.map(item => [item.name, item.version]), [['cryptobridge-research','0.1.1'],['cryptobridge-runtime-research','0.1.0']]);
-assert.equal(release.source, '258103cc443347418032d90368f8cc968e0f336f');
-assert.equal(release.packages[0].sha256, '8852a79789e479356c0f105926d03bd2129bc3138060788eafd42179ba0b20cb');
-assert.equal(release.packages[0].integrity, 'sha512-3vMMFuiVD49Dl61ih6E9TIl1RAs1LMr/QnrYgX30vFd4fgqJBhRH+6AhyoMZ/3NNV6oy0Cr2dLL2G+UWL5oRsw==');
+assert.deepEqual(release.packages.map(item => [item.name, item.version]), [['cryptobridge-research','0.1.2'],['cryptobridge-runtime-research','0.1.0']]);
+assert.equal(release.source, '68a4c84bf26015a6e54e4a7bcb6005c58936bd78');
+assert.equal(release.packages[0].sha256, 'e039edcacd8af32b8a1343059e181fd802651065e516a7d3f7d1d9e8e81eb03e');
+assert.equal(release.packages[0].integrity, 'sha512-Cs5caSAGAJMmKGMzy+W/sQai3KZ1q/tA3UuF5sUlusTOuPjWS3O32tEUYz4cXxpljiBQkJdm1NP/rAdKu9cjqw==');
+assert.equal(historicalRelease011.version, '0.1.1');
+assert.deepEqual(release.packages[1], historicalRelease011.packages[1]);
 assert.equal(capture.scannerVersion, '0.1.0');
 assert.equal(capture.archiveSha256, '10dcc13c5333e20231c51746f19952c7ffd350fb8be26089a2785407ec0ce380');
 const demo = await readFile(new URL('../components/DemoPanel.jsx', import.meta.url), 'utf8');
 assert.ok(demo.includes('release.packages[0].version'));
 assert.ok(!demo.includes('cryptobridge-research@0.1.0'));
 for (const t of Object.values(copy)) {
-  assert.ok(t.status.includes('v0.1.1'));
-  assert.ok(t.metrics.some(([count, label]) => count === '841' && label.includes('#1933')));
-  assert.ok(t.demoIntro.includes('0.1.0') && t.demoIntro.includes('0.1.1'));
+  assert.ok(t.status.includes('v0.1.2'));
+  assert.ok(t.metrics.some(([count, label]) => count === '17/17' && label.includes('#2070')));
+  assert.ok(t.demoIntro.includes('0.1.0') && t.demoIntro.includes('0.1.2'));
 }
 assert.ok(release.packages.every(item => /^[a-f0-9]{64}$/.test(item.sha256)));
 console.log('Three complete locale structures, fixture equality, captured evidence and release identities: PASS');

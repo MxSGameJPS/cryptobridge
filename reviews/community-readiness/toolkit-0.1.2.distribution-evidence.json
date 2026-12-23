@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-23",
+  "sourceRevision": "68a4c84bf26015a6e54e4a7bcb6005c58936bd78",
+  "sourceCI": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/50946128649",
+  "registryTags": {
+    "cryptobridge-research": {
+      "latest": "0.1.2",
+      "research-preview": "0.1.2"
+    },
+    "cryptobridge-runtime-research": {
+      "latest": "0.1.0",
+      "research-preview": "0.1.0"
+    }
+  },
+  "gitTagsObserved": [
+    "runtime-v0.1.0",
+    "v0.1.0",
+    "v0.1.1"
+  ],
+  "archives": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.2",
+      "sha256": "e039edcacd8af32b8a1343059e181fd802651065e516a7d3f7d1d9e8e81eb03e",
+      "sha512": "0ace5c692006009326286333cbe5bfb106a2dca675abfb40dd4b85e6c525bac4ceb8f8d64b73b7dad114633e1c5f1a658e2050909766d4d3ffac074abbd723ab",
+      "integrity": "sha512-Cs5caSAGAJMmKGMzy+W/sQai3KZ1q/tA3UuF5sUlusTOuPjWS3O32tEUYz4cXxpljiBQkJdm1NP/rAdKu9cjqw==",
+      "bytes": 274050,
+      "unpackedBytes": 1021019,
+      "files": 133,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "typescript": "5.8.3"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.2.tgz",
+      "installedFilesVerified": true
+    },
+    {
+      "name": "typescript",
+      "version": "5.8.3",
+      "sha256": "72e75dbeb92c2e6eb9a34cb59d74fab5c2ee6f32a0324a89405f6165d5a08374",
+      "sha512": "a757625ba4ea2fd2f4ee7371bd130cee130cc387395cea3fd626cbe1a0081a6480b7db254c4d57830e4a5aea1fdae4cebc283d058ed9462f86685fbbb1f80f79",
+      "integrity": "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==",
+      "bytes": 4250436,
+      "unpackedBytes": 22867703,
+      "files": 130,
+      "license": "Apache-2.0",
+      "dependencies": {},
+      "tarball": "https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz",
+      "installedFilesVerified": true
+    },
+    {
+      "name": "cryptobridge-runtime-research",
+      "version": "0.1.0",
+      "sha256": "7ac2740e7147ff411b0ec57b04e0d225ace2c8ce13cb6827a7842e08849db0ee",
+      "sha512": "f1465b416fc6dfa653f8088b1e6f4737538ce1c73e670ac6b01ba0af60a5eda9e8b99498259b80118b91b8b43e238db974940c587fbd463d7d91bb1f98b8e661",
+      "integrity": "sha512-8UZbQW/G36ZT+AiLHm9HN1OM4cc+ZwrGsBugr2Cl7anouZSYJZuAEYuRuLQ+I425dJQMWH+9Rj19kbsfmLjmYQ==",
+      "bytes": 17688,
+      "unpackedBytes": 53099,
+      "files": 16,
+      "license": "Apache-2.0",
+      "dependencies": {},
+      "tarball": "https://registry.npmjs.org/cryptobridge-runtime-research/-/cryptobridge-runtime-research-0.1.0.tgz",
+      "installedFilesVerified": false
+    }
+  ],
+  "installation": {
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "command": "npm install --ignore-scripts --no-audit --no-fund --save-exact ../cryptobridge-research-0.1.2.tgz",
+    "lockGraphVerified": true,
+    "installedFileEqualityVerified": true
+  },
+  "schemaValidation": {
+    "specificationRevision": "e833d732337dd33aceb45ff1991f896796f1e5e7",
+    "schemas": {
+      "bom-1.6.schema.json": "18f57f7482593bad9f21b4feed09084640cbeff419d62ad5090c5ceccca5b37d",
+      "jsf-0.82.schema.json": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae",
+      "spdx.schema.json": "c41917196639055e9f9670811bac23ef777732144f3ff5a2f39686f61580dbe6"
+    },
+    "validator": "Python jsonschema Draft7Validator 4.26.0",
+    "valid": true,
+    "sbomSha256": "ae27dd17105956a8f6ce7146d83b8ed5f280cc8dd9e8d0947a372e168dd89c99"
+  },
+  "limitations": "Registry archive digests and package graph verified; no signature verification, complete composition, source-to-public reproducibility claim, vulnerability assessment, adoption or publication. Runtime is not a Toolkit dependency."
+}

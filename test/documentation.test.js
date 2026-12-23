@@ -976,3 +976,36 @@ test('OpenSSF recognition preserves current badge status and independent review 
   assert.match(contributing, /formal written confirmation is pending/);
   assert.ok(index.includes('openssf-compliance.html#recognition-status'));
 });
+
+test('Toolkit 0.1.2 distribution candidate binds verified archives and the observed dependency graph', async () => {
+  const base = resolve(root, 'reviews/community-readiness');
+  const bytes = await readFile(resolve(base, 'toolkit-0.1.2.candidate.cdx.json'));
+  const sbom = JSON.parse(bytes);
+  const evidence = JSON.parse(await readFile(resolve(base, 'toolkit-0.1.2.distribution-evidence.json'), 'utf8'));
+  const [toolkit, typescript, runtime] = evidence.archives;
+  assert.equal(evidence.schemaValidation.sbomSha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.equal(sbom.specVersion, '1.6');
+  assert.equal(sbom.compositions[0].aggregate, 'incomplete');
+  assert.equal(toolkit.version, '0.1.2');
+  assert.equal(runtime.version, '0.1.0');
+  assert.equal(runtime.sha256, '7ac2740e7147ff411b0ec57b04e0d225ace2c8ce13cb6827a7842e08849db0ee');
+  assert.deepEqual(toolkit.dependencies, { typescript: '5.8.3' });
+  assert.deepEqual(typescript.dependencies, {});
+  assert.deepEqual(runtime.dependencies, {});
+  assert.equal(toolkit.files, 133);
+  assert.equal(typescript.files, 130);
+  assert.equal(toolkit.installedFilesVerified, true);
+  assert.equal(typescript.installedFilesVerified, true);
+  assert.equal(runtime.installedFilesVerified, false);
+  for (const [component, archive] of [[sbom.metadata.component, toolkit], [sbom.components[0], typescript]]) {
+    assert.equal(component.purl, 'pkg:npm/' + archive.name + '@' + archive.version);
+    assert.deepEqual(component.hashes, [{ alg: 'SHA-256', content: archive.sha256 }, { alg: 'SHA-512', content: archive.sha512 }]);
+    assert.equal('sha512-' + Buffer.from(archive.sha512, 'hex').toString('base64'), archive.integrity);
+  }
+  assert.equal(sbom.components.length, 1);
+  assert.deepEqual(sbom.dependencies, [
+    { ref: sbom.metadata.component.purl, dependsOn: [sbom.components[0].purl] },
+    { ref: sbom.components[0].purl, dependsOn: [] }
+  ]);
+  assert.ok(sbom.metadata.properties.some(item => item.name === 'cryptobridge:status' && item.value === 'verified-candidate-not-adopted'));
+});

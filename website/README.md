@@ -135,3 +135,7 @@ From the reviewed linked worktree, download the exact workflow artifact with gh 
 ## Corrective release portal synchronization
 
 The Toolkit 0.1.1 and Runtime 0.1.0 package identities are separate. The demonstration preserves the historical 0.1.0 capture and provides commands for the corrected Toolkit; identical new results are not assumed. The share image retains the original 1200 × 630 artwork with the final version digit updated. The new PNG (34,532 bytes) was checked for lossless round-trip encoding and visual consistency; the digest is verified by the existing metadata check. The documentation size cap is unchanged. The public release evidence is maintainer-reported registry verification, not a new independent audit or public installation test. No deployment is authorized by this change.
+
+## Toolkit 0.1.2 portal candidate
+
+The landing page and share image now identify Toolkit 0.1.2, while Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The version digit in the 1200 × 630 PNG (24,525 bytes) was updated using the existing numeral from the same artwork. Current source CI and archive evidence are linked separately from the historical 0.1.1 record. No deploy is authorized.
