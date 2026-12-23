@@ -4,12 +4,13 @@
     "version": "12.2.3",
     "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
     "sha512": "a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5",
-    "variantVersion": "12.2.3+cryptobridge.2"
+    "variantVersion": "12.2.3+cryptobridge.3"
   },
   "roots": [
     "node_modules/glob",
     "node_modules/minimatch",
-    "node_modules/tar"
+    "node_modules/tar",
+    "node_modules/postcss-selector-parser"
   ],
   "packages": {
     "node_modules/glob": {
@@ -53,6 +54,12 @@
       "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz",
       "integrity": "sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg==",
       "license": "BlueOak-1.0.0"
+    },
+    "node_modules/postcss-selector-parser": {
+      "version": "7.1.8",
+      "resolved": "https://registry.npmjs.org/postcss-selector-parser/-/postcss-selector-parser-7.1.8.tgz",
+      "integrity": "sha512-4CrD1SdKVx3bWOXG6Mh5YI9s/NTEgMq4T+O0T4wj2JqGhxbi8BAPc8BJYDVrVOqXBbWGX7YMO3f3ldOSscdCew==",
+      "license": "MIT"
     }
   },
   "patches": [
@@ -386,12 +393,12 @@
       "path": "package.json",
       "upstreamLicense": "Artistic-2.0",
       "beforeSha256": "3505d44ebff0d0a0eac3372a0b3bd61d7278e4dab0b5af84c310fe23a8c627cd",
-      "afterSha256": "7ffc34222e34f3a29514d0f3bd5d0c17ed4b55212a6707c2fbfecbe4dcb35653",
+      "afterSha256": "48a7ff007ffd69d79b4c8b171ef5b7c76ffd853ec9d9727fc431e3f46c7afdfe",
       "edits": [
         {
           "start": 1,
           "end": 2,
-          "replacement": "  \"version\": \"12.2.3+cryptobridge.2\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.1.9\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"version\": \"12.2.3+cryptobridge.3\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.1.9\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.18\"}}},\n"
         },
         {
           "start": 70,
@@ -450,8 +457,8 @@
     }
   ],
   "expectedTree": {
-    "files": 2336,
-    "sha256": "3b364db930c048150262f5c5b80b857d73b19cb4125f92c5edba84fcf5572c80"
+    "files": 2334,
+    "sha256": "813fa05b8a1a530ed8ea36863ce5f0cf9596c9eab081afe273717e0db9039ad1"
   },
   "declaredOverrides": [
     {
@@ -586,7 +593,7 @@
       "path": "package.json",
       "name": "npm",
       "upstreamVersion": "12.2.3",
-      "version": "12.2.3+cryptobridge.2",
+      "version": "12.2.3+cryptobridge.3",
       "overrides": {
         "tar": {
           "from": "^7.5.22",
@@ -658,6 +665,13 @@
       "tree": {
         "files": 3,
         "sha256": "2d4eea18bff842fd95be5354202ae957a8854f305564b367b51176a666e22164"
+      }
+    },
+    {
+      "path": "node_modules/cssesc",
+      "tree": {
+        "files": 6,
+        "sha256": "1e311d687638132393e0adc61e23e5c84a78594509605dd6afb6b87e34ad784c"
       }
     }
   ]

@@ -3,7 +3,7 @@ export const shareCard = Object.freeze({
   width: 1200,
   height: 630,
   type: 'image/png',
-  alt: 'CryptoBridge — Find the cryptography in your code. Research Preview 0.1.1, open-source toolkit for JavaScript and Node.js. Experimental; no independent professional audit.',
-  sha256: '7417785d03949fa0d73340833671a3f31805974a4754722f0915a7570273ae0b',
+  alt: 'CryptoBridge — Find the cryptography in your code. Research Preview 0.1.2, open-source toolkit for JavaScript and Node.js. Experimental; no independent professional audit.',
+  sha256: 'c2af9b1e1da82008943a0e7c1aeb96149f05bf555bc93291dfb6647289756de8',
   maxBytes: 100 * 1024
 });

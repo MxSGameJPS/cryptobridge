@@ -1,0 +1,115 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/cryptobridge-research@0.1.2",
+      "name": "cryptobridge-research",
+      "version": "0.1.2",
+      "purl": "pkg:npm/cryptobridge-research@0.1.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e039edcacd8af32b8a1343059e181fd802651065e516a7d3f7d1d9e8e81eb03e"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "0ace5c692006009326286333cbe5bfb106a2dca675abfb40dd4b85e6c525bac4ceb8f8d64b73b7dad114633e1c5f1a658e2050909766d4d3ffac074abbd723ab"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.2.tgz"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:status",
+        "value": "verified-candidate-not-adopted"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "Exact published archives and observed installed npm dependency graph; excludes host, build tools, embedded third-party source, native providers and cryptographic operations"
+      },
+      {
+        "name": "cryptobridge:source-evidence",
+        "value": "reviews/community-readiness/toolkit-0.1.2.distribution-evidence.json"
+      },
+      {
+        "name": "cryptobridge:observation-date",
+        "value": "2026-12-23"
+      },
+      {
+        "name": "cryptobridge:limitations",
+        "value": "Not a complete SBOM, signature attestation, vulnerability assessment or certification"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@5.8.3",
+      "name": "typescript",
+      "version": "5.8.3",
+      "purl": "pkg:npm/typescript@5.8.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72e75dbeb92c2e6eb9a34cb59d74fab5c2ee6f32a0324a89405f6165d5a08374"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a757625ba4ea2fd2f4ee7371bd130cee130cc387395cea3fd626cbe1a0081a6480b7db254c4d57830e4a5aea1fdae4cebc283d058ed9462f86685fbbb1f80f79"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/cryptobridge-research@0.1.2",
+      "dependsOn": [
+        "pkg:npm/typescript@5.8.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typescript@5.8.3",
+      "dependsOn": []
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "pkg:npm/cryptobridge-research@0.1.2"
+      ],
+      "dependencies": [
+        "pkg:npm/cryptobridge-research@0.1.2",
+        "pkg:npm/typescript@5.8.3"
+      ]
+    }
+  ]
+}

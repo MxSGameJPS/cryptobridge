@@ -25,7 +25,7 @@ CryptoBridge is an experimental Research Preview. Both npm packages were publish
 
 Toolkit 0.1.2 was published on 2026-12-22 under `research-preview`, with JWT/JWS discovery, CBOM coverage and UTF-8 BOM input fixes, explicit Guardian policy diagnostics and CLI help/version flags. Runtime remains at 0.1.0. [Changelog and publication evidence](doc/contributing.html#toolkit-012-release). Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
 
-See the [official release-associated SBOMs and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
+See the [SBOMs (including 0.1.2 candidate) and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
 **Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
 
