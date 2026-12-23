@@ -18,7 +18,8 @@ if (kind === 'npm') {
 }
 const upstreamAliases=entries.filter(e=>e.source.startsWith('upstream-')).map(({package:p,version})=>({package:p,version}));
 const historical = kind === 'npm'
-  ? [{package:{ecosystem:'npm',name:'promzard'},version:'4.0.0'}]
+  ? [{package:{ecosystem:'npm',name:'promzard'},version:'4.0.0'},
+    {package:{ecosystem:'npm',name:'postcss-selector-parser'},version:'7.1.6'}]
   : [];
 const items = queries([...entries,...historical]);
 assert.ok(items.length > 0 && items.length <= 2000);

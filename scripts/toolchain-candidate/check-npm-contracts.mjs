@@ -49,9 +49,10 @@ for (const node of tree.inventory.values()) {
 }
 assert.equal(changed, 11);
 assert.equal(reviewed, 15);
-assert.equal(tree.inventory.size, 144);
-assert.equal(edges, 341);
-for (const name of ['promzard','init-package-json']) {
+assert.equal(tree.inventory.size, 143);
+assert.equal(edges, 340);
+assert.deepEqual([...tree.inventory.values()].filter(node=>node.package.name==='postcss-selector-parser').map(node=>node.version), ['7.1.8']);
+for (const name of ['promzard','init-package-json','cssesc']) {
   assert.ok(![...tree.inventory.values()].some(node=>node.package.name===name), 'Removed package still present');
   assert.throws(()=>require.resolve(name), {code:'MODULE_NOT_FOUND'});
 }
@@ -67,6 +68,14 @@ try {
   const report = JSON.parse(result.stdout);
   assert.equal(report.version, config.npm.variantVersion);
   assert.deepEqual(report.problems ?? [], []);
+  const query = spawnSync(process.execPath, [join(root, 'bin/npm-cli.js'),
+    'query', '#postcss-selector-parser', '--prefix', root, '--json', '--offline'],
+    {cwd: home, env: {PATH:'/usr/bin:/bin', HOME:home, LANG:'C.UTF-8',
+     npm_config_cache:join(home,'cache'), npm_config_update_notifier:'false'},
+     encoding:'utf8', timeout:60000, maxBuffer:4*1024*1024});
+  assert.ifError(query.error);
+  assert.equal(query.status, 0, query.stderr);
+  assert.deepEqual(JSON.parse(query.stdout).map(item=>item.version), ['7.1.8']);
   const project = join(home, 'init-fixture');
   await mkdir(project);
   for (const command of ['init','create','innit']) {
@@ -84,4 +93,4 @@ try {
   await rm(home, {recursive:true, force:true});
 }
 console.log(JSON.stringify({variant: config.npm.variantVersion, packages:tree.inventory.size,
-  declaredOverrides:reviewed, adaptedManifests:changed, checkedEdges:edges, problems:[],removedPackages:['promzard','init-package-json'],disabledAliasesChecked:3}));
+  declaredOverrides:reviewed, adaptedManifests:changed, checkedEdges:edges, problems:[],removedPackages:['promzard','init-package-json','cssesc'],disabledAliasesChecked:3}));

@@ -149,6 +149,7 @@ export function mergeFindings(...groups) {
 }
 
 const historicalAdvisories = [
+  {package:{ecosystem:'npm',name:'postcss-selector-parser'},version:'7.1.6',ids:['GHSA-67xj-gfww-g738']},
   {package:{ecosystem:'npm',name:'promzard'},version:'4.0.0',ids:['GHSA-fc4x-77cm-c82f']},
   {
     "package": {
@@ -254,7 +255,7 @@ export function npmCandidateEntries(report, config) {
   assert.equal(report.status, 'experimental-only');
   assert.deepEqual(report.tree, config.expectedTree);
   assert.equal(createHash('sha256').update(JSON.stringify(report.identities)).digest('hex'),
-    'e2f7d324026b306bd1e212eef2b6a0975af43c3baa740c8294c9e827257f4b54', 'Unreviewed reconstructed npm inventory');
+    '6f3a692547f4bc05a975c93bf88b194f0463163e3962758633e1ecaf6a7cd7c7', 'Unreviewed reconstructed npm inventory');
   assert.equal(config.npm.sha512, bootstrapSha512);
   assert.equal(config.npm.version, '12.2.3');
   const entries = report.identities.map(({name, version, path, manifestSha256}) => ({

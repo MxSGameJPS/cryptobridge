@@ -42,3 +42,7 @@ CI 50582639995 on the initial PR head `cefb3632cb53c6a4b5b407748af51762b3a88d27`
 - Portal source candidate updates three languages and sharing artwork, preserves historical fixture and recognition. A reviewed merge and explicit deployment authorization remain separate.
 
 - Benchmark protocol v1.1 is a separate maintained document, preserving v1.0 verbatim. For the next comparative study freeze the 0.1.2 archive before scanning, build manual ground truth for 5–10 real consumer applications first, and separate exploratory from confirmatory results. External AI reproduction matched 56 lexical findings and seven unresolved operations; principal synthetic fixture had nine correct, one partial and one unresolved call. Investigative exit 0 with 34 RSA lexical indicators, empty candidate CBOM, dynamic default, none allowlist, HMAC identity, noise, generic migration and output encoding are recorded limitations, not fixed by this documentation change.
+
+## 2026-12-23 — PR #49 dependency gate follow-up
+
+CI #2075 and SCA #135 blocked on GHSA-67xj-gfww-g738 (postcss-selector-parser 7.1.6) and GHSA-fchq-xxfc-3c5m (Hono 4.13.24). Source-only remediations pin respectively 7.1.8 in the experimental npm toolchain and 4.13.26 in the isolated SDK lock. The rebuilt npm tree uses variant 12.2.3+cryptobridge.3 and retains the original bootstrap hash and replaced-identity evidence; cssesc is no longer required. No policy weakening or change to the published packages. Local and remote validation remain separate; integration requires new exact-head CI and review.

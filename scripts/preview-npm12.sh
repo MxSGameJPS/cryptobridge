@@ -21,7 +21,7 @@ node "$root/scripts/toolchain-candidate/check-npm-contracts.mjs" "$tool/package"
 printf '%s  npm-12.2.3.tgz\n' "$npm_integrity" > "$evidence/npm-bootstrap.sha512"
 npm12() { node "$tool/package/bin/npm-cli.js" "$@"; }
 version=$(npm12 --version)
-test "$version" = 12.2.3+cryptobridge.2
+test "$version" = 12.2.3+cryptobridge.3
 printf '%s\n' "$version" > "$evidence/npm-version.txt"
 node --version > "$evidence/node-version.txt"
 

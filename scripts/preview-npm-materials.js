@@ -47,7 +47,7 @@ export function inspectNpmPreview(root,out,work) {
   assert.equal(config.status,'experimental-only');
   assert.equal(config.npm.sha512,pin.sha512);
   assert.match(config.npm.version,/^\d+\.\d+\.\d+$/);
-  assert.equal(config.npm.variantVersion,config.npm.version+'+cryptobridge.2');
+  assert.equal(config.npm.variantVersion,config.npm.version+'+cryptobridge.3');
   const inputs=[{url:config.npm.url,hash:pin.sha512},...Object.values(config.packages).map(item=>{
     assert.match(item.integrity,/^sha512-[A-Za-z0-9+/]{86}==$/);
     return {url:item.resolved,hash:Buffer.from(item.integrity.slice(7),'base64').toString('hex')};

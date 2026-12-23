@@ -187,3 +187,16 @@ test('Promzard original advisory remains visible; active variant findings and ma
   assert.deepEqual(result.blocking,[active,unknown,malware]);
   assert.deepEqual(classifyFindings([advisory],[original],[original]).blocking,[advisory]);
 });
+
+test('replaced selector parser advisory remains visible and active or unknown findings block', () => {
+  const original={package:{ecosystem:'npm',name:'postcss-selector-parser'},version:'7.1.6'};
+  const updated={...original,version:'7.1.8'};
+  const advisory={...original,id:'GHSA-67xj-gfww-g738',kind:'known-advisory'};
+  const unknown={...advisory,id:'GHSA-not-reviewed'};
+  const malware={...advisory,id:'MAL-new',kind:'malicious-package'};
+  const result=classifyFindings([advisory,unknown,malware],[updated],[original]);
+  assert.equal(result.historicalInputFindings.length,1);
+  assert.deepEqual(result.blocking,[unknown,malware]);
+  assert.deepEqual(classifyFindings([advisory],[original],[original]).blocking,[advisory]);
+  assert.deepEqual(classifyFindings([{...advisory,version:updated.version}],[updated],[original]).blocking,[{...advisory,version:updated.version}]);
+});

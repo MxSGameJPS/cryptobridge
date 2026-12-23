@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export const expectedLockSha256 = '0298d86f32c86eb961335c0e6b163b6b81d2a2bb309da76066f9dfe0bee125ee';
+export const expectedLockSha256 = '480796d190defc3317273da8ae52628dc772263a3088a5c6ad61c4a8dcf2ce45';
 
 export function verifySdkLock(bytes, manifest) {
   if (!Buffer.isBuffer(bytes)) throw new TypeError('Expected SDK lock bytes');
