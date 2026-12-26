@@ -27,7 +27,7 @@ Toolkit 0.1.2 was published on 2026-12-22 under `research-preview`, with JWT/JWS
 
 See the [SBOMs (including 0.1.2 candidate) and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
-**Official portal:** [cryptobridge001.vercel.app](https://cryptobridge001.vercel.app/) — [technical documentation](https://cryptobridge001.vercel.app/docs/index.html), browser Playground and research evidence. Public access verified on 2026-12-15; actual indexing remains unverified.
+**Official portal:** [cryptobridge.software](https://cryptobridge.software/) — [technical documentation](https://cryptobridge.software/docs/index.html), browser Playground and research evidence. During DNS propagation, the [existing Vercel address](https://cryptobridge001.vercel.app/) remains available as a fallback. Public access at the original address was verified on 2026-12-15; actual indexing of the new domain remains unverified.
 
 **Review governance:** Saulo Pavanello is the sole human maintainer. Maintainer review, CI and AI assessments are not independent human approval. The OpenSSF entry records maintainer-reported verbal academic approval of SCA controls; written confirmation is pending. [Community review is invited](https://github.com/MxSGameJPS/cryptobridge/discussions/40); independent human review remains pending. [Current limitations](doc/contributing.html#single-maintainer-review).
 
@@ -115,7 +115,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit 0.1.2 e o Runtime 0.1.0 estão publicados no NPM. Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit 0.1.2 e o Runtime 0.1.0 estão publicados no NPM. O novo domínio oficial é [cryptobridge.software](https://cryptobridge.software/), com o [endereço anterior](https://cryptobridge001.vercel.app/) como alternativa durante a propagação do DNS. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 

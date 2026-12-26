@@ -25,7 +25,7 @@ test('all preview routes stay noindex and omit unapproved absolute URLs', () => 
 });
 
 test('approved origin produces reciprocal alternates without changing indexing policy', () => {
-  const origin = 'https://cryptobridge001.vercel.app';
+  const origin = 'https://cryptobridge.software';
   assert.equal(officialOrigin, origin);
   assert.deepEqual(landingUrls(origin + '/'), landingUrls(origin));
   const urls = { en: origin + '/', 'pt-BR': origin + '/pt-br/', es: origin + '/es/' };
@@ -42,7 +42,7 @@ test('approved origin produces reciprocal alternates without changing indexing p
 });
 
 test('rejects invalid, preview and credential-bearing origins and unknown locale', () => {
-  for (const origin of ['http://example.invalid', 'https://example.invalid/path', 'https://example.invalid/?a=1', 'https://example.invalid/#x', 'https://user:secret@example.invalid', 'https://localhost', 'https://example.invalid:444', 'https://preview.vercel.app', 'https://cryptobridge-eight.vercel.app', 'https://cryptobridge-krd0dfqry-saulo-pavanellos-projects.vercel.app', 'https://cryptobridge001.vercel.app.evil.invalid', 'https://cryptobridge001.vercel.app@evil.invalid', 'https://user@cryptobridge001.vercel.app', 'https://cryptobridge001.vercel.app:443', 'https://cryptobridge001.vercel.app/path', 'https://cryptobridge001.vercel.app/?x=1', 'https://cryptobridge001.vercel.app/#x', 'https://example.invalid', 'http://cryptobridge001.vercel.app', 'not a url']) assert.throws(() => landingUrls(origin), TypeError);
+  for (const origin of ['https://cryptobridge001.vercel.app', 'https://cryptobridge.software.evil.invalid', 'https://cryptobridge.software@evil.invalid', 'https://user@cryptobridge.software', 'https://cryptobridge.software:443', 'https://cryptobridge.software/path', 'https://cryptobridge.software/?x=1', 'https://cryptobridge.software/#x', 'http://cryptobridge.software', 'https://www.cryptobridge.software', 'http://example.invalid', 'https://example.invalid/path', 'https://example.invalid/?a=1', 'https://example.invalid/#x', 'https://user:secret@example.invalid', 'https://localhost', 'https://example.invalid:444', 'https://preview.vercel.app', 'https://cryptobridge-eight.vercel.app', 'https://cryptobridge-krd0dfqry-saulo-pavanellos-projects.vercel.app', 'https://cryptobridge001.vercel.app.evil.invalid', 'https://cryptobridge001.vercel.app@evil.invalid', 'https://user@cryptobridge001.vercel.app', 'https://cryptobridge001.vercel.app:443', 'https://cryptobridge001.vercel.app/path', 'https://cryptobridge001.vercel.app/?x=1', 'https://cryptobridge001.vercel.app/#x', 'https://example.invalid', 'http://cryptobridge001.vercel.app', 'not a url']) assert.throws(() => landingUrls(origin), TypeError);
   assert.throws(() => landingMetadata('constructor', text), RangeError);
 });
 
@@ -79,7 +79,7 @@ test('preview accepts framework text-only Twitter metadata but denies image and 
 });
 
 test('release sitemap preparation is explicit, canonical and limited to the approved host', () => {
-  const origin = 'https://cryptobridge001.vercel.app';
+  const origin = 'https://cryptobridge.software';
   const xml = releaseSitemap(origin);
   assert.equal(xml, releaseSitemap(origin + '/'));
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'));
@@ -97,7 +97,7 @@ test('website mode is fail-closed and review keeps all indexing prohibitions', a
   const { reviewOrigin, documentationCanonical, verifyDocumentationHead, verifyOfficialHead, verifyReviewSitemap } = await import('../lib/site-review.mjs');
   assert.equal(reviewOrigin('private'), null);
   assert.equal(reviewOrigin('official-review'), officialOrigin);
-  for (const mode of ['', 'public', 'production', 'preview', 'https://cryptobridge001.vercel.app']) {
+  for (const mode of ['', 'public', 'production', 'preview', 'https://cryptobridge.software', 'https://cryptobridge001.vercel.app']) {
     assert.throws(() => reviewOrigin(mode), TypeError);
   }
   const robots = '<meta name="robots" content="noindex,nofollow">';
@@ -149,6 +149,6 @@ test('public indexing requires explicit mode and exact approved origin', async (
   assert.deepEqual(releaseConfig, publicHostingConfig(privateConfig));
   const condition = releaseConfig.headers.find(rule => rule.missing).missing[0];
   const host = new RegExp('^(?:' + condition.value + ')$');
-  assert.ok(host.test('cryptobridge001.vercel.app'));
-  for (const other of ['cryptobridge-eight.vercel.app', 'cryptobridge001Xvercel.app', 'cryptobridge001.vercel.app.evil.invalid', 'preview.vercel.app']) assert.ok(!host.test(other));
+  assert.ok(host.test('cryptobridge.software'));
+  for (const other of ['cryptobridge001.vercel.app', 'www.cryptobridge.software', 'cryptobridgeXsoftware', 'cryptobridge.software.evil.invalid', 'cryptobridge-eight.vercel.app', 'cryptobridge001Xvercel.app', 'cryptobridge001.vercel.app.evil.invalid', 'preview.vercel.app']) assert.ok(!host.test(other));
 });
