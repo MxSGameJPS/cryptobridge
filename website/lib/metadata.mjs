@@ -1,6 +1,6 @@
 import { shareCard } from './share-card.mjs';
 
-export const officialOrigin = 'https://cryptobridge001.vercel.app';
+export const officialOrigin = 'https://cryptobridge.software';
 const routes = Object.freeze({
   en: { path: '/', language: 'en', openGraph: 'en_US' },
   'pt-br': { path: '/pt-br/', language: 'pt-BR', openGraph: 'pt_BR' },

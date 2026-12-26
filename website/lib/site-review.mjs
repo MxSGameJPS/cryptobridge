@@ -37,7 +37,7 @@ export function publicHostingConfig(privateConfig) {
   common.headers = common.headers.filter(header => header.key !== 'X-Robots-Tag');
   config.headers.push({
     source: '/(.*)',
-    missing: [{ type: 'host', value: 'cryptobridge001\\.vercel\\.app' }],
+    missing: [{ type: 'host', value: 'cryptobridge\\.software' }],
     headers: robots
   });
   return config;

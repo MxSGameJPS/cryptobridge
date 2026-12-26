@@ -47,7 +47,7 @@
       "missing": [
         {
           "type": "host",
-          "value": "cryptobridge001\\.vercel\\.app"
+          "value": "cryptobridge\\.software"
         }
       ],
       "headers": [
