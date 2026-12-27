@@ -98,8 +98,11 @@ try {
     if (coverage.analysisIncomplete || coverage.unsupportedSource || coverage.unreviewedExclusion ||
         report.operations.some(item => typeof item.algorithm !== 'string' || !item.algorithm)) process.exitCode = 2;
   } else if (command === 'diff' && args.length === 2) {
+    stage = 'report input';
+    const before = await readReport(args[0]);
+    const after = await readReport(args[1]);
     stage = 'report comparison';
-    const difference = compareReports(await readReport(args[0]), await readReport(args[1]));
+    const difference = compareReports(before, after);
     print(difference);
     if (difference.warnings.length) process.exitCode = 2;
   } else if (['scan', 'plan', 'check'].includes(command)) {
@@ -200,6 +203,8 @@ try {
   const code = ['ENOENT', 'EACCES', 'EPERM', 'ENOTDIR', 'EISDIR', 'ELOOP', 'EBUSY', 'EMFILE', 'ENFILE', 'EINVAL'].includes(error?.code) ? error.code : null;
   console.error('CryptoBridge: ' + (stage === 'missing explicit policy' ? 'arguments or operation' : stage) + ' failed' + (code ? ' (' + code + ')' : '') + '.');
   if (stage === 'missing explicit policy') console.error('check requires an explicit --policy file; see --help.');
+  if (stage === 'policy input' && error?.diagnostic) console.error(error.diagnostic);
+  if (stage === 'report input') console.error('Provide a report as JSON, encoded in UTF-8 or UTF-16 with a byte order mark.');
   if (stage === 'policy input') console.error('Provide a readable policy JSON with a valid version and statuses; see --help.');
   if (stage === 'arguments or operation') console.error(usage);
   process.exitCode = command === 'check' ? 3 : 2;

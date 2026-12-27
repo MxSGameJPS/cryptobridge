@@ -77,7 +77,17 @@ export async function readConsistentBytes(handle, size) {
   }
 }
 
-export async function readSource(path, limit, scope, { rejectHardLinks = false } = {}) {
+// EN: Strip exactly one BOM so that a second one remains and fails JSON parsing.
+// ES: Quitar exactamente un BOM; un segundo permanece y hace fallar el análisis JSON.
+// PT: Remover exatamente um BOM; um segundo permanece e faz a leitura do JSON falhar.
+export function decodeDocument(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le', { fatal: true }).decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be', { fatal: true }).decode(bytes);
+  return bytes.toString('utf8').replace(/^\uFEFF/, '');
+}
+
+export async function readSource(path, limit, scope,
+  { rejectHardLinks = false, decode = bytes => bytes.toString('utf8') } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 0 || limit > 32 * 1024 * 1024) {
     throw new Error('Invalid file byte limit');
   }
@@ -109,7 +119,7 @@ export async function readSource(path, limit, scope, { rejectHardLinks = false }
           !unchanged(after, final) || BigInt(bytes.length) !== after.size || bytes.length > limit) {
         throw new Error('File changed during reading');
       }
-      return bytes.toString('utf8');
+      return decode(bytes);
     } finally {
       bytes.fill(0);
     }
