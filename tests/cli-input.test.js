@@ -122,7 +122,7 @@ test('damaged or unmarked encodings are rejected for policies and reports', () =
   assert.equal(scan.code, 0, scan.stderr);
   const good = await file('good.json', scan.stdout);
   const report = JSON.stringify(JSON.parse(scan.stdout));
-  for (const [name, bytes] of Object.entries(damaged(report, report.replace('{', '{"note":"\uD800",')))) {
+  for (const [name, bytes] of Object.entries(damaged(report, '{"note":"\uD800",' + report.slice(1)))) {
     const bad = await file('bad.json', bytes);
     for (const result of [run('cbom', bad), run('diff', bad, good), run('diff', good, bad)]) {
       assert.equal(result.code, 2, name + ': ' + result.stderr);
