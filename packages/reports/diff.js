@@ -1,6 +1,6 @@
 import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
-import { readSource } from '../core/read-source.js';
+import { readSource, decodeDocument } from '../core/read-source.js';
 
 const fields = ['file', 'algorithm', 'library', 'method', 'purpose'];
 const lexicalContexts = new Set(['comment', 'string', 'identifier', 'code', 'unknown']);
@@ -95,5 +95,5 @@ export function compareReports(before, after) {
 }
 
 export async function readReport(path) {
-  return JSON.parse((await readSource(path, 16 * 1024 * 1024)).replace(/^\uFEFF/, ''));
+  return JSON.parse(await readSource(path, 16 * 1024 * 1024, undefined, { decode: decodeDocument }));
 }
