@@ -62,7 +62,13 @@ test('documentation home agrees with package version, license and release status
   const readme = source.get('getting-started.html');
   assert.ok(readme.includes('cryptobridge-research@' + manifest.version));
   assert.ok(source.get('contributing.html').includes('id="toolkit-012-release"'));
-  for (const html of source.values()) assert.doesNotMatch(html, /<span>v0\.1\.1 · Research preview<\/span>/);
+  const headers = [...source].filter(([name]) => name !== 'runtime.html')
+    .map(([name, html]) => [name, html.match(/<p class="brand">CryptoBridge <span>(?:Toolkit )?v([0-9.]+) /)?.[1]]);
+  assert.ok(headers.length > 10);
+  for (const [name, version] of headers) assert.equal(version, manifest.version, name);
+  const archives = [...source.get('getting-started.html').matchAll(/cryptobridge-research-([0-9.]+)\.tgz/g)];
+  assert.ok(archives.length);
+  for (const [, version] of archives) assert.equal(version, manifest.version);
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
   assert.match(home, /Toolkit 0\.1\.2 is published on npm; source manifests remain private/i);
