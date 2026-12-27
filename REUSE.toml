@@ -368,6 +368,7 @@ path = [
   "tests/agent-stdio.test.js",
   "tests/bridge.test.js",
   "tests/cbom.test.js",
+  "tests/cli-input.test.js",
   "tests/cli.test.js",
   "tests/discovery.test.js",
   "tests/graph.test.js",
