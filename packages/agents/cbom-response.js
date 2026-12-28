@@ -50,6 +50,15 @@ function countMap(text, allowed, max) {
   return entries.reduce((sum, [, n]) => sum + n, 0);
 }
 
+function adaptedSource(name, props, curve) {
+  const purpose = props.get('purpose');
+  const hash = props.get('configured-hash');
+  if (purpose === 'mac' && hash) return hash === 'SHA-1' ? ['notp', 'totp.gen'] : ['cookie-signature', 'sign'];
+  if (purpose === 'password-hashing' && hash) return ['password-hash', 'generate'];
+  if (curve && name === 'ECDSA') return ['web-push', 'getVapidHeaders'];
+  if (curve && name === 'ECDH') return ['web-push', 'encrypt'];
+}
+
 function componentCount(component) {
   if (!exact(component, ['type', 'bom-ref', 'name', 'cryptoProperties', 'properties']) ||
       !knownFamily(component.name) || component.name === 'none') throw new Error('Invalid component');
@@ -59,12 +68,13 @@ function componentCount(component) {
   if (n === 0) throw new Error('Empty component');
   const nativeDsa = props.has('dsa-modulus-length-bits') || props.has('dsa-divisor-length-bits');
   const nativeRsa = props.has('rsa-padding');
-  const signedCookie = props.get('purpose') === 'mac' && props.has('configured-hash');
+  const curve = component.cryptoProperties?.algorithmProperties?.curve === 'secp256r1' ? 'P-256' : undefined;
+  const adapted = adaptedSource(component.name, props, curve);
   const operation = {
     file: 'redacted', confidence: 'static-call', algorithm: component.name,
     purpose: props.get('purpose') ?? 'unknown',
-    library: nativeDsa || nativeRsa ? 'node:crypto' : signedCookie ? 'cookie-signature' : props.has('configured-hash') ? 'webcrypto' : 'jose',
-    method: signedCookie ? 'sign' : nativeDsa ? 'generateKeyPairSync' : nativeRsa ? ({ encryption: 'publicEncrypt', decryption: 'privateDecrypt' })[props.get('purpose')] : props.has('configured-hash') ? ({
+    library: nativeDsa || nativeRsa ? 'node:crypto' : adapted?.[0] ?? (props.has('configured-hash') ? 'webcrypto' : 'jose'),
+    method: adapted ? adapted[1] : nativeDsa ? 'generateKeyPairSync' : nativeRsa ? ({ encryption: 'publicEncrypt', decryption: 'privateDecrypt' })[props.get('purpose')] : props.has('configured-hash') ? ({
       'key-generation': 'generateKey', 'key-import': 'importKey', 'key-derivation': 'deriveBits',
       signature: 'sign', verification: 'verify'
     })[props.get('purpose')] : undefined,
@@ -75,7 +85,7 @@ function componentCount(component) {
       divisorLength: Number(props.get('dsa-divisor-length-bits')),
       rsaPadding: props.get('rsa-padding'),
       jweSuite: props.get('jwe-suite'), joseAlgorithm: props.get('jose-algorithm'),
-      configuredHash: props.get('configured-hash'), rsaScheme: props.get('rsa-scheme')
+      configuredHash: props.get('configured-hash'), rsaScheme: props.get('rsa-scheme'), curve
     }
   };
   const expected = toCbom({ schemaVersion: '1.1', operations: [operation] }).components[0];
@@ -108,7 +118,7 @@ export function validateCbomResponse(value) {
     }
     const props = properties(cbom.properties, ['scope', 'unresolved-operations', 'unresolved-by-purpose',
       'lexical-findings', 'unsigned-jose-evidence', 'possible-algorithm-counts',
-      'partial-alternative-operations', 'candidate-group-disclosure', 'analysis-limit', 'coverage']);
+      'partial-alternative-operations', 'candidate-group-disclosure', 'analysis-limit', 'coverage', 'static-call-sites']);
     if (props.get('scope') !== 'partial static discovery; not a complete cryptographic inventory' ||
         !['partial: excluded or unsupported sources', 'no reported read or parse errors',
           'incomplete or unknown'].includes(props.get('coverage')) ||
@@ -117,6 +127,8 @@ export function validateCbomResponse(value) {
     const unresolved = countProperty(props, 'unresolved-operations');
     const lexical = countProperty(props, 'lexical-findings');
     const unsigned = countProperty(props, 'unsigned-jose-evidence', true);
+    const sites = countProperty(props, 'static-call-sites', true);
+    if (props.has('static-call-sites') && (sites < 1 || sites > known + unresolved + unsigned)) return unavailable();
     if (known + unresolved + lexical + unsigned > limit ||
         (props.has('unsigned-jose-evidence') && unsigned === 0) ||
         props.has('unresolved-by-purpose') !== (unresolved > 0) ||

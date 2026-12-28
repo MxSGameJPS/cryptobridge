@@ -1,6 +1,7 @@
 import { isXmlText } from './xml-text.js';
 import { coverageEvidence } from '../core/coverage-evidence.js';
 import { staticParameterEvidence } from '../core/parameter-evidence.js';
+import { countCallSites } from '../core/call-sites.js';
 import { createHash } from 'node:crypto';
 import manifest from '../../package.json' with { type: 'json' };
 
@@ -14,7 +15,8 @@ const primitives = new Map([
   ['AES-ECB', 'block-cipher'], ['AES-CTR', 'block-cipher'], ['AES-CCM', 'ae'],
   ['AES-CFB', 'block-cipher'], ['AES-OFB', 'block-cipher'],
   ['DSA', 'signature'], ['DH', 'key-agree'], ['PBKDF2', 'kdf'], ['HKDF', 'kdf'], ['scrypt', 'kdf'],
-  ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash'], ['bcrypt', 'kdf']
+  ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash'], ['bcrypt', 'kdf'],
+  ['ECDSA', 'signature'], ['ECDH', 'key-agree'], ['Schnorr', 'signature']
 ]);
 
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
@@ -25,9 +27,10 @@ const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521'
 
 function parameters(operation) {
   const name = operation.algorithm;
-  const value = staticParameterEvidence(operation)?.parameterSetIdentifier;
+  const { parameterSetIdentifier: value, curve } = staticParameterEvidence(operation) ?? {};
   const result = value === undefined ? {} : { parameterSetIdentifier: value };
   if (curves.has(name)) result.curve = curves.get(name);
+  else if (curve) result.curve = curves.get(curve);
   const mode = /^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB)$/.exec(name)?.[1];
   if (mode) result.mode = mode.toLowerCase();
   return result;
@@ -243,6 +246,8 @@ export function toCbom(report, options = {}) {
       ...(projection ? [{ name: 'cryptobridge:candidate-components', value: projection.status }] : []),
       { name: 'cryptobridge:scope', value: 'partial static discovery; not a complete cryptographic inventory' },
       { name: 'cryptobridge:static-operations', value: String(report.operations.length) },
+      ...(report.operations.some(item => item.part !== undefined)
+        ? [{ name: 'cryptobridge:static-call-sites', value: String(countCallSites(report.operations)) }] : []),
       { name: 'cryptobridge:resolved-operations', value: String(report.operations.length - unresolved) },
       { name: 'cryptobridge:algorithm-coverage', value: unresolved ? 'unresolved operations retained' : 'no reported unresolved operations' },
       { name: 'cryptobridge:unresolved-operations', value: String(unresolved) },

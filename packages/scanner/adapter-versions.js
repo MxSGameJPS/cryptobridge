@@ -4,8 +4,9 @@ import { performance } from 'node:perf_hooks';
 import { adapterEvidence } from '../inventory/index.js';
 import { collectAdapterEvidence } from '../inventory/adapter-lockfiles.js';
 import { matchesWorkspace } from '../inventory/workspaces.js';
-import { adapters, exactVersion, supportedVersion, compareVersions } from './libraries/index.js';
+import { exactVersion, supportedVersion, compareVersions } from './libraries/index.js';
 import { boundedLibraries } from './library-coverage.js';
+import { adapterRecords } from './adapter-usage.js';
 
 const restrictedLockfileBytes = 2 * 1024 * 1024;
 const priority = ['crypto-acquisition-unresolved', 'crypto-binding-escape',
@@ -80,14 +81,15 @@ async function evidenceFor(scope, packages, { restricted, expired, deadline }) {
 }
 
 function confirmed(operation, versions) {
-  const adapter = adapters.get(operation.library).operations[operation.method];
-  const { file, line, column, library, method, purpose, confidence } = operation;
+  const { algorithm, parameters, conditional } = adapterRecords.get(operation);
+  const { file, line, column, library, method, purpose, confidence, part } = operation;
   return {
-    file, line, column, library, method, purpose, algorithm: adapter.algorithm,
-    ...(adapter.parameters ? { parameters: { ...adapter.parameters } } : {}),
+    file, line, column, library, method, purpose,
+    ...(conditional ? { algorithm: null, possibleAlgorithms: [algorithm], possibleAlgorithmsIncomplete: false }
+      : { algorithm, ...(parameters ? { parameters: { ...parameters } } : {}) }),
     libraryVersion: { status: 'verified', ...(versions.length === 1
       ? { version: versions[0] } : { versions: versions.slice(0, 16) }) },
-    confidence
+    confidence, ...(part ? { part } : {}), ...(conditional ? { conditional } : {})
   };
 }
 

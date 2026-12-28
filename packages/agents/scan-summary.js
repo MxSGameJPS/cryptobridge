@@ -1,4 +1,5 @@
 import { unavailable } from './workspace.js';
+import { countCallSites } from '../core/call-sites.js';
 
 const maxEntries = 2048;
 const maxEvidence = 2048;
@@ -51,7 +52,7 @@ export function summarizeRestrictedScan(scan) {
       schemaVersion: '1.0', status: 'available', outcome: 'inconclusive',
       counts: { lexicalIndicators: findings.length, staticOperations: operations.length,
         unresolvedOperations: unresolved, operationsWithAlternatives: alternativeOperations,
-        operationsWithIncompleteAlternatives: incompleteAlternatives },
+        operationsWithIncompleteAlternatives: incompleteAlternatives, callSites: countCallSites(operations) },
       coverage: { filesRead, filesParsed, entriesVisited, entriesEnumerated,
         skippedEntries: skipped.length, semanticSkips: semanticSkipped.length, lexicalSkips: lexicalSkipped.length,
         excludedEntries: scopeExclusions.length, unsupportedFiles: unsupportedFiles.length,
@@ -67,7 +68,7 @@ export function summarizeRestrictedScan(scan) {
 }
 
 const countKeys = ['lexicalIndicators', 'staticOperations', 'unresolvedOperations',
-  'operationsWithAlternatives', 'operationsWithIncompleteAlternatives'];
+  'operationsWithAlternatives', 'operationsWithIncompleteAlternatives', 'callSites'];
 const coverageCounts = ['filesRead', 'filesParsed', 'entriesVisited', 'entriesEnumerated'];
 const coverageLists = ['skippedEntries', 'semanticSkips', 'lexicalSkips', 'excludedEntries', 'unsupportedFiles'];
 const coverageFlags = ['truncated', 'timeLimitReached', 'entryLimitReached', 'enumerationLimitReached',
@@ -86,6 +87,7 @@ export function validateScanSummary(value) {
     counts.unresolvedOperations > counts.staticOperations ||
     counts.operationsWithAlternatives > counts.staticOperations ||
     counts.operationsWithIncompleteAlternatives > counts.staticOperations ||
+    counts.callSites > counts.staticOperations || counts.staticOperations > 0 && counts.callSites === 0 ||
     !exactKeys(coverage, [...coverageCounts, ...coverageLists, ...coverageFlags]) ||
     !coverageCounts.every(key => count(coverage[key])) ||
     !coverageLists.every(key => count(coverage[key], maxEntries + 1)) ||

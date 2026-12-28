@@ -32,7 +32,8 @@ function evidence(item, parameterPolicy = false) {
       library: item.library, method: item.method,
       ...(item.algorithmRole === 'allowlist' ? { algorithmRole: 'allowlist' } : {}),
       ...(parameters ? { parameters } : {})
-    } : configuredHash ? { library: item.library, method: item.method, parameters: { configuredHash } } : {}),
+    } : configuredHash ? { library: item.library, method: item.method,
+      parameters: { configuredHash, ...(parameters.curve ? { curve: parameters.curve } : {}) } } : {}),
     ...(Object.hasOwn(item, 'algorithmColumn') ? {
       algorithmColumn: Number.isSafeInteger(item.algorithmColumn) && item.algorithmColumn > 0 ? item.algorithmColumn : null
     } : {}),

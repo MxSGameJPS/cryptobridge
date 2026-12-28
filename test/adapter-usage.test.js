@@ -170,3 +170,35 @@ test('writing elsewhere or only passing the binding keeps the recognized calls',
     assert.equal(methods(result).includes('hash'), true, rest);
   }
 });
+
+test('writing through a second variable stops confirming the library', () => {
+  for (const write of ['const c = b; c.hash = f;', 'const c = b, d = c; Object.assign(d, patch);',
+    'let c; c = b; c.hash = f;', 'const c = (b); delete c.hash;', 'const { ...rest } = b; rest.hash = f;']) {
+    const result = read("const b = require('bcryptjs'); b.hash('a', 10); " + write, 'a.cjs');
+    assert.deepEqual(methods(result), [], write);
+    assert.deepEqual(warned(result), ['bcryptjs'], write);
+  }
+  for (const source of ["const n = require('notp'); const h = n.hotp; h.gen = f; n.hotp.gen('k');",
+    "import n from 'notp'; const { hotp } = n; hotp.gen = f; n.hotp.gen('k');"]) {
+    assert.deepEqual(methods(read(source)), [], source);
+  }
+  for (const alias of ["const t = (require('notp').totp);", "const t = ((require('notp')).totp);", "let t; t = require('notp').totp;",
+    "let t; t = (require('notp').totp);", "const { gen, ...t } = (require('notp').totp);", "const { totp: t } = (require('notp'));"]) {
+    const result = read(alias + " t.gen = f; require('notp').totp.gen('k');", 'a.cjs');
+    assert.deepEqual(methods(result), [], alias);
+    assert.deepEqual(warned(result), ['notp'], alias);
+  }
+  for (const value of ['ok ? n.totp : other', 'other || n.totp', 'n.totp ?? other', 'other && n.totp', '(0, n.totp)', 'u = n.totp',
+    '(n.totp satisfies object)', '<any>n.totp', "n['totp']", 'n?.totp']) {
+    for (const bind of ['const t = ' + value, 'let t; t = ' + value]) {
+      const source = "const n = require('notp'); let u; " + bind + "; t.gen = f; n.totp.gen('k');";
+      assert.deepEqual(methods(read(source, 'a.cts')), [], source);
+    }
+  }
+  assert.deepEqual(methods(read("const n = require('notp'); n.totp.gen('k'); Object.assign(n[key], patch);", 'a.cjs')), []);
+  assert.deepEqual(methods(read("const n = require('notp'); const t = n.totp ? {} : other; t.gen = f; n.totp.gen('k');", 'a.cjs')), ['totp.gen']);
+  for (const alias of ["const t = (await import('notp')).totp;", "const t = ((await import('notp')).totp as any);"]) {
+    assert.deepEqual(methods(read(alias + " t.gen = f; (await import('notp')).totp.gen('k');", 'a.mts')), [], alias);
+  }
+  assert.deepEqual(methods(read("const b = require('bcryptjs'); const x = b.hash('a', 10); x.y = 1;", 'a.cjs')), ['hash']);
+});

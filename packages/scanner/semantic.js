@@ -1604,9 +1604,9 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     const library = unsupportedLibrary(checker, node, file);
     if (library && !adapters.silent.has(node)) libraries.add(library);
     const adapted = adapters.calls.get(node);
-    if (adapted) {
+    for (const record of adapted ?? []) {
       if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
-      operations.push(adapterOperation(sourcePosition(context, node), adapted));
+      operations.push(adapterOperation(sourcePosition(context, node), record));
     }
     if (!adapted && ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);

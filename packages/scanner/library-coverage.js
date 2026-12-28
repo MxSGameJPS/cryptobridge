@@ -13,7 +13,7 @@ const unsupported = new Set(['cookie-signature', '@noble/hashes', '@noble/cipher
   'js-sha256', 'js-sha3', 'js-sha512', 'otplib', 'speakeasy', 'ethereum-cryptography', 'hash-wasm',
   'iron-session', '@hapi/iron', 'openpgp', 'secp256k1', 'keccak', 'scrypt-js', 'node-jose', 'bip39',
   'nostr-tools', 'jwt-simple', 'sjcl', 'paseto', '@aws-crypto/sha256-js', '@node-rs/argon2',
-  '@node-rs/bcrypt', 'blakejs']);
+  '@node-rs/bcrypt', 'blakejs', 'notp', 'password-hash', 'radius']);
 const supported = new Set(['jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
 const maxLibraries = 16;
 

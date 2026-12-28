@@ -1,8 +1,13 @@
 import { bcrypt } from './bcrypt.js';
 import { bcryptjs } from './bcryptjs.js';
 import { cookieSignature } from './cookie-signature.js';
+import { notp } from './notp.js';
+import { passwordHash } from './password-hash.js';
+import { radius } from './radius.js';
+import { webPush } from './web-push.js';
 
-export const adapters = new Map([bcrypt, bcryptjs, cookieSignature].map(adapter => [adapter.name, adapter]));
+export const adapters = new Map([bcrypt, bcryptjs, cookieSignature, notp, passwordHash, radius, webPush]
+  .map(adapter => [adapter.name, adapter]));
 
 const exact = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
 
