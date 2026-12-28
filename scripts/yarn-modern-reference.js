@@ -22,6 +22,7 @@ assert.equal(createHash('sha256').update(upstreamManifest).digest('hex'), '860d5
 assert.ok(Object.keys(JSON.parse(upstreamManifest).resolutions).length > 0);
 
 const expected = [
+  ['cookie-signature', '1.0.6'],
   ['md5', '2.3.0'],
   ['node-forge', '1.3.1']
 ];
@@ -56,6 +57,7 @@ try {
   assert.equal(controlled.graph, null);
   assert.deepEqual(controlled.resolved, []);
   const expectedTraces = [
+    { name: 'cookie-signature', version: '1.0.6', path: [], reachable: false },
     { name: 'md5', version: '2.3.0', path: [], reachable: false },
     { name: 'node-forge', version: '1.3.1', path: ['selfsigned@npm:^2.1.1', 'node-forge@npm:^1'], reachable: true }
   ];

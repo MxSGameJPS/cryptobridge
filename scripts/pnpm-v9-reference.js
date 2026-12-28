@@ -16,6 +16,7 @@ assert.equal(sha256, '5a448f5a8f428fa77acdc83d7bd56ef23576a36342283842076b0a5a8b
 
 const expected = [
   ['bcryptjs', '2.4.3'],
+  ['cookie-signature', '1.0.6'],
   ['jsonwebtoken', '9.0.0'],
   ['jwa', '1.4.1'],
   ['jws', '3.2.2'],

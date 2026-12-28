@@ -22,7 +22,7 @@ assert.equal(manifest.sha256, 'bbc8817633820157c976e934d451d3c916ec4678cbf3f34c6
 assert.equal(lock.sha256, 'a99d79db9dc238e86207521a0ffcbf243cf3b703ec18475b38164dc95caa7029');
 
 const expectedPackages = [
-  ['crypto-js', '4.2.0'], ['jsonwebtoken', '9.0.2'], ['jwa', '1.4.1'],
+  ['cookie-signature', '1.0.6'], ['crypto-js', '4.2.0'], ['jsonwebtoken', '9.0.2'], ['jwa', '1.4.1'],
   ['jwa', '2.0.0'], ['jws', '3.2.2'], ['jws', '4.0.0'], ['node-forge', '1.3.1']
 ];
 const expectedTrace = {

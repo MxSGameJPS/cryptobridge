@@ -33,6 +33,7 @@ assert.deepEqual(inputs.map(source => createHash('sha256').update(source).digest
 const prefix = ['node-libs-browser@^2.2.1', 'crypto-browserify@^3.11.0', 'browserify-sign@^4.0.0'];
 const expected = [
   { name: 'asn1.js', version: '4.10.1', path: [...prefix, 'parse-asn1@^5.0.0', 'asn1.js@^4.0.0'] },
+  { name: 'cookie-signature', version: '1.0.6', path: ['express@~4.16.4', 'cookie-signature@1.0.6'] },
   { name: 'elliptic', version: '6.5.2', path: [...prefix, 'elliptic@^6.0.0'] },
   { name: 'hash.js', version: '1.1.7', path: [...prefix, 'elliptic@^6.0.0', 'hash.js@^1.0.0'] },
   { name: 'tweetnacl', version: '0.14.5', path: ['coveralls@^3.0.2', 'request@^2.83.0', 'http-signature@~1.2.0', 'sshpk@^1.7.0', 'tweetnacl@^0.14.3'] }
