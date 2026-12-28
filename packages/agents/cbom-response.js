@@ -7,6 +7,7 @@ const limit = 4096;
 const prefix = 'cryptobridge:';
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'password-hashing', 'password-verification', 'salt-generation',
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation',
   'decapsulation', 'private-key-operation', 'public-key-operation', 'unknown']);
 const exact = (value, keys) => value !== null && typeof value === 'object' &&
@@ -58,11 +59,12 @@ function componentCount(component) {
   if (n === 0) throw new Error('Empty component');
   const nativeDsa = props.has('dsa-modulus-length-bits') || props.has('dsa-divisor-length-bits');
   const nativeRsa = props.has('rsa-padding');
+  const signedCookie = props.get('purpose') === 'mac' && props.has('configured-hash');
   const operation = {
     file: 'redacted', confidence: 'static-call', algorithm: component.name,
     purpose: props.get('purpose') ?? 'unknown',
-    library: nativeDsa || nativeRsa ? 'node:crypto' : props.has('configured-hash') ? 'webcrypto' : 'jose',
-    method: nativeDsa ? 'generateKeyPairSync' : nativeRsa ? ({ encryption: 'publicEncrypt', decryption: 'privateDecrypt' })[props.get('purpose')] : props.has('configured-hash') ? ({
+    library: nativeDsa || nativeRsa ? 'node:crypto' : signedCookie ? 'cookie-signature' : props.has('configured-hash') ? 'webcrypto' : 'jose',
+    method: signedCookie ? 'sign' : nativeDsa ? 'generateKeyPairSync' : nativeRsa ? ({ encryption: 'publicEncrypt', decryption: 'privateDecrypt' })[props.get('purpose')] : props.has('configured-hash') ? ({
       'key-generation': 'generateKey', 'key-import': 'importKey', 'key-derivation': 'deriveBits',
       signature: 'sign', verification: 'verify'
     })[props.get('purpose')] : undefined,

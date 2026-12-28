@@ -127,8 +127,8 @@ test('scan keeps one entry per file and the earlier reasons take priority', asyn
 });
 
 test('CLI, CBOM and agent consumers accept the marker as incomplete coverage', async () => {
-  await project({ 'index.js': "const bcrypt = require('bcryptjs'); bcrypt.hash(value, 10);" }, async root => {
-    const entry = { file: 'index.js', reason: 'crypto-library-unsupported', libraries: ['bcryptjs'] };
+  await project({ 'index.js': "const argon2 = require('argon2'); argon2.hash(value);" }, async root => {
+    const entry = { file: 'index.js', reason: 'crypto-library-unsupported', libraries: ['argon2'] };
     const run = args => {
       const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 });
       assert.ifError(result.error);
@@ -147,7 +147,7 @@ test('CLI, CBOM and agent consumers accept the marker as incomplete coverage', a
     const bom = JSON.parse(run(['cbom', reportPath]));
     assert.deepEqual(bom.components ?? [], []);
     assert.equal(bom.properties.find(item => item.name === 'cryptobridge:coverage').value, 'incomplete or unknown');
-    assert.equal(JSON.stringify(bom).includes('bcryptjs'), false);
+    assert.equal(JSON.stringify(bom).includes('argon2'), false);
 
     const registered = exportRegisteredCbom(report);
     assert.equal(registered.status, 'available');
@@ -161,6 +161,6 @@ test('CLI, CBOM and agent consumers accept the marker as incomplete coverage', a
     assert.equal(summary.status, 'available');
     assert.equal(summary.coverage.semanticSkips, 1);
     assert.equal(summary.coverage.analysisIncomplete, true);
-    assert.equal(JSON.stringify(summary).includes('bcryptjs'), false);
+    assert.equal(JSON.stringify(summary).includes('argon2'), false);
   });
 });

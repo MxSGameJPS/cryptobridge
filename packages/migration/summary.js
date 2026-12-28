@@ -21,7 +21,8 @@ const purposes = new Map([
   ['decapsulation', 'keyEstablishment'], ['key-management', 'keyManagement'],
   ['key-wrap', 'keyManagement'], ['key-unwrap', 'keyManagement'],
   ['key-generation', 'keyManagement'], ['key-import', 'keyManagement'],
-  ['key-derivation', 'keyDerivation'], ['hash', 'digest'], ['mac', 'digest']
+  ['key-derivation', 'keyDerivation'], ['password-hashing', 'keyDerivation'],
+  ['password-verification', 'keyDerivation'], ['salt-generation', 'keyDerivation'], ['hash', 'digest'], ['mac', 'digest']
 ]);
 
 function unavailable() {

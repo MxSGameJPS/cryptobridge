@@ -21,7 +21,7 @@ const known = new Set([
   'bcryptjs', 'jwt-simple', 'sjcl', 'ssh2', 'node-jose', 'scrypt-js', 'js-sha256',
   'md5', 'sha1', '@peculiar/webcrypto', 'asn1.js', 'libsodium-wrappers-sumo',
   'sodium-native', 'hash.js', 'js-sha3', 'js-sha512', '@peculiar/asn1-schema',
-  'pkijs', 'jwa', 'jws', 'paseto', 'otplib', 'speakeasy', 'webcrypto-core'
+  'pkijs', 'jwa', 'jws', 'paseto', 'otplib', 'speakeasy', 'webcrypto-core', 'cookie-signature'
 ]);
 
 function safeRange(value) {
@@ -101,15 +101,29 @@ function incompleteInventory(warning) {
     workspaces: [], lockfiles: [], incomplete: true };
 }
 
-export async function inventory(root, { maxDurationMs = 30000 } = {}) {
+function checkDuration(maxDurationMs) {
   if (!Number.isSafeInteger(maxDurationMs) || maxDurationMs < 1 || maxDurationMs > 120000) {
     throw new TypeError('Expected maxDurationMs between 1 and 120000');
   }
+}
+
+export async function inventory(root, { maxDurationMs = 30000 } = {}) {
+  checkDuration(maxDurationMs);
+  return runWorker(resolve(root), maxDurationMs);
+}
+
+// Internal to the scanner's adapter version check; not part of the inventory report.
+export async function adapterEvidence(root, packages, { maxDurationMs = 30000 } = {}) {
+  checkDuration(maxDurationMs);
+  const result = await runWorker({ root: resolve(root), packages }, maxDurationMs);
+  return result.incomplete ? undefined : result;
+}
+
+function runWorker(workerData, maxDurationMs) {
   const deadline = performance.now() + maxDurationMs;
-  const path = resolve(root);
   return new Promise((resolveResult, reject) => {
     const worker = new Worker(new URL('./worker.js', import.meta.url), {
-      workerData: path, execArgv: [], env: {},
+      workerData, execArgv: [], env: {},
       resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 }
     });
     let result;

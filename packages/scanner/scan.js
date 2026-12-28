@@ -6,6 +6,7 @@ import { analyzeSource, createSourceResolver } from './semantic.js';
 import { lexicalFindings, classifyFindings, escapedLiteralFindings, fileRole } from './lexical.js';
 import { standaloneScript } from './markup.js';
 import { sourceDigest, directoryStamp, revalidateSources } from './source-integrity.js';
+import { verifyAdapterVersions } from './adapter-versions.js';
 
 const infrastructure = new Set(['node_modules', '.git']);
 const generated = new Set(['.next', 'dist', 'coverage']);
@@ -232,6 +233,7 @@ async function scanInternal(root, options, authorizedScope) {
 
   await walk(root, 0);
   const lookup = createSourceResolver(sources, expired, enumeratedDirectories);
+  const adapterReads = [];
   for (const [file, source] of sources) {
     try {
       if (timeLimit()) {
@@ -262,6 +264,7 @@ async function scanInternal(root, options, authorizedScope) {
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
       for (const operation of semantic.operations) operations.push(operation);
+      if (semantic.adapterLibraries) adapterReads.push({ file, libraries: semantic.adapterLibraries });
       if (semantic.status === 'parsed') {
         coverage.filesParsed++;
         const libraries = semantic.unsupportedLibraries;
@@ -274,6 +277,7 @@ async function scanInternal(root, options, authorizedScope) {
       semanticSkipped.push({ file, reason: 'analysis-error' });
     }
   }
+  await verifyAdapterVersions({ scope, operations, reads: adapterReads, semanticSkipped, sources: sourceEvidence, restricted, expired, deadline });
   const unstable = await revalidateSources(scope, sourceEvidence, directoryEvidence, expired, restricted);
   if (unstable.length) {
     coverage.truncated = true;
