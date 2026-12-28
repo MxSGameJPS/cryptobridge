@@ -137,6 +137,35 @@ test('destructured auxiliaries use selected member paths without hiding unread b
   }
 });
 
+test('mutable library destructuring conservatively reports untracked bindings', () => {
+  for (const source of [
+    "var {AES}=require('crypto-js'); AES.encrypt(m,k)",
+    "let {SHA256}=require('crypto-js'); SHA256(m)",
+    "var {sign}=require('jsonwebtoken'); sign(p,k,{algorithm:'HS256'})",
+    "let {SignJWT}=require('jose'); new SignJWT(p).setProtectedHeader({alg:'RS256'}).sign(k)",
+    "import C from 'crypto-js'; let {CBC}=C.mode; CBC.createEncryptor(c,iv)",
+    "import C from 'crypto-js'; var {Hex}=C.enc; f(Hex)",
+    "import jwt from 'jsonwebtoken'; let {decode}=jwt; f(decode)",
+    "import * as lib from 'jws'; var {ALGORITHMS}=lib; f(ALGORITHMS)",
+    "import * as lib from 'jose'; let {encode}=lib.base64url; f(encode)",
+    "import forge from 'node-forge'; var {oids}=forge.pki; f(oids)",
+    "import C from 'crypto-js'; let [first]=C",
+    "import C from 'crypto-js'; let {CBC}=C.mode"
+  ]) {
+    const library = ['crypto-js', 'jsonwebtoken', 'jws', 'jose', 'node-forge'].find(name => source.includes("'" + name + "'"));
+    const result = read(source);
+    assert.deepEqual(result.unsupportedLibraries, [library], source);
+    assert.deepEqual(result.operations, [], source);
+  }
+  for (const source of [
+    "import type C from 'crypto-js'; type T=typeof C.mode",
+    "import type C from 'crypto-js'; let {CBC}=C.mode",
+    "import C from 'crypto-js'; function f(C){let {SHA256}=C; SHA256(m)}",
+    "function f(require){var {AES}=require('crypto-js'); AES.encrypt(m,k)}",
+    "const C=require('crypto-js'); var CBC=C.mode.CBC; CBC.createEncryptor(c,iv)"
+  ]) assert.equal(read(source).unsupportedLibraries, undefined, source);
+});
+
 test('every currently read library operation retains its attribution without a new warning', () => {
   const groups = [
     ['jsonwebtoken', 'sign(p,k); lib.verify(t,k,{algorithms:["RS256"]})', ['sign', 'verify'], ['HMAC', 'RSA']],

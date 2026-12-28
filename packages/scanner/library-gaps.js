@@ -123,15 +123,15 @@ export function libraryGaps(context, file, source, safeAlias, singleUseBuilder, 
     if (ts.isIdentifier(node) || ts.isCallExpression(node) || ts.isAwaitExpression(node)) candidates.push(node);
   }
 
-  function selectedMembers(library, path, pattern, constant, depth = 0) {
+  function selectedMembers(library, path, pattern, depth = 0) {
     if (depth >= 8 || !ts.isObjectBindingPattern(pattern)) return false;
     return pattern.elements.every(element => {
       const key = bindingKey(element);
       if (element.dotDotDotToken || key === undefined) return false;
       const selected = [...path, key];
-      if (ts.isObjectBindingPattern(element.name)) return selectedMembers(library, selected, element.name, constant, depth + 1);
+      if (ts.isObjectBindingPattern(element.name)) return selectedMembers(library, selected, element.name, depth + 1);
       return ts.isIdentifier(element.name) && (allowed(library, selected, false, false) || !path.length ||
-        constant && recordReferences(context)?.get(checker.getSymbolAtLocation(element.name))?.length > 1);
+        recordReferences(context)?.get(checker.getSymbolAtLocation(element.name))?.length > 1);
     });
   }
 
@@ -149,9 +149,12 @@ export function libraryGaps(context, file, source, safeAlias, singleUseBuilder, 
       if (depth === 7) { names.add(library); return; }
     }
     const parent = use.parent;
-    if (ts.isVariableDeclaration(parent) && parent.initializer === use && ts.isObjectBindingPattern(parent.name)) {
-      if (!selectedMembers(library, path, parent.name, parent.parent.flags & ts.NodeFlags.Const)) names.add(library);
-      return;
+    if (ts.isVariableDeclaration(parent) && parent.initializer === use && !ts.isIdentifier(parent.name)) {
+      if (!(parent.parent.flags & ts.NodeFlags.Const)) { names.add(library); return; }
+      if (ts.isObjectBindingPattern(parent.name)) {
+        if (!selectedMembers(library, path, parent.name)) names.add(library);
+        return;
+      }
     }
     if (!path.length) return;
     const construct = ts.isNewExpression(parent) && parent.expression === use;
