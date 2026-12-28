@@ -159,6 +159,7 @@ path = [
   "packages/scanner/libraries/bcrypt.js",
   "packages/scanner/libraries/bcryptjs.js",
   "packages/scanner/libraries/cookie-signature.js",
+  "packages/scanner/libraries/nostr-tools.js",
   "packages/scanner/libraries/notp.js",
   "packages/scanner/libraries/password-hash.js",
   "packages/scanner/libraries/radius.js",
