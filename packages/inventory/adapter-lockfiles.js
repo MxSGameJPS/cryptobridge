@@ -6,7 +6,6 @@ import { workspacePatterns } from './workspaces.js';
 import { readYarnClassic } from './yarn-classic.js';
 import { readYarnModern } from './yarn-modern.js';
 import { pnpmV9Packages } from './pnpm-v9.js';
-import { readBunText } from './bun-text.js';
 
 // EN: Internal channel for the adapter version check only; none of these fields enter a report.
 // ES: Canal interno solo para la comprobación de versión de adaptadores; ningún campo entra en un informe.
@@ -160,7 +159,11 @@ function pnpmEvidence(source, packages) {
   if (found) return flat(packages, found, name => pnpmAmbiguous(source, name));
 }
 
-function bunEvidence(source, packages) {
+// EN: Loaded on demand because only this reader needs the TypeScript parser.
+// ES: Carga bajo demanda: solo este lector necesita el analizador de TypeScript.
+// PT: Carregado sob demanda: só este leitor precisa do analisador do TypeScript.
+async function bunEvidence(source, packages) {
+  const { readBunText } = await import('./bun-text.js');
   const parsed = readBunText(source, new Set(packages));
   if (parsed) return flat(packages, parsed.packages, name => bunAmbiguous(parsed, name));
 }
@@ -197,7 +200,7 @@ export async function collectAdapterEvidence(scope, packages, { limit = 8 * 1024
     if (file === 'npm-shrinkwrap.json') shrinkwrap = true;
     let evidence;
     try {
-      if (reader && !expired()) evidence = reader(await read(file, limit), packages);
+      if (reader && !expired()) evidence = await reader(await read(file, limit), packages);
     } catch {
       evidence = undefined;
     }
