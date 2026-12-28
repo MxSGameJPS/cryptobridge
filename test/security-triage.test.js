@@ -34,7 +34,7 @@ test('source candidate retains private manifests, exact lock version and indepen
   const historical = JSON.parse(await readFile(new URL('../reviews/npm-publication-0.1.0.json', import.meta.url), 'utf8'));
   const { runtimeVersion } = await import('../scripts/runtime-package.js');
   assert.equal(triage.correctiveReleaseProposal.version, '0.1.1');
-  assert.equal(manifest.version, '0.1.3');
+  assert.equal(manifest.version, '0.1.4');
   assert.equal(lock.version, manifest.version);
   assert.equal(lock.packages[''].version, manifest.version);
   assert.equal(manifest.private, true);
