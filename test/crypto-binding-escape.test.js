@@ -339,3 +339,155 @@ test('CommonJS var crypto scan reports the operation and strict checks can block
     await rm(root, { recursive: true, force: true });
   }
 });
+
+const varLibraries = [
+  { module: 'jsonwebtoken', name: 'jwt', call: "jwt.sign(p, k, { algorithm: 'RS256' });", member: 'sign',
+    operations: [['jsonwebtoken', 'sign', 'RSA']] },
+  { module: 'jose', name: 'jose', call: "jose.jwtVerify(t, k, { algorithms: ['ES256'] });", member: 'jwtVerify',
+    operations: [['jose', 'jwtVerify', 'P-256']] },
+  { module: 'crypto-js', name: 'CryptoJS', call: 'CryptoJS.SHA256(x);', member: 'SHA256',
+    operations: [['crypto-js', 'SHA256', 'SHA-256']] },
+  { module: 'node-forge', name: 'forge', call: 'forge.pki.rsa.generateKeyPair(2048);', member: 'pki',
+    operations: [['node-forge', 'pki.rsa.generateKeyPair', 'RSA']] }
+];
+const summary = report => report.operations.map(item => [item.library, item.method, item.algorithm]);
+
+test('unchanged CommonJS var library bindings resolve like const', () => {
+  for (const { module, name, call, operations } of varLibraries) {
+    for (const source of [
+      `var ${name} = require('${module}');\n${call}`,
+      `var fs = require('fs'), ${name} = require('${module}');\n${call}`,
+      `function f() {\nvar ${name} = require('${module}'); ${call} }`
+    ]) {
+      for (const file of ['fixture.js', 'fixture.cjs', 'fixture.ts']) {
+        const report = analyzeSource(file, source);
+        assert.equal(report.status, 'parsed', source);
+        assert.deepEqual(summary(report), operations, file + ': ' + source);
+        assert.equal(report.escapedCryptoBinding, undefined, file + ': ' + source);
+        const constant = analyzeSource(file, source.replace(/var (?=\S+ = require)/, 'const '));
+        assert.deepEqual(report.operations.map(item => [item.method, item.algorithm, item.line]),
+          constant.operations.map(item => [item.method, item.algorithm, item.line]), source);
+      }
+    }
+  }
+});
+
+test('CommonJS library requires in unresolved forms stay without operations and incomplete', () => {
+  for (const { module, name, call, member } of varLibraries) {
+    const load = `require('${module}')`;
+    const base = `var ${name} = ${load};`;
+    for (const source of [
+      `${base} ${name} = fake; ${call}`,
+      `${base} ${call} ${name} = fake;`,
+      `${base} var ${name} = fake; ${call}`,
+      `var ${name}; ${base} ${call}`,
+      `${call} ${base}`,
+      `function f() { ${call} } ${base}`,
+      `${base} consume(${name}); ${call}`,
+      `${base} module.exports = ${name}; ${call}`,
+      `${base} const alias = ${name}; ${call}`,
+      `${base} ${name}.${member} = fake; ${call}`,
+      `${base} eval(code); ${call}`,
+      `if (x) { ${base} } ${call}`,
+      `try { ${base} } catch (e) {} ${call}`,
+      `let ${name} = ${load}; ${call}`,
+      `let ${name} = ${load};`,
+      `var ${name}; try { ${name} = ${load}; } catch (e) {} ${call}`,
+      `let ${name}; ${name} = ${load}; ${call}`,
+      `var { ${member} } = ${load}; ${member}(x);`,
+      `let { ${member} } = ${load}; ${member}(x);`,
+      `var { ${member}: local } = ${load};`,
+      `const { ...rest } = ${load}; rest.${member}(x);`,
+      `const { ${member} = fake } = ${load}; ${member}(x);`,
+      `const [first] = ${load};`,
+      `consume(${load});`,
+      `module.exports = ${load};`,
+      `var value = ${load}.${member};`,
+      `${load}?.${member}(x);`,
+      `${load}[dynamic](x);`,
+      `${load}.${member}.call(null, x);`,
+      `function f() { return ${load}; }`
+    ]) {
+      for (const file of ['fixture.js', 'fixture.cjs', 'fixture.ts']) {
+        const report = analyzeSource(file, source);
+        assert.equal(report.status, 'parsed', source);
+        assert.deepEqual(report.operations, [], file + ': ' + source);
+        assert.equal(report.escapedCryptoBinding, true, file + ': ' + source);
+      }
+    }
+  }
+  const page = analyzeSource('page.html', "var jwt = require('jsonwebtoken'); jwt.sign(p, k);");
+  assert.deepEqual(page.operations, []);
+  assert.equal(page.escapedCryptoBinding, true);
+});
+
+test('CommonJS rest destructuring keeps the named operation and stays incomplete', () => {
+  const report = analyzeSource('fixture.js',
+    "const { sign, ...rest } = require('jsonwebtoken'); sign(p, k, { algorithm: 'RS256' }); rest.verify(t, k);");
+  assert.deepEqual(summary(report), [['jsonwebtoken', 'sign', 'RSA']]);
+  assert.equal(report.escapedCryptoBinding, true);
+});
+
+test('CommonJS library requires that are already read, unused or local are not marked', () => {
+  for (const { module, name, call, member, operations } of varLibraries) {
+    const load = `require('${module}')`;
+    for (const [source, expected] of [
+      [`const ${name} = ${load}; ${call}`, operations],
+      [`const ${name} = ${load}; consume(${name}); ${call}`, operations],
+      [`import ${name} from '${module}'; ${call}`, operations],
+      [`const { ${member} } = ${load};`, []],
+      [`${load};`, []],
+      [`${load}.${member};`, []],
+      [`function f(require) { var ${name}; ${name} = require('${module}'); consume(require('${module}')); }`, []],
+      [`const require = fake; let ${name} = require('${module}'); ${call}`, []]
+    ]) {
+      const report = analyzeSource('fixture.js', source);
+      assert.equal(report.status, 'parsed', source);
+      assert.deepEqual(summary(report), expected, source);
+      assert.equal(report.escapedCryptoBinding, undefined, source);
+    }
+  }
+  for (const source of [
+    "require('jsonwebtoken').sign(p, k, { algorithm: 'RS256' });",
+    "const token = require('jsonwebtoken').sign(p, k, { algorithm: 'RS256' });",
+    "const sign = require('jsonwebtoken').sign; sign(p, k, { algorithm: 'RS256' });",
+    "const jwt = (require('jsonwebtoken')); jwt.sign(p, k, { algorithm: 'RS256' });"
+  ]) {
+    const report = analyzeSource('fixture.js', source);
+    assert.deepEqual(summary(report), [['jsonwebtoken', 'sign', 'RSA']], source);
+    assert.equal(report.escapedCryptoBinding, undefined, source);
+  }
+});
+
+test('jws and native crypto require behaviour is unchanged', () => {
+  for (const [source, operations, escaped] of [
+    ["let jws = require('jws'); jws.sign({ header: { alg: 'ES256' } });", [['jws', 'sign', 'P-256']], undefined],
+    ["var { sign } = require('jws');", [], true],
+    ["var crypto = require('crypto'); crypto.createHash('md5');", [['crypto', 'createHash', 'MD5']], undefined],
+    ["let crypto = require('crypto'); crypto.createHash('md5');", [], true]
+  ]) {
+    const report = analyzeSource('fixture.js', source);
+    assert.deepEqual(summary(report), operations, source);
+    assert.equal(report.escapedCryptoBinding, escaped, source);
+  }
+});
+
+test('CommonJS var library scan reports the operation and strict checks can block it', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-var-library-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{"name":"var-library-fixture","version":"1.0.0","private":true}');
+    for (const [tail, status, outcome] of [['', 1, 'blocked'], [' CryptoJS = fake;', 2, 'inconclusive']]) {
+      await writeFile(join(root, 'index.js'), "var CryptoJS = require('crypto-js');\nCryptoJS.MD5(x);" + tail);
+      const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, '--strict'], {
+        encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
+      });
+      assert.ifError(run.error);
+      assert.equal(run.status, status, run.stderr || run.stdout);
+      const report = JSON.parse(run.stdout);
+      assert.equal(report.check.outcome, outcome);
+      assert.deepEqual(report.semanticSkipped, tail ? [{ file: 'index.js', reason: 'crypto-binding-escape' }] : []);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
