@@ -15,12 +15,12 @@ export const adapters = new Map([bcrypt, bcryptjs, cookieSignature, notp, passwo
 // PT: O que cada especificador expõe; um subcaminho é uma visão reduzida do pacote.
 export const entries = new Map();
 for (const adapter of adapters.values()) {
-  entries.set(adapter.name, { ...adapter, library: adapter.name, prefix: '' });
+  entries.set(adapter.name, { ...adapter, library: adapter.name, prefix: '', interval: '' });
   for (const [subpath, prefix] of Object.entries(adapter.subpaths ?? {})) {
     const operations = Object.fromEntries(Object.entries(adapter.operations)
       .filter(([name]) => prefix ? name.startsWith(prefix) : adapter.pure.includes(name))
       .map(([name, parts]) => [name.slice(prefix.length), parts]));
-    entries.set(adapter.name + '/' + subpath, { library: adapter.name, prefix, operations, auxiliaries: [] });
+    entries.set(adapter.name + '/' + subpath, { library: adapter.name, prefix, interval: prefix || subpath + '/', operations, auxiliaries: [] });
   }
 }
 

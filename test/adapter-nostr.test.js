@@ -34,7 +34,7 @@ const legacy = {
   generatePrivateKey: [key], getEventHash: [part('hash', 'SHA-256')]
 };
 
-function forms(method) {
+function forms(method, table) {
   const [first, second] = method.split('.');
   const result = [
     ['mjs', `import { ${first} } from 'nostr-tools'; ${method}(a);`],
@@ -48,7 +48,7 @@ function forms(method) {
       ['cjs', `const g = require('nostr-tools/${first}'); g.${second}(a);`],
       ['cjs', `const { ${second} } = require('nostr-tools/${first}'); ${second}(a);`],
       ['cjs', `require('nostr-tools/${first}').${second}(a);`]);
-  } else if (current[first]) {
+  } else if (table === current) {
     result.push(['mjs', `import { ${first} } from 'nostr-tools/pure'; ${first}(a);`],
       ['mjs', `import * as n from 'nostr-tools/pure'; n.${first}(a);`],
       ['cjs', `const n = require('nostr-tools/pure'); n.${first}(a);`],
@@ -62,7 +62,7 @@ function cases(table) {
   const wanted = [];
   let index = 0;
   for (const [method, list] of Object.entries(table)) {
-    for (const [extension, source] of forms(method)) {
+    for (const [extension, source] of forms(method, table)) {
       const file = 'f' + index++ + '.' + extension;
       files[file] = source;
       wanted.push({ file, method, list, label: source });
@@ -170,6 +170,27 @@ test('each function keeps its own closed interval', async () => {
       });
     });
   }
+});
+
+test('a function read through /pure keeps the 2.x interval of that entry point', async () => {
+  const files = {
+    'pure.mjs': "import { getEventHash } from 'nostr-tools/pure'; getEventHash(a);",
+    'root.mjs': "import { getEventHash } from 'nostr-tools'; getEventHash(a);",
+    'both.mjs': "import * as p from 'nostr-tools/pure'; import * as n from 'nostr-tools'; p.getEventHash(a); n.getEventHash(b);"
+  };
+  await scanned(files, { 'package-lock.json': lock('1.17.0') }, full => {
+    assert.deepEqual(full.operations.map(item => [item.file, item.method, item.libraryVersion.status]),
+      [['both.mjs', 'getEventHash', 'verified'], ['root.mjs', 'getEventHash', 'verified']]);
+    assert.deepEqual(full.semanticSkipped.map(item => [item.file, item.reason]).sort(),
+      [['both.mjs', 'crypto-library-unsupported'], ['pure.mjs', 'crypto-library-unsupported']]);
+  });
+  await scanned(files, { 'package-lock.json': lock('2.0.0') }, full => {
+    assert.deepEqual([full.operations.length, full.semanticSkipped], [4, []]);
+  });
+  const locked = { 'yarn.lock': yarnClassic([['nostr-tools@^1.17.0', '1.17.0'], ['nostr-tools@^2.0.0', '2.27.0']]) };
+  await scanned({ 'pure.mjs': files['pure.mjs'] }, locked, full => {
+    assert.deepEqual(full.operations.map(item => item.libraryVersion.status), ['unverified']);
+  });
 });
 
 const mixed = `const n = require('nostr-tools');

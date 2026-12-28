@@ -91,7 +91,7 @@ export function adapterUsage(context, file, source) {
     if (!Object.hasOwn(adapter.operations, method)) return adapter.auxiliaries.includes(method);
     const parts = adapter.operations[method];
     calls.set(call, parts.map((spec, index) => ({
-      ...spec, library: adapter.library, method: adapter.prefix + method,
+      ...spec, library: adapter.library, method: adapter.prefix + method, interval: adapter.interval + method,
       parameters: typeof spec.parameters === 'function' ? spec.parameters(call) : spec.parameters,
       ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
     })));

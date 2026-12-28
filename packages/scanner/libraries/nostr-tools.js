@@ -37,12 +37,18 @@ const table = [
   ['nip59.unwrapEvent', [ecdh, ...decrypt, ...ver], [['2.24.3', '2.27.0']]]
 ];
 
+// EN: `/pure` exists only in 2.x, so its functions never use the 1.x interval.
+// ES: `/pure` solo existe en 2.x; sus funciones nunca usan el intervalo 1.x.
+// PT: `/pure` só existe na 2.x; suas funções nunca usam o intervalo 1.x.
+const pure = ['finalizeEvent', 'verifyEvent', 'generateSecretKey', 'getEventHash'];
+
 export const nostrTools = Object.freeze({
   name: 'nostr-tools',
   ranges: [...legacy, ...current],
-  methodRanges: Object.freeze(Object.fromEntries(table.map(([name, , ranges]) => [name, ranges]))),
+  methodRanges: Object.freeze(Object.fromEntries([...table.map(([name, , ranges]) => [name, ranges]),
+    ...pure.map(name => ['pure/' + name, current])])),
   operations: Object.freeze(Object.fromEntries(table.map(([name, parts]) => [name, Object.freeze(parts)]))),
-  pure: Object.freeze(['finalizeEvent', 'verifyEvent', 'generateSecretKey', 'getEventHash']),
+  pure: Object.freeze(pure),
   subpaths: Object.freeze({ pure: '', nip04: 'nip04.', nip44: 'nip44.', nip59: 'nip59.' }),
   auxiliaries: Object.freeze([])
 });

@@ -138,7 +138,7 @@ export async function verifyAdapterVersions({ scope, operations, reads = [], sem
       kept.push(operation);
       continue;
     }
-    const decision = await decide(operation.file, operation.library, operation.method);
+    const decision = await decide(operation.file, operation.library, adapterRecords.get(operation).interval);
     if (decision.status === 'verified') kept.push(confirmed(operation, decision.versions));
     else if (decision.status === 'unverified') kept.push(operation);
   }
