@@ -113,6 +113,18 @@ test('yarn, pnpm and bun confirm only when every listed version is inside', asyn
   }
 });
 
+test('yarn x-ranges are read like any other range', async () => {
+  const formats = {
+    classic: (range, version) => yarnClassic([[`bcryptjs@^${version}", "bcryptjs@${range}`, version]]),
+    modern: (range, version) => yarnModern([['bcryptjs', version, `bcryptjs@npm:^${version}, bcryptjs@npm:${range}`]])
+  };
+  for (const [name, build] of Object.entries(formats)) {
+    await expectState({ 'yarn.lock': build('2.4.x', '2.4.3') }, 'verified', name + ' inside');
+    await expectState({ 'yarn.lock': build('2.x', '2.4.4') }, 'unsupported', name + ' outside');
+    await expectState({ 'yarn.lock': build('next', '2.4.3') }, 'unverified', name + ' tag');
+  }
+});
+
 test('several supported versions are reported together and sorted', async () => {
   await project({ 'package.json': manifest, 'index.js': use(),
     'yarn.lock': yarnClassic([['bcryptjs@^3.0.0', '3.0.2'], ['bcryptjs@^2.4.0', '2.4.3']]) }, async root => {
