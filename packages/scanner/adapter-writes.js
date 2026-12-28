@@ -30,3 +30,17 @@ export function written(checker, node) {
   const call = use.parent;
   return ts.isCallExpression(call) && call.arguments[0] === use && mutates(checker, call.expression);
 }
+
+export function boundNames(name) {
+  if (ts.isIdentifier(name)) return [name];
+  return name.elements.flatMap(element => ts.isBindingElement(element) ? boundNames(element.name) : []);
+}
+
+export function aliasNames(use) {
+  while (memberAccess(use.parent)?.receiver === use || ts.isParenthesizedExpression(use.parent) ||
+    ts.isAsExpression(use.parent) || ts.isNonNullExpression(use.parent)) use = use.parent;
+  const parent = use.parent;
+  if (ts.isVariableDeclaration(parent) && parent.initializer === use) return boundNames(parent.name);
+  return ts.isBinaryExpression(parent) && parent.right === use && ts.isIdentifier(parent.left) &&
+    parent.operatorToken.kind === ts.SyntaxKind.EqualsToken ? [parent.left] : [];
+}

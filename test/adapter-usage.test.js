@@ -170,3 +170,17 @@ test('writing elsewhere or only passing the binding keeps the recognized calls',
     assert.equal(methods(result).includes('hash'), true, rest);
   }
 });
+
+test('writing through a second variable stops confirming the library', () => {
+  for (const write of ['const c = b; c.hash = f;', 'const c = b, d = c; Object.assign(d, patch);',
+    'let c; c = b; c.hash = f;', 'const c = (b); delete c.hash;', 'const { ...rest } = b; rest.hash = f;']) {
+    const result = read("const b = require('bcryptjs'); b.hash('a', 10); " + write, 'a.cjs');
+    assert.deepEqual(methods(result), [], write);
+    assert.deepEqual(warned(result), ['bcryptjs'], write);
+  }
+  for (const source of ["const n = require('notp'); const h = n.hotp; h.gen = f; n.hotp.gen('k');",
+    "import n from 'notp'; const { hotp } = n; hotp.gen = f; n.hotp.gen('k');"]) {
+    assert.deepEqual(methods(read(source)), [], source);
+  }
+  assert.deepEqual(methods(read("const b = require('bcryptjs'); const x = b.hash('a', 10); x.y = 1;", 'a.cjs')), ['hash']);
+});

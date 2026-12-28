@@ -2,7 +2,7 @@ import ts from 'typescript';
 import { adapters } from './libraries/index.js';
 import { memberAccess, unbound } from './module-binding.js';
 import { unchangedVar } from './var-binding.js';
-import { written } from './adapter-writes.js';
+import { aliasNames, boundNames, written } from './adapter-writes.js';
 import { ambient } from './library-coverage.js';
 
 const maxNodes = 100000;
@@ -40,11 +40,6 @@ function loadedName(checker, node) {
 function operationCall(node) {
   const parent = node.parent;
   if (ts.isCallExpression(parent) && parent.expression === node && !parent.questionDotToken) return parent;
-}
-
-function boundNames(name) {
-  if (ts.isIdentifier(name)) return [name];
-  return name.elements.flatMap(element => ts.isBindingElement(element) ? boundNames(element.name) : []);
 }
 
 function exported(statement) {
@@ -237,8 +232,22 @@ export function adapterUsage(context, file, source) {
         target = parent.left;
       }
     }
-    return names.some(name => (references.get(checker.getSymbolAtLocation(name)) ?? [])
-      .some(ref => ref !== name && ref !== target && written(checker, ref)));
+    // EN: A second variable reaches the same object, so its writes count too.
+    // ES: Una segunda variable alcanza el mismo objeto; sus escrituras también cuentan.
+    // PT: Uma segunda variável alcança o mesmo objeto; suas escritas também contam.
+    const seen = new Set();
+    while (names.length) {
+      const name = names.pop();
+      const symbol = checker.getSymbolAtLocation(name);
+      if (seen.has(symbol)) continue;
+      seen.add(symbol);
+      for (const ref of references.get(symbol) ?? []) {
+        if (ref === name || ref === target) continue;
+        if (written(checker, ref)) return true;
+        names.push(...aliasNames(ref));
+      }
+    }
+    return false;
   }
 
   const changed = new Set();
