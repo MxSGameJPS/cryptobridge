@@ -38,7 +38,7 @@ export interface ScanResult {
   operations: Operation[];
   skipped: string[];
   lexicalSkipped: { file: string; reason: string }[];
-  semanticSkipped: { file: string; reason: string }[];
+  semanticSkipped: { file: string; reason: string; libraries?: string[] }[];
   coverage: Coverage;
   scopeExclusions: ScopeExclusion[];
   unsupportedFiles: UnsupportedFile[];

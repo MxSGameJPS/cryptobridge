@@ -151,6 +151,7 @@ path = [
   "packages/scanner/source-integrity.js",
   "packages/scanner/source-resolver.js",
   "packages/scanner/var-binding.js",
+  "packages/scanner/library-coverage.js",
   "packages/scanner/webcrypto-flow.js",
   "packages/scanner/webcrypto-receiver.js"
 ]
@@ -326,6 +327,7 @@ path = [
   "test/filesystem-security.test.js",
   "test/framework-script-boundaries.test.js",
   "test/fuzz-boundaries.test.js",
+  "test/library-coverage.test.js",
   "test/generated-key-consumers.test.js",
   "test/generated-key-type-evidence.test.js",
   "test/inventory-reference.test.js",
