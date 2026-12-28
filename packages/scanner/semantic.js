@@ -19,6 +19,7 @@ import { closedWebCryptoParameterBinding } from './webcrypto-receiver.js';
 import { closedWebCryptoFlowBinding } from './webcrypto-flow.js';
 import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKeyExpression } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
+import { unsupportedLibrary, boundedLibraries } from './library-coverage.js';
 
 function constVariable(declaration) {
   return ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
@@ -1579,6 +1580,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   const closedCandidates = [];
   let escapedCryptoBinding = false;
   let unresolvedCryptoAcquisition = false;
+  const libraries = new Set();
   const safeAlias = declaration => (constVariable(declaration) ||
     cryptoBinding({ library: requireModule(checker, declaration.initializer) }) && unchangedVar(checker, declaration) ||
     ts.isIdentifier(declaration.name) && ts.isVariableDeclarationList(declaration.parent) &&
@@ -1597,6 +1599,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
     if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
     if (!unresolvedCryptoAcquisition && hasUnresolvedCryptoAcquisition(context, node)) unresolvedCryptoAcquisition = true;
+    const library = unsupportedLibrary(checker, node, file);
+    if (library) libraries.add(library);
     if (ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);
       const operation = binding && argumentsFor(context, binding, node.arguments);
@@ -1665,5 +1669,6 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
   return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
     ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}),
-    ...(unresolvedCryptoAcquisition ? { unresolvedCryptoAcquisition: true } : {}) };
+    ...(unresolvedCryptoAcquisition ? { unresolvedCryptoAcquisition: true } : {}),
+    ...(libraries.size ? { unsupportedLibraries: boundedLibraries(libraries) } : {}) };
 }

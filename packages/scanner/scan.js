@@ -264,8 +264,11 @@ async function scanInternal(root, options, authorizedScope) {
       for (const operation of semantic.operations) operations.push(operation);
       if (semantic.status === 'parsed') {
         coverage.filesParsed++;
-        if (semantic.unresolvedCryptoAcquisition) semanticSkipped.push({ file, reason: 'crypto-acquisition-unresolved' });
-        else if (semantic.escapedCryptoBinding) semanticSkipped.push({ file, reason: 'crypto-binding-escape' });
+        const libraries = semantic.unsupportedLibraries;
+        const reason = semantic.unresolvedCryptoAcquisition ? 'crypto-acquisition-unresolved'
+          : semantic.escapedCryptoBinding ? 'crypto-binding-escape'
+          : libraries ? 'crypto-library-unsupported' : undefined;
+        if (reason) semanticSkipped.push({ file, reason, ...(libraries ? { libraries } : {}) });
       } else semanticSkipped.push({ file, reason: semantic.status });
     } catch {
       semanticSkipped.push({ file, reason: 'analysis-error' });

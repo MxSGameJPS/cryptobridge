@@ -16,7 +16,7 @@ export interface Report {
   unsupportedFiles?: UnsupportedFile[];
   skipped?: string[];
   lexicalSkipped?: { file: string; reason: string }[];
-  semanticSkipped?: { file: string; reason: string }[];
+  semanticSkipped?: { file: string; reason: string; libraries?: string[] }[];
   inventory?: Inventory;
   blockedOperations?: (Operation & { status: 'blocked'; configuredHashAssessment?: ConfiguredHashAssessment; parameterAssessment?: ParameterAssessment })[];
   possibleBlockedOperations?: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
