@@ -56,7 +56,8 @@ function adaptedSource(name, props, curve) {
   if (purpose === 'mac' && hash) return hash === 'SHA-1' ? ['notp', 'totp.gen'] : ['cookie-signature', 'sign'];
   if (purpose === 'password-hashing' && hash) return ['password-hash', 'generate'];
   if (curve && name === 'ECDSA') return ['web-push', 'getVapidHeaders'];
-  if (curve && name === 'ECDH') return ['web-push', 'encrypt'];
+  if (curve && name === 'ECDH') return curve === 'P-256' ? ['web-push', 'encrypt'] : ['nostr-tools', 'nip04.encrypt'];
+  if (curve && name === 'Schnorr') return ['nostr-tools', purpose === 'verification' ? 'verifyEvent' : 'finalizeEvent'];
 }
 
 function componentCount(component) {
@@ -68,7 +69,7 @@ function componentCount(component) {
   if (n === 0) throw new Error('Empty component');
   const nativeDsa = props.has('dsa-modulus-length-bits') || props.has('dsa-divisor-length-bits');
   const nativeRsa = props.has('rsa-padding');
-  const curve = component.cryptoProperties?.algorithmProperties?.curve === 'secp256r1' ? 'P-256' : undefined;
+  const curve = ({ secp256r1: 'P-256', secp256k1: 'secp256k1' })[component.cryptoProperties?.algorithmProperties?.curve];
   const adapted = adaptedSource(component.name, props, curve);
   const operation = {
     file: 'redacted', confidence: 'static-call', algorithm: component.name,

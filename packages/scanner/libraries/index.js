@@ -1,13 +1,28 @@
 import { bcrypt } from './bcrypt.js';
 import { bcryptjs } from './bcryptjs.js';
 import { cookieSignature } from './cookie-signature.js';
+import { nostrTools } from './nostr-tools.js';
 import { notp } from './notp.js';
 import { passwordHash } from './password-hash.js';
 import { radius } from './radius.js';
 import { webPush } from './web-push.js';
 
-export const adapters = new Map([bcrypt, bcryptjs, cookieSignature, notp, passwordHash, radius, webPush]
+export const adapters = new Map([bcrypt, bcryptjs, cookieSignature, notp, passwordHash, radius, webPush, nostrTools]
   .map(adapter => [adapter.name, adapter]));
+
+// EN: What each specifier exposes; a subpath is a narrowed view of its package.
+// ES: Lo que expone cada especificador; una subruta es una vista reducida de su paquete.
+// PT: O que cada especificador expõe; um subcaminho é uma visão reduzida do pacote.
+export const entries = new Map();
+for (const adapter of adapters.values()) {
+  entries.set(adapter.name, { ...adapter, library: adapter.name, prefix: '' });
+  for (const [subpath, prefix] of Object.entries(adapter.subpaths ?? {})) {
+    const operations = Object.fromEntries(Object.entries(adapter.operations)
+      .filter(([name]) => prefix ? name.startsWith(prefix) : !name.includes('.'))
+      .map(([name, parts]) => [name.slice(prefix.length), parts]));
+    entries.set(adapter.name + '/' + subpath, { library: adapter.name, prefix, operations, auxiliaries: [] });
+  }
+}
 
 const exact = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/;
 
@@ -24,7 +39,8 @@ export function compareVersions(left, right) {
   return 0;
 }
 
-export function supportedVersion(name, version) {
-  return exactVersion(version) && adapters.get(name).ranges.some(([low, high]) =>
+export function supportedVersion(name, version, method) {
+  const adapter = adapters.get(name);
+  return exactVersion(version) && (adapter.methodRanges?.[method] ?? adapter.ranges).some(([low, high]) =>
     compareVersions(version, low) >= 0 && compareVersions(version, high) <= 0);
 }
