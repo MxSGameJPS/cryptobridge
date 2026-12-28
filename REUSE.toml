@@ -336,7 +336,6 @@ path = [
   "test/fuzz-boundaries.test.js",
   "test/adapter-consumers.test.js",
   "test/adapter-deadline.test.js",
-  "test/adapter-fixtures.js",
   "test/adapter-origin.test.js",
   "test/adapter-usage.test.js",
   "test/adapter-versions.test.js",
