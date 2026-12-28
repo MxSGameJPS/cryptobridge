@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27",
+  "publishedAt": "2026-12-28T00:21:31.565Z",
+  "sourceRevision": "5042441976ca8d95ef9eb414909812ed9f859069",
+  "sourceCI": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/52192310031",
+  "registryTags": {
+    "cryptobridge-research": {
+      "latest": "0.1.3",
+      "research-preview": "0.1.3"
+    },
+    "cryptobridge-runtime-research": {
+      "latest": "0.1.0",
+      "research-preview": "0.1.0"
+    }
+  },
+  "archives": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.3",
+      "sha256": "22697d7a435c6b2a07cd83e3ad435b1d62ab7affdd17e9d89b77c725291b9d13",
+      "sha512": "e7e61e829b742f914fade8c5470b0fde95e4c70b5e2d4fc449aee8611b1986c3831359a716c61b612b70f74aaebb432b1556d51218f62ba139d37ff3d6c2e17a",
+      "integrity": "sha512-5+Yegpt0L5FPrejFRwsP3pXkxwteLU/ESa7oYRsZhsODE1mnFsYbYStw90quu0MrFVbVEhj2K6E503/z1sLheg==",
+      "bytes": 279257,
+      "unpackedBytes": 1034495,
+      "files": 133,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "typescript": "5.8.3"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.3.tgz",
+      "authorizedArchiveMatched": true,
+      "installedFilesVerified": true
+    }
+  ],
+  "installation": {
+    "node": "24.18.0",
+    "npm": "11.17.0",
+    "platform": "win32",
+    "command": "npm install --ignore-scripts --no-audit --no-fund --save-exact cryptobridge-research"
+  },
+  "limitations": "Maintainer-side verification on one Windows host. Registry archive identity, tags and installed Toolkit files checked. No new distribution SBOM, Git tag, GitHub release, vulnerability assessment, independent audit or complete source matrix on the public archive."
+}
