@@ -4,6 +4,16 @@ import { joseFamily } from './jose-evidence.js';
 const otp = ['hotp.gen', 'hotp.verify', 'totp.gen', 'totp.verify'];
 const passwordHashes = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'MD5'];
 
+const nip59 = ['nip59.createSeal', 'nip59.createWrap', 'nip59.wrapEvent'];
+const shared = [...nip59, 'nip59.unwrapEvent'];
+const nostr = {
+  'signature Schnorr': ['finalizeEvent', 'finishEvent', 'signEvent', 'getSignature', ...nip59],
+  'verification Schnorr': ['verifyEvent', 'verifySignature', 'nip59.unwrapEvent'],
+  'key-agreement ECDH': ['nip04.encrypt', 'nip04.decrypt', 'nip44.getConversationKey', ...shared],
+  'key-derivation HKDF': ['nip44.getConversationKey', 'nip44.encrypt', 'nip44.decrypt', ...shared],
+  'mac HMAC': ['nip44.encrypt', 'nip44.decrypt', ...shared]
+};
+
 // EN: Closed list, so no other library gains claims.
 // ES: Lista cerrada: otras bibliotecas no ganan afirmaciones.
 // PT: Lista fechada: outras bibliotecas não ganham afirmações.
@@ -11,6 +21,12 @@ function adapterEvidence(library, method, purpose, name, hash, curve) {
   if (library === 'notp' && name === 'HMAC' && purpose === 'mac' && otp.includes(method) && hash === 'SHA-1' ||
       library === 'password-hash' && name === 'HMAC' && purpose === 'password-hashing' && method === 'generate' &&
       passwordHashes.includes(hash)) return { configuredHash: hash };
+  if (library === 'nostr-tools' && nostr[purpose + ' ' + name]?.includes(method)) {
+    if (name === 'ECDH') return curve === 'secp256k1' ? { curve } : undefined;
+    if (hash !== 'SHA-256') return;
+    if (name !== 'Schnorr') return { configuredHash: hash };
+    return curve === 'secp256k1' ? { curve, configuredHash: hash } : undefined;
+  }
   if (library !== 'web-push') return;
   if (method === 'getVapidHeaders' && purpose === 'signature' && name === 'ECDSA' && curve === 'P-256' &&
       hash === 'SHA-256') return { curve, configuredHash: hash };

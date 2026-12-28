@@ -31,18 +31,18 @@ async function nearestManifest(root, file) {
   }
 }
 
-function judgeVersions(name, versions) {
+function judgeVersions(name, versions, method) {
   if (!versions.length || !versions.every(exactVersion)) return unverified;
-  const inside = versions.filter(version => supportedVersion(name, version)).length;
+  const inside = versions.filter(version => supportedVersion(name, version, method)).length;
   if (!inside) return { status: 'unsupported' };
   if (inside !== versions.length) return unverified;
   return { status: 'verified', versions: [...new Set(versions)].sort(compareVersions) };
 }
 
-function judgeLockfile(lockfile, file, name) {
+function judgeLockfile(lockfile, file, name, method) {
   if (lockfile.kind === 'flat') {
     const found = lockfile.packages[name];
-    return !found || found.ambiguous ? unverified : judgeVersions(name, found.versions);
+    return !found || found.ambiguous ? unverified : judgeVersions(name, found.versions, method);
   }
   if (lockfile.kind !== 'npm') return unverified;
   // EN: The nearest installed copy decides; never climb past a link or an alias.
@@ -53,16 +53,18 @@ function judgeLockfile(lockfile, file, name) {
     if (!Object.hasOwn(lockfile.entries, key)) continue;
     const entry = lockfile.entries[key];
     if (entry.link || entry.foreign || entry.name !== null && entry.name !== name) return unverified;
-    return judgeVersions(name, [entry.version]);
+    return judgeVersions(name, [entry.version], method);
   }
   return unverified;
 }
 
-async function judge(root, evidence, file, name) {
+async function judge(root, evidence, file, name, method, manifests) {
   if (!evidence?.lockfiles.length) return unverified;
-  const manifest = await nearestManifest(root, file);
+  const dir = posix.dirname(file);
+  if (!manifests.has(dir)) manifests.set(dir, await nearestManifest(root, file));
+  const manifest = manifests.get(dir);
   if (manifest === undefined || manifest !== '' && !matchesWorkspace(manifest, evidence.workspaces)) return unverified;
-  const results = evidence.lockfiles.map(lockfile => judgeLockfile(lockfile, file, name));
+  const results = evidence.lockfiles.map(lockfile => judgeLockfile(lockfile, file, name, method));
   return results.every(result => JSON.stringify(result) === JSON.stringify(results[0])) ? results[0] : unverified;
 }
 
@@ -115,12 +117,13 @@ export async function verifyAdapterVersions({ scope, operations, reads = [], sem
   const evidence = await evidenceFor(scope, packages, { restricted, expired, deadline });
   for (const [path, digest, limit] of evidence?.digests ?? []) sources.set(path, { digest, limit });
   const decisions = new Map();
+  const manifests = new Map();
   const reasons = new Map();
   const kept = [];
-  async function decide(file, library) {
-    const key = library + '\0' + file;
+  async function decide(file, library, method) {
+    const key = library + '\0' + method + '\0' + file;
     if (decisions.has(key)) return decisions.get(key);
-    const decision = expired() ? unverified : await judge(scope.path, evidence, file, library);
+    const decision = expired() ? unverified : await judge(scope.path, evidence, file, library, method, manifests);
     decisions.set(key, decision);
     if (decision.status === 'verified') return decision;
     const reason = decision.status === 'unsupported' ? 'crypto-library-unsupported' : 'crypto-library-version-unverified';
@@ -135,7 +138,7 @@ export async function verifyAdapterVersions({ scope, operations, reads = [], sem
       kept.push(operation);
       continue;
     }
-    const decision = await decide(operation.file, operation.library);
+    const decision = await decide(operation.file, operation.library, adapterRecords.get(operation).interval);
     if (decision.status === 'verified') kept.push(confirmed(operation, decision.versions));
     else if (decision.status === 'unverified') kept.push(operation);
   }

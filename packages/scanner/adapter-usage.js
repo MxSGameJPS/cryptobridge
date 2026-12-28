@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { adapters } from './libraries/index.js';
+import { entries } from './libraries/index.js';
 import { memberAccess, unbound } from './module-binding.js';
 import { unchangedVar } from './var-binding.js';
 import { aliasNames, boundNames, written } from './adapter-writes.js';
@@ -9,15 +9,15 @@ const maxNodes = 100000;
 // EN: Bare words would match unrelated names.
 // ES: Las palabras sueltas coinciden con otros nombres.
 // PT: Palavras soltas casam com outros nomes.
-const mention = /['"`](?:bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push)['"`]/;
+const mention = /['"`](?:bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
 // EN: Unconfirmed parameters stay off the report.
 // ES: Parámetros sin confirmar no van al informe.
 // PT: Parâmetros não confirmados não vão ao relatório.
 export const adapterRecords = new WeakMap();
 
 const grouped = (library, group) =>
-  Object.keys(adapters.get(library).operations).some(name => name.startsWith(group + '.'));
-const isValue = (library, name) => Boolean(adapters.get(library).values?.includes(name));
+  Object.keys(entries.get(library).operations).some(name => name.startsWith(group + '.'));
+const isValue = (library, name) => Boolean(entries.get(library).values?.includes(name));
 
 function valueRead(use) {
   while (ts.isParenthesizedExpression(use.parent) || ts.isAsExpression(use.parent) ||
@@ -28,7 +28,7 @@ function valueRead(use) {
 }
 
 function adapterName(specifier) {
-  return specifier && ts.isStringLiteralLike(specifier) && adapters.has(specifier.text) ? specifier.text : undefined;
+  return specifier && ts.isStringLiteralLike(specifier) && entries.has(specifier.text) ? specifier.text : undefined;
 }
 
 function loadedName(checker, node) {
@@ -86,12 +86,12 @@ export function adapterUsage(context, file, source) {
   }
 
   let complete = !dynamic;
-  function record(library, method, call) {
-    const adapter = adapters.get(library);
+  function record(entry, method, call) {
+    const adapter = entries.get(entry);
     if (!Object.hasOwn(adapter.operations, method)) return adapter.auxiliaries.includes(method);
     const parts = adapter.operations[method];
     calls.set(call, parts.map((spec, index) => ({
-      ...spec, library, method,
+      ...spec, library: adapter.library, method: adapter.prefix + method, interval: adapter.interval + method,
       parameters: typeof spec.parameters === 'function' ? spec.parameters(call) : spec.parameters,
       ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
     })));
@@ -130,7 +130,7 @@ export function adapterUsage(context, file, source) {
   }
 
   function listed(library, method) {
-    const adapter = adapters.get(library);
+    const adapter = entries.get(library);
     return !method.includes('.') && (Object.hasOwn(adapter.operations, method) ||
       adapter.auxiliaries.includes(method) || grouped(library, method) || isValue(library, method));
   }
@@ -246,7 +246,8 @@ export function adapterUsage(context, file, source) {
   for (const node of loads) {
     const library = ts.isImportDeclaration(node) ? node.moduleSpecifier.text
       : ts.isImportEqualsDeclaration(node) ? node.moduleReference.expression.text : loadedName(checker, node);
-    if (changes(node)) changed.add(library);
+    const { library: name } = entries.get(library);
+    if (changes(node)) changed.add(name);
     complete = !dynamic;
     if (ts.isImportDeclaration(node)) importDeclaration(node);
     else if (ts.isImportEqualsDeclaration(node)) {
@@ -254,7 +255,7 @@ export function adapterUsage(context, file, source) {
       if (exported(node)) complete = false;
       if (!bound(node.moduleReference.expression.text, node.name, node, 'import')) complete = false;
     } else if (!loadExpression(library, node)) complete = false;
-    if (complete) loaded.set(node, library);
+    if (complete) loaded.set(node, name);
   }
   for (const [node, library] of loaded) {
     if (changed.has(library)) continue;
