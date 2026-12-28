@@ -143,3 +143,7 @@ The landing page and share image now identify Toolkit 0.1.2, while Runtime remai
 ## Custom domain migration — 2026-12-26
 
 The new official HTTPS origin is `https://cryptobridge.software`. The three authored landing editions, canonical documentation URLs, sharing metadata, sitemap and public hosting host condition use this exact origin. The former Vercel address is retained as a transition fallback; it and all other origins retain `X-Robots-Tag: noindex, nofollow` after deployment of the new configuration. DNS propagation and public HTTPS access must be verified before promotion. Preserve the reviewed static export deployment flow, private and official-review modes, existing CSP, error-page behavior and the previous deployment for rollback. Historical deployment evidence above is unchanged. Toolkit remains 0.1.2 and Runtime remains 0.1.0; no package republishing is implied.
+
+## Toolkit 0.1.3 portal candidate
+
+The landing page, documentation header and share image identify Toolkit 0.1.3; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The public archive matched the authorized archive byte for byte. The version digit in the 1200 × 630 PNG (24,649 bytes) was rebuilt from a numeral in the same artwork. No new distribution SBOM was prepared. No deploy is authorized by this change.
