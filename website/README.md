@@ -147,3 +147,7 @@ The new official HTTPS origin is `https://cryptobridge.software`. The three auth
 ## Toolkit 0.1.3 portal candidate
 
 The landing page, documentation header and share image identify Toolkit 0.1.3; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The public archive matched the authorized archive byte for byte. The version digit in the 1200 × 630 PNG (24,649 bytes) was rebuilt from a numeral in the same artwork. No new distribution SBOM was prepared. No deploy is authorized by this change.
+
+## Toolkit 0.1.4 portal candidate
+
+The landing page, documentation header and share image identify Toolkit 0.1.4; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The public archive matched the authorized archive byte for byte. The version digit in the 1200 × 630 PNG (24,621 bytes) was redrawn to match the weight and height of the existing numerals. No new distribution SBOM was prepared. No deploy is authorized by this change.

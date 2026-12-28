@@ -13,13 +13,13 @@ export const historicalRelease011 = Object.freeze({
   ]
 });
 export const release = Object.freeze({
-  version: '0.1.3',
-  date: '2026-12-27',
-  source: '5042441976ca8d95ef9eb414909812ed9f859069',
-  ci: repo + '/actions/runs/52192310031',
-  consumer: repo + '/blob/main/reviews/community-readiness/toolkit-0.1.3.distribution-evidence.json',
+  version: '0.1.4',
+  date: '2026-12-28',
+  source: 'd52d953a0690b54e74ccf12aa9a90861a9daedad',
+  ci: repo + '/actions/runs/52228495611',
+  consumer: repo + '/blob/main/reviews/community-readiness/toolkit-0.1.4.distribution-evidence.json',
   packages: [
-    { id: 'toolkit', name: 'cryptobridge-research', version: '0.1.3', compressed: '279.3 kB', unpacked: '1.0 MB', files: 133, dependencies: 1, sha256: '22697d7a435c6b2a07cd83e3ad435b1d62ab7affdd17e9d89b77c725291b9d13', integrity: 'sha512-5+Yegpt0L5FPrejFRwsP3pXkxwteLU/ESa7oYRsZhsODE1mnFsYbYStw90quu0MrFVbVEhj2K6E503/z1sLheg==' },
+    { id: 'toolkit', name: 'cryptobridge-research', version: '0.1.4', compressed: '282.4 kB', unpacked: '1.0 MB', files: 135, dependencies: 1, sha256: '9a7cc042d5dcb7b70ef7e3a3704e9a77c3fc36360d13792efa0ecad10acc48ee', integrity: 'sha512-wLFTEPTJLgyomxOasJOOe9MTqZeuvOxr/K2KLBGzMgnwXVcm3hA3kWLLmgFF81x/uNRdxtpHxK7taspD1HKhFQ==' },
     historicalRelease011.packages[1]
   ]
 });

@@ -71,7 +71,7 @@ test('documentation home agrees with package version, license and release status
   for (const [, version] of archives) assert.equal(version, manifest.version);
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
-  assert.match(home, /Toolkit 0\.1\.3 is published on npm; source manifests remain private/i);
+  assert.match(home, /Toolkit 0\.1\.4 is published on npm; source manifests remain private/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
 
@@ -1020,11 +1020,11 @@ test('Toolkit 0.1.2 distribution candidate binds verified archives and the obser
   assert.ok(sbom.metadata.properties.some(item => item.name === 'cryptobridge:status' && item.value === 'verified-candidate-not-adopted'));
 });
 
-test('Toolkit 0.1.3 distribution evidence matches the portal release identity', async () => {
-  const evidence = JSON.parse(await readFile(resolve(root, 'reviews/community-readiness/toolkit-0.1.3.distribution-evidence.json'), 'utf8'));
+test('Toolkit 0.1.4 distribution evidence matches the portal release identity', async () => {
+  const evidence = JSON.parse(await readFile(resolve(root, 'reviews/community-readiness/toolkit-0.1.4.distribution-evidence.json'), 'utf8'));
   const portal = await readFile(resolve(root, 'website/content/evidence.js'), 'utf8');
   const [toolkit] = evidence.archives;
-  assert.equal(toolkit.version, '0.1.3');
+  assert.equal(toolkit.version, '0.1.4');
   assert.equal('sha512-' + Buffer.from(toolkit.sha512, 'hex').toString('base64'), toolkit.integrity);
   for (const value of [evidence.sourceRevision, evidence.sourceCI.split('/').at(-1), toolkit.sha256, toolkit.integrity]) assert.ok(portal.includes(value));
   assert.match(evidence.limitations, /No new distribution SBOM/);
