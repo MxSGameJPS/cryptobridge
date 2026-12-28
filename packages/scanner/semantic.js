@@ -21,6 +21,7 @@ import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKey
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 import { unsupportedLibrary, boundedLibraries } from './library-coverage.js';
 import { adapterUsage, adapterOperation } from './adapter-usage.js';
+import { libraryGaps } from './library-gaps.js';
 
 function constVariable(declaration) {
   return ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
@@ -1593,6 +1594,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
       !element.initializer && !element.dotDotDotToken && ts.isIdentifier(element.name) &&
       ((element.propertyName ?? element.name).text === 'constants' ||
         safeReceiverReferences(context, checker.getSymbolAtLocation(element.name)))));
+  const gaps = libraryGaps(context, file, source, safeAlias, singleUseBuilder, libraries);
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {
@@ -1612,6 +1614,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
       const binding = callee(context, node.expression);
       const operation = binding && argumentsFor(context, binding, node.arguments);
       if (operation) {
+        gaps?.read(node, binding);
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
           if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
@@ -1667,12 +1670,14 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
         }
       }
     }
+    gaps?.observe(node);
     const children = [];
     const unreachable = literalUnreachableBranch(node);
     ts.forEachChild(node, child => { if (child !== unreachable) children.push(child); });
     pending.push(...children.reverse());
   }
   if (lookup?.expired?.()) return { operations, status: 'time-limit' };
+  gaps?.finish();
   if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
   return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
     ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}),
