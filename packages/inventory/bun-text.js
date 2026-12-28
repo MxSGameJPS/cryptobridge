@@ -89,7 +89,7 @@ export function readBunText(source, known) {
     if (!match || match[2].length > 100) continue;
     const [name, exact] = [match[1], match[2]];
     if (key !== name && !key.endsWith('/' + name)) continue;
-    records.set(key, { name, version: exact, info });
+    records.set(key, { name, version: exact, info, origin: registry.text });
     if (!known.has(name)) continue;
     packages.set(name + '@' + exact, { name, version: exact, file: 'bun.lock', status: 'review-usage' });
   }
@@ -100,7 +100,7 @@ export function readBunText(source, known) {
   });
   const config = field(root, 'configVersion');
   const configVersionLiteral = config && ts.isNumericLiteral(config) ? config.getText(parsed) : undefined;
-  return { root, records, packages: evidence, configVersionLiteral, versionLiteral };
+  return { root, parsed, records, packages: evidence, configVersionLiteral, versionLiteral };
 }
 
 export function bunTextPackages(source, known) {

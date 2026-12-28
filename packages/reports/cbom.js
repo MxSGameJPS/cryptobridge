@@ -14,11 +14,12 @@ const primitives = new Map([
   ['AES-ECB', 'block-cipher'], ['AES-CTR', 'block-cipher'], ['AES-CCM', 'ae'],
   ['AES-CFB', 'block-cipher'], ['AES-OFB', 'block-cipher'],
   ['DSA', 'signature'], ['DH', 'key-agree'], ['PBKDF2', 'kdf'], ['HKDF', 'kdf'], ['scrypt', 'kdf'],
-  ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash']
+  ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash'], ['bcrypt', 'kdf']
 ]);
 
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
   'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'password-hashing', 'password-verification', 'salt-generation',
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1'], ['secp256k1', 'secp256k1']]);
 
@@ -206,7 +207,7 @@ export function toCbom(report, options = {}) {
     if (configuredHash) properties.push({ name: 'cryptobridge:configured-hash', value: configuredHash });
     if (rsaScheme) properties.push({ name: 'cryptobridge:rsa-scheme', value: rsaScheme });
     if (role === 'allowlist') properties.push({ name: 'cryptobridge:allowlist-count', value: String(operations.length) });
-    let primitive = primitives.get(name);
+    let primitive = name === 'bcrypt' && purpose === 'salt-generation' ? undefined : primitives.get(name);
     if (name === 'RSA' || curves.has(name)) {
       if (['signature', 'verification'].includes(purpose)) primitive = 'signature';
       else if (curves.has(name) && purpose === 'key-agreement') primitive = 'key-agree';

@@ -41,6 +41,8 @@ export function staticParameterEvidence(operation) {
        operation.method === 'privateDecrypt' && purpose === 'decryption') &&
       ['RSA_PKCS1_PADDING', 'RSA_PKCS1_OAEP_PADDING', 'RSA_NO_PADDING'].includes(padding)) return { rsaPadding: padding };
   const configuredHash = operation.parameters?.configuredHash;
+  if (library === 'cookie-signature' && name === 'HMAC' && purpose === 'mac' && operation.algorithmRole !== 'allowlist' &&
+      ['sign', 'unsign'].includes(operation.method) && configuredHash === 'SHA-256') return { configuredHash };
   const keyHash = ['RSA', 'HMAC'].includes(name) &&
     (operation.method === 'generateKey' && purpose === 'key-generation' ||
       ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import');

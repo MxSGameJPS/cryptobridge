@@ -43,7 +43,7 @@ function calledSpecifier(checker, node) {
   if (node.arguments.length === 1 && unbound(checker, node.expression, ['require'])) return node.arguments[0];
 }
 
-function ambient(node, file) {
+export function ambient(node, file) {
   return fileRole(file) === 'declaration' || Boolean(ts.findAncestor(node, item =>
     ts.isModuleDeclaration(item) && item.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.DeclareKeyword)));
 }

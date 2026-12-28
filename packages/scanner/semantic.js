@@ -20,6 +20,7 @@ import { closedWebCryptoFlowBinding } from './webcrypto-flow.js';
 import { stringLiteralValue, property, plainOptions, erasedExpression, unwrapKeyExpression } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 import { unsupportedLibrary, boundedLibraries } from './library-coverage.js';
+import { adapterUsage, adapterOperation } from './adapter-usage.js';
 
 function constVariable(declaration) {
   return ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent) &&
@@ -1581,6 +1582,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   let escapedCryptoBinding = false;
   let unresolvedCryptoAcquisition = false;
   const libraries = new Set();
+  const adapters = adapterUsage(context, file, source);
   const safeAlias = declaration => (constVariable(declaration) ||
     cryptoBinding({ library: requireModule(checker, declaration.initializer) }) && unchangedVar(checker, declaration) ||
     ts.isIdentifier(declaration.name) && ts.isVariableDeclarationList(declaration.parent) &&
@@ -1600,8 +1602,13 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
     if (!unresolvedCryptoAcquisition && hasUnresolvedCryptoAcquisition(context, node)) unresolvedCryptoAcquisition = true;
     const library = unsupportedLibrary(checker, node, file);
-    if (library) libraries.add(library);
-    if (ts.isCallExpression(node)) {
+    if (library && !adapters.silent.has(node)) libraries.add(library);
+    const adapted = adapters.calls.get(node);
+    if (adapted) {
+      if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
+      operations.push(adapterOperation(sourcePosition(context, node), adapted));
+    }
+    if (!adapted && ts.isCallExpression(node)) {
       const binding = callee(context, node.expression);
       const operation = binding && argumentsFor(context, binding, node.arguments);
       if (operation) {
@@ -1670,5 +1677,6 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
     ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}),
     ...(unresolvedCryptoAcquisition ? { unresolvedCryptoAcquisition: true } : {}),
-    ...(libraries.size ? { unsupportedLibraries: boundedLibraries(libraries) } : {}) };
+    ...(libraries.size ? { unsupportedLibraries: boundedLibraries(libraries) } : {}),
+    ...(adapters.read.size ? { adapterLibraries: [...adapters.read] } : {}) };
 }

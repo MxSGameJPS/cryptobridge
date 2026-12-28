@@ -79,7 +79,7 @@ function wrapper(node) {
     ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node);
 }
 
-function writeTarget(node) {
+export function writeTarget(node) {
   let use = node;
   while (use.parent) {
     const parent = use.parent;

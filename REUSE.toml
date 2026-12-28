@@ -113,6 +113,7 @@ path = [
   "packages/inventory/bun-text.js",
   "packages/inventory/graph.d.ts",
   "packages/inventory/graph.js",
+  "packages/inventory/adapter-lockfiles.js",
   "packages/inventory/index.d.ts",
   "packages/inventory/index.js",
   "packages/inventory/pnpm-v9-graph.js",
@@ -152,6 +153,12 @@ path = [
   "packages/scanner/source-resolver.js",
   "packages/scanner/var-binding.js",
   "packages/scanner/library-coverage.js",
+  "packages/scanner/adapter-usage.js",
+  "packages/scanner/adapter-versions.js",
+  "packages/scanner/libraries/index.js",
+  "packages/scanner/libraries/bcrypt.js",
+  "packages/scanner/libraries/bcryptjs.js",
+  "packages/scanner/libraries/cookie-signature.js",
   "packages/scanner/webcrypto-flow.js",
   "packages/scanner/webcrypto-receiver.js"
 ]
