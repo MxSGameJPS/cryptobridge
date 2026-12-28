@@ -53,8 +53,8 @@ test('each literal runtime load form is reported', () => {
 
 test('subpaths count by package name, including unread subpaths of supported libraries', () => {
   for (const [specifier, name] of [
-    ['@noble/hashes/sha256', '@noble/hashes'], ['hash.js/lib/hash', 'hash.js'],
-    ['crypto-js/sha256', 'crypto-js'], ['jose/jwt/sign', 'jose'], ['node-forge/lib/x', 'node-forge'],
+    ['@noble/hashes/utils', '@noble/hashes'], ['argon2/lib', 'argon2'],
+    ['crypto-js/core', 'crypto-js'], ['jose/jwt/sign', 'jose'], ['node-forge/lib/x', 'node-forge'],
     ['jsonwebtoken/verify', 'jsonwebtoken'], ['jws/lib/sign-stream', 'jws']
   ]) assert.deepEqual(libraries(`require('${specifier}');`), [name], specifier);
 });
@@ -70,8 +70,8 @@ test('types, relative paths, similar names, text and unreachable or local loads 
     ['a.ts', "let a: import('bcryptjs').A;"],
     ['a.d.ts', "import { A } from 'bcryptjs';"],
     ['a.ts', "declare module 'x' { import { A } from 'bcryptjs'; }"],
-    ['a.js', "require('./bcrypt'); require('../md5'); require('/sha1');"],
-    ['a.js', "require('bcrypt-utils'); require('@noble/hashes-extra'); require('md5.js');"],
+    ['a.js', "require('./bcryptjs'); require('../argon2'); require('/web-push');"],
+    ['a.js', "require('bcrypt-utils'); require('@noble/hashes-extra'); require('web-push.js');"],
     ['a.js', "// require('bcryptjs')\nconst text = \"require('bcryptjs')\";"],
     ['a.js', "if (false) require('bcryptjs');"],
     ['a.js', "function f(require) { require('bcryptjs'); }"],
@@ -83,8 +83,8 @@ test('types, relative paths, similar names, text and unreachable or local loads 
 });
 
 test('libraries are unique, sorted and limited to sixteen', () => {
-  assert.deepEqual(libraries("require('sha1'); require('md5'); require('sha1/x'); import('argon2');"),
-    ['argon2', 'md5', 'sha1']);
+  assert.deepEqual(libraries("require('web-push'); require('bcryptjs'); require('web-push/x'); import('argon2');"),
+    ['argon2', 'bcryptjs', 'web-push']);
   const all = [...listed].reverse().map(name => `require('${name}');`).join('\n');
   assert.deepEqual(libraries(all), [...listed].sort().slice(0, 16));
 });

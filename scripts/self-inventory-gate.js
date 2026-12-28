@@ -8,24 +8,56 @@ import { coverageEvidence } from '../packages/core/coverage-evidence.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(root, 'packages/cli/index.js');
 
-export function escapeCoverage(report) {
+// EN: The repository is covered in two parts, project and review evidence, each within the finding limit.
+// ES: El repositorio se cubre en dos partes, proyecto y evidencia de revisión, cada una dentro del límite de hallazgos.
+// PT: O repositório é coberto em duas partes, projeto e evidências de revisão, cada uma dentro do limite de achados.
+const evidenceRoot = 'reviews';
+const projectReasons = ['crypto-binding-escape', 'crypto-acquisition-unresolved'];
+const evidenceReasons = [...projectReasons, 'crypto-library-unsupported'];
+
+function collections(report) {
   assert.equal(report.schemaVersion, '1.1');
   for (const field of ['operations', 'findings', 'skipped', 'semanticSkipped', 'lexicalSkipped', 'scopeExclusions', 'unsupportedFiles']) {
     assert.ok(Array.isArray(report[field]), field);
   }
-  assert.ok(report.operations.length > 0, 'Self-inventory must retain detected operations');
   assert.ok(Array.isArray(report.inventory?.warnings), 'Missing inventory warnings collection');
   assert.equal(report.coverage?.truncated, false);
-  assert.equal(coverageEvidence(report).analysisIncomplete, true);
-  assert.ok(report.semanticSkipped.every(item => ['crypto-binding-escape', 'crypto-acquisition-unresolved'].includes(item?.reason) &&
+}
+
+function semanticPaths(report, reasons) {
+  assert.ok(report.semanticSkipped.every(item => reasons.includes(item?.reason) &&
     typeof item.file === 'string' && item.file.length > 0), 'Unexpected semantic coverage reason');
   const paths = report.semanticSkipped.map(item => item.file).sort();
   assert.equal(new Set(paths).size, paths.length, 'Duplicate escape coverage records');
+  return paths;
+}
+
+export function escapeCoverage(report) {
+  collections(report);
+  assert.ok(report.operations.length > 0, 'Self-inventory must retain detected operations');
+  assert.deepEqual(report.scopeExclusions.filter(item => item.reason === 'explicit').map(item => item.path),
+    [evidenceRoot], 'Only the separately scanned evidence directory may be excluded');
+  assert.equal(coverageEvidence(report).analysisIncomplete, true);
+  const paths = semanticPaths(report, projectReasons);
+  assert.ok(report.semanticSkipped.every(item => item.libraries === undefined),
+    'The project must not load unanalyzed libraries');
   assert.ok(paths.includes('packages/bridge/webcrypto.js'), 'Missing known Web Crypto bridge escape');
   // EN: Remove only the known escape markers from a temporary validation projection, never from the report.
   // ES: Quitar solo los marcadores conocidos en una proyección temporal de validación, nunca del informe.
   // PT: Remover apenas os marcadores conhecidos em uma projeção temporária de validação, nunca do relatório.
   assert.equal(coverageEvidence({ ...report, semanticSkipped: [] }).analysisIncomplete, false,
+    'Additional incomplete-coverage causes are not permitted');
+  return paths;
+}
+
+export function evidenceCoverage(report) {
+  collections(report);
+  assert.deepEqual(report.scopeExclusions.filter(item => item.reason === 'explicit'), []);
+  const paths = semanticPaths(report, evidenceReasons);
+  // EN: The evidence directory has no root manifest by design; every other cause still fails.
+  // ES: El directorio de evidencias no tiene manifiesto raíz por diseño; cualquier otra causa falla.
+  // PT: O diretório de evidências não tem manifesto raiz por desenho; qualquer outra causa reprova.
+  assert.equal(coverageEvidence({ ...report, semanticSkipped: [] }, { ignoreMissingRootManifest: true }).analysisIncomplete, false,
     'Additional incomplete-coverage causes are not permitted');
   return paths;
 }
@@ -42,29 +74,33 @@ function invoke(args, output) {
   return result.stdout;
 }
 
-function validateReport(report) {
+function validateReport(report, validate = escapeCoverage) {
   console.log(JSON.stringify({ semanticSkipped: report.semanticSkipped, skipped: report.skipped,
     lexicalSkipped: report.lexicalSkipped, inventoryWarnings: report.inventory?.warnings,
     truncated: report.coverage?.truncated, findingCount: report.findings.length, operationCount: report.operations.length, resolver: report.coverage?.resolver }));
-  return escapeCoverage(report);
+  return validate(report);
 }
 
 function main(destination) {
   const reportPath = join(destination, 'cryptobridge-report.json');
-  const report = JSON.parse(invoke(['scan', '.'], reportPath));
+  const project = ['.', '--exclude', evidenceRoot];
+  const report = JSON.parse(invoke(['scan', ...project], reportPath));
   const paths = validateReport(report);
   const bom = JSON.parse(invoke(['cbom', reportPath], join(destination, 'cryptobridge-cbom.json')));
   assert.equal(bom.properties.find(item => item.name === 'cryptobridge:coverage')?.value, 'incomplete or unknown');
   const xml = invoke(['cbom', reportPath, '--xml'], join(destination, 'cryptobridge-cbom.xml'));
   assert.ok(xml.includes('<property name="cryptobridge:coverage">incomplete or unknown</property>'));
-  const plan = JSON.parse(invoke(['plan', '.'], join(destination, 'cryptobridge-plan.json')));
+  const plan = JSON.parse(invoke(['plan', ...project], join(destination, 'cryptobridge-plan.json')));
   assert.deepEqual(validateReport(plan), paths);
   assert.equal(plan.worklist.analysisIncomplete, true);
   assert.equal(plan.worklist.review.state, 'investigation-required');
   assert.ok(plan.worklist.review.reasons.includes('analysis-incomplete'));
   assert.equal(plan.worklist.review.executionAuthorized, false);
   assert.equal(plan.reviewSnapshot.executionAuthorized, false);
-  console.log(JSON.stringify({ escapeFiles: paths, cbomCoverage: 'incomplete or unknown',
+  const evidence = JSON.parse(invoke(['scan', evidenceRoot], join(destination, 'cryptobridge-reviews-report.json')));
+  const evidencePaths = validateReport(evidence, evidenceCoverage);
+  console.log(JSON.stringify({ escapeFiles: paths, evidenceFiles: evidencePaths.map(path => evidenceRoot + '/' + path),
+    findings: { project: report.findings.length, evidence: evidence.findings.length }, cbomCoverage: 'incomplete or unknown',
     migrationReview: plan.worklist.review.state, executionAuthorized: false }));
 }
 
