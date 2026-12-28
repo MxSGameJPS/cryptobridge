@@ -9,7 +9,7 @@ const maxNodes = 100000;
 // EN: Bare words would match unrelated names.
 // ES: Las palabras sueltas coinciden con otros nombres.
 // PT: Palavras soltas casam com outros nomes.
-const mention = new RegExp('[\'"`](?:' + [...adapters.keys()].join('|') + ')[\'"`]');
+const mention = /['"`](?:bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push)['"`]/;
 // EN: Unconfirmed parameters stay off the report.
 // ES: Parámetros sin confirmar no van al informe.
 // PT: Parâmetros não confirmados não vão ao relatório.
@@ -209,9 +209,8 @@ export function adapterUsage(context, file, source) {
   // EN: Every binding of a library shares one object, so one write invalidates all of them in the file.
   // ES: Todos los enlaces de una biblioteca comparten un objeto, así que una escritura invalida todos en el archivo.
   // PT: Todas as ligações de uma biblioteca compartilham um objeto, então uma escrita invalida todas no arquivo.
-  function changes(node, library) {
+  function changes(node) {
     let names = [];
-    let target;
     if (ts.isImportDeclaration(node)) {
       const clause = node.importClause;
       const named = clause?.namedBindings;
@@ -222,15 +221,7 @@ export function adapterUsage(context, file, source) {
       let use = node;
       while (ts.isParenthesizedExpression(use.parent) || ts.isAwaitExpression(use.parent)) use = use.parent;
       if (written(checker, use)) return true;
-      const member = memberAccess(use.parent);
-      if (member?.receiver === use && (grouped(library, member.name) || isValue(library, member.name))) use = use.parent;
-      const parent = use.parent;
-      if (ts.isVariableDeclaration(parent) && parent.initializer === use) names = boundNames(parent.name);
-      else if (ts.isBinaryExpression(parent) && parent.right === use &&
-        parent.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(parent.left)) {
-        names = [parent.left];
-        target = parent.left;
-      }
+      names = aliasNames(use);
     }
     // EN: A second variable reaches the same object, so its writes count too.
     // ES: Una segunda variable alcanza el mismo objeto; sus escrituras también cuentan.
@@ -242,7 +233,7 @@ export function adapterUsage(context, file, source) {
       if (seen.has(symbol)) continue;
       seen.add(symbol);
       for (const ref of references.get(symbol) ?? []) {
-        if (ref === name || ref === target) continue;
+        if (ref === name) continue;
         if (written(checker, ref)) return true;
         names.push(...aliasNames(ref));
       }
@@ -255,7 +246,7 @@ export function adapterUsage(context, file, source) {
   for (const node of loads) {
     const library = ts.isImportDeclaration(node) ? node.moduleSpecifier.text
       : ts.isImportEqualsDeclaration(node) ? node.moduleReference.expression.text : loadedName(checker, node);
-    if (changes(node, library)) changed.add(library);
+    if (changes(node)) changed.add(library);
     complete = !dynamic;
     if (ts.isImportDeclaration(node)) importDeclaration(node);
     else if (ts.isImportEqualsDeclaration(node)) {
