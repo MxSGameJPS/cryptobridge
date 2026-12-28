@@ -10,7 +10,7 @@
 ![MCP](https://img.shields.io/badge/MCP-local-555555)
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
-![Published Toolkit](https://img.shields.io/badge/Toolkit-0.1.2%20Research%20Preview-9A5800)
+![Toolkit](https://img.shields.io/badge/Toolkit-0.1.3%20Research%20Preview-9A5800)
 ![Published Runtime](https://img.shields.io/badge/Runtime-0.1.0%20Research%20Preview-555555)
 
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/en/projects/18199/baseline-3)
@@ -23,7 +23,7 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14. The corrective `cryptobridge-research@0.1.1` was published on 2026-12-17 and passed a [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011). Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-Toolkit 0.1.2 was published on 2026-12-22 under `research-preview`, with JWT/JWS discovery, CBOM coverage and UTF-8 BOM input fixes, explicit Guardian policy diagnostics and CLI help/version flags. Runtime remains at 0.1.0. [Changelog and publication evidence](doc/contributing.html#toolkit-012-release). Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
+This README ships with Toolkit 0.1.3, which adds [UTF-8 BOM and UTF-16 input support and clearer policy errors](doc/contributing.html#toolkit-013-changes); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Toolkit 0.1.2 was published on 2026-12-22 under `research-preview`. Runtime remains at 0.1.0. [Changelog and publication evidence](doc/contributing.html#toolkit-012-release). Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
 
 See the [SBOMs (including 0.1.2 candidate) and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
@@ -38,12 +38,12 @@ See the [SBOMs (including 0.1.2 candidate) and supply chain policy](doc/openssf-
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
 
 ```bash
-npm install --save-exact --ignore-scripts cryptobridge-research@0.1.2
+npm install --save-exact --ignore-scripts cryptobridge-research@0.1.3
 # Or, for native signature and KEM operations only:
 npm install --save-exact --ignore-scripts cryptobridge-runtime-research@0.1.0
 ```
 
-Verify with `npx --no-install cryptobridge --version` and `--help`. Pin exact versions; `research-preview` publication is recorded, but no current `latest` tag is asserted. [Release evidence](doc/contributing.html#toolkit-012-release) distinguishes registry observations from source CI. Installation is not production assurance.
+Verify with `npx --no-install cryptobridge --version` and `--help`. Pin exact versions. [Release evidence](doc/contributing.html#toolkit-012-release) distinguishes registry observations from source CI. Installation is not production assurance.
 
 ## Quick start from source
 
