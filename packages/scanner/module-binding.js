@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { unchangedVar } from './var-binding.js';
 
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
 function moduleName(node) {
@@ -19,7 +20,8 @@ export function requireModule(checker, expression) {
 function commonBinding(checker, declaration) {
   if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)) {
     const library = requireModule(checker, declaration.initializer);
-    if (library && (library === 'jws' || declaration.parent.flags & ts.NodeFlags.Const)) return { library };
+    if (library && (library === 'jws' || declaration.parent.flags & ts.NodeFlags.Const ||
+        cryptoBinding({ library }) && unchangedVar(checker, declaration))) return { library };
   }
   if (ts.isBindingElement(declaration) && !declaration.initializer && !declaration.dotDotDotToken &&
       ts.isObjectBindingPattern(declaration.parent)) {

@@ -243,3 +243,99 @@ test('pilot KeyObject type checks do not mark safe CommonJS destructuring as esc
   assert.equal(analyzeSource('fixture.js', source + ' consume(KeyObject);').escapedCryptoBinding, true);
   assert.equal(analyzeSource('fixture.js', source + ' consume(createPrivateKey);').escapedCryptoBinding, true);
 });
+
+test('CommonJS var crypto bindings resolve like const when provably unchanged', () => {
+  const recovered = [
+    ["var crypto = require('crypto');\ncrypto.createHash('md5');", ['MD5'], 2],
+    ["var crypto = require('node:crypto');\nexports.f = function (v) { return crypto\n  .createHash('sha256').update(v).digest('hex'); };", ['SHA-256'], 2],
+    ["var fs = require('fs'), crypto = require('crypto');\ncrypto.createHash('md5');", ['MD5'], 2],
+    ["function f() {\nvar crypto = require('crypto'); return crypto.createHash('md5'); }", ['MD5'], 2],
+    ["var crypto = require('crypto');\nif (typeof x === 'string') crypto['createHash']('md5'); crypto.timingSafeEqual(a, b);", ['MD5'], 2],
+    ["var crypto = require('crypto');\nfunction local(crypto) { crypto = fake; return wrap(crypto); } crypto.createHash('md5');", ['MD5'], 2],
+    ["var crypto = require('crypto');\nvar other = { crypto: 1 }; other.crypto = 2; crypto.createHash('md5');", ['MD5'], 2]
+  ];
+  for (const file of ['fixture.js', 'fixture.cjs', 'fixture.ts']) for (const [source, algorithms, line] of recovered) {
+    const report = analyzeSource(file, source);
+    assert.equal(report.status, 'parsed', source);
+    assert.deepEqual(report.operations.map(item => item.algorithm), algorithms, file + ': ' + source);
+    assert.equal(report.operations[0].line, line, source);
+    assert.equal(report.escapedCryptoBinding, undefined, file + ': ' + source);
+    const constant = analyzeSource(file, source.replace(/var (?=crypto|fs)/, 'const '));
+    assert.deepEqual(report.operations.map(item => [item.method, item.algorithm, item.line]),
+      constant.operations.map(item => [item.method, item.algorithm, item.line]), source);
+  }
+});
+
+test('CommonJS var crypto bindings that may change stay unresolved and incomplete', () => {
+  const use = " crypto.createHash('md5');";
+  const base = "var crypto = require('crypto');";
+  const refused = {
+    reassignment: [
+      base + ' crypto = fake;' + use, base + use + ' crypto = fake;', base + ' function set() { crypto = fake; }' + use,
+      base + ' crypto ||= fake;' + use, base + ' crypto++;' + use, base + ' ({ crypto } = fake);' + use,
+      base + ' [crypto] = fake;' + use, base + ' ({ a: crypto = 1 } = fake);' + use,
+      base + ' for (crypto of fakes) {}' + use, base + ' for (crypto in fakes) {}' + use
+    ],
+    redeclaration: [
+      base + ' var crypto = fake;' + use, base + " var crypto = require('./fake');" + use, base + ' var crypto;' + use,
+      'var crypto;' + base + use, base + ' if (x) { var crypto = fake; }' + use, base + ' for (var crypto of fakes) {}' + use,
+      base + ' var { crypto } = fake;' + use, 'function crypto() {}' + base + use, base + use + ' function crypto() {}',
+      base + ' { function crypto() {} }' + use, 'function f(crypto) { ' + base + use + ' }',
+      'function f({ crypto }) { ' + base + use + ' }'
+    ],
+    beforeAssignment: [
+      use + base, 'function f() {' + use + ' } ' + base, "var x = crypto.createHash('md5'), crypto = require('crypto');"
+    ],
+    exposure: [
+      base + ' consume(crypto);' + use, base + ' module.exports = crypto;' + use, base + ' module.exports = { crypto };' + use,
+      base + ' const alias = crypto;' + use, base + ' crypto.createHash = fake;' + use, base + ' delete crypto.createHash;' + use,
+      base + ' [crypto.createHash] = fakes;' + use, base + ' ({ a: crypto.createHash } = fake);' + use,
+      base + ' eval(code);' + use
+    ],
+    placement: [
+      'if (x) { ' + base + ' }' + use, 'try { ' + base + ' } catch (e) {}' + use,
+      'try {} catch (crypto) { ' + base + use + ' }', "var crypto = x || require('crypto');" + use, "let crypto = require('crypto');" + use
+    ]
+  };
+  for (const [reason, sources] of Object.entries(refused)) for (const source of sources) {
+    for (const file of ['fixture.js', 'fixture.cjs', 'fixture.ts']) {
+      const report = analyzeSource(file, source);
+      assert.equal(report.status, 'parsed', source);
+      assert.deepEqual(report.operations, [], reason + ' ' + file + ': ' + source);
+      assert.equal(report.escapedCryptoBinding, true, reason + ' ' + file + ': ' + source);
+    }
+  }
+  const sloppy = analyzeSource('fixture.cjs', base + ' with (fake) {' + use + ' }');
+  assert.deepEqual(sloppy.operations, []);
+  assert.equal(sloppy.escapedCryptoBinding, true);
+  const page = analyzeSource('page.html', base + use);
+  assert.deepEqual(page.operations, []);
+  assert.equal(page.escapedCryptoBinding, true);
+});
+
+test('CommonJS var crypto keeps member escapes incomplete without dropping proven calls', () => {
+  const source = "var crypto = require('crypto'); consume(crypto.createHash); crypto.createHash('md5');";
+  const report = analyzeSource('fixture.js', source);
+  assert.deepEqual(report.operations.map(item => item.algorithm), ['MD5']);
+  assert.equal(report.escapedCryptoBinding, true);
+});
+
+test('CommonJS var crypto scan reports the operation and strict checks can block it', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-var-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{"name":"var-fixture","version":"1.0.0","private":true}');
+    for (const [tail, status, outcome] of [["", 1, 'blocked'], [' crypto = fake;', 2, 'inconclusive']]) {
+      await writeFile(join(root, 'index.js'), "var crypto = require('crypto');\nexports.f = v => crypto.createHash('md5');" + tail);
+      const run = spawnSync(process.execPath, [cli, 'check', root, '--policy', policyPath, '--strict'], {
+        encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024
+      });
+      assert.ifError(run.error);
+      assert.equal(run.status, status, run.stderr || run.stdout);
+      const report = JSON.parse(run.stdout);
+      assert.equal(report.check.outcome, outcome);
+      assert.deepEqual(report.semanticSkipped, tail ? [{ file: 'index.js', reason: 'crypto-binding-escape' }] : []);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
