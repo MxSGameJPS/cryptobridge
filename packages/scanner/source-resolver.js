@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { publicSpkiType } from './public-key-metadata.js';
 import { commonjsTarget } from './commonjs-literal.js';
 import { memberAccess } from './module-binding.js';
+import { markSharedScript } from './var-binding.js';
 import { stringLiteralValue, unwrapKeyExpression } from './ast-values.js';
 
 function exportedConstant(context, name) {
@@ -99,6 +100,7 @@ export function createContext(file, source, lookup) {
   const filename = 'input.' + (['vue', 'svelte', 'astro', 'html', 'htm'].includes(extension) ? 'ts' : extension);
   const parsed = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   if (parsed.parseDiagnostics.length) return null;
+  if (['html', 'htm'].includes(extension)) markSharedScript(parsed);
 
   const options = { allowJs: true, noLib: true, noResolve: true, types: [], target: ts.ScriptTarget.Latest };
   const host = {

@@ -12,6 +12,7 @@ export { createSourceResolver };
 import { nativeRsaPadding, nativeDsaParameters } from './native-key-parameters.js';
 import { requireModule, importBinding, memberAccess, unbound, cryptoBinding, dynamicModule, memberBinding, normalizeBinding } from './module-binding.js';
 import { algorithmEvidence } from './algorithm-evidence.js';
+import { unchangedVar } from './var-binding.js';
 import { hasEscapedCryptoBinding } from './crypto-binding-escape.js';
 import { hasUnresolvedCryptoAcquisition } from './crypto-acquisition.js';
 import { closedWebCryptoParameterBinding } from './webcrypto-receiver.js';
@@ -1579,6 +1580,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   let escapedCryptoBinding = false;
   let unresolvedCryptoAcquisition = false;
   const safeAlias = declaration => (constVariable(declaration) ||
+    cryptoBinding({ library: requireModule(checker, declaration.initializer) }) && unchangedVar(checker, declaration) ||
     ts.isIdentifier(declaration.name) && ts.isVariableDeclarationList(declaration.parent) &&
     ts.isVariableStatement(declaration.parent.parent) && !declaration.parent.parent.modifiers?.length &&
     requireModule(checker, declaration.initializer) === 'jws') && (ts.isIdentifier(declaration.name)

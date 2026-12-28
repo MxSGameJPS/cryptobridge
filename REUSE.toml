@@ -150,6 +150,7 @@ path = [
   "packages/scanner/semantic.js",
   "packages/scanner/source-integrity.js",
   "packages/scanner/source-resolver.js",
+  "packages/scanner/var-binding.js",
   "packages/scanner/webcrypto-flow.js",
   "packages/scanner/webcrypto-receiver.js"
 ]
