@@ -1,5 +1,6 @@
 import ts from 'typescript';
-import { cryptoBinding, dynamicModule, importBinding, normalizeBinding, requireModule, unbound } from './module-binding.js';
+import { cryptoBinding, dynamicModule, importBinding, normalizeBinding, requireModule, unbound, varLibraries } from './module-binding.js';
+import { unchangedVar } from './var-binding.js';
 
 function member(node) {
   if (ts.isPropertyAccessExpression(node)) return { receiver: node.expression, name: node.name.text };
@@ -61,9 +62,49 @@ function trackedBinding(context, node) {
   if (['crypto', 'node:crypto', 'jws'].includes(library)) return { library };
 }
 
+function resolvedDeclaration(checker, declaration) {
+  if (!ts.isVariableDeclarationList(declaration.parent)) return false;
+  const constant = Boolean(declaration.parent.flags & ts.NodeFlags.Const);
+  if (ts.isIdentifier(declaration.name)) return constant || unchangedVar(checker, declaration);
+  return constant && ts.isObjectBindingPattern(declaration.name) && declaration.name.elements.every(element => {
+    const name = element.propertyName ?? element.name;
+    return !element.initializer && !element.dotDotDotToken && ts.isIdentifier(element.name) &&
+      (ts.isIdentifier(name) || ts.isStringLiteral(name));
+  });
+}
+
+// EN: A used require of these libraries in a form that is not read is coverage uncertainty.
+// ES: Un require usado de estas bibliotecas en una forma no leída implica incertidumbre de cobertura.
+// PT: Um require usado dessas bibliotecas numa forma não lida indica incerteza de cobertura.
+function unresolvedLibraryRequire(context, node, safeAlias) {
+  if (!ts.isCallExpression(node) || !varLibraries.has(requireModule(context.checker, node))) return false;
+  let use = node;
+  let last;
+  for (let depth = 0; use.parent; depth++) {
+    const access = member(use.parent);
+    if (access?.receiver === use) {
+      if (access.name === undefined || use.parent.questionDotToken) return true;
+      last = access.name;
+    } else if (!(ts.isParenthesizedExpression(use.parent) && use.parent.expression === use)) break;
+    if (depth >= 8) return true;
+    use = use.parent;
+  }
+  const parent = use.parent;
+  if (ts.isExpressionStatement(parent) || ts.isTypeOfExpression(parent) || ts.isBinaryExpression(parent) &&
+      parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword && parent.right === use) return false;
+  if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === use) {
+    return Boolean(parent.questionDotToken || !last || ['bind', 'call', 'apply'].includes(last));
+  }
+  if (ts.isVariableDeclaration(parent) && parent.initializer === use) {
+    return use === node ? !resolvedDeclaration(context.checker, parent) : !safeAlias(parent);
+  }
+  return true;
+}
+
 export function hasEscapedCryptoBinding(context, node, safeAlias) {
   const binding = trackedBinding(context, node);
-  if (!binding || binding.method === 'constants') return false;
+  if (!binding) return unresolvedLibraryRequire(context, node, safeAlias);
+  if (binding.method === 'constants') return false;
   for (let parent = node.parent; parent && !ts.isStatement(parent); parent = parent.parent) {
     if (ts.isTypeNode(parent)) return false;
   }
