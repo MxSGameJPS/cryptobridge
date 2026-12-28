@@ -58,9 +58,11 @@ function judgeLockfile(lockfile, file, name, method) {
   return unverified;
 }
 
-async function judge(root, evidence, file, name, method) {
+async function judge(root, evidence, file, name, method, manifests) {
   if (!evidence?.lockfiles.length) return unverified;
-  const manifest = await nearestManifest(root, file);
+  const dir = posix.dirname(file);
+  if (!manifests.has(dir)) manifests.set(dir, await nearestManifest(root, file));
+  const manifest = manifests.get(dir);
   if (manifest === undefined || manifest !== '' && !matchesWorkspace(manifest, evidence.workspaces)) return unverified;
   const results = evidence.lockfiles.map(lockfile => judgeLockfile(lockfile, file, name, method));
   return results.every(result => JSON.stringify(result) === JSON.stringify(results[0])) ? results[0] : unverified;
@@ -115,12 +117,13 @@ export async function verifyAdapterVersions({ scope, operations, reads = [], sem
   const evidence = await evidenceFor(scope, packages, { restricted, expired, deadline });
   for (const [path, digest, limit] of evidence?.digests ?? []) sources.set(path, { digest, limit });
   const decisions = new Map();
+  const manifests = new Map();
   const reasons = new Map();
   const kept = [];
   async function decide(file, library, method) {
     const key = library + '\0' + method + '\0' + file;
     if (decisions.has(key)) return decisions.get(key);
-    const decision = expired() ? unverified : await judge(scope.path, evidence, file, library, method);
+    const decision = expired() ? unverified : await judge(scope.path, evidence, file, library, method, manifests);
     decisions.set(key, decision);
     if (decision.status === 'verified') return decision;
     const reason = decision.status === 'unsupported' ? 'crypto-library-unsupported' : 'crypto-library-version-unverified';
