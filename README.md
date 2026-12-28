@@ -23,7 +23,7 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14. The corrective `cryptobridge-research@0.1.1` was published on 2026-12-17 and passed a [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011). Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-This README ships with Toolkit 0.1.4, which [reads unchanged CommonJS `var` bindings and reports unanalyzed cryptographic libraries (`scan` exits with 2)](doc/contributing.html#toolkit-014-changes); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Toolkit 0.1.3 was [published on 2026-12-27](doc/contributing.html#toolkit-013-changes). Runtime remains at 0.1.0. Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
+This README ships with Toolkit 0.1.4, which [reads unchanged CommonJS `var` bindings and reports unanalyzed cryptographic libraries (`scan` exits with 2)](doc/contributing.html#toolkit-014-changes); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Toolkit 0.1.4 was published on 2026-12-28. Runtime remains at 0.1.0. Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
 
 See the [SBOMs (including 0.1.2 candidate) and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
@@ -115,7 +115,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit e o Runtime 0.1.0 estão publicados no NPM. Novo domínio: [cryptobridge.software](https://cryptobridge.software/). Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit 0.1.4 e o Runtime 0.1.0 estão publicados no NPM. Novo domínio: [cryptobridge.software](https://cryptobridge.software/). Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 
