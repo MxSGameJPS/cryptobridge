@@ -13,6 +13,7 @@ import { pnpmV9Packages } from './pnpm-v9.js';
 
 const exact = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const unquoted = value => value.trim().replace(/^(['"])(.*)\1$/, '$2');
+const bare = line => line.trim().replace(/^['"]/, '');
 const withoutPeers = value => unquoted(value).replace(/\(.*$/, '');
 
 // EN: Only a registry tarball of the same name and version proves what the version number stands for.
@@ -46,7 +47,6 @@ function npmEvidence(source, packages) {
 // ES: Un registro descartado o con alias del mismo nombre hace poco fiables las versiones listadas.
 // PT: Um registro descartado ou com alias do mesmo nome torna as versões listadas pouco confiáveis.
 function yarnAmbiguous(source, name, entries) {
-  const plain = new RegExp('^' + name + '@(?:npm:)?[0-9v.*^~<>=|x +\\-]+$');
   let records = 0;
   let own = false;
   let version;
@@ -61,7 +61,7 @@ function yarnAmbiguous(source, name, entries) {
     const descriptors = line.replace(/:\s*$/, '').replace(/["']/g, '').split(',').map(item => item.trim())
       .filter(item => item.startsWith(name + '@'));
     if (!descriptors.length) continue;
-    if (!descriptors.every(item => plain.test(item))) return true;
+    if (!descriptors.every(item => /^(?:npm:)?[0-9v.*^~<>=|x +\-]+$/.test(item.slice(name.length + 1)))) return true;
     records++;
     own = true;
   }
@@ -83,12 +83,10 @@ function registryResolution(value, name, version) {
 // PT: Um override que só restringe o intervalo mantém o pacote; protocolo ou caminho troca o que é instalado.
 function replaced(line, name) {
   const [, key, value] = /^  (.+?):\s+(.*)$/.exec(line) ?? [];
-  return Boolean(key) && new RegExp('(?:^|>)' + name + '(?:@.*)?$').test(unquoted(key)) && /[:\/]/.test(value);
+  return Boolean(key) && `>${unquoted(key)}@`.includes(`>${name}@`) && /[:\/]/.test(value);
 }
 
 function pnpmAmbiguous(source, name) {
-  const key = new RegExp('^  [\'"]?' + name + '@');
-  const reference = new RegExp('^( {4,})[\'"]?' + name + '[\'"]?:(.*)$');
   let block = '';
   let depth = 0;
   let section = '';
@@ -98,7 +96,8 @@ function pnpmAmbiguous(source, name) {
     const indent = line.length - line.trimStart().length;
     if (!indent) section = line.split(':')[0];
     if (indent <= 2) version = undefined;
-    if (section === 'patchedDependencies' && new RegExp('^  [\'"]?' + name + '(?:@|[\'"]?:)').test(line)) return true;
+    if (section === 'patchedDependencies' && indent === 2 && bare(line).startsWith(name) &&
+      /^(?:@|['"]?:)/.test(bare(line).slice(name.length))) return true;
     if (section === 'overrides' && replaced(line, name)) return true;
     const resolution = version && /^    resolution:(.*)$/.exec(line);
     if (resolution && !registryResolution(resolution[1], name, version)) return true;
@@ -110,23 +109,23 @@ function pnpmAmbiguous(source, name) {
     }
     depth = 0;
     if (indent <= 4) block = line.trim();
-    if (key.test(line)) {
+    if (indent === 2 && bare(line).startsWith(name + '@')) {
       const record = unquoted(line.trim().replace(/:(?:\s+\{\})?$/, '')).slice(name.length + 1);
       if (patched(record) || !exact.test(withoutPeers(record))) return true;
       if (section === 'packages') version = record;
       continue;
     }
-    const match = reference.exec(line);
-    if (!match || /peerDependencies|transitivePeerDependencies/.test(block)) continue;
-    if (!match[2].trim()) depth = match[1].length;
-    else if (patched(unquoted(match[2])) || !exact.test(withoutPeers(match[2]))) return true;
+    const match = /^( {4,})['"]?([^\s'":]+)['"]?:(.*)$/.exec(line);
+    if (match?.[2] !== name || /peerDependencies|transitivePeerDependencies/.test(block)) continue;
+    if (!match[3].trim()) depth = match[1].length;
+    else if (patched(unquoted(match[3])) || !exact.test(withoutPeers(match[3]))) return true;
   }
   return false;
 }
 
 function bunAmbiguous({ records, root, parsed }, name) {
   const patches = root.properties.find(item => item.name.text === 'patchedDependencies')?.initializer;
-  if (patches && new RegExp('"' + name + '[@"]').test(patches.getText(parsed))) return true;
+  if (patches && [`"${name}@`, `"${name}"`].some(item => patches.getText(parsed).includes(item))) return true;
   for (const [key, record] of records) {
     const parts = key.split('/');
     const last = parts.at(-2)?.startsWith('@') ? parts.slice(-2).join('/') : parts.at(-1);
