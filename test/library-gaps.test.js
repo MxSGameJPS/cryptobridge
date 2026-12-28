@@ -94,6 +94,49 @@ test('non-cryptographic auxiliaries and values do not add a library warning', ()
   assert.equal(read(load('jws', 'use(lib.ALGORITHMS)')).escapedCryptoBinding, true);
 });
 
+test('destructured auxiliaries use selected member paths without hiding unread bindings', () => {
+  const safe = [
+    ['crypto-js', 'const {CBC}=lib.mode; const o={mode:CBC}'],
+    ['crypto-js', 'const {Hex}=lib.enc; lib.SHA256(m).toString(Hex)', 1],
+    ['crypto-js', 'const {Hex}=lib.enc; const e=Hex; f(e)'],
+    ['crypto-js', 'const {enc}=lib; const {Hex}=enc; f(Hex)'],
+    ['crypto-js', 'const {["Hex"]:format}=lib.enc; f(format)'],
+    ['crypto-js', 'const {enc:{Hex}}=lib; f(Hex)'],
+    ['jsonwebtoken', 'const {decode,TokenExpiredError}=lib; f(decode,TokenExpiredError)'],
+    ['jws', 'const {ALGORITHMS,decode}=lib; f(ALGORITHMS,decode)'],
+    ['jose', 'const {encode}=lib.base64url; f(encode)'],
+    ['jose', 'const {JWTExpired}=lib.errors; f(JWTExpired)'],
+    ['node-forge', 'const {util:{createBuffer}}=lib; f(createBuffer)'],
+    ['node-forge', 'const {oids}=lib.pki; f(oids)'],
+    ['node-forge', 'const {pki}=lib; pki.rsa.generateKeyPair(2048)', 1]
+  ];
+  const unread = [
+    ['crypto-js', 'const {encrypt}=lib.AES'],
+    ['crypto-js', 'const {AES}=lib; f(AES)'],
+    ['crypto-js', 'const {[x]:a}=lib.mode'],
+    ['crypto-js', 'const {...r}=lib.mode'],
+    ['crypto-js', 'const {Hex, [x]:a}=lib.enc; f(Hex)'],
+    ['crypto-js', 'const {enc:{Hex},AES}=lib; f(Hex,AES)'],
+    ['crypto-js', 'const {SHA256,enc:{Hex}}=lib; SHA256(m); f(Hex)'],
+    ['jsonwebtoken', 'const {[x]:a}=lib'],
+    ['jws', 'const {...r}=lib'],
+    ['jose', 'const {[x]:a}=lib.errors'],
+    ['jose', 'const {...r}=lib.errors'],
+    ['node-forge', 'const {[x]:a}=lib.util'],
+    ['node-forge', 'const {...r}=lib.pki.oids']
+  ];
+  for (const [library, body, count = 0] of safe) {
+    const result = read(load(library, body));
+    assert.equal(result.unsupportedLibraries, undefined, body);
+    assert.equal(result.operations.length, count, body);
+  }
+  for (const [library, body] of unread) {
+    const result = read(load(library, body));
+    assert.deepEqual(result.unsupportedLibraries, [library], body);
+    assert.deepEqual(result.operations, [], body);
+  }
+});
+
 test('every currently read library operation retains its attribution without a new warning', () => {
   const groups = [
     ['jsonwebtoken', 'sign(p,k); lib.verify(t,k,{algorithms:["RS256"]})', ['sign', 'verify'], ['HMAC', 'RSA']],

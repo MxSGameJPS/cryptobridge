@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { dynamicModule, importBinding, memberAccess, requireModule } from './module-binding.js';
 import { erasedExpression, stringLiteralValue } from './ast-values.js';
 import { fileRole } from './lexical.js';
+import { recordReferences } from './source-resolver.js';
 
 const libraries = new Set(['jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
 const jwtErrors = new Set(['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError']);
@@ -34,6 +35,11 @@ function member(node) {
   if (ts.isPropertyAccessExpression(node)) return [node.expression, node.name.text];
   if (ts.isElementAccessExpression(node)) return [node.expression,
     stringLiteralValue(node.argumentExpression)];
+}
+
+function bindingKey(element) {
+  const key = element.propertyName ?? element.name;
+  return ts.isIdentifier(key) ? key.text : stringLiteralValue(ts.isComputedPropertyName(key) ? key.expression : key);
 }
 
 function reference(checker, node) {
@@ -79,8 +85,7 @@ export function libraryGaps(context, file, source, safeAlias, singleUseBuilder, 
     const path = [];
     while (ts.isBindingElement(alias) && ts.isObjectBindingPattern(alias.parent)) {
       if (++depth >= 8 || alias.dotDotDotToken) return;
-      const key = alias.propertyName ?? alias.name;
-      path.unshift(ts.isIdentifier(key) ? key.text : stringLiteralValue(ts.isComputedPropertyName(key) ? key.expression : key));
+      path.unshift(bindingKey(alias));
       alias = alias.parent.parent;
     }
     if (!ts.isVariableDeclaration(alias) || !ts.isVariableDeclarationList(alias.parent) ||
@@ -118,6 +123,18 @@ export function libraryGaps(context, file, source, safeAlias, singleUseBuilder, 
     if (ts.isIdentifier(node) || ts.isCallExpression(node) || ts.isAwaitExpression(node)) candidates.push(node);
   }
 
+  function selectedMembers(library, path, pattern, constant, depth = 0) {
+    if (depth >= 8 || !ts.isObjectBindingPattern(pattern)) return false;
+    return pattern.elements.every(element => {
+      const key = bindingKey(element);
+      if (element.dotDotDotToken || key === undefined) return false;
+      const selected = [...path, key];
+      if (ts.isObjectBindingPattern(element.name)) return selectedMembers(library, selected, element.name, constant, depth + 1);
+      return ts.isIdentifier(element.name) && (allowed(library, selected, false, false) || !path.length ||
+        constant && recordReferences(context)?.get(checker.getSymbolAtLocation(element.name))?.length > 1);
+    });
+  }
+
   function visit(node) {
     const bound = origin(node);
     if (!bound || names.has(bound.library)) return;
@@ -131,8 +148,12 @@ export function libraryGaps(context, file, source, safeAlias, singleUseBuilder, 
       use = parent;
       if (depth === 7) { names.add(library); return; }
     }
-    if (!path.length) return;
     const parent = use.parent;
+    if (ts.isVariableDeclaration(parent) && parent.initializer === use && ts.isObjectBindingPattern(parent.name)) {
+      if (!selectedMembers(library, path, parent.name, parent.parent.flags & ts.NodeFlags.Const)) names.add(library);
+      return;
+    }
+    if (!path.length) return;
     const construct = ts.isNewExpression(parent) && parent.expression === use;
     const invoke = construct || ts.isCallExpression(parent) && parent.expression === use ||
       ts.isTaggedTemplateExpression(parent) && parent.tag === use;
