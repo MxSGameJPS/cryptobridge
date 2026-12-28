@@ -33,7 +33,7 @@ test('scan projection returns only fixed fields, bounded counts and conservative
   assert.equal(result.status, 'available');
   assert.equal(result.outcome, 'inconclusive');
   assert.deepEqual(result.counts, { lexicalIndicators: 1, staticOperations: 2,
-    unresolvedOperations: 1, operationsWithAlternatives: 1, operationsWithIncompleteAlternatives: 1 });
+    unresolvedOperations: 1, operationsWithAlternatives: 1, operationsWithIncompleteAlternatives: 1, callSites: 2 });
   assert.equal(result.coverage.analysisIncomplete, true);
   assert.equal(result.coverage.scopeLimited, true);
   assert.equal(result.executionAuthorized, false);

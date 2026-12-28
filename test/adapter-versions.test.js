@@ -38,7 +38,8 @@ test('declared intervals are closed and only plain releases count', () => {
     'cookie-signature': ['1.0.1', '1.2.2'] };
   const outside = { bcryptjs: ['1.9.9', '2.4.4', '3.0.4', '3.0.0-rc.1', '2.4.3+build', '^2.4.3', 'v2.4.3'],
     bcrypt: ['4.9.9', '5.1.2', '6.0.1'], 'cookie-signature': ['1.0.0', '1.2.3'] };
-  assert.deepEqual([...adapters.keys()].sort(), ['bcrypt', 'bcryptjs', 'cookie-signature']);
+  assert.deepEqual([...adapters.keys()].sort(),
+    ['bcrypt', 'bcryptjs', 'cookie-signature', 'notp', 'password-hash', 'radius', 'web-push']);
   for (const [name, versions] of Object.entries(inside)) for (const version of versions) assert.equal(supportedVersion(name, version), true, name + ' ' + version);
   for (const [name, versions] of Object.entries(outside)) for (const version of versions) assert.equal(supportedVersion(name, version), false, name + ' ' + version);
 });

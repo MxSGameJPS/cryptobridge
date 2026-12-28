@@ -1,6 +1,24 @@
 import { jweSuiteComponents } from './jwe-evidence.js';
 import { joseFamily } from './jose-evidence.js';
 
+const otp = ['hotp.gen', 'hotp.verify', 'totp.gen', 'totp.verify'];
+const passwordHashes = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'MD5'];
+
+// EN: Closed list, so no other library gains claims.
+// ES: Lista cerrada: otras bibliotecas no ganan afirmaciones.
+// PT: Lista fechada: outras bibliotecas não ganham afirmações.
+function adapterEvidence(library, method, purpose, name, hash, curve) {
+  if (library === 'notp' && name === 'HMAC' && purpose === 'mac' && otp.includes(method) && hash === 'SHA-1' ||
+      library === 'password-hash' && name === 'HMAC' && purpose === 'password-hashing' && method === 'generate' &&
+      passwordHashes.includes(hash)) return { configuredHash: hash };
+  if (library !== 'web-push') return;
+  if (method === 'getVapidHeaders' && purpose === 'signature' && name === 'ECDSA' && curve === 'P-256' &&
+      hash === 'SHA-256') return { curve, configuredHash: hash };
+  if (method !== 'encrypt') return;
+  if (purpose === 'key-agreement' && name === 'ECDH' && curve === 'P-256') return { curve };
+  if (purpose === 'key-derivation' && name === 'HKDF' && hash === 'SHA-256') return { configuredHash: hash };
+}
+
 export function staticParameterEvidence(operation) {
   if (operation?.confidence !== 'static-call') return;
   const name = operation.algorithm;
@@ -43,6 +61,9 @@ export function staticParameterEvidence(operation) {
   const configuredHash = operation.parameters?.configuredHash;
   if (library === 'cookie-signature' && name === 'HMAC' && purpose === 'mac' && operation.algorithmRole !== 'allowlist' &&
       ['sign', 'unsign'].includes(operation.method) && configuredHash === 'SHA-256') return { configuredHash };
+  const adapted = operation.algorithmRole !== 'allowlist' &&
+    adapterEvidence(library, operation.method, purpose, name, configuredHash, operation.parameters?.curve);
+  if (adapted) return adapted;
   const keyHash = ['RSA', 'HMAC'].includes(name) &&
     (operation.method === 'generateKey' && purpose === 'key-generation' ||
       ['importKey', 'unwrapKey'].includes(operation.method) && purpose === 'key-import');

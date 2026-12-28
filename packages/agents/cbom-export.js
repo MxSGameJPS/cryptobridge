@@ -1,5 +1,6 @@
 import { toCbom } from '../reports/cbom.js';
 import { policy } from '../policy/index.js';
+import { countCallSites } from '../core/call-sites.js';
 import { unavailable } from './workspace.js';
 
 const maxEvidence = 4096;
@@ -24,13 +25,14 @@ function projectOperation(item) {
     joseAlgorithm: item.parameters.joseAlgorithm,
     jweSuite: item.parameters.jweSuite,
     configuredHash: item.parameters.configuredHash,
-    rsaScheme: item.parameters.rsaScheme
+    rsaScheme: item.parameters.rsaScheme,
+    curve: item.parameters.curve
   } : undefined;
   return {
     file: 'redacted', confidence: 'static-call', algorithm: item.algorithm,
     purpose: item.purpose, library: item.library, method: item.method, algorithmRole: item.algorithmRole,
     parameters, possibleAlgorithms: item.possibleAlgorithms,
-    possibleAlgorithmsIncomplete: item.possibleAlgorithmsIncomplete
+    possibleAlgorithmsIncomplete: item.possibleAlgorithmsIncomplete, part: item.part
   };
 }
 
@@ -53,6 +55,12 @@ export function exportRegisteredCbom(report) {
     cbom.properties = cbom.properties.filter(property =>
       !['cryptobridge:candidate-groups', 'cryptobridge:candidate-group-detail', 'cryptobridge:candidate-location-detail',
         'cryptobridge:static-operations', 'cryptobridge:resolved-operations', 'cryptobridge:algorithm-coverage'].includes(property.name));
+    // EN: Redaction drops positions.
+    // ES: La ocultación quita posiciones.
+    // PT: A ocultação remove posições.
+    for (const property of cbom.properties) {
+      if (property.name === 'cryptobridge:static-call-sites') property.value = String(countCallSites(report.operations));
+    }
     if (cbom.properties.some(property => property.name === 'cryptobridge:possible-algorithm-counts')) {
       cbom.properties.push({ name: 'cryptobridge:candidate-group-disclosure', value: 'omitted: minimized export' });
     }

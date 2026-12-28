@@ -159,6 +159,12 @@ path = [
   "packages/scanner/libraries/bcrypt.js",
   "packages/scanner/libraries/bcryptjs.js",
   "packages/scanner/libraries/cookie-signature.js",
+  "packages/scanner/libraries/notp.js",
+  "packages/scanner/libraries/password-hash.js",
+  "packages/scanner/libraries/radius.js",
+  "packages/scanner/libraries/web-push.js",
+  "packages/scanner/adapter-writes.js",
+  "packages/core/call-sites.js",
   "packages/scanner/webcrypto-flow.js",
   "packages/scanner/webcrypto-receiver.js"
 ]
@@ -334,6 +340,8 @@ path = [
   "test/filesystem-security.test.js",
   "test/framework-script-boundaries.test.js",
   "test/fuzz-boundaries.test.js",
+  "test/adapter-composite-consumers.test.js",
+  "test/adapter-composite.test.js",
   "test/adapter-consumers.test.js",
   "test/adapter-deadline.test.js",
   "test/adapter-origin.test.js",

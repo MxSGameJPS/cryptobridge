@@ -74,6 +74,7 @@ export type ProjectScanSummary = {
     unresolvedOperations: number;
     operationsWithAlternatives: number;
     operationsWithIncompleteAlternatives: number;
+    callSites: number;
   };
   coverage: {
     filesRead: number; filesParsed: number; entriesVisited: number; entriesEnumerated: number;

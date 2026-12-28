@@ -13,6 +13,7 @@ import { prepareMigrationReview } from '../migration/snapshot.js';
 import { capabilities } from '../providers/index.js';
 import { compareReports, readReport } from '../reports/diff.js';
 import { coverageEvidence } from '../core/coverage-evidence.js';
+import { countCallSites } from '../core/call-sites.js';
 import { scannerBuild } from '../core/scanner-build.js';
 import { toCbom } from '../reports/cbom.js';
 import { toCbomXml } from '../reports/cbom-xml.js';
@@ -153,6 +154,7 @@ try {
       policySha256: active.sha256 ?? null,
       findings: evaluate(result.findings, active),
       operations,
+      callSites: countCallSites(operations),
       semanticSkipped: result.semanticSkipped,
       skipped: result.skipped,
       lexicalSkipped: result.lexicalSkipped,

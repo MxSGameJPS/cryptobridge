@@ -21,7 +21,8 @@ const known = new Set([
   'bcryptjs', 'jwt-simple', 'sjcl', 'ssh2', 'node-jose', 'scrypt-js', 'js-sha256',
   'md5', 'sha1', '@peculiar/webcrypto', 'asn1.js', 'libsodium-wrappers-sumo',
   'sodium-native', 'hash.js', 'js-sha3', 'js-sha512', '@peculiar/asn1-schema',
-  'pkijs', 'jwa', 'jws', 'paseto', 'otplib', 'speakeasy', 'webcrypto-core', 'cookie-signature'
+  'pkijs', 'jwa', 'jws', 'paseto', 'otplib', 'speakeasy', 'webcrypto-core', 'cookie-signature',
+  'web-push', 'notp', 'password-hash', 'radius'
 ]);
 
 function safeRange(value) {

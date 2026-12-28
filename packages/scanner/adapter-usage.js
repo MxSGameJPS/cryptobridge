@@ -1,11 +1,31 @@
 import ts from 'typescript';
 import { adapters } from './libraries/index.js';
 import { memberAccess, unbound } from './module-binding.js';
-import { unchangedVar, writeTarget } from './var-binding.js';
+import { unchangedVar } from './var-binding.js';
+import { written } from './adapter-writes.js';
 import { ambient } from './library-coverage.js';
 
 const maxNodes = 100000;
-const mention = /bcrypt|cookie-signature/;
+// EN: Bare words would match unrelated names.
+// ES: Las palabras sueltas coinciden con otros nombres.
+// PT: Palavras soltas casam com outros nomes.
+const mention = new RegExp('[\'"`](?:' + [...adapters.keys()].join('|') + ')[\'"`]');
+// EN: Unconfirmed parameters stay off the report.
+// ES: Parámetros sin confirmar no van al informe.
+// PT: Parâmetros não confirmados não vão ao relatório.
+export const adapterRecords = new WeakMap();
+
+const grouped = (library, group) =>
+  Object.keys(adapters.get(library).operations).some(name => name.startsWith(group + '.'));
+const isValue = (library, name) => Boolean(adapters.get(library).values?.includes(name));
+
+function valueRead(use) {
+  while (ts.isParenthesizedExpression(use.parent) || ts.isAsExpression(use.parent) ||
+    ts.isNonNullExpression(use.parent)) use = use.parent;
+  const parent = use.parent;
+  if (ts.isTaggedTemplateExpression(parent)) return parent.tag !== use;
+  return !((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === use);
+}
 
 function adapterName(specifier) {
   return specifier && ts.isStringLiteralLike(specifier) && adapters.has(specifier.text) ? specifier.text : undefined;
@@ -20,35 +40,6 @@ function loadedName(checker, node) {
 function operationCall(node) {
   const parent = node.parent;
   if (ts.isCallExpression(parent) && parent.expression === node && !parent.questionDotToken) return parent;
-}
-
-const mutators = /^(?:Object\.(?:assign|defineProperty|defineProperties|setPrototypeOf)|Reflect\.(?:set|defineProperty|deleteProperty|setPrototypeOf))$/;
-
-// EN: A computed member name of Object or Reflect counts as a mutator because it cannot be read.
-// ES: Un nombre de miembro calculado de Object o Reflect cuenta como mutador porque no se puede leer.
-// PT: Um nome de membro calculado de Object ou Reflect conta como mutador porque não pode ser lido.
-function mutates(checker, callee) {
-  while (ts.isParenthesizedExpression(callee)) callee = callee.expression;
-  if (!ts.isPropertyAccessExpression(callee) && !ts.isElementAccessExpression(callee)) return false;
-  let owner = callee.expression;
-  if (ts.isPropertyAccessExpression(owner) && unbound(checker, owner.expression, ['globalThis', 'global'])) owner = owner.name;
-  else if (!unbound(checker, owner, ['Object', 'Reflect'])) return false;
-  if (!['Object', 'Reflect'].includes(owner.text)) return false;
-  const name = ts.isPropertyAccessExpression(callee) ? callee.name : callee.argumentExpression;
-  if (ts.isElementAccessExpression(callee) && !ts.isStringLiteralLike(name)) return true;
-  return mutators.test(owner.text + '.' + name.text);
-}
-
-// EN: True when this expression, or a member of it, is assigned, deleted or handed to a built-in that changes it.
-// ES: Cierto cuando esta expresión, o un miembro, se asigna, se borra o pasa a una función nativa que la cambia.
-// PT: Verdadeiro quando esta expressão, ou um membro dela, é atribuído, apagado ou entregue a uma nativa que a altera.
-function written(checker, node) {
-  let use = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node ? node.parent : node;
-  if (writeTarget(use)) return true;
-  while (memberAccess(use.parent)?.receiver === use || ts.isParenthesizedExpression(use.parent) ||
-    ts.isAsExpression(use.parent) || ts.isNonNullExpression(use.parent)) use = use.parent;
-  const call = use.parent;
-  return ts.isCallExpression(call) && call.arguments[0] === use && mutates(checker, call.expression);
 }
 
 function boundNames(name) {
@@ -102,17 +93,26 @@ export function adapterUsage(context, file, source) {
   let complete = !dynamic;
   function record(library, method, call) {
     const adapter = adapters.get(library);
-    if (Object.hasOwn(adapter.operations, method)) calls.set(call, { library, method, ...adapter.operations[method] });
-    else if (!adapter.auxiliaries.includes(method)) return false;
+    if (!Object.hasOwn(adapter.operations, method)) return adapter.auxiliaries.includes(method);
+    const parts = adapter.operations[method];
+    calls.set(call, parts.map((spec, index) => ({
+      ...spec, library, method,
+      parameters: typeof spec.parameters === 'function' ? spec.parameters(call) : spec.parameters,
+      ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
+    })));
     return true;
   }
 
-  function memberUse(library, node) {
+  function memberUse(library, node, group) {
     const parent = node.parent;
     const member = parent && memberAccess(parent);
-    if (!member || member.receiver !== node) return false;
+    if (!member || member.receiver !== node || member.name.includes('.')) return false;
+    if (!group) {
+      if (grouped(library, member.name)) return memberUse(library, parent, member.name);
+      if (isValue(library, member.name)) return valueRead(parent);
+    }
     const call = operationCall(parent);
-    return Boolean(call) && record(library, member.name, call);
+    return Boolean(call) && record(library, group ? group + '.' + member.name : member.name, call);
   }
 
   function bound(library, name, declaration, kind, method) {
@@ -122,8 +122,10 @@ export function adapterUsage(context, file, source) {
       if (ref === name || ts.findAncestor(ref, item => ts.isTypeReferenceNode(item) || ts.isTypeQueryNode(item))) continue;
       uses++;
       if (kind !== 'import' && ref.getStart() < declaration.getStart()) { complete = false; continue; }
-      if (method === undefined) {
-        if (!memberUse(library, ref)) complete = false;
+      if (method === undefined || grouped(library, method)) {
+        if (!memberUse(library, ref, method)) complete = false;
+      } else if (isValue(library, method)) {
+        if (!valueRead(ref)) complete = false;
       } else {
         const call = operationCall(ref);
         if (!call || !record(library, method, call)) complete = false;
@@ -134,7 +136,13 @@ export function adapterUsage(context, file, source) {
 
   function listed(library, method) {
     const adapter = adapters.get(library);
-    return Object.hasOwn(adapter.operations, method) || adapter.auxiliaries.includes(method);
+    return !method.includes('.') && (Object.hasOwn(adapter.operations, method) ||
+      adapter.auxiliaries.includes(method) || grouped(library, method) || isValue(library, method));
+  }
+
+  function declared(node) {
+    return ts.isVariableDeclarationList(node.parent) && ts.isVariableStatement(node.parent.parent) &&
+      !exported(node.parent.parent);
   }
 
   function importDeclaration(node) {
@@ -153,7 +161,7 @@ export function adapterUsage(context, file, source) {
         if (imported === 'default') names.push([element.name]);
         else {
           if (!listed(library, imported)) complete = false;
-          names.push([element.name, imported]);
+          if (!imported.includes('.')) names.push([element.name, imported]);
         }
       }
     }
@@ -176,10 +184,16 @@ export function adapterUsage(context, file, source) {
       while (ts.isParenthesizedExpression(use.parent)) use = use.parent;
     }
     const parent = use.parent;
-    if (memberAccess(parent)?.receiver === use) return memberUse(library, use);
-    if (!ts.isVariableDeclaration(parent) || parent.initializer !== use ||
-        !ts.isVariableDeclarationList(parent.parent) || !ts.isVariableStatement(parent.parent.parent) ||
-        exported(parent.parent.parent)) return false;
+    const member = memberAccess(parent);
+    if (member?.receiver === use) {
+      const alias = parent.parent;
+      if (!grouped(library, member.name) || !ts.isVariableDeclaration(alias) || alias.initializer !== parent) {
+        return memberUse(library, use);
+      }
+      return declared(alias) && Boolean(alias.parent.flags & ts.NodeFlags.Const) && ts.isIdentifier(alias.name) &&
+        bound(library, alias.name, alias, 'variable', member.name) > 0;
+    }
+    if (!ts.isVariableDeclaration(parent) || parent.initializer !== use || !declared(parent)) return false;
     const constant = Boolean(parent.parent.flags & ts.NodeFlags.Const);
     let uses = 0;
     if (ts.isIdentifier(parent.name)) {
@@ -200,7 +214,7 @@ export function adapterUsage(context, file, source) {
   // EN: Every binding of a library shares one object, so one write invalidates all of them in the file.
   // ES: Todos los enlaces de una biblioteca comparten un objeto, así que una escritura invalida todos en el archivo.
   // PT: Todas as ligações de uma biblioteca compartilham um objeto, então uma escrita invalida todas no arquivo.
-  function changes(node) {
+  function changes(node, library) {
     let names = [];
     let target;
     if (ts.isImportDeclaration(node)) {
@@ -213,6 +227,8 @@ export function adapterUsage(context, file, source) {
       let use = node;
       while (ts.isParenthesizedExpression(use.parent) || ts.isAwaitExpression(use.parent)) use = use.parent;
       if (written(checker, use)) return true;
+      const member = memberAccess(use.parent);
+      if (member?.receiver === use && (grouped(library, member.name) || isValue(library, member.name))) use = use.parent;
       const parent = use.parent;
       if (ts.isVariableDeclaration(parent) && parent.initializer === use) names = boundNames(parent.name);
       else if (ts.isBinaryExpression(parent) && parent.right === use &&
@@ -230,7 +246,7 @@ export function adapterUsage(context, file, source) {
   for (const node of loads) {
     const library = ts.isImportDeclaration(node) ? node.moduleSpecifier.text
       : ts.isImportEqualsDeclaration(node) ? node.moduleReference.expression.text : loadedName(checker, node);
-    if (changes(node)) changed.add(library);
+    if (changes(node, library)) changed.add(library);
     complete = !dynamic;
     if (ts.isImportDeclaration(node)) importDeclaration(node);
     else if (ts.isImportEqualsDeclaration(node)) {
@@ -245,7 +261,7 @@ export function adapterUsage(context, file, source) {
     silent.add(node);
     if (!(ts.isImportDeclaration(node) && node.importClause?.isTypeOnly)) read.add(library);
   }
-  for (const [call, { library }] of calls) {
+  for (const [call, [{ library }]] of calls) {
     if (changed.has(library)) calls.delete(call);
   }
   return usage;
@@ -254,10 +270,14 @@ export function adapterUsage(context, file, source) {
 // EN: Without version evidence nothing is confirmed; only the version check in scan() may upgrade this state.
 // ES: Sin evidencia de versión nada se confirma; solo la comprobación de versión de scan() puede elevar este estado.
 // PT: Sem evidência de versão nada é confirmado; só a conferência de versão do scan() pode elevar este estado.
-export function adapterOperation(position, { library, method, purpose, algorithm }) {
-  return {
+export function adapterOperation(position, record) {
+  const { library, method, purpose, algorithm, part, conditional } = record;
+  const operation = {
     ...position, library, method, purpose,
     algorithm: null, possibleAlgorithms: [algorithm], possibleAlgorithmsIncomplete: true,
-    libraryVersion: { status: 'unverified' }, confidence: 'static-call'
+    libraryVersion: { status: 'unverified' }, confidence: 'static-call',
+    ...(part ? { part } : {}), ...(conditional ? { conditional } : {})
   };
+  adapterRecords.set(operation, record);
+  return operation;
 }

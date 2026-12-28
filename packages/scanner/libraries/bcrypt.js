@@ -1,4 +1,4 @@
-const operation = (purpose, algorithm = 'bcrypt') => Object.freeze({ purpose, algorithm });
+const operation = purpose => Object.freeze([Object.freeze({ purpose, algorithm: 'bcrypt' })]);
 
 export const bcryptOperations = Object.freeze({
   hash: operation('password-hashing'),

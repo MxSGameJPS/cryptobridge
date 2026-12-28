@@ -25,7 +25,7 @@ export interface PossibleAlgorithmStatus extends Assessment {
   algorithm: string;
 }
 export interface ConfiguredHashAssessment extends Assessment {
-  algorithm: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
+  algorithm: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512' | 'MD5';
 }
 export function evaluate<T extends { algorithm: string | null; possibleAlgorithms?: readonly string[] }>(
   findings: readonly T[], activePolicy?: Policy

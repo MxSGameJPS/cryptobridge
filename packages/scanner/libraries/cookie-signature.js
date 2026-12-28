@@ -1,4 +1,4 @@
-const signed = Object.freeze({ purpose: 'mac', algorithm: 'HMAC', parameters: Object.freeze({ configuredHash: 'SHA-256' }) });
+const signed = Object.freeze([Object.freeze({ purpose: 'mac', algorithm: 'HMAC', parameters: Object.freeze({ configuredHash: 'SHA-256' }) })]);
 
 // EN: Version 1.0.0 signs with SHA-512, so it stays outside the interval on purpose.
 // ES: La versión 1.0.0 firma con SHA-512; queda fuera del intervalo a propósito.

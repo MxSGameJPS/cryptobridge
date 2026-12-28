@@ -18,6 +18,7 @@ export interface Report {
   lexicalSkipped?: { file: string; reason: string }[];
   semanticSkipped?: { file: string; reason: string; libraries?: string[] }[];
   inventory?: Inventory;
+  callSites?: number;
   blockedOperations?: (Operation & { status: 'blocked'; configuredHashAssessment?: ConfiguredHashAssessment; parameterAssessment?: ParameterAssessment })[];
   possibleBlockedOperations?: (Operation & { status?: EvidenceStatus; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[] })[];
   check?: {
