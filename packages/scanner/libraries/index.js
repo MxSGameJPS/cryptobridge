@@ -18,7 +18,7 @@ for (const adapter of adapters.values()) {
   entries.set(adapter.name, { ...adapter, library: adapter.name, prefix: '' });
   for (const [subpath, prefix] of Object.entries(adapter.subpaths ?? {})) {
     const operations = Object.fromEntries(Object.entries(adapter.operations)
-      .filter(([name]) => prefix ? name.startsWith(prefix) : !name.includes('.'))
+      .filter(([name]) => prefix ? name.startsWith(prefix) : adapter.pure.includes(name))
       .map(([name, parts]) => [name.slice(prefix.length), parts]));
     entries.set(adapter.name + '/' + subpath, { library: adapter.name, prefix, operations, auxiliaries: [] });
   }

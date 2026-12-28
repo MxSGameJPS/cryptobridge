@@ -42,6 +42,7 @@ export const nostrTools = Object.freeze({
   ranges: [...legacy, ...current],
   methodRanges: Object.freeze(Object.fromEntries(table.map(([name, , ranges]) => [name, ranges]))),
   operations: Object.freeze(Object.fromEntries(table.map(([name, parts]) => [name, Object.freeze(parts)]))),
+  pure: Object.freeze(['finalizeEvent', 'verifyEvent', 'generateSecretKey', 'getEventHash']),
   subpaths: Object.freeze({ pure: '', nip04: 'nip04.', nip44: 'nip44.', nip59: 'nip59.' }),
   auxiliaries: Object.freeze([])
 });

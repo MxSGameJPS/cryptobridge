@@ -213,6 +213,7 @@ test('unlisted functions and subpaths keep the warning', () => {
     "require('nostr-tools/wasm').finalizeEvent(a);", "require('nostr-tools/nip49').encrypt(a);",
     "require('nostr-tools/pure.js').finalizeEvent(a);", "require('nostr-tools/nip44.js').encrypt(a);",
     "require('nostr-tools/pure').nip44.encrypt(a);", "import { nip44 } from 'nostr-tools/pure'; nip44.encrypt(a);",
+    "require('nostr-tools/pure').finishEvent(a);", "import { signEvent } from 'nostr-tools/pure'; signEvent(a);",
     "require('nostr-tools/nip04').finalizeEvent(a);", "require('nostr-tools/nip44').nip44.encrypt(a);",
     "const n = require('nostr-tools'); use(n);", "const { nip44 } = require('nostr-tools'); use(nip44);",
     "import { finalizeEvent } from 'nostr-tools'; use(finalizeEvent);"
