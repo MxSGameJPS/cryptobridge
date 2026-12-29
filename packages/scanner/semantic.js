@@ -15,6 +15,8 @@ import { libraryGaps } from './library-gaps.js';
 import { constVariable, safeReceiverReferences, singleUseBuilder, callee } from './binding-flow.js';
 import { argumentsFor } from './operation-arguments.js';
 import { generatedKeyEvidence, rsaGenerationParameters, evidenceState } from './key-evidence.js';
+import { joseGeneralBinding } from './jose-general.js';
+import { literalJwkEvidence, secretKeyParameters } from './key-operations.js';
 import { webCryptoEcEvidence, webCryptoHashParameters } from './webcrypto-evidence.js';
 import { operationValue, sourcePosition, wrapperOperation, literalUnreachableBranch, closedWrapperCall, annotateClosedWrapperBodies } from './wrapper-operation.js';
 export { createSourceResolver };
@@ -69,7 +71,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
     }
     if (!adapted && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
       const call = ts.isCallExpression(node);
-      const binding = call ? callee(context, node.expression) : newCallBinding(context, node);
+      const binding = call ? (callee(context, node.expression) ?? joseGeneralBinding(context, node.expression)) : newCallBinding(context, node);
       const operation = call && binding && argumentsFor(context, binding, node.arguments);
       if (!operation) {
         const unread = unreadApiCall(context, node, binding);
@@ -99,7 +101,9 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
             if (ec.parameters) evidence.parameters = ec.parameters;
             if (ec.purpose) evidence.purpose = ec.purpose;
           }
-          const parameters = rsaGenerationParameters(binding, node.arguments, evidence.algorithm) ??
+          Object.assign(evidence, literalJwkEvidence(value, evidence));
+          const parameters = secretKeyParameters(binding, node.arguments, evidence.algorithm) ??
+            rsaGenerationParameters(binding, node.arguments, evidence.algorithm) ??
             nativeDsaParameters(binding, node.arguments, evidence.algorithm, plainOptions, property);
           const hashParameters = webCryptoHashParameters(binding, value, raw);
           if (parameters || hashParameters) evidence.parameters = { ...evidence.parameters, ...parameters, ...hashParameters };

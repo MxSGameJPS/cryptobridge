@@ -27,6 +27,7 @@ const purposeRequirements = new Map([
   ['key-unwrap', ['review-recipient-compatibility', 'preserve-existing-key-recovery']],
   ['key-generation', ['review-key-formats-and-rotation']],
   ['key-import', ['authenticate-key-provenance', 'review-key-formats-and-rotation']],
+  ['key-export', ['review-key-formats-and-rotation']],
   ['hash', ['distinguish-security-from-nonsecurity-use']],
   ['mac', ['review-mac-construction-and-key-separation']]
 ]);

@@ -44,6 +44,11 @@ function operationArguments(context, binding, args) {
         ...(method === 'unwrapKey' ? [{ argument: args[4], field: 'name', allowString: true, purpose: 'key-import' }] : [])
       ] };
     }
+    if (method === 'exportKey' || method === 'getPublicKey') return { purpose: 'key-export', values: [undefined] };
+    const encapsulation = /^(en|de)capsulate(?:Bits|Key)$/.exec(method);
+    if (encapsulation) {
+      return { purpose: encapsulation[1] + 'capsulation', values: [{ argument: args[0], field: 'name', allowString: true }] };
+    }
     const positions = { digest: ['hash', 0], generateKey: ['key-generation', 0],
       sign: ['signature', 0], verify: ['verification', 0], encrypt: ['encryption', 0],
       decrypt: ['decryption', 0], deriveBits: ['key-derivation', 0], deriveKey: ['key-derivation', 0],
@@ -51,7 +56,8 @@ function operationArguments(context, binding, args) {
     if (!Object.hasOwn(positions, method)) return;
     const [purpose, index] = positions[method];
     const argument = args[index];
-    return { purpose, values: [{ argument, field: 'name', allowString: true }] };
+    return { purpose, values: [{ argument, field: 'name', allowString: true,
+      ...(method === 'importKey' && stringLiteralValue(args[0]) === 'jwk' ? { webJwk: args[1] } : {}) }] };
   }
   if (library === 'jws') {
     if (['sign', 'createSign'].includes(method)) {
@@ -90,7 +96,21 @@ function operationArguments(context, binding, args) {
       return { purpose: 'verification', algorithmRole: 'allowlist', values: verificationAllowlist(context, args[2]) };
     }
     if (method === 'importJWK') {
-      return { purpose: 'key-import', values: [args[1] ?? { argument: args[0], field: 'alg' }] };
+      return { purpose: 'key-import', values: [args[1] ?? { argument: args[0], field: 'alg', joseJwk: true }] };
+    }
+    if (method === 'GeneralSign.sign') return { purpose: 'signature', values: binding.entries };
+    if (method === 'GeneralEncrypt.encrypt') return { purpose: 'encryption', values: binding.entries };
+    if (method === 'UnsecuredJWT.encode' || method === 'UnsecuredJWT.decode') {
+      return { purpose: method.endsWith('encode') ? 'signature' : 'verification', values: [{ identifier: 'none' }] };
+    }
+    if (['exportJWK', 'exportPKCS8', 'exportSPKI'].includes(method)) return { purpose: 'key-export', values: [undefined] };
+    if (method === 'calculateJwkThumbprint' || method === 'calculateJwkThumbprintUri') {
+      const digest = new Map([['sha256', 'SHA-256'], ['sha384', 'SHA-384'], ['sha512', 'SHA-512']])
+        .get(stringLiteralValue(unwrapKeyExpression(args[1])));
+      return { purpose: 'hash', values: [digest ? { fixed: digest } : undefined] };
+    }
+    if (['createLocalJWKSet', 'createRemoteJWKSet', 'EmbeddedJWK'].includes(method)) {
+      return { purpose: 'key-import', values: [undefined] };
     }
     if (['importSPKI', 'importPKCS8', 'importX509', 'generateKeyPair', 'generateSecret'].includes(method)) {
       return { purpose: method.startsWith('import') ? 'key-import' : 'key-generation', values: [args[method.startsWith('import') ? 1 : 0]] };
@@ -117,6 +137,8 @@ function operationArguments(context, binding, args) {
   const positions = {
     createHash: ['hash', 0], hash: ['hash', 0], createHmac: ['mac', 0],
     createECDH: ['key-agreement', 0],
+    generateKey: ['key-generation', 0], generateKeySync: ['key-generation', 0],
+    argon2: ['key-derivation', 0], argon2Sync: ['key-derivation', 0], 'KeyObject.from': ['key-import', null],
     generateKeyPair: ['key-generation', 0], generateKeyPairSync: ['key-generation', 0],
     createSign: ['signature-digest', 0], createVerify: ['verification-digest', 0],
     sign: ['signature', 0], verify: ['verification', 0],
@@ -136,6 +158,7 @@ function operationArguments(context, binding, args) {
   let value = index === null ? undefined : args[index];
   if ((method === 'generateKeyPair' || method === 'generateKeyPairSync') &&
       value && ts.isStringLiteral(value) && value.text === 'ec') value = { argument: args[1], field: 'namedCurve', nativeCurve: true };
+  if (['createDiffieHellmanGroup', 'getDiffieHellman'].includes(method)) value = { fixed: 'DH' };
   const values = [value];
   if (['pbkdf2', 'pbkdf2Sync', 'hkdf', 'hkdfSync'].includes(method)) {
     values.unshift({ fixed: method.startsWith('pbkdf2') ? 'PBKDF2' : 'HKDF' });

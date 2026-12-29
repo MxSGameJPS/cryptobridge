@@ -15,6 +15,7 @@ const actions = new Map([
   ['salt-generation', 'Confirm the random source, the work factor and that each salt is used once.'],
   ['key-generation', 'Identify consumers, key storage, rotation and required key formats.'],
   ['key-import', 'Verify key provenance, permitted usage and format compatibility.'],
+  ['key-export', 'Review who receives the exported key, its format, protection in transit and at rest.'],
   ['key-management', 'Review key establishment or wrapping, recipient compatibility, key lifecycle and the content encryption protocol.'],
   ['key-wrap', 'Review wrapping key custody, algorithm parameters and recipient key recovery.'],
   ['key-unwrap', 'Review wrapping key custody, accepted formats and the imported key algorithm.'],

@@ -20,9 +20,9 @@ function classified(groups) {
 export const cryptoApis = Object.freeze({
   'node:crypto': classified([
     [operation, 'Existing static operation contract',
-      'createHash hash createHmac createECDH generateKeyPair generateKeyPairSync createSign createVerify sign verify createCipheriv createDecipheriv createCipher createDecipher pbkdf2 pbkdf2Sync hkdf hkdfSync scrypt scryptSync publicEncrypt privateDecrypt privateEncrypt publicDecrypt createDiffieHellman createDiffieHellmanGroup getDiffieHellman diffieHellman encapsulate decapsulate createPrivateKey createPublicKey createSecretKey'],
+      'createHash hash createHmac createECDH generateKeyPair generateKeyPairSync createSign createVerify sign verify createCipheriv createDecipheriv createCipher createDecipher pbkdf2 pbkdf2Sync hkdf hkdfSync scrypt scryptSync publicEncrypt privateDecrypt privateEncrypt publicDecrypt createDiffieHellman createDiffieHellmanGroup getDiffieHellman diffieHellman encapsulate decapsulate createPrivateKey createPublicKey createSecretKey generateKey generateKeySync argon2 argon2Sync KeyObject.from'],
     [operation, 'Key or derivation operation pending semantic support',
-      'generateKey generateKeySync argon2 argon2Sync KeyObject.from ECDH.convertKey parsePKCS12 createMac'],
+      'ECDH.convertKey parsePKCS12 createMac'],
     [auxiliary, 'Random values or identifiers',
       'randomBytes randomFill randomFillSync randomInt randomUUID randomUUIDv7 getRandomValues'],
     [auxiliary, 'Comparison or prime utilities',
@@ -37,9 +37,7 @@ export const cryptoApis = Object.freeze({
   ]),
   webcrypto: classified([
     [operation, 'Existing static operation contract',
-      'encrypt decrypt sign verify digest generateKey deriveKey deriveBits importKey wrapKey unwrapKey'],
-    [operation, 'Key handling or encapsulation pending semantic support',
-      'exportKey getPublicKey encapsulateBits encapsulateKey decapsulateBits decapsulateKey']
+      'encrypt decrypt sign verify digest generateKey deriveKey deriveBits importKey wrapKey unwrapKey exportKey getPublicKey encapsulateBits encapsulateKey decapsulateBits decapsulateKey']
   ]),
   'webcrypto-root': classified([
     [auxiliary, 'Random values or identifiers', 'getRandomValues randomUUID']

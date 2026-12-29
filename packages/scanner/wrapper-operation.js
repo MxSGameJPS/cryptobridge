@@ -33,6 +33,7 @@ export function operationValue(context, value, state) {
     return;
   }
   if (value && Object.hasOwn(value, 'fixed')) return value.fixed;
+  if (value && Object.hasOwn(value, 'identifier')) return value.identifier;
   if (value && Object.hasOwn(value, 'field')) {
     const raw = value.allowString ? constant(context, value.argument, state) : undefined;
     if (raw !== undefined) return raw;

@@ -101,6 +101,10 @@ export function libraryGaps(context, file, source, safeAlias, singleUseBuilder, 
     if (!libraries.has(binding.library)) return;
     covered.add(node);
     if (binding.library !== 'jose' || !binding.method.includes('.')) return;
+    if (binding.construct) {
+      covered.add(binding.construct);
+      return;
+    }
     let receiver = memberAccess(node.expression)?.receiver;
     for (let depth = 0; receiver && depth <= 8; depth++) {
       if (ts.isNewExpression(receiver)) {

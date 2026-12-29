@@ -15,12 +15,13 @@ const primitives = new Map([
   ['AES-ECB', 'block-cipher'], ['AES-CTR', 'block-cipher'], ['AES-CCM', 'ae'],
   ['AES-CFB', 'block-cipher'], ['AES-OFB', 'block-cipher'],
   ['DSA', 'signature'], ['DH', 'key-agree'], ['PBKDF2', 'kdf'], ['HKDF', 'kdf'], ['scrypt', 'kdf'],
+  ['AES', 'block-cipher'], ['Argon2d', 'kdf'], ['Argon2i', 'kdf'], ['Argon2id', 'kdf'],
   ['SHA-224', 'hash'], ['SHA3-256', 'hash'], ['SHA3-512', 'hash'], ['bcrypt', 'kdf'],
   ['ECDSA', 'signature'], ['ECDH', 'key-agree'], ['Schnorr', 'signature']
 ]);
 
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
-  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-export', 'key-derivation',
   'password-hashing', 'password-verification', 'salt-generation',
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1'], ['secp256k1', 'secp256k1']]);

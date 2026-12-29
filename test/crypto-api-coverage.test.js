@@ -17,10 +17,20 @@ import { summarizeRestrictedScan } from '../packages/agents/scan-summary.js';
 
 const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
 const native = 'node:crypto';
-const missing = ['generateKey', 'generateKeySync', 'argon2', 'argon2Sync', 'randomBytes', 'randomFill',
+const missing = ['randomBytes', 'randomFill',
   'randomFillSync', 'randomInt', 'randomUUID', 'randomUUIDv7', 'getRandomValues', 'timingSafeEqual',
   'generatePrime', 'generatePrimeSync', 'checkPrime', 'checkPrimeSync', 'X509Certificate', 'Certificate', 'setFips'];
-const web = ['exportKey', 'getPublicKey', 'encapsulateBits', 'encapsulateKey', 'decapsulateBits', 'decapsulateKey'];
+const read = [['generateKey', 'key-generation'], ['generateKeySync', 'key-generation'],
+  ['argon2', 'key-derivation'], ['argon2Sync', 'key-derivation'], ['KeyObject.from', 'key-import']];
+const web = [['exportKey', 'key-export'], ['getPublicKey', 'key-export'], ['encapsulateBits', 'encapsulation'],
+  ['encapsulateKey', 'encapsulation'], ['decapsulateBits', 'decapsulation'], ['decapsulateKey', 'decapsulation']];
+
+function operation(source, method, purpose) {
+  const result = analyzeSource('fixture.mjs', source);
+  assert.equal(result.nativeCalls, undefined, source);
+  assert.deepEqual(result.operations.map(item => [item.method, item.purpose, item.algorithm, item.line]),
+    [[method, purpose, null, 2]], source);
+}
 
 function warning(source, library, method, line = 2) {
   const result = analyzeSource('fixture.mjs', source);
@@ -34,8 +44,10 @@ test('unread native functions report bounded call locations without inventing al
     const call = ['X509Certificate', 'Certificate'].includes(method) ? 'new c.' : 'c.';
     warning("import * as c from 'node:crypto';\n" + call + method + '(unknown);', native, method);
   }
-  warning("import {KeyObject} from 'node:crypto';\nKeyObject.from(unknown);", native, 'KeyObject.from');
-  for (const method of web) warning('export {};\ncrypto.subtle.' + method + '(unknown);', 'webcrypto', method);
+  for (const [method, purpose] of read) {
+    operation("import * as c from 'node:crypto';\nc." + method + '(unknown);', method, purpose);
+  }
+  for (const [method, purpose] of web) operation('export {};\ncrypto.subtle.' + method + '(unknown);', method, purpose);
   for (const method of ['getRandomValues', 'randomUUID']) {
     warning('export {};\nglobalThis.crypto.' + method + '(unknown);', 'webcrypto-root', method);
   }
@@ -48,7 +60,7 @@ test('unread native functions report bounded call locations without inventing al
 });
 
 test('native warning follows import forms and ignores shadowed or unrelated names', () => {
-  const groups = [[native, [...missing, 'KeyObject.from']],
+  const groups = [[native, missing],
     ['tls', ['connect', 'createServer', 'createSecureContext']],
     ['https', ['createServer', 'Agent']], ['http2', ['createSecureServer']],
     ['jose', ['decodeJwt', 'decodeProtectedHeader']]];
@@ -66,14 +78,25 @@ test('native warning follows import forms and ignores shadowed or unrelated name
       ]) warning(declaration + '\n' + prefix + call + '(unknown);', library, method);
     }
   }
-  for (const method of web) {
+  for (const [method, purpose] of read) {
+    const [head, tail] = method.split('.');
+    const suffix = tail ? '.' + tail : '';
+    for (const [declaration, call] of [
+      ["import {" + head + " as r} from 'node:crypto';", 'r' + suffix],
+      ["import * as c from 'node:crypto';", 'c.' + method],
+      ["import c from 'node:crypto';", "c['" + head + "']" + suffix],
+      ["const c = require('node:crypto');", 'c.' + method],
+      ["const {" + head + ": r} = require('node:crypto');", 'r' + suffix]
+    ]) operation(declaration + '\n' + call + '(unknown);', method, purpose);
+  }
+  for (const [method, purpose] of web) {
     for (const declaration of [
       "import {webcrypto as w} from 'node:crypto';",
       "import * as c from 'node:crypto'; const w = c.webcrypto;",
       "import c from 'node:crypto'; const w = c.webcrypto;",
       "const {webcrypto: w} = require('node:crypto');",
       "const c = require('node:crypto'); const w = c.webcrypto;"
-    ]) warning(declaration + '\nw.subtle.' + method + '(unknown);', 'webcrypto', method);
+    ]) operation(declaration + '\nw.subtle.' + method + '(unknown);', method, purpose);
   }
   for (const source of [
     'crypto.randomUUID.subtle.digest(unknown);',
@@ -84,7 +107,7 @@ test('native warning follows import forms and ignores shadowed or unrelated name
     assert.deepEqual(result.operations, [], source);
     assert.equal(result.nativeCalls, undefined, source);
   }
-  for (const method of [...missing, ...web, 'from', 'connect', 'createServer', 'createSecureContext',
+  for (const method of [...missing, ...read.slice(0, 4).map(item => item[0]), ...web.map(item => item[0]), 'from', 'connect', 'createServer', 'createSecureContext',
     'createSecureServer', 'Agent', 'decodeJwt', 'decodeProtectedHeader']) {
     for (const source of [
       'function ' + method + '() {} ' + method + '(unknown);',
@@ -136,8 +159,8 @@ test('API, CLI and restricted agent agree on incomplete coverage without emittin
     await writeFile(join(root, 'decode.mjs'), "const jwt = require('jsonwebtoken'); jwt.decode(t);");
     await writeFile(join(root, 'ordinary.mjs'), "let https = require('https'); https.get(o); use(https);");
     const result = await scan(root);
-    assert.equal(result.operations.length, 0);
-    assert.equal(result.semanticSkipped.length, 8);
+    assert.deepEqual(result.operations.map(item => [item.file, item.method, item.algorithm]), [['web.mjs', 'exportKey', null]]);
+    assert.equal(result.semanticSkipped.length, 7);
     assert.equal(result.semanticSkipped.find(item => item.file === 'tls-mutable.mjs').reason, 'crypto-binding-escape');
     assert.equal(result.semanticSkipped.find(item => item.file === 'tls-dynamic.mjs').reason, 'crypto-acquisition-unresolved');
     assert.equal(result.semanticSkipped.find(item => item.file === 'decode.mjs').reason, 'crypto-native-unsupported');
@@ -149,12 +172,12 @@ test('API, CLI and restricted agent agree on incomplete coverage without emittin
     assert.equal(command.status, 2, command.stderr);
     const report = JSON.parse(command.stdout);
     assert.deepEqual(report.semanticSkipped, result.semanticSkipped);
-    assert.deepEqual(report.operations, []);
+    assert.deepEqual(report.operations.map(item => item.method), ['exportKey']);
     assert.ok(!command.stdout.includes('zz-private-crypto-name'));
     const summary = summarizeRestrictedScan(await scanRestricted(await openScope(root)));
     assert.equal(summary.status, 'available');
-    assert.equal(summary.counts.staticOperations, 0);
-    assert.equal(summary.coverage.semanticSkips, 8);
+    assert.equal(summary.counts.staticOperations, 1);
+    assert.equal(summary.coverage.semanticSkips, 7);
     assert.equal(summary.coverage.analysisIncomplete, true);
     const executor = await createReportExecutor(workspace, { reports: [], projects: [{ id: 'app', path: 'app' }] });
     const protocol = createReportProtocol(executor);

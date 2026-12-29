@@ -24,7 +24,16 @@ const algorithms = new Map([
 
 function familyOf(raw, binding, jweKind) {
   if (typeof raw !== 'string') return;
-  if (['jsonwebtoken', 'jws', 'jose'].includes(binding?.library)) return joseFamily(raw, jweKind);
+  if (['jsonwebtoken', 'jws', 'jose'].includes(binding?.library)) {
+    const family = joseFamily(raw, jweKind);
+    return family === 'ML-DSA' && binding.library !== 'jose' ? undefined : family;
+  }
+  if (cryptoBinding(binding) && ['generateKey', 'generateKeySync'].includes(binding.method)) {
+    return new Map([['aes', 'AES'], ['hmac', 'HMAC']]).get(raw);
+  }
+  if (cryptoBinding(binding) && ['argon2', 'argon2Sync'].includes(binding.method)) {
+    return new Map([['argon2d', 'Argon2d'], ['argon2i', 'Argon2i'], ['argon2id', 'Argon2id']]).get(raw);
+  }
   if (binding?.webWrapping) {
     return new Map([['aes-kw', 'AES-KW'], ['aes-cbc', 'AES-CBC'], ['aes-gcm', 'AES-GCM'],
       ['aes-ctr', 'AES-CTR'], ['rsa-oaep', 'RSA']]).get(raw.toLowerCase());
@@ -32,13 +41,17 @@ function familyOf(raw, binding, jweKind) {
   const name = raw.toLowerCase();
   let family = algorithms.get(name) ?? nativeSignatureDigestAlias(name, binding);
   if (raw === 'secp256k1' && cryptoBinding(binding) &&
-      (binding.method === 'createECDH' || binding.nativeCurve === true)) family = 'secp256k1';
+      (['createECDH', 'createPrivateKey', 'createPublicKey'].includes(binding.method) ||
+        binding.nativeCurve === true)) family = 'secp256k1';
   if (!family) {
     const aes = /^aes-(128|192|256)-(gcm|cbc|ecb|ctr|ccm|cfb|ofb)$/.exec(name);
     if (aes) family = 'AES-' + aes[2].toUpperCase();
     else if (/^des-ede(?:3)?(?:-(?:cbc|ecb|cfb|ofb))?$/.test(name)) family = '3DES';
     else if (/^des-(?:cbc|ecb|cfb|ofb)$/.test(name)) family = 'DES';
     else if (/^bf-(?:cbc|ecb|cfb|ofb)$/.test(name)) family = 'Blowfish';
+  }
+  if (binding?.library === 'webcrypto' && /^(?:en|de)capsulate(?:Bits|Key)$/.test(binding.method)) {
+    return family === 'ML-KEM' ? family : undefined;
   }
   if (cryptoBinding(binding)) {
     const method = binding.method;

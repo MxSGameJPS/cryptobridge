@@ -31,12 +31,12 @@ test('unread calls, constructors and escaped function values report the library 
     ['node-forge', "lib.cipher.createCipher('AES-CBC',k)"],
     ['jws', 'lib.createVerify(o)'],
     ['jsonwebtoken', 'promisify(lib.sign)'],
-    ['jose', 'await lib.calculateJwkThumbprint(k)'],
-    ['jose', 'await new lib.GeneralEncrypt(p).encrypt()'],
+    ['jose', 'use(lib.calculateJwkThumbprint)'],
+    ['jose', 'use(new lib.GeneralEncrypt(p).encrypt)'],
     ['jose', 'new lib.GeneralSign(p)'],
-    ['jose', 'lib.createRemoteJWKSet(url)'],
-    ['jose', 'lib.createLocalJWKSet(keys)'],
-    ['jose', 'lib.exportJWK(k)'],
+    ['jose', 'use(lib.createRemoteJWKSet)'],
+    ['jose', 'use(lib.createLocalJWKSet)'],
+    ['jose', 'use(lib.exportJWK)'],
     ['jose', 'new lib.UnsecuredJWT(p)'],
     ['crypto-js', 'lib.lib.WordArray.random(n)'],
     ['crypto-js', 'lib.pad.Iso10126.pad(data,n)'],
@@ -58,6 +58,18 @@ test('unread calls, constructors and escaped function values report the library 
     const result = read(load(library, body));
     assert.deepEqual(result.unsupportedLibraries, [library], body);
     assert.deepEqual(result.operations, [], body);
+  }
+  // These calls have a static operation contract, so they are reported instead of warned.
+  for (const [body, method] of [
+    ['await lib.calculateJwkThumbprint(k)', 'calculateJwkThumbprint'],
+    ['await new lib.GeneralEncrypt(p).encrypt()', 'GeneralEncrypt.encrypt'],
+    ['lib.createRemoteJWKSet(url)', 'createRemoteJWKSet'],
+    ['lib.createLocalJWKSet(keys)', 'createLocalJWKSet'],
+    ['lib.exportJWK(k)', 'exportJWK']
+  ]) {
+    const result = read(load('jose', body));
+    assert.equal(result.unsupportedLibraries, undefined, body);
+    assert.ok(result.operations.length && result.operations.every(item => item.method === method), body);
   }
   const escape = read(load('jws', 'promisify(lib.sign)'));
   assert.deepEqual(escape.unsupportedLibraries, ['jws']);

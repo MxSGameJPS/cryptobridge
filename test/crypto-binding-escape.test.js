@@ -70,8 +70,9 @@ test('R3-01 retains resolved operations in mixed files and marks the Web Crypto 
     const bridge = await readFile(new URL('../packages/bridge/webcrypto.js', import.meta.url), 'utf8');
     await writeFile(join(root, 'webcrypto.js'), bridge);
     const report = await scan(root);
-    assert.deepEqual(report.semanticSkipped, [{ file: 'webcrypto.js', reason: 'crypto-binding-escape',
-      nativeCalls: [{ library: 'webcrypto', method: 'exportKey', line: 44, column: 46 }] }]);
+    assert.deepEqual(report.semanticSkipped, [{ file: 'webcrypto.js', reason: 'crypto-binding-escape' }]);
+    assert.deepEqual(report.operations.filter(item => item.method === 'exportKey')
+      .map(item => [item.purpose, item.algorithm, item.line, item.column]), [['key-export', null, 44, 46]]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -195,6 +196,7 @@ test('R3-02 Bridge Web Crypto self-inventory recovers native operation sites wit
   assert.equal(result.status, 'parsed');
   assert.equal(result.escapedCryptoBinding, true);
   assert.deepEqual(result.operations.map(item => [item.library, item.method, item.purpose, item.algorithm]), [
+    ['webcrypto', 'exportKey', 'key-export', null],
     ['webcrypto', 'generateKey', 'key-generation', null],
     ['webcrypto', 'importKey', 'key-import', null],
     ['webcrypto', 'sign', 'signature', null],
