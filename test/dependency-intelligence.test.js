@@ -139,6 +139,23 @@ test('historical source findings remain visible and fail closed if active, new o
   assert.deepEqual(classifyFindings([old],[replacement],[]).blocking,[old]);
 });
 
+// EN: Advisories published on 2026-12-29 concern the tar bundled upstream, which the reconstructed npm replaces.
+// PT: Avisos publicados em 2026-12-29 sobre o tar original, substituído no npm reconstruído.
+test('tar advisories of 2026-12-29 stay historical only while the replaced version is inactive',()=>{
+  const config=JSON.parse(readFileSync(new URL('../scripts/toolchain-candidate/npm-inputs.json',import.meta.url),'utf8'));
+  const tar=version=>({package:{ecosystem:'npm',name:'tar'},version});
+  const original=tar('7.5.22'), active=tar(config.packages['node_modules/tar'].version);
+  assert.equal(active.version,'8.1.9');
+  const ids=['GHSA-2h56-6pjq-xv8m','GHSA-5vw7-xqq4-x9hg','GHSA-9pfw-68pj-348w','GHSA-hjrx-998g-jwmr'];
+  const found=(entry,kind='known-advisory')=>ids.map(id=>({...entry,id,kind}));
+  const recorded=classifyFindings(found(original),[active],[original]);
+  assert.deepEqual(recorded.blocking,[]);
+  assert.deepEqual(recorded.historicalInputFindings.map(f=>f.id),ids);
+  assert.deepEqual(classifyFindings(found(original),[active,original],[original]).blocking,found(original));
+  assert.deepEqual(classifyFindings(found(active),[active],[original]).blocking,found(active));
+  assert.deepEqual(classifyFindings(found(original,'malicious-package'),[active],[original]).blocking,found(original,'malicious-package'));
+});
+
 test('installed Python candidate must exactly match the reviewed lock and provenance',()=>{
   const baseline=readFileSync(new URL('../.github/semgrep-requirements.txt',import.meta.url),'utf8');
   const versions=new Map([['semgrep','1.189.0+cryptobridge.1'],['mcp','1.30.0'],['wcmatch','13.0.1']]);
