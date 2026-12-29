@@ -22,7 +22,7 @@ function operation(index, extra = {}) {
 }
 
 const render = (value, extra) => renderReport(value, { ...options, ...extra });
-const section = (html, id) => html.match(new RegExp('<section id="' + id + '">[\\s\\S]*?</section>'))?.[0] ?? '';
+const section = (html, id) => html.split('<section ').find(part => part.startsWith('id="' + id + '">'))?.split('</section>')[0] ?? '';
 const figures = html => [...html.matchAll(/<dd>(\d+)<\/dd>/g)].map(match => Number(match[1]));
 
 test('hostile names stay text and add no tag', () => {
@@ -54,7 +54,7 @@ test('the security policy hashes match the page and nothing external is loaded',
   assert.match(html, /^<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy"/);
   const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
   for (const [tag, directive] of [['style', 'style-src'], ['script', 'script-src']]) {
-    const body = html.match(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>'))[1];
+    const body = html.split('<' + tag + '>')[1].split('</' + tag + '>')[0];
     assert.ok(csp.includes(directive + " 'sha256-" + createHash('sha256').update(body).digest('base64') + "'"), tag);
   }
   assert.ok(csp.startsWith("default-src 'none'; "));
