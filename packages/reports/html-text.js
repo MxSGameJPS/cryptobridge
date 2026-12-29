@@ -86,7 +86,7 @@ const en = {
   sumProject: 'Project: {name}', sumConfirmed: 'Confirmed uses: {n}', sumReview: 'Need attention: {n}',
   sumUnread: 'Files not read in full: {n}',
   sumPdf: 'For a PDF, open the report and use "Save as PDF".',
-  sumUpdate: 'Update: npm install -g cryptobridge-research@latest',
+  sumUpdate: 'Update: npm install -g {name}@latest',
   sumSaved: 'Report saved. Click to open:', sumFolder: 'Folder: {path}',
   sumCopy: 'If the click does not work, copy the address into your browser.'
 };
@@ -176,7 +176,7 @@ const pt = {
   sumProject: 'Projeto: {name}', sumConfirmed: 'Usos confirmados: {n}', sumReview: 'Pedem atenção: {n}',
   sumUnread: 'Arquivos não lidos por completo: {n}',
   sumPdf: 'Para ter um PDF, abra o relatório e use "Salvar como PDF".',
-  sumUpdate: 'Atualizar: npm install -g cryptobridge-research@latest',
+  sumUpdate: 'Atualizar: npm install -g {name}@latest',
   sumSaved: 'Relatório salvo. Clique para abrir:', sumFolder: 'Pasta: {path}',
   sumCopy: 'Se o clique não abrir, copie o endereço para o navegador.'
 };
@@ -266,7 +266,7 @@ const es = {
   sumProject: 'Proyecto: {name}', sumConfirmed: 'Usos confirmados: {n}', sumReview: 'Requieren atención: {n}',
   sumUnread: 'Archivos no leídos por completo: {n}',
   sumPdf: 'Para tener un PDF, abra el informe y use "Guardar como PDF".',
-  sumUpdate: 'Actualizar: npm install -g cryptobridge-research@latest',
+  sumUpdate: 'Actualizar: npm install -g {name}@latest',
   sumSaved: 'Informe guardado. Haga clic para abrir:', sumFolder: 'Carpeta: {path}',
   sumCopy: 'Si el clic no funciona, copie la dirección en el navegador.'
 };

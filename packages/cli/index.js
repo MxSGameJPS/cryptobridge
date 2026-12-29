@@ -30,6 +30,8 @@ import { scanArguments } from './scan-arguments.js';
 
 const [command, ...args] = route(process.argv.slice(2));
 const savedReport = 'cryptobridge-report.html';
+// The short-name package loads this file with the marker, so the update hint names the installed package.
+const packageName = import.meta.url.endsWith('?launcher') ? 'cryptobridge' : manifest.name;
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
 let progress;
@@ -152,7 +154,7 @@ async function analyze({ root, policyPath, strict, output, lang, options }) {
     const view = { lang: lang ?? detectLanguage(), project: basename(root) || root, ownOutput };
     await writeReport(destination, renderReport(report, view));
     progress?.clear();
-    console.log(summaryLines(report, { ...view, path: destination, version: manifest.version,
+    console.log(summaryLines(report, { ...view, path: destination, version: manifest.version, packageName,
       isTTY: process.stdout.isTTY, color: process.stdout.isTTY && !('NO_COLOR' in process.env) }).join('\n'));
     return { report, ownOutput, destination };
   } else print(report);
