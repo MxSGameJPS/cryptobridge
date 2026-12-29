@@ -10,7 +10,7 @@ import { property, plainOptions } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 import { libraryEvidence, boundedLibraries } from './library-coverage.js';
 import { apiClassification } from './crypto-api-catalog.js';
-import { unreadApiCall, newCallBinding, unresolvedTlsUse } from './api-coverage.js';
+import { unreadApiCall, newCallBinding, unresolvedTlsUse, hasTlsCoverageSyntax } from './api-coverage.js';
 import { adapterUsage, adapterOperation } from './adapter-usage.js';
 import { libraryGaps } from './library-gaps.js';
 import { constVariable, safeReceiverReferences, singleUseBuilder, callee } from './binding-flow.js';
@@ -53,7 +53,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
       ((element.propertyName ?? element.name).text === 'constants' ||
         safeReceiverReferences(context, checker.getSymbolAtLocation(element.name), undefined, auxiliaryConstructor))));
   const gaps = libraryGaps(context, file, source, safeAlias, singleUseBuilder, libraries);
-  const tlsCoverage = /['"](?:node:)?(?:tls|https|http2)['"]|\\(?:u|x)/.test(source);
+  const tlsCoverage = hasTlsCoverageSyntax(source);
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {

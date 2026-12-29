@@ -66,14 +66,16 @@ test('TLS captures only literal options and leaves uncertain calls as warnings',
     assert.equal(inspect("import tls from 'tls'; " + call).auxiliaryOperations?.[0]?.parameters, undefined, call);
   }
   for (const source of ["let tls = require('tls'); tls.connect(o);",
-    "import('node:tls').then(t => t.connect(o));", "import https from 'https'; https.createServer?.(o);",
+    "import('node:tls').then(t => t.connect(o));",
+    String.raw`import('node:tls').then(t => t.c\u006fnnect(o));`,
+    "export * from 'node:tls';", "import https from 'https'; https.createServer?.(o);",
     "import {Agent} from 'https'; class A extends Agent {}", "import https from 'https'; use(https.createServer);"]) {
     const result = inspect(source);
     assert.deepEqual(result.auxiliaryOperations ?? [], [], source);
     assert.ok(result.escapedCryptoBinding || result.unresolvedCryptoAcquisition, source);
   }
   for (const source of ["import https from 'https'; https.get(o); https.request(o);",
-    "import {Agent} from 'https'; x instanceof Agent;", "fetch(url);"]) {
+    "import {Agent} from 'https'; x instanceof Agent;", "import https from 'https'; https.request(o);", "fetch(url);"]) {
     const result = inspect(source);
     assert.deepEqual(result.auxiliaryOperations ?? [], [], source);
     assert.equal(result.nativeCalls, undefined, source);

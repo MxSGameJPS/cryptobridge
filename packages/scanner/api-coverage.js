@@ -85,6 +85,13 @@ export function newCallBinding(context, node) {
 
 const tlsMethods = new Set(['tls', 'https', 'http2'].flatMap(name => Object.keys(cryptoApis[name])));
 
+export function hasTlsCoverageSyntax(source) {
+  if (!/['"](?:node:)?(?:tls|https|http2)['"]|\\(?:u|x)/.test(source)) return false;
+  if (/[\\*]/.test(source)) return true;
+  for (const method of tlsMethods) if (source.includes(method)) return true;
+  return false;
+}
+
 function tlsMember(node) {
   if (ts.isPropertyAccessExpression(node)) return { receiver: node.expression, name: node.name.text };
   if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression)) {
