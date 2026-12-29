@@ -131,9 +131,17 @@ test('API, CLI and restricted agent agree on incomplete coverage without emittin
     await writeFile(join(root, 'tls.mjs'), "import {connect} from 'node:tls';\nconnect(unknown);");
     await writeFile(join(root, 'jose.mjs'), "import {decodeJwt} from 'jose';\ndecodeJwt(unknown);");
     await writeFile(join(root, 'unknown.mjs'), "import 'zz-private-crypto-name';");
+    await writeFile(join(root, 'tls-mutable.mjs'), "let https = require('https'); https.createServer(o);");
+    await writeFile(join(root, 'tls-dynamic.mjs'), "import('node:tls').then(t => t.connect(o));");
+    await writeFile(join(root, 'decode.mjs'), "const jwt = require('jsonwebtoken'); jwt.decode(t);");
+    await writeFile(join(root, 'ordinary.mjs'), "let https = require('https'); https.get(o); use(https);");
     const result = await scan(root);
     assert.equal(result.operations.length, 0);
-    assert.equal(result.semanticSkipped.length, 5);
+    assert.equal(result.semanticSkipped.length, 8);
+    assert.equal(result.semanticSkipped.find(item => item.file === 'tls-mutable.mjs').reason, 'crypto-binding-escape');
+    assert.equal(result.semanticSkipped.find(item => item.file === 'tls-dynamic.mjs').reason, 'crypto-acquisition-unresolved');
+    assert.equal(result.semanticSkipped.find(item => item.file === 'decode.mjs').reason, 'crypto-native-unsupported');
+    assert.equal(result.semanticSkipped.some(item => item.file === 'ordinary.mjs'), false);
     assert.equal(result.semanticSkipped.find(item => item.file === 'unknown.mjs').reason, 'crypto-library-suspected');
     assert.deepEqual(result.semanticSkipped.find(item => item.file === 'unknown.mjs').suspectedTerms, ['crypto']);
     const command = spawnSync(process.execPath, [cli, 'scan', root], {encoding:'utf8', timeout:30000});
@@ -146,7 +154,7 @@ test('API, CLI and restricted agent agree on incomplete coverage without emittin
     const summary = summarizeRestrictedScan(await scanRestricted(await openScope(root)));
     assert.equal(summary.status, 'available');
     assert.equal(summary.counts.staticOperations, 0);
-    assert.equal(summary.coverage.semanticSkips, 5);
+    assert.equal(summary.coverage.semanticSkips, 8);
     assert.equal(summary.coverage.analysisIncomplete, true);
     const executor = await createReportExecutor(workspace, { reports: [], projects: [{ id: 'app', path: 'app' }] });
     const protocol = createReportProtocol(executor);
@@ -327,4 +335,23 @@ test('verified cryptographic package names produce unsupported-library evidence'
     assert.deepEqual(result.unsupportedLibraries, [name], name);
     assert.deepEqual(result.operations, [], name);
   }
+});
+
+test('JWT and JWS signing and verification remain operations alongside decode warnings', () => {
+  for (const [library, calls] of [
+    ['jsonwebtoken', "x.sign(p, k, {algorithm: 'HS256'}); x.verify(t, k, {algorithms: ['HS256']});"],
+    ['jws', "x.sign({header: {alg: 'HS256'}, payload: p, secret: k}); x.verify(t, 'HS256', k);"]
+  ]) {
+    const prefix = "const x = require('" + library + "');\n" + calls;
+    const before = analyzeSource('fixture.mjs', prefix);
+    const after = analyzeSource('fixture.mjs', prefix + '\nx.decode(t);');
+    assert.deepEqual(before.operations.map(item => item.method), ['sign', 'verify'], library);
+    assert.deepEqual(after.operations, before.operations, library);
+    assert.equal(after.nativeCalls?.[0]?.method, 'decode', library);
+  }
+});
+
+test('an unverified exact package name is not promoted to the fixed library list', () => {
+  const result = analyzeSource('fixture.mjs', "import 'minisign';");
+  assert.equal(result.unsupportedLibraries, undefined);
 });

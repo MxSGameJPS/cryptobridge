@@ -13,7 +13,9 @@ const unsupported = new Set(['cookie-signature', '@noble/hashes', '@noble/cipher
   'js-sha256', 'js-sha3', 'js-sha512', 'otplib', 'speakeasy', 'ethereum-cryptography', 'hash-wasm',
   'iron-session', '@hapi/iron', 'openpgp', 'secp256k1', 'keccak', 'scrypt-js', 'node-jose', 'bip39',
   'nostr-tools', 'jwt-simple', 'sjcl', 'paseto', '@aws-crypto/sha256-js', '@node-rs/argon2',
-  '@node-rs/bcrypt', 'blakejs', 'notp', 'password-hash', 'radius', 'sshpk', 'otpauth', 'apache-md5', 'unix-crypt-td-js']);
+  '@node-rs/bcrypt', 'blakejs', 'notp', 'password-hash', 'radius', 'sshpk', 'otpauth', 'apache-md5', 'unix-crypt-td-js',
+  'jsrsasign', 'ed2curve', 'eccrypto', 'blake3', 'blake2b', 'mlkem', 'selfsigned', 'diffie-hellman',
+  '@node-rs/jsonwebtoken', 'iron-webcrypto', 'openid-client', 'oauth4webapi', 'acme-client']);
 const supported = new Set(['jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
 const maxLibraries = 16;
 
@@ -61,6 +63,9 @@ function packageImport(checker, node, file) {
 // ES: Emitir solo un término fijo, nunca el nombre de paquete no confiable.
 // PT: Emitir apenas um termo fixo, nunca o nome do pacote não confiável.
 const suspectedPattern = /(?:^|[-_./@])(crypto|cryptography|cryptographic|crypt|cipher|encryption|encrypt|decryption|decrypt|hash|hashing|hmac|aes|rsa|ecdsa|ed25519|x25519|sha1|sha256|sha512|md5|bcrypt|argon2|scrypt|pbkdf2|hkdf|otp|tls|ssl|jwt|jwk|pgp|signing|signature|secp256k1|pqc)(?=$|[-_./@])/i;
+const ambiguousTerms = new Set(['hash', 'signature', 'otp']);
+const ordinaryPattern = /(?:^|[-_./@])(?:react|router|link|location|map|set|geo|postcss|rollup|plugin|pad|canvas|email|function|method|input)(?=$|[-_./@])/i;
+const strongPattern = new RegExp(suspectedPattern.source.replace('hash|', '').replace('otp|', '').replace('signature|', ''), 'i');
 const knownNative = new Set(['crypto', 'tls', 'https', 'http2']);
 
 export function libraryEvidence(checker, node, file) {
@@ -70,7 +75,8 @@ export function libraryEvidence(checker, node, file) {
   if (unsupported.has(name) || supported.has(name) && name !== text) return { library: name };
   if (supported.has(name) || knownNative.has(name) || !text || text.startsWith('.') ||
       text.startsWith('/') || text.startsWith('#') || text.includes(':') || text.includes('\\')) return;
-  const suspected = suspectedPattern.exec(text)?.[1].toLowerCase();
+  let suspected = suspectedPattern.exec(text)?.[1].toLowerCase();
+  if (ambiguousTerms.has(suspected) && ordinaryPattern.test(name)) suspected = strongPattern.exec(text)?.[1].toLowerCase();
   if (suspected) return { suspected };
 }
 

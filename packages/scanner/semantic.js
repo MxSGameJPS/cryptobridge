@@ -9,7 +9,7 @@ import { hasUnresolvedCryptoAcquisition } from './crypto-acquisition.js';
 import { property, plainOptions } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 import { libraryEvidence, boundedLibraries } from './library-coverage.js';
-import { unreadApiCall, newCallBinding } from './api-coverage.js';
+import { unreadApiCall, newCallBinding, unresolvedTlsUse } from './api-coverage.js';
 import { adapterUsage, adapterOperation } from './adapter-usage.js';
 import { libraryGaps } from './library-gaps.js';
 import { constVariable, safeReceiverReferences, singleUseBuilder, callee } from './binding-flow.js';
@@ -44,6 +44,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
       ((element.propertyName ?? element.name).text === 'constants' ||
         safeReceiverReferences(context, checker.getSymbolAtLocation(element.name)))));
   const gaps = libraryGaps(context, file, source, safeAlias, singleUseBuilder, libraries);
+  const tlsCoverage = /['"](?:node:)?(?:tls|https|http2)['"]|\\(?:u|x)/.test(source);
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {
@@ -52,6 +53,11 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
     if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
     if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
     if (!unresolvedCryptoAcquisition && hasUnresolvedCryptoAcquisition(context, node)) unresolvedCryptoAcquisition = true;
+    if (tlsCoverage && !(escapedCryptoBinding && unresolvedCryptoAcquisition)) {
+      const tls = unresolvedTlsUse(context, node);
+      if (tls === 'acquisition') unresolvedCryptoAcquisition = true;
+      if (tls === 'escape') escapedCryptoBinding = true;
+    }
     const imported = libraryEvidence(checker, node, file);
     const { library, suspected } = imported ?? {};
     if (suspected) suspectedTerms.add(suspected);

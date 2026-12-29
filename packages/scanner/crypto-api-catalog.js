@@ -53,6 +53,12 @@ export const cryptoApis = Object.freeze({
   http2: classified([
     [auxiliary, 'Explicit TLS server configuration', 'createSecureServer']
   ]),
+  jsonwebtoken: classified([
+    [auxiliary, 'Decoding without verification', 'decode']
+  ]),
+  jws: classified([
+    [auxiliary, 'Decoding without verification', 'decode']
+  ]),
   jose: classified([
     [auxiliary, 'Decoding without verification', 'decodeJwt decodeProtectedHeader']
   ])

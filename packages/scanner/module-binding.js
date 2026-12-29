@@ -24,16 +24,18 @@ function commonBinding(checker, declaration) {
   if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)) {
     const library = requireModule(checker, declaration.initializer);
     if (library && (library === 'jws' || declaration.parent.flags & ts.NodeFlags.Const ||
-        (cryptoBinding({ library }) || varLibraries.has(library)) && unchangedVar(checker, declaration))) return { library };
+        (cryptoBinding({ library }) || varLibraries.has(library) || tlsLibrary(library)) && unchangedVar(checker, declaration))) return { library };
   }
   if (ts.isBindingElement(declaration) && !declaration.initializer && !declaration.dotDotDotToken &&
       ts.isObjectBindingPattern(declaration.parent)) {
     const variable = declaration.parent.parent;
     if (!ts.isVariableDeclaration(variable) || !ts.isVariableDeclarationList(variable.parent) ||
-        !(variable.parent.flags & ts.NodeFlags.Const)) return;
+        !variable.initializer) return;
     const library = requireModule(checker, variable.initializer);
     const name = declaration.propertyName ?? declaration.name;
-    if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name))) return { library, method: name.text };
+    if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name)) &&
+        (variable.parent.flags & ts.NodeFlags.Const ||
+          tlsLibrary(library) && unchangedVar(checker, declaration))) return { library, method: name.text };
   }
 }
 
@@ -103,6 +105,12 @@ export function unbound(checker, expression, names) {
   // ES: TypeScript puede exponer un símbolo globalThis sintético sin declaraciones locales.
   // PT: TypeScript pode expor um símbolo globalThis sintético sem declarações locais.
   return expression.text !== 'globalThis' || !hasGlobalThisDeclaration(expression.getSourceFile());
+}
+
+const tlsLibraries = new Set(['tls', 'node:tls', 'https', 'node:https', 'http2', 'node:http2']);
+
+export function tlsLibrary(library) {
+  return tlsLibraries.has(library);
 }
 
 export function cryptoBinding(binding) {
