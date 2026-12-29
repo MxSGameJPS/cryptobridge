@@ -125,6 +125,10 @@ test('API, CLI, restricted MCP and HTML agree on every category without affectin
   const { mkdir } = await import('node:fs/promises');
   const workspace = await mkdtemp(join(tmpdir(), 'cb-aux-consumers-'));
   const root = join(workspace, 'app');
+  // EN: Construct the inert source fixture explicitly; it is never inserted into a DOM.
+  // ES: Construye explícitamente el ejemplo de código inerte; nunca se inserta en un DOM.
+  // PT: Constrói explicitamente o código de teste inerte; nunca é inserido em um DOM.
+  const hostileTag = String.fromCharCode(60) + 'script' + String.fromCharCode(62);
   try {
     await mkdir(root);
     await writeFile(join(root, 'package.json'), '{"name":"fixture","version":"1.0.0","private":true}');
@@ -136,11 +140,12 @@ test('API, CLI, restricted MCP and HTML agree on every category without affectin
       'c.randomBytes(16); c.randomUUID(); c.timingSafeEqual(a, b); c.checkPrime(p);',
       'new c.X509Certificate(cert); crypto.getRandomValues(buf);',
       'decodeJwt(t); decodeProtectedHeader(t); jwt.decode(t); jws.decode(t);',
-      "tls.connect({minVersion: 'TLSv1.2', ciphers: '<script>'});",
+      "tls.connect({minVersion: 'TLSv1.2', ciphers: " + JSON.stringify(hostileTag) + "});",
       'https.createServer(o); http2.createSecureServer(o); new https.Agent(o);'
     ].join('\n'));
     const result = await scan(root);
     assert.equal(result.auxiliaryOperations.length, 14);
+    assert.equal(result.auxiliaryOperations.find(item => item.method === 'connect').parameters.ciphers, hostileTag);
     assert.equal(new Set(result.auxiliaryOperations.map(item => item.category)).size, 7);
     assert.deepEqual(result.operations, []);
     assert.deepEqual(result.semanticSkipped, []);
@@ -181,7 +186,7 @@ test('API, CLI, restricted MCP and HTML agree on every category without affectin
       const html = renderReport(capped, { lang, project: 'fixture' });
       assert.ok(html.includes('<section id="auxiliary"><details><summary>' + title + ': 14'));
       assert.ok(html.includes('&lt;script&gt;'));
-      assert.ok(!html.includes('ciphers: <script>'));
+      assert.ok(!html.includes('ciphers: ' + hostileTag));
       assert.ok(summaryLines(capped, { lang, project: 'fixture', path: join(root, 'report.html'), version: 'test' }).includes(title + ': 14'));
     }
   } finally {
