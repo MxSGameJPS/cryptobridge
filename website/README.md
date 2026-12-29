@@ -151,3 +151,7 @@ The landing page, documentation header and share image identify Toolkit 0.1.3; R
 ## Toolkit 0.1.4 portal candidate
 
 The landing page, documentation header and share image identify Toolkit 0.1.4; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The public archive matched the authorized archive byte for byte. The version digit in the 1200 × 630 PNG (24,621 bytes) was redrawn to match the weight and height of the existing numerals. No new distribution SBOM was prepared. No deploy is authorized by this change.
+
+## Toolkit 0.1.5 portal candidate
+
+The landing page, documentation header and share image identify Toolkit 0.1.5; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The public archive matched the authorized archive byte for byte. The version digit in the 1200 × 630 PNG (24,592 bytes) was drawn with Lato Bold, the typeface of the artwork; no other pixel changed. A candidate distribution SBOM was prepared and is not adopted. No deploy is authorized by this change.

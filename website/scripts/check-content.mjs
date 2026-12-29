@@ -17,10 +17,10 @@ assert.deepEqual(capture.operations.map(item => [item.algorithm, item.status]), 
 assert.equal(capture.cbom.coverage, 'incomplete or unknown');
 assert.equal(capture.migration.approvalRequired, true);
 assert.equal(release.packages[1].dependencies, 0);
-assert.deepEqual(release.packages.map(item => [item.name, item.version]), [['cryptobridge-research','0.1.4'],['cryptobridge-runtime-research','0.1.0']]);
-assert.equal(release.source, 'd52d953a0690b54e74ccf12aa9a90861a9daedad');
-assert.equal(release.packages[0].sha256, '9a7cc042d5dcb7b70ef7e3a3704e9a77c3fc36360d13792efa0ecad10acc48ee');
-assert.equal(release.packages[0].integrity, 'sha512-wLFTEPTJLgyomxOasJOOe9MTqZeuvOxr/K2KLBGzMgnwXVcm3hA3kWLLmgFF81x/uNRdxtpHxK7taspD1HKhFQ==');
+assert.deepEqual(release.packages.map(item => [item.name, item.version]), [['cryptobridge-research','0.1.5'],['cryptobridge-runtime-research','0.1.0']]);
+assert.equal(release.source, 'a544deba35af08d861b2c72cb6836482e399c789');
+assert.equal(release.packages[0].sha256, '1d5ac9fa896ce3d4b1b20af1c445141317da604d79075330a238e359046d1884');
+assert.equal(release.packages[0].integrity, 'sha512-yQFwP5ERM3HtPv6NEVf096bTRRQ/yxQElsbhZ1G+DwnTOs5mjRWCkyqdjcDjzMy78XEBiNyTuzfhXyLLXxcGjA==');
 assert.equal(historicalRelease011.version, '0.1.1');
 assert.deepEqual(release.packages[1], historicalRelease011.packages[1]);
 assert.equal(capture.scannerVersion, '0.1.0');
@@ -29,9 +29,9 @@ const demo = await readFile(new URL('../components/DemoPanel.jsx', import.meta.u
 assert.ok(demo.includes('release.packages[0].version'));
 assert.ok(!demo.includes('cryptobridge-research@0.1.0'));
 for (const t of Object.values(copy)) {
-  assert.ok(t.status.includes('v0.1.4'));
-  assert.ok(t.metrics.some(([count, label]) => count === '17/17' && label.includes('#2111')));
-  assert.ok(t.demoIntro.includes('0.1.0') && t.demoIntro.includes('0.1.4'));
+  assert.ok(t.status.includes('v0.1.5'));
+  assert.ok(t.metrics.some(([count, label]) => count === '17/17' && label.includes('#2148')));
+  assert.ok(t.demoIntro.includes('0.1.0') && t.demoIntro.includes('0.1.5'));
 }
 assert.ok(release.packages.every(item => /^[a-f0-9]{64}$/.test(item.sha256)));
 console.log('Three complete locale structures, fixture equality, captured evidence and release identities: PASS');
