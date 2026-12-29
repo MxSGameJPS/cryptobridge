@@ -243,3 +243,88 @@ test('constructor alias warnings follow only closed immutable references without
     assert.equal(result.nativeCalls, undefined, source);
   }
 });
+
+test('unchanged TLS var bindings report call locations without operations', () => {
+  for (const [source, library, method] of [
+    ["var tls = require('tls');\ntls.connect(o);", 'tls', 'connect'],
+    ["var https = require('https');\nhttps.createServer(o);", 'https', 'createServer'],
+    ["var { createServer } = require('https');\ncreateServer(o);", 'https', 'createServer'],
+    ["var h = require('node:http2');\nh.createSecureServer(o);", 'http2', 'createSecureServer'],
+    ["var {connect: c} = require('node:tls');\nc(o);", 'tls', 'connect']
+  ]) warning(source, library, method);
+});
+
+test('unresolved TLS usage reports file-level evidence without inventing call details', () => {
+  for (const source of [
+    "let https = require('https'); https.createServer(o);",
+    "import('node:tls').then(t => t.connect(o));",
+    "import https from 'node:https'; use(https.createServer);",
+    "let h = require('node:http2'); h.createSecureServer(o);",
+    "let {connect} = require('tls'); connect(o);",
+    "var h = require('https'); h = other; h.createServer(o);",
+    "import {connect} from 'tls'; use(connect);"
+  ]) {
+    const result = analyzeSource('fixture.mjs', source);
+    assert.deepEqual(result.operations, [], source);
+    assert.ok(result.escapedCryptoBinding || result.unresolvedCryptoAcquisition, source);
+    assert.equal(result.nativeCalls, undefined, source);
+  }
+});
+
+test('ordinary HTTPS usage and module-only references do not report TLS evidence', () => {
+  for (const source of [
+    "import https from 'https'; https.request(o);",
+    "const https = require('https'); https.get(o);",
+    "let https = require('https'); https.request(o);",
+    "var https = require('https'); https.get(o);",
+    "var {get} = require('https'); get(o);",
+    "import https from 'node:https';",
+    "import https from 'node:https'; use(https);",
+    "let https = require('https'); use(https);",
+    "import('node:https').then(h => h.request(o));",
+    "function f(require) { let h = require('https'); h.createServer(o); }",
+    "const https = {}; use(https.createServer);"
+  ]) {
+    const result = analyzeSource('fixture.mjs', source);
+    assert.deepEqual(result.operations, [], source);
+    assert.equal(result.nativeCalls, undefined, source);
+    assert.equal(result.escapedCryptoBinding, undefined, source);
+    assert.equal(result.unresolvedCryptoAcquisition, undefined, source);
+  }
+});
+
+test('JWT and JWS decoding without verification is auxiliary located evidence', () => {
+  for (const [library, name] of [['jsonwebtoken', 'jwt'], ['jws', 'jws']]) {
+    assert.equal(cryptoApis[library]?.decode?.classification, 'auxiliary', library);
+    warning("const " + name + " = require('" + library + "');\n" + name + ".decode(t);", library, 'decode');
+    warning("import {decode} from '" + library + "';\ndecode(t);", library, 'decode');
+  }
+});
+
+test('ambiguous package terms exclude closed UI, routing and data structure words', () => {
+  for (const name of ['react-router-hash-link', 'hash-router', 'location-hash', 'hash-map', 'hash-set',
+    'geo-hash', 'postcss-hash', 'rollup-plugin-hash', 'signature_pad', 'signature-pad',
+    'react-signature-canvas', 'react-native-signature-canvas', 'email-signature',
+    'function-signature', 'method-signature', 'input-otp', 'react-otp-input']) {
+    const result = analyzeSource('fixture.mjs', "import '" + name + "';");
+    assert.deepEqual(result.operations, [], name);
+    assert.equal(result.suspectedTerms, undefined, name);
+    assert.equal(result.unsupportedLibraries, undefined, name);
+  }
+  for (const name of ['object-hash', 'create-hash', 'hash.js', 'content-hash', 'http-signature',
+    'cookie-signature', '@vendor/signature', 'hash-map-crypto', 'react-signature-rsa']) {
+    const result = analyzeSource('fixture.mjs', "import '" + name + "';");
+    assert.ok(result.suspectedTerms?.length || result.unsupportedLibraries?.length, name);
+    assert.deepEqual(result.operations, [], name);
+  }
+});
+
+test('verified cryptographic package names produce unsupported-library evidence', () => {
+  for (const name of ['jsrsasign', 'ed2curve', 'eccrypto', 'blake3', 'blake2b', 'mlkem',
+    'selfsigned', 'diffie-hellman', '@node-rs/jsonwebtoken', 'iron-webcrypto',
+    'openid-client', 'oauth4webapi', 'acme-client']) {
+    const result = analyzeSource('fixture.mjs', "require('" + name + "');");
+    assert.deepEqual(result.unsupportedLibraries, [name], name);
+    assert.deepEqual(result.operations, [], name);
+  }
+});
