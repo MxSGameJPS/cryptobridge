@@ -596,12 +596,13 @@ test('named relative imported key factories retain exact type and source provena
   assert.deepEqual(operation.valueSources, ['keys.ts']);
 });
 
-test('imported key factories do not resolve unsupported exports, paths or ambiguous returns', () => {
+test('imported key factories follow unique extensionless paths but reject unsupported exports and ambiguous returns', () => {
   const header = "import { generateKeyPairSync as generate } from 'node:crypto'; ";
   const valid = header + "export const make = () => generate('ed25519').privateKey;";
   for (const [specifier, files, use] of [
     ['./keys.mjs', {}, 'make()'],
     ['./keys', { 'keys.mjs': valid }, 'make()'],
+    ['./keys', { 'keys.mjs': valid, 'keys.ts': valid }, 'make()'],
     ['keys', { 'keys.mjs': valid }, 'make()'],
     ['./keys.mjs', { 'keys.mjs': header + "export let make = () => generate('ed25519').privateKey;" }, 'make()'],
     ['./keys.mjs', { 'keys.mjs': header + "export const make = async () => generate('ed25519').privateKey;" }, 'make()'],
@@ -614,8 +615,9 @@ test('imported key factories do not resolve unsupported exports, paths or ambigu
   ]) {
     const source = prefix + "import { make } from '" + specifier + "'; sign(null, message, " + use + ");";
     const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
-    assert.equal(operation.algorithm, null, source);
-    assert.equal(operation.valueSources, undefined);
+    const unique = specifier === './keys' && Object.keys(files).length === 1;
+    assert.equal(operation.algorithm, unique ? 'Ed25519' : null, source);
+    assert.deepEqual(operation.valueSources, unique ? ['keys.mjs'] : undefined);
   }
   const source = prefix + "import { make } from './keys.mjs'; escape(make); sign(null, message, make());";
   assert.equal(importedFactoryOperations(source, { 'keys.mjs': valid }).find(item => item.method === 'sign').algorithm, null);
@@ -657,7 +659,7 @@ test('named reexports preserve bounded key factory provenance and renamed bindin
   assert.deepEqual(operation.valueSources, ['index.ts', 'keys.ts']);
 });
 
-test('key factory reexports stop at ambiguous, unsupported and cyclic module edges', () => {
+test('key factory reexports stop at ambiguous, unsupported and cyclic module edges while following unique extensionless edges', () => {
   const valid = "import { generateKeyPairSync as generate } from 'node:crypto'; export const make = () => generate('ed25519').privateKey;";
   const source = prefix + "import { make } from './index.mjs'; sign(null, message, make());";
   const chain = length => Object.fromEntries(Array.from({ length }, (_, index) => [
@@ -674,13 +676,15 @@ test('key factory reexports stop at ambiguous, unsupported and cyclic module edg
     { 'index.mjs': "export { make } from './missing.mjs';" },
     { 'index.mjs': "export * from './keys.mjs';", 'keys.mjs': valid },
     { 'index.mjs': "export { make } from './keys';", 'keys.mjs': valid },
+    { 'index.mjs': "export { make } from './keys';", 'keys.mjs': valid, 'keys/index.mjs': valid },
     { 'index.mjs': "export { make } from './a.mjs'; export { make } from './b.mjs';", 'a.mjs': valid, 'b.mjs': valid },
     { 'index.mjs': "export { make } from '../outside.mjs';", '../outside.mjs': valid },
     { 'index.mjs': "export { make } from './keys.mjs';", 'keys.mjs': "export let make = () => externalKey;" }
   ]) {
     const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
-    assert.equal(operation.algorithm, null, JSON.stringify(files));
-    assert.equal(operation.valueSources, undefined);
+    const unique = files['index.mjs'] === "export { make } from './keys';" && Object.keys(files).length === 2;
+    assert.equal(operation.algorithm, unique ? 'Ed25519' : null, JSON.stringify(files));
+    assert.deepEqual(operation.valueSources, unique ? ['index.mjs', 'keys.mjs'] : undefined);
   }
 });
 
@@ -776,7 +780,7 @@ test('named key reexports preserve exact generated key evidence across renamed m
   assert.deepEqual(operation.valueSources, ['index.ts', 'keys.ts']);
 });
 
-test('key reexports preserve traversal limits and reject uncertain origin evidence', () => {
+test('key reexports preserve traversal limits and reject uncertain origin evidence while following unique extensionless edges', () => {
   const valid = "import { generateKeyPairSync as generate } from 'node:crypto'; export const key = generate('ed25519').privateKey;";
   const source = prefix + "import { key } from './index.mjs'; sign(null, message, key);";
   const chain = length => Object.fromEntries(Array.from({ length }, (_, index) => [
@@ -793,6 +797,7 @@ test('key reexports preserve traversal limits and reject uncertain origin eviden
     { 'index.mjs': "export { key } from './missing.mjs';" },
     { 'index.mjs': "export * from './keys.mjs';", 'keys.mjs': valid },
     { 'index.mjs': "export { key } from './keys';", 'keys.mjs': valid },
+    { 'index.mjs': "export { key } from './keys';", 'keys.mjs': valid, 'keys/index.mjs': valid },
     { 'index.mjs': "export { key } from './a.mjs'; export { key } from './b.mjs';", 'a.mjs': valid, 'b.mjs': valid },
     { 'index.mjs': "export { key } from '../outside.mjs';", '../outside.mjs': valid },
     { 'index.mjs': "export { key } from './keys.mjs';", 'keys.mjs': valid + " escape(key);" },
@@ -801,8 +806,9 @@ test('key reexports preserve traversal limits and reject uncertain origin eviden
     { 'index.mjs': "eval(code); export { key } from './keys.mjs';", 'keys.mjs': valid }
   ]) {
     const operation = importedFactoryOperations(source, files).find(item => item.method === 'sign');
-    assert.equal(operation.algorithm, null, JSON.stringify(files));
-    assert.equal(operation.valueSources, undefined);
+    const unique = files['index.mjs'] === "export { key } from './keys';" && Object.keys(files).length === 2;
+    assert.equal(operation.algorithm, unique ? 'Ed25519' : null, JSON.stringify(files));
+    assert.deepEqual(operation.valueSources, unique ? ['index.mjs', 'keys.mjs'] : undefined);
   }
 });
 

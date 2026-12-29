@@ -40,6 +40,8 @@ export function safeReceiverReferences(context, symbol, state = { seen: new Set(
     if (use === ref && cryptoBinding(binding) && binding.method === 'KeyObject' &&
         ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword &&
         parent.right === ref) continue;
+    if (!state.noPromisify && (state.promisifyArgument
+      ? promisifyWrapper(context, use) : promisifiedArgument(context, use))) continue;
     if (!constVariable(parent) || parent.initializer !== use) return false;
     if (ts.isIdentifier(parent.name)) {
       if (!safeReceiverReferences(context, context.checker.getSymbolAtLocation(parent.name), state, allowConstructors)) return false;
@@ -55,10 +57,10 @@ export function safeReceiverReferences(context, symbol, state = { seen: new Set(
   return true;
 }
 
-function aliasBinding(context, identifier, depth, allowConstructors) {
+function aliasBinding(context, identifier, depth, allowConstructors, promisifyArgument) {
   const symbol = context.checker.getSymbolAtLocation(identifier);
   const declarations = symbol?.declarations;
-  if (declarations?.length !== 1 || !safeReceiverReferences(context, symbol, undefined, allowConstructors)) return;
+  if (declarations?.length !== 1 || !safeReceiverReferences(context, symbol, referenceState(promisifyArgument), allowConstructors)) return;
   const declaration = declarations[0];
   let variable = declaration;
   let member;
@@ -73,34 +75,107 @@ function aliasBinding(context, identifier, depth, allowConstructors) {
   const initializer = variable.initializer;
   if (member === undefined && initializer && ts.isPropertyAccessExpression(initializer) &&
       initializer.questionDotToken && initializer.name.text === 'subtle') {
-    const receiver = directBinding(context, initializer.expression, depth + 1, true, allowConstructors);
+    const receiver = directBinding(context, initializer.expression, depth + 1, true, allowConstructors, promisifyArgument);
     if (receiver?.library === 'webcrypto-root' && !receiver.method) return { library: 'webcrypto' };
   }
-  const binding = directBinding(context, initializer, depth + 1, true, allowConstructors);
+  const binding = directBinding(context, initializer, depth + 1, true, allowConstructors, promisifyArgument);
   return member === undefined ? binding : memberBinding(binding, member);
 }
 
-export function directBinding(context, expression, depth = 0, checked = false, allowConstructors = false) {
+export function directBinding(context, expression, depth = 0, checked = false, allowConstructors = false, promisifyArgument) {
   const { checker } = context;
   if (!expression || depth >= 8) return;
-  if (ts.isParenthesizedExpression(expression)) return directBinding(context, expression.expression, depth + 1, checked, allowConstructors);
+  if (ts.isParenthesizedExpression(expression)) return directBinding(context, expression.expression, depth + 1, checked, allowConstructors, promisifyArgument);
   const library = requireModule(checker, expression) ?? dynamicModule(expression);
   if (library) return { library };
   if (unbound(checker, expression, ['crypto'])) return { library: 'webcrypto-root' };
   if (ts.isIdentifier(expression)) {
     const binding = normalizeBinding(importBinding(checker, expression));
     if (binding) {
-      if (checked && !safeReceiverReferences(context, checker.getSymbolAtLocation(expression), undefined, allowConstructors)) return;
+      if (checked && !safeReceiverReferences(context, checker.getSymbolAtLocation(expression), referenceState(promisifyArgument), allowConstructors)) return;
       return binding;
     }
-    return aliasBinding(context, expression, depth, allowConstructors);
+    return aliasBinding(context, expression, depth, allowConstructors, promisifyArgument);
   }
   const member = memberAccess(expression);
   if (!member) return;
   if (member.name === 'crypto' && unbound(checker, member.receiver, ['globalThis', 'window', 'self', 'global'])) {
     return { library: 'webcrypto-root' };
   }
-  return memberBinding(directBinding(context, member.receiver, depth + 1, checked, allowConstructors), member.name);
+  return memberBinding(directBinding(context, member.receiver, depth + 1, checked, allowConstructors, promisifyArgument), member.name);
+}
+
+const utilModules = new Set(['util', 'node:util']);
+const callbackCryptoMethods = new Set(['sign', 'verify', 'generateKeyPair', 'generateKey', 'pbkdf2',
+  'scrypt', 'hkdf', 'randomBytes', 'randomFill', 'randomInt', 'argon2', 'generatePrime', 'checkPrime',
+  'encapsulate', 'decapsulate']);
+
+function referenceState(promisifyArgument) {
+  return promisifyArgument ? { seen: new Set(), remaining: 64, promisifyArgument } : undefined;
+}
+
+function utilBinding(context, node) {
+  if (ts.isIdentifier(node)) {
+    const binding = importBinding(context.checker, node, utilModules);
+    const symbol = context.checker.getSymbolAtLocation(node);
+    if (binding && safeReceiverReferences(context, symbol, { seen: new Set(), remaining: 64, noPromisify: true })) return binding;
+    return;
+  }
+  const member = memberAccess(node);
+  if (member?.name !== 'promisify') return;
+  if (requireModule(context.checker, member.receiver, utilModules)) return { method: 'promisify' };
+  if (ts.isIdentifier(member.receiver)) {
+    const binding = utilBinding(context, member.receiver);
+    if (binding && !binding.method) return { ...binding, method: 'promisify' };
+  }
+}
+
+function promisifyWrapper(context, argument) {
+  const call = argument.parent;
+  if (!ts.isCallExpression(call) || call.questionDotToken || call.arguments.length !== 1 ||
+      call.arguments[0] !== argument || ts.isSpreadElement(argument)) return;
+  const declaration = call.parent;
+  if (!constVariable(declaration) || declaration.initializer !== call ||
+      !ts.isIdentifier(declaration.name) || context.lookup?.expired?.()) return;
+  if (utilBinding(context, call.expression)?.method !== 'promisify') return;
+  const symbol = context.checker.getSymbolAtLocation(declaration.name);
+  if (symbol?.declarations?.length !== 1) return;
+  const refs = recordReferences(context)?.get(symbol);
+  if (!refs || refs.length < 2 || refs.length > 64 || !refs.includes(declaration.name)) return;
+  for (const ref of refs) {
+    if (context.lookup?.expired?.()) return;
+    if (ref === declaration.name) continue;
+    if (ref.getStart() <= declaration.getStart() || !ts.isCallExpression(ref.parent) ||
+        ref.parent.expression !== ref || ref.parent.questionDotToken) return;
+  }
+  return declaration;
+}
+
+const promisifiedBindings = new WeakMap();
+const promisifySyntax = new WeakMap();
+
+function hasPromisifySyntax(context) {
+  if (!promisifySyntax.has(context.parsed)) {
+    promisifySyntax.set(context.parsed, /['"](?:node:)?util['"]|\\(?:u|x)/.test(context.parsed.text));
+  }
+  return promisifySyntax.get(context.parsed);
+}
+
+export function promisifiedArgument(context, argument) {
+  if (!hasPromisifySyntax(context) || !promisifyWrapper(context, argument)) return;
+  if (!promisifiedBindings.has(argument)) {
+    const binding = directBinding(context, argument, 0, true, false, argument);
+    promisifiedBindings.set(argument, cryptoBinding(binding) && callbackCryptoMethods.has(binding.method) ? binding : undefined);
+  }
+  return promisifiedBindings.get(argument);
+}
+
+function promisifiedCall(context, expression) {
+  if (!ts.isIdentifier(expression) || !hasPromisifySyntax(context)) return;
+  const declaration = context.checker.getSymbolAtLocation(expression)?.declarations?.[0];
+  const call = declaration && constVariable(declaration) && declaration.initializer;
+  if (!call || !ts.isCallExpression(call) || call.arguments.length !== 1) return;
+  return promisifiedArgument(context, call.arguments[0]);
 }
 
 export function singleUseBuilder(context, node) {
@@ -183,6 +258,6 @@ function joseBuilderBinding(context, expression) {
 export function callee(context, expression) {
   const binding = directBinding(context, expression);
   if (binding?.method) return binding.library === 'jws' ? directBinding(context, expression, 0, true) : binding;
-  return closedWebCryptoParameterBinding(context, expression) ??
+  return promisifiedCall(context, expression) ?? closedWebCryptoParameterBinding(context, expression) ??
     closedWebCryptoFlowBinding(context, expression) ?? joseBuilderBinding(context, expression);
 }

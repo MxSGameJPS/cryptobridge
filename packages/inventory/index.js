@@ -9,7 +9,7 @@ import { readYarnClassic } from './yarn-classic.js';
 import { classicTraces } from './yarn-classic-graph.js';
 import { readYarnModern } from './yarn-modern.js';
 import { modernTraces } from './yarn-modern-graph.js';
-import { pnpmV9Packages } from './pnpm-v9.js';
+import { pnpmV9Packages, pnpmProjectDocument } from './pnpm-v9.js';
 import { pnpmTraces } from './pnpm-v9-graph.js';
 import { readBunText } from './bun-text.js';
 import { bunTraces } from './bun-text-graph.js';
@@ -216,7 +216,8 @@ export async function collectInventory(root) {
     await lstat(join(root, 'pnpm-lock.yaml'));
     try {
       const source = await readSource(join(root, 'pnpm-lock.yaml'), 8 * 1024 * 1024, scope);
-      const packages = pnpmV9Packages(source, known);
+      const project = pnpmProjectDocument(source);
+      const packages = project === undefined ? undefined : pnpmV9Packages(project, known);
       if (packages === undefined) {
         result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'unsupported' });
         result.warnings.push('Unsupported dependency lockfile: pnpm-lock.yaml');
@@ -225,7 +226,7 @@ export async function collectInventory(root) {
         result.lockfiles.push({ file: 'pnpm-lock.yaml', status: 'partial' });
         result.warnings.push('pnpm v9 lockfile package-key evidence only; dependency graph unavailable');
         try {
-          const graph = pnpmTraces(source, manifest, known);
+          const graph = pnpmTraces(project, manifest, known);
           if (graph) {
             result.lockfileGraphs = [...(result.lockfileGraphs ?? []), graph];
             result.warnings[result.warnings.length - 1] = 'pnpm v9 lockfile evidence and snapshot traces only; installed dependency graph unavailable';

@@ -331,7 +331,7 @@ test('constructor imports preserve literal provenance through aliases and named 
   assert.deepEqual(refreshed.possibleAlgorithms,['MD5','SHA-512']);
 });
 
-test('constructor constants decline mutable, late, computed and unsupported import values', () => {
+test('constructor constants decline mutable, late, computed and unsupported import values; follow unique extensionless imports', () => {
   for (const source of [
     "let ALG='sha384';"+constructed+"new Item(ALG).run();",
     "var ALG='sha384';"+constructed+"new Item(ALG).run();",
@@ -359,8 +359,8 @@ test('constructor constants decline mutable, late, computed and unsupported impo
     const source=prefix+"import { ALG } from "+JSON.stringify(specifier)+";"+constructed+"new Item(ALG).run();";
     const files=new Map([['a.mjs',source],['config.js',config]]);
     const result=analyzeSource('a.mjs',source,createSourceResolver(files)).operations[0];
-    assert.equal(result.algorithm,null,specifier+config);
-    assert.equal(result.valueSources,undefined);
+    assert.equal(result.algorithm,specifier === './config' ? 'SHA-384' : null,specifier+config);
+    assert.deepEqual(result.valueSources,specifier === './config' ? ['config.js'] : undefined);
   }
 });
 

@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { cryptoBinding, dynamicModule, importBinding, normalizeBinding, requireModule, unbound, varLibraries } from './module-binding.js';
 import { unchangedVar } from './var-binding.js';
+import { promisifiedArgument } from './binding-flow.js';
 
 function member(node) {
   if (ts.isPropertyAccessExpression(node)) return { receiver: node.expression, name: node.name.text };
@@ -134,6 +135,7 @@ export function hasEscapedCryptoBinding(context, node, safeAlias) {
   // ES: Una referencia escapada implica incertidumbre de cobertura, nunca una operación inventada.
   // PT: Uma referência que escapa indica incerteza de cobertura, nunca uma operação inventada.
   if (optional) return true;
+  if (promisifiedArgument(context, use)) return false;
   if (use === node && exportedRandomReference(node, binding)) return false;
   if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === use) {
     return Boolean(parent.questionDotToken || ['bind', 'call', 'apply'].includes(last) || !last);
