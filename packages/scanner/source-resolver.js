@@ -24,24 +24,29 @@ function exportedConstant(context, name) {
   return declaration.initializer;
 }
 
-function relativeSourceTarget(file, specifier) {
+const sourceExtensions = ['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts'];
+
+function relativeSourceTarget(file, specifier, lookup) {
   if (!specifier || !ts.isStringLiteral(specifier) ||
       !/^\.\.?\//.test(specifier.text) ||
-      !/\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/i.test(specifier.text) ||
       /[\\?#]/.test(specifier.text)) return;
   const target = posix.normalize(posix.join(posix.dirname(file), specifier.text));
   if (target === '..' || target.startsWith('../') || posix.isAbsolute(target)) return;
-  return target;
+  if (sourceExtensions.includes(posix.extname(target).toLowerCase())) {
+    return lookup?.typescriptTarget?.(file, target) ?? target;
+  }
+  if (posix.extname(target) || target === '.' || target.endsWith('/')) return;
+  return lookup?.extensionlessTarget?.(target);
 }
 
 export function importedConstant(declaration, file, lookup, reexportKind = 'literal') {
   if (!lookup || !ts.isImportSpecifier(declaration) || declaration.isTypeOnly ||
       declaration.parent.parent.isTypeOnly) return;
   const statement = ts.findAncestor(declaration, ts.isImportDeclaration);
-  const target = relativeSourceTarget(file, statement?.moduleSpecifier);
+  const target = relativeSourceTarget(file, statement?.moduleSpecifier, lookup);
   if (!target) return;
   const name = (declaration.propertyName ?? declaration.name).text;
-  if (lookup.exported) return lookup.exported(lookup.typescriptTarget?.(file, target) ?? target, name, new Set(), reexportKind);
+  if (lookup.exported) return lookup.exported(target, name, new Set(), reexportKind);
   const context = lookup(target);
   if (!context) return;
   const initializer = exportedConstant(context, name);
@@ -55,8 +60,8 @@ function namedReexport(context, name) {
         !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
     for (const item of statement.exportClause.elements) {
       if (item.isTypeOnly || item.name.text !== name) continue;
-      const target = relativeSourceTarget(context.file, statement.moduleSpecifier);
-      matches.push({ target: target && (context.lookup?.typescriptTarget?.(context.file, target) ?? target),
+      const target = relativeSourceTarget(context.file, statement.moduleSpecifier, context.lookup);
+      matches.push({ target,
         name: (item.propertyName ?? item.name).text });
     }
   }
@@ -156,6 +161,27 @@ export function createSourceResolver(sources, expired = () => false, directories
   }
 
   lookup.commonjsTarget = (file, specifier) => expired() ? undefined : commonjsTarget(file, specifier, sources, directories);
+  lookup.extensionlessTarget = target => {
+    const names = directories?.get(posix.dirname(target));
+    const folder = directories?.get(target);
+    if (directories && (!names || names.has(posix.basename(target).toLowerCase()) && !folder ||
+        folder?.has('package.json') || folder?.has('index'))) return;
+    let found;
+    for (const base of [target, target + '/index']) {
+      const entries = base === target ? names : folder;
+      for (const extension of sourceExtensions) {
+        if (expired()) return;
+        const candidate = base + extension;
+        if (!sources.has(candidate)) {
+          if (entries?.has(posix.basename(candidate).toLowerCase())) return;
+          continue;
+        }
+        if (found) return;
+        found = candidate;
+      }
+    }
+    return found;
+  };
   lookup.typescriptTarget = (file, target) => {
     if (!/\.(?:ts|tsx|mts|cts)$/i.test(file) || sources.has(target)) return target;
     const extensions = /\.js$/i.test(target) ? ['.ts', '.tsx'] :

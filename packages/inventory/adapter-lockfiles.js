@@ -5,7 +5,7 @@ import { sourceDigest } from '../scanner/source-integrity.js';
 import { workspacePatterns } from './workspaces.js';
 import { readYarnClassic } from './yarn-classic.js';
 import { readYarnModern } from './yarn-modern.js';
-import { pnpmV9Packages } from './pnpm-v9.js';
+import { pnpmV9Packages, pnpmProjectDocument } from './pnpm-v9.js';
 
 // EN: Internal channel for the adapter version check only; none of these fields enter a report.
 // ES: Canal interno solo para la comprobación de versión de adaptadores; ningún campo entra en un informe.
@@ -154,8 +154,10 @@ function yarnEvidence(source, packages) {
 }
 
 function pnpmEvidence(source, packages) {
-  const found = pnpmV9Packages(source, new Set(packages));
-  if (found) return flat(packages, found, name => pnpmAmbiguous(source, name));
+  const project = pnpmProjectDocument(source);
+  if (project === undefined) return;
+  const found = pnpmV9Packages(project, new Set(packages));
+  if (found) return flat(packages, found, name => pnpmAmbiguous(project, name));
 }
 
 // EN: Loaded on demand because only this reader needs the TypeScript parser.

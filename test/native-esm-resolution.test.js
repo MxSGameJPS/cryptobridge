@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { scan } from '../packages/scanner/index.js';
 
-test('original OK-24 remains unresolved for native ESM without an explicit extension', async () => {
+test('original OK-24 preserves native ESM runtime rejection while following a unique static source', async () => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-native-esm-'));
   try {
     await writeFile(join(root, 'package.json'), '{"type":"module"}');
@@ -18,8 +18,9 @@ test('original OK-24 remains unresolved for native ESM without an explicit exten
     assert.ifError(native.error);
     assert.equal(native.status, 1);
     assert.match(native.stderr, /ERR_MODULE_NOT_FOUND/);
-    const unresolved = await scan(root);
-    assert.deepEqual(unresolved.operations.map(item => [item.file, item.algorithm]), [['a.mjs', null]]);
+    const inferred = await scan(root);
+    assert.deepEqual(inferred.operations.map(item => [item.file, item.algorithm, item.valueSources]),
+      [['a.mjs', 'MD5', ['c.js']]]);
     await writeFile(entry, source.replace('./c', './c.js'));
     const explicit = spawnSync(process.execPath, [entry], { encoding: 'utf8', timeout: 10000 });
     assert.ifError(explicit.error);

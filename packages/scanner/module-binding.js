@@ -5,24 +5,24 @@ import { apiClassification } from './crypto-api-catalog.js';
 const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge',
   'tls', 'node:tls', 'https', 'node:https', 'http2', 'node:http2']);
 export const varLibraries = new Set(['jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
-function moduleName(node) {
+function moduleName(node, allowed) {
   const declaration = ts.findAncestor(node, ts.isImportDeclaration);
   const name = declaration?.moduleSpecifier;
-  return name && ts.isStringLiteral(name) && modules.has(name.text) ? name.text : undefined;
+  return name && ts.isStringLiteral(name) && allowed.has(name.text) ? name.text : undefined;
 }
 
-export function requireModule(checker, expression) {
+export function requireModule(checker, expression, allowed = modules) {
   if (!expression || !ts.isCallExpression(expression) ||
       !ts.isIdentifier(expression.expression) || expression.expression.text !== 'require' ||
       checker.getSymbolAtLocation(expression.expression)?.declarations?.length ||
       expression.questionDotToken || expression.arguments.length !== 1) return;
   const name = expression.arguments[0];
-  if (ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
+  if (ts.isStringLiteral(name) && allowed.has(name.text)) return name.text;
 }
 
-function commonBinding(checker, declaration) {
+function commonBinding(checker, declaration, allowed) {
   if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)) {
-    const library = requireModule(checker, declaration.initializer);
+    const library = requireModule(checker, declaration.initializer, allowed);
     if (library && (library === 'jws' || declaration.parent.flags & ts.NodeFlags.Const ||
         (cryptoBinding({ library }) || varLibraries.has(library) || tlsLibrary(library)) && unchangedVar(checker, declaration))) return { library };
   }
@@ -31,7 +31,7 @@ function commonBinding(checker, declaration) {
     const variable = declaration.parent.parent;
     if (!ts.isVariableDeclaration(variable) || !ts.isVariableDeclarationList(variable.parent) ||
         !variable.initializer) return;
-    const library = requireModule(checker, variable.initializer);
+    const library = requireModule(checker, variable.initializer, allowed);
     const name = declaration.propertyName ?? declaration.name;
     if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name)) &&
         (variable.parent.flags & ts.NodeFlags.Const ||
@@ -39,20 +39,20 @@ function commonBinding(checker, declaration) {
   }
 }
 
-export function importEqualsModule(declaration) {
+export function importEqualsModule(declaration, allowed = modules) {
   if (!ts.isImportEqualsDeclaration(declaration) || declaration.isTypeOnly ||
       !ts.isExternalModuleReference(declaration.moduleReference)) return;
   const name = declaration.moduleReference.expression;
-  if (name && ts.isStringLiteral(name) && modules.has(name.text)) return name.text;
+  if (name && ts.isStringLiteral(name) && allowed.has(name.text)) return name.text;
 }
 
-export function importBinding(checker, identifier) {
+export function importBinding(checker, identifier, allowed = modules) {
   const declaration = checker.getSymbolAtLocation(identifier)?.declarations?.[0];
   if (!declaration) return;
-  const external = importEqualsModule(declaration);
+  const external = importEqualsModule(declaration, allowed);
   if (external) return { library: external };
-  const library = moduleName(declaration);
-  if (!library) return commonBinding(checker, declaration);
+  const library = moduleName(declaration, allowed);
+  if (!library) return commonBinding(checker, declaration, allowed);
   if (ts.isImportSpecifier(declaration) && !declaration.isTypeOnly && !declaration.parent.parent.isTypeOnly) {
     return { library, method: (declaration.propertyName ?? declaration.name).text };
   }

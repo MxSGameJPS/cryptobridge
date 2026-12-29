@@ -38,7 +38,7 @@ test('review OK-16 resolves nonescaping literal enum member and rejects mutation
   ]) assert.equal(analyze('app.ts', prefix + body).algorithm, null);
 });
 
-test('review OK-23 resolves unique TypeScript extension substitutions without guessing extensionless imports', () => {
+test('review OK-23 resolves unique TypeScript extension substitutions and unique extensionless imports', () => {
   const code = "import { createHash } from 'node:crypto'; import { name } from './config.js'; createHash(name);";
   const files = { 'config.ts': "export const name = 'md5';" };
   const operation = analyze('app.ts', code, files);
@@ -46,7 +46,7 @@ test('review OK-23 resolves unique TypeScript extension substitutions without gu
   assert.deepEqual(operation.valueSources, ['config.ts']);
   assert.equal(analyze('app.mjs', code, files).algorithm, null);
   assert.equal(analyze('app.ts', code, { ...files, 'config.tsx': "export const name = 'sha256';" }).algorithm, null);
-  assert.equal(analyze('app.mjs', code.replace('./config.js', './config'), { 'config.js': files['config.ts'] }).algorithm, null);
+  assert.equal(analyze('app.mjs', code.replace('./config.js', './config'), { 'config.js': files['config.ts'] }).algorithm, 'MD5');
 });
 
 test('named TypeScript reexports use the same bounded extension substitution as imports', () => {
@@ -64,7 +64,7 @@ test('named TypeScript reexports use the same bounded extension substitution as 
   }).algorithm, null);
   assert.equal(analyze('app.ts', code, {
     ...files, 'middle.ts': "export { algorithm as digest } from './config';"
-  }).algorithm, null);
+  }).algorithm, 'MD5');
   assert.equal(analyze('app.ts', code, {
     ...files, 'middle.ts': "export { algorithm as digest } from '../config.js';"
   }).algorithm, null);

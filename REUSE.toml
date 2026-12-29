@@ -524,6 +524,7 @@ SPDX-License-Identifier = "Apache-2.0"
 [[annotations]]
 path = [
   "test/adversarial-regressions.test.js",
+  "test/follow-code.test.js",
   "test/review-import-residuals.test.js",
   "test/review-residuals.test.js"
 ]

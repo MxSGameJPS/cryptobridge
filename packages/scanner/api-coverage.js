@@ -44,21 +44,29 @@ function dynamicThenLibrary(parameter) {
   if (ts.isStringLiteral(name) && tlsLibrary(name.text)) return name.text;
 }
 
-function potentialTlsBinding(context, node, selectedDeclaration, depth = 0) {
-  if (!node || depth >= 8) return;
+function potentialTlsBinding(context, node, selectedDeclaration, depth = 0, wanted, budget = { remaining: 64 }) {
+  if (!node || depth >= 8 || --budget.remaining < 0 || context.lookup?.expired?.()) return;
+  const accepts = binding => tlsLibrary(binding?.library) &&
+    (wanted ? !binding.method && apiClassification(binding.library, wanted)
+      : !binding.method || apiClassification(binding.library, binding.method));
   const { checker } = context;
-  if (erasedExpression(node)) return potentialTlsBinding(context, node.expression, undefined, depth + 1);
+  if (erasedExpression(node)) return potentialTlsBinding(context, node.expression, undefined, depth + 1, wanted, budget);
   const required = requireModule(checker, node) ?? dynamicModule(node);
-  if (tlsLibrary(required)) return { library: required };
+  if (tlsLibrary(required)) return accepts({ library: required }) ? { library: required } : undefined;
+  if (ts.isConditionalExpression(node)) {
+    return potentialTlsBinding(context, node.whenTrue, undefined, depth + 1, wanted, budget) ??
+      potentialTlsBinding(context, node.whenFalse, undefined, depth + 1, wanted, budget);
+  }
   const access = tlsMember(node);
   if (access && tlsMethods.has(access.name)) {
-    const origin = potentialTlsBinding(context, access.receiver, undefined, depth + 1);
+    if (wanted) return;
+    const origin = potentialTlsBinding(context, access.receiver, undefined, depth + 1, access.name, budget);
     if (origin && !origin.method && apiClassification(origin.library, access.name)) return { ...origin, method: access.name };
     return;
   }
   if (!ts.isIdentifier(node)) return;
   const binding = importBinding(checker, selectedDeclaration?.name ?? node);
-  if (tlsLibrary(binding?.library)) return binding;
+  if (tlsLibrary(binding?.library)) return accepts(binding) ? binding : undefined;
   const declaration = selectedDeclaration ?? checker.getSymbolAtLocation(node)?.declarations?.[0];
   if (!declaration || declaration.name === node) return;
   const selected = ts.isBindingElement(declaration) && ts.isObjectBindingPattern(declaration.parent);
@@ -67,10 +75,12 @@ function potentialTlsBinding(context, node, selectedDeclaration, depth = 0) {
   if (selected && !(ts.isIdentifier(name) || ts.isStringLiteral(name))) return;
   if (ts.isParameter(variable)) {
     const library = dynamicThenLibrary(variable);
-    if (library) return { library, method: selected ? name.text : undefined, acquisition: true };
+    const potential = { library, method: selected ? name.text : undefined, acquisition: true };
+    if (accepts(potential)) return potential;
   }
   if (!ts.isVariableDeclaration(variable) || !variable.initializer) return;
-  const origin = potentialTlsBinding(context, variable.initializer, undefined, depth + 1);
+  if (selected && wanted) return;
+  const origin = potentialTlsBinding(context, variable.initializer, undefined, depth + 1, selected ? name.text : wanted, budget);
   if (!origin || selected && origin.method) return;
   return selected ? { ...origin, method: name.text } : origin;
 }
@@ -106,13 +116,25 @@ export function unresolvedTlsUse(context, node) {
   const access = tlsMember(node);
   const potential = access && tlsMethods.has(access.name) ? potentialTlsBinding(context, node) : tlsReference(context, node);
   if (!potential?.method || !apiClassification(potential.library, potential.method) || ambient(node, context.file)) return;
-  for (let parent = node.parent; parent && !ts.isStatement(parent); parent = parent.parent) {
-    if (ts.isTypeNode(parent)) return;
+  let use = node;
+  let wrappers = 0;
+  while (use.parent && erasedExpression(use.parent) && use.parent.expression === use) {
+    if (++wrappers > 8 || context.lookup?.expired?.()) return 'escape';
+    use = use.parent;
   }
-  const parent = node.parent;
-  if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === node &&
+  const parent = use.parent;
+  if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword &&
+      parent.right === use) return;
+  for (let ancestor = parent; ancestor && !ts.isStatement(ancestor); ancestor = ancestor.parent) {
+    if (!ts.isTypeNode(ancestor)) continue;
+    const heritage = ancestor.parent;
+    if (!(ts.isExpressionWithTypeArguments(ancestor) && ancestor.expression === use &&
+        ts.isHeritageClause(heritage) && heritage.token === ts.SyntaxKind.ExtendsKeyword &&
+        (ts.isClassDeclaration(heritage.parent) || ts.isClassExpression(heritage.parent)))) return;
+  }
+  if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === use &&
       !parent.questionDotToken && tlsLibrary(directBinding(context, node, 0, false, ts.isNewExpression(parent))?.library)) return;
-  if (constVariable(parent) && parent.initializer === node && ts.isIdentifier(parent.name) &&
+  if (constVariable(parent) && parent.initializer === use && ts.isIdentifier(parent.name) &&
       tlsLibrary(directBinding(context, node, 0, false, true)?.library) &&
       safeReceiverReferences(context, context.checker.getSymbolAtLocation(parent.name), undefined, true)) return;
   return potential.acquisition ? 'acquisition' : 'escape';
