@@ -90,7 +90,7 @@ test('verified adapter operations flow through CBOM, policy, plan, diff and migr
     }
 
     const checked = JSON.parse(run(['check', app, '--policy', policyPath, '--strict'], 0));
-    assert.equal(checked.policyBaseVersion, '0.6.3');
+    assert.equal(checked.policyBaseVersion, '0.6.4');
     assert.equal(checked.check.incomplete, false);
     assert.equal(checked.operations.every(item => item.status === 'verify-context'), true);
     assert.equal(summarizePolicyCheck(report).status, 'available');

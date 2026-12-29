@@ -32,6 +32,7 @@ for (const row of rows) console.log(row.id, row.verdict, row.operations, row.lex
 
 const dispositions = new Map([
   ['FN-06', ['PARTIAL(op-unresolved)', 'createCipheriv:3DES:review', ['3DES'], 'Historical expectation groups Triple DES under DES; preserve distinct families.']],
+  ['FN-15', ['FAIL(wrong-resolution)', 'createDiffieHellman:DH:review', ['-'], 'Historical expectation left the family unknown; the called function itself names Diffie-Hellman.']],
   ['FN-36', ['FAIL(FN)', '-', ['3DES', 'RC4', 'Blowfish'], 'Historical expectation requests DES for Triple DES lexical evidence.']],
   ['FP-01', ['FAIL(FP)', '-', ['RSA'], 'Retain comment evidence separately from static operations.']],
   ['FP-02', ['FAIL(FP)', '-', ['RSA'], 'Retain string evidence without asserting a cryptographic operation.']],

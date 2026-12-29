@@ -6,7 +6,7 @@ import { unavailable } from './workspace.js';
 const limit = 4096;
 const prefix = 'cryptobridge:';
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
-  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-export', 'key-derivation',
   'password-hashing', 'password-verification', 'salt-generation',
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation',
   'decapsulation', 'private-key-operation', 'public-key-operation', 'unknown']);

@@ -6,7 +6,7 @@ import { parseParameterRules } from './parameters.js';
 const allowed = new Set(['review', 'verify-context', 'blocked']);
 const risks = new Set(['high', 'elevated', 'context-dependent', 'unknown']);
 const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature-digest',
-  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-derivation',
+  'verification-digest', 'key-agreement', 'key-generation', 'key-import', 'key-export', 'key-derivation',
   'password-hashing', 'password-verification', 'salt-generation',
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 

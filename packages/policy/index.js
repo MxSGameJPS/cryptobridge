@@ -2,7 +2,7 @@ import { staticParameterEvidence } from '../core/parameter-evidence.js';
 import { assessParameters } from './parameters.js';
 
 export const policy = Object.freeze({
-  version: '0.6.3',
+  version: '0.6.4',
   statuses: Object.freeze({
     'P-256': 'review',
     secp256k1: 'review',
@@ -27,6 +27,7 @@ export const policy = Object.freeze({
     'AES-CFB': 'review', 'AES-OFB': 'review', 'AES-KW': 'verify-context',
     ChaCha20: 'review', 'ChaCha20-Poly1305': 'verify-context',
     PBKDF2: 'verify-context', HKDF: 'verify-context', scrypt: 'verify-context',
+    AES: 'verify-context', Argon2d: 'verify-context', Argon2i: 'verify-context', Argon2id: 'verify-context',
     'SHA-224': 'verify-context', 'SHA3-256': 'verify-context', 'SHA3-512': 'verify-context',
     bcrypt: 'verify-context', ECDSA: 'review', ECDH: 'review', Schnorr: 'review'
   }),

@@ -36,7 +36,7 @@ test('N-10 distinguishes secp256k1 from P-256 in native curve evidence', () => {
   ].join('\n'));
   assert.deepEqual(result.map(item => item.algorithm), ['secp256k1','secp256k1','P-256','P-256',null,null,null]);
   const assessed = evaluate(result);
-  assert.equal(policy.version, '0.6.3');
+  assert.equal(policy.version, '0.6.4');
   assert.equal(assessed[0].status, 'review');
   const custom = parsePolicySource('{"version":"fixture","statuses":{"secp256k1":"blocked"}}');
   assert.equal(evaluate(result, custom)[0].status, 'blocked');

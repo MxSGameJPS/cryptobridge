@@ -46,7 +46,7 @@ test('composite calls flow through CLI, CBOM, diff and plan', async () => {
     const report = JSON.parse(run(['scan', app], 0));
     assert.equal(report.operations.length, 12);
     assert.equal(report.callSites, 5);
-    assert.equal(report.policyVersion, '0.6.3');
+    assert.equal(report.policyVersion, '0.6.4');
     const conditional = report.operations.filter(item => item.conditional);
     assert.equal(conditional.length, 7);
     for (const item of conditional) assert.equal(item.algorithm, null);

@@ -45,7 +45,7 @@ test('nostr operations flow through CLI, CBOM, diff, plan and inventory', async 
     const report = JSON.parse(run(['scan', app], 0));
     assert.equal(report.operations.length, 15);
     assert.equal(report.callSites, 7);
-    assert.equal(report.policyVersion, '0.6.3');
+    assert.equal(report.policyVersion, '0.6.4');
     assert.deepEqual(report.semanticSkipped, []);
     assert.deepEqual((await inventory(app)).dependencies.map(item => item.name), ['nostr-tools']);
     const checked = JSON.parse(run(['check', app, '--policy', join(root, 'policy.json'), '--investigative'], 0));

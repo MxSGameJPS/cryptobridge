@@ -7,6 +7,10 @@ import { algorithmEvidence } from './algorithm-evidence.js';
 import { stringLiteralValue, property, plainOptions, unwrapKeyExpression } from './ast-values.js';
 import { constVariable, singleUseBuilder, directBinding } from './binding-flow.js';
 
+const rsaTypes = ['rsa', 'rsa-pss'];
+const rsaKeyRoles = new Map([['publicEncrypt', 'publicKey'], ['privateDecrypt', 'privateKey'],
+  ['privateEncrypt', 'privateKey'], ['publicDecrypt', 'publicKey']]);
+
 export function destructuredKeyGeneration(context, key, role) {
   if (!ts.isIdentifier(key) || !ts.isExternalModule(context.parsed)) return;
   const symbol = ts.isShorthandPropertyAssignment(key.parent) && key.parent.name === key
@@ -233,7 +237,8 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
   }
   if (generation && ts.isIdentifier(generation)) generation = singleUseBuilder(context, generation);
   if (!generation || !ts.isCallExpression(generation) || generation.questionDotToken ||
-      generation.arguments.length !== 1) return;
+      generation.arguments.length < 1 || generation.arguments.length > 2 ||
+      generation.arguments.some(ts.isSpreadElement)) return;
   const binding = directBinding(context, generation.expression);
   if (!cryptoBinding(binding) || binding.method !== 'generateKeyPairSync') return;
   let type = generation.arguments[0];
@@ -243,7 +248,9 @@ function generatedKeyType(context, key, role, allowDerivation = true, conditiona
         context.checker.getSymbolAtLocation(reference) !== factoryArgument.symbol) return;
     type = factoryArgument.literal;
   }
-  if (ts.isStringLiteral(type) && ['ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'].includes(type.text)) return type.text;
+  if (!ts.isStringLiteral(type)) return;
+  if (generation.arguments.length === 2 && !rsaTypes.includes(type.text)) return;
+  if ([...rsaTypes, 'x25519', 'ed25519', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'].includes(type.text)) return type.text;
 }
 
 function declaredImportedKeyType(context, key, role) {
@@ -264,7 +271,36 @@ export function generatedKeyEvidence(context, binding, call) {
   const args = call.arguments;
   if (binding.method === 'createPublicKey' && args.length === 1) {
     const type = generatedKeyType(context, args[0], 'privateKey', false, 0, false);
-    if (type) return evidenceFor(type);
+    // EN: Key transport and agreement types do not widen this older derivation rule.
+    // ES: Los tipos de transporte y acuerdo no amplían esta regla de derivación anterior.
+    // PT: Os tipos de transporte e acordo não ampliam esta regra de derivação anterior.
+    if (type && type !== 'x25519' && !rsaTypes.includes(type)) return evidenceFor(type);
+  }
+  const keyType = (key, role) => generatedKeyType(context, key, role, true, 3, true, undefined, sources, true);
+  if (rsaKeyRoles.has(binding.method) && args.length === 2) {
+    const role = rsaKeyRoles.get(binding.method);
+    const importer = { method: role === 'publicKey' ? 'createPublicKey' : 'createPrivateKey' };
+    let key = unwrapKeyExpression(args[0]);
+    if (plainOptions(key)) {
+      if (property(key, 'format') !== undefined) {
+        const type = nativeKeyImportType(context, importer, key);
+        return type === 'rsa' ? evidenceFor(type) : undefined;
+      }
+      key = property(key, 'key');
+    }
+    if (!key) return;
+    const type = keyType(key, role) ??
+      (role === 'publicKey' ? nativeKeyImportType(context, importer, key) : undefined);
+    if (type && rsaTypes.includes(type)) return evidenceFor(type);
+  }
+  if (binding.method === 'diffieHellman' && (args.length === 1 || args.length === 2)) {
+    const options = unwrapKeyExpression(args[0]);
+    if (!plainOptions(options)) return;
+    const types = ['privateKey', 'publicKey'].map(role => {
+      const key = property(options, role);
+      return key && keyType(key, role);
+    }).filter(Boolean);
+    if (types.length && types.every(type => type === 'x25519')) return evidenceFor('x25519');
   }
   if (['sign', 'verify'].includes(binding.method)) {
     const signing = binding.method === 'sign';
@@ -359,6 +395,24 @@ function literalPublicKeyType(context, options) {
   return type;
 }
 
+const akpAlgorithms = ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87', 'ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024'];
+
+export function literalJwkType(jwk, privateKey = false) {
+  if (!plainOptions(jwk)) return;
+  const kty = stringLiteralValue(property(jwk, 'kty'));
+  const curve = stringLiteralValue(property(jwk, 'crv'));
+  const has = name => property(jwk, name) !== undefined;
+  if (kty === 'AKP') {
+    const algorithm = stringLiteralValue(property(jwk, 'alg'));
+    return has('pub') && (!privateKey || has('priv')) && !has('crv') && akpAlgorithms.includes(algorithm)
+      ? algorithm : undefined;
+  }
+  if (privateKey && !has('d')) return;
+  if (kty === 'OKP' && has('x') && ['Ed25519', 'X25519'].includes(curve)) return curve;
+  if (kty === 'EC' && has('x') && has('y') && ['P-256', 'P-384', 'P-521', 'secp256k1'].includes(curve)) return curve;
+  if (kty === 'RSA' && has('n') && has('e') && !has('crv')) return 'rsa';
+}
+
 export function nativeKeyImportType(context, binding, options) {
   options = unwrapKeyExpression(options);
   if (!options) return;
@@ -373,14 +427,7 @@ export function nativeKeyImportType(context, binding, options) {
   if (format === 'jwk') {
     const jwk = unwrapKeyExpression(key);
     if (!plainOptions(jwk)) return;
-    const kty = stringLiteralValue(property(jwk, 'kty'));
-    const curve = stringLiteralValue(property(jwk, 'crv'));
-    const has = name => property(jwk, name) !== undefined;
-    if (binding.method === 'createPrivateKey' && !has('d')) return;
-    if (kty === 'OKP' && has('x') && ['Ed25519', 'X25519'].includes(curve)) return curve;
-    if (kty === 'EC' && has('x') && has('y') && ['P-256', 'P-384', 'P-521'].includes(curve)) return curve;
-    if (kty === 'RSA' && has('n') && has('e') && !has('crv')) return 'rsa';
-    return;
+    return literalJwkType(jwk, binding.method === 'createPrivateKey');
   }
   const type = stringLiteralValue(property(options, 'asymmetricKeyType'));
   const pq = ['ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87', 'ml-kem-512', 'ml-kem-768', 'ml-kem-1024'].includes(type);

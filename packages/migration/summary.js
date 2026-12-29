@@ -20,7 +20,7 @@ const purposes = new Map([
   ['key-agreement', 'keyEstablishment'], ['encapsulation', 'keyEstablishment'],
   ['decapsulation', 'keyEstablishment'], ['key-management', 'keyManagement'],
   ['key-wrap', 'keyManagement'], ['key-unwrap', 'keyManagement'],
-  ['key-generation', 'keyManagement'], ['key-import', 'keyManagement'],
+  ['key-generation', 'keyManagement'], ['key-import', 'keyManagement'], ['key-export', 'keyManagement'],
   ['key-derivation', 'keyDerivation'], ['password-hashing', 'keyDerivation'],
   ['password-verification', 'keyDerivation'], ['salt-generation', 'keyDerivation'], ['hash', 'digest'], ['mac', 'digest']
 ]);
