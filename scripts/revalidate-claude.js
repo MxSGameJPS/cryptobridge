@@ -37,7 +37,7 @@ const dispositions = new Map([
   ['FP-02', ['FAIL(FP)', '-', ['RSA'], 'Retain string evidence without asserting a cryptographic operation.']],
   ['FP-04', ['FAIL(FP)', '-', ['P-256', 'RSA', 'MD5'], 'Retain declaration-file lexical evidence with source role.']],
   ['FP-05', ['FAIL(FP)', 'createHash:SHA-1:review', ['SHA-1'], 'Test code remains in default inventory; explicit test exclusion is available.']],
-  ['OK-24', ['PASS', 'createHash:MD5:review', ['MD5'], 'Static discovery follows the unique extensionless source; native ESM runtime rejection remains covered separately.']],
+  ['OK-24', ['PARTIAL(op-unresolved)', 'createHash:null:unknown', ['MD5'], 'Native ESM extensionless import remains unresolved; bundler-specific resolution is pending.']],
   ['OK-28', ['FAIL(FN; lexical-only)', '-', ['MD5'], 'Malformed source retains lexical evidence without claiming a resolved semantic operation.']]
 ]);
 const expectedIds = [
@@ -63,10 +63,10 @@ for (const row of rows) {
 }
 await writeFile(join(out, 'discovery-dispositions.json'), JSON.stringify({
   historicalTally: tally, residuals, unexpected,
-  note: 'Evidence regression check of the current replay only. The OK-24 disposition now expects unique static resolution; original probes and archived evidence remain unchanged. Owner acceptance is separate.'
+  note: 'Evidence regression check only. Original verdicts remain unchanged; owner acceptance is separate.'
 }, null, 2));
 assert.deepEqual(unexpected, [], 'Original probe evidence changed; review before accepting a new baseline');
-console.log('Discovery probe dispositions verified:', residuals.length, '; archived evidence unchanged; owner acceptance pending.');
+console.log('Discovery residual evidence verified:', residuals.length, '; original verdicts unchanged; owner acceptance pending.');
 
 const original = run('cli-bridge-probes.mjs');
 await writeFile(join(out, 'cli-bridge-original.json'), JSON.stringify(original, null, 2));
