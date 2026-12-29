@@ -79,7 +79,7 @@ test('unread calls, constructors and escaped function values report the library 
 test('non-cryptographic auxiliaries and values do not add a library warning', () => {
   const groups = {
     jsonwebtoken: [
-      'lib.decode(t)', 'use(lib.decode)', 'new lib.JsonWebTokenError(m)',
+      'lib.decode(t)', 'new lib.JsonWebTokenError(m)',
       'new lib.TokenExpiredError(m,d)', 'new lib.NotBeforeError(m,d)',
       'use(lib.JsonWebTokenError,lib.TokenExpiredError,lib.NotBeforeError)'
     ],
@@ -104,6 +104,7 @@ test('non-cryptographic auxiliaries and values do not add a library warning', ()
     assert.deepEqual(result.operations, [], body);
   }
   assert.equal(read(load('jws', 'use(lib.ALGORITHMS)')).escapedCryptoBinding, true);
+  assert.deepEqual(read(load('jsonwebtoken', 'use(lib.decode)')).unsupportedLibraries, ['jsonwebtoken']);
 });
 
 test('destructured auxiliaries use selected member paths without hiding unread bindings', () => {
@@ -114,8 +115,6 @@ test('destructured auxiliaries use selected member paths without hiding unread b
     ['crypto-js', 'const {enc}=lib; const {Hex}=enc; f(Hex)'],
     ['crypto-js', 'const {["Hex"]:format}=lib.enc; f(format)'],
     ['crypto-js', 'const {enc:{Hex}}=lib; f(Hex)'],
-    ['jsonwebtoken', 'const {decode,TokenExpiredError}=lib; f(decode,TokenExpiredError)'],
-    ['jws', 'const {ALGORITHMS,decode}=lib; f(ALGORITHMS,decode)'],
     ['jose', 'const {encode}=lib.base64url; f(encode)'],
     ['jose', 'const {JWTExpired}=lib.errors; f(JWTExpired)'],
     ['node-forge', 'const {util:{createBuffer}}=lib; f(createBuffer)'],
@@ -123,6 +122,8 @@ test('destructured auxiliaries use selected member paths without hiding unread b
     ['node-forge', 'const {pki}=lib; pki.rsa.generateKeyPair(2048)', 1]
   ];
   const unread = [
+    ['jsonwebtoken', 'const {decode,TokenExpiredError}=lib; f(decode,TokenExpiredError)'],
+    ['jws', 'const {ALGORITHMS,decode}=lib; f(ALGORITHMS,decode)'],
     ['crypto-js', 'const {encrypt}=lib.AES'],
     ['crypto-js', 'const {AES}=lib; f(AES)'],
     ['crypto-js', 'const {[x]:a}=lib.mode'],

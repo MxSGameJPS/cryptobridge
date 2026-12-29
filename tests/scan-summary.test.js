@@ -17,6 +17,9 @@ function fixture() {
       { confidence: 'static-call', algorithm: null, possibleAlgorithms: ['secret-marker'],
         possibleAlgorithmsIncomplete: true, method: 'secret-marker' }
     ],
+    auxiliaryOperations: [{ file: 'private.js', line: 1, column: 1, library: 'tls', method: 'connect',
+      category: 'tls', parameters: { ciphers: 'secret-marker' } }],
+    auxiliaryOperationsTruncated: false,
     skipped: ['private.js'], semanticSkipped: [{ file: 'private.js', reason: 'secret-marker' }],
     lexicalSkipped: [], scopeExclusions: [{ path: 'private.js', reason: 'secret-marker' }],
     unsupportedFiles: [{ file: 'private.js', kind: 'secret-marker' }],
@@ -33,7 +36,8 @@ test('scan projection returns only fixed fields, bounded counts and conservative
   assert.equal(result.status, 'available');
   assert.equal(result.outcome, 'inconclusive');
   assert.deepEqual(result.counts, { lexicalIndicators: 1, staticOperations: 2,
-    unresolvedOperations: 1, operationsWithAlternatives: 1, operationsWithIncompleteAlternatives: 1, callSites: 2 });
+    unresolvedOperations: 1, operationsWithAlternatives: 1, operationsWithIncompleteAlternatives: 1, callSites: 2, auxiliaryOperations: 1 });
+  assert.equal(result.auxiliaryOperationsTruncated, false);
   assert.equal(result.coverage.analysisIncomplete, true);
   assert.equal(result.coverage.scopeLimited, true);
   assert.equal(result.executionAuthorized, false);
@@ -48,7 +52,7 @@ test('scan projection returns only fixed fields, bounded counts and conservative
 
 test('empty observations never imply safe or complete cryptography', () => {
   const scan = fixture();
-  for (const name of ['findings', 'operations', 'skipped', 'semanticSkipped', 'lexicalSkipped',
+  for (const name of ['findings', 'operations', 'auxiliaryOperations', 'skipped', 'semanticSkipped', 'lexicalSkipped',
     'scopeExclusions', 'unsupportedFiles']) scan[name] = [];
   for (const name of ['filesRead', 'filesParsed', 'entriesVisited', 'entriesEnumerated',
     'sourceBytes', 'unsupportedSources']) scan.coverage[name] = 0;
@@ -58,6 +62,7 @@ test('empty observations never imply safe or complete cryptography', () => {
   assert.equal(result.coverage.analysisIncomplete, false);
   assert.equal(result.coverage.scopeLimited, true);
   assert.equal(result.counts.staticOperations, 0);
+  assert.equal(result.counts.auxiliaryOperations, 0);
 });
 
 test('all limit flags and SPKI resolver limits remain visible', () => {
@@ -68,6 +73,9 @@ test('all limit flags and SPKI resolver limits remain visible', () => {
     assert.equal(result.coverage[key], true);
     assert.equal(result.coverage.analysisIncomplete, true);
   }
+  const auxiliaryScan = fixture();
+  auxiliaryScan.auxiliaryOperationsTruncated = true;
+  assert.equal(summarizeRestrictedScan(auxiliaryScan).auxiliaryOperationsTruncated, true);
   for (const key of ['publicSpkiContextLimitHits', 'publicSpkiScanLimitHits']) {
     const scan = fixture();
     scan.coverage.resolver[key] = 1;
@@ -77,7 +85,10 @@ test('all limit flags and SPKI resolver limits remain visible', () => {
 
 test('missing, malformed and oversized input fails without reflection', () => {
   for (const scan of [null, {}, { ...fixture(), findings: Array(2049).fill({}) },
-    { ...fixture(), operations: [null] }, { ...fixture(), skipped: Array(2050).fill('secret-marker') },
+    { ...fixture(), operations: [null] },
+    { ...fixture(), auxiliaryOperations: Array(2049).fill(fixture().auxiliaryOperations[0]) },
+    { ...fixture(), auxiliaryOperations: [null] },
+    { ...fixture(), auxiliaryOperationsTruncated: 'secret-marker' }, { ...fixture(), skipped: Array(2050).fill('secret-marker') },
     { ...fixture(), coverage: { ...fixture().coverage, sourceBytes: 2097153 } },
     { ...fixture(), coverage: { ...fixture().coverage, filesParsed: 3 } },
     { ...fixture(), coverage: { ...fixture().coverage, truncated: 'secret-marker' } },
@@ -90,10 +101,12 @@ test('maximum evidence counts do not grow the response with evidence size', () =
   const scan = fixture();
   scan.findings = Array(2048).fill(scan.findings[0]);
   scan.operations = Array(2048).fill(scan.operations[1]);
+  scan.auxiliaryOperations = Array(2048).fill(scan.auxiliaryOperations[0]);
   const result = summarizeRestrictedScan(scan);
   assert.equal(result.status, 'available');
   assert.equal(result.counts.lexicalIndicators, 2048);
   assert.equal(result.counts.unresolvedOperations, 2048);
+  assert.equal(result.counts.auxiliaryOperations, 2048);
   assert.ok(Buffer.byteLength(JSON.stringify(result)) <= 4096);
 });
 
@@ -130,6 +143,8 @@ test('parent boundary accepts only the exact minimized source contract', () => {
     { ...summary, executionAuthorized: true },
     { ...summary, counts: { ...summary.counts, source: 'secret-marker' } },
     { ...summary, counts: { ...summary.counts, staticOperations: 2049 } },
+    { ...summary, counts: { ...summary.counts, auxiliaryOperations: 2049 } },
+    { ...summary, auxiliaryOperationsTruncated: 'secret-marker' },
     { ...summary, counts: { ...summary.counts, unresolvedOperations: 3 } },
     { ...summary, counts: { ...summary.counts, lexicalIndicators: 'secret-marker' } },
     { ...summary, coverage: { ...summary.coverage, filename: 'secret-marker' } },

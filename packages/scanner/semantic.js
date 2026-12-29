@@ -9,6 +9,7 @@ import { hasUnresolvedCryptoAcquisition } from './crypto-acquisition.js';
 import { property, plainOptions } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
 import { libraryEvidence, boundedLibraries } from './library-coverage.js';
+import { apiClassification } from './crypto-api-catalog.js';
 import { unreadApiCall, newCallBinding, unresolvedTlsUse } from './api-coverage.js';
 import { adapterUsage, adapterOperation } from './adapter-usage.js';
 import { libraryGaps } from './library-gaps.js';
@@ -21,12 +22,14 @@ import { webCryptoEcEvidence, webCryptoHashParameters } from './webcrypto-eviden
 import { operationValue, sourcePosition, wrapperOperation, literalUnreachableBranch, closedWrapperCall, annotateClosedWrapperBodies } from './wrapper-operation.js';
 export { createSourceResolver };
 
-export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNativeCalls = 32) {
+export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNativeCalls = 32, maxAuxiliaryOperations = 2000) {
   const context = lookup ? lookup(file) : createContext(file, source);
   if (lookup?.expired?.()) return { operations: [], status: 'time-limit' };
   if (!context) return { operations: [], status: 'parse-error' };
   const { parsed, checker } = context;
   const operations = [];
+  const auxiliaryOperations = [];
+  let auxiliaryOperationsTruncated = false;
   const closedCandidates = [];
   let escapedCryptoBinding = false;
   let unresolvedCryptoAcquisition = false;
@@ -35,24 +38,28 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
   const nativeCalls = [];
   let nativeCallLimitReached = false;
   const adapters = adapterUsage(context, file, source);
+  const auxiliaryConstructor = node => {
+    const binding = newCallBinding(context, node);
+    return binding && apiClassification(binding.library, binding.method)?.classification === 'auxiliary';
+  };
   const safeAlias = declaration => (constVariable(declaration) ||
     cryptoBinding({ library: requireModule(checker, declaration.initializer) }) && unchangedVar(checker, declaration) ||
     ts.isIdentifier(declaration.name) && ts.isVariableDeclarationList(declaration.parent) &&
     ts.isVariableStatement(declaration.parent.parent) && !declaration.parent.parent.modifiers?.length &&
     requireModule(checker, declaration.initializer) === 'jws') && (ts.isIdentifier(declaration.name)
-    ? safeReceiverReferences(context, checker.getSymbolAtLocation(declaration.name))
+    ? safeReceiverReferences(context, checker.getSymbolAtLocation(declaration.name), undefined, auxiliaryConstructor)
     : ts.isObjectBindingPattern(declaration.name) && declaration.name.elements.every(element =>
       !element.initializer && !element.dotDotDotToken && ts.isIdentifier(element.name) &&
       ((element.propertyName ?? element.name).text === 'constants' ||
-        safeReceiverReferences(context, checker.getSymbolAtLocation(element.name)))));
+        safeReceiverReferences(context, checker.getSymbolAtLocation(element.name), undefined, auxiliaryConstructor))));
   const gaps = libraryGaps(context, file, source, safeAlias, singleUseBuilder, libraries);
   const tlsCoverage = /['"](?:node:)?(?:tls|https|http2)['"]|\\(?:u|x)/.test(source);
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {
     const node = pending.pop();
-    if (++visited > 100000) return { operations, status: 'node-limit' };
-    if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
+    if (++visited > 100000) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'node-limit' };
+    if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'time-limit' };
     if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
     if (!unresolvedCryptoAcquisition && hasUnresolvedCryptoAcquisition(context, node)) unresolvedCryptoAcquisition = true;
     if (tlsCoverage && !(escapedCryptoBinding && unresolvedCryptoAcquisition)) {
@@ -66,7 +73,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
     if (library && !adapters.silent.has(node)) libraries.add(library);
     const adapted = adapters.calls.get(node);
     for (const record of adapted ?? []) {
-      if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
+      if (operations.length >= maxOperations) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'operation-limit' };
       operations.push(adapterOperation(sourcePosition(context, node), record));
     }
     if (!adapted && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
@@ -74,8 +81,9 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
       const binding = call ? (callee(context, node.expression) ?? joseGeneralBinding(context, node.expression)) : newCallBinding(context, node);
       const operation = call && binding && argumentsFor(context, binding, node.arguments);
       if (!operation) {
-        const unread = unreadApiCall(context, node, binding);
-        if (unread) {
+        const unread = unreadApiCall(context, node, binding, auxiliaryOperations, maxAuxiliaryOperations);
+        if (unread === true) auxiliaryOperationsTruncated = true;
+        else if (unread) {
           if (nativeCalls.length < maxNativeCalls) nativeCalls.push(unread);
           else nativeCallLimitReached = true;
         }
@@ -84,8 +92,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
         gaps?.read(node, binding);
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
         for (const value of operation.values.length ? operation.values : [undefined]) {
-          if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
-          if (lookup?.expired?.()) return { operations, status: 'time-limit' };
+          if (operations.length >= maxOperations) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'operation-limit' };
+          if (lookup?.expired?.()) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'time-limit' };
           const state = evidenceState();
           const raw = operationValue(context, value, state);
           const evidence = value?.jweComponent ?? algorithmEvidence(raw, value?.fixed ? undefined : value?.webWrapping ? { ...binding, webWrapping: true } : value?.nativeCurve ? { ...binding, nativeCurve: true } : binding, value?.jweKind);
@@ -127,7 +135,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
           const candidate = closedWrapperCall(context, node, wrapped);
           if (candidate) closedCandidates.push(candidate);
           for (const value of wrapped.values) {
-            if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
+            if (operations.length >= maxOperations) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'operation-limit' };
             operations.push({
               ...sourcePosition(context, node),
               library: wrapped.binding.library, method: wrapped.binding.method,
@@ -145,10 +153,10 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
     ts.forEachChild(node, child => { if (child !== unreachable) children.push(child); });
     pending.push(...children.reverse());
   }
-  if (lookup?.expired?.()) return { operations, status: 'time-limit' };
+  if (lookup?.expired?.()) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'time-limit' };
   gaps?.finish();
   if (closedCandidates.length) annotateClosedWrapperBodies(operations, closedCandidates);
-  return { operations, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
+  return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: lookup?.expired?.() ? 'time-limit' : 'parsed',
     ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}),
     ...(unresolvedCryptoAcquisition ? { unresolvedCryptoAcquisition: true } : {}),
     ...(libraries.size ? { unsupportedLibraries: boundedLibraries(libraries) } : {}),

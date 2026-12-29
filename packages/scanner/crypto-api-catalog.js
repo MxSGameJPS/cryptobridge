@@ -5,10 +5,10 @@ const notCryptographic = 'not-cryptographic';
 
 function classified(groups) {
   const entries = Object.create(null);
-  for (const [classification, reason, methods] of groups) {
+  for (const [classification, reason, methods, category] of groups) {
     for (const method of methods.split(' ')) {
       if (Object.hasOwn(entries, method)) throw new Error('Duplicate crypto API classification');
-      entries[method] = Object.freeze({ classification, reason });
+      entries[method] = Object.freeze({ classification, reason, ...(category ? { category } : {}) });
     }
   }
   return Object.freeze(entries);
@@ -24,11 +24,12 @@ export const cryptoApis = Object.freeze({
     [operation, 'Key or derivation operation pending semantic support',
       'ECDH.convertKey parsePKCS12 createMac'],
     [auxiliary, 'Random values or identifiers',
-      'randomBytes randomFill randomFillSync randomInt randomUUID randomUUIDv7 getRandomValues'],
-    [auxiliary, 'Comparison or prime utilities',
-      'timingSafeEqual generatePrime generatePrimeSync checkPrime checkPrimeSync'],
+      'randomBytes randomFill randomFillSync randomInt getRandomValues', 'randomness'],
+    [auxiliary, 'Random identifiers', 'randomUUID randomUUIDv7', 'identifier'],
+    [auxiliary, 'Constant-time comparison', 'timingSafeEqual', 'constant-time-comparison'],
+    [auxiliary, 'Prime utilities', 'generatePrime generatePrimeSync checkPrime checkPrimeSync', 'prime-utility'],
     [auxiliary, 'Certificate handling or inspection',
-      'X509Certificate Certificate Certificate.exportChallenge Certificate.exportPublicKey Certificate.verifySpkac'],
+      'X509Certificate Certificate Certificate.exportChallenge Certificate.exportPublicKey Certificate.verifySpkac', 'certificate'],
     [warning, 'Native constructor without a complete static operation contract',
       'Hash Hmac Cipher Decipher Cipheriv Decipheriv Sign Verify DiffieHellman DiffieHellmanGroup ECDH KeyObject'],
     [warning, 'Provider or compliance configuration requires review', 'setFips setEngine'],
@@ -40,25 +41,26 @@ export const cryptoApis = Object.freeze({
       'encrypt decrypt sign verify digest generateKey deriveKey deriveBits importKey wrapKey unwrapKey exportKey getPublicKey encapsulateBits encapsulateKey decapsulateBits decapsulateKey']
   ]),
   'webcrypto-root': classified([
-    [auxiliary, 'Random values or identifiers', 'getRandomValues randomUUID']
+    [auxiliary, 'Random values or identifiers', 'getRandomValues', 'randomness'],
+    [auxiliary, 'Random identifiers', 'randomUUID', 'identifier']
   ]),
   tls: classified([
-    [auxiliary, 'Explicit TLS connection or configuration', 'connect createServer createSecureContext']
+    [auxiliary, 'Explicit TLS connection or configuration', 'connect createServer createSecureContext', 'tls']
   ]),
   https: classified([
-    [auxiliary, 'Explicit TLS server or agent configuration', 'createServer Agent']
+    [auxiliary, 'Explicit TLS server or agent configuration', 'createServer Agent', 'tls']
   ]),
   http2: classified([
-    [auxiliary, 'Explicit TLS server configuration', 'createSecureServer']
+    [auxiliary, 'Explicit TLS server configuration', 'createSecureServer', 'tls']
   ]),
   jsonwebtoken: classified([
-    [auxiliary, 'Decoding without verification', 'decode']
+    [auxiliary, 'Decoding without verification', 'decode', 'unverified-decoding']
   ]),
   jws: classified([
-    [auxiliary, 'Decoding without verification', 'decode']
+    [auxiliary, 'Decoding without verification', 'decode', 'unverified-decoding']
   ]),
   jose: classified([
-    [auxiliary, 'Decoding without verification', 'decodeJwt decodeProtectedHeader']
+    [auxiliary, 'Decoding without verification', 'decodeJwt decodeProtectedHeader', 'unverified-decoding']
   ])
 });
 

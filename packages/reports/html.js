@@ -231,6 +231,22 @@ function unreadSection(view, t) {
   return section('unread', t('unread'), body || '<p>' + esc(t('nothingUnread')) + '</p>');
 }
 
+function auxiliarySection(report, t) {
+  const items = report.auxiliaryOperations ?? [];
+  if (!items.length && !report.auxiliaryOperationsTruncated) return '';
+  const title = t('sumAuxiliary', { n: items.length });
+  const rows = items.slice(0, tableLimit).map(item => [
+    location(item) + ':' + item.column, item.library + ' · ' + item.method,
+    Object.hasOwn(texts.en, 'auxiliary_' + item.category) ? t('auxiliary_' + item.category) : '',
+    ['minVersion', 'maxVersion', 'ciphers'].filter(key => typeof item.parameters?.[key] === 'string')
+      .map(key => key + ': ' + item.parameters[key]).join(', ')
+  ]);
+  return '<section id="auxiliary"><details><summary>' + esc(title) + '</summary><p>' +
+    esc(t('auxiliaryNote')) + '</p>' + (report.auxiliaryOperationsTruncated ? '<p>' + esc(t('auxiliaryLimit')) + '</p>' : '') +
+    table(title, ['location', 'call', 'auxiliaryCategory', 'auxiliaryParameters'].map(key => t(key)), rows) +
+    more(items.length - tableLimit, t) + '</details></section>';
+}
+
 function allUses(view, t) {
   if (!view.operations.length) return '';
   const rows = view.operations.slice(0, tableLimit).map(item => [location(item) + (isTest(item) ? ' (' + t('test') + ')' : ''),
@@ -296,7 +312,7 @@ export function renderReport(report, { lang = 'en', project, generatedAt = new D
     figures.map(([key, value]) => '<div><dt>' + esc(t(key)) + '</dt><dd>' + value +
       (key === 'attention' && view.attentionInTests ? ' <small>(' + esc(t('inTests', { n: view.attentionInTests })) + ')</small>' : '') +
       '</dd></div>').join('') + '</dl>\n' +
-    chart(view, t) + firstLook(view, t) + unreadSection(view, t) + allUses(view, t) +
+    chart(view, t) + firstLook(view, t) + unreadSection(view, t) + allUses(view, t) + auxiliarySection(report, t) +
     (names.length ? section('names', t('names'), '<p>' + esc(t('namesNote')) + '</p>' +
       table(t('names'), [t('algorithm'), t('count')], names)) : '') +
     section('next', t('next'), paragraphs(next)) +
