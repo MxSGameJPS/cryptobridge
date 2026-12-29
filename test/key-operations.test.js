@@ -52,7 +52,7 @@ const native = [
   ['argon2Sync', 'key-derivation', "'argon2d', options", 'Argon2d', undefined],
   ['argon2Sync', 'key-derivation', "'argon2i', options", 'Argon2i', undefined],
   ['KeyObject.from', 'key-import', 'key', null, undefined],
-  ['createDiffieHellman', 'key-agreement', '2048', null, undefined],
+  ['createDiffieHellman', 'key-agreement', '2048', 'DH', undefined],
   ['createDiffieHellmanGroup', 'key-agreement', "'modp14'", 'DH', undefined],
   ['getDiffieHellman', 'key-agreement', "'modp14'", 'DH', undefined]
 ];
@@ -68,7 +68,7 @@ test('node:crypto key functions report purpose, proven family and location in ev
 
 test('unknown or spread node:crypto arguments never assert a family', () => {
   for (const [method, purpose] of native) {
-    const fixed = ['createDiffieHellmanGroup', 'getDiffieHellman'].includes(method);
+    const fixed = method.includes('DiffieHellman');
     for (const args of ['unknown, {length: 256}', '...args']) {
       if (fixed && args !== '...args') continue;
       single("import * as c from 'node:crypto';\nc." + method + '(' + args + ');', method, purpose, null, undefined);

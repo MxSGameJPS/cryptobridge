@@ -67,7 +67,8 @@ test('review CB-02 retains key-dependent operations without guessing algorithms'
     "c.decapsulate(key, ciphertext);"
   ].join('\n'));
   assert.equal(result.length, 7);
-  assert.ok(result.every(x => x.algorithm === null));
+  // createDiffieHellman names its own family; every key-dependent operation stays unknown.
+  assert.deepEqual(result.map(x => x.algorithm), [null, null, null, 'DH', null, null, null]);
   assert.deepEqual(result.map(x => x.purpose), ['encryption', 'decryption', 'signature', 'key-agreement', 'key-agreement', 'encapsulation', 'decapsulation']);
 });
 

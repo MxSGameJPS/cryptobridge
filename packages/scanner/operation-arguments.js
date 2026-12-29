@@ -158,7 +158,7 @@ function operationArguments(context, binding, args) {
   let value = index === null ? undefined : args[index];
   if ((method === 'generateKeyPair' || method === 'generateKeyPairSync') &&
       value && ts.isStringLiteral(value) && value.text === 'ec') value = { argument: args[1], field: 'namedCurve', nativeCurve: true };
-  if (['createDiffieHellmanGroup', 'getDiffieHellman'].includes(method)) value = { fixed: 'DH' };
+  if (['createDiffieHellman', 'createDiffieHellmanGroup', 'getDiffieHellman'].includes(method)) value = { fixed: 'DH' };
   const values = [value];
   if (['pbkdf2', 'pbkdf2Sync', 'hkdf', 'hkdfSync'].includes(method)) {
     values.unshift({ fixed: method.startsWith('pbkdf2') ? 'PBKDF2' : 'HKDF' });
