@@ -141,6 +141,8 @@ path = [
   "packages/scanner/class-value.js",
   "packages/scanner/closed-key-guard.js",
   "packages/scanner/closed-map.js",
+  "packages/scanner/closed-map-method.js",
+  "packages/scanner/closed-map-syntax.js",
   "packages/scanner/commonjs-literal.js",
   "packages/scanner/crypto-acquisition.js",
   "packages/scanner/crypto-binding-escape.js",
