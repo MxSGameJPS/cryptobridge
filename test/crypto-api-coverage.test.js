@@ -377,3 +377,23 @@ test('an unverified exact package name is not promoted to the fixed library list
   const result = analyzeSource('fixture.mjs', "import 'minisign';");
   assert.equal(result.unsupportedLibraries, undefined);
 });
+
+test('TLS wildcard value re-exports report file uncertainty without confirmed operations', () => {
+  for (const source of [
+    "export * from 'https';",
+    "export * from 'node:tls';",
+    "export * from 'node:http2';",
+    "export * as secure from 'node:https';"
+  ]) {
+    const result = analyzeSource('fixture.mjs', source);
+    assert.deepEqual(result.operations, [], source);
+    assert.ok(result.escapedCryptoBinding || result.unresolvedCryptoAcquisition, source);
+    assert.equal(result.nativeCalls, undefined, source);
+  }
+  for (const source of ["export type * from 'https';", "export * from './https';", "export * from 'path';"]) {
+    const result = analyzeSource('fixture.ts', source);
+    assert.equal(result.escapedCryptoBinding, undefined, source);
+    assert.equal(result.unresolvedCryptoAcquisition, undefined, source);
+    assert.equal(result.nativeCalls, undefined, source);
+  }
+});
