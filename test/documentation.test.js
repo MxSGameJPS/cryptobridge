@@ -71,7 +71,7 @@ test('documentation home agrees with package version, license and release status
   for (const [, version] of archives) assert.equal(version, manifest.version);
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
-  assert.match(home, /Toolkit 0\.1\.5 is published on npm; source manifests remain private/i);
+  assert.match(home, /Toolkit 0\.1\.6 is published on npm; source manifests remain private/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
 
@@ -1020,22 +1020,27 @@ test('Toolkit 0.1.2 distribution candidate binds verified archives and the obser
   assert.ok(sbom.metadata.properties.some(item => item.name === 'cryptobridge:status' && item.value === 'verified-candidate-not-adopted'));
 });
 
-test('Toolkit 0.1.5 distribution evidence and SBOM match the portal release identity', async () => {
-  const evidence = JSON.parse(await readFile(resolve(root, 'reviews/community-readiness/toolkit-0.1.5.distribution-evidence.json'), 'utf8'));
+test('Toolkit 0.1.6 distribution evidence and SBOMs match the portal release identity', async () => {
+  const evidence = JSON.parse(await readFile(resolve(root, 'reviews/community-readiness/toolkit-0.1.6.distribution-evidence.json'), 'utf8'));
   const portal = await readFile(resolve(root, 'website/content/evidence.js'), 'utf8');
-  const [toolkit] = evidence.archives;
-  assert.equal(toolkit.version, '0.1.5');
-  assert.equal('sha512-' + Buffer.from(toolkit.sha512, 'hex').toString('base64'), toolkit.integrity);
+  const [toolkit, launcher] = evidence.archives;
+  assert.deepEqual(evidence.archives.map(item => [item.name, item.version]), [['cryptobridge-research', '0.1.6'], ['cryptobridge', '0.1.6']]);
+  assert.deepEqual(launcher.dependencies, { 'cryptobridge-research': toolkit.version });
   for (const value of [evidence.sourceRevision, evidence.sourceCI.split('/').at(-1), toolkit.sha256, toolkit.integrity]) assert.ok(portal.includes(value));
-  const bytes = await readFile(resolve(root, evidence.sbom.file));
-  const sbom = JSON.parse(bytes);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), evidence.sbom.sha256);
-  assert.equal(sbom.metadata.component.purl, 'pkg:npm/cryptobridge-research@0.1.5');
-  assert.deepEqual(sbom.metadata.component.hashes, [{ alg: 'SHA-256', content: toolkit.sha256 }, { alg: 'SHA-512', content: toolkit.sha512 }]);
-  assert.equal(sbom.metadata.properties.find(item => item.name === 'cryptobridge:source-revision').value, evidence.sourceRevision);
-  assert.equal(sbom.components.filter(item => item.type === 'file').length, toolkit.files);
-  assert.equal(sbom.components[0].purl, 'pkg:npm/typescript@' + toolkit.dependencies.typescript);
-  assert.equal(sbom.compositions[0].aggregate, 'incomplete');
-  assert.equal(evidence.sbom.adopted, false);
+  const typescript = 'pkg:npm/typescript@' + toolkit.dependencies.typescript;
+  const purl = item => 'pkg:npm/' + item.name + '@' + item.version;
+  for (const [archive, record, libraries] of [[toolkit, evidence.sbom, [typescript]], [launcher, evidence.launcherSbom, [purl(toolkit), typescript]]]) {
+    assert.equal('sha512-' + Buffer.from(archive.sha512, 'hex').toString('base64'), archive.integrity);
+    const bytes = await readFile(resolve(root, record.file));
+    const sbom = JSON.parse(bytes);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), record.sha256);
+    assert.equal(sbom.metadata.component.purl, purl(archive));
+    assert.deepEqual(sbom.metadata.component.hashes, [{ alg: 'SHA-256', content: archive.sha256 }, { alg: 'SHA-512', content: archive.sha512 }]);
+    assert.equal(sbom.metadata.properties.find(item => item.name === 'cryptobridge:source-revision').value, evidence.sourceRevision);
+    assert.equal(sbom.components.filter(item => item.type === 'file').length, archive.files);
+    assert.deepEqual(sbom.components.filter(item => item.type === 'library').map(item => item.purl), libraries);
+    assert.equal(sbom.compositions[0].aggregate, 'incomplete');
+    assert.equal(record.adopted, false);
+  }
   assert.match(evidence.limitations, /unadopted candidate/);
 });

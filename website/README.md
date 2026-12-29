@@ -155,3 +155,7 @@ The landing page, documentation header and share image identify Toolkit 0.1.4; R
 ## Toolkit 0.1.5 portal candidate
 
 The landing page, documentation header and share image identify Toolkit 0.1.5; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The public archive matched the authorized archive byte for byte. The version digit in the 1200 × 630 PNG (24,592 bytes) was drawn with Lato Bold, the typeface of the artwork; no other pixel changed. A candidate distribution SBOM was prepared and is not adopted. No deploy is authorized by this change.
+
+## Toolkit 0.1.6 portal candidate
+
+The landing page, documentation header and share image identify Toolkit 0.1.6; Runtime remains 0.1.0 and the captured demo remains historical 0.1.0. The install section now starts with `npx cryptobridge@latest`. Both public archives matched the authorized archives byte for byte. Only the version digit changed in the 1200 × 630 PNG (24,599 bytes). One candidate SBOM per package was prepared; neither is adopted. No deploy is authorized by this change.

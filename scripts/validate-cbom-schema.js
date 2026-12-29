@@ -13,8 +13,8 @@ const validate = ajv.compile(await read('bom-1.6.schema.json'));
 for (const name of ['fixture.json', 'candidate-fixture.json', 'agent-fixture.json', 'parameter-fixture.json', 'parameter-agent-fixture.json']) {
   assert.equal(validate(await read(name)), true, JSON.stringify(validate.errors));
 }
-for (const version of ['0.1.2', '0.1.5']) {
-  const distribution = JSON.parse(await readFile(new URL(`../reviews/community-readiness/toolkit-${version}.candidate.cdx.json`, import.meta.url), 'utf8'));
+for (const name of ['toolkit-0.1.2', 'toolkit-0.1.5', 'toolkit-0.1.6', 'launcher-0.1.6']) {
+  const distribution = JSON.parse(await readFile(new URL(`../reviews/community-readiness/${name}.candidate.cdx.json`, import.meta.url), 'utf8'));
   assert.equal(validate(distribution), true, JSON.stringify(validate.errors));
 }
 assert.equal(validate({ bomFormat: 'CycloneDX', specVersion: '1.6', components: [{ type: 'not-valid' }] }), false);
