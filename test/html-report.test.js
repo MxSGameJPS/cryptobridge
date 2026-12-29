@@ -255,3 +255,19 @@ test('captions are for screen readers, figures use the system font and printing 
   assert.match(print, /#all table\{table-layout:fixed\}/);
   assert.match(css, /td\{overflow-wrap:break-word\}/);
 });
+
+test('a possible algorithm that the policy marks needs attention without being confirmed', () => {
+  const unresolved = (index, possibleAlgorithmStatuses) => operation(index, { algorithm: null, status: 'unknown', risk: undefined,
+    possibleAlgorithms: possibleAlgorithmStatuses.map(item => item.algorithm), possibleAlgorithmStatuses });
+  const safe = { algorithm: 'SHA-256', status: 'verify-context' };
+  const blocked = unresolved(0, [{ algorithm: 'MD5', status: 'blocked', risk: 'high' }, safe]);
+  const review = unresolved(1, [{ algorithm: 'SHA-1', status: 'review' }, safe]);
+  const html = render(report({ operations: [review, blocked, unresolved(2, [safe])] }));
+  assert.deepEqual(figures(html), [0, 2, 3, 0]);
+  assert.match(html, /<p class="lead">[^<]*Need attention: 2\. Possibly blocked by the policy: 1\./);
+  const first = section(html, 'first');
+  assert.ok(first.indexOf('src/file0.js:1') < first.indexOf('src/file1.js:2') && !first.includes('src/file2.js'));
+  assert.ok(first.includes('the policy blocks at least one of the possible ones'));
+  assert.ok(section(html, 'all').includes('possible: MD5 (blocked by policy, high risk)'));
+  assert.doesNotMatch(html, /\sBlocked by the policy: /);
+});

@@ -26,10 +26,14 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 const esc = value => visibleText(value).replace(/[&<>"']/g, character => entities[character]);
 
 const hashOf = item => item.configuredHashAssessment?.algorithm ?? item.parameters?.configuredHash;
-const flagged = item => [item, item.configuredHashAssessment].some(part =>
-  part && (part.status === 'blocked' || part.status === 'review' || part.risk === 'high'));
-const severity = item => item.status === 'blocked' ? 0
-  : item.risk === 'high' ? 1 : item.configuredHashAssessment?.risk === 'high' ? 2 : 3;
+const marked = part => Boolean(part) && (part.status === 'blocked' || part.status === 'review' || part.risk === 'high');
+// An algorithm that is only possible can still break the policy, so its assessment counts, never as confirmed.
+const markedOptions = item => (item.possibleAlgorithmStatuses ?? []).filter(marked);
+const maybeBlocked = item => item.status !== 'blocked' && markedOptions(item).some(option => option.status === 'blocked');
+const flagged = item => marked(item) || marked(item.configuredHashAssessment) || markedOptions(item).length > 0;
+const severity = item => item.status === 'blocked' ? 0 : maybeBlocked(item) ? 1
+  : item.risk === 'high' || markedOptions(item).some(option => option.risk === 'high') ? 2
+    : item.configuredHashAssessment?.risk === 'high' ? 3 : 4;
 export const isTest = item => fileRole(String(item.file)) === 'test';
 const confirmed = item => typeof item.algorithm === 'string' && item.algorithm !== '';
 export const location = item => item.file + ':' + item.line;
@@ -91,6 +95,7 @@ export function reportView(report, ownOutput) {
     attentionInTests: attention.filter(isTest).length,
     unknown: operations.length - used.length,
     blocked: operations.filter(item => item.status === 'blocked').length,
+    maybeBlocked: operations.filter(maybeBlocked).length,
     unread: unread.size
   };
 }
@@ -98,7 +103,9 @@ export function reportView(report, ownOutput) {
 export function headline(view, t) {
   const sentences = [view.used.length ? t('found', { n: view.used.length, m: view.attention.length })
     : view.unknown ? t('onlyUnknown', { n: view.unknown }) : t('none')];
+  if (!view.used.length && view.attention.length) sentences.push(t('sumReview', { n: view.attention.length }) + '.');
   if (view.blocked) sentences.push(t('blockedCount', { n: view.blocked }));
+  if (view.maybeBlocked) sentences.push(t('maybeBlockedCount', { n: view.maybeBlocked }));
   if (view.unread) sentences.push(t(view.unread === 1 ? 'partialFile' : 'partialFiles', { n: view.unread }));
   if (view.otherGap) sentences.push(t('partialOther'));
   if (view.inventoryGap) sentences.push(t(view.unread || view.otherGap ? 'partialDepsToo' : 'partialDeps'));
@@ -114,8 +121,10 @@ function algorithmLabel(item, t) {
   return details.length ? names + ' (' + details.join(', ') + ')' : names;
 }
 
-const statusLabel = (item, t) => (Object.hasOwn(texts.en, 'status_' + item.status) ? t('status_' + item.status) : item.status) +
+const situation = (item, t) => (Object.hasOwn(texts.en, 'status_' + item.status) ? t('status_' + item.status) : item.status) +
   (item.risk === 'high' ? ', ' + t('high') : '');
+const statusLabel = (item, t) => [situation(item, t),
+  ...markedOptions(item).map(option => t('possible', { names: option.algorithm + ' (' + situation(option, t) + ')' }))].join('; ');
 
 function versionLabel(item, t) {
   const version = item.libraryVersion;
@@ -177,6 +186,7 @@ export function reasonFor(item, t) {
   if (inner?.risk === 'high') {
     return t(hashInside.includes(item.algorithm) ? 'why_inner' : 'why_innerSign', { hash: inner.algorithm, algorithm: item.algorithm });
   }
+  if (markedOptions(item).length) return t(maybeBlocked(item) ? 'why_maybeBlocked' : 'why_maybe');
   return t(Object.keys(families).find(key => families[key].includes(item.algorithm)) ?? 'why_review');
 }
 

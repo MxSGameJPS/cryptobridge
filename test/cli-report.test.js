@@ -313,3 +313,33 @@ test('an earlier saved report does not count as unread in a report with another 
     assert.deepEqual(numbers(await readFile(join(root, 'other.html'), 'utf8')), numbers(first));
   });
 });
+
+test('a folder or a dangling link is never taken as the report destination', async t => {
+  await project({ 'app.js': md5 }, async root => {
+    await mkdir(join(root, 'folder.html'));
+    const folder = run(root, 'report', '-o', 'folder.html');
+    assert.equal(folder.code, 2);
+    assert.match(folder.stderr, /not a regular file/);
+    try {
+      await symlink(join(root, 'absent.html'), join(root, 'link.html'), 'file');
+    } catch (error) {
+      if (error.code === 'EPERM') return t.skip('symbolic links are not permitted');
+      throw error;
+    }
+    const link = run(root, 'report', '-o', 'link.html');
+    assert.equal(link.code, 2);
+    assert.match(link.stderr, /not a regular file/);
+  });
+});
+
+test('the report warns when a branch may use an algorithm the policy blocks', async () => {
+  await project({ 'app.js': "import { createHash } from 'node:crypto';\nlet name;\nif (process.argv[2]) name = 'md5'; else name = 'sha256';\ncreateHash(name);\n",
+    'policy.json': '{"version":"t","statuses":{"MD5":"blocked"}}' }, async root => {
+    const check = JSON.parse(run(root, 'check', '.', '--policy', 'policy.json').stdout);
+    assert.equal(check.possibleBlockedOperations.length, 1);
+    assert.equal(run(root, 'report', '.', '--policy', 'policy.json', '--lang', 'en').code, 0);
+    const html = await readFile(join(root, 'cryptobridge-report.html'), 'utf8');
+    assert.match(html, /Possibly blocked by the policy: 1\./);
+    assert.match(html, /app\.js:4/);
+  });
+});
