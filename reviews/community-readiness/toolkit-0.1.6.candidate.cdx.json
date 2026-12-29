@@ -1,0 +1,1925 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/cryptobridge-research@0.1.6",
+      "name": "cryptobridge-research",
+      "version": "0.1.6",
+      "purl": "pkg:npm/cryptobridge-research@0.1.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f920b1729171fb3edfd3a78578d72cd0be02b42343df9155fac8859f8b12cd1a"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "68ff1ebdf89dd73ab178db013e2b2e4c205797561f77cfa9064496fd7f9af325b3e7a8e0a342b5cc7b94bce36910e8658b3e4f5e0910be46855601cb10db42ff"
+        }
+      ],
+      "description": "npm archive. File entries describe its unpacked contents. Dependencies are installed separately."
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:status",
+        "value": "generated-from-authorized-archive-not-adopted"
+      },
+      {
+        "name": "cryptobridge:source-revision",
+        "value": "4015ab8fd3d29da85322cd091cd70a8776f3917b"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "Exact authorized archive, every regular file it contains and its npm dependencies; excludes host, build tools, embedded third-party source, native providers and cryptographic operations"
+      },
+      {
+        "name": "cryptobridge:observation-date",
+        "value": "2026-12-29"
+      },
+      {
+        "name": "cryptobridge:limitations",
+        "value": "Registry identity is recorded separately in the distribution evidence. Not a complete SBOM, signature attestation, vulnerability assessment or certification"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@5.8.3",
+      "name": "typescript",
+      "version": "5.8.3",
+      "purl": "pkg:npm/typescript@5.8.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72e75dbeb92c2e6eb9a34cb59d74fab5c2ee6f32a0324a89405f6165d5a08374"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a757625ba4ea2fd2f4ee7371bd130cee130cc387395cea3fd626cbe1a0081a6480b7db254c4d57830e4a5aea1fdae4cebc283d058ed9462f86685fbbb1f80f79"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:LICENSE",
+      "name": "LICENSE",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e09d69d10aedb6d415b3e1637a6da8971a8b9bddf61e707522a1e0d4e87a152e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:NOTICE",
+      "name": "NOTICE",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5c461e35b0b17c586d81c1d554471f1adc5bb98e6d2bd7e7ee18feab3e875ee4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:README.md",
+      "name": "README.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9fab331f98b5bf0de5328a6de42c4fff1db6ddeba219383dbd6c8febab8d004d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:SECURITY.md",
+      "name": "SECURITY.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4702c0f2e4d5829662865f61bf80bc94bd47b14f9b04a7d24f1c25ba66817347"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/agents.html",
+      "name": "doc/agents.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d3da786f3ac74ae37fe99613755471c8071301bc20c3b0ac803a0191928dd57a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/architecture.html",
+      "name": "doc/architecture.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b4a178813d6ddfe13df6a2e9bec96d82afb41960bebd01406700b667e82f81ef"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/compatibility.html",
+      "name": "doc/compatibility.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4c03e4b2e3e834da0305e5aef230b0275e6577205f4e7b41b8f20e3af844f40b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/contributing.html",
+      "name": "doc/contributing.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be1e4679bf2ddb4747285ae62d3a25b7f46d96fc2c8f2dade25e25241153a49c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/external-evaluations.html",
+      "name": "doc/external-evaluations.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "963c8bfb552985f8bb3198fc5995240a68fa88cc90b1b7c11825a951cb7e7172"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/getting-started.html",
+      "name": "doc/getting-started.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dcdccb239b226f549cb8639d66fad64f2a58348d3de44b1caa69ebee6854e8cb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/index.html",
+      "name": "doc/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "03036f10df2551b0ba9db63815405e0030c4245dcedd5f52677bf0e55a609630"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/language.js",
+      "name": "doc/language.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f4387ebbfb6c0775d54ffaefcec4dbdc8d1ab995a8689d8394a0e8655d84e717"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/mcp-setup.html",
+      "name": "doc/mcp-setup.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "82eaff2be6ca0cd8ab5ef8aac17546e2025ec5b3804b6ce124e8a26de24730e5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/openssf-compliance.html",
+      "name": "doc/openssf-compliance.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "82fafee1c090627b03b4f49b46a58506089bb4f1ddae68877d02826785c57196"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/openssf-supply-chain.html",
+      "name": "doc/openssf-supply-chain.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "64ff0a995acb4cff6d5ece40646c7c14bf8ff00346619ab3128f13584eddc827"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/phase-1-readiness.html",
+      "name": "doc/phase-1-readiness.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "336e9543e7c79a7d8e1ad041544168f515352e562c3a50be1aabed904a08ecd1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/research.html",
+      "name": "doc/research.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5a96c1f27548cfbebc431e8323674c0a84a59430aa1e6c2d3cc0e7cfe55c4ab4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/roadmap.html",
+      "name": "doc/roadmap.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8b5cc9e0c5cb2e2de187299e24542d013ca872c25f6b70e4e70963cf279297fc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/runtime.html",
+      "name": "doc/runtime.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ba796f4016dc5edf7c7424f8fb7482d863e1bc04c203bff5805d4a644fdb986b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/security.html",
+      "name": "doc/security.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0178e1b57030901f7f5d1ad6fdca2413538fdc809df2f380c142f2fc921e9675"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:doc/styles.css",
+      "name": "doc/styles.css",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4481ff40dd775cbb5859b75c0c8bf4ae6142046c734d614f7b95181ebcc1cebd"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:index.d.ts",
+      "name": "index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "543d2d4ff165358f9768c4bbf08dce2728c56d786d9d4168c628b6c76c349473"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:index.js",
+      "name": "index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b88a5646eda0c9ae498e26ee66b99052c906faa84d8403ca3210829be615dca8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:package.json",
+      "name": "package.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e912cc377ba707fc59160e9e9ac93004e9a980074bde9c8ec74f428b30eb0a5"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/cbom-export.js",
+      "name": "packages/agents/cbom-export.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9e864e712e695ece50c54d7b9767613e46497e04507352547da530ae11c1e2c3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/cbom-response.js",
+      "name": "packages/agents/cbom-response.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fd8674d00bbf3d76f83f2b03ab9d7223a5b1d994baea510db1c95ef970061c4d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/comparison.js",
+      "name": "packages/agents/comparison.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "88a569c65e9348a593dd3920da1eec9acf53b0df8d99524d88606ec64292f9b2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/executor.d.ts",
+      "name": "packages/agents/executor.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "95bb8de7ba4f986fbb9765b8ec55cb7409dbda34e8d1423078e4a02dbdd479c3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/executor.js",
+      "name": "packages/agents/executor.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50495c10c19256518458b38971e23673b5686adc042e34daef37a32d04cc5e0f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/framing.js",
+      "name": "packages/agents/framing.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6df41b8c466f81e2400320dacfc86314dbe4f44f6196fe56849c397816ee9733"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/modern.js",
+      "name": "packages/agents/modern.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38d6ea45bb42651cf16b43f365c360ccf5d34ff8689f5856309c7dc091891d02"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/policy-check.js",
+      "name": "packages/agents/policy-check.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a8e6f774b15a7ff47a307daa63e7620304db4c12bbb947cd060b4621e107636d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/projects.js",
+      "name": "packages/agents/projects.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ab62fe1e3d387d44cd39cd3b847bbde659e2d6c679bdcd5b5ad2f01fb2d461a0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/protocol.js",
+      "name": "packages/agents/protocol.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1bb414ef87e62ff98227525ee795532159cac7ae9655243f2aa048e89c8cd2d9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/registration.js",
+      "name": "packages/agents/registration.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e1e354e7447970f8b34aa54b7576be53c5728261703325c2faf14d8ba7298de7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/report-response.js",
+      "name": "packages/agents/report-response.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4b24c2c33af056547cb586ffd39f0c0b50bfc16548dd8b268404dcc26c2e1640"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/scan-summary.js",
+      "name": "packages/agents/scan-summary.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7da32769a4180cdc644343a88ffa0a95d26e0b06f2236e458116be5e7e8e48e3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/scan-worker.js",
+      "name": "packages/agents/scan-worker.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3e357fddda0322cf6c48bdd1c9cc33e8572e8e5bdec8110b49094f45c1930a2c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/stdio.js",
+      "name": "packages/agents/stdio.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e2bae40425763c92e6fbc03425b61ed1708def65924fe4c2a5bbaf881d9443fe"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/worker.js",
+      "name": "packages/agents/worker.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b7bd05413717460bbf1d75d67a2aac0eb1ec99a2995c36d6a44c371861d5b7be"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/workspace.d.ts",
+      "name": "packages/agents/workspace.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "46be48c3ccce586e475316f001800b2ec82c4b3654cffc748ee634ff92dacbcb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/agents/workspace.js",
+      "name": "packages/agents/workspace.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "25efdab7d41f96879b06ebb50aba907dbce1e03d24bf912ec845f895fd09bc8a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/bridge/index.d.ts",
+      "name": "packages/bridge/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70d1de6c7db16b90fb8246dd647723ec0d9de397750b2c9e183833d0ebf86a68"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/bridge/index.js",
+      "name": "packages/bridge/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "08449b2fa2945c31eb0968eb61640f65cc8fc1fb1374dcd11d5f82bc05dbbb72"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/bridge/webcrypto.d.ts",
+      "name": "packages/bridge/webcrypto.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1211193594388cba5456e7dc089d10456adc24d708fe26819a646fa86eaaed4b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/bridge/webcrypto.js",
+      "name": "packages/bridge/webcrypto.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdc8ad667990b549e21c92757e6c5fc0a911c91db16ed4128d9b684ba545d479"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/help.js",
+      "name": "packages/cli/help.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "60c6b62b61f62606f566045b2d891ecbe41d70854b3e996574f1a4314f532f4a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/index.js",
+      "name": "packages/cli/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "69b2870864888d71d7e1627fce01881f1203cee2ce05b27c020203c89c64c332"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/progress.js",
+      "name": "packages/cli/progress.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "328599f97421e10ddb40eff0790e82497c8df199d861c4a47de59e716ae76a98"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/prompt.js",
+      "name": "packages/cli/prompt.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eb45244fd2db793d3016a62d03f4f21514caac65276bf480d22d08b5ab9c2516"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/scan-arguments.js",
+      "name": "packages/cli/scan-arguments.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "250b2a617efc979c26cf2a9203c0a5d984940699b97e792bb3f9637597157b33"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/summary.js",
+      "name": "packages/cli/summary.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fa0469ebbe0ff1e162955c05e25df05f3e9ddfb86780cc4e502f34c382da2130"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/cli/write-report.js",
+      "name": "packages/cli/write-report.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d55fbde8c26f9829ac1d1dfc6855a14e8874bf977d6580015603db21fc4118fe"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/call-sites.js",
+      "name": "packages/core/call-sites.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "74047239b3bd4b1721debd0b32cd72c830a0bb06ea29bbf1addb3a7117d416c1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/coverage-evidence.js",
+      "name": "packages/core/coverage-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38c2edefef94e76494e3ce1ea83d4f7359b5487733a3996fc2dc8c3ab73a3511"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/jose-evidence.js",
+      "name": "packages/core/jose-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c3a07a0e8336d7369e7564a92d5317777ec4724f2b7f762b5bbc6e1d0993ff6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/jwe-evidence.js",
+      "name": "packages/core/jwe-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "662abbd6fb8b60549f233450ea5d2f6751d47aabd87425cee7e42f67b29b9037"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/parameter-evidence.js",
+      "name": "packages/core/parameter-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93724104306532d598065b6747993a7719cbe73bd4ef9102f86dde4e1d2149c4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/read-source.js",
+      "name": "packages/core/read-source.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6d393bd70e3f5bbeeee754bd5ea1d2852ceed6ba39be71bf90b279a39f484f4a"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/core/scanner-build.js",
+      "name": "packages/core/scanner-build.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7cd705f848c7a340902c6ef8f48069aa4c07eaa27e1a87c15d93ad66e8fcfa39"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/adapter-lockfiles.js",
+      "name": "packages/inventory/adapter-lockfiles.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "23d863e2b6e293d67f7072a1084381793c578dd65867f97b1d58c0f69df0ebe0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/bun-text-graph.js",
+      "name": "packages/inventory/bun-text-graph.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93ad85606b5ea3da94c2e9983aef888069d9eea5e912238ad7abb544d7e16283"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/bun-text.js",
+      "name": "packages/inventory/bun-text.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e2328f483200bfae4ed2e83f35c3c19fc4f8b892608e089dabc43eef9d7a649c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/graph.d.ts",
+      "name": "packages/inventory/graph.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "67d4192ed09b87cb29b6d4edfd0f928950b1df2354576663a6c313df0dd59e5c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/graph.js",
+      "name": "packages/inventory/graph.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d514d7ed6fa87fdfa19b58123a22fe3bff3ed33039bda43a79384d15150fbd48"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/index.d.ts",
+      "name": "packages/inventory/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "00212fdd26fe94471a7ea1696122808ba6b5008f7b271708f09f53e221c60237"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/index.js",
+      "name": "packages/inventory/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7cb9217977e86c801a859d9620748dedc08e62df1486ae0a0d875d83518fe708"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/pnpm-v9-graph.js",
+      "name": "packages/inventory/pnpm-v9-graph.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f4e6d28f083b7593d9d84bbbb8bba1c97f8f61d82a08417968e3c494011aeaa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/pnpm-v9.js",
+      "name": "packages/inventory/pnpm-v9.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1a7afba2657629ebe908057f52ab07ad8169dba27d5aa258cc4e9fa208f7c102"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/worker.js",
+      "name": "packages/inventory/worker.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ffde1ad0f2227d19cc967bc525255d360a3000da0cbacb9f0c26a469fe31014d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/workspaces.js",
+      "name": "packages/inventory/workspaces.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "70442b44f9ab1106c52e928ccb2b1371871f78bea8a7fd8972d4dbc8c9bc3472"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/yarn-classic-graph.js",
+      "name": "packages/inventory/yarn-classic-graph.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8b632e4f99196b012e491afe8377022126efde324b674199260c371d954a518d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/yarn-classic.js",
+      "name": "packages/inventory/yarn-classic.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2089cd40728a8817dc36ed5675aa51198896dca169d9145fda2ab1da00d253f9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/yarn-modern-graph.js",
+      "name": "packages/inventory/yarn-modern-graph.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "587bd26f06d712e97b2a93ed7e8cf58235531cba15bbde607dafad152bc5641f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/inventory/yarn-modern.js",
+      "name": "packages/inventory/yarn-modern.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "533e37fbe3fdb2fbc5586b53365c1a2722703dc4deefc8d92d7eb0703467a6cb"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/laboratory/benchmark.d.ts",
+      "name": "packages/laboratory/benchmark.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9899cfa0b4ec62d06bd3bb1fba95395d3903e094bad0e3ea974d7d1546f0aee7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/laboratory/benchmark.js",
+      "name": "packages/laboratory/benchmark.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b138e57a6a8db5865957a9900f25df20cf9d7735ba710275e0ada177c1693330"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/laboratory/index.d.ts",
+      "name": "packages/laboratory/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "025a63d5a1b783641ce924bbd29b31c448bb5f1ae3a4abc90037af309dec8f72"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/laboratory/index.js",
+      "name": "packages/laboratory/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f68fc0f42a8a49bebe222a957d6134a8d4f19a521aa74fdd151b9cf7fb2ca0d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/decision.d.ts",
+      "name": "packages/migration/decision.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "062314444d772003ce9a2f3a5cd45607385ba05bc1d9a5564adad79ef95995b6"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/decision.js",
+      "name": "packages/migration/decision.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59252fde71e48d175baa2a9df779a26384c4606288b22f1d9c791827f04573e2"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/evidence.d.ts",
+      "name": "packages/migration/evidence.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f6dfa66488f725874ef92c9b208d73bf00eedd14e246ca3ce8ba92d5349ef83"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/evidence.js",
+      "name": "packages/migration/evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "806e52c34179dee099dceab5db7e13bf719c9db2c35f688555b64a769e962728"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/index.d.ts",
+      "name": "packages/migration/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ebff9e1097f3ae9514e800433c4001befb2c200ff49907c4a1cf6ba1b85b87cc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/index.js",
+      "name": "packages/migration/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7f88ea134534e08b2a6dffe559be4da1e1895a6ab53fa2034bb5fd5c2ef6e6f8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/review.d.ts",
+      "name": "packages/migration/review.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3084fbf047667227119c6d00cfcc456b15053ba1ce488d334c10eddeebd372f0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/review.js",
+      "name": "packages/migration/review.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f71cee4f5c9e5cee605fcd0cfbdd398135903818636d32bef99db5a6b48ba48f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/snapshot.d.ts",
+      "name": "packages/migration/snapshot.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b602b37fe3d100f59aa67005ea57d8868a1cadd0098ef95324d04515eb290ebc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/snapshot.js",
+      "name": "packages/migration/snapshot.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f12f144a2da7e9cff0f6252fc0e00d582c264735293d9fa2e06bd416f4f197f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/summary.d.ts",
+      "name": "packages/migration/summary.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9ac2c746e1462020779c1dc4cfba0fa665baffc0d9e0e0190b7ea327cd2649ea"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/migration/summary.js",
+      "name": "packages/migration/summary.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "48fdd93598bfe051aed76909b70c670ec88fac9701cb10ef2e102faec4fe48be"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/policy/custom.d.ts",
+      "name": "packages/policy/custom.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ccddb267621c8733a5dee72a7f0fcea71e96a55067fd605d9304434105bbb09d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/policy/custom.js",
+      "name": "packages/policy/custom.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b0125d211ff749e9a81ae67cacd8bb9c00cb2426c12d85b542b955d4b2668f6e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/policy/index.d.ts",
+      "name": "packages/policy/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "04306116cbbdbb8dab996e403f81402ac65d1fb657a9b7f345a00a9b77fe29f4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/policy/index.js",
+      "name": "packages/policy/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "65b31d4659a62745878fe2d0ec99cb2654187f549a47a9938ba7d4f272ea0bb0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/policy/parameters.js",
+      "name": "packages/policy/parameters.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e12f1a0c4081c67d4eff18bacf1bd472fbe666918baf27280777cb8004711ba4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/providers/index.d.ts",
+      "name": "packages/providers/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "319043a4d346480963fc73e9d113618f6b12e83f04dbbfec2173427b652c49f0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/providers/index.js",
+      "name": "packages/providers/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e32342d34b68f53f12231d371259d4907a8410c2edb46278f04a0215311f095"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/providers/node.d.ts",
+      "name": "packages/providers/node.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "afa479dfa6af2dcf2e2ededa593e91eae3d6a5b18ab86369e83dbe04c7b0a19c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/providers/node.js",
+      "name": "packages/providers/node.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "593ffbf9c156c7ee2be64eef72864c6fa84911a562c8ff63e81e6a27700b9389"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/cbom-xml.d.ts",
+      "name": "packages/reports/cbom-xml.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "044a787cb75f59d1f466ea6b5130bf9277c79358493b87e949461371f015f32c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/cbom-xml.js",
+      "name": "packages/reports/cbom-xml.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d60b1c43930b2de5f2061795a0fcff661152bbf1b95dd07a98e9cf8f61db2b6f"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/cbom.d.ts",
+      "name": "packages/reports/cbom.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2216fd297e12a8e06d678081516e71fcc37b7eb66f1069940e618195d7dff77b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/cbom.js",
+      "name": "packages/reports/cbom.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a561b1485265b6bbb737789fe2c07d8d511dcf3ccb82e11e124fc85541461604"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/diff.d.ts",
+      "name": "packages/reports/diff.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1e76943a5e31cf4c7513309963f848c03e36e1b980a1849377528c495f9400ab"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/diff.js",
+      "name": "packages/reports/diff.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ffcc872b52fa2e856668a7c1315c4981c8a85d61a1db68eb4c206f81c612daa"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/html-text.js",
+      "name": "packages/reports/html-text.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93467cc4c4c7a84175fd12cc72215805bc602589cba47e255bd9748477e48302"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/html.js",
+      "name": "packages/reports/html.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8d3bc0eead9faeb6dfd31026796d56e39fb6226cea38bfa425f9dfb77f81b8bd"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/types.d.ts",
+      "name": "packages/reports/types.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b25f63c3e718b4da681faaeb92f1b727d5c7927411adf0c9b847269a2aacac80"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/reports/xml-text.js",
+      "name": "packages/reports/xml-text.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "66a9b4c0d9cc95d878512ebd4b91409082ae50e39332d36a264b2b9c04aaaba9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/adapter-usage.js",
+      "name": "packages/scanner/adapter-usage.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a6e712a33252b73585cb23411e58c2a80a8785ae376bd7da314a822e7bc4649"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/adapter-versions.js",
+      "name": "packages/scanner/adapter-versions.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f1c8993867a494da1331b9cfcbe029b668fc9f9d2d855ea2d8e560be83ff671c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/adapter-writes.js",
+      "name": "packages/scanner/adapter-writes.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0838fee4ce305864f0ca319171ffb82015440909b085c4e4862c4641d1c8ad86"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/algorithm-evidence.js",
+      "name": "packages/scanner/algorithm-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "21ddd4bc7e6c84279bc6e94cf528aa1fbca08ed90f329b2aac672828ed28cc9c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/ast-values.js",
+      "name": "packages/scanner/ast-values.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "78f81e7f422af11ae499eef877bbb21ce824c0e6b50bbb0d54820df1b074fa63"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/binding-flow.js",
+      "name": "packages/scanner/binding-flow.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "da1350c9ef57543adbc87dd656a6b75d5fd15bc5ecd2e9ed446ee8bb20eb1d81"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/class-arguments.js",
+      "name": "packages/scanner/class-arguments.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5580b164eff23038d322824e9826657a522964a9485846e548c3e52598d65607"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/class-constructor.js",
+      "name": "packages/scanner/class-constructor.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d007b84a56d9f3b298d4b85e585a99bb0573c69a9b968941abed10b7521aa176"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/class-dependency.js",
+      "name": "packages/scanner/class-dependency.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "644ebfbb0cd51979df053f0636a40ae487408732a42cc8c5be2e627265f76cd0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/class-method.js",
+      "name": "packages/scanner/class-method.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ae1c4d75ce387b1b7438c9db425f024fefe55167e9aeee9c4ecae58c67652c26"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/class-value.js",
+      "name": "packages/scanner/class-value.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "099aa2d8bbe830ad6f00c27f3ad4c3a47f5eb65334cc3bfa05054278ebc453b4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/closed-key-guard.js",
+      "name": "packages/scanner/closed-key-guard.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cf7a939162d53b2d8338d08d410c9088ccb8d2612db3f53c74e614c0a7ba7e39"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/closed-map.js",
+      "name": "packages/scanner/closed-map.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3cb96e03c8df4f728ec20f0c41f7554fed10d3f2e4c87d749ae6d479e4784834"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/commonjs-literal.js",
+      "name": "packages/scanner/commonjs-literal.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ec5b04081304a84ad24a9654b109b260ec16055893a48d70fb7d0320f89d3860"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/constant-value.js",
+      "name": "packages/scanner/constant-value.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5127f7923a73bd7e7dda39fe88fb8ad846ee883d374b2787568abf86ccd21b42"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/crypto-acquisition.js",
+      "name": "packages/scanner/crypto-acquisition.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8ddbf32ebdacaf16e0b9b3a3d7d8b22f0e3339832060a5211851125b04c7e381"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/crypto-binding-escape.js",
+      "name": "packages/scanner/crypto-binding-escape.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de3a16e8e9367fae09b3e1350ca624ca5a6e4028f2d30874cb28f4a185c9508d"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/evidence.js",
+      "name": "packages/scanner/evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cf6e1c9f7463e255b3a00fb09fe53ae4d5ae67f4e1bb2c51156a86a7385e1b05"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/index.d.ts",
+      "name": "packages/scanner/index.d.ts",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c299c2018ab86c77579bc7f7634fc5c4bad2fe0999d4d124a259ed8cd221f68"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/index.js",
+      "name": "packages/scanner/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d5e2df656b3bc674e05a19146bd9dadece4bdbbb3305aea5a3a0dd3b34590cdc"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/key-evidence.js",
+      "name": "packages/scanner/key-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cc5e4b634c1ca128d7e2fe98aa861dc869904684bd035ce96d91e18798f4ffb8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/lexical.js",
+      "name": "packages/scanner/lexical.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "486621757e93696e4316b21ba4a61466809f8884d7c0b17c63848a24d28be965"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/bcrypt.js",
+      "name": "packages/scanner/libraries/bcrypt.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5ec6c288ccb353d09ce04bfeb955f770e42369f64f043ec1bf0ba5fbe5f9eeab"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/bcryptjs.js",
+      "name": "packages/scanner/libraries/bcryptjs.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72a58d9fcf570f26514a3df5d0b3c8d6abc14d903bd06ac5573a318d58ad3256"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/cookie-signature.js",
+      "name": "packages/scanner/libraries/cookie-signature.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "80c87679a002a1a3e1bedace2b3d3d4bcbbeb3c8630c26dd00a207491e11a2d8"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/index.js",
+      "name": "packages/scanner/libraries/index.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5d18e45f693853ff0d9dbb477a92592006c0c37fd3f7ed6053aa82acdc939536"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/nostr-tools.js",
+      "name": "packages/scanner/libraries/nostr-tools.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4a131f61b9234d5e08e2eb7e65235d4fdd4f59b745a73de0a0685939ecf4d6cf"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/notp.js",
+      "name": "packages/scanner/libraries/notp.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a7bf19e6edc5b47c78909ab1e3b5d534e18d01e2a59dd959e2c3561e06f24c48"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/password-hash.js",
+      "name": "packages/scanner/libraries/password-hash.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a17ff673596b42dd4a83a0ac3722bb584942493906f21a087655bec34c06a5e1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/radius.js",
+      "name": "packages/scanner/libraries/radius.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "01924c52c36557f618a6445aa963cf0144d8c3f6264d530e01e4b9f370b110e3"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/libraries/web-push.js",
+      "name": "packages/scanner/libraries/web-push.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2ed0a53044beb1ce19ca7471d9270fede3d8665918e90a02be401a91d3674159"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/library-coverage.js",
+      "name": "packages/scanner/library-coverage.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a65acf8ae9a464a3343fdac672aafdef302fed25aec30c3b1047962024aab5b7"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/library-gaps.js",
+      "name": "packages/scanner/library-gaps.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a994b58dd44fef387d169cdf7972625685b856ffb4d03933f2f128505d2511ec"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/literal-attribution.js",
+      "name": "packages/scanner/literal-attribution.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "191d1aac691628b9bb087d48ff00bb96fd1290e577cf088ea14d6a29d565b453"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/markup.js",
+      "name": "packages/scanner/markup.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "45f9528dcbee1943a88f0af6a4e651c382b1a5c22ea4750ccb26e950e8ef01a4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/module-binding.js",
+      "name": "packages/scanner/module-binding.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8888469374869e73d87b2372b2247f0a77b7041e36f4463a38f16abbd2adee79"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/native-key-parameters.js",
+      "name": "packages/scanner/native-key-parameters.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c4613623f9a8d958350fdd6dbce20d78f8cc166de19e639990e00d7c5b7cd8df"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/native-signature-aliases.js",
+      "name": "packages/scanner/native-signature-aliases.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5feab39b9c52a3799a926bbe89154b77266aa256ffccbcc963d998b7107a9c9b"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/operation-arguments.js",
+      "name": "packages/scanner/operation-arguments.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3e0dff427aa24282aa1e2e98620fde6dfd45d362739489d9666afffcc0875b5e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/provider-hierarchy.js",
+      "name": "packages/scanner/provider-hierarchy.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2c7594415d1a6d367747ed16cf60236ad6c71978280c0218b2abe1a664acf25e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/provider-references.js",
+      "name": "packages/scanner/provider-references.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bac499a24e872fc1a35d3e69d5cb988dd10d66f4ee09146111cfcb13115cb4b1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/public-key-metadata.js",
+      "name": "packages/scanner/public-key-metadata.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdeaa712f43e543b2e54ffd332c8bf421a1436df52c4e97a3c3a25f441ef18c1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/record-values.js",
+      "name": "packages/scanner/record-values.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8e69b9a03ba63601aabd8dcd434d35f152e9025a3ce51f8b18eedd7b58520e92"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/rules.js",
+      "name": "packages/scanner/rules.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "09b39148aebbd4c1eb4041fb70be112b2266612f78deaae7e87e7c59f00ce4e9"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/scan.js",
+      "name": "packages/scanner/scan.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "121fbce7dd01620df9df0aae0519ec14d802bb34911a9d0adee3f59dd9b6a965"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/semantic.js",
+      "name": "packages/scanner/semantic.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6a0ea9f6b21294bcc9344c38956793d9c501c524c994ec33702227e6bc0b8ce1"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/source-integrity.js",
+      "name": "packages/scanner/source-integrity.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a76eb10076436109921f86e9fc9cd6462f63ee79c2a44fdb5e541183fa791888"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/source-resolver.js",
+      "name": "packages/scanner/source-resolver.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be544ad0cc371161a6a650a7556322c7ca2bad354d92be2435e0b980c9798400"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/var-binding.js",
+      "name": "packages/scanner/var-binding.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3a0a5da0b272f4213ecb96485023f119b1aca2b54d523a62acd1cc5e02b1344c"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/webcrypto-evidence.js",
+      "name": "packages/scanner/webcrypto-evidence.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "939531a5f4ddec9e9a5d15075b74259e954b65cb19ed01afc4bf4aebf6879e3e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/webcrypto-flow.js",
+      "name": "packages/scanner/webcrypto-flow.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6c3abbabc090893bb40ee38597b32fe5c02c7f3a52d760912326ba81b5e39968"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/webcrypto-receiver.js",
+      "name": "packages/scanner/webcrypto-receiver.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "abb0afc9787bfc07f2c95faf2ecdb126454b0edbe0e47289a09b78a9b5ebd700"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:packages/scanner/wrapper-operation.js",
+      "name": "packages/scanner/wrapper-operation.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f6ee7635c0a721d839592c84b90c5d61b8a4b73ee0403de956bee9b884f78e87"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:policies/example.json",
+      "name": "policies/example.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f9f7f164f156d2a84b6198d150b883a3594972c162072238873a0f5ace48b3d0"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:policies/parameter-example.json",
+      "name": "policies/parameter-example.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f90b8edf549d2be409d227765771f5863d81d96eaf167f5ee259ffac40564197"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/cryptobridge-research@0.1.6",
+      "dependsOn": [
+        "pkg:npm/typescript@5.8.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typescript@5.8.3",
+      "dependsOn": []
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "pkg:npm/cryptobridge-research@0.1.6"
+      ],
+      "dependencies": [
+        "pkg:npm/cryptobridge-research@0.1.6",
+        "pkg:npm/typescript@5.8.3"
+      ]
+    }
+  ]
+}

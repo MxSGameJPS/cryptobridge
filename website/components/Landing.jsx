@@ -78,6 +78,7 @@ export default function Landing({ locale }) {
         <Playground locale={locale}/>
         <section className={styles.docsEntry} aria-labelledby="docs-entry-title"><div><p className={styles.kicker}>{t.docsKicker}</p><h2 id="docs-entry-title">{t.docsTitle}</h2><p>{t.docsIntro}</p><a className={styles.primary} href={docs()}>{t.documentation} ↗</a></div><div className={styles.docsLinks}>{t.docsLinks.map(([name,label,description]) => <a key={name} href={docs(name)}><strong>{label}</strong><span>{description}</span><span aria-hidden="true">↗</span></a>)}</div></section>
         <section id="install" className={styles.section}><SectionHead kicker={t.installKicker} title={t.installTitle} description={t.installIntro}/>
+          <div className={styles.example}><div><h3>{t.quickTitle}</h3><p>{t.quickText}</p></div><CodeBlock code={'npx ' + release.launcher + '@latest'} label="npx" t={t}/></div>
           <div className={styles.packageGrid}>{release.packages.map((p,i) => <article key={p.id} className={styles.package}>
             <div className={styles.packageHeader}><div><p className={styles.kicker}>{p.name}</p><h3>{t.packageLabels[i][0]}</h3></div><span className={styles.version}>v{p.version}</span></div>
             <p>{t.packageLabels[i][1]}</p><div className={styles.packageStats}><div><strong>{p.compressed}</strong><small>{t.compressed}</small></div><div><strong>{p.dependencies}</strong><small>{t.dependencies}</small></div><div><strong>{p.files}</strong><small>{t.files}</small></div></div>

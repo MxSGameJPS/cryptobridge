@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-29",
+  "publishedAt": "2026-12-29T05:31:48.893Z",
+  "sourceRevision": "4015ab8fd3d29da85322cd091cd70a8776f3917b",
+  "sourceCI": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/52455527707",
+  "registryTags": {
+    "cryptobridge-research": {
+      "latest": "0.1.6",
+      "research-preview": "0.1.6"
+    },
+    "cryptobridge": {
+      "latest": "0.1.6"
+    },
+    "cryptobridge-runtime-research": {
+      "research-preview": "0.1.0",
+      "latest": "0.1.0"
+    }
+  },
+  "archives": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.6",
+      "sha256": "f920b1729171fb3edfd3a78578d72cd0be02b42343df9155fac8859f8b12cd1a",
+      "sha512": "68ff1ebdf89dd73ab178db013e2b2e4c205797561f77cfa9064496fd7f9af325b3e7a8e0a342b5cc7b94bce36910e8658b3e4f5e0910be46855601cb10db42ff",
+      "integrity": "sha512-aP8evfid1zqxeNsBPisuTCBXl1Yfd8+pBkSW/X+a8yWz56jgo0K1zHuUvONpEOhliz5PXgkQvkaFVgHLENtC/w==",
+      "bytes": 321510,
+      "unpackedBytes": 1166686,
+      "files": 165,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "typescript": "5.8.3"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.6.tgz",
+      "authorizedArchiveMatched": true,
+      "installedFilesVerified": true
+    },
+    {
+      "name": "cryptobridge",
+      "version": "0.1.6",
+      "sha256": "0082b2366184730957b0b4c560389cd28106c86b69decc0deddceef3b3defacf",
+      "sha512": "f35d99d18576caa99ff2508c26cf4d6acf958f8fda6879da8d22622ffbcf6ee20c563b366909421e3153bfe786fdd05b13c8d05e92ba99d3ac1b3e45f2edfc68",
+      "integrity": "sha512-812Z0YV2yqmf8lCMJs9Nas+Vj4/aaHnajSJiL/vPbuIMVjs2aQlCHjFTv+eG/dBbE8jQXpK6mdOsGz5F8u38aA==",
+      "bytes": 5116,
+      "unpackedBytes": 13675,
+      "files": 5,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "cryptobridge-research": "0.1.6"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge/-/cryptobridge-0.1.6.tgz",
+      "authorizedArchiveMatched": true,
+      "installedFilesVerified": true
+    }
+  ],
+  "installation": {
+    "node": "24.18.0",
+    "npm": "11.17.0",
+    "platform": "win32",
+    "command": "npm install --ignore-scripts --no-audit --no-fund --save-exact <package>, once per package in separate empty projects"
+  },
+  "sbom": {
+    "file": "reviews/community-readiness/toolkit-0.1.6.candidate.cdx.json",
+    "sha256": "babeeb42653f142f1953a6ccadad88b4e506d7e9c34dbad5b6aae05a83974cb8",
+    "specVersion": "1.6",
+    "fileComponents": 165,
+    "installedFilesMatched": true,
+    "adopted": false
+  },
+  "launcherSbom": {
+    "file": "reviews/community-readiness/launcher-0.1.6.candidate.cdx.json",
+    "sha256": "47642c16f2ea07a5a5298e4a2483c7a441a053fe54d46c38cb9b5f1ea80b826e",
+    "specVersion": "1.6",
+    "fileComponents": 5,
+    "installedFilesMatched": true,
+    "adopted": false
+  },
+  "limitations": "Maintainer-side verification on one Windows host. Registry archive identity, tags and installed files of both packages checked. Each SBOM is an unadopted candidate with incomplete composition. The source CI tested the launcher from its build script, not this exact archive. No Git tag, GitHub release, vulnerability assessment, independent audit or complete source matrix on the public archive."
+}
