@@ -17,7 +17,7 @@ export function locationBlock(path, lang, isTTY) {
     t('sumFolder', { path: visibleText(dirname(path)) }), t('sumCopy')];
 }
 
-export function summaryLines(report, { lang, project, path, ownOutput, version, isTTY = false, color = false }) {
+export function summaryLines(report, { lang, project, path, ownOutput, version, packageName = 'cryptobridge-research', isTTY = false, color = false }) {
   const t = translator(lang);
   const view = reportView(report, ownOutput);
   const names = attentionGroups(view, t).map(group => group.name + ' (' + group.items.length + ')');
@@ -36,7 +36,7 @@ export function summaryLines(report, { lang, project, path, ownOutput, version, 
     t('sumUnread', { n: view.unread }),
     '',
     paint(90, t('sumPdf')),
-    paint(90, t('sumUpdate')),
+    paint(90, t('sumUpdate', { name: packageName })),
     ...locationBlock(path, lang, isTTY)
   ];
 }

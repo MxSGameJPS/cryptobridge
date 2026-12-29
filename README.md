@@ -10,7 +10,7 @@
 ![MCP](https://img.shields.io/badge/MCP-local-555555)
 [![CI](https://github.com/MxSGameJPS/CryptoBridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MxSGameJPS/CryptoBridge/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-555555)](LICENSE)
-![Toolkit](https://img.shields.io/badge/Toolkit-0.1.5%20Research%20Preview-9A5800)
+![Toolkit](https://img.shields.io/badge/Toolkit-0.1.6%20Research%20Preview-9A5800)
 ![Published Runtime](https://img.shields.io/badge/Runtime-0.1.0%20Research%20Preview-555555)
 
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/18199/baseline)](https://www.bestpractices.dev/en/projects/18199/baseline-3)
@@ -23,7 +23,7 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14. The corrective `cryptobridge-research@0.1.1` was published on 2026-12-17 and passed a [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011). Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-This README ships with Toolkit 0.1.5, [published on 2026-12-29 UTC](doc/contributing.html#toolkit-015-changes), which reads eight more libraries by version and warns about unread library calls (`scan` can exit with 2); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Runtime remains at 0.1.0. Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
+This README ships with Toolkit 0.1.6, which [adds the one-command HTML report, progress and prompts](doc/contributing.html#toolkit-016-changes); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Toolkit 0.1.5 was [published on 2026-12-29 UTC](doc/contributing.html#toolkit-015-changes). Runtime remains at 0.1.0. Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
 
 See the [SBOMs (including 0.1.5 candidate) and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
@@ -36,17 +36,17 @@ See the [SBOMs (including 0.1.5 candidate) and supply chain policy](doc/openssf-
 ## One command
 
 ```bash
-cryptobridge   # analyze this folder and write cryptobridge-report.html
+npx cryptobridge   # analyze this folder and write cryptobridge-report.html
 ```
 
-From Toolkit 0.1.6; not released yet. It prints a summary and a link. For automation, use `scan` or `check`.
+It prints a summary and a link. For automation, use `scan` or `check`.
 
 ## Install from npm
 
 Choose the full [Toolkit](https://www.npmjs.com/package/cryptobridge-research) or the dependency-free [Runtime](https://www.npmjs.com/package/cryptobridge-runtime-research) in a separate test project with Node.js 22 or newer.
 
 ```bash
-npm install --save-exact --ignore-scripts cryptobridge-research@0.1.5
+npm install --save-exact --ignore-scripts cryptobridge-research@0.1.6
 # Or, for native signature and KEM operations only:
 npm install --save-exact --ignore-scripts cryptobridge-runtime-research@0.1.0
 ```
@@ -123,7 +123,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O Toolkit e o Runtime estão publicados no NPM. Na 0.1.6 (não publicada), `cryptobridge` gera um relatório HTML. Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O Toolkit e o Runtime estão publicados no NPM. O comando `cryptobridge` gera um relatório HTML. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 
