@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { unmatchedLexicalFindings } from '../scanner/evidence.js';
-import { resolve, relative, isAbsolute } from 'node:path';
+import { resolve, relative, isAbsolute, basename, join } from 'node:path';
+import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import manifest from '../../package.json' with { type: 'json' };
@@ -19,59 +20,153 @@ import { toCbom } from '../reports/cbom.js';
 import { toCbomXml } from '../reports/cbom-xml.js';
 import { laboratory } from '../laboratory/index.js';
 import { benchmark } from '../laboratory/benchmark.js';
+import { renderReport, visibleText } from '../reports/html.js';
+import { detectLanguage, summaryLines } from './summary.js';
+import { checkDestination, isSavedReport, writeReport } from './write-report.js';
+import { commands, explain, help, hint, route, suggest } from './help.js';
+import { createProgress } from './progress.js';
+import { session } from './prompt.js';
+import { scanArguments } from './scan-arguments.js';
 
-const [command, ...args] = process.argv.slice(2);
+const [command, ...args] = route(process.argv.slice(2));
+const savedReport = 'cryptobridge-report.html';
 const print = value => console.log(JSON.stringify(value, null, 2));
 let stage = 'arguments or operation';
-const usage = 'Usage: --help|-h, --version|-v, scan|plan|check [directory] [--policy file (required for check)] [--strict|--investigative (check only)] [--exclude relative/path] [--include-tests|--no-include-tests] [--max-duration-ms milliseconds] [--max-entries count] [--max-enumerated-entries count] [--max-operations count], diff <before.json> <after.json>, cbom <report.json> [--xml] [--include-locations] [--include-candidate-components] [--document-metadata], lab [iterations], benchmark [iterations] [warmup] [rounds] [messageBytes], or capabilities [--probe-suites]';
+let progress;
 
-function scanArguments(args) {
-  let root = '.';
-  let policyPath;
-  let rootProvided = false;
-  let strict = command === 'check';
-  let modeProvided = false;
-  const exclude = [];
-  let includeTests;
-  let maxDurationMs;
-  let maxEntries;
-  let maxEnumeratedEntries;
-  let maxOperations;
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--policy' && !policyPath && args[i + 1] && !args[i + 1].startsWith('--')) {
-      policyPath = args[++i];
-    } else if (args[i] === '--exclude' && args[i + 1] && !args[i + 1].startsWith('--')) {
-      exclude.push(args[++i]);
-    } else if (['--include-tests', '--no-include-tests'].includes(args[i]) && includeTests === undefined) {
-      includeTests = args[i] === '--include-tests';
-    } else if (args[i] === '--max-duration-ms' && maxDurationMs === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
-      maxDurationMs = Number(args[++i]);
-    } else if (args[i] === '--max-entries' && maxEntries === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
-      maxEntries = Number(args[++i]);
-      if (!Number.isSafeInteger(maxEntries) || maxEntries < 1 || maxEntries > 50000) throw new Error('Invalid entry budget');
-    } else if (args[i] === '--max-enumerated-entries' && maxEnumeratedEntries === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
-      maxEnumeratedEntries = Number(args[++i]);
-      if (!Number.isSafeInteger(maxEnumeratedEntries) || maxEnumeratedEntries < 1 || maxEnumeratedEntries > 50000) throw new Error('Invalid enumeration budget');
-    } else if (args[i] === '--max-operations' && maxOperations === undefined && /^\d+$/.test(args[i + 1] ?? '')) {
-      maxOperations = Number(args[++i]);
-      if (!Number.isSafeInteger(maxOperations) || maxOperations < 1 || maxOperations > 50000) throw new Error('Invalid operation budget');
-    } else if (['--strict', '--investigative'].includes(args[i]) && command === 'check' && !modeProvided) {
-      strict = args[i] === '--strict';
-      modeProvided = true;
-    } else if (!rootProvided && !args[i].startsWith('--')) {
-      root = args[i];
-      rootProvided = true;
-    } else {
-      throw new Error('Unexpected scan argument');
-    }
+// Path of a file below the analyzed root, in report form; undefined when it is outside.
+function inside(root, path) {
+  const local = relative(root, path).split('\\').join('/');
+  if (local && local !== '..' && !local.startsWith('../') && !isAbsolute(local)) return local;
+}
+
+// The progress line is erased before any message.
+function fail(error) {
+  progress?.clear();
+  explain(error, stage);
+  process.exitCode = command === 'check' ? 3 : 2;
+}
+
+// One analysis from arguments to output; the menu calls it again for another folder.
+async function analyze({ root, policyPath, strict, output, lang, options }) {
+  if (command === 'check' && !policyPath) {
+    stage = 'missing explicit policy';
+    throw new Error('check requires an explicit --policy file');
   }
-  return { root: resolve(root), policyPath, strict, options: { exclude, includeTests, maxDurationMs, maxEntries, maxEnumeratedEntries, maxOperations } };
+  stage = 'policy input';
+  const active = policyPath ? await loadPolicy(policyPath) : policy;
+  if (policyPath) {
+    const policyRelative = inside(root, resolve(policyPath));
+    if (policyRelative && !options.exclude.includes(policyRelative)) options.exclude.push(policyRelative);
+  }
+  const destination = command === 'report' ? resolve(output ?? savedReport) : undefined;
+  // An earlier report must not be read back; a name the scanner cannot take as a literal exclusion is left in.
+  let ownOutput = destination && inside(root, destination);
+  if (ownOutput && (/[\\:*?\[\]\x00-\x1f]/.test(ownOutput) || options.exclude.includes(ownOutput))) ownOutput = undefined;
+  if (ownOutput) options.exclude.push(ownOutput);
+  // The untouched report saved by report must not change the result of a later analysis.
+  if (options.exclude.length < 128 && !options.exclude.includes(savedReport) &&
+      await isSavedReport(join(root, savedReport))) options.exclude.push(savedReport);
+  if (destination) {
+    stage = 'report output';
+    await checkDestination(destination);
+  }
+  stage = 'source analysis';
+  const started = performance.now();
+  if (command === 'report') {
+    progress = createProgress({ output: process.stderr, isTTY: process.stderr.isTTY, env: process.env, lang: lang ?? detectLanguage() });
+    options.onProgress = progress?.update;
+  }
+  const result = await scan(root, options);
+  progress?.finish();
+  stage = 'dependency inventory';
+  const remaining = Math.max(1, Math.floor((options.maxDurationMs ?? 30000) - (performance.now() - started)));
+  const dependencies = await inventory(root, { maxDurationMs: remaining });
+  stage = 'report generation';
+  const operations = evaluate(result.operations, active);
+  const blocked = blockedOperations(operations);
+  const possibleBlocked = operations.filter(item => item.algorithm === null &&
+    item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
+  const explained = operations.filter(item => item.algorithm === null && item.closedWrapperCaller);
+  const unresolved = operations.filter(item => !item.closedWrapperCaller && (item.algorithm === null || item.status === 'unknown'));
+  const unresolvedParameters = operations.filter(item => item.parameterAssessment?.status === 'unknown').length;
+  const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
+  const advisoryComments = lexicalOnly.filter(item => item.context === 'comment' &&
+    ['source', 'test', 'declaration'].includes(item.fileRole));
+  const gateLexical = lexicalOnly.length - advisoryComments.length;
+  const coverage = coverageEvidence({ ...result, inventory: dependencies }, {
+    ignoreMissingRootManifest: command === 'check'
+  });
+  const unreviewedScope = coverage.unsupportedSource || coverage.unreviewedExclusion;
+  const scopeLimited = Boolean(result.scopeExclusions.length || result.unsupportedFiles.length);
+  const incomplete = coverage.analysisIncomplete || (command === 'check' && unreviewedScope);
+  const report = {
+    schemaVersion: '1.1',
+    scannerVersion: manifest.version,
+    scannerBuild: await scannerBuild(),
+    policyVersion: active.version,
+    policyBaseVersion: active.baseVersion ?? active.version,
+    policySha256: active.sha256 ?? null,
+    findings: evaluate(result.findings, active),
+    operations,
+    callSites: countCallSites(operations),
+    semanticSkipped: result.semanticSkipped,
+    skipped: result.skipped,
+    lexicalSkipped: result.lexicalSkipped,
+    coverage: result.coverage,
+    scopeExclusions: result.scopeExclusions,
+    unsupportedFiles: result.unsupportedFiles,
+    inventory: dependencies,
+    ...(command === 'plan' ? { migration: plan([...result.findings, ...result.operations.filter(item => item.algorithm !== null)]) } : {}),
+    ...(command === 'check' ? {
+      blockedOperations: blocked,
+      possibleBlockedOperations: possibleBlocked,
+      check: {
+        mode: strict ? 'strict' : 'investigative',
+        incomplete,
+        scopeLimited,
+        unresolvedOperations: unresolved.length,
+        ...(active.parameterRules?.length ? { unresolvedParameters } : {}),
+        explainedWrapperBodies: explained.length,
+        lexicalOnlyFindings: lexicalOnly.length,
+        advisoryCommentFindings: advisoryComments.length,
+        gateLexicalFindings: gateLexical,
+        unreviewedExclusions: result.scopeExclusions.filter(item =>
+          item.reason === 'generated-directory' || item.reason === 'symbolic-link' ||
+          item.reason === 'infrastructure' && item.path.includes('/')).length,
+        lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
+        outcome: blocked.length ? 'blocked'
+          : incomplete || possibleBlocked.length || unresolvedParameters || (strict && (unresolved.length || gateLexical))
+            ? 'inconclusive' : 'no-violation-detected'
+      }
+    } : {}),
+    limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
+  };
+  if (command === 'plan') {
+    const { worklist, snapshot } = prepareMigrationReview(report);
+    report.worklist = worklist;
+    report.reviewSnapshot = snapshot;
+  }
+  if (command === 'report') {
+    stage = 'report output';
+    const view = { lang: lang ?? detectLanguage(), project: basename(root) || root, ownOutput };
+    await writeReport(destination, renderReport(report, view));
+    progress?.clear();
+    console.log(summaryLines(report, { ...view, path: destination, version: manifest.version,
+      isTTY: process.stdout.isTTY, color: process.stdout.isTTY && !('NO_COLOR' in process.env) }).join('\n'));
+    return { report, ownOutput, destination };
+  } else print(report);
+  if (command === 'check' && blocked.length) {
+    process.exitCode = 1;
+  } else if (command !== 'report' && (incomplete || (command === 'check' && report.check.outcome === 'inconclusive'))) {
+    process.exitCode = 2;
+  }
 }
 
 try {
+  if (['scan', 'check', 'plan'].includes(command) && process.stderr.isTTY) console.error('CryptoBridge ' + manifest.version);
   if (['--help', '-h'].includes(command) && args.length === 0) {
-    console.log(usage);
-    console.log('check requires an explicit --policy file; exit codes: 0 no violation detected, 1 blocked, 2 inconclusive, 3 error.');
+    console.log(help);
   } else if (['--version', '-v'].includes(command) && args.length === 0) {
     console.log(manifest.version);
   } else if (command === 'capabilities' && (args.length === 0 || args.length === 1 && args[0] === '--probe-suites')) {
@@ -106,108 +201,25 @@ try {
     const difference = compareReports(before, after);
     print(difference);
     if (difference.warnings.length) process.exitCode = 2;
-  } else if (['scan', 'plan', 'check'].includes(command)) {
-    const { root, policyPath, strict, options } = scanArguments(args);
-    if (command === 'check' && !policyPath) {
-      stage = 'missing explicit policy';
-      throw new Error('check requires an explicit --policy file');
-    }
-    stage = 'policy input';
-    const active = policyPath ? await loadPolicy(policyPath) : policy;
-    if (policyPath) {
-      const policyRelative = relative(root, resolve(policyPath)).split('\\').join('/');
-      if (policyRelative && policyRelative !== '..' && !policyRelative.startsWith('../') &&
-          !isAbsolute(policyRelative) && !options.exclude.includes(policyRelative)) {
-        options.exclude.push(policyRelative);
-      }
-    }
-    stage = 'source analysis';
-    const started = performance.now();
-    const result = await scan(root, options);
-    stage = 'dependency inventory';
-    const remaining = Math.max(1, Math.floor((options.maxDurationMs ?? 30000) - (performance.now() - started)));
-    const dependencies = await inventory(root, { maxDurationMs: remaining });
-    stage = 'report generation';
-    const operations = evaluate(result.operations, active);
-    const blocked = blockedOperations(operations);
-    const possibleBlocked = operations.filter(item => item.algorithm === null &&
-      item.possibleAlgorithmStatuses?.some(candidate => candidate.status === 'blocked'));
-    const explained = operations.filter(item => item.algorithm === null && item.closedWrapperCaller);
-    const unresolved = operations.filter(item => !item.closedWrapperCaller && (item.algorithm === null || item.status === 'unknown'));
-    const unresolvedParameters = operations.filter(item => item.parameterAssessment?.status === 'unknown').length;
-    const lexicalOnly = unmatchedLexicalFindings(result.findings, operations);
-    const advisoryComments = lexicalOnly.filter(item => item.context === 'comment' &&
-      ['source', 'test', 'declaration'].includes(item.fileRole));
-    const gateLexical = lexicalOnly.length - advisoryComments.length;
-    const coverage = coverageEvidence({ ...result, inventory: dependencies }, {
-      ignoreMissingRootManifest: command === 'check'
-    });
-    const unreviewedScope = coverage.unsupportedSource || coverage.unreviewedExclusion;
-    const scopeLimited = Boolean(result.scopeExclusions.length || result.unsupportedFiles.length);
-    const incomplete = coverage.analysisIncomplete || (command === 'check' && unreviewedScope);
-    const report = {
-      schemaVersion: '1.1',
-      scannerVersion: manifest.version,
-      scannerBuild: await scannerBuild(),
-      policyVersion: active.version,
-      policyBaseVersion: active.baseVersion ?? active.version,
-      policySha256: active.sha256 ?? null,
-      findings: evaluate(result.findings, active),
-      operations,
-      callSites: countCallSites(operations),
-      semanticSkipped: result.semanticSkipped,
-      skipped: result.skipped,
-      lexicalSkipped: result.lexicalSkipped,
-      coverage: result.coverage,
-      scopeExclusions: result.scopeExclusions,
-      unsupportedFiles: result.unsupportedFiles,
-      inventory: dependencies,
-      ...(command === 'plan' ? { migration: plan([...result.findings, ...result.operations.filter(item => item.algorithm !== null)]) } : {}),
-      ...(command === 'check' ? {
-        blockedOperations: blocked,
-        possibleBlockedOperations: possibleBlocked,
-        check: {
-          mode: strict ? 'strict' : 'investigative',
-          incomplete,
-          scopeLimited,
-          unresolvedOperations: unresolved.length,
-          ...(active.parameterRules?.length ? { unresolvedParameters } : {}),
-          explainedWrapperBodies: explained.length,
-          lexicalOnlyFindings: lexicalOnly.length,
-          advisoryCommentFindings: advisoryComments.length,
-          gateLexicalFindings: gateLexical,
-          unreviewedExclusions: result.scopeExclusions.filter(item =>
-            item.reason === 'generated-directory' || item.reason === 'symbolic-link' ||
-            item.reason === 'infrastructure' && item.path.includes('/')).length,
-          lexicalOnlyFamilies: [...new Set(lexicalOnly.map(item => item.algorithm))].sort(),
-          outcome: blocked.length ? 'blocked'
-            : incomplete || possibleBlocked.length || unresolvedParameters || (strict && (unresolved.length || gateLexical))
-              ? 'inconclusive' : 'no-violation-detected'
-        }
-      } : {}),
-      limitations: 'Lexical indicators, selected static call evidence and npm metadata; not a security verdict.'
-    };
-    if (command === 'plan') {
-      const { worklist, snapshot } = prepareMigrationReview(report);
-      report.worklist = worklist;
-      report.reviewSnapshot = snapshot;
-    }
-    print(report);
-    if (command === 'check' && blocked.length) {
-      process.exitCode = 1;
-    } else if (incomplete || (command === 'check' && report.check.outcome === 'inconclusive')) {
-      process.exitCode = 2;
-    }
+  } else if (['report', 'scan', 'plan', 'check'].includes(command)) {
+    const parsed = scanArguments(command, args);
+    const { stdin, stdout, env } = process;
+    // Questions only for the bare command on a real terminal; anything a script would type never asks.
+    if (process.argv.length === 2 && stdin.isTTY && stdout.isTTY && env.CI === undefined) {
+      process.exitCode = await session({ input: stdin, output: stdout, env, lang: detectLanguage(), cwd: process.cwd(),
+        home: homedir(), produce: folder => analyze({ ...scanArguments(command, []), root: folder, output: join(folder, savedReport) })
+          .catch(fail) });
+    } else await analyze(parsed);
   } else {
-    throw new Error(usage);
+    console.error('CryptoBridge: ' + stage + ' failed.');
+    if (!commands.includes(command)) {
+      console.error('Unknown command: ' + visibleText(command).slice(0, 40));
+      const similar = suggest(command);
+      if (similar) console.error('Did you mean "' + similar + '"?');
+    }
+    console.error(hint);
+    process.exitCode = 2;
   }
 } catch (error) {
-  const code = ['ENOENT', 'EACCES', 'EPERM', 'ENOTDIR', 'EISDIR', 'ELOOP', 'EBUSY', 'EMFILE', 'ENFILE', 'EINVAL'].includes(error?.code) ? error.code : null;
-  console.error('CryptoBridge: ' + (stage === 'missing explicit policy' ? 'arguments or operation' : stage) + ' failed' + (code ? ' (' + code + ')' : '') + '.');
-  if (stage === 'missing explicit policy') console.error('check requires an explicit --policy file; see --help.');
-  if (stage === 'policy input' && error?.diagnostic) console.error(error.diagnostic);
-  if (stage === 'report input') console.error('Provide a report as JSON, encoded in UTF-8 or UTF-16 with a byte order mark.');
-  if (stage === 'policy input') console.error('Provide a readable policy JSON with a valid version and statuses; see --help.');
-  if (stage === 'arguments or operation') console.error(usage);
-  process.exitCode = command === 'check' ? 3 : 2;
+  fail(error);
 }

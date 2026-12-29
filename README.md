@@ -23,7 +23,7 @@ CryptoBridge helps developers discover cryptographic operations and dependencies
 
 CryptoBridge is an experimental Research Preview. Both npm packages were published on 2026-12-14. The corrective `cryptobridge-research@0.1.1` was published on 2026-12-17 and passed a [public consumer smoke test](doc/contributing.html#public-toolkit-smoke-011). Source manifests and CI previews remain private. No professional human security audit or certification has been completed.
 
-This README ships with Toolkit 0.1.5, which [reads eight more libraries by version and warns about unread library calls (`scan` can exit with 2)](doc/contributing.html#toolkit-015-changes); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Toolkit 0.1.5 was [published on 2026-12-29 UTC](doc/contributing.html#toolkit-015-changes). Runtime remains at 0.1.0. Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
+This README ships with Toolkit 0.1.5, [published on 2026-12-29 UTC](doc/contributing.html#toolkit-015-changes), which reads eight more libraries by version and warns about unread library calls (`scan` can exit with 2); [npm](https://www.npmjs.com/package/cryptobridge-research?activeTab=versions) is authoritative for available versions. Runtime remains at 0.1.0. Upgrade Toolkit 0.1.0 due to known availability issues. Use immutable snapshots and external resource limits for untrusted input.
 
 See the [SBOMs (including 0.1.5 candidate) and supply chain policy](doc/openssf-supply-chain.html). The integrated SCA check also covers [dependencies bundled with the npm bootstrap](doc/openssf-supply-chain.html#npm-bootstrap-inventory).
 
@@ -32,6 +32,14 @@ See the [SBOMs (including 0.1.5 candidate) and supply chain policy](doc/openssf-
 **Review governance:** Saulo Pavanello is the sole human maintainer. Maintainer review, CI and AI assessments are not independent human approval. The OpenSSF entry records maintainer-reported verbal academic approval of SCA controls; written confirmation is pending. [Community review is invited](https://github.com/MxSGameJPS/cryptobridge/discussions/40); independent human review remains pending. [Current limitations](doc/contributing.html#single-maintainer-review).
 
 **Consolidation checkpoint (2026-12-18):** main `c07182e` passed seven workflows; REUSE 3.3 verified 1,244/1,244 files; local Scorecard diagnostic 7.9/10 (not a public score); SCA #67 found zero blocking findings within scope. [Evidence and limitations](doc/contributing.html#supply-chain-recognition). [SCA negative tests](doc/openssf-supply-chain.html#required-sca-verification) verified fail-closed enforcement; subsequent [REUSE activation](doc/openssf-supply-chain.html#required-reuse-verification) records 18 required checks.
+
+## One command
+
+```bash
+cryptobridge   # analyze this folder and write cryptobridge-report.html
+```
+
+From Toolkit 0.1.6; not released yet. It prints a summary and a link. For automation, use `scan` or `check`.
 
 ## Install from npm
 
@@ -115,7 +123,7 @@ Licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and [
 
 ## Português brasileiro
 
-O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O perfil OpenSSF confirmou Baseline Level 3 e Passing; Silver está em andamento. O Toolkit e o Runtime estão publicados no NPM. Novo domínio: [cryptobridge.software](https://cryptobridge.software/). Novas publicações e a Fase 2 dependem de autorização específica.
+O CryptoBridge é um projeto experimental de agilidade criptográfica, descoberta, avaliação de políticas e migração assistida. A documentação técnica em HTML inclui resumos em português. As avaliações externas por IA antecedem uma futura auditoria humana independente. O Toolkit e o Runtime estão publicados no NPM. Na 0.1.6 (não publicada), `cryptobridge` gera um relatório HTML. Novas publicações e a Fase 2 dependem de autorização específica.
 
 ---
 
