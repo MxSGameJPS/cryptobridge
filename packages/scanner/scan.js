@@ -72,6 +72,12 @@ async function scanInternal(root, options, authorizedScope) {
   if (options.includeTests !== undefined && typeof options.includeTests !== 'boolean') {
     throw new Error('Expected includeTests to be boolean');
   }
+  const { onProgress } = options;
+  if (onProgress !== undefined && typeof onProgress !== 'function') throw new Error('Expected onProgress to be a function');
+  // Progress is only an observation: a failing callback, sync or async, never changes the analysis.
+  const progress = (phase, done, total) => {
+    try { onProgress({ phase, done, total })?.catch?.(() => {}); } catch {}
+  };
   const scope = authorizedScope ?? await openScope(root);
   root = scope.path;
   const findings = [];
@@ -209,6 +215,7 @@ async function scanInternal(root, options, authorizedScope) {
           }
           sourceBytes += bytes;
           coverage.filesRead++;
+          if (onProgress) progress('read', coverage.filesRead);
           sourceEvidence.set(path, { digest: sourceDigest(source), limit });
           const lexical = lexicalFindings(file, source, Math.min(evidencePerFile, evidenceTotal - findings.length), role, expired);
           if (lexical.truncated) {
@@ -234,6 +241,7 @@ async function scanInternal(root, options, authorizedScope) {
   await walk(root, 0);
   const lookup = createSourceResolver(sources, expired, enumeratedDirectories);
   const adapterReads = [];
+  let analyzed = 0;
   for (const [file, source] of sources) {
     try {
       if (timeLimit()) {
@@ -275,6 +283,8 @@ async function scanInternal(root, options, authorizedScope) {
       } else semanticSkipped.push({ file, reason: semantic.status });
     } catch {
       semanticSkipped.push({ file, reason: 'analysis-error' });
+    } finally {
+      if (onProgress) progress('analyze', ++analyzed, sources.size);
     }
   }
   await verifyAdapterVersions({ scope, operations, reads: adapterReads, semanticSkipped, sources: sourceEvidence, restricted, expired, deadline });
