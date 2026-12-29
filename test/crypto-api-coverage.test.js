@@ -272,7 +272,16 @@ test('unresolved TLS usage reports file-level evidence without inventing call de
     "var h = require('https'); h = other; h.createServer(o);",
     "import {connect} from 'tls'; use(connect);",
     "import {createServer} from 'https'; consume({createServer});",
-    "let {connect} = require('tls'); consume({connect});"
+    "let {connect} = require('tls'); consume({connect});",
+    "import {createServer} from 'https'; export {createServer};",
+    "import {createServer} from 'https'; export {createServer as serve};",
+    "import https from 'https'; const {createServer} = https; consume(createServer);",
+    "import https from 'https'; const {createServer: serve} = https; consume({serve});",
+    "import https from 'https'; let {createServer} = https; createServer(o);",
+    "export {createServer as serve} from 'node:https';",
+    "import https from 'https'; const h = https; consume(h.createServer);",
+    "import https from 'https'; https?.createServer(o);",
+    "import('node:tls').then(({connect}) => connect(o));"
   ]) {
     const result = analyzeSource('fixture.mjs', source);
     assert.deepEqual(result.operations, [], source);
@@ -291,6 +300,10 @@ test('ordinary HTTPS usage and module-only references do not report TLS evidence
     "import https from 'node:https';",
     "import https from 'node:https'; use(https);",
     "import https from 'node:https'; consume({https});",
+    "import https from 'node:https'; export {https};",
+    "export {request as req} from 'node:https';",
+    "import https from 'https'; const {get} = https; consume(get);",
+    "import {createServer} from 'https'; export type {createServer};",
     "let https = require('https'); use(https);",
     "import('node:https').then(h => h.request(o));",
     "function f(require) { let h = require('https'); h.createServer(o); }",
