@@ -71,6 +71,7 @@ export type ProjectScanSummary = {
   counts: {
     lexicalIndicators: number;
     staticOperations: number;
+    auxiliaryOperations: number;
     unresolvedOperations: number;
     operationsWithAlternatives: number;
     operationsWithIncompleteAlternatives: number;
@@ -83,6 +84,7 @@ export type ProjectScanSummary = {
     timeLimitReached: boolean; entryLimitReached: boolean; enumerationLimitReached: boolean;
     publicSpkiLimited: boolean; analysisIncomplete: boolean; scopeLimited: true;
   };
+  auxiliaryOperationsTruncated: boolean;
   policyEvaluated: false;
   sourceSnapshotAuthenticated: false;
 });

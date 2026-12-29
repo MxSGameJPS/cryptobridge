@@ -50,9 +50,12 @@ import {
   migrationWorklist, compareReports, toCbom, toCbomXml,
   dependencyGraph, traceDependencies, laboratory, benchmark
 } from 'cryptobridge-research';
-import type { Report, Operation, Cbom, BenchmarkReport } from 'cryptobridge-research';
+import type { Report, Operation, AuxiliaryOperation, Cbom, BenchmarkReport } from 'cryptobridge-research';
 
 const scanned = await scan('.');
+const auxiliary: AuxiliaryOperation | undefined = scanned.auxiliaryOperations[0];
+const auxiliaryTruncated: boolean = scanned.auxiliaryOperationsTruncated;
+void auxiliary; void auxiliaryTruncated;
 await scan('.', { maxOperations: 48000 });
 // @ts-expect-error
 await scan('.', { maxOperations: '48000' });
@@ -176,7 +179,9 @@ const sourceAuthorization: false = sourceSummary.executionAuthorized;
 if (sourceSummary.status === 'available') {
   const sourceOutcome: 'inconclusive' = sourceSummary.outcome;
   const sourceCount: number = sourceSummary.counts.staticOperations;
-  void sourceOutcome; void sourceCount;
+  const auxiliaryCount: number = sourceSummary.counts.auxiliaryOperations;
+  const auxiliaryLimit: boolean = sourceSummary.auxiliaryOperationsTruncated;
+  void sourceOutcome; void sourceCount; void auxiliaryCount; void auxiliaryLimit;
 }
 // @ts-expect-error
 sourceExecutor.scanProject({ path: 'project' });

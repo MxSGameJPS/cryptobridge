@@ -13,11 +13,11 @@ function allowed(library, path, invoke, construct) {
   const n = path.length;
   switch (library) {
     case 'jsonwebtoken':
-      return n === 1 && (a === 'decode' && !construct || jwtErrors.has(a) && (!invoke || construct));
+      return n === 1 && (a === 'decode' && invoke && !construct || jwtErrors.has(a) && (!invoke || construct));
     case 'jws':
-      return n === 1 && (!construct && ['decode', 'isValid'].includes(a) || !invoke && a === 'ALGORITHMS');
+      return n === 1 && (!construct && (a === 'isValid' || a === 'decode' && invoke) || !invoke && a === 'ALGORITHMS');
     case 'jose':
-      return !construct && (n === 1 && ['decodeJwt', 'decodeProtectedHeader'].includes(a) ||
+      return !construct && (n === 1 && invoke && ['decodeJwt', 'decodeProtectedHeader'].includes(a) ||
         n === 2 && a === 'base64url' && ['encode', 'decode'].includes(b)) ||
         a === 'errors' && (!invoke || construct && n === 2) || !invoke && n === 1 && a === 'cryptoRuntime';
     case 'crypto-js':

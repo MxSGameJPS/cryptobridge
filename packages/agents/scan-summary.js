@@ -1,4 +1,5 @@
 import { unavailable } from './workspace.js';
+import { apiClassification } from '../scanner/crypto-api-catalog.js';
 import { countCallSites } from '../core/call-sites.js';
 
 const maxEntries = 2048;
@@ -12,9 +13,10 @@ const boolean = value => typeof value === 'boolean';
 export function summarizeRestrictedScan(scan) {
   try {
     if (!record(scan) || !record(scan.coverage)) return unavailable();
-    const { findings, operations, skipped, semanticSkipped, lexicalSkipped, scopeExclusions,
+    const { findings, operations, auxiliaryOperations, auxiliaryOperationsTruncated, skipped, semanticSkipped, lexicalSkipped, scopeExclusions,
       unsupportedFiles, coverage } = scan;
     if (!boundedArray(findings, maxEvidence) || !boundedArray(operations, maxEvidence) ||
+        !boundedArray(auxiliaryOperations, maxEvidence) || !boolean(auxiliaryOperationsTruncated) ||
         ![skipped, semanticSkipped, lexicalSkipped, scopeExclusions, unsupportedFiles]
           .every(items => boundedArray(items, maxEntries + 1))) return unavailable();
     const { filesRead, filesParsed, entriesVisited, entriesEnumerated, sourceBytes, truncated,
@@ -41,6 +43,12 @@ export function summarizeRestrictedScan(scan) {
       if (item.possibleAlgorithms?.length) alternativeOperations++;
       if (item.possibleAlgorithmsIncomplete === true) incompleteAlternatives++;
     }
+    for (const item of auxiliaryOperations) {
+      if (!record(item) || typeof item.file !== 'string' || !Number.isSafeInteger(item.line) || item.line < 1 ||
+          !Number.isSafeInteger(item.column) || item.column < 1 || typeof item.library !== 'string' ||
+          typeof item.method !== 'string' || typeof item.category !== 'string' ||
+          apiClassification(item.library, item.method)?.category !== item.category) return unavailable();
+    }
     for (const item of findings) {
       if (!record(item) || item.confidence !== 'lexical') return unavailable();
     }
@@ -51,6 +59,7 @@ export function summarizeRestrictedScan(scan) {
     const result = {
       schemaVersion: '1.0', status: 'available', outcome: 'inconclusive',
       counts: { lexicalIndicators: findings.length, staticOperations: operations.length,
+        auxiliaryOperations: auxiliaryOperations.length,
         unresolvedOperations: unresolved, operationsWithAlternatives: alternativeOperations,
         operationsWithIncompleteAlternatives: incompleteAlternatives, callSites: countCallSites(operations) },
       coverage: { filesRead, filesParsed, entriesVisited, entriesEnumerated,
@@ -58,6 +67,7 @@ export function summarizeRestrictedScan(scan) {
         excludedEntries: scopeExclusions.length, unsupportedFiles: unsupportedFiles.length,
         truncated, timeLimitReached, entryLimitReached, enumerationLimitReached, publicSpkiLimited,
         analysisIncomplete, scopeLimited: true },
+      auxiliaryOperationsTruncated,
       policyEvaluated: false, sourceSnapshotAuthenticated: false,
       approvalRequired: true, executionAuthorized: false
     };
@@ -68,7 +78,7 @@ export function summarizeRestrictedScan(scan) {
 }
 
 const countKeys = ['lexicalIndicators', 'staticOperations', 'unresolvedOperations',
-  'operationsWithAlternatives', 'operationsWithIncompleteAlternatives', 'callSites'];
+  'operationsWithAlternatives', 'operationsWithIncompleteAlternatives', 'callSites', 'auxiliaryOperations'];
 const coverageCounts = ['filesRead', 'filesParsed', 'entriesVisited', 'entriesEnumerated'];
 const coverageLists = ['skippedEntries', 'semanticSkips', 'lexicalSkips', 'excludedEntries', 'unsupportedFiles'];
 const coverageFlags = ['truncated', 'timeLimitReached', 'entryLimitReached', 'enumerationLimitReached',
@@ -78,9 +88,9 @@ const exactKeys = (value, keys) => record(value) && Object.keys(value).length ==
 
 export function validateScanSummary(value) {
   if (!exactKeys(value, ['schemaVersion', 'status', 'outcome', 'counts', 'coverage',
-    'policyEvaluated', 'sourceSnapshotAuthenticated', 'approvalRequired', 'executionAuthorized']) ||
+    'policyEvaluated', 'sourceSnapshotAuthenticated', 'approvalRequired', 'executionAuthorized', 'auxiliaryOperationsTruncated']) ||
     value.schemaVersion !== '1.0' || value.status !== 'available' || value.outcome !== 'inconclusive' ||
-    value.policyEvaluated !== false || value.sourceSnapshotAuthenticated !== false ||
+    !boolean(value.auxiliaryOperationsTruncated) || value.policyEvaluated !== false || value.sourceSnapshotAuthenticated !== false ||
     value.approvalRequired !== true || value.executionAuthorized !== false) return unavailable();
   const { counts, coverage } = value;
   if (!exactKeys(counts, countKeys) || !countKeys.every(key => count(counts[key], maxEvidence)) ||

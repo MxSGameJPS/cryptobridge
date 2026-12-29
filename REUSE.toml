@@ -365,6 +365,7 @@ path = [
   "test/crypto-binding-escape.test.js",
   "test/crypto-random-escape.test.js",
   "test/crypto-api-coverage.test.js",
+  "test/auxiliary-operations.test.js",
   "test/key-operations.test.js",
   "test/key-operations-reports.test.js",
   "test/jose-key-operations.test.js",

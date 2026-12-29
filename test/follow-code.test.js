@@ -76,7 +76,7 @@ test('native promisify resolves immutable wrappers at invocation lines, not crea
   }
   const warning = analyzeSource('fixture.mjs', "import {promisify} from 'util'; import {randomBytes} from 'crypto';\nconst random = promisify(randomBytes);\nrandom(32);");
   assert.deepEqual(warning.operations, []);
-  assert.ok(warning.nativeCalls?.some(item => item.method === 'randomBytes' && item.line === 3));
+  assert.ok(warning.auxiliaryOperations?.some(item => item.method === 'randomBytes' && item.line === 3));
 });
 
 test('promisified callback crypto methods retain direct call algorithm evidence and warnings', () => {
@@ -93,9 +93,10 @@ test('promisified callback crypto methods retain direct call algorithm evidence 
     const prefix = "import {promisify} from 'node:util'; import * as c from 'node:crypto';";
     const direct = analyzeSource('fixture.mjs', prefix + '\n\nc.' + method + '(' + args + ');');
     const wrapped = analyzeSource('fixture.mjs', prefix + '\nconst wrapped = promisify(c.' + method + ');\nwrapped(' + args + ');');
-    assert.ok(direct.operations.length || direct.nativeCalls?.length, method);
+    assert.ok(direct.operations.length || direct.nativeCalls?.length || direct.auxiliaryOperations.length, method);
     assert.deepEqual(wrapped.operations, direct.operations, method);
     assert.deepEqual(wrapped.nativeCalls, direct.nativeCalls, method);
+    assert.deepEqual(wrapped.auxiliaryOperations, direct.auxiliaryOperations, method);
     assert.equal(wrapped.escapedCryptoBinding, undefined, method);
   }
   const shared = analyzeSource('fixture.mjs', "import {promisify} from 'util'; import * as c from 'crypto'; const a = promisify(c.sign); const b = promisify(c.verify); a('sha256', d, k); b('sha256', d, k, s);");

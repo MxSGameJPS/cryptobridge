@@ -35,7 +35,8 @@ export function safeReceiverReferences(context, symbol, state = { seen: new Set(
     }
     const parent = use.parent;
     if (ts.isCallExpression(parent) && parent.expression === use && !parent.questionDotToken) continue;
-    if (allowConstructors && ts.isNewExpression(parent) && parent.expression === use) continue;
+    if (allowConstructors && ts.isNewExpression(parent) && parent.expression === use &&
+        (allowConstructors === true || allowConstructors(parent))) continue;
     const binding = normalizeBinding(importBinding(context.checker, ref));
     if (use === ref && cryptoBinding(binding) && binding.method === 'KeyObject' &&
         ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword &&

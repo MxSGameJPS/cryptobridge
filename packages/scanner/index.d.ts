@@ -30,6 +30,12 @@ export interface Operation extends SourceLocation {
   wrapperTrace?: SourceLocation[];
   closedWrapperCaller?: SourceLocation;
 }
+export interface AuxiliaryOperation extends SourceLocation {
+  library: string;
+  method: string;
+  category: 'randomness' | 'identifier' | 'constant-time-comparison' | 'prime-utility' | 'certificate' | 'unverified-decoding' | 'tls';
+  parameters?: { minVersion?: string; maxVersion?: string; ciphers?: string };
+}
 export interface Coverage {
   filesRead: number; filesParsed: number; entriesVisited: number;
   excludedDirectories: number; symbolicLinks: number; truncated: boolean; sourceBytes: number;
@@ -49,6 +55,8 @@ export interface SemanticSkip {
 export interface ScanResult {
   findings: Finding[];
   operations: Operation[];
+  auxiliaryOperations: AuxiliaryOperation[];
+  auxiliaryOperationsTruncated: boolean;
   skipped: string[];
   lexicalSkipped: { file: string; reason: string }[];
   semanticSkipped: SemanticSkip[];

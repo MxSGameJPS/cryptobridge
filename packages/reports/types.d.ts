@@ -1,4 +1,4 @@
-import type { Finding, Operation, Coverage, ScopeExclusion, UnsupportedFile, SemanticSkip } from '../scanner/index.js';
+import type { Finding, Operation, AuxiliaryOperation, Coverage, ScopeExclusion, UnsupportedFile, SemanticSkip } from '../scanner/index.js';
 import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk, ConfiguredHashAssessment, ParameterAssessment } from '../policy/index.js';
 import type { Inventory } from '../inventory/index.js';
 
@@ -11,6 +11,8 @@ export interface Report {
   policySha256?: string | null;
   findings: (Finding & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string })[];
   operations: (Operation & { status?: EvidenceStatus; risk?: FamilyRisk; policyContext?: string; possibleAlgorithmStatuses?: PossibleAlgorithmStatus[]; configuredHashAssessment?: ConfiguredHashAssessment; parameterAssessment?: ParameterAssessment })[];
+  auxiliaryOperations?: AuxiliaryOperation[];
+  auxiliaryOperationsTruncated?: boolean;
   coverage?: Coverage;
   scopeExclusions?: ScopeExclusion[];
   unsupportedFiles?: UnsupportedFile[];

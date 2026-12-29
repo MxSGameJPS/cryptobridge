@@ -111,6 +111,8 @@ async function analyze({ root, policyPath, strict, output, lang, options }) {
     policySha256: active.sha256 ?? null,
     findings: evaluate(result.findings, active),
     operations,
+    auxiliaryOperations: result.auxiliaryOperations,
+    auxiliaryOperationsTruncated: result.auxiliaryOperationsTruncated,
     callSites: countCallSites(operations),
     semanticSkipped: result.semanticSkipped,
     skipped: result.skipped,

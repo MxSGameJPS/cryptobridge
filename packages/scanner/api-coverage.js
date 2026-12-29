@@ -3,26 +3,94 @@ import { apiClassification, coverageLibrary, cryptoApis } from './crypto-api-cat
 import { directBinding, constVariable, safeReceiverReferences } from './binding-flow.js';
 import { importBinding, requireModule, dynamicModule, memberAccess, tlsLibrary } from './module-binding.js';
 import { ambient } from './library-coverage.js';
-import { erasedExpression } from './ast-values.js';
+import { recordReferences } from './source-resolver.js';
+import { erasedExpression, plainOptions, property, stringLiteralValue } from './ast-values.js';
 
-export function unreadApiCall(context, node, binding) {
+const writtenReceivers = new WeakMap();
+
+function auxiliaryReceiverWritten(context, expression) {
+  if (!writtenReceivers.has(context.parsed)) {
+    writtenReceivers.set(context.parsed, /[=\\]|\+\+|--|\b(?:delete|of|in|eval)\b/.test(context.parsed.text) ? new Map() : false);
+  }
+  const cache = writtenReceivers.get(context.parsed);
+  if (!cache) return false;
+  let root = expression;
+  for (let depth = 0; depth < 8; depth++) {
+    if (erasedExpression(root)) root = root.expression;
+    else if (memberAccess(root)) root = memberAccess(root).receiver;
+    else break;
+  }
+  if (!ts.isIdentifier(root)) return false;
+  const symbol = context.checker.getSymbolAtLocation(root);
+  if (!symbol) return false;
+  if (cache.has(symbol)) return cache.get(symbol);
+  const references = recordReferences(context)?.get(symbol);
+  let written = !references;
+  for (const ref of references ?? []) {
+    if (context.lookup?.expired?.()) { written = true; break; }
+    if (symbol.declarations?.some(declaration => declaration.name === ref)) continue;
+    let use = ref;
+    for (let depth = 0; depth < 8; depth++) {
+      if (memberAccess(use.parent)?.receiver === use || erasedExpression(use.parent) && use.parent.expression === use) use = use.parent;
+      else break;
+    }
+    if (ts.isWriteAccess(use) || ts.isDeleteExpression(use.parent)) { written = true; break; }
+  }
+  cache.set(symbol, written);
+  return written;
+}
+
+export function unreadApiCall(context, node, binding, auxiliaryOperations, maxAuxiliaryOperations) {
   const resolved = binding;
   const entry = resolved && apiClassification(resolved.library, resolved.method);
   if (!entry || entry.classification === 'not-cryptographic' || ambient(node, context.file)) return;
   const pos = context.parsed.getLineAndCharacterOfPosition(node.getStart(context.parsed));
-  return { library: coverageLibrary(resolved.library), method: resolved.method,
+  const location = { library: coverageLibrary(resolved.library), method: resolved.method,
     line: pos.line + 1, column: pos.character + 1 };
+  if (entry.classification === 'auxiliary' && !node.questionDotToken && !auxiliaryReceiverWritten(context, node.expression)) {
+    if (auxiliaryOperations.length >= maxAuxiliaryOperations) return true;
+    const parameters = entry.category === 'tls' ? tlsParameters(node, resolved.method) : undefined;
+    auxiliaryOperations.push({ file: context.file, ...location, category: entry.category,
+      ...(parameters ? { parameters } : {}) });
+    return;
+  }
+  return location;
+}
+
+function tlsParameters(node, method) {
+  const args = node.arguments ?? [];
+  if (args.length > 4 || args.some(ts.isSpreadElement)) return;
+  let options = args[0];
+  if (method === 'connect' && options && !ts.isObjectLiteralExpression(options)) {
+    if (ts.isNumericLiteral(options) && args[1] && ts.isStringLiteral(args[1])) options = args[2];
+    else if (ts.isNumericLiteral(options) || ts.isStringLiteral(options)) options = args[1];
+    else return;
+  }
+  if (!plainOptions(options)) return;
+  const parameters = {};
+  for (const name of ['minVersion', 'maxVersion', 'ciphers']) {
+    const value = stringLiteralValue(property(options, name));
+    if (value !== undefined) parameters[name] = value;
+  }
+  if (Object.keys(parameters).length) return parameters;
 }
 
 export function newCallBinding(context, node) {
-  // EN: Constructor alias validation is enabled only for coverage warnings, not operation attribution.
-  // ES: La validación de alias de constructores solo se permite para avisos, no para atribuir operaciones.
-  // PT: A validação de aliases de construtores só é permitida para avisos, não para atribuir operações.
+  // EN: Constructor aliases are resolved only for auxiliary evidence and coverage warnings.
+  // ES: Los alias de constructores se resuelven solo para evidencia auxiliar y avisos.
+  // PT: Aliases de construtores são resolvidos somente para evidência auxiliar e avisos.
   return ts.isNewExpression(node) ? directBinding(context, node.expression, 0, false, true) : undefined;
 }
 
 
 const tlsMethods = new Set(['tls', 'https', 'http2'].flatMap(name => Object.keys(cryptoApis[name])));
+
+export function hasTlsCoverageSyntax(source) {
+  if (!/['"](?:node:)?(?:tls|https|http2)['"]|\\(?:u|x)/.test(source)) return false;
+  if (/[\\*]/.test(source)) return true;
+  for (const method of tlsMethods) if (source.includes(method)) return true;
+  return false;
+}
 
 function tlsMember(node) {
   if (ts.isPropertyAccessExpression(node)) return { receiver: node.expression, name: node.name.text };

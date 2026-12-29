@@ -83,6 +83,8 @@ async function scanInternal(root, options, authorizedScope) {
   const findings = [];
   const skipped = [];
   const operations = [];
+  const auxiliaryOperations = [];
+  let auxiliaryOperationsTruncated = false;
   const sources = new Map();
   const sourceEvidence = new Map();
   const directoryEvidence = new Map();
@@ -270,10 +272,12 @@ async function scanInternal(root, options, authorizedScope) {
         continue;
       }
       const semantic = analyzeSource(file, source, lookup, Math.min(evidencePerFile, operationLimit - operations.length),
-        Math.min(32, evidenceTotal - nativeWarnings));
+        Math.min(32, evidenceTotal - nativeWarnings), Math.min(evidencePerFile, evidenceTotal - auxiliaryOperations.length));
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
       for (const operation of semantic.operations) operations.push(operation);
+      for (const item of semantic.auxiliaryOperations ?? []) auxiliaryOperations.push(item);
+      if (semantic.auxiliaryOperationsTruncated) auxiliaryOperationsTruncated = true;
       if (semantic.adapterLibraries) adapterReads.push({ file, libraries: semantic.adapterLibraries });
       if (semantic.status === 'parsed') {
         coverage.filesParsed++;
@@ -313,5 +317,5 @@ async function scanInternal(root, options, authorizedScope) {
   timeLimit();
   coverage.sourceBytes = sourceBytes;
   coverage.resolver = lookup.statistics();
-  return { findings, operations, skipped, semanticSkipped, lexicalSkipped, coverage, scopeExclusions, unsupportedFiles };
+  return { findings, operations, auxiliaryOperations, auxiliaryOperationsTruncated, skipped, semanticSkipped, lexicalSkipped, coverage, scopeExclusions, unsupportedFiles };
 }

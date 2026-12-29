@@ -32,34 +32,37 @@ function operation(source, method, purpose) {
     [[method, purpose, null, 2]], source);
 }
 
-function warning(source, library, method, line = 2) {
+function locatedEvidence(source, library, method, line = 2) {
   const result = analyzeSource('fixture.mjs', source);
   assert.deepEqual(result.operations, [], source);
-  assert.ok(result.nativeCalls?.some(item => item.library === library && item.method === method &&
+  const auxiliary = cryptoApis[library]?.[method]?.classification === 'auxiliary';
+  const records = auxiliary ? result.auxiliaryOperations : result.nativeCalls;
+  assert.ok(records?.some(item => item.library === library && item.method === method &&
     item.line === line && item.column > 0), source);
+  if (auxiliary) assert.equal(result.nativeCalls, undefined, source);
 }
 
-test('unread native functions report bounded call locations without inventing algorithms', () => {
+test('native functions report bounded auxiliary or warning locations without inventing algorithms', () => {
   for (const method of missing) {
     const call = ['X509Certificate', 'Certificate'].includes(method) ? 'new c.' : 'c.';
-    warning("import * as c from 'node:crypto';\n" + call + method + '(unknown);', native, method);
+    locatedEvidence("import * as c from 'node:crypto';\n" + call + method + '(unknown);', native, method);
   }
   for (const [method, purpose] of read) {
     operation("import * as c from 'node:crypto';\nc." + method + '(unknown);', method, purpose);
   }
   for (const [method, purpose] of web) operation('export {};\ncrypto.subtle.' + method + '(unknown);', method, purpose);
   for (const method of ['getRandomValues', 'randomUUID']) {
-    warning('export {};\nglobalThis.crypto.' + method + '(unknown);', 'webcrypto-root', method);
+    locatedEvidence('export {};\nglobalThis.crypto.' + method + '(unknown);', 'webcrypto-root', method);
   }
   for (const [library, methods] of [['tls', ['connect', 'createServer', 'createSecureContext']],
     ['https', ['createServer', 'Agent']], ['http2', ['createSecureServer']], ['jose', ['decodeJwt', 'decodeProtectedHeader']]]) {
     for (const method of methods) {
-      warning("import * as c from '" + library + "';\n" + (method === 'Agent' ? 'new ' : '') + 'c.' + method + '(unknown);', library, method);
+      locatedEvidence("import * as c from '" + library + "';\n" + (method === 'Agent' ? 'new ' : '') + 'c.' + method + '(unknown);', library, method);
     }
   }
 });
 
-test('native warning follows import forms and ignores shadowed or unrelated names', () => {
+test('native auxiliary or warning evidence follows import forms and ignores shadowed or unrelated names', () => {
   const groups = [[native, missing],
     ['tls', ['connect', 'createServer', 'createSecureContext']],
     ['https', ['createServer', 'Agent']], ['http2', ['createSecureServer']],
@@ -75,7 +78,7 @@ test('native warning follows import forms and ignores shadowed or unrelated name
         ["import c from '" + library + "';", "c['" + head + "']" + suffix],
         ["const c = require('" + library + "');", 'c.' + method],
         ["const {" + head + ": r} = require('" + library + "');", 'r' + suffix]
-      ]) warning(declaration + '\n' + prefix + call + '(unknown);', library, method);
+      ]) locatedEvidence(declaration + '\n' + prefix + call + '(unknown);', library, method);
     }
   }
   for (const [method, purpose] of read) {
@@ -160,10 +163,11 @@ test('API, CLI and restricted agent agree on incomplete coverage without emittin
     await writeFile(join(root, 'ordinary.mjs'), "let https = require('https'); https.get(o); use(https);");
     const result = await scan(root);
     assert.deepEqual(result.operations.map(item => [item.file, item.method, item.algorithm]), [['web.mjs', 'exportKey', null]]);
-    assert.equal(result.semanticSkipped.length, 7);
+    assert.equal(result.semanticSkipped.length, 3);
+    assert.equal(result.auxiliaryOperations.length, 4);
     assert.equal(result.semanticSkipped.find(item => item.file === 'tls-mutable.mjs').reason, 'crypto-binding-escape');
     assert.equal(result.semanticSkipped.find(item => item.file === 'tls-dynamic.mjs').reason, 'crypto-acquisition-unresolved');
-    assert.equal(result.semanticSkipped.find(item => item.file === 'decode.mjs').reason, 'crypto-native-unsupported');
+    assert.equal(result.auxiliaryOperations.find(item => item.file === 'decode.mjs').method, 'decode');
     assert.equal(result.semanticSkipped.some(item => item.file === 'ordinary.mjs'), false);
     assert.equal(result.semanticSkipped.find(item => item.file === 'unknown.mjs').reason, 'crypto-library-suspected');
     assert.deepEqual(result.semanticSkipped.find(item => item.file === 'unknown.mjs').suspectedTerms, ['crypto']);
@@ -172,12 +176,14 @@ test('API, CLI and restricted agent agree on incomplete coverage without emittin
     assert.equal(command.status, 2, command.stderr);
     const report = JSON.parse(command.stdout);
     assert.deepEqual(report.semanticSkipped, result.semanticSkipped);
+    assert.deepEqual(report.auxiliaryOperations, result.auxiliaryOperations);
     assert.deepEqual(report.operations.map(item => item.method), ['exportKey']);
     assert.ok(!command.stdout.includes('zz-private-crypto-name'));
     const summary = summarizeRestrictedScan(await scanRestricted(await openScope(root)));
     assert.equal(summary.status, 'available');
     assert.equal(summary.counts.staticOperations, 1);
-    assert.equal(summary.coverage.semanticSkips, 7);
+    assert.equal(summary.coverage.semanticSkips, 3);
+    assert.equal(summary.counts.auxiliaryOperations, 4);
     assert.equal(summary.coverage.analysisIncomplete, true);
     const executor = await createReportExecutor(workspace, { reports: [], projects: [{ id: 'app', path: 'app' }] });
     const protocol = createReportProtocol(executor);
@@ -211,7 +217,7 @@ test('catalog classifies every function exposed by this Node runtime and its Web
   }
 });
 
-test('every catalogued non-query API produces an operation or a located warning', () => {
+test('every catalogued non-query API produces an operation, auxiliary evidence or a located warning', () => {
   for (const [library, methods] of Object.entries(cryptoApis)) {
     for (const [method, entry] of Object.entries(methods)) {
       assert.ok(['operation', 'auxiliary', 'warning', 'not-cryptographic'].includes(entry.classification));
@@ -222,8 +228,12 @@ test('every catalogued non-query API produces an operation or a located warning'
       const result = analyzeSource('fixture.mjs', source);
       const operations = result.operations.filter(item => item.line === 2 && item.method === method);
       const warnings = result.nativeCalls?.filter(item => item.library === library && item.method === method && item.line === 2) ?? [];
-      if (entry.classification === 'not-cryptographic') {
+      const auxiliaries = result.auxiliaryOperations.filter(item => item.library === library && item.method === method && item.line === 2);
+      if (entry.classification === 'auxiliary') {
+        assert.equal(auxiliaries.length, 1, library + '.' + method);
         assert.equal(operations.length + warnings.length, 0, method);
+      } else if (entry.classification === 'not-cryptographic') {
+        assert.equal(operations.length + warnings.length + auxiliaries.length, 0, method);
       } else {
         assert.ok(operations.length > 0 || warnings.length === 1, library + '.' + method);
         assert.ok(!operations.length || !warnings.length, method);
@@ -234,7 +244,7 @@ test('every catalogued non-query API produces an operation or a located warning'
 });
 
 test('warnings stay bounded and coexist with earlier coverage reasons', async () => {
-  const source = "import {randomBytes} from 'node:crypto';\n" + 'randomBytes(unknown);\n'.repeat(40);
+  const source = "import {setFips} from 'node:crypto';\n" + 'setFips(unknown);\n'.repeat(40);
   const analyzed = analyzeSource('fixture.mjs', source);
   assert.equal(analyzed.nativeCalls.length, 32);
   assert.equal(analyzed.nativeCallLimitReached, true);
@@ -255,14 +265,14 @@ test('warnings stay bounded and coexist with earlier coverage reasons', async ()
   }
 });
 
-test('constructor alias warnings follow only closed immutable references without expanding operation recognition', () => {
+test('auxiliary constructor aliases follow only closed immutable references without expanding operation recognition', () => {
   for (const [declaration, call, library, method] of [
     ["import https from 'node:https'; const Agent = https.Agent;", 'new Agent(unknown);', 'https', 'Agent'],
     ["import * as h from 'node:https'; const {Agent: A} = h;", 'new A(unknown);', 'https', 'Agent'],
     ["const h = require('node:https'); const A = h.Agent; const B = A;", 'new B(unknown);', 'https', 'Agent'],
     ["import * as c from 'node:crypto'; const Cert = c.X509Certificate;", 'new Cert(unknown);', native, 'X509Certificate'],
     ["import * as c from 'node:crypto'; const alias = c;", "new alias.X509Certificate(unknown); alias.createHash('sha256');", native, 'X509Certificate']
-  ]) warning(declaration + '\n' + call, library, method);
+  ]) locatedEvidence(declaration + '\n' + call, library, method);
   for (const source of [
     "import https from 'node:https'; let A = https.Agent; A = Other; new A(unknown);",
     "import https from 'node:https'; const A = https.Agent; consume(A); new A(unknown);",
@@ -275,7 +285,7 @@ test('constructor alias warnings follow only closed immutable references without
   }
 });
 
-test('unchanged TLS var bindings report call locations without operations', () => {
+test('unchanged TLS var bindings report auxiliary call locations without operations', () => {
   for (const [source, library, method] of [
     ["var tls = require('tls');\ntls.connect(o);", 'tls', 'connect'],
     ["var https = require('https');\nhttps.createServer(o);", 'https', 'createServer'],
@@ -284,7 +294,7 @@ test('unchanged TLS var bindings report call locations without operations', () =
     ["var {connect: c} = require('node:tls');\nc(o);", 'tls', 'connect'],
     ["import h from 'https'; const {createServer: serve} = h;\nserve(o);", 'https', 'createServer']
   ]) {
-    warning(source, library, method);
+    locatedEvidence(source, library, method);
     const result = analyzeSource('fixture.mjs', source);
     assert.equal(result.escapedCryptoBinding, undefined, source);
     assert.equal(result.unresolvedCryptoAcquisition, undefined, source);
@@ -349,8 +359,8 @@ test('ordinary HTTPS usage and module-only references do not report TLS evidence
 test('JWT and JWS decoding without verification is auxiliary located evidence', () => {
   for (const [library, name] of [['jsonwebtoken', 'jwt'], ['jws', 'jws']]) {
     assert.equal(cryptoApis[library]?.decode?.classification, 'auxiliary', library);
-    warning("const " + name + " = require('" + library + "');\n" + name + ".decode(t);", library, 'decode');
-    warning("import {decode} from '" + library + "';\ndecode(t);", library, 'decode');
+    locatedEvidence("const " + name + " = require('" + library + "');\n" + name + ".decode(t);", library, 'decode');
+    locatedEvidence("import {decode} from '" + library + "';\ndecode(t);", library, 'decode');
   }
 });
 
@@ -382,7 +392,7 @@ test('verified cryptographic package names produce unsupported-library evidence'
   }
 });
 
-test('JWT and JWS signing and verification remain operations alongside decode warnings', () => {
+test('JWT and JWS signing and verification remain operations alongside auxiliary decoding', () => {
   for (const [library, calls] of [
     ['jsonwebtoken', "x.sign(p, k, {algorithm: 'HS256'}); x.verify(t, k, {algorithms: ['HS256']});"],
     ['jws', "x.sign({header: {alg: 'HS256'}, payload: p, secret: k}); x.verify(t, 'HS256', k);"]
@@ -392,7 +402,7 @@ test('JWT and JWS signing and verification remain operations alongside decode wa
     const after = analyzeSource('fixture.mjs', prefix + '\nx.decode(t);');
     assert.deepEqual(before.operations.map(item => item.method), ['sign', 'verify'], library);
     assert.deepEqual(after.operations, before.operations, library);
-    assert.equal(after.nativeCalls?.[0]?.method, 'decode', library);
+    assert.equal(after.auxiliaryOperations?.[0]?.method, 'decode', library);
   }
 });
 
