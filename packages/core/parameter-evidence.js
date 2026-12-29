@@ -2,6 +2,7 @@ import { jweSuiteComponents } from './jwe-evidence.js';
 import { joseFamily } from './jose-evidence.js';
 
 const otp = ['hotp.gen', 'hotp.verify', 'totp.gen', 'totp.verify'];
+const otpauth = ['HOTP.generate', 'HOTP.validate', 'TOTP.generate', 'TOTP.validate'];
 const passwordHashes = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'MD5'];
 
 const nip59 = ['nip59.createSeal', 'nip59.createWrap', 'nip59.wrapEvent'];
@@ -19,6 +20,8 @@ const nostr = {
 // PT: Lista fechada: outras bibliotecas não ganham afirmações.
 function adapterEvidence(library, method, purpose, name, hash, curve) {
   if (library === 'notp' && name === 'HMAC' && purpose === 'mac' && otp.includes(method) && hash === 'SHA-1' ||
+      library === 'otpauth' && name === 'HMAC' && purpose === 'mac' && otpauth.includes(method) &&
+      ['SHA-1', 'SHA-256'].includes(hash) ||
       library === 'password-hash' && name === 'HMAC' && purpose === 'password-hashing' && method === 'generate' &&
       passwordHashes.includes(hash)) return { configuredHash: hash };
   if (library === 'nostr-tools' && nostr[purpose + ' ' + name]?.includes(method)) {

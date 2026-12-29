@@ -22,7 +22,8 @@ const known = new Set([
   'md5', 'sha1', '@peculiar/webcrypto', 'asn1.js', 'libsodium-wrappers-sumo',
   'sodium-native', 'hash.js', 'js-sha3', 'js-sha512', '@peculiar/asn1-schema',
   'pkijs', 'jwa', 'jws', 'paseto', 'otplib', 'speakeasy', 'webcrypto-core', 'cookie-signature',
-  'web-push', 'notp', 'password-hash', 'radius', 'nostr-tools'
+  'web-push', 'notp', 'password-hash', 'radius', 'nostr-tools', 'otpauth', 'apache-md5',
+  'unix-crypt-td-js'
 ]);
 
 function safeRange(value) {

@@ -1,13 +1,17 @@
+import { apacheMd5 } from './apache-md5.js';
 import { bcrypt } from './bcrypt.js';
 import { bcryptjs } from './bcryptjs.js';
 import { cookieSignature } from './cookie-signature.js';
 import { nostrTools } from './nostr-tools.js';
 import { notp } from './notp.js';
+import { otpauth } from './otpauth.js';
 import { passwordHash } from './password-hash.js';
 import { radius } from './radius.js';
+import { unixCryptTd } from './unix-crypt-td-js.js';
 import { webPush } from './web-push.js';
 
-export const adapters = new Map([bcrypt, bcryptjs, cookieSignature, notp, passwordHash, radius, webPush, nostrTools]
+export const adapters = new Map([bcrypt, bcryptjs, cookieSignature, notp, passwordHash, radius, webPush, nostrTools,
+  otpauth, apacheMd5, unixCryptTd]
   .map(adapter => [adapter.name, adapter]));
 
 // EN: What each specifier exposes; a subpath is a narrowed view of its package.
@@ -43,4 +47,9 @@ export function supportedVersion(name, version, method) {
   const adapter = adapters.get(name);
   return exactVersion(version) && (adapter.methodRanges?.[method] ?? adapter.ranges).some(([low, high]) =>
     compareVersions(version, low) >= 0 && compareVersions(version, high) <= 0);
+}
+
+export function auxiliaryCategory(library, method) {
+  const random = adapters.get(library)?.random;
+  return random && Object.hasOwn(random, method) ? random[method] : undefined;
 }

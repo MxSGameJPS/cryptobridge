@@ -1,15 +1,19 @@
 import ts from 'typescript';
 import { entries } from './libraries/index.js';
 import { memberAccess, unbound } from './module-binding.js';
+import { erasedExpression } from './ast-values.js';
 import { unchangedVar } from './var-binding.js';
 import { aliasNames, boundNames, written } from './adapter-writes.js';
 import { ambient } from './library-coverage.js';
+import { instanceCalls } from './adapter-instances.js';
+import { constant } from './constant-value.js';
+import { evidenceState } from './key-evidence.js';
 
 const maxNodes = 100000;
 // EN: Bare words would match unrelated names.
 // ES: Las palabras sueltas coinciden con otros nombres.
 // PT: Palavras soltas casam com outros nomes.
-const mention = /['"`](?:bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
+const mention = /['"`](?:apache-md5|otpauth|unix-crypt-td-js|bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
 // EN: Unconfirmed parameters stay off the report.
 // ES: Parámetros sin confirmar no van al informe.
 // PT: Parâmetros não confirmados não vão ao relatório.
@@ -53,12 +57,14 @@ export function adapterUsage(context, file, source) {
   const calls = new Map();
   const silent = new Set();
   const read = new Set();
-  const usage = { calls, silent, read };
+  const auxiliary = new Map();
+  const usage = { calls, silent, read, auxiliary };
   const { parsed, checker } = context;
   if (!mention.test(source)) return usage;
 
   const references = new Map();
   const loads = [];
+  const unresolved = new Set();
   const pending = [parsed];
   let visited = 0;
   let dynamic = false;
@@ -76,7 +82,17 @@ export function adapterUsage(context, file, source) {
       if (symbol) {
         if (!references.has(symbol)) references.set(symbol, []);
         references.get(symbol).push(node);
+      } else unresolved.add(node.text);
+    } else if (ts.isElementAccessExpression(node)) {
+      if (ts.isStringLiteralLike(node.argumentExpression)) unresolved.add(node.argumentExpression.text);
+      else {
+        let receiver = node.expression;
+        while (erasedExpression(receiver)) receiver = receiver.expression;
+        if (receiver.kind === ts.SyntaxKind.ThisKeyword) unresolved.add('*');
       }
+    } else if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
+      const property = node.propertyName ?? node.name;
+      if (ts.isIdentifier(property) || ts.isStringLiteral(property)) unresolved.add(property.text);
     } else if (ts.isImportDeclaration(node) && adapterName(node.moduleSpecifier) ||
         ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) &&
         adapterName(node.moduleReference.expression) || loadedName(checker, node)) {
@@ -86,11 +102,15 @@ export function adapterUsage(context, file, source) {
   }
 
   let complete = !dynamic;
-  function record(entry, method, call) {
+  const text = expression => {
+    const value = constant(context, expression, evidenceState());
+    return typeof value === 'string' ? value : undefined;
+  };
+  function record(entry, method, call, origin = call) {
     const adapter = entries.get(entry);
     if (!Object.hasOwn(adapter.operations, method)) return adapter.auxiliaries.includes(method);
     const parts = adapter.operations[method];
-    calls.set(call, parts.map((spec, index) => ({
+    calls.set(call, parts.map(({ evidence, ...base }) => ({ ...base, ...evidence?.(origin, text) })).map((spec, index) => ({
       ...spec, library: adapter.library, method: adapter.prefix + method, interval: adapter.interval + method,
       parameters: typeof spec.parameters === 'function' ? spec.parameters(call) : spec.parameters,
       ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
@@ -98,8 +118,26 @@ export function adapterUsage(context, file, source) {
     return true;
   }
 
+  // EN: An instance that cannot be followed keeps the warning and reports none of its calls.
+  // ES: Una instancia que no se puede seguir mantiene el aviso y no informa ninguna llamada.
+  // PT: Instância que não dá para seguir mantém o aviso e não relata nenhuma chamada.
+  function construct(library, group, node) {
+    const adapter = entries.get(library);
+    const kind = adapter.construct?.(group, node);
+    if (!kind) return false;
+    if (kind.register === 'operation') record(library, group, node);
+    else if (kind.register) auxiliary.set(node, { library: adapter.library, method: group, category: adapter.random[group] });
+    if (!kind.follow) return !kind.warn;
+    const found = instanceCalls(context, node, references, unresolved);
+    for (const use of found ?? []) record(library, group + '.' + use.name, use.node, node);
+    return Boolean(found) && !kind.warn;
+  }
+
   function memberUse(library, node, group) {
     const parent = node.parent;
+    if (group && ts.isNewExpression(parent) && parent.expression === node) return construct(library, group, parent);
+    const direct = !group && Object.hasOwn(entries.get(library).operations, 'default') && operationCall(node);
+    if (direct) return record(library, 'default', direct);
     const member = parent && memberAccess(parent);
     if (!member || member.receiver !== node || member.name.includes('.')) return false;
     if (!group) {
@@ -107,7 +145,16 @@ export function adapterUsage(context, file, source) {
       if (isValue(library, member.name)) return valueRead(parent);
     }
     const call = operationCall(parent);
-    return Boolean(call) && record(library, group ? group + '.' + member.name : member.name, call);
+    const method = group ? group + '.' + member.name : member.name;
+    return Boolean(call) && record(library, method, call) && instanceUnused(library, method, call);
+  }
+
+  // EN: A parsed URI yields an unknown type and hash, so any generate or validate on it warns.
+  // ES: Una URI analizada da un tipo y un hash desconocidos; todo generate o validate sobre ella avisa.
+  // PT: Uma URI interpretada dá tipo e hash desconhecidos; todo generate ou validate nela avisa.
+  function instanceUnused(library, method, call) {
+    if (!entries.get(library).returnsInstance?.includes(method)) return true;
+    return instanceCalls(context, call, references, unresolved)?.length === 0;
   }
 
   function bound(library, name, declaration, kind, method) {
@@ -179,6 +226,7 @@ export function adapterUsage(context, file, source) {
       while (ts.isParenthesizedExpression(use.parent)) use = use.parent;
     }
     const parent = use.parent;
+    if (operationCall(use) && Object.hasOwn(entries.get(library).operations, 'default')) return memberUse(library, use);
     const member = memberAccess(parent);
     if (member?.receiver === use) {
       const alias = parent.parent;
@@ -265,6 +313,9 @@ export function adapterUsage(context, file, source) {
   for (const [call, [{ library }]] of calls) {
     if (changed.has(library)) calls.delete(call);
   }
+  for (const [node, { library }] of auxiliary) {
+    if (changed.has(library)) auxiliary.delete(node);
+  }
   return usage;
 }
 
@@ -275,7 +326,7 @@ export function adapterOperation(position, record) {
   const { library, method, purpose, algorithm, part, conditional } = record;
   const operation = {
     ...position, library, method, purpose,
-    algorithm: null, possibleAlgorithms: [algorithm], possibleAlgorithmsIncomplete: true,
+    algorithm: null, ...(algorithm === null ? {} : { possibleAlgorithms: [algorithm], possibleAlgorithmsIncomplete: true }),
     libraryVersion: { status: 'unverified' }, confidence: 'static-call',
     ...(part ? { part } : {}), ...(conditional ? { conditional } : {})
   };
