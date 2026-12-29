@@ -19,7 +19,7 @@ export const copy = {
     "heroText": "A modular, open-source research toolkit for JavaScript and Node.js. Built for teams investigating cryptographic agility, including the transition to post-quantum algorithms.",
     "primary": "Install from npm",
     "secondary": "Inspect the evidence",
-    "status": "v0.1.4 — Apache-2.0",
+    "status": "v0.1.5 — Apache-2.0",
     "consoleLabel": "CAPTURED TERMINAL OUTPUT",
     "consoleHint": "Real synthetic fixture · Node.js 22.16.0",
     "metrics": [
@@ -29,7 +29,7 @@ export const copy = {
       ],
       [
         "17/17",
-        "jobs · source CI #2111"
+        "jobs · source CI #2148"
       ],
       [
         "17.7 kB",
@@ -78,7 +78,7 @@ export const copy = {
     ],
     "demoKicker": "03 / REPRODUCE THE EXAMPLE",
     "demoTitle": "Examine a real scan.",
-    "demoIntro": "This is an interactive walkthrough of a real captured output from the exact approved Toolkit 0.1.0 archive. Historical synthetic fixture only; use Toolkit 0.1.4 for new scans. The browser does not execute or upload user code.",
+    "demoIntro": "This is an interactive walkthrough of a real captured output from the exact approved Toolkit 0.1.0 archive. Historical synthetic fixture only; use Toolkit 0.1.5 for new scans. The browser does not execute or upload user code.",
     "demoTabs": [
       "01 · Source",
       "02 · Discovery & policy",
@@ -116,15 +116,15 @@ export const copy = {
     "signatureNote": "Run this example locally after installing the Runtime. Ephemeral test keys; no key custody or protocol assurance is implied.",
     "evidenceKicker": "05 / VERIFY THE CLAIMS",
     "evidenceTitle": "What has been verified.",
-    "evidenceIntro": "Toolkit 0.1.4 was published on 28 December 2026 from source CI #2111. A new download matched the authorized archive hash; Runtime remains 0.1.0. The full source matrix was not repeated on the public archive.",
+    "evidenceIntro": "Toolkit 0.1.5 was published on 29 December 2026 (UTC) from source CI #2148. A new download matched the authorized archive hash; Runtime remains 0.1.0. The full source matrix was not repeated on the public archive.",
     "evidenceCards": [
       [
-        "Source CI #2111",
+        "Source CI #2148",
         "17/17 jobs passed on the source revision; seven push workflows passed."
       ],
       [
         "Public registry verification",
-        "Both Toolkit tags resolve to 0.1.4. The public archive matched the authorized archive byte for byte, and both Runtime tags remain at 0.1.0. No new distribution SBOM was prepared for 0.1.4; the 0.1.2 candidate remains historical."
+        "Both Toolkit tags resolve to 0.1.5. The public archive matched the authorized archive byte for byte, and both Runtime tags remain at 0.1.0. A candidate SBOM lists the 150 packaged files; it is not adopted and its composition is incomplete."
       ],
       [
         "External AI evaluations",
@@ -229,7 +229,7 @@ export const copy = {
     "heroText": "Toolkit modular de pesquisa e código aberto para JavaScript e Node.js. Voltado a equipes que investigam agilidade criptográfica, incluindo a transição para algoritmos pós-quânticos.",
     "primary": "Instalar pelo NPM",
     "secondary": "Consultar evidências",
-    "status": "v0.1.4 — Apache-2.0",
+    "status": "v0.1.5 — Apache-2.0",
     "consoleLabel": "SAÍDA REAL CAPTURADA DO TERMINAL",
     "consoleHint": "Fixture sintética real · Node.js 22.16.0",
     "metrics": [
@@ -239,7 +239,7 @@ export const copy = {
       ],
       [
         "17/17",
-        "jobs · CI #2111 de origem"
+        "jobs · CI #2148 de origem"
       ],
       [
         "17,7 kB",
@@ -288,7 +288,7 @@ export const copy = {
     ],
     "demoKicker": "03 / REPRODUZA O EXEMPLO",
     "demoTitle": "Examine um scan real.",
-    "demoIntro": "Esta é uma demonstração interativa de uma saída real capturada com o artefato exato aprovado do Toolkit 0.1.0. Fixture sintética histórica; use Toolkit 0.1.4 para novas análises. O navegador não executa nem envia código do visitante.",
+    "demoIntro": "Esta é uma demonstração interativa de uma saída real capturada com o artefato exato aprovado do Toolkit 0.1.0. Fixture sintética histórica; use Toolkit 0.1.5 para novas análises. O navegador não executa nem envia código do visitante.",
     "demoTabs": [
       "01 · Código-fonte",
       "02 · Discovery e política",
@@ -326,15 +326,15 @@ export const copy = {
     "signatureNote": "Execute localmente após instalar o Runtime. Chaves de teste efêmeras; não implica custódia de chaves nem garantia de protocolo.",
     "evidenceKicker": "05 / VERIFIQUE AS AFIRMAÇÕES",
     "evidenceTitle": "O que foi verificado.",
-    "evidenceIntro": "O Toolkit 0.1.4 foi publicado em 28 de dezembro de 2026 a partir do CI #2111 de origem. Um novo download confirmou o hash autorizado; o Runtime permanece em 0.1.0. A matriz completa de origem não foi repetida no artefato público.",
+    "evidenceIntro": "O Toolkit 0.1.5 foi publicado em 29 de dezembro de 2026 (UTC) a partir do CI #2148 de origem. Um novo download confirmou o hash autorizado; o Runtime permanece em 0.1.0. A matriz completa de origem não foi repetida no artefato público.",
     "evidenceCards": [
       [
-        "CI #2111 de origem",
+        "CI #2148 de origem",
         "17/17 jobs passaram na revisão de origem; sete workflows de push passaram."
       ],
       [
         "Verificação do registro público",
-        "Ambas as tags do Toolkit apontam para 0.1.4. O arquivo público coincidiu byte a byte com o autorizado, e as duas tags do Runtime continuam em 0.1.0. Não foi preparado um novo SBOM de distribuição para a 0.1.4; o candidato da 0.1.2 permanece histórico."
+        "Ambas as tags do Toolkit apontam para 0.1.5. O arquivo público coincidiu byte a byte com o autorizado, e as duas tags do Runtime continuam em 0.1.0. Um SBOM candidato lista os 150 arquivos do pacote; ele não foi adotado e sua composição é incompleta."
       ],
       [
         "Avaliações externas por IA",
@@ -439,7 +439,7 @@ export const copy = {
     "heroText": "Toolkit modular de investigación y código abierto para JavaScript y Node.js. Dirigido a equipos que investigan la agilidad criptográfica, incluida la transición a algoritmos poscuánticos.",
     "primary": "Instalar desde npm",
     "secondary": "Consultar evidencias",
-    "status": "v0.1.4 — Apache-2.0",
+    "status": "v0.1.5 — Apache-2.0",
     "consoleLabel": "SALIDA REAL CAPTURADA",
     "consoleHint": "Fixture sintética real · Node.js 22.16.0",
     "metrics": [
@@ -449,7 +449,7 @@ export const copy = {
       ],
       [
         "17/17",
-        "trabajos · CI #2111 de origen"
+        "trabajos · CI #2148 de origen"
       ],
       [
         "17,7 kB",
@@ -498,7 +498,7 @@ export const copy = {
     ],
     "demoKicker": "03 / REPRODUCE EL EJEMPLO",
     "demoTitle": "Examina un escaneo real.",
-    "demoIntro": "Este recorrido interactivo muestra una salida real capturada con el artefacto exacto aprobado del Toolkit 0.1.0. Fixture sintética histórica; usa Toolkit 0.1.4 para nuevos análisis. El navegador no ejecuta ni envía código del visitante.",
+    "demoIntro": "Este recorrido interactivo muestra una salida real capturada con el artefacto exacto aprobado del Toolkit 0.1.0. Fixture sintética histórica; usa Toolkit 0.1.5 para nuevos análisis. El navegador no ejecuta ni envía código del visitante.",
     "demoTabs": [
       "01 · Código fuente",
       "02 · Discovery y política",
@@ -536,15 +536,15 @@ export const copy = {
     "signatureNote": "Ejecuta localmente tras instalar Runtime. Claves de prueba efímeras; no implica custodia de claves ni garantía de protocolo.",
     "evidenceKicker": "05 / VERIFICA LAS AFIRMACIONES",
     "evidenceTitle": "Qué se ha verificado.",
-    "evidenceIntro": "Toolkit 0.1.4 se publicó el 28 de diciembre de 2026 desde el CI #2111 de origen. Una nueva descarga confirmó el hash autorizado; Runtime permanece en 0.1.0. La matriz completa de origen no se repitió en el artefacto público.",
+    "evidenceIntro": "Toolkit 0.1.5 se publicó el 29 de diciembre de 2026 (UTC) desde el CI #2148 de origen. Una nueva descarga confirmó el hash autorizado; Runtime permanece en 0.1.0. La matriz completa de origen no se repitió en el artefacto público.",
     "evidenceCards": [
       [
-        "CI #2111 de origen",
+        "CI #2148 de origen",
         "17/17 trabajos aprobados en la revisión de origen; siete workflows de push aprobados."
       ],
       [
         "Verificación del registro público",
-        "Ambas etiquetas de Toolkit apuntan a 0.1.4. El archivo público coincidió byte a byte con el autorizado, y las dos etiquetas de Runtime siguen en 0.1.0. No se preparó un nuevo SBOM de distribución para 0.1.4; el candidato de 0.1.2 permanece como histórico."
+        "Ambas etiquetas de Toolkit apuntan a 0.1.5. El archivo público coincidió byte a byte con el autorizado, y las dos etiquetas de Runtime siguen en 0.1.0. Un SBOM candidato enumera los 150 archivos del paquete; no fue adoptado y su composición es incompleta."
       ],
       [
         "Evaluaciones externas por IA",

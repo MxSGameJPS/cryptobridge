@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-29",
+  "publishedAt": "2026-12-29T00:40:54.426Z",
+  "sourceRevision": "a544deba35af08d861b2c72cb6836482e399c789",
+  "sourceCI": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/52411016605",
+  "registryTags": {
+    "cryptobridge-research": {
+      "latest": "0.1.5",
+      "research-preview": "0.1.5"
+    },
+    "cryptobridge-runtime-research": {
+      "latest": "0.1.0",
+      "research-preview": "0.1.0"
+    }
+  },
+  "archives": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.5",
+      "sha256": "1d5ac9fa896ce3d4b1b20af1c445141317da604d79075330a238e359046d1884",
+      "sha512": "c901703f91113371ed3efe8d1157f4f7a6d345143fcb140496c6e16751be0f09d33ace668d1582932a9d8dc0e3ccccbbf1710188dc93bb37e15f22cb5f17068c",
+      "integrity": "sha512-yQFwP5ERM3HtPv6NEVf096bTRRQ/yxQElsbhZ1G+DwnTOs5mjRWCkyqdjcDjzMy78XEBiNyTuzfhXyLLXxcGjA==",
+      "bytes": 294184,
+      "unpackedBytes": 1086411,
+      "files": 150,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "typescript": "5.8.3"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.5.tgz",
+      "authorizedArchiveMatched": true,
+      "installedFilesVerified": true
+    }
+  ],
+  "installation": {
+    "node": "24.18.0",
+    "npm": "11.17.0",
+    "platform": "win32",
+    "command": "npm install --ignore-scripts --no-audit --no-fund --save-exact cryptobridge-research"
+  },
+  "sbom": {
+    "file": "reviews/community-readiness/toolkit-0.1.5.candidate.cdx.json",
+    "sha256": "21f127958304796de38f6e15e7d47f00e662b82ec40d0dab16798cab87791849",
+    "specVersion": "1.6",
+    "fileComponents": 150,
+    "installedFilesMatched": true,
+    "adopted": false
+  },
+  "limitations": "Maintainer-side verification on one Windows host. Registry archive identity, tags and installed Toolkit files checked. The SBOM is an unadopted candidate with incomplete composition. No Git tag, GitHub release, vulnerability assessment, independent audit or complete source matrix on the public archive."
+}
