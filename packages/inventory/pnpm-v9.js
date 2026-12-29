@@ -1,15 +1,44 @@
 const packageKey = /^((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+)@((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)$/;
 const sectionKey = /^([A-Za-z][A-Za-z0-9]*):(?:[ \t]+(?![ \t])(.*))?$/;
 
-export function pnpmV9Packages(source, known) {
+export function pnpmProjectDocument(source) {
+  if (!source.startsWith('---')) return source;
   if (Buffer.byteLength(source, 'utf8') > 8 * 1024 * 1024) throw new Error('pnpm lockfile byte limit');
   const lines = source.split(/\r?\n/);
   if (lines.length > 200000) throw new Error('pnpm lockfile line limit');
+  if (lines[0].length > 8192) throw new Error('pnpm lockfile line length limit');
+  if (!/^---[ \t]*$/.test(lines[0])) return;
+  let split = 0;
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].length > 8192) throw new Error('pnpm lockfile line length limit');
+    if (/^---[ \t]*$/.test(lines[i])) {
+      if (split) return;
+      split = i;
+    }
+  }
+  if (!split) return;
+  const budget = { records: 0 };
+  const known = new Set();
+  const project = lines.slice(split + 1);
+  if (!readPackages(lines.slice(1, split), known, true, budget) ||
+      !readPackages(project, known, false, budget)) return;
+  return project.join('\n');
+}
+
+export function pnpmV9Packages(source, known) {
+  const project = pnpmProjectDocument(source);
+  if (project === undefined) return;
+  if (Buffer.byteLength(source, 'utf8') > 8 * 1024 * 1024) throw new Error('pnpm lockfile byte limit');
+  const lines = project.split(/\r?\n/);
+  if (lines.length > 200000) throw new Error('pnpm lockfile line limit');
+  return readPackages(lines, known);
+}
+
+function readPackages(lines, known, tools = false, budget = { records: 0 }) {
   const sections = new Set();
   const keys = new Set();
   const packages = new Map();
   let section;
-  let records = 0;
   let sectionBlock = false;
   let recordBlock = false;
   for (const line of lines) {
@@ -23,7 +52,8 @@ export function pnpmV9Packages(source, known) {
       sections.add(section);
       const value = (match[2] ?? '').trim();
       if (section === 'lockfileVersion' && !/^(?:9\.0|'9\.0'|"9\.0")$/.test(value)) return undefined;
-      if (section === 'packages' && value !== '' && value !== '{}') return undefined;
+      if ((section === 'packages' || tools && ['configDependencies', 'packageManagerDependencies'].includes(section)) &&
+          value !== '' && value !== '{}') return undefined;
       sectionBlock = value === '';
       if (/^[>|&*!]/.test(value) || /^['"]/.test(value) && !/^(?:'[^']*'|"[^"\\]*")$/.test(value)) return undefined;
       recordBlock = false;
@@ -35,7 +65,7 @@ export function pnpmV9Packages(source, known) {
       if (!recordBlock || !/^ {4,}\S/.test(line)) return undefined;
       continue;
     }
-    if (++records > 20000) throw new Error('pnpm package record limit');
+    if (++budget.records > 20000) throw new Error('pnpm package record limit');
     const record = /^  (.+):(?:[ \t]+\{\})?[ \t]*$/.exec(line);
     if (!record) return undefined;
     recordBlock = !/\{\}[ \t]*$/.test(line);
@@ -47,7 +77,9 @@ export function pnpmV9Packages(source, known) {
     if (!match || match[2].length > 100 || !known.has(match[1])) continue;
     packages.set(key, { name: match[1], version: match[2], file: 'pnpm-lock.yaml', status: 'review-usage' });
   }
-  if (!sections.has('lockfileVersion') || !sections.has('packages')) return undefined;
+  if (!sections.has('lockfileVersion') || (tools
+    ? !sections.has('configDependencies') && !sections.has('packageManagerDependencies')
+    : !sections.has('packages'))) return undefined;
   return [...packages.values()].sort((a, b) => {
     const left = a.name + '@' + a.version;
     const right = b.name + '@' + b.version;
