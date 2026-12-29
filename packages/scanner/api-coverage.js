@@ -99,6 +99,10 @@ function tlsReference(context, node) {
 }
 
 export function unresolvedTlsUse(context, node) {
+  if (ts.isExportDeclaration(node) && !node.isTypeOnly &&
+      (!node.exportClause || ts.isNamespaceExport(node.exportClause)) &&
+      node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier) &&
+      tlsLibrary(node.moduleSpecifier.text) && !ambient(node, context.file)) return 'escape';
   const access = tlsMember(node);
   const potential = access && tlsMethods.has(access.name) ? potentialTlsBinding(context, node) : tlsReference(context, node);
   if (!potential?.method || !apiClassification(potential.library, potential.method) || ambient(node, context.file)) return;
