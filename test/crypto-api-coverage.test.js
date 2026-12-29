@@ -1,0 +1,225 @@
+import { test } from 'node:test';
+import * as nodeCrypto from 'node:crypto';
+import { cryptoApis } from '../packages/scanner/crypto-api-catalog.js';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { analyzeSource } from '../packages/scanner/semantic.js';
+import { scan } from '../packages/scanner/scan.js';
+import { scanRestricted } from '../packages/scanner/scan.js';
+import { openScope } from '../packages/core/read-source.js';
+import { createReportExecutor } from '../packages/agents/executor.js';
+import { createReportProtocol } from '../packages/agents/protocol.js';
+import { summarizeRestrictedScan } from '../packages/agents/scan-summary.js';
+
+const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
+const native = 'node:crypto';
+const missing = ['generateKey', 'generateKeySync', 'argon2', 'argon2Sync', 'randomBytes', 'randomFill',
+  'randomFillSync', 'randomInt', 'randomUUID', 'randomUUIDv7', 'getRandomValues', 'timingSafeEqual',
+  'generatePrime', 'generatePrimeSync', 'checkPrime', 'checkPrimeSync', 'X509Certificate', 'Certificate', 'setFips'];
+const web = ['exportKey', 'getPublicKey', 'encapsulateBits', 'encapsulateKey', 'decapsulateBits', 'decapsulateKey'];
+
+function warning(source, library, method, line = 2) {
+  const result = analyzeSource('fixture.mjs', source);
+  assert.deepEqual(result.operations, [], source);
+  assert.ok(result.nativeCalls?.some(item => item.library === library && item.method === method &&
+    item.line === line && item.column > 0), source);
+}
+
+test('unread native functions report bounded call locations without inventing algorithms', () => {
+  for (const method of missing) {
+    const call = ['X509Certificate', 'Certificate'].includes(method) ? 'new c.' : 'c.';
+    warning("import * as c from 'node:crypto';\n" + call + method + '(unknown);', native, method);
+  }
+  warning("import {KeyObject} from 'node:crypto';\nKeyObject.from(unknown);", native, 'KeyObject.from');
+  for (const method of web) warning('export {};\ncrypto.subtle.' + method + '(unknown);', 'webcrypto', method);
+  for (const method of ['getRandomValues', 'randomUUID']) {
+    warning('export {};\nglobalThis.crypto.' + method + '(unknown);', 'webcrypto-root', method);
+  }
+  for (const [library, methods] of [['tls', ['connect', 'createServer', 'createSecureContext']],
+    ['https', ['createServer', 'Agent']], ['http2', ['createSecureServer']], ['jose', ['decodeJwt', 'decodeProtectedHeader']]]) {
+    for (const method of methods) {
+      warning("import * as c from '" + library + "';\n" + (method === 'Agent' ? 'new ' : '') + 'c.' + method + '(unknown);', library, method);
+    }
+  }
+});
+
+test('native warning follows import forms and ignores shadowed or unrelated names', () => {
+  const groups = [[native, [...missing, 'KeyObject.from']],
+    ['tls', ['connect', 'createServer', 'createSecureContext']],
+    ['https', ['createServer', 'Agent']], ['http2', ['createSecureServer']],
+    ['jose', ['decodeJwt', 'decodeProtectedHeader']]];
+  for (const [library, methods] of groups) {
+    for (const method of methods) {
+      const [head, tail] = method.split('.');
+      const suffix = tail ? '.' + tail : '';
+      const prefix = ['X509Certificate', 'Certificate', 'Agent'].includes(method) ? 'new ' : '';
+      for (const [declaration, call] of [
+        ["import {" + head + " as r} from '" + library + "';", 'r' + suffix],
+        ["import * as c from '" + library + "';", 'c.' + method],
+        ["import c from '" + library + "';", "c['" + head + "']" + suffix],
+        ["const c = require('" + library + "');", 'c.' + method],
+        ["const {" + head + ": r} = require('" + library + "');", 'r' + suffix]
+      ]) warning(declaration + '\n' + prefix + call + '(unknown);', library, method);
+    }
+  }
+  for (const method of web) {
+    for (const declaration of [
+      "import {webcrypto as w} from 'node:crypto';",
+      "import * as c from 'node:crypto'; const w = c.webcrypto;",
+      "import c from 'node:crypto'; const w = c.webcrypto;",
+      "const {webcrypto: w} = require('node:crypto');",
+      "const c = require('node:crypto'); const w = c.webcrypto;"
+    ]) warning(declaration + '\nw.subtle.' + method + '(unknown);', 'webcrypto', method);
+  }
+  for (const source of [
+    'crypto.randomUUID.subtle.digest(unknown);',
+    "import * as c from 'node:crypto'; c.randomUUID.subtle.digest(unknown);",
+    "function f(require) { const c = require('node:crypto'); c.randomBytes(unknown); }"
+  ]) {
+    const result = analyzeSource('fixture.mjs', source);
+    assert.deepEqual(result.operations, [], source);
+    assert.equal(result.nativeCalls, undefined, source);
+  }
+  for (const method of [...missing, ...web, 'from', 'connect', 'createServer', 'createSecureContext',
+    'createSecureServer', 'Agent', 'decodeJwt', 'decodeProtectedHeader']) {
+    for (const source of [
+      'function ' + method + '() {} ' + method + '(unknown);',
+      'function f(' + method + ') { ' + method + '(unknown); }',
+      'const c = {}; c.' + method + '(unknown);',
+      'function f(crypto) { crypto.subtle.' + method + '(unknown); }'
+    ]) {
+      const result = analyzeSource('fixture.mjs', source);
+      assert.deepEqual(result.operations, [], source);
+      assert.equal(result.nativeCalls, undefined, source);
+    }
+  }
+});
+
+test('suspected package terms are closed, bounded and never copy untrusted import names', () => {
+  for (const source of [
+    "import x from '@vendor/special-crypto-hidden';", "import * as x from 'custom.hash';",
+    "const x = require('unfamiliar_cipher');", "const {x} = require('unknown-encryption');",
+    "await import('unknown-signature');", "export * from 'unknown-hmac';"
+  ]) {
+    const result = analyzeSource('fixture.mjs', source);
+    assert.equal(result.suspectedTerms?.length, 1, source);
+    assert.equal(result.operations.length, 0, source);
+    assert.ok(!JSON.stringify(result).includes(source.match(/'([^']+)'/)[1]), source);
+  }
+  for (const name of ['sshpk', 'otpauth', 'apache-md5', 'unix-crypt-td-js']) {
+    assert.deepEqual(analyzeSource('fixture.mjs', "require('" + name + "');").unsupportedLibraries, [name]);
+  }
+  for (const source of [
+    "import x from 'cryptocurrency-icons';", "import x from './crypto';", "import x from '../hash';",
+    "import x from 'node:crypto';", "import x from 'crypto-js';", "import type x from 'new-crypto';",
+    "function f(require) { require('new-crypto'); }", "if (false) require('new-crypto');"
+  ]) assert.equal(analyzeSource('fixture.ts', source).suspectedTerms, undefined, source);
+});
+
+test('API, CLI and restricted agent agree on incomplete coverage without emitting operations', async () => {
+  const workspace = await mkdtemp(join(tmpdir(), 'cryptobridge-api-coverage-'));
+  const root = join(workspace, 'app');
+  try {
+    await mkdir(root);
+    await writeFile(join(root, 'package.json'), '{"name":"fixture","version":"1.0.0","private":true}');
+    await writeFile(join(root, 'native.mjs'), "import {randomBytes} from 'node:crypto';\nrandomBytes(unknown);");
+    await writeFile(join(root, 'web.mjs'), "crypto.subtle.exportKey('jwk', unknown);");
+    await writeFile(join(root, 'tls.mjs'), "import {connect} from 'node:tls';\nconnect(unknown);");
+    await writeFile(join(root, 'jose.mjs'), "import {decodeJwt} from 'jose';\ndecodeJwt(unknown);");
+    await writeFile(join(root, 'unknown.mjs'), "import 'zz-private-crypto-name';");
+    const result = await scan(root);
+    assert.equal(result.operations.length, 0);
+    assert.equal(result.semanticSkipped.length, 5);
+    assert.equal(result.semanticSkipped.find(item => item.file === 'unknown.mjs').reason, 'crypto-library-suspected');
+    assert.deepEqual(result.semanticSkipped.find(item => item.file === 'unknown.mjs').suspectedTerms, ['crypto']);
+    const command = spawnSync(process.execPath, [cli, 'scan', root], {encoding:'utf8', timeout:30000});
+    assert.ifError(command.error);
+    assert.equal(command.status, 2, command.stderr);
+    const report = JSON.parse(command.stdout);
+    assert.deepEqual(report.semanticSkipped, result.semanticSkipped);
+    assert.deepEqual(report.operations, []);
+    assert.ok(!command.stdout.includes('zz-private-crypto-name'));
+    const summary = summarizeRestrictedScan(await scanRestricted(await openScope(root)));
+    assert.equal(summary.status, 'available');
+    assert.equal(summary.counts.staticOperations, 0);
+    assert.equal(summary.coverage.semanticSkips, 5);
+    assert.equal(summary.coverage.analysisIncomplete, true);
+    const executor = await createReportExecutor(workspace, { reports: [], projects: [{ id: 'app', path: 'app' }] });
+    const protocol = createReportProtocol(executor);
+    await protocol({ jsonrpc: '2.0', id: 1, method: 'initialize',
+      params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '1' } } });
+    await protocol({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    const response = await protocol({ jsonrpc: '2.0', id: 2, method: 'tools/call',
+      params: { name: 'scan_project', arguments: { projectId: 'app' } } });
+    assert.deepEqual(JSON.parse(response.result.content[0].text), summary);
+  } finally {
+    await rm(workspace, {recursive:true, force:true});
+  }
+});
+
+test('catalog classifies every function exposed by this Node runtime and its Web Crypto objects', () => {
+  const names = value => Object.keys(value).filter(name => typeof value[name] === 'function').sort();
+  for (const method of names(nodeCrypto)) {
+    assert.ok(cryptoApis['node:crypto'][method], method);
+    const statics = Object.getOwnPropertyNames(nodeCrypto[method]).filter(name =>
+      !['length', 'name', 'prototype', 'arguments', 'caller'].includes(name) &&
+      typeof Object.getOwnPropertyDescriptor(nodeCrypto[method], name)?.value === 'function');
+    for (const name of statics) assert.ok(cryptoApis['node:crypto'][method + '.' + name], method + '.' + name);
+  }
+  for (const [library, target] of [['webcrypto', nodeCrypto.webcrypto.subtle],
+    ['webcrypto-root', nodeCrypto.webcrypto]]) {
+    for (const method of Object.getOwnPropertyNames(Object.getPrototypeOf(target))) {
+      if (method !== 'constructor' && typeof Object.getOwnPropertyDescriptor(Object.getPrototypeOf(target), method)?.value === 'function') {
+        assert.ok(cryptoApis[library][method], library + '.' + method);
+      }
+    }
+  }
+});
+
+test('every catalogued non-query API produces an operation or a located warning', () => {
+  for (const [library, methods] of Object.entries(cryptoApis)) {
+    for (const [method, entry] of Object.entries(methods)) {
+      assert.ok(['operation', 'auxiliary', 'warning', 'not-cryptographic'].includes(entry.classification));
+      assert.ok(entry.reason.length);
+      const webCrypto = library === 'webcrypto' || library === 'webcrypto-root';
+      const source = (webCrypto ? 'export {};' : "import * as c from '" + library + "';") +
+        '\n' + (webCrypto ? (library === 'webcrypto' ? 'crypto.subtle.' : 'crypto.') : 'c.') + method + '(unknown);';
+      const result = analyzeSource('fixture.mjs', source);
+      const operations = result.operations.filter(item => item.line === 2 && item.method === method);
+      const warnings = result.nativeCalls?.filter(item => item.library === library && item.method === method && item.line === 2) ?? [];
+      if (entry.classification === 'not-cryptographic') {
+        assert.equal(operations.length + warnings.length, 0, method);
+      } else {
+        assert.ok(operations.length > 0 || warnings.length === 1, library + '.' + method);
+        assert.ok(!operations.length || !warnings.length, method);
+      }
+      if (warnings.length) assert.equal(result.operations.length, 0, method);
+    }
+  }
+});
+
+test('warnings stay bounded and coexist with earlier coverage reasons', async () => {
+  const source = "import {randomBytes} from 'node:crypto';\n" + 'randomBytes(unknown);\n'.repeat(40);
+  const analyzed = analyzeSource('fixture.mjs', source);
+  assert.equal(analyzed.nativeCalls.length, 32);
+  assert.equal(analyzed.nativeCallLimitReached, true);
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-coverage-bound-'));
+  try {
+    await writeFile(join(root, 'mixed.mjs'), source + "import 'other-cipher'; require('bcryptjs');");
+    const result = await scan(root);
+    assert.equal(result.coverage.truncated, true);
+    assert.equal(result.semanticSkipped.length, 1);
+    const [entry] = result.semanticSkipped;
+    assert.equal(entry.reason, 'crypto-library-unsupported');
+    assert.deepEqual(entry.libraries, ['bcryptjs']);
+    assert.deepEqual(entry.suspectedTerms, ['cipher']);
+    assert.equal(entry.nativeCallLimitReached, true);
+    assert.equal(entry.nativeCalls.length, 32);
+  } finally {
+    await rm(root, {recursive:true, force:true});
+  }
+});

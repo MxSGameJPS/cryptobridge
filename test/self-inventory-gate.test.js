@@ -80,3 +80,20 @@ test('self-inventory evidence part accepts known markers and the missing root ma
     { scopeExclusions: [{ path: 'd', reason: 'explicit' }] }
   ]) assert.throws(() => evidenceCoverage({ ...report, ...change }));
 });
+
+
+test('self-inventory gate accepts only located, classified native coverage warnings', () => {
+  const report = fixture();
+  const call = { library: 'node:crypto', method: 'timingSafeEqual', line: 37, column: 71 };
+  const warning = { file: 'packages/providers/index.js', reason: 'crypto-native-unsupported', nativeCalls: [call] };
+  const withWarning = item => ({ ...report, semanticSkipped: [...report.semanticSkipped, item] });
+  assert.deepEqual(escapeCoverage(withWarning(warning)), [bridge.file, warning.file]);
+  for (const item of [
+    { ...warning, nativeCalls: undefined }, { ...warning, nativeCalls: [] },
+    { ...warning, nativeCalls: [{ ...call, method: 'getHashes' }] },
+    { ...warning, nativeCalls: [{ ...call, library: 'untrusted' }] },
+    { ...warning, nativeCalls: [{ ...call, line: 0 }] },
+    { ...warning, nativeCallLimitReached: true },
+    { ...warning, suspectedTerms: ['crypto'] }
+  ]) assert.throws(() => escapeCoverage(withWarning(item)));
+});

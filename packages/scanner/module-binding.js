@@ -1,7 +1,9 @@
 import ts from 'typescript';
 import { unchangedVar } from './var-binding.js';
+import { apiClassification } from './crypto-api-catalog.js';
 
-const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
+const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge',
+  'tls', 'node:tls', 'https', 'node:https', 'http2', 'node:http2']);
 export const varLibraries = new Set(['jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 function moduleName(node) {
   const declaration = ts.findAncestor(node, ts.isImportDeclaration);
@@ -118,8 +120,14 @@ export function dynamicModule(expression) {
 export function memberBinding(binding, name) {
   if (!binding || ['__proto__', 'prototype', 'constructor'].includes(name)) return;
   if (cryptoBinding(binding) && !binding.method && name === 'webcrypto') return { library: 'webcrypto-root' };
-  if ((cryptoBinding(binding) && !binding.method || binding.library === 'webcrypto-root') &&
+  if (!binding.method && (cryptoBinding(binding) || binding.library === 'webcrypto-root') &&
       name === 'subtle') return { library: 'webcrypto' };
+  if (binding.library === 'webcrypto-root' && !binding.method && apiClassification(binding.library, name)) {
+    return { ...binding, method: name };
+  }
+  if (cryptoBinding(binding) && binding.method && apiClassification(binding.library, binding.method + '.' + name)) {
+    return { ...binding, method: binding.method + '.' + name };
+  }
   if (binding.library === 'node-forge' && ['pki', 'pki.rsa'].includes(binding.method)) return { ...binding, method: binding.method + '.' + name };
   if (!binding.method && binding.library !== 'webcrypto-root') return { ...binding, method: name };
 }

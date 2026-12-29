@@ -1,4 +1,4 @@
-import type { Finding, Operation, Coverage, ScopeExclusion, UnsupportedFile } from '../scanner/index.js';
+import type { Finding, Operation, Coverage, ScopeExclusion, UnsupportedFile, SemanticSkip } from '../scanner/index.js';
 import type { EvidenceStatus, PossibleAlgorithmStatus, FamilyRisk, ConfiguredHashAssessment, ParameterAssessment } from '../policy/index.js';
 import type { Inventory } from '../inventory/index.js';
 
@@ -16,7 +16,7 @@ export interface Report {
   unsupportedFiles?: UnsupportedFile[];
   skipped?: string[];
   lexicalSkipped?: { file: string; reason: string }[];
-  semanticSkipped?: { file: string; reason: string; libraries?: string[] }[];
+  semanticSkipped?: SemanticSkip[];
   inventory?: Inventory;
   callSites?: number;
   blockedOperations?: (Operation & { status: 'blocked'; configuredHashAssessment?: ConfiguredHashAssessment; parameterAssessment?: ParameterAssessment })[];
