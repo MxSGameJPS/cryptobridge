@@ -13,5 +13,8 @@ export function unreadApiCall(context, node, binding) {
 }
 
 export function newCallBinding(context, node) {
-  return ts.isNewExpression(node) ? directBinding(context, node.expression) : undefined;
+  // EN: Constructor alias validation is enabled only for coverage warnings, not operation attribution.
+  // ES: La validación de alias de constructores solo se permite para avisos, no para atribuir operaciones.
+  // PT: A validação de aliases de construtores só é permitida para avisos, não para atribuir operações.
+  return ts.isNewExpression(node) ? directBinding(context, node.expression, 0, false, true) : undefined;
 }

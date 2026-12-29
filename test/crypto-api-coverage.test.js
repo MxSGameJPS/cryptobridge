@@ -223,3 +223,23 @@ test('warnings stay bounded and coexist with earlier coverage reasons', async ()
     await rm(root, {recursive:true, force:true});
   }
 });
+
+test('constructor alias warnings follow only closed immutable references without expanding operation recognition', () => {
+  for (const [declaration, call, library, method] of [
+    ["import https from 'node:https'; const Agent = https.Agent;", 'new Agent(unknown);', 'https', 'Agent'],
+    ["import * as h from 'node:https'; const {Agent: A} = h;", 'new A(unknown);', 'https', 'Agent'],
+    ["const h = require('node:https'); const A = h.Agent; const B = A;", 'new B(unknown);', 'https', 'Agent'],
+    ["import * as c from 'node:crypto'; const Cert = c.X509Certificate;", 'new Cert(unknown);', native, 'X509Certificate'],
+    ["import * as c from 'node:crypto'; const alias = c;", "new alias.X509Certificate(unknown); alias.createHash('sha256');", native, 'X509Certificate']
+  ]) warning(declaration + '\n' + call, library, method);
+  for (const source of [
+    "import https from 'node:https'; let A = https.Agent; A = Other; new A(unknown);",
+    "import https from 'node:https'; const A = https.Agent; consume(A); new A(unknown);",
+    "import https from 'node:https'; const A = https.Agent; function f(A) { new A(unknown); }",
+    "import https from 'node:https'; https.Agent = Other; const A = https.Agent; new A(unknown);"
+  ]) {
+    const result = analyzeSource('fixture.mjs', source);
+    assert.deepEqual(result.operations, [], source);
+    assert.equal(result.nativeCalls, undefined, source);
+  }
+});
