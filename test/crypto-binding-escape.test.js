@@ -70,7 +70,8 @@ test('R3-01 retains resolved operations in mixed files and marks the Web Crypto 
     const bridge = await readFile(new URL('../packages/bridge/webcrypto.js', import.meta.url), 'utf8');
     await writeFile(join(root, 'webcrypto.js'), bridge);
     const report = await scan(root);
-    assert.deepEqual(report.semanticSkipped, [{ file: 'webcrypto.js', reason: 'crypto-binding-escape' }]);
+    assert.deepEqual(report.semanticSkipped, [{ file: 'webcrypto.js', reason: 'crypto-binding-escape',
+      nativeCalls: [{ library: 'webcrypto', method: 'exportKey', line: 44, column: 46 }] }]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

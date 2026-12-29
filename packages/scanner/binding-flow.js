@@ -12,7 +12,7 @@ export function constVariable(declaration) {
     !declaration.parent.parent.modifiers?.length;
 }
 
-export function safeReceiverReferences(context, symbol, state = { seen: new Set(), remaining: 64 }) {
+export function safeReceiverReferences(context, symbol, state = { seen: new Set(), remaining: 64 }, allowConstructors = false) {
   if (!symbol) return false;
   if (state.seen.has(symbol)) return true;
   if (state.seen.size >= 8) return false;
@@ -35,29 +35,30 @@ export function safeReceiverReferences(context, symbol, state = { seen: new Set(
     }
     const parent = use.parent;
     if (ts.isCallExpression(parent) && parent.expression === use && !parent.questionDotToken) continue;
+    if (allowConstructors && ts.isNewExpression(parent) && parent.expression === use) continue;
     const binding = normalizeBinding(importBinding(context.checker, ref));
     if (use === ref && cryptoBinding(binding) && binding.method === 'KeyObject' &&
         ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword &&
         parent.right === ref) continue;
     if (!constVariable(parent) || parent.initializer !== use) return false;
     if (ts.isIdentifier(parent.name)) {
-      if (!safeReceiverReferences(context, context.checker.getSymbolAtLocation(parent.name), state)) return false;
+      if (!safeReceiverReferences(context, context.checker.getSymbolAtLocation(parent.name), state, allowConstructors)) return false;
     } else if (ts.isObjectBindingPattern(parent.name)) {
       for (const element of parent.name.elements) {
         const name = element.propertyName ?? element.name;
         if (element.initializer || element.dotDotDotToken || !ts.isIdentifier(element.name) ||
             (!ts.isIdentifier(name) && !ts.isStringLiteral(name)) ||
-            !safeReceiverReferences(context, context.checker.getSymbolAtLocation(element.name), state)) return false;
+            !safeReceiverReferences(context, context.checker.getSymbolAtLocation(element.name), state, allowConstructors)) return false;
       }
     } else return false;
   }
   return true;
 }
 
-function aliasBinding(context, identifier, depth) {
+function aliasBinding(context, identifier, depth, allowConstructors) {
   const symbol = context.checker.getSymbolAtLocation(identifier);
   const declarations = symbol?.declarations;
-  if (declarations?.length !== 1 || !safeReceiverReferences(context, symbol)) return;
+  if (declarations?.length !== 1 || !safeReceiverReferences(context, symbol, undefined, allowConstructors)) return;
   const declaration = declarations[0];
   let variable = declaration;
   let member;
@@ -72,34 +73,34 @@ function aliasBinding(context, identifier, depth) {
   const initializer = variable.initializer;
   if (member === undefined && initializer && ts.isPropertyAccessExpression(initializer) &&
       initializer.questionDotToken && initializer.name.text === 'subtle') {
-    const receiver = directBinding(context, initializer.expression, depth + 1, true);
+    const receiver = directBinding(context, initializer.expression, depth + 1, true, allowConstructors);
     if (receiver?.library === 'webcrypto-root' && !receiver.method) return { library: 'webcrypto' };
   }
-  const binding = directBinding(context, initializer, depth + 1, true);
+  const binding = directBinding(context, initializer, depth + 1, true, allowConstructors);
   return member === undefined ? binding : memberBinding(binding, member);
 }
 
-export function directBinding(context, expression, depth = 0, checked = false) {
+export function directBinding(context, expression, depth = 0, checked = false, allowConstructors = false) {
   const { checker } = context;
   if (!expression || depth >= 8) return;
-  if (ts.isParenthesizedExpression(expression)) return directBinding(context, expression.expression, depth + 1, checked);
+  if (ts.isParenthesizedExpression(expression)) return directBinding(context, expression.expression, depth + 1, checked, allowConstructors);
   const library = requireModule(checker, expression) ?? dynamicModule(expression);
   if (library) return { library };
   if (unbound(checker, expression, ['crypto'])) return { library: 'webcrypto-root' };
   if (ts.isIdentifier(expression)) {
     const binding = normalizeBinding(importBinding(checker, expression));
     if (binding) {
-      if (checked && !safeReceiverReferences(context, checker.getSymbolAtLocation(expression))) return;
+      if (checked && !safeReceiverReferences(context, checker.getSymbolAtLocation(expression), undefined, allowConstructors)) return;
       return binding;
     }
-    return aliasBinding(context, expression, depth);
+    return aliasBinding(context, expression, depth, allowConstructors);
   }
   const member = memberAccess(expression);
   if (!member) return;
   if (member.name === 'crypto' && unbound(checker, member.receiver, ['globalThis', 'window', 'self', 'global'])) {
     return { library: 'webcrypto-root' };
   }
-  return memberBinding(directBinding(context, member.receiver, depth + 1, checked), member.name);
+  return memberBinding(directBinding(context, member.receiver, depth + 1, checked, allowConstructors), member.name);
 }
 
 export function singleUseBuilder(context, node) {

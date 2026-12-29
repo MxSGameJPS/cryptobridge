@@ -56,7 +56,11 @@ function gapGroups(report, ownOutput) {
     if (file !== undefined) group.files.add(file);
     for (const library of libraries) group.libraries.add(library);
   }
-  for (const item of report.semanticSkipped ?? []) add(String(item.reason), item.file, item.libraries);
+  for (const item of report.semanticSkipped ?? []) {
+    add(String(item.reason), item.file, item.libraries);
+    if (item.nativeCalls?.length || item.nativeCallLimitReached) add('crypto-native-unsupported', item.file);
+    if (item.suspectedTerms?.length) add('crypto-library-suspected', item.file);
+  }
   for (const item of report.lexicalSkipped ?? []) add(String(item.reason), item.file);
   for (const file of report.skipped ?? []) add('not-read', file);
   for (const item of report.unsupportedFiles ?? []) add(item.kind === 'configuration' ? 'configuration' : 'source-format', item.file);

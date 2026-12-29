@@ -39,7 +39,7 @@ function container(node) {
 }
 
 function plainStatement(declaration) {
-  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) ||
+  if (!ts.isVariableDeclaration(declaration) ||
       !ts.isVariableDeclarationList(declaration.parent) ||
       declaration.parent.flags & ts.NodeFlags.BlockScoped) return false;
   const statement = declaration.parent.parent;
@@ -109,7 +109,11 @@ function readOnlyReceiver(node) {
 }
 
 function verify(checker, declaration) {
-  if (!plainStatement(declaration)) return false;
+  const selected = ts.isBindingElement(declaration);
+  const variable = selected && ts.isObjectBindingPattern(declaration.parent)
+    ? declaration.parent.parent : declaration;
+  if (!ts.isIdentifier(declaration.name) || !plainStatement(variable) ||
+      selected && (declaration.initializer || declaration.dotDotDotToken)) return false;
   const symbol = checker.getSymbolAtLocation(declaration.name);
   if (symbol?.declarations?.length !== 1 || symbol.declarations[0] !== declaration) return false;
   const index = identifierIndex(declaration.getSourceFile());
@@ -131,7 +135,11 @@ function verify(checker, declaration) {
       if (target?.declarations?.length) continue;
       return false;
     }
-    if (node.getStart() <= declaration.getStart() || !readOnlyReceiver(node)) return false;
+    const parent = node.parent;
+    const read = selected
+      ? (ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === node && !parent.questionDotToken
+      : readOnlyReceiver(node);
+    if (node.getStart() <= declaration.getStart() || !read) return false;
   }
   return true;
 }

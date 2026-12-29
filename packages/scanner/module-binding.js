@@ -1,7 +1,9 @@
 import ts from 'typescript';
 import { unchangedVar } from './var-binding.js';
+import { apiClassification } from './crypto-api-catalog.js';
 
-const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
+const modules = new Set(['crypto', 'node:crypto', 'jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge',
+  'tls', 'node:tls', 'https', 'node:https', 'http2', 'node:http2']);
 export const varLibraries = new Set(['jsonwebtoken', 'jose', 'crypto-js', 'node-forge']);
 function moduleName(node) {
   const declaration = ts.findAncestor(node, ts.isImportDeclaration);
@@ -22,16 +24,18 @@ function commonBinding(checker, declaration) {
   if (ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)) {
     const library = requireModule(checker, declaration.initializer);
     if (library && (library === 'jws' || declaration.parent.flags & ts.NodeFlags.Const ||
-        (cryptoBinding({ library }) || varLibraries.has(library)) && unchangedVar(checker, declaration))) return { library };
+        (cryptoBinding({ library }) || varLibraries.has(library) || tlsLibrary(library)) && unchangedVar(checker, declaration))) return { library };
   }
   if (ts.isBindingElement(declaration) && !declaration.initializer && !declaration.dotDotDotToken &&
       ts.isObjectBindingPattern(declaration.parent)) {
     const variable = declaration.parent.parent;
     if (!ts.isVariableDeclaration(variable) || !ts.isVariableDeclarationList(variable.parent) ||
-        !(variable.parent.flags & ts.NodeFlags.Const)) return;
+        !variable.initializer) return;
     const library = requireModule(checker, variable.initializer);
     const name = declaration.propertyName ?? declaration.name;
-    if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name))) return { library, method: name.text };
+    if (library && (ts.isIdentifier(name) || ts.isStringLiteral(name)) &&
+        (variable.parent.flags & ts.NodeFlags.Const ||
+          tlsLibrary(library) && unchangedVar(checker, declaration))) return { library, method: name.text };
   }
 }
 
@@ -103,6 +107,12 @@ export function unbound(checker, expression, names) {
   return expression.text !== 'globalThis' || !hasGlobalThisDeclaration(expression.getSourceFile());
 }
 
+const tlsLibraries = new Set(['tls', 'node:tls', 'https', 'node:https', 'http2', 'node:http2']);
+
+export function tlsLibrary(library) {
+  return tlsLibraries.has(library);
+}
+
 export function cryptoBinding(binding) {
   return binding?.library === 'crypto' || binding?.library === 'node:crypto';
 }
@@ -118,8 +128,14 @@ export function dynamicModule(expression) {
 export function memberBinding(binding, name) {
   if (!binding || ['__proto__', 'prototype', 'constructor'].includes(name)) return;
   if (cryptoBinding(binding) && !binding.method && name === 'webcrypto') return { library: 'webcrypto-root' };
-  if ((cryptoBinding(binding) && !binding.method || binding.library === 'webcrypto-root') &&
+  if (!binding.method && (cryptoBinding(binding) || binding.library === 'webcrypto-root') &&
       name === 'subtle') return { library: 'webcrypto' };
+  if (binding.library === 'webcrypto-root' && !binding.method && apiClassification(binding.library, name)) {
+    return { ...binding, method: name };
+  }
+  if (cryptoBinding(binding) && binding.method && apiClassification(binding.library, binding.method + '.' + name)) {
+    return { ...binding, method: binding.method + '.' + name };
+  }
   if (binding.library === 'node-forge' && ['pki', 'pki.rsa'].includes(binding.method)) return { ...binding, method: binding.method + '.' + name };
   if (!binding.method && binding.library !== 'webcrypto-root') return { ...binding, method: name };
 }

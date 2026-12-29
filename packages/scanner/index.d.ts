@@ -40,12 +40,18 @@ export interface Coverage {
   enumerationLimitReached?: boolean;
   resolver?: { contextsBuilt: number; contextHits: number; literalHits: number; literalEntries: number; peakCachedContexts: number; publicSpkiAttempts?: number; publicSpkiContextLimitHits?: number; publicSpkiScanLimitHits?: number; publicSpkiParserCalls?: number; publicSpkiMemoHits?: number; publicSpkiMemoEntries?: number };
 }
+export interface SemanticSkip {
+  file: string; reason: string; libraries?: string[];
+  suspectedTerms?: string[];
+  nativeCalls?: { library: string; method: string; line: number; column: number }[];
+  nativeCallLimitReached?: true;
+}
 export interface ScanResult {
   findings: Finding[];
   operations: Operation[];
   skipped: string[];
   lexicalSkipped: { file: string; reason: string }[];
-  semanticSkipped: { file: string; reason: string; libraries?: string[] }[];
+  semanticSkipped: SemanticSkip[];
   coverage: Coverage;
   scopeExclusions: ScopeExclusion[];
   unsupportedFiles: UnsupportedFile[];

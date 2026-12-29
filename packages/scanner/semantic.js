@@ -8,7 +8,8 @@ import { hasEscapedCryptoBinding } from './crypto-binding-escape.js';
 import { hasUnresolvedCryptoAcquisition } from './crypto-acquisition.js';
 import { property, plainOptions } from './ast-values.js';
 import { directLiteralAttribution, literalAlgorithmLocation } from './literal-attribution.js';
-import { unsupportedLibrary, boundedLibraries } from './library-coverage.js';
+import { libraryEvidence, boundedLibraries } from './library-coverage.js';
+import { unreadApiCall, newCallBinding, unresolvedTlsUse } from './api-coverage.js';
 import { adapterUsage, adapterOperation } from './adapter-usage.js';
 import { libraryGaps } from './library-gaps.js';
 import { constVariable, safeReceiverReferences, singleUseBuilder, callee } from './binding-flow.js';
@@ -18,7 +19,7 @@ import { webCryptoEcEvidence, webCryptoHashParameters } from './webcrypto-eviden
 import { operationValue, sourcePosition, wrapperOperation, literalUnreachableBranch, closedWrapperCall, annotateClosedWrapperBodies } from './wrapper-operation.js';
 export { createSourceResolver };
 
-export function analyzeSource(file, source, lookup, maxOperations = 2000) {
+export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNativeCalls = 32) {
   const context = lookup ? lookup(file) : createContext(file, source);
   if (lookup?.expired?.()) return { operations: [], status: 'time-limit' };
   if (!context) return { operations: [], status: 'parse-error' };
@@ -28,6 +29,9 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
   let escapedCryptoBinding = false;
   let unresolvedCryptoAcquisition = false;
   const libraries = new Set();
+  const suspectedTerms = new Set();
+  const nativeCalls = [];
+  let nativeCallLimitReached = false;
   const adapters = adapterUsage(context, file, source);
   const safeAlias = declaration => (constVariable(declaration) ||
     cryptoBinding({ library: requireModule(checker, declaration.initializer) }) && unchangedVar(checker, declaration) ||
@@ -40,6 +44,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
       ((element.propertyName ?? element.name).text === 'constants' ||
         safeReceiverReferences(context, checker.getSymbolAtLocation(element.name)))));
   const gaps = libraryGaps(context, file, source, safeAlias, singleUseBuilder, libraries);
+  const tlsCoverage = /['"](?:node:)?(?:tls|https|http2)['"]|\\(?:u|x)/.test(source);
   const pending = [parsed];
   let visited = 0;
   while (pending.length) {
@@ -48,16 +53,31 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     if ((visited & 255) === 0 && lookup?.expired?.()) return { operations, status: 'time-limit' };
     if (!escapedCryptoBinding && hasEscapedCryptoBinding(context, node, safeAlias)) escapedCryptoBinding = true;
     if (!unresolvedCryptoAcquisition && hasUnresolvedCryptoAcquisition(context, node)) unresolvedCryptoAcquisition = true;
-    const library = unsupportedLibrary(checker, node, file);
+    if (tlsCoverage && !(escapedCryptoBinding && unresolvedCryptoAcquisition)) {
+      const tls = unresolvedTlsUse(context, node);
+      if (tls === 'acquisition') unresolvedCryptoAcquisition = true;
+      if (tls === 'escape') escapedCryptoBinding = true;
+    }
+    const imported = libraryEvidence(checker, node, file);
+    const { library, suspected } = imported ?? {};
+    if (suspected) suspectedTerms.add(suspected);
     if (library && !adapters.silent.has(node)) libraries.add(library);
     const adapted = adapters.calls.get(node);
     for (const record of adapted ?? []) {
       if (operations.length >= maxOperations) return { operations, status: 'operation-limit' };
       operations.push(adapterOperation(sourcePosition(context, node), record));
     }
-    if (!adapted && ts.isCallExpression(node)) {
-      const binding = callee(context, node.expression);
-      const operation = binding && argumentsFor(context, binding, node.arguments);
+    if (!adapted && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
+      const call = ts.isCallExpression(node);
+      const binding = call ? callee(context, node.expression) : newCallBinding(context, node);
+      const operation = call && binding && argumentsFor(context, binding, node.arguments);
+      if (!operation) {
+        const unread = unreadApiCall(context, node, binding);
+        if (unread) {
+          if (nativeCalls.length < maxNativeCalls) nativeCalls.push(unread);
+          else nativeCallLimitReached = true;
+        }
+      }
       if (operation) {
         gaps?.read(node, binding);
         const pos = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
@@ -97,7 +117,7 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
               ? { valueSources: [...state.sources].sort() } : {})
           });
         }
-      } else if (!binding) {
+      } else if (call && !binding) {
         const wrapped = wrapperOperation(context, node, evidenceState(), [], 0, maxOperations - operations.length + 1);
         if (wrapped) {
           const candidate = closedWrapperCall(context, node, wrapped);
@@ -128,5 +148,8 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000) {
     ...(escapedCryptoBinding ? { escapedCryptoBinding: true } : {}),
     ...(unresolvedCryptoAcquisition ? { unresolvedCryptoAcquisition: true } : {}),
     ...(libraries.size ? { unsupportedLibraries: boundedLibraries(libraries) } : {}),
+    ...(suspectedTerms.size ? { suspectedTerms: [...suspectedTerms].sort() } : {}),
+    ...(nativeCalls.length ? { nativeCalls } : {}),
+    ...(nativeCallLimitReached ? { nativeCallLimitReached: true } : {}),
     ...(adapters.read.size ? { adapterLibraries: [...adapters.read] } : {}) };
 }

@@ -242,6 +242,7 @@ async function scanInternal(root, options, authorizedScope) {
   const lookup = createSourceResolver(sources, expired, enumeratedDirectories);
   const adapterReads = [];
   let analyzed = 0;
+  let nativeWarnings = 0;
   for (const [file, source] of sources) {
     try {
       if (timeLimit()) {
@@ -268,7 +269,8 @@ async function scanInternal(root, options, authorizedScope) {
         semanticSkipped.push({ file, reason: 'operation-limit' });
         continue;
       }
-      const semantic = analyzeSource(file, source, lookup, Math.min(evidencePerFile, operationLimit - operations.length));
+      const semantic = analyzeSource(file, source, lookup, Math.min(evidencePerFile, operationLimit - operations.length),
+        Math.min(32, evidenceTotal - nativeWarnings));
       if (semantic.status === 'operation-limit') coverage.truncated = true;
       if (semantic.status === 'time-limit') timeLimit();
       for (const operation of semantic.operations) operations.push(operation);
@@ -276,10 +278,17 @@ async function scanInternal(root, options, authorizedScope) {
       if (semantic.status === 'parsed') {
         coverage.filesParsed++;
         const libraries = semantic.unsupportedLibraries;
+        const { nativeCalls, nativeCallLimitReached, suspectedTerms } = semantic;
+        nativeWarnings += nativeCalls?.length ?? 0;
+        if (nativeCallLimitReached) coverage.truncated = true;
         const reason = semantic.unresolvedCryptoAcquisition ? 'crypto-acquisition-unresolved'
           : semantic.escapedCryptoBinding ? 'crypto-binding-escape'
-          : libraries ? 'crypto-library-unsupported' : undefined;
-        if (reason) semanticSkipped.push({ file, reason, ...(libraries ? { libraries } : {}) });
+          : libraries ? 'crypto-library-unsupported'
+          : nativeCalls || nativeCallLimitReached ? 'crypto-native-unsupported'
+          : suspectedTerms ? 'crypto-library-suspected' : undefined;
+        if (reason) semanticSkipped.push({ file, reason, ...(libraries ? { libraries } : {}),
+          ...(nativeCalls ? { nativeCalls } : {}), ...(nativeCallLimitReached ? { nativeCallLimitReached } : {}),
+          ...(suspectedTerms ? { suspectedTerms } : {}) });
       } else semanticSkipped.push({ file, reason: semantic.status });
     } catch {
       semanticSkipped.push({ file, reason: 'analysis-error' });

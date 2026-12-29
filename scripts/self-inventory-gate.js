@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { apiClassification } from '../packages/scanner/crypto-api-catalog.js';
 import { coverageEvidence } from '../packages/core/coverage-evidence.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -12,7 +13,7 @@ const cli = join(root, 'packages/cli/index.js');
 // ES: El repositorio se cubre en dos partes, proyecto y evidencia de revisión, cada una dentro del límite de hallazgos.
 // PT: O repositório é coberto em duas partes, projeto e evidências de revisão, cada uma dentro do limite de achados.
 const evidenceRoot = 'reviews';
-const projectReasons = ['crypto-binding-escape', 'crypto-acquisition-unresolved'];
+const projectReasons = ['crypto-binding-escape', 'crypto-acquisition-unresolved', 'crypto-native-unsupported'];
 const evidenceReasons = [...projectReasons, 'crypto-library-unsupported'];
 
 function collections(report) {
@@ -27,6 +28,19 @@ function collections(report) {
 function semanticPaths(report, reasons) {
   assert.ok(report.semanticSkipped.every(item => reasons.includes(item?.reason) &&
     typeof item.file === 'string' && item.file.length > 0), 'Unexpected semantic coverage reason');
+  for (const item of report.semanticSkipped) {
+    if (item.reason === 'crypto-native-unsupported' || item.nativeCalls !== undefined) {
+      assert.ok(Array.isArray(item.nativeCalls) && item.nativeCalls.length > 0 && item.nativeCalls.length <= 32,
+        'Missing or unbounded native coverage evidence');
+      assert.ok(item.nativeCalls.every(call => {
+        const entry = apiClassification(call?.library, call?.method);
+        return entry && entry.classification !== 'not-cryptographic' &&
+          Number.isSafeInteger(call.line) && call.line > 0 && Number.isSafeInteger(call.column) && call.column > 0;
+      }), 'Unexpected native coverage evidence');
+    }
+    assert.equal(item.nativeCallLimitReached, undefined, 'Unexpected native coverage truncation');
+    assert.equal(item.suspectedTerms, undefined, 'Unexpected suspected package in self-inventory');
+  }
   const paths = report.semanticSkipped.map(item => item.file).sort();
   assert.equal(new Set(paths).size, paths.length, 'Duplicate escape coverage records');
   return paths;

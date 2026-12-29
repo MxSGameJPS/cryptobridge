@@ -13,7 +13,9 @@ const unsupported = new Set(['cookie-signature', '@noble/hashes', '@noble/cipher
   'js-sha256', 'js-sha3', 'js-sha512', 'otplib', 'speakeasy', 'ethereum-cryptography', 'hash-wasm',
   'iron-session', '@hapi/iron', 'openpgp', 'secp256k1', 'keccak', 'scrypt-js', 'node-jose', 'bip39',
   'nostr-tools', 'jwt-simple', 'sjcl', 'paseto', '@aws-crypto/sha256-js', '@node-rs/argon2',
-  '@node-rs/bcrypt', 'blakejs', 'notp', 'password-hash', 'radius']);
+  '@node-rs/bcrypt', 'blakejs', 'notp', 'password-hash', 'radius', 'sshpk', 'otpauth', 'apache-md5', 'unix-crypt-td-js',
+  'jsrsasign', 'ed2curve', 'eccrypto', 'blake3', 'blake2b', 'mlkem', 'selfsigned', 'diffie-hellman',
+  '@node-rs/jsonwebtoken', 'iron-webcrypto', 'openid-client', 'oauth4webapi', 'acme-client']);
 const supported = new Set(['jsonwebtoken', 'jws', 'jose', 'crypto-js', 'node-forge']);
 const maxLibraries = 16;
 
@@ -48,13 +50,35 @@ export function ambient(node, file) {
     ts.isModuleDeclaration(item) && item.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.DeclareKeyword)));
 }
 
-export function unsupportedLibrary(checker, node, file) {
+function packageImport(checker, node, file) {
   const specifier = ts.isCallExpression(node) ? calledSpecifier(checker, node) : declaredSpecifier(node);
-  if (!specifier || !ts.isStringLiteralLike(specifier)) return;
-  const parts = specifier.text.split('/');
-  const name = specifier.text.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
-  if (!(unsupported.has(name) || supported.has(name) && name !== specifier.text) || ambient(node, file)) return;
-  return name;
+  if (!specifier || !ts.isStringLiteralLike(specifier) || ambient(node, file)) return;
+  const text = specifier.text;
+  const firstSlash = text.indexOf('/');
+  const end = text.startsWith('@') && firstSlash !== -1 ? text.indexOf('/', firstSlash + 1) : firstSlash;
+  return { name: end === -1 ? text : text.slice(0, end), text };
+}
+
+// EN: Emit only a fixed term, never the untrusted package specifier.
+// ES: Emitir solo un término fijo, nunca el nombre de paquete no confiable.
+// PT: Emitir apenas um termo fixo, nunca o nome do pacote não confiável.
+const suspectedPattern = /(?:^|[-_./@])(crypto|cryptography|cryptographic|crypt|cipher|encryption|encrypt|decryption|decrypt|hash|hashing|hmac|aes|rsa|ecdsa|ed25519|x25519|sha1|sha256|sha512|md5|bcrypt|argon2|scrypt|pbkdf2|hkdf|otp|tls|ssl|jwt|jwk|pgp|signing|signature|secp256k1|pqc)(?=$|[-_./@])/gi;
+const ambiguousTerms = new Set(['hash', 'signature', 'otp']);
+const ordinaryPattern = /(?:^|[-_./@])(?:react|router|link|location|map|set|geo|postcss|rollup|plugin|pad|canvas|email|function|method|input)(?=$|[-_./@])/i;
+const knownNative = new Set(['crypto', 'tls', 'https', 'http2']);
+
+export function libraryEvidence(checker, node, file) {
+  const imported = packageImport(checker, node, file);
+  if (!imported) return;
+  const { name, text } = imported;
+  if (unsupported.has(name) || supported.has(name) && name !== text) return { library: name };
+  if (supported.has(name) || knownNative.has(name) || !text || text.startsWith('.') ||
+      text.startsWith('/') || text.startsWith('#') || text.includes(':') || text.includes('\\')) return;
+  let ordinary;
+  for (const match of text.matchAll(suspectedPattern)) {
+    const suspected = match[1].toLowerCase();
+    if (!ambiguousTerms.has(suspected) || !(ordinary ??= ordinaryPattern.test(name))) return { suspected };
+  }
 }
 
 export function boundedLibraries(names) {

@@ -10,7 +10,7 @@ import { adapterRecords } from './adapter-usage.js';
 
 const restrictedLockfileBytes = 2 * 1024 * 1024;
 const priority = ['crypto-acquisition-unresolved', 'crypto-binding-escape',
-  'crypto-library-unsupported', 'crypto-library-version-unverified'];
+  'crypto-library-unsupported', 'crypto-library-version-unverified', 'crypto-native-unsupported', 'crypto-library-suspected'];
 const unverified = Object.freeze({ status: 'unverified' });
 
 function ancestors(file) {

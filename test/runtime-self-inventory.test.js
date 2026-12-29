@@ -358,7 +358,9 @@ test('packaged Runtime self-inventory retains all seven native sites and bounded
     const result = await scan(target, { exclude: ['doc', 'package.json'], includeTests: false });
     assert.equal(result.coverage.truncated, false);
     assert.deepEqual(result.skipped, []);
-    assert.deepEqual(result.semanticSkipped, []);
+    assert.deepEqual(result.semanticSkipped, [{ file: 'packages/providers/index.js',
+      reason: 'crypto-native-unsupported', nativeCalls: [{ library: 'node:crypto',
+        method: 'timingSafeEqual', line: 37, column: 71 }] }]);
     assert.deepEqual(result.lexicalSkipped, []);
     const file = 'packages/providers/node.js';
     const operations = result.operations.filter(item => item.file === file && item.library === 'node:crypto');
