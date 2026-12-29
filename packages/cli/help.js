@@ -72,7 +72,7 @@ and with 2 on error. For automation, use scan or check.`;
 export const hint = 'Run "cryptobridge --help" to see the commands.';
 
 // The short message for a failure at one stage. Paths are never echoed: error output often ends up in shared logs.
-export function explain(error, stage) {
+export function explain(error, stage, command) {
   const code = ['ENOENT', 'EACCES', 'EPERM', 'ENOTDIR', 'EISDIR', 'ELOOP', 'EBUSY', 'EMFILE', 'ENFILE', 'EINVAL'].includes(error?.code) ? error.code : null;
   console.error('CryptoBridge: ' + (stage === 'missing explicit policy' ? 'arguments or operation' : stage) + ' failed' + (code ? ' (' + code + ')' : '') + '.');
   if (stage === 'missing explicit policy') console.error('check requires an explicit --policy file; see --help.');
@@ -82,7 +82,7 @@ export function explain(error, stage) {
   if (stage === 'arguments or operation') console.error(hint);
   if (stage === 'report output' && error?.diagnostic) console.error(error.diagnostic);
   if (['ENOENT', 'ENOTDIR'].includes(code)) {
-    if (stage === 'source analysis') console.error('Folder not found. Check the path you typed.');
+    if (stage === 'source analysis' && command === 'report') console.error('Folder not found. Check the path you typed.');
     if (stage === 'report output') console.error('The folder for the report was not found. Check --output.');
   }
 }

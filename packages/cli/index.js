@@ -43,7 +43,7 @@ function inside(root, path) {
 // The progress line is erased before any message.
 function fail(error) {
   progress?.clear();
-  explain(error, stage);
+  explain(error, stage, command);
   process.exitCode = command === 'check' ? 3 : 2;
 }
 

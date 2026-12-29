@@ -292,6 +292,8 @@ test('a missing folder is explained without echoing any path', async () => {
     assert.equal(missing.code, 2);
     assert.match(missing.stderr, /source analysis failed \(ENOENT\)/);
     assert.match(missing.stderr, /Folder not found/);
+    // Automation reads these messages: scan keeps the exact text of earlier versions.
+    assert.equal(run(root, 'scan', './private-missing-directory').stderr, 'CryptoBridge: source analysis failed (ENOENT).\n');
     const output = run(root, 'report', '-o', 'private-missing-directory/a.html');
     assert.equal(output.code, 2);
     assert.match(output.stderr, /folder for the report was not found/);
