@@ -270,7 +270,9 @@ test('unresolved TLS usage reports file-level evidence without inventing call de
     "let h = require('node:http2'); h.createSecureServer(o);",
     "let {connect} = require('tls'); connect(o);",
     "var h = require('https'); h = other; h.createServer(o);",
-    "import {connect} from 'tls'; use(connect);"
+    "import {connect} from 'tls'; use(connect);",
+    "import {createServer} from 'https'; consume({createServer});",
+    "let {connect} = require('tls'); consume({connect});"
   ]) {
     const result = analyzeSource('fixture.mjs', source);
     assert.deepEqual(result.operations, [], source);
@@ -288,6 +290,7 @@ test('ordinary HTTPS usage and module-only references do not report TLS evidence
     "var {get} = require('https'); get(o);",
     "import https from 'node:https';",
     "import https from 'node:https'; use(https);",
+    "import https from 'node:https'; consume({https});",
     "let https = require('https'); use(https);",
     "import('node:https').then(h => h.request(o));",
     "function f(require) { let h = require('https'); h.createServer(o); }",
