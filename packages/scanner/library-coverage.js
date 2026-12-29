@@ -62,10 +62,9 @@ function packageImport(checker, node, file) {
 // EN: Emit only a fixed term, never the untrusted package specifier.
 // ES: Emitir solo un término fijo, nunca el nombre de paquete no confiable.
 // PT: Emitir apenas um termo fixo, nunca o nome do pacote não confiável.
-const suspectedPattern = /(?:^|[-_./@])(crypto|cryptography|cryptographic|crypt|cipher|encryption|encrypt|decryption|decrypt|hash|hashing|hmac|aes|rsa|ecdsa|ed25519|x25519|sha1|sha256|sha512|md5|bcrypt|argon2|scrypt|pbkdf2|hkdf|otp|tls|ssl|jwt|jwk|pgp|signing|signature|secp256k1|pqc)(?=$|[-_./@])/i;
+const suspectedPattern = /(?:^|[-_./@])(crypto|cryptography|cryptographic|crypt|cipher|encryption|encrypt|decryption|decrypt|hash|hashing|hmac|aes|rsa|ecdsa|ed25519|x25519|sha1|sha256|sha512|md5|bcrypt|argon2|scrypt|pbkdf2|hkdf|otp|tls|ssl|jwt|jwk|pgp|signing|signature|secp256k1|pqc)(?=$|[-_./@])/gi;
 const ambiguousTerms = new Set(['hash', 'signature', 'otp']);
 const ordinaryPattern = /(?:^|[-_./@])(?:react|router|link|location|map|set|geo|postcss|rollup|plugin|pad|canvas|email|function|method|input)(?=$|[-_./@])/i;
-const strongPattern = new RegExp(suspectedPattern.source.replace('hash|', '').replace('otp|', '').replace('signature|', ''), 'i');
 const knownNative = new Set(['crypto', 'tls', 'https', 'http2']);
 
 export function libraryEvidence(checker, node, file) {
@@ -75,9 +74,11 @@ export function libraryEvidence(checker, node, file) {
   if (unsupported.has(name) || supported.has(name) && name !== text) return { library: name };
   if (supported.has(name) || knownNative.has(name) || !text || text.startsWith('.') ||
       text.startsWith('/') || text.startsWith('#') || text.includes(':') || text.includes('\\')) return;
-  let suspected = suspectedPattern.exec(text)?.[1].toLowerCase();
-  if (ambiguousTerms.has(suspected) && ordinaryPattern.test(name)) suspected = strongPattern.exec(text)?.[1].toLowerCase();
-  if (suspected) return { suspected };
+  let ordinary;
+  for (const match of text.matchAll(suspectedPattern)) {
+    const suspected = match[1].toLowerCase();
+    if (!ambiguousTerms.has(suspected) || !(ordinary ??= ordinaryPattern.test(name))) return { suspected };
+  }
 }
 
 export function boundedLibraries(names) {

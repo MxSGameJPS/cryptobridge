@@ -35,14 +35,14 @@ function dynamicThenLibrary(parameter) {
   if (ts.isStringLiteral(name) && tlsLibrary(name.text)) return name.text;
 }
 
-function potentialTlsBinding(context, node) {
+function potentialTlsBinding(context, node, selectedDeclaration) {
   const { checker } = context;
   const required = requireModule(checker, node) ?? dynamicModule(node);
   if (tlsLibrary(required)) return { library: required };
   if (!ts.isIdentifier(node)) return;
-  const binding = importBinding(checker, node);
+  const binding = importBinding(checker, selectedDeclaration?.name ?? node);
   if (tlsLibrary(binding?.library)) return binding;
-  const declaration = checker.getSymbolAtLocation(node)?.declarations?.[0];
+  const declaration = selectedDeclaration ?? checker.getSymbolAtLocation(node)?.declarations?.[0];
   if (!declaration || declaration.name === node) return;
   if (ts.isParameter(declaration)) {
     const library = dynamicThenLibrary(declaration);
@@ -66,10 +66,13 @@ export function unresolvedTlsUse(context, node) {
     if (receiver && !receiver.method) potential = { ...receiver, method: access.name };
   } else if (ts.isIdentifier(node)) {
     const parent = node.parent;
-    if (parent.name === node || parent.propertyName === node || ts.isImportSpecifier(parent)) return;
-    const declaration = context.checker.getSymbolAtLocation(node)?.declarations?.[0];
+    const shorthand = ts.isShorthandPropertyAssignment(parent) && parent.name === node;
+    if (!shorthand && (parent.name === node || parent.propertyName === node || ts.isImportSpecifier(parent))) return;
+    const symbol = shorthand ? context.checker.getShorthandAssignmentValueSymbol(parent)
+      : context.checker.getSymbolAtLocation(node);
+    const declaration = symbol?.declarations?.[0];
     if (!declaration || !(ts.isImportSpecifier(declaration) || ts.isBindingElement(declaration))) return;
-    potential = potentialTlsBinding(context, node);
+    potential = potentialTlsBinding(context, node, declaration);
   }
   if (!potential?.method || !apiClassification(potential.library, potential.method) || ambient(node, context.file)) return;
   for (let parent = node.parent; parent && !ts.isStatement(parent); parent = parent.parent) {
