@@ -3,6 +3,7 @@ import { apiClassification, coverageLibrary, cryptoApis } from './crypto-api-cat
 import { directBinding, constVariable, safeReceiverReferences } from './binding-flow.js';
 import { importBinding, requireModule, dynamicModule, memberAccess, tlsLibrary } from './module-binding.js';
 import { ambient } from './library-coverage.js';
+import { erasedExpression } from './ast-values.js';
 
 export function unreadApiCall(context, node, binding) {
   const resolved = binding;
@@ -20,7 +21,15 @@ export function newCallBinding(context, node) {
   return ts.isNewExpression(node) ? directBinding(context, node.expression, 0, false, true) : undefined;
 }
 
+
 const tlsMethods = new Set(['tls', 'https', 'http2'].flatMap(name => Object.keys(cryptoApis[name])));
+
+function tlsMember(node) {
+  if (ts.isPropertyAccessExpression(node)) return { receiver: node.expression, name: node.name.text };
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression)) {
+    return { receiver: node.expression, name: node.argumentExpression.text };
+  }
+}
 
 function dynamicThenLibrary(parameter) {
   const fn = parameter.parent;
@@ -35,54 +44,72 @@ function dynamicThenLibrary(parameter) {
   if (ts.isStringLiteral(name) && tlsLibrary(name.text)) return name.text;
 }
 
-function potentialTlsBinding(context, node, selectedDeclaration) {
+function potentialTlsBinding(context, node, selectedDeclaration, depth = 0) {
+  if (!node || depth >= 8) return;
   const { checker } = context;
+  if (erasedExpression(node)) return potentialTlsBinding(context, node.expression, undefined, depth + 1);
   const required = requireModule(checker, node) ?? dynamicModule(node);
   if (tlsLibrary(required)) return { library: required };
+  const access = tlsMember(node);
+  if (access && tlsMethods.has(access.name)) {
+    const origin = potentialTlsBinding(context, access.receiver, undefined, depth + 1);
+    if (origin && !origin.method && apiClassification(origin.library, access.name)) return { ...origin, method: access.name };
+    return;
+  }
   if (!ts.isIdentifier(node)) return;
   const binding = importBinding(checker, selectedDeclaration?.name ?? node);
   if (tlsLibrary(binding?.library)) return binding;
   const declaration = selectedDeclaration ?? checker.getSymbolAtLocation(node)?.declarations?.[0];
   if (!declaration || declaration.name === node) return;
-  if (ts.isParameter(declaration)) {
-    const library = dynamicThenLibrary(declaration);
-    if (library) return { library, acquisition: true };
-  }
   const selected = ts.isBindingElement(declaration) && ts.isObjectBindingPattern(declaration.parent);
   const variable = selected ? declaration.parent.parent : declaration;
-  if (!ts.isVariableDeclaration(variable) || !variable.initializer) return;
-  const library = requireModule(checker, variable.initializer) ?? dynamicModule(variable.initializer);
-  if (!tlsLibrary(library)) return;
   const name = selected && (declaration.propertyName ?? declaration.name);
   if (selected && !(ts.isIdentifier(name) || ts.isStringLiteral(name))) return;
-  return { library, method: selected ? name.text : undefined };
+  if (ts.isParameter(variable)) {
+    const library = dynamicThenLibrary(variable);
+    if (library) return { library, method: selected ? name.text : undefined, acquisition: true };
+  }
+  if (!ts.isVariableDeclaration(variable) || !variable.initializer) return;
+  const origin = potentialTlsBinding(context, variable.initializer, undefined, depth + 1);
+  if (!origin || selected && origin.method) return;
+  return selected ? { ...origin, method: name.text } : origin;
+}
+
+function tlsReference(context, node) {
+  if (!ts.isIdentifier(node)) return;
+  const { checker } = context;
+  const parent = node.parent;
+  const shorthand = ts.isShorthandPropertyAssignment(parent) && parent.name === node;
+  const exported = ts.isExportSpecifier(parent) && (parent.propertyName ?? parent.name) === node;
+  if (exported) {
+    const statement = parent.parent.parent;
+    if (parent.isTypeOnly || statement.isTypeOnly) return;
+    const specifier = statement.moduleSpecifier;
+    if (specifier && ts.isStringLiteral(specifier)) {
+      return tlsLibrary(specifier.text) ? { library: specifier.text, method: node.text } : undefined;
+    }
+  }
+  if (!shorthand && !exported && (parent.name === node || parent.propertyName === node || ts.isImportSpecifier(parent))) return;
+  const symbol = shorthand ? checker.getShorthandAssignmentValueSymbol(parent) :
+    exported ? checker.getExportSpecifierLocalTargetSymbol(parent) : checker.getSymbolAtLocation(node);
+  const declaration = symbol?.declarations?.[0];
+  if (!declaration || !(ts.isImportSpecifier(declaration) || ts.isBindingElement(declaration) ||
+      ts.isVariableDeclaration(declaration))) return;
+  return potentialTlsBinding(context, node, declaration);
 }
 
 export function unresolvedTlsUse(context, node) {
-  const access = memberAccess(node);
-  let potential;
-  if (access && tlsMethods.has(access.name)) {
-    const receiver = potentialTlsBinding(context, access.receiver);
-    if (receiver && !receiver.method) potential = { ...receiver, method: access.name };
-  } else if (ts.isIdentifier(node)) {
-    const parent = node.parent;
-    const shorthand = ts.isShorthandPropertyAssignment(parent) && parent.name === node;
-    if (!shorthand && (parent.name === node || parent.propertyName === node || ts.isImportSpecifier(parent))) return;
-    const symbol = shorthand ? context.checker.getShorthandAssignmentValueSymbol(parent)
-      : context.checker.getSymbolAtLocation(node);
-    const declaration = symbol?.declarations?.[0];
-    if (!declaration || !(ts.isImportSpecifier(declaration) || ts.isBindingElement(declaration))) return;
-    potential = potentialTlsBinding(context, node, declaration);
-  }
+  const access = tlsMember(node);
+  const potential = access && tlsMethods.has(access.name) ? potentialTlsBinding(context, node) : tlsReference(context, node);
   if (!potential?.method || !apiClassification(potential.library, potential.method) || ambient(node, context.file)) return;
   for (let parent = node.parent; parent && !ts.isStatement(parent); parent = parent.parent) {
     if (ts.isTypeNode(parent)) return;
   }
   const parent = node.parent;
   if ((ts.isCallExpression(parent) || ts.isNewExpression(parent)) && parent.expression === node &&
-      !parent.questionDotToken && tlsLibrary(directBinding(context, node)?.library)) return;
+      !parent.questionDotToken && tlsLibrary(directBinding(context, node, 0, false, ts.isNewExpression(parent))?.library)) return;
   if (constVariable(parent) && parent.initializer === node && ts.isIdentifier(parent.name) &&
-      tlsLibrary(directBinding(context, node)?.library) &&
+      tlsLibrary(directBinding(context, node, 0, false, true)?.library) &&
       safeReceiverReferences(context, context.checker.getSymbolAtLocation(parent.name), undefined, true)) return;
   return potential.acquisition ? 'acquisition' : 'escape';
 }

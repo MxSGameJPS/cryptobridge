@@ -258,8 +258,14 @@ test('unchanged TLS var bindings report call locations without operations', () =
     ["var https = require('https');\nhttps.createServer(o);", 'https', 'createServer'],
     ["var { createServer } = require('https');\ncreateServer(o);", 'https', 'createServer'],
     ["var h = require('node:http2');\nh.createSecureServer(o);", 'http2', 'createSecureServer'],
-    ["var {connect: c} = require('node:tls');\nc(o);", 'tls', 'connect']
-  ]) warning(source, library, method);
+    ["var {connect: c} = require('node:tls');\nc(o);", 'tls', 'connect'],
+    ["import h from 'https'; const {createServer: serve} = h;\nserve(o);", 'https', 'createServer']
+  ]) {
+    warning(source, library, method);
+    const result = analyzeSource('fixture.mjs', source);
+    assert.equal(result.escapedCryptoBinding, undefined, source);
+    assert.equal(result.unresolvedCryptoAcquisition, undefined, source);
+  }
 });
 
 test('unresolved TLS usage reports file-level evidence without inventing call details', () => {
