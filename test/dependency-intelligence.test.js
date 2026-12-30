@@ -146,7 +146,12 @@ test('tar advisories of 2026-12-29 stay historical only while the replaced versi
   const tar=version=>({package:{ecosystem:'npm',name:'tar'},version});
   const original=tar('7.5.22'), active=tar(config.packages['node_modules/tar'].version);
   assert.equal(active.version,'8.1.9');
-  const ids=['GHSA-2h56-6pjq-xv8m','GHSA-5vw7-xqq4-x9hg','GHSA-9pfw-68pj-348w','GHSA-hjrx-998g-jwmr'];
+  const ids=[
+    'GHSA-2h56-6pjq-xv8m', 'GHSA-5mp5-f8vr-fwgg', 'GHSA-5vw7-xqq4-x9hg',
+    'GHSA-8282-h5g3-523j', 'GHSA-844h-fxvq-x544', 'GHSA-9pfw-68pj-348w',
+    'GHSA-fv35-hr65-fh5c', 'GHSA-hjrx-998g-jwmr', 'GHSA-p4w4-63wp-74wq',
+    'GHSA-qm2x-gh7j-rqqf'
+  ];
   const found=(entry,kind='known-advisory')=>ids.map(id=>({...entry,id,kind}));
   const recorded=classifyFindings(found(original),[active],[original]);
   assert.deepEqual(recorded.blocking,[]);
