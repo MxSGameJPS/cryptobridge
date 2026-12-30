@@ -49,6 +49,35 @@ test('a replaced global crypto function is an escape and its call is never lost 
   }
 });
 
+test('an ambient declaration of crypto describes the global handle, not a local value', async () => {
+  const digest = "crypto.subtle.digest('SHA-256', b);", escape = 'crypto-binding-escape';
+  const cases = [
+    ...['const', 'let', 'var'].map(kind => ['declare ' + kind + ' crypto: any; ' + digest, 1]),
+    ['export {}; declare global { var crypto: any } ' + digest, 1],
+    ['declare const window: any; window.' + digest, 1],
+    ['declare const crypto: any; crypto.subtle.digest = r; ' + digest, 1, escape],
+    ['declare const crypto: any; use(crypto);', 0, escape],
+    ['declare const crypto: any;', 0],
+    ['const crypto = make(); ' + digest, 0],
+    ['declare const crypto: any; function f(crypto: any) { ' + digest + ' }', 0],
+    ["declare module 'own' { const crypto: any } import { crypto } from 'own'; " + digest, 0],
+    ['declare namespace own { const crypto: any } own.' + digest, 0]
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-ambient-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.ts'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.ts');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
   try {
