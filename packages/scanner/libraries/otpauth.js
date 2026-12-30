@@ -8,21 +8,23 @@ const bare = expression => {
   return expression;
 };
 
-// EN: `open` marks options that cannot be read in full.
-// ES: `open` marca opciones que no se pueden leer por completo.
-// PT: `open` marca opções que não dão para ler por inteiro.
+// EN: `open` marks options that cannot be read in full; `hidden`, those that may carry an unseen `hmac`.
+// ES: `open` marca opciones que no se pueden leer por completo; `hidden`, las que pueden traer un `hmac` no visto.
+// PT: `open` marca opções que não dão para ler por inteiro; `hidden`, as que podem trazer um `hmac` não visto.
 function readOptions({ arguments: args = [] }) {
   const fields = new Map();
   if (!args.length) return { fields, open: false };
   const record = bare(args[0]);
-  if (args.some(ts.isSpreadElement) || !ts.isObjectLiteralExpression(record)) return { fields, open: true };
+  if (args.some(ts.isSpreadElement) || !ts.isObjectLiteralExpression(record)) return { fields, open: true, hidden: true };
   const seen = new Set();
-  let open = false;
+  let open = false, hidden = false;
   for (const property of record.properties) {
     const { name } = property;
-    if (!(ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property) || ts.isMethodDeclaration(property)) ||
-        !(ts.isIdentifier(name) || ts.isStringLiteral(name)) || name.text === '__proto__' || seen.has(name.text)) {
+    const readable = name && (ts.isIdentifier(name) || ts.isStringLiteral(name)) && name.text !== '__proto__';
+    if (!readable || seen.has(name.text) ||
+        !(ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property) || ts.isMethodDeclaration(property))) {
       open = true;
+      hidden ||= !readable || name.text === 'hmac';
       continue;
     }
     seen.add(name.text);
@@ -31,7 +33,7 @@ function readOptions({ arguments: args = [] }) {
     const literal = bare(value);
     if (!(ts.isIdentifier(literal) && literal.text === 'undefined')) fields.set(name.text, value);
   }
-  return { fields, open };
+  return { fields, open, hidden };
 }
 
 // EN: SHA-1 only when the options prove the default; an unread hash stays off.
@@ -39,8 +41,8 @@ function readOptions({ arguments: args = [] }) {
 // PT: SHA-1 só quando as opções provam o padrão; hash não lido fica de fora.
 function evidence(origin, constant) {
   if (ts.isCallExpression(origin) && !origin.arguments.length) return {};
-  const { fields, open } = readOptions(origin);
-  if (fields.has('hmac')) return { algorithm: null };
+  const { fields, open, hidden } = readOptions(origin);
+  if (hidden || fields.has('hmac')) return { algorithm: null };
   if (open) return {};
   if (!fields.has('algorithm')) return { parameters: { configuredHash: 'SHA-1' } };
   const match = accepted.exec(constant(fields.get('algorithm')) ?? '');

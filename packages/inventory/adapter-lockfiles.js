@@ -2,10 +2,11 @@ import { join } from 'node:path';
 import { lstat } from 'node:fs/promises';
 import { readSource } from '../core/read-source.js';
 import { sourceDigest } from '../scanner/source-integrity.js';
-import { workspacePatterns } from './workspaces.js';
+import { matchesWorkspace, workspacePatterns } from './workspaces.js';
 import { readYarnClassic } from './yarn-classic.js';
 import { readYarnModern } from './yarn-modern.js';
 import { pnpmV9Packages, pnpmProjectDocument } from './pnpm-v9.js';
+import { pnpmWorkspacePatterns } from './pnpm-workspace.js';
 
 // EN: Internal channel for the adapter version check only; none of these fields enter a report.
 // ES: Canal interno solo para la comprobación de versión de adaptadores; ningún campo entra en un informe.
@@ -153,11 +154,30 @@ function yarnEvidence(source, packages) {
   if (parsed) return flat(packages, parsed.packages, name => yarnAmbiguous(source, name, parsed.entries));
 }
 
+// EN: The folders the root lockfile describes; an unreadable entry discards them all.
+// ES: Las carpetas que describe el lockfile raíz; una entrada ilegible las descarta todas.
+// PT: As pastas que o lockfile raiz descreve; uma entrada ilegível descarta todas.
+function pnpmImporters(source) {
+  const found = new Set();
+  let inside = false;
+  for (const line of source.split(/\r?\n/)) {
+    if (/^\s*(?:#|$)/.test(line)) continue;
+    const indent = line.length - line.trimStart().length;
+    if (!indent) inside = line.split(':')[0] === 'importers';
+    if (!inside || indent !== 2) continue;
+    const match = /^  (.+):(?:[ \t]+\{\})?[ \t]*$/.exec(line);
+    const key = match && unquoted(match[1]);
+    if (!match || found.has(key)) return [];
+    found.add(key);
+  }
+  return [...found];
+}
+
 function pnpmEvidence(source, packages) {
   const project = pnpmProjectDocument(source);
   if (project === undefined) return;
   const found = pnpmV9Packages(project, new Set(packages));
-  if (found) return flat(packages, found, name => pnpmAmbiguous(project, name));
+  if (found) return { ...flat(packages, found, name => pnpmAmbiguous(project, name)), importers: pnpmImporters(project) };
 }
 
 // EN: Loaded on demand because only this reader needs the TypeScript parser.
@@ -190,6 +210,7 @@ export async function collectAdapterEvidence(scope, packages, { limit = 8 * 1024
     // Without a readable root manifest no workspace is recognized.
   }
   let shrinkwrap = false;
+  let pnpmFolders;
   for (const [file, reader] of readers) {
     if (file === 'package-lock.json' && shrinkwrap) continue;
     try {
@@ -205,7 +226,23 @@ export async function collectAdapterEvidence(scope, packages, { limit = 8 * 1024
     } catch {
       evidence = undefined;
     }
-    result.lockfiles.push({ file, ...(evidence ?? { kind: 'unusable' }) });
+    const { importers, ...lockfile } = evidence ?? { kind: 'unusable' };
+    pnpmFolders ??= importers;
+    result.lockfiles.push({ file, ...lockfile });
+  }
+  // EN: A folder counts only when it matches a pattern and the root lockfile lists what it installs.
+  // ES: Una carpeta solo cuenta si coincide con un patrón y el lockfile raíz lista lo que instala.
+  // PT: Uma pasta só conta se casa com um padrão e o lockfile raiz lista o que ela instala.
+  if (pnpmFolders && !expired()) {
+    try {
+      const patterns = pnpmWorkspacePatterns(await read('pnpm-workspace.yaml', Math.min(limit, 1024 * 1024)));
+      if (patterns) {
+        result.workspaces = [...result.workspaces, ...pnpmFolders.filter(folder => matchesWorkspace(folder, patterns))
+          .map(base => ({ base, wildcard: false }))];
+      }
+    } catch {
+      // Without a readable pnpm-workspace.yaml no folder is added.
+    }
   }
   return result;
 }

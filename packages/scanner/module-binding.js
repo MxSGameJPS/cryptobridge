@@ -14,7 +14,7 @@ function moduleName(node, allowed) {
 export function requireModule(checker, expression, allowed = modules) {
   if (!expression || !ts.isCallExpression(expression) ||
       !ts.isIdentifier(expression.expression) || expression.expression.text !== 'require' ||
-      checker.getSymbolAtLocation(expression.expression)?.declarations?.length ||
+      locallyDeclared(checker.getSymbolAtLocation(expression.expression)) ||
       expression.questionDotToken || expression.arguments.length !== 1) return;
   const name = expression.arguments[0];
   if (ts.isStringLiteral(name) && allowed.has(name.text)) return name.text;
@@ -98,9 +98,26 @@ function hasGlobalThisDeclaration(source) {
   return found;
 }
 
+// EN: `declare` variables or functions and `declare global` describe a global value; they create no local one.
+// ES: Las variables o funciones `declare` y `declare global` describen un valor global; no crean uno local.
+// PT: Variáveis ou funções `declare` e `declare global` descrevem um valor global; elas não criam um valor local.
+function describesGlobal(node) {
+  const statement = ts.isVariableDeclaration(node) ? node.parent.parent : ts.isFunctionDeclaration(node) && !node.body ? node : undefined;
+  return Boolean(statement) && (Boolean(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Ambient) ||
+    Boolean(statement.parent?.parent?.flags & ts.NodeFlags.GlobalAugmentation));
+}
+
+// EN: In JavaScript, TypeScript lists writes such as `crypto.x = y` as declarations; they declare no local name.
+// ES: En JavaScript, TypeScript lista escrituras como `crypto.x = y` como declaraciones; no declaran un nombre local.
+// PT: Em JavaScript, o TypeScript lista escritas como `crypto.x = y` como declarações; elas não declaram um nome local.
+export function locallyDeclared(symbol) {
+  return Boolean(symbol?.declarations?.some(node => !(ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) ||
+    ts.isElementAccessExpression(node) || ts.isBinaryExpression(node) || ts.isCallExpression(node) || describesGlobal(node))));
+}
+
 export function unbound(checker, expression, names) {
   if (!ts.isIdentifier(expression) || !names.includes(expression.text) ||
-      checker.getSymbolAtLocation(expression)?.declarations?.length) return false;
+      locallyDeclared(checker.getSymbolAtLocation(expression))) return false;
   // EN: TypeScript may expose a synthetic globalThis symbol without local declarations.
   // ES: TypeScript puede exponer un símbolo globalThis sintético sin declaraciones locales.
   // PT: TypeScript pode expor um símbolo globalThis sintético sem declarações locais.

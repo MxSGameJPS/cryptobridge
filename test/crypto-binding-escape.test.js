@@ -12,6 +12,136 @@ const fixtures = new URL('../reviews/claude-opus-fase1-r3-evidence/fixtures/esc/
 const cli = fileURLToPath(new URL('../packages/cli/index.js', import.meta.url));
 const policyPath = fileURLToPath(new URL('../policies/example.json', import.meta.url));
 
+test('a replaced global crypto function is an escape and its call is never lost silently', async () => {
+  const digest = "crypto.subtle.digest('SHA-256', b);", random = 'crypto.getRandomValues(b);';
+  const replaced = [
+    ['crypto.subtle.digest = r; ' + digest, 1], ['crypto.subtle = r; ' + digest, 1], ['globalThis.crypto = r; ' + digest, 1],
+    ['window.crypto.subtle.digest = r; ' + digest, 1], ['crypto.getRandomValues = r; ' + random, 0],
+    ["crypto['getRandomValues'] = r; " + random, 0], ['globalThis.crypto.getRandomValues = r; ' + random, 0],
+    ["Object.defineProperty(crypto, 'getRandomValues', { value: r }); " + random, 0]
+  ];
+  const normal = [
+    [digest + random, 1, 1], ['globalThis.foo = 1; globalThis.' + digest + 'globalThis.' + random, 1, 1],
+    ['window.foo = 1; window.' + digest + 'window.' + random, 1, 1]
+  ];
+  const local = [
+    'const crypto = make(); crypto.subtle.digest = r; ' + digest, 'function f(crypto) { crypto.subtle.digest = r; ' + digest + ' }',
+    'var crypto = crypto || {}; crypto.subtle = r; ' + digest, 'function crypto() {} crypto.subtle = r; ' + digest,
+    'class crypto {} crypto.subtle = r; ' + digest, "import crypto from './own.js'; crypto.subtle = r; " + digest,
+    'try {} catch (crypto) { crypto.subtle = r; ' + digest + ' }'
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-global-write-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    const cases = [...replaced.map(([source, count]) => [source, count, undefined, 'crypto-binding-escape']), ...normal,
+      ...local.map(source => [source, 0, 0])].flatMap(([source, ...expected]) =>
+      [[source, ...expected], ['export {}; ' + source, ...expected]]);
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.js'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, auxiliaries, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.js');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+      if (auxiliaries !== undefined) assert.equal(own(report.auxiliaryOperations).length, auxiliaries, source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('an ambient declaration of crypto describes the global handle, not a local value', async () => {
+  const digest = "crypto.subtle.digest('SHA-256', b);", escape = 'crypto-binding-escape';
+  const cases = [
+    ...['const', 'let', 'var'].map(kind => ['declare ' + kind + ' crypto: any; ' + digest, 1]),
+    ['export {}; declare global { var crypto: any } ' + digest, 1],
+    ['declare const window: any; window.' + digest, 1],
+    ['declare const crypto: any; crypto.subtle.digest = r; ' + digest, 1, escape],
+    ['declare const crypto: any; use(crypto);', 0, escape],
+    ['declare const crypto: any;', 0],
+    ['const crypto = make(); ' + digest, 0],
+    ['declare const crypto: any; function f(crypto: any) { ' + digest + ' }', 0],
+    ["declare module 'own' { const crypto: any } import { crypto } from 'own'; " + digest, 0],
+    ['declare namespace own { const crypto: any } own.' + digest, 0]
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-ambient-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.ts'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.ts');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('an ambient declaration of require loads libraries like the Node.js require', async () => {
+  const hash = "const c = require('crypto'); c.createHash('sha256');", any = 'declare const require: any; ';
+  const escape = 'crypto-binding-escape', unresolved = 'crypto-acquisition-unresolved';
+  const jwt = "const j = require('jsonwebtoken'); j.sign(a, k, { algorithm: 'HS256' });";
+  const bcrypt = "const b = require('bcryptjs'); b.hash(p, 10);", version = 'crypto-library-version-unverified';
+  const cases = [
+    ...['const', 'let', 'var'].map(kind => ['declare ' + kind + ' require: any; ' + hash, 1]),
+    ['declare function require(name: string): any; ' + hash, 1],
+    ['export {}; declare global { var require: any } ' + hash, 1],
+    ['export {}; declare global { function require(name: string): any } ' + hash, 1],
+    [any + "const { createHash } = require('crypto'); createHash('sha256');", 1],
+    [any + "require('crypto').createHash('sha256');", 1],
+    [any + "const c = require('crypto'); c.createHash = r; c.createHash('sha256');", 1, escape],
+    [any + 'require(name);', 0, unresolved],
+    [jwt, 1], [any + jwt, 1], [bcrypt, 1, version], [any + bcrypt, 1, version],
+    ['const require = make(); ' + hash, 0],
+    ['function require(name: string): any { return name } ' + hash, 0],
+    ['function require(name: string): any; function require(name: any) { return name } ' + hash, 0],
+    ['function f(require: any) { ' + hash + ' }', 0],
+    ["import require from './own.js'; " + hash, 0],
+    ["declare module 'own' { const require: any } import { require } from 'own'; " + hash, 0],
+    ["import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); " + hash, 0, unresolved]
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-ambient-require-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.ts'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.ts');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('a replaced require is an unresolved acquisition, while writes to its properties are not', async () => {
+  const hash = "const c = require('crypto'); c.createHash('sha256');", unresolved = 'crypto-acquisition-unresolved';
+  const cases = [
+    ...['require = r; require.resolve = q; ', 'require = r; ', "require = require('esm')(module); ", 'require ||= r; ',
+      '[require] = [r]; ', '({ require } = r); ', '({ a: require } = r); '].map(write => [write + hash, 1, unresolved]),
+    ["require = r; const j = require('jsonwebtoken'); j.sign(a, k, { algorithm: 'HS256' });", 1, unresolved],
+    ...['', 'require.resolve = q; ', "require.extensions['.x'] = q; ", 'delete require.cache[x]; ', "if (typeof require === 'undefined') x(); ",
+      'x = { require: 1 }; o.require = r; ', 'const { require: q } = o; '].map(use => [use + hash, 1]),
+    ...['var require = r; ', 'let require = a; require = r; '].map(local => [local + hash, 0]),
+    ['function f(require) { require = r; ' + hash + ' }', 0]
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-replaced-require-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.cjs'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.cjs');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
   try {

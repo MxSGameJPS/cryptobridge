@@ -156,24 +156,26 @@ test('the hash is never assumed', async () => {
     ['secret', 'SHA-1'], ['secret, algorithm: undefined', 'SHA-1']];
   const unread = ['secret, algorithm: name', "secret, algorithm: 'SHA3-256'", "secret, algorithm: 'SHA224'",
     'secret, ...options', "secret, ['algorithm']: 'SHA1'", "secret, algorithm: 'SHA1', algorithm: 'SHA256'",
-    "secret, get algorithm() { return 'SHA1'; }"];
+    "secret, get algorithm() { return 'SHA1'; }", 'secret, get hmac() { return mine; }', 'secret, hmac: undefined, hmac: mine',
+    'secret, [name]: mine', '__proto__: base, secret'];
   const custom = "secret, algorithm: 'SHA1', hmac: mine";
   const opaque = new Set(unread.slice(3));
+  const unknown = new Set([custom, 'secret, ...options', "secret, ['algorithm']: 'SHA1'", ...unread.slice(-4)]);
   const all = [...known, ...unread.map(options => [options, undefined]), [custom, undefined]];
   const sources = Object.fromEntries(all.map(([options], index) => ['f' + index + '.cjs',
     `${head}const NAME = 'SHA256';\nnew TOTP({ ${options} }).generate();`]));
-  sources['static.cjs'] = head + 'TOTP.generate();\nTOTP.generate(options);';
+  sources['static.cjs'] = head + 'TOTP.generate();\nTOTP.generate(options);\nTOTP.validate({ ...options });\nTOTP.generate(...list);';
   const report = await scanned(sources);
   all.forEach(([options, hash], index) => {
     const { operations, reason } = of(report, 'f' + index + '.cjs');
     assert.equal(operations.length, 1, options);
-    assert.equal(operations[0].algorithm, options === custom ? null : 'HMAC', options);
+    assert.equal(operations[0].algorithm, unknown.has(options) ? null : 'HMAC', options);
     assert.equal(operations[0].parameters?.configuredHash, hash, options);
     assert.equal('possibleAlgorithms' in operations[0], false, options);
     assert.equal(reason, opaque.has(options) ? 'crypto-library-unsupported' : undefined, options);
   });
   assert.deepEqual(of(report, 'static.cjs').operations.map(item => [item.algorithm, item.parameters]),
-    [['HMAC', undefined], ['HMAC', undefined]]);
+    [['HMAC', undefined], [null, undefined], [null, undefined], [null, undefined]]);
   const unverified = await scanned({ 'a.cjs': `${head}TOTP.generate({ secret, hmac });` }, null);
   assert.equal(unverified.operations[0].algorithm, null);
   assert.equal('possibleAlgorithms' in unverified.operations[0], false);
