@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { createReportExecutor } from '../packages/agents/executor.js';
+import { createReportProtocol } from '../packages/agents/protocol.js';
 import { fileURLToPath } from 'node:url';
 import { analyzeSource } from '../packages/scanner/semantic.js';
 import { summarizeRestrictedScan } from '../packages/agents/scan-summary.js';
@@ -17,11 +20,12 @@ const brief = items => items.map(({ method, purpose, algorithm, parameters, line
 const op = (method, purpose, algorithm, line = 2, parameters = null) => [method, purpose, algorithm, parameters, line];
 
 async function scanned(cases, callback, locked = lock) {
-  await project({ 'package.json': manifest, ...(locked ? { 'package-lock.json': locked } : {}),
-    ...Object.fromEntries(cases.map(([source], i) => ['f' + i + '.ts', source])) }, async root => {
+  await project({ 'app/package.json': manifest, ...(locked ? { 'app/package-lock.json': locked } : {}),
+    ...Object.fromEntries(cases.map(([source], i) => ['app/f' + i + '.ts', source])) }, async workspace => {
+    const root = join(workspace, 'app');
     const [report, mcp] = await both(root);
     for (const field of ['operations', 'auxiliaryOperations', 'semanticSkipped']) assert.deepEqual(mcp[field], report[field]);
-    await callback(report, root, mcp);
+    await callback(report, root, mcp, workspace);
   });
 }
 
@@ -67,6 +71,7 @@ test('sshpk closed instance methods, signer chains and literal options', async (
     [pk + 'const dh = k.createDH();\ndh.computeSecret(peer);', [op('parsePrivateKey','key-import',null),op('createDH','key-agreement',null,3),op('computeSecret','key-agreement',null,4)]],
     [pk + 'k.createDiffieHellman().computeSecret(peer);', [op('parsePrivateKey','key-import',null),op('createDiffieHellman','key-agreement',null,3),op('computeSecret','key-agreement',null,3)]],
     [pk + "k.toString('openssh', {passphrase});\nk.toBuffer('ssh-private', {passphrase});\nk.toString();\nk.toPublic().toBuffer();", [op('parsePrivateKey','key-import',null),op('toString','encryption',null,3),op('toBuffer','encryption',null,4)]],
+    [pk + "k.toBuffer('ssh-private', {passphrase,cipher:'aes256-ctr'});", [op('parsePrivateKey','key-import',null),op('toBuffer','encryption',null,3)]],
     [pk + "k.toBuffer('pkcs8', {passphrase});", [op('parsePrivateKey','key-import',null)]],
     [load + "const k = s.generatePrivateKey('ecdsa');\nk.createDH().computeSecret(peer);", [op('generatePrivateKey','key-generation','ECDSA',2,{curve:'nistp256'}),op('createDH','key-agreement','ECDH',3),op('computeSecret','key-agreement','ECDH',3)]]
   ];
@@ -77,7 +82,7 @@ test('sshpk closed instance methods, signer chains and literal options', async (
 });
 
 test('sshpk uncertain origins, escaped and mutated receivers and unhandled methods warn without invention', () => {
-  for (const tail of ['k.toString(format, opts);', "k.toBuffer('ssh-private', {...opts});", "k.toString('openssh', {[field]: passphrase});",
+  for (const tail of ['k.toString(format, opts);', "k.toBuffer('ssh-private', {passphrase,cipher});", "k.toBuffer('ssh-private', {...opts});", "k.toString('openssh', {[field]: passphrase});",
     'k.unknown();', 'k.createSign().unknown();', 'let alias = k; alias.hash(hash);', 'use(k);\nk.hash(hash);',
     'k.hash = other; k.hash(hash);', 'const signer = k.createSign(); use(signer); signer.sign();',
     'const dh = k.createDH(); dh.computeSecret = other; dh.computeSecret(peer);']) {
@@ -103,7 +108,7 @@ test('sshpk exact lockfile evidence, auxiliary separation and CLI/API/MCP parity
       assert.equal(report.semanticSkipped[0].reason, version ? 'crypto-library-unsupported' : 'crypto-library-version-unverified');
     }, version ? installed(['sshpk', version]) : null);
   }
-  await scanned(cases, (report, root, mcp) => {
+  await scanned(cases, async (report, root, mcp, workspace) => {
     assert.deepEqual(report.semanticSkipped, []);
     const run = spawnSync(process.execPath, [cli, 'scan', root], { encoding: 'utf8', timeout: 30000 });
     assert.equal(run.status, 0, run.stderr);
@@ -114,5 +119,38 @@ test('sshpk exact lockfile evidence, auxiliary separation and CLI/API/MCP parity
     assert.equal(summary.status, 'available');
     assert.equal(summary.counts.staticOperations, 2);
     assert.equal(summary.counts.auxiliaryOperations, 1);
+    const protocol = createReportProtocol(await createReportExecutor(workspace, { reports: [], projects: [{ id: 'app', path: 'app' }] }));
+    await protocol({ jsonrpc: '2.0', id: 1, method: 'initialize',
+      params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '1' } } });
+    await protocol({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    const response = await protocol({ jsonrpc: '2.0', id: 2, method: 'tools/call',
+      params: { name: 'scan_project', arguments: { projectId: 'app' } } });
+    assert.deepEqual(JSON.parse(response.result.content[0].text), summary);
+  });
+});
+
+test('sshpk public entry points attribute all import forms without attributing shadowed names', async () => {
+  const methods = ['generatePrivateKey', 'PrivateKey.generate', 'parseKey', 'Key.parse',
+    'parsePrivateKey', 'PrivateKey.parse', 'parseCertificate', 'Certificate.parse',
+    'createCertificate', 'createSelfSignedCertificate', 'Certificate.create', 'Certificate.createSelfSigned'];
+  const cases = [];
+  for (const method of methods) {
+    const [head, tail] = method.split('.');
+    const suffix = tail ? '.' + tail : '';
+    for (const [declaration, call] of [
+      ["import s from 'sshpk';", 's.' + method], ["import * as s from 'sshpk';", 's.' + method],
+      ["import {" + head + " as f} from 'sshpk';", 'f' + suffix],
+      ["const s = require('sshpk');", 's.' + method],
+      ["const {" + head + ": f} = require('sshpk');", 'f' + suffix]
+    ]) cases.push([declaration + '\n' + call + '(input);', method]);
+    for (const source of ['function f(' + head + ') { ' + head + suffix + '(input); }',
+      'const s = {}; s.' + method + '(input);']) assert.deepEqual(analyzeSource('a.ts', source).operations, [], source);
+  }
+  await scanned(cases, report => {
+    assert.deepEqual(report.semanticSkipped, []);
+    cases.forEach(([source, method], i) => {
+      const rows = [...report.operations, ...report.auxiliaryOperations].filter(x => x.file === 'f' + i + '.ts');
+      assert.deepEqual(rows.map(x => [x.method, x.line]), [[method, 2]], source);
+    });
   });
 });

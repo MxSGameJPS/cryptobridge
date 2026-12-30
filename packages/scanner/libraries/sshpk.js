@@ -5,6 +5,7 @@ const curves = new Set(['nistp256', 'nistp384', 'nistp521']);
 const hashes = new Map([['md5', 'MD5'], ['sha1', 'SHA-1'], ['sha256', 'SHA-256'],
   ['sha384', 'SHA-384'], ['sha512', 'SHA-512']]);
 const encryptedFormats = new Set(['openssh', 'ssh-private', 'ssh']);
+const knownCipher = /^(?:3des-cbc|blowfish-cbc|aes(?:128|192|256)-(?:cbc|ctr|gcm@openssh\.com))$/;
 const plainFormats = new Set(['pem', 'pkcs1', 'pkcs8', 'rfc4253', 'dnssec', 'putty']);
 const generation = new Set(['generatePrivateKey', 'PrivateKey.generate']);
 const publicKeys = new Set(['parseKey', 'Key.parse']);
@@ -50,7 +51,8 @@ function serialization(kind, call) {
   // EN: A cipher override can change or defeat encryption.
   // ES: Una cifra alternativa puede cambiar o impedir el cifrado.
   // PT: Uma cifra alternativa pode mudar ou impedir a cifragem.
-  if (property(options, 'cipher')) return;
+  const cipher = property(options, 'cipher');
+  if (cipher && !knownCipher.test(literal(cipher) ?? '')) return;
   return 'encrypt';
 }
 
