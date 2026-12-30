@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-30",
+  "publishedAt": "2026-12-30T08:31:26.967Z",
+  "launcherPublishedAt": "2026-12-30T08:40:28.337Z",
+  "sourceRevision": "3185b3a06b756ec4994e5f38118cb1de6a105d21",
+  "sourceCI": "https://github.com/MxSGameJPS/cryptobridge/actions/runs/52686086373",
+  "registryTags": {
+    "cryptobridge-research": {
+      "latest": "0.1.7",
+      "research-preview": "0.1.7"
+    },
+    "cryptobridge": {
+      "latest": "0.1.7"
+    },
+    "cryptobridge-runtime-research": {
+      "research-preview": "0.1.0",
+      "latest": "0.1.0"
+    }
+  },
+  "archives": [
+    {
+      "name": "cryptobridge-research",
+      "version": "0.1.7",
+      "sha256": "67bc6bb5ac6a10d3b3e20463b50b65a58b4a5f4f39a6da8406a0f61d4e070988",
+      "sha512": "e075382db9882ca3fd371b2f75fb7406660f657642d237e99b45e884e1293ef32bf0ab7d6aca277cbf30f89d190b117a02fcd99156153017e3482f2429a4a113",
+      "integrity": "sha512-4HU4LbmILKP9Nxsvdft0BmYPZXZC0jfpm0XohOEpPvMr8Kt9asonfL8w+J0ZCxF6AvzZkVYVMBfjSC8kKaShEw==",
+      "bytes": 350750,
+      "unpackedBytes": 1275984,
+      "files": 178,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "typescript": "5.8.3"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.7.tgz",
+      "installedFilesVerified": true,
+      "authorizedArchiveMatched": true
+    },
+    {
+      "name": "cryptobridge",
+      "version": "0.1.7",
+      "sha256": "568934239fcd498eda7f7a38218c7950232792e4b44de1afb031c6d7d66409aa",
+      "sha512": "81b063fb74ddfaf98523f8c0a7e252deb50a4e733c29bac9c2165a88098aaaa5ac5f141d909055eb3796430b600e8b3273d91051d0f9a53b7514097f29f70f18",
+      "integrity": "sha512-gbBj+3Td+vmFI/jAp+JS3rUKTnM8KbrJwhZaiAmKqqWsXxQdkJBV6zeWQwtgDosyc9kQUdD5pTt1FAl/KfcPGA==",
+      "bytes": 5115,
+      "unpackedBytes": 13675,
+      "files": 5,
+      "license": "Apache-2.0",
+      "dependencies": {
+        "cryptobridge-research": "0.1.7"
+      },
+      "tarball": "https://registry.npmjs.org/cryptobridge/-/cryptobridge-0.1.7.tgz",
+      "installedFilesVerified": true,
+      "authorizedArchiveMatched": true
+    }
+  ],
+  "installation": {
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "platform": "linux",
+    "command": "npm install --ignore-scripts --no-audit --no-fund --save-exact <package>, isolated consumers; maintainer verified Windows npm consumer separately"
+  },
+  "sbom": {
+    "file": "reviews/community-readiness/toolkit-0.1.7.candidate.cdx.json",
+    "sha256": "685a8a013470bdfee98918052680f033e0dcd85016234950364312fd821ccb46",
+    "specVersion": "1.6",
+    "fileComponents": 178,
+    "installedFilesMatched": true,
+    "adopted": false
+  },
+  "launcherSbom": {
+    "file": "reviews/community-readiness/launcher-0.1.7.candidate.cdx.json",
+    "sha256": "c3dc09cdb4e8a9a21789b1c15eeb82969b1d74a4cec3ada335694ca2d0e78642",
+    "specVersion": "1.6",
+    "fileComponents": 5,
+    "installedFilesMatched": true,
+    "adopted": false
+  },
+  "limitations": "Registry archive identity, tags and installed files checked. Each SBOM is an unadopted candidate with incomplete composition. Source CI tested the private preview, not the exact public archive. No independent audit, vulnerability verdict or complete source matrix on the public archive."
+}

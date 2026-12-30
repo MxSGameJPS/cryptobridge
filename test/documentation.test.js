@@ -71,7 +71,7 @@ test('documentation home agrees with package version, license and release status
   for (const [, version] of archives) assert.equal(version, manifest.version);
   assert.ok(home.includes(manifest.license));
   assert.equal(manifest.private, true);
-  assert.match(home, /Toolkit 0\.1\.6 is published on npm; source manifests remain private/i);
+  assert.match(home, /Toolkit 0\.1\.7 is published on npm; source manifests remain private/i);
   assert.doesNotMatch(home, /licensing is pending/i);
 });
 
@@ -1020,11 +1020,11 @@ test('Toolkit 0.1.2 distribution candidate binds verified archives and the obser
   assert.ok(sbom.metadata.properties.some(item => item.name === 'cryptobridge:status' && item.value === 'verified-candidate-not-adopted'));
 });
 
-test('Toolkit 0.1.6 distribution evidence and SBOMs match the portal release identity', async () => {
-  const evidence = JSON.parse(await readFile(resolve(root, 'reviews/community-readiness/toolkit-0.1.6.distribution-evidence.json'), 'utf8'));
+test('Toolkit 0.1.7 distribution evidence and SBOMs match the portal release identity', async () => {
+  const evidence = JSON.parse(await readFile(resolve(root, 'reviews/community-readiness/toolkit-0.1.7.distribution-evidence.json'), 'utf8'));
   const portal = await readFile(resolve(root, 'website/content/evidence.js'), 'utf8');
   const [toolkit, launcher] = evidence.archives;
-  assert.deepEqual(evidence.archives.map(item => [item.name, item.version]), [['cryptobridge-research', '0.1.6'], ['cryptobridge', '0.1.6']]);
+  assert.deepEqual(evidence.archives.map(item => [item.name, item.version]), [['cryptobridge-research', '0.1.7'], ['cryptobridge', '0.1.7']]);
   assert.deepEqual(launcher.dependencies, { 'cryptobridge-research': toolkit.version });
   for (const value of [evidence.sourceRevision, evidence.sourceCI.split('/').at(-1), toolkit.sha256, toolkit.integrity]) assert.ok(portal.includes(value));
   const typescript = 'pkg:npm/typescript@' + toolkit.dependencies.typescript;
