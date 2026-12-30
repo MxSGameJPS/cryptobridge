@@ -123,6 +123,7 @@ test('local factories and private methods are followed', () => {
 });
 
 test('anything that cannot be followed warns and reports no instance call', () => {
+  const typeParameter = '<T>';
   for (const source of [
     `class A { build() { return ${build}; } run() { this.build().generate(); } }`,
     `export function build() { return ${build}; }\nbuild().generate();`,
@@ -130,7 +131,7 @@ test('anything that cannot be followed warns and reports no instance call', () =
     `class A { private build() { return ${build}; } run() { this['build']().generate(); this.build().generate(); } }`,
     `class A { private build() { return ${build}; } run(n) { this[n](); this.build().generate(); } }`,
     `class A { private build() { return ${build}; } run() { const { build } = this; this.build().generate(); } }`,
-    `class A<T> { private build() { return ${build}; } run() { this.build().generate(); } }`,
+    `class A${typeParameter} { private build() { return ${build}; } run() { this.build().generate(); } }`,
     `async function build() { return ${build}; }\nbuild().generate();`,
     `function build(x) { if (x) return ${build}; return ${build}; }\nbuild(1).generate();`,
     `const totp = ${build};\ntotp.algorithm = 'SHA256';\ntotp.generate();`,
