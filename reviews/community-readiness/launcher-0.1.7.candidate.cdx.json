@@ -1,0 +1,202 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/cryptobridge@0.1.7",
+      "name": "cryptobridge",
+      "version": "0.1.7",
+      "purl": "pkg:npm/cryptobridge@0.1.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "568934239fcd498eda7f7a38218c7950232792e4b44de1afb031c6d7d66409aa"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "81b063fb74ddfaf98523f8c0a7e252deb50a4e733c29bac9c2165a88098aaaa5ac5f141d909055eb3796430b600e8b3273d91051d0f9a53b7514097f29f70f18"
+        }
+      ],
+      "description": "npm archive. File entries describe its unpacked contents. Dependencies are installed separately."
+    },
+    "properties": [
+      {
+        "name": "cryptobridge:status",
+        "value": "generated-from-authorized-archive-not-adopted"
+      },
+      {
+        "name": "cryptobridge:source-revision",
+        "value": "3185b3a06b756ec4994e5f38118cb1de6a105d21"
+      },
+      {
+        "name": "cryptobridge:scope",
+        "value": "Exact authorized archive, every regular file it contains and its npm dependencies; excludes host, build tools, embedded third-party source, native providers and cryptographic operations"
+      },
+      {
+        "name": "cryptobridge:observation-date",
+        "value": "2026-12-30"
+      },
+      {
+        "name": "cryptobridge:limitations",
+        "value": "Registry identity is recorded separately in the distribution evidence. Not a complete SBOM, signature attestation, vulnerability assessment or certification"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/cryptobridge-research@0.1.7",
+      "name": "cryptobridge-research",
+      "version": "0.1.7",
+      "purl": "pkg:npm/cryptobridge-research@0.1.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "67bc6bb5ac6a10d3b3e20463b50b65a58b4a5f4f39a6da8406a0f61d4e070988"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "e075382db9882ca3fd371b2f75fb7406660f657642d237e99b45e884e1293ef32bf0ab7d6aca277cbf30f89d190b117a02fcd99156153017e3482f2429a4a113"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/cryptobridge-research/-/cryptobridge-research-0.1.7.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/typescript@5.8.3",
+      "name": "typescript",
+      "version": "5.8.3",
+      "purl": "pkg:npm/typescript@5.8.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72e75dbeb92c2e6eb9a34cb59d74fab5c2ee6f32a0324a89405f6165d5a08374"
+        },
+        {
+          "alg": "SHA-512",
+          "content": "a757625ba4ea2fd2f4ee7371bd130cee130cc387395cea3fd626cbe1a0081a6480b7db254c4d57830e4a5aea1fdae4cebc283d058ed9462f86685fbbb1f80f79"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/typescript/-/typescript-5.8.3.tgz"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:LICENSE",
+      "name": "LICENSE",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e09d69d10aedb6d415b3e1637a6da8971a8b9bddf61e707522a1e0d4e87a152e"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:NOTICE",
+      "name": "NOTICE",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5c461e35b0b17c586d81c1d554471f1adc5bb98e6d2bd7e7ee18feab3e875ee4"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:README.md",
+      "name": "README.md",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93c5ce3e087ca0fb47dd4f4385a0767292d7401f1596536de0d9a043da508c18"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:cryptobridge.js",
+      "name": "cryptobridge.js",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "650a40f9f0a2d38be53cc6e72700b4e7053fb792c743c3c2c398ce46ee09cf20"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:package.json",
+      "name": "package.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "20cd584d844f1105eb8384c189f69d7c23f93535684a9c519ec3e0fd2697bb07"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/cryptobridge@0.1.7",
+      "dependsOn": [
+        "pkg:npm/cryptobridge-research@0.1.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/cryptobridge-research@0.1.7",
+      "dependsOn": [
+        "pkg:npm/typescript@5.8.3"
+      ]
+    },
+    {
+      "ref": "pkg:npm/typescript@5.8.3",
+      "dependsOn": []
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "pkg:npm/cryptobridge@0.1.7"
+      ],
+      "dependencies": [
+        "pkg:npm/cryptobridge@0.1.7",
+        "pkg:npm/cryptobridge-research@0.1.7",
+        "pkg:npm/typescript@5.8.3"
+      ]
+    }
+  ]
+}
