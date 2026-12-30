@@ -265,7 +265,7 @@ export function npmCandidateEntries(report, config) {
   assert.equal(report.status, 'experimental-only');
   assert.deepEqual(report.tree, config.expectedTree);
   assert.equal(createHash('sha256').update(JSON.stringify(report.identities)).digest('hex'),
-    '6f3a692547f4bc05a975c93bf88b194f0463163e3962758633e1ecaf6a7cd7c7', 'Unreviewed reconstructed npm inventory');
+    'a7cd1c6fd3c180d9e324eff514995427b44f330190f971e0f904d0321d49eb3f', 'Unreviewed reconstructed npm inventory');
   assert.equal(config.npm.sha512, bootstrapSha512);
   assert.equal(config.npm.version, '12.2.3');
   const entries = report.identities.map(({name, version, path, manifestSha256}) => ({
