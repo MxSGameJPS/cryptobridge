@@ -186,6 +186,7 @@ const historicalAdvisories = [
       "GHSA-p4w4-63wp-74wq",
       "GHSA-p96f-8xj2-g85p",
       "GHSA-ph3c-p786-j4rp",
+      "GHSA-q375-c72j-q2hj",
       "GHSA-qm2x-gh7j-rqqf",
       "GHSA-qv2w-fc3h-pm27",
       "GHSA-rgjp-p5j7-w36x",

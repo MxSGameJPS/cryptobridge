@@ -161,6 +161,20 @@ test('tar advisories of 2026-12-29 stay historical only while the replaced versi
   assert.deepEqual(classifyFindings(found(original,'malicious-package'),[active],[original]).blocking,found(original,'malicious-package'));
 });
 
+// EN: This advisory covers the replaced tar and also blocked the earlier active version, so only 7.5.22 may be historical.
+// PT: Este aviso cobre o tar substituído e também bloqueou a versão ativa anterior; só a 7.5.22 pode ser histórica.
+test('GHSA-q375-c72j-q2hj is historical only for the replaced tar 7.5.22',()=>{
+  const finding=(version,kind='known-advisory')=>({package:{ecosystem:'npm',name:'tar'},version,id:'GHSA-q375-c72j-q2hj',kind});
+  const original=finding('7.5.22'), previous=finding('8.1.9'), active=finding('8.2.3');
+  const recorded=classifyFindings([original],[active],[original]);
+  assert.deepEqual(recorded.blocking,[]);
+  assert.deepEqual(recorded.historicalInputFindings.map(f=>f.id),['GHSA-q375-c72j-q2hj']);
+  assert.deepEqual(classifyFindings([original],[original],[original]).blocking,[original]);
+  assert.deepEqual(classifyFindings([previous],[active],[original,previous]).blocking,[previous]);
+  const malicious=finding('7.5.22','malicious-package');
+  assert.deepEqual(classifyFindings([malicious],[active],[original]).blocking,[malicious]);
+});
+
 test('installed Python candidate must exactly match the reviewed lock and provenance',()=>{
   const baseline=readFileSync(new URL('../.github/semgrep-requirements.txt',import.meta.url),'utf8');
   const versions=new Map([['semgrep','1.189.0+cryptobridge.1'],['mcp','1.30.0'],['wcmatch','13.0.1']]);
