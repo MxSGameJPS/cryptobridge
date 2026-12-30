@@ -105,3 +105,39 @@ export function instanceCalls(context, start, references, unresolved) {
 
   return follow(start, 0) ? found : undefined;
 }
+
+// EN: Closed instance chains use a separate budget; an escaped or changed receiver invalidates that chain.
+// ES: Las cadenas cerradas tienen un límite propio; una instancia escapada o modificada invalida la cadena.
+// PT: Cadeias fechadas têm limite próprio; uma instância escapada ou alterada invalida a cadeia.
+export function traceInstance(context, start, references, budget, state, visit) {
+  const seen = new Set();
+  const { checker } = context;
+  function follow(node, kind, depth) {
+    if (--budget.remaining < 0 || depth > 8 || context.lookup?.expired?.()) return false;
+    let use = node;
+    while (erasedExpression(use.parent) || ts.isAwaitExpression(use.parent)) {
+      if (--budget.remaining < 0 || use.parent.expression !== use) return false;
+      use = use.parent;
+    }
+    const parent = use.parent;
+    if (ts.isExpressionStatement(parent)) return true;
+    if (ts.isVariableDeclaration(parent) && parent.initializer === use) {
+      if (!constVariable(parent) || !ts.isIdentifier(parent.name)) return false;
+      const symbol = checker.getSymbolAtLocation(parent.name);
+      if (!symbol || symbol.declarations?.length !== 1 || seen.has(symbol)) return false;
+      seen.add(symbol);
+      for (const ref of references.get(symbol) ?? []) {
+        if (--budget.remaining < 0) return false;
+        if (ref === parent.name || ts.findAncestor(ref, item => ts.isTypeReferenceNode(item) || ts.isTypeQueryNode(item))) continue;
+        if (ref.getStart() < parent.getStart() || !follow(ref, kind, depth + 1)) return false;
+      }
+      return true;
+    }
+    const member = memberAccess(parent);
+    const call = member?.receiver === use && direct(parent);
+    if (!call || written(checker, use)) return false;
+    const next = visit(kind, member.name, call);
+    return next === true || Boolean(next) && follow(call, next, depth + 1);
+  }
+  return follow(start, state, 0);
+}

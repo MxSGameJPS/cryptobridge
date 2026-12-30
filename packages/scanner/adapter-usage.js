@@ -5,7 +5,7 @@ import { erasedExpression } from './ast-values.js';
 import { unchangedVar } from './var-binding.js';
 import { aliasNames, boundNames, written } from './adapter-writes.js';
 import { ambient } from './library-coverage.js';
-import { instanceCalls } from './adapter-instances.js';
+import { instanceCalls, traceInstance } from './adapter-instances.js';
 import { constant } from './constant-value.js';
 import { evidenceState } from './key-evidence.js';
 
@@ -13,7 +13,7 @@ const maxNodes = 100000;
 // EN: Bare words would match unrelated names.
 // ES: Las palabras sueltas coinciden con otros nombres.
 // PT: Palavras soltas casam com outros nomes.
-const mention = /['"`](?:apache-md5|otpauth|unix-crypt-td-js|bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
+const mention = /['"`](?:sshpk|apache-md5|otpauth|unix-crypt-td-js|bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
 // EN: Unconfirmed parameters stay off the report.
 // ES: Parámetros sin confirmar no van al informe.
 // PT: Parâmetros não confirmados não vão ao relatório.
@@ -102,6 +102,7 @@ export function adapterUsage(context, file, source) {
   }
 
   let complete = !dynamic;
+  const traceBudget = { remaining: 20000 };
   const text = expression => {
     const value = constant(context, expression, evidenceState());
     return typeof value === 'string' ? value : undefined;
@@ -116,6 +117,19 @@ export function adapterUsage(context, file, source) {
       ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
     })));
     return true;
+  }
+
+  function readCall(library, method, call) {
+    const adapter = entries.get(library);
+    if (!adapter.inspect) return record(library, method, call) && instanceUnused(library, method, call);
+    const result = adapter.inspect(method, call, (start, state, visit) =>
+      traceInstance(context, start, references, traceBudget, state, visit));
+    if (!result) return false;
+    for (const { node, category, ...spec } of result.records) {
+      if (category) auxiliary.set(node, { library: adapter.library, method: spec.method, category });
+      else calls.set(node, [{ ...spec, library: adapter.library, interval: spec.method }]);
+    }
+    return result.complete;
   }
 
   // EN: An instance that cannot be followed keeps the warning and reports none of its calls.
@@ -146,7 +160,7 @@ export function adapterUsage(context, file, source) {
     }
     const call = operationCall(parent);
     const method = group ? group + '.' + member.name : member.name;
-    return Boolean(call) && record(library, method, call) && instanceUnused(library, method, call);
+    return Boolean(call) && readCall(library, method, call);
   }
 
   // EN: A parsed URI yields an unknown type and hash, so any generate or validate on it warns.
@@ -170,7 +184,7 @@ export function adapterUsage(context, file, source) {
         if (!valueRead(ref)) complete = false;
       } else {
         const call = operationCall(ref);
-        if (!call || !record(library, method, call)) complete = false;
+        if (!call || !(entries.get(library).inspect ? readCall(library, method, call) : record(library, method, call))) complete = false;
       }
     }
     return uses;
