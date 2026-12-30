@@ -32,7 +32,8 @@ function projectOperation(item) {
     file: 'redacted', confidence: 'static-call', algorithm: item.algorithm,
     purpose: item.purpose, library: item.library, method: item.method, algorithmRole: item.algorithmRole,
     parameters, possibleAlgorithms: item.possibleAlgorithms,
-    possibleAlgorithmsIncomplete: item.possibleAlgorithmsIncomplete, part: item.part
+    possibleAlgorithmsIncomplete: item.possibleAlgorithmsIncomplete, part: item.part,
+    libraryVersion: item.libraryVersion
   };
 }
 

@@ -78,6 +78,11 @@ export function staticParameterEvidence(operation) {
       (operation.method === 'publicEncrypt' && purpose === 'encryption' ||
        operation.method === 'privateDecrypt' && purpose === 'decryption') &&
       ['RSA_PKCS1_PADDING', 'RSA_PKCS1_OAEP_PADDING', 'RSA_NO_PADDING'].includes(padding)) return { rsaPadding: padding };
+  const curve = operation.parameters?.curve;
+  if (library === 'sshpk' && operation.algorithmRole !== 'allowlist' && name === 'ECDSA' &&
+      purpose === 'key-generation' && ['generatePrivateKey', 'PrivateKey.generate'].includes(operation.method) &&
+      operation.libraryVersion?.status === 'verified' && operation.libraryVersion.version === '1.18.0' &&
+      ['nistp256', 'nistp384', 'nistp521'].includes(curve)) return { curve };
   const configuredHash = operation.parameters?.configuredHash;
   if (library === 'cookie-signature' && name === 'HMAC' && purpose === 'mac' && operation.algorithmRole !== 'allowlist' &&
       ['sign', 'unsign'].includes(operation.method) && configuredHash === 'SHA-256') return { configuredHash };

@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { staticParameterEvidence } from '../packages/core/parameter-evidence.js';
+import { compareReports } from '../packages/reports/diff.js';
+import { toCbom } from '../packages/reports/cbom.js';
+import { toCbomXml } from '../packages/reports/cbom-xml.js';
+import { exportRegisteredCbom } from '../packages/agents/cbom-export.js';
+import { validateCbomResponse } from '../packages/agents/cbom-response.js';
 import { createReportExecutor } from '../packages/agents/executor.js';
 import { createReportProtocol } from '../packages/agents/protocol.js';
 import { fileURLToPath } from 'node:url';
@@ -170,5 +177,49 @@ test('sshpk known data fields are reads, never cryptographic operations', async 
       assert.deepEqual(report.operations.filter(x => x.file === file).map(x => x.method), method ? [method] : [], source);
       if (!method) assert.deepEqual(report.auxiliaryOperations.filter(x => x.file === file).map(x => x.method), ['parseCertificate'], source);
     });
+  });
+});
+
+test('sshpk verified generation curve changes survive diff and JSON, XML and MCP CBOM', async () => {
+  const curves = [['nistp256', 'secp256r1'], ['nistp384', 'secp384r1'], ['nistp521', 'secp521r1']];
+  await scanned([[load + "s.generatePrivateKey('ecdsa');"]], async (first, root) => {
+    let previous = { schemaVersion: '1.1', ...first };
+    for (const [curve, canonical] of curves) {
+      await writeFile(join(root, 'f0.ts'), load + "s.generatePrivateKey('ecdsa', {curve:'" + curve + "'});");
+      const [report, restricted] = await both(root);
+      const operation = report.operations[0];
+      assert.deepEqual(operation.parameters, { curve });
+      assert.deepEqual(staticParameterEvidence(operation), { curve });
+      assert.deepEqual(restricted.operations, report.operations);
+      const full = { schemaVersion: '1.1', ...report };
+      const changes = compareReports(previous, full).operationChanges;
+      if (curve === 'nistp256') assert.deepEqual(changes, []);
+      else assert.deepEqual(changes.map(x => [x.parameters.curve, x.change]).sort(),
+        [[previous.operations[0].parameters.curve, -1], [curve, 1]].sort());
+      assert.equal(toCbom(full).components[0].cryptoProperties.algorithmProperties.curve, canonical);
+      assert.match(toCbomXml(full), new RegExp('<curve>' + canonical + '</curve>'));
+      const registered = exportRegisteredCbom({ schemaVersion: '1.1', ...restricted });
+      assert.equal(registered.status, 'available');
+      assert.equal(registered.cbom.components[0].cryptoProperties.algorithmProperties.curve, canonical);
+      assert.equal(validateCbomResponse(registered).status, 'available');
+      const forged = structuredClone(registered);
+      forged.cbom.components[0].cryptoProperties.algorithmProperties.curve = 'unknown';
+      assert.equal(validateCbomResponse(forged).status, 'unavailable');
+      previous = full;
+    }
+    const operation = previous.operations[0];
+    await writeFile(join(root, 'f0.ts'), load + "s.PrivateKey.generate('ecdsa', {curve:'nistp384'});");
+    const [staticClass] = await both(root);
+    assert.deepEqual(staticParameterEvidence(staticClass.operations[0]), { curve: 'nistp384' });
+    for (const invalid of [
+      { ...operation, library: 'other' }, { ...operation, method: 'hash' },
+      { ...operation, purpose: 'signature' }, { ...operation, algorithm: 'RSA' },
+      { ...operation, algorithmRole: 'allowlist' }, { ...operation, libraryVersion: { status: 'unverified' } },
+      { ...operation, libraryVersion: { status: 'verified', version: '1.18.1' } },
+      { ...operation, parameters: { curve: 'unproved' } }
+    ]) {
+      assert.equal(staticParameterEvidence(invalid)?.curve, undefined);
+      assert.equal(toCbom({ schemaVersion: '1.1', operations: [invalid] }).components[0].cryptoProperties.algorithmProperties?.curve, undefined);
+    }
   });
 });

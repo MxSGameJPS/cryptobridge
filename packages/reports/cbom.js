@@ -26,12 +26,14 @@ const purposes = new Set(['hash', 'mac', 'signature', 'verification', 'signature
   'encryption', 'decryption', 'key-management', 'key-wrap', 'key-unwrap', 'encapsulation', 'decapsulation', 'private-key-operation', 'public-key-operation']);
 const curves = new Map([['P-256', 'secp256r1'], ['P-384', 'secp384r1'], ['P-521', 'secp521r1'], ['secp256k1', 'secp256k1']]);
 
+const sshpkCurves = new Map([['nistp256', 'secp256r1'], ['nistp384', 'secp384r1'], ['nistp521', 'secp521r1']]);
+
 function parameters(operation) {
   const name = operation.algorithm;
   const { parameterSetIdentifier: value, curve } = staticParameterEvidence(operation) ?? {};
   const result = value === undefined ? {} : { parameterSetIdentifier: value };
   if (curves.has(name)) result.curve = curves.get(name);
-  else if (curve) result.curve = curves.get(curve);
+  else if (curve) result.curve = curves.get(curve) ?? sshpkCurves.get(curve);
   const mode = /^AES-(GCM|CBC|ECB|CTR|CCM|CFB|OFB)$/.exec(name)?.[1];
   if (mode) result.mode = mode.toLowerCase();
   return result;
