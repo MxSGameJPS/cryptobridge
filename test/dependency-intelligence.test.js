@@ -145,7 +145,7 @@ test('tar advisories of 2026-12-29 stay historical only while the replaced versi
   const config=JSON.parse(readFileSync(new URL('../scripts/toolchain-candidate/npm-inputs.json',import.meta.url),'utf8'));
   const tar=version=>({package:{ecosystem:'npm',name:'tar'},version});
   const original=tar('7.5.22'), active=tar(config.packages['node_modules/tar'].version);
-  assert.equal(active.version,'8.1.9');
+  assert.equal(active.version,'8.2.3');
   const ids=[
     'GHSA-2h56-6pjq-xv8m', 'GHSA-5mp5-f8vr-fwgg', 'GHSA-5vw7-xqq4-x9hg',
     'GHSA-8282-h5g3-523j', 'GHSA-844h-fxvq-x544', 'GHSA-9pfw-68pj-348w',
@@ -159,6 +159,20 @@ test('tar advisories of 2026-12-29 stay historical only while the replaced versi
   assert.deepEqual(classifyFindings(found(original),[active,original],[original]).blocking,found(original));
   assert.deepEqual(classifyFindings(found(active),[active],[original]).blocking,found(active));
   assert.deepEqual(classifyFindings(found(original,'malicious-package'),[active],[original]).blocking,found(original,'malicious-package'));
+});
+
+// EN: This advisory covers the replaced tar and also blocked the earlier active version, so only 7.5.22 may be historical.
+// PT: Este aviso cobre o tar substituído e também bloqueou a versão ativa anterior; só a 7.5.22 pode ser histórica.
+test('GHSA-q375-c72j-q2hj is historical only for the replaced tar 7.5.22',()=>{
+  const finding=(version,kind='known-advisory')=>({package:{ecosystem:'npm',name:'tar'},version,id:'GHSA-q375-c72j-q2hj',kind});
+  const original=finding('7.5.22'), previous=finding('8.1.9'), active=finding('8.2.3');
+  const recorded=classifyFindings([original],[active],[original]);
+  assert.deepEqual(recorded.blocking,[]);
+  assert.deepEqual(recorded.historicalInputFindings.map(f=>f.id),['GHSA-q375-c72j-q2hj']);
+  assert.deepEqual(classifyFindings([original],[original],[original]).blocking,[original]);
+  assert.deepEqual(classifyFindings([previous],[active],[original,previous]).blocking,[previous]);
+  const malicious=finding('7.5.22','malicious-package');
+  assert.deepEqual(classifyFindings([malicious],[active],[original]).blocking,[malicious]);
 });
 
 test('installed Python candidate must exactly match the reviewed lock and provenance',()=>{

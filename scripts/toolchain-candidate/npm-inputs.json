@@ -4,7 +4,7 @@
     "version": "12.2.3",
     "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
     "sha512": "a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5",
-    "variantVersion": "12.2.3+cryptobridge.3"
+    "variantVersion": "12.2.3+cryptobridge.4"
   },
   "roots": [
     "node_modules/glob",
@@ -26,15 +26,15 @@
       "license": "BlueOak-1.0.0"
     },
     "node_modules/minimatch": {
-      "version": "11.0.18",
-      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.18.tgz",
-      "integrity": "sha512-sL8R+gWZvASkF/qbV/71se5RXpyx5SkNvOZbJUVQX5fHHVnuMKJ5nm3l+pAyr+nlaYuKdRJLikWQDD4w324DvA==",
+      "version": "11.0.25",
+      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.25.tgz",
+      "integrity": "sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==",
       "license": "BlueOak-1.0.0"
     },
     "node_modules/minimatch/node_modules/@isaacs/nonrecursive-glob-match": {
-      "version": "1.1.9",
-      "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz",
-      "integrity": "sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==",
+      "version": "1.1.14",
+      "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz",
+      "integrity": "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==",
       "license": "BlueOak-1.0.0"
     },
     "node_modules/minimatch/node_modules/brace-expansion": {
@@ -50,9 +50,9 @@
       "license": "MIT"
     },
     "node_modules/tar": {
-      "version": "8.1.9",
-      "resolved": "https://registry.npmjs.org/tar/-/tar-8.1.9.tgz",
-      "integrity": "sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg==",
+      "version": "8.2.3",
+      "resolved": "https://registry.npmjs.org/tar/-/tar-8.2.3.tgz",
+      "integrity": "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==",
       "license": "BlueOak-1.0.0"
     },
     "node_modules/postcss-selector-parser": {
@@ -208,17 +208,17 @@
       "path": "node_modules/@npmcli/arborist/package.json",
       "upstreamLicense": "ISC",
       "beforeSha256": "2d71fc64d1f1780a6e01a2c12c8392ffb815cf52f6c98f9ab84e7c70a635c7d1",
-      "afterSha256": "c6aa7782c893725f8d43ec3039f6537b2649681afee1450cbdd761d56318a80b",
+      "afterSha256": "81075b856d37bc01cec9d717a9c10d247956793350e3eaac79e08f00103bef10",
       "edits": [
         {
           "start": 3,
           "end": 3,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"10.0.5\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"10.0.5\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.25\"}}},\n"
         },
         {
           "start": 24,
           "end": 25,
-          "replacement": "    \"minimatch\": \"11.0.18\",\n"
+          "replacement": "    \"minimatch\": \"11.0.25\",\n"
         }
       ]
     },
@@ -226,17 +226,17 @@
       "path": "node_modules/@npmcli/map-workspaces/package.json",
       "upstreamLicense": "ISC",
       "beforeSha256": "050cde9bfd9195a16cd4ae4e7ad593ebc844f8c4b686f2ca783d69746407020d",
-      "afterSha256": "80f8b95be68cf10d585fd519fa54577703c7ed712e4a7aee62254dbb7fcdbf77",
+      "afterSha256": "70563c1d3944e8053fb05af1b666c309fb2b9012b96161d1e2ef6af7a6377a89",
       "edits": [
         {
           "start": 3,
           "end": 3,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"6.0.0\",\"reviewedDependencyOverrides\":{\"glob\":{\"from\":\"^13.0.0\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"6.0.0\",\"reviewedDependencyOverrides\":{\"glob\":{\"from\":\"^13.0.0\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.25\"}}},\n"
         },
         {
           "start": 52,
           "end": 54,
-          "replacement": "    \"glob\": \"15.0.8\",\n    \"minimatch\": \"11.0.18\"\n"
+          "replacement": "    \"glob\": \"15.0.8\",\n    \"minimatch\": \"11.0.25\"\n"
         }
       ]
     },
@@ -262,17 +262,17 @@
       "path": "node_modules/@tufjs/models/package.json",
       "upstreamLicense": "MIT",
       "beforeSha256": "ebc1c01ce6b4ff90d5d2dd20789163ec5c64dd05afb485cde04365866e586e59",
-      "afterSha256": "bf6675752068195b53dffbe930fd754eca8d83aaeaf35206c21edaaf061c54f4",
+      "afterSha256": "6b2fa4bffd3e443e9812dc646de90ea143ce771711c400aa1447a2aaf6dc1651",
       "edits": [
         {
           "start": 3,
           "end": 3,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"5.0.0\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.2.1\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"5.0.0\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.2.1\",\"to\":\"11.0.25\"}}},\n"
         },
         {
           "start": 31,
           "end": 32,
-          "replacement": "    \"minimatch\": \"11.0.18\"\n"
+          "replacement": "    \"minimatch\": \"11.0.25\"\n"
         }
       ]
     },
@@ -298,22 +298,22 @@
       "path": "node_modules/libnpmdiff/package.json",
       "upstreamLicense": "ISC",
       "beforeSha256": "f474d7e9a0a6e4f4cba59f2dc0d51faefad21e4af55b56ccea212e1a426d85b9",
-      "afterSha256": "df507a36aa304ec10010ddccbe3ed31faefd8cd1ee28c3370322a489a2eb6050",
+      "afterSha256": "b895c796184822ef7bb69991d1dbd0d2d01cb2b9c7d1f89c04e58a2353bff83d",
       "edits": [
         {
           "start": 3,
           "end": 3,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"9.0.5\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.1\",\"to\":\"8.1.9\"},\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"9.0.5\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.1\",\"to\":\"8.2.3\"},\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.25\"}}},\n"
         },
         {
           "start": 53,
           "end": 54,
-          "replacement": "    \"minimatch\": \"11.0.18\",\n"
+          "replacement": "    \"minimatch\": \"11.0.25\",\n"
         },
         {
           "start": 56,
           "end": 57,
-          "replacement": "    \"tar\": \"8.1.9\"\n"
+          "replacement": "    \"tar\": \"8.2.3\"\n"
         }
       ]
     },
@@ -321,17 +321,17 @@
       "path": "node_modules/node-gyp/package.json",
       "upstreamLicense": "MIT",
       "beforeSha256": "038c5fdecbe6b54483dc803a74530ce0efb85e6460fa5875d81c2aa5d59a84b9",
-      "afterSha256": "1068267efb4ccc591b75fa3b2e597051e86d27f0516131ab6eeb90fe1a6c0631",
+      "afterSha256": "2ed6e3649cac25c7ce6fd748da08cc6eabc552f617edd224cb5d2eb8fd5531e9",
       "edits": [
         {
           "start": 14,
           "end": 14,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"13.0.0\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.4\",\"to\":\"8.1.9\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"13.0.0\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.4\",\"to\":\"8.2.3\"}}},\n"
         },
         {
           "start": 30,
           "end": 31,
-          "replacement": "    \"tar\": \"8.1.9\",\n"
+          "replacement": "    \"tar\": \"8.2.3\",\n"
         }
       ]
     },
@@ -339,17 +339,17 @@
       "path": "node_modules/npm-packlist/node_modules/ignore-walk/package.json",
       "upstreamLicense": "ISC",
       "beforeSha256": "d7119f0f3ea970d6bf75ad0f391dca2a35ac3e14f28afa162ffe7a303d001f5d",
-      "afterSha256": "3fcc8bc8f4d40008e94844c9d31ee322557ccdd6b73749792e40adab9395d071",
+      "afterSha256": "7c3d04ace00293883b3590503c5f4ea824eb73009d2bffe547e56e7e80f7b63b",
       "edits": [
         {
           "start": 3,
           "end": 3,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"9.0.0\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"9.0.0\",\"reviewedDependencyOverrides\":{\"minimatch\":{\"from\":\"^10.0.3\",\"to\":\"11.0.25\"}}},\n"
         },
         {
           "start": 41,
           "end": 42,
-          "replacement": "    \"minimatch\": \"11.0.18\"\n"
+          "replacement": "    \"minimatch\": \"11.0.25\"\n"
         }
       ]
     },
@@ -375,17 +375,17 @@
       "path": "node_modules/pacote/package.json",
       "upstreamLicense": "ISC",
       "beforeSha256": "9e94fa709325911bbfbce7617209ab3aceabce938f240b03a6ed0d5780b8ff2e",
-      "afterSha256": "f341b8eec36a93fc614d5cc88e7a7c9595817874d5302ef6eea6db063b986d0f",
+      "afterSha256": "5edf77ce40957ab503b6efc6b8dbbf3952f3ccaa81ae5f459db82e00fc6f6129",
       "edits": [
         {
           "start": 3,
           "end": 3,
-          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"22.0.1\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.4.3\",\"to\":\"8.1.9\"}}},\n"
+          "replacement": "  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"22.0.1\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.4.3\",\"to\":\"8.2.3\"}}},\n"
         },
         {
           "start": 64,
           "end": 65,
-          "replacement": "    \"tar\": \"8.1.9\"\n"
+          "replacement": "    \"tar\": \"8.2.3\"\n"
         }
       ]
     },
@@ -393,12 +393,12 @@
       "path": "package.json",
       "upstreamLicense": "Artistic-2.0",
       "beforeSha256": "3505d44ebff0d0a0eac3372a0b3bd61d7278e4dab0b5af84c310fe23a8c627cd",
-      "afterSha256": "48a7ff007ffd69d79b4c8b171ef5b7c76ffd853ec9d9727fc431e3f46c7afdfe",
+      "afterSha256": "285893e26b5ef6c440a495af4f0972b8dfe7bd2ef70dcb23d0cfefb6c5f905e3",
       "edits": [
         {
           "start": 1,
           "end": 2,
-          "replacement": "  \"version\": \"12.2.3+cryptobridge.3\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.1.9\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.18\"}}},\n"
+          "replacement": "  \"version\": \"12.2.3+cryptobridge.4\",\n  \"cryptobridgeCandidate\": {\"status\":\"experimental-only\",\"upstreamVersion\":\"12.2.3\",\"reviewedDependencyOverrides\":{\"tar\":{\"from\":\"^7.5.22\",\"to\":\"8.2.3\"},\"glob\":{\"from\":\"^13.0.6\",\"to\":\"15.0.8\"},\"minimatch\":{\"from\":\"^10.2.5\",\"to\":\"11.0.25\"}}},\n"
         },
         {
           "start": 70,
@@ -413,12 +413,12 @@
         {
           "start": 88,
           "end": 89,
-          "replacement": "    \"minimatch\": \"11.0.18\",\n"
+          "replacement": "    \"minimatch\": \"11.0.25\",\n"
         },
         {
           "start": 111,
           "end": 112,
-          "replacement": "    \"tar\": \"8.1.9\",\n"
+          "replacement": "    \"tar\": \"8.2.3\",\n"
         },
         {
           "start": 144,
@@ -457,8 +457,8 @@
     }
   ],
   "expectedTree": {
-    "files": 2334,
-    "sha256": "813fa05b8a1a530ed8ea36863ce5f0cf9596c9eab081afe273717e0db9039ad1"
+    "files": 2375,
+    "sha256": "4037795870c1da13575696206bf3880e19a3f22ea4b9abfa997796faf9b03ea1"
   },
   "declaredOverrides": [
     {
@@ -469,7 +469,7 @@
       "overrides": {
         "minimatch": {
           "from": "^10.0.3",
-          "to": "11.0.18"
+          "to": "11.0.25"
         }
       }
     },
@@ -485,7 +485,7 @@
         },
         "minimatch": {
           "from": "^10.0.3",
-          "to": "11.0.18"
+          "to": "11.0.25"
         }
       }
     },
@@ -509,7 +509,7 @@
       "overrides": {
         "minimatch": {
           "from": "^10.2.1",
-          "to": "11.0.18"
+          "to": "11.0.25"
         }
       }
     },
@@ -533,11 +533,11 @@
       "overrides": {
         "tar": {
           "from": "^7.5.1",
-          "to": "8.1.9"
+          "to": "8.2.3"
         },
         "minimatch": {
           "from": "^10.0.3",
-          "to": "11.0.18"
+          "to": "11.0.25"
         }
       }
     },
@@ -549,7 +549,7 @@
       "overrides": {
         "tar": {
           "from": "^7.5.4",
-          "to": "8.1.9"
+          "to": "8.2.3"
         }
       }
     },
@@ -561,7 +561,7 @@
       "overrides": {
         "minimatch": {
           "from": "^10.0.3",
-          "to": "11.0.18"
+          "to": "11.0.25"
         }
       }
     },
@@ -585,7 +585,7 @@
       "overrides": {
         "tar": {
           "from": "^7.4.3",
-          "to": "8.1.9"
+          "to": "8.2.3"
         }
       }
     },
@@ -593,11 +593,11 @@
       "path": "package.json",
       "name": "npm",
       "upstreamVersion": "12.2.3",
-      "version": "12.2.3+cryptobridge.3",
+      "version": "12.2.3+cryptobridge.4",
       "overrides": {
         "tar": {
           "from": "^7.5.22",
-          "to": "8.1.9"
+          "to": "8.2.3"
         },
         "glob": {
           "from": "^13.0.6",
@@ -605,7 +605,7 @@
         },
         "minimatch": {
           "from": "^10.2.5",
-          "to": "11.0.18"
+          "to": "11.0.25"
         }
       }
     }

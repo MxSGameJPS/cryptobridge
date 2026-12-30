@@ -34,10 +34,28 @@ export function pnpmV9Packages(source, known) {
   return readPackages(lines, known);
 }
 
+// EN: pnpm 12 lists the tool keys under the only importer `.` instead of at the top.
+// ES: pnpm 12 lista las claves de herramientas bajo el único importer `.` y no en la raíz.
+// PT: O pnpm 12 lista as chaves de ferramentas sob o único importer `.`, e não no topo.
+function onlyToolImporter([root = '', ...lines]) {
+  if (!/^  (?:\.|'\.'|"\."):[ \t]*$/.test(root)) return false;
+  const fields = new Set();
+  let open = false;
+  for (const line of lines) {
+    if (open && line.startsWith('      ')) continue;
+    const field = /^    (configDependencies|packageManagerDependencies):(?:[ \t]+(\{\}))?[ \t]*$/.exec(line);
+    if (!field || fields.has(field[1])) return false;
+    fields.add(field[1]);
+    open = !field[2];
+  }
+  return fields.size > 0;
+}
+
 function readPackages(lines, known, tools = false, budget = { records: 0 }) {
   const sections = new Set();
   const keys = new Set();
   const packages = new Map();
+  const importers = [];
   let section;
   let sectionBlock = false;
   let recordBlock = false;
@@ -60,6 +78,7 @@ function readPackages(lines, known, tools = false, budget = { records: 0 }) {
       continue;
     }
     if (!sectionBlock) return undefined;
+    if (tools && section === 'importers') importers.push(line);
     if (section !== 'packages') continue;
     if (!/^  \S/.test(line)) {
       if (!recordBlock || !/^ {4,}\S/.test(line)) return undefined;
@@ -78,7 +97,7 @@ function readPackages(lines, known, tools = false, budget = { records: 0 }) {
     packages.set(key, { name: match[1], version: match[2], file: 'pnpm-lock.yaml', status: 'review-usage' });
   }
   if (!sections.has('lockfileVersion') || (tools
-    ? !sections.has('configDependencies') && !sections.has('packageManagerDependencies')
+    ? !sections.has('configDependencies') && !sections.has('packageManagerDependencies') && !onlyToolImporter(importers)
     : !sections.has('packages'))) return undefined;
   return [...packages.values()].sort((a, b) => {
     const left = a.name + '@' + a.version;
