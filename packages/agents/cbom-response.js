@@ -55,6 +55,8 @@ function adaptedSource(name, props, curve) {
   const hash = props.get('configured-hash');
   if (purpose === 'mac' && hash) return hash === 'SHA-1' ? ['notp', 'totp.gen'] : ['cookie-signature', 'sign'];
   if (purpose === 'password-hashing' && hash) return ['password-hash', 'generate'];
+  if (!curve && hash && ['ECDSA', 'Ed25519'].includes(name) && ['signature', 'verification'].includes(purpose))
+    return ['sshpk', purpose === 'signature' ? 'createSign' : 'createVerify'];
   if (curve && name === 'ECDSA') return purpose === 'key-generation'
     ? ['sshpk', 'generatePrivateKey'] : ['web-push', 'getVapidHeaders'];
   if (curve && name === 'ECDH') return curve === 'P-256' ? ['web-push', 'encrypt'] : ['nostr-tools', 'nip04.encrypt'];

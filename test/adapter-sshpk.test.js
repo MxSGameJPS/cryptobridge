@@ -4,6 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { staticParameterEvidence } from '../packages/core/parameter-evidence.js';
+import { evaluate } from '../packages/policy/index.js';
+import { summarizePolicyCheck } from '../packages/agents/policy-check.js';
 import { compareReports } from '../packages/reports/diff.js';
 import { toCbom } from '../packages/reports/cbom.js';
 import { toCbomXml } from '../packages/reports/cbom-xml.js';
@@ -221,5 +223,55 @@ test('sshpk verified generation curve changes survive diff and JSON, XML and MCP
       assert.equal(staticParameterEvidence(invalid)?.curve, undefined);
       assert.equal(toCbom({ schemaVersion: '1.1', operations: [invalid] }).components[0].cryptoProperties.algorithmProperties?.curve, undefined);
     }
+  });
+});
+
+test('sshpk configured signing and verification hashes reach policy, diff and CBOM without guessing', async () => {
+  const source = hash => load + "const k=s.generatePrivateKey('ecdsa'); k.createSign('" + hash +
+    "').sign(); k.createVerify('" + hash + "').verify(signature);";
+  await scanned([[source('sha1')]], async (first, root) => {
+    const before = { schemaVersion: '1.1', ...first };
+    const sign = before.operations.find(x => x.method === 'createSign');
+    const verify = before.operations.find(x => x.method === 'createVerify');
+    assert.deepEqual(staticParameterEvidence(sign), { configuredHash: 'SHA-1' });
+    assert.deepEqual(staticParameterEvidence(verify), { configuredHash: 'SHA-1' });
+    const assessed = evaluate(before.operations);
+    assert.equal(assessed.find(x => x.method === 'createSign').status, 'blocked');
+    assert.equal(assessed.find(x => x.method === 'createVerify').configuredHashAssessment.algorithm, 'SHA-1');
+    assert.equal(summarizePolicyCheck(before).outcome, 'blocked');
+    await writeFile(join(root, 'f0.ts'), source('sha256'));
+    const [report, restricted] = await both(root);
+    const after = { schemaVersion: '1.1', ...report };
+    const changes = compareReports(before, after).operationChanges;
+    assert.equal(changes.length, 4);
+    for (const method of ['createSign', 'createVerify']) assert.deepEqual(changes.filter(x => x.method === method)
+      .map(x => [x.parameters.configuredHash, x.change]).sort(), [['SHA-1', -1], ['SHA-256', 1]]);
+    const digest = component => component.properties.find(x => x.name === 'cryptobridge:configured-hash')?.value;
+    assert.deepEqual(toCbom(after).components.map(digest).filter(Boolean), ['SHA-256', 'SHA-256']);
+    const registered = exportRegisteredCbom({ schemaVersion: '1.1', ...restricted });
+    assert.equal(registered.status, 'available');
+    assert.deepEqual(registered.cbom.components.map(digest).filter(Boolean), ['SHA-256', 'SHA-256']);
+    assert.equal(validateCbomResponse(registered).status, 'available');
+    for (const invalid of [
+      { ...sign, library: 'other' }, { ...sign, method: 'hash' }, { ...sign, purpose: 'verification' },
+      { ...sign, algorithm: 'RSA' }, { ...sign, algorithmRole: 'allowlist' },
+      { ...sign, libraryVersion: { status: 'unverified' } },
+      { ...sign, libraryVersion: { status: 'verified', version: '1.18.1' } },
+      { ...sign, parameters: { configuredHash: 'unproved' } }
+    ]) assert.equal(staticParameterEvidence(invalid)?.configuredHash, undefined);
+    await writeFile(join(root, 'f0.ts'), pk + "k.createSign('sha256').sign(); k.createVerify().verify(signature);");
+    const [unknown] = await both(root);
+    const unknownSign = unknown.operations.find(x => x.method === 'createSign');
+    assert.equal(unknownSign.algorithm, null);
+    assert.deepEqual(staticParameterEvidence(unknownSign), { configuredHash: 'SHA-256' });
+    assert.equal(staticParameterEvidence(unknown.operations.find(x => x.method === 'createVerify')), undefined);
+    await writeFile(join(root, 'f0.ts'), load + "const k=s.generatePrivateKey('ed25519'); k.createSign('sha512').sign();");
+    const [ed, restrictedEd] = await both(root);
+    const edSign = ed.operations.find(x => x.method === 'createSign');
+    assert.equal(edSign.algorithm, 'Ed25519');
+    assert.deepEqual(staticParameterEvidence(edSign), { configuredHash: 'SHA-512' });
+    const exportedEd = exportRegisteredCbom({ schemaVersion: '1.1', ...restrictedEd });
+    assert.equal(exportedEd.status, 'available');
+    assert.ok(exportedEd.cbom.components.some(x => digest(x) === 'SHA-512'));
   });
 });
