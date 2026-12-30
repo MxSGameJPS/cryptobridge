@@ -98,9 +98,17 @@ function hasGlobalThisDeclaration(source) {
   return found;
 }
 
+// EN: In JavaScript, TypeScript lists writes such as `crypto.x = y` as declarations; they declare no local name.
+// ES: En JavaScript, TypeScript lista escrituras como `crypto.x = y` como declaraciones; no declaran un nombre local.
+// PT: Em JavaScript, o TypeScript lista escritas como `crypto.x = y` como declarações; elas não declaram um nome local.
+export function locallyDeclared(symbol) {
+  return Boolean(symbol?.declarations?.some(node => !(ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) ||
+    ts.isElementAccessExpression(node) || ts.isBinaryExpression(node) || ts.isCallExpression(node))));
+}
+
 export function unbound(checker, expression, names) {
   if (!ts.isIdentifier(expression) || !names.includes(expression.text) ||
-      checker.getSymbolAtLocation(expression)?.declarations?.length) return false;
+      locallyDeclared(checker.getSymbolAtLocation(expression))) return false;
   // EN: TypeScript may expose a synthetic globalThis symbol without local declarations.
   // ES: TypeScript puede exponer un símbolo globalThis sintético sin declaraciones locales.
   // PT: TypeScript pode expor um símbolo globalThis sintético sem declarações locais.

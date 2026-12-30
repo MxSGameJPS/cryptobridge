@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { apiClassification, coverageLibrary, cryptoApis } from './crypto-api-catalog.js';
 import { directBinding, constVariable, safeReceiverReferences } from './binding-flow.js';
-import { importBinding, requireModule, dynamicModule, memberAccess, tlsLibrary } from './module-binding.js';
+import { importBinding, requireModule, dynamicModule, memberAccess, tlsLibrary, unbound } from './module-binding.js';
 import { ambient } from './library-coverage.js';
 import { recordReferences } from './source-resolver.js';
 import { erasedExpression, plainOptions, property, stringLiteralValue } from './ast-values.js';
@@ -25,10 +25,13 @@ function auxiliaryReceiverWritten(context, expression) {
   if (!symbol) return false;
   if (cache.has(symbol)) return cache.get(symbol);
   const references = recordReferences(context)?.get(symbol);
+  const globalRoot = unbound(context.checker, root, ['globalThis', 'window', 'self', 'global']);
   let written = !references;
   for (const ref of references ?? []) {
     if (context.lookup?.expired?.()) { written = true; break; }
     if (symbol.declarations?.some(declaration => declaration.name === ref)) continue;
+    const selected = memberAccess(ref.parent);
+    if (globalRoot && selected?.receiver === ref && selected.name && selected.name !== 'crypto') continue;
     let use = ref;
     for (let depth = 0; depth < 8; depth++) {
       if (memberAccess(use.parent)?.receiver === use || erasedExpression(use.parent) && use.parent.expression === use) use = use.parent;
