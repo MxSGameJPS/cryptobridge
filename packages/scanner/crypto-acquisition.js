@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { importEqualsModule, unbound } from './module-binding.js';
+import { importEqualsModule, locallyDeclared, unbound } from './module-binding.js';
 
 const roots = ['globalThis', 'window', 'self', 'global'];
 const cryptoModules = new Set(['crypto', 'node:crypto']);
@@ -98,8 +98,18 @@ function uncertainCall(context, node) {
   return name === 'createRequire' && moduleImport(context, callee.expression);
 }
 
+// EN: A new value for the Node.js `require` may load anything; writes to its properties keep the loader.
+// ES: Un nuevo valor para el `require` de Node.js puede cargar cualquier cosa; escribir en sus propiedades conserva el cargador.
+// PT: Um novo valor para o `require` do Node.js pode carregar qualquer coisa; escrever em suas propriedades mantém o carregador.
+function replacedLoader(checker, node) {
+  if (node.text !== 'require' || !ts.isWriteAccess(node)) return false;
+  const parent = node.parent;
+  if (ts.isShorthandPropertyAssignment(parent)) return !locallyDeclared(checker.getShorthandAssignmentValueSymbol(parent));
+  return !(ts.isPropertyAccessExpression(parent) && parent.name === node) && unbound(checker, node, ['require']);
+}
+
 export function hasUnresolvedCryptoAcquisition(context, node) {
-  if (ts.isIdentifier(node)) return globalValue(context.checker, node);
+  if (ts.isIdentifier(node)) return globalValue(context.checker, node) || replacedLoader(context.checker, node);
   if (ts.isCallExpression(node)) return uncertainCall(context, node);
   if (ts.isImportEqualsDeclaration(node) && importEqualsModule(node) &&
       node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) return true;

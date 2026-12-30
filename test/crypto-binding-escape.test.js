@@ -116,6 +116,32 @@ test('an ambient declaration of require loads libraries like the Node.js require
   }
 });
 
+test('a replaced require is an unresolved acquisition, while writes to its properties are not', async () => {
+  const hash = "const c = require('crypto'); c.createHash('sha256');", unresolved = 'crypto-acquisition-unresolved';
+  const cases = [
+    ...['require = r; require.resolve = q; ', 'require = r; ', "require = require('esm')(module); ", 'require ||= r; ',
+      '[require] = [r]; ', '({ require } = r); ', '({ a: require } = r); '].map(write => [write + hash, 1, unresolved]),
+    ["require = r; const j = require('jsonwebtoken'); j.sign(a, k, { algorithm: 'HS256' });", 1, unresolved],
+    ...['', 'require.resolve = q; ', "require.extensions['.x'] = q; ", 'delete require.cache[x]; ', "if (typeof require === 'undefined') x(); ",
+      'x = { require: 1 }; o.require = r; ', 'const { require: q } = o; '].map(use => [use + hash, 1]),
+    ...['var require = r; ', 'let require = a; require = r; '].map(local => [local + hash, 0]),
+    ['function f(require) { require = r; ' + hash + ' }', 0]
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-replaced-require-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.cjs'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.cjs');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
   try {
