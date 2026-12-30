@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { cryptoBinding, dynamicModule, importBinding, normalizeBinding, requireModule, unbound, varLibraries } from './module-binding.js';
+import { cryptoBinding, dynamicModule, importBinding, locallyDeclared, normalizeBinding, requireModule, unbound, varLibraries } from './module-binding.js';
 import { unchangedVar } from './var-binding.js';
 import { promisifiedArgument } from './binding-flow.js';
 
@@ -52,7 +52,7 @@ function trackedBinding(context, node) {
     if (declaration?.name === node) return;
     const binding = cachedBinding(checker, declaration, node);
     if (cryptoBinding(binding) || ['webcrypto', 'webcrypto-root', 'jws'].includes(binding?.library)) return binding;
-    if (node.text === 'crypto' && !symbol?.declarations?.length) return { library: 'webcrypto-root' };
+    if (node.text === 'crypto' && !locallyDeclared(symbol)) return { library: 'webcrypto-root' };
     return;
   }
   const access = member(node);
