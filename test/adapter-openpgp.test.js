@@ -159,3 +159,83 @@ test('openpgp exact version gate, default import boundary and CLI/API/MCP parity
     assert.deepEqual(JSON.parse(response.result.content[0].text), summary);
   });
 });
+
+test('openpgp accepts only direct, closed options of its own functions for known instances', async () => {
+  const workflow = 'const key = await pgp.readKey({armoredKey}); const message = await pgp.createMessage({text}); ';
+  const cases = [
+    [prep + workflow + 'await pgp.encrypt({message,encryptionKeys:key});', ['readKey','encrypt']],
+    [prep + 'await pgp.encrypt({message:await pgp.createMessage({text}),encryptionKeys:[await pgp.readKey({armoredKey}),await pgp.readKey({armoredKey})]});', ['encrypt','readKey','readKey']],
+    [prep + 'const a=await pgp.readPrivateKey({armoredKey}); const b=await pgp.readPrivateKey({armoredKey}); await pgp.sign({message,signingKeys:[a,b]});', ['readPrivateKey','readPrivateKey','sign']],
+    [prep + 'const key=await pgp.readPrivateKey({armoredKey}); await pgp.decryptKey({privateKey:key,passphrase});', ['readPrivateKey','decryptKey']],
+    [prep + 'const key=await pgp.readPrivateKey({armoredKey}); await pgp.encryptKey({privateKey:key,passphrase});', ['readPrivateKey','encryptKey']],
+    [prep + 'const key=await pgp.readPrivateKey({armoredKey}); await pgp.reformatKey({privateKey:key}); await pgp.revokeKey({key});', ['readPrivateKey','reformatKey','revokeKey']],
+    [prep + 'const key=await pgp.readKey({armoredKey}); await pgp.generateSessionKey({encryptionKeys:key}); await pgp.encryptSessionKey({encryptionKeys:key,data,algorithm});', ['readKey','generateSessionKey','encryptSessionKey']],
+    [prep + 'const key=await pgp.readPrivateKey({armoredKey}); const message=await pgp.readMessage({armoredMessage}); await pgp.decryptSessionKeys({message,decryptionKeys:key});', ['readPrivateKey','decryptSessionKeys']],
+    [prep + 'const key=await pgp.readKey({armoredKey}); const signature=await pgp.readSignature({armoredSignature}); await pgp.verify({message,verificationKeys:key,signature});', ['readKey','verify']],
+    [prep + 'const signature=await pgp.readSignature({armoredSignature}); await pgp.encrypt({message,signature}); await pgp.decrypt({message,signature});', ['encrypt','decrypt']],
+    [prep + 'const key=await pgp.readKey({armoredKey}); const alias=key; await pgp.encrypt({message,encryptionKeys:alias});', ['readKey','encrypt']],
+    ["import {readKey as read, encrypt as enc, createMessage as create} from 'openpgp'; const key=await read({armoredKey}); await enc({message:await create({text}),encryptionKeys:key});", ['readKey','encrypt']],
+    ["const {readKey:read, encrypt:enc}=require('openpgp'); const key=await read({armoredKey}); await enc({message,encryptionKeys:key});", ['readKey','encrypt']],
+    [prep + 'const key=await pgp.readKey({armoredKey}); const message=await pgp.createMessage({text}); await pgp.decrypt({message,verificationKeys:key});', ['readKey','decrypt','decrypt']],
+    ...[
+      'function local(o){} local({message,encryptionKeys:key});',
+      'function f(pgp){pgp.encrypt({message,encryptionKeys:key});} f(other);',
+      'other.encrypt({message,encryptionKeys:key});',
+      'pgp.sign({message,encryptionKeys:key});',
+      'pgp.encrypt({message,...options,encryptionKeys:key});',
+      'pgp.encrypt({message,encryptionKeys:[key,...other]});',
+      'pgp.encrypt({message,[field]:key});',
+      'pgp.encrypt({message,encryptionKeys:key,encryptionKeys:other});',
+      'const saved={message,key}; pgp.encrypt(saved);',
+      'let copy=key; pgp.encrypt({message,encryptionKeys:copy});',
+      'pgp.encrypt({message,encryptionKeys:[...key]});',
+      'pgp.encrypt?.({message,encryptionKeys:key});',
+      'pgp.encrypt({message,encryptionKeys:key},other);',
+      'pgp.encrypt({message}); pgp.unknown({encryptionKeys:key});',
+      'pgp.encrypt({message,encryptionKeys:key}); key=other;',
+      'export {key}; pgp.encrypt({message});',
+      'function f(){return key;} pgp.encrypt({message});',
+      'pgp.encrypt({message,encryptionKeys:key}); use(key);',
+      'pgp.encrypt({message,encryptionKeys:key}); key.verifyPrimaryKey();',
+      'pgp.encrypt=other; pgp.encrypt({message,encryptionKeys:key});'
+    ].map(tail => [prep + workflow + tail, null])
+  ];
+  for (const version of versions) await scanned(cases, version, api => {
+    cases.forEach(([source, expected], i) => {
+      const file = 'f' + i + '.ts';
+      const actual = api.operations.filter(x => x.file === file).map(x => x.method);
+      assert.equal(api.semanticSkipped.some(x => x.file === file), !expected, source);
+      if (expected) assert.deepEqual(actual.sort(), [...expected].sort(), source);
+    });
+  });
+});
+
+test('openpgp cleartext helpers format without signing or verifying', async () => {
+  const cases = [
+    [prep + 'await pgp.createCleartextMessage({text});'],
+    [prep + 'await pgp.readCleartextMessage({cleartextMessage});'],
+    [prep + 'const message=await pgp.createCleartextMessage({text}); await pgp.sign({message,signingKeys});', 'sign'],
+    [prep + 'await pgp.verify({message:await pgp.readCleartextMessage({cleartextMessage}),verificationKeys});', 'verify'],
+    [prep + 'const message=await pgp.createCleartextMessage({text}); message.sign();', null, true],
+    [prep + 'const message=await pgp.readCleartextMessage({cleartextMessage}); use(message);', null, true]
+  ];
+  for (const version of versions) await scanned(cases, version, api => {
+    cases.forEach(([source, method, warns], i) => {
+      const file = 'f' + i + '.ts';
+      assert.equal(api.semanticSkipped.some(x => x.file === file), Boolean(warns), source);
+      assert.deepEqual(api.operations.filter(x => x.file === file).map(x => x.method), method ? [method] : [], source);
+      assert.deepEqual(api.auxiliaryOperations.filter(x => x.file === file), [], source);
+    });
+  });
+});
+
+test('openpgp formatting-only default import has the same exact-version boundary as cryptographic calls', async () => {
+  const cases = [["import pgp from 'openpgp'; await pgp.createCleartextMessage({text});"],
+    ["import pgp from 'openpgp'; await pgp.readCleartextMessage({cleartextMessage});"],
+    ["import pgp from 'openpgp'; const message=await pgp.createCleartextMessage({text}); await pgp.sign({message,signingKeys});"]];
+  for (const version of versions) await scanned(cases, version, api => {
+    assert.deepEqual(api.auxiliaryOperations, []);
+    assert.equal(api.semanticSkipped.length, version === '5.11.3' ? 0 : cases.length);
+    assert.deepEqual(api.operations.map(x => x.method), version === '5.11.3' ? ['sign'] : []);
+  });
+});

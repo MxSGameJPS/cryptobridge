@@ -58,7 +58,8 @@ export function adapterUsage(context, file, source) {
   const silent = new Set();
   const read = new Set();
   const auxiliary = new Map();
-  const usage = { calls, silent, read, auxiliary };
+  const defaultNamespaces = new Set();
+  const usage = { calls, silent, read, auxiliary, defaultNamespaces };
   const { parsed, checker } = context;
   if (!mention.test(source)) return usage;
 
@@ -104,6 +105,9 @@ export function adapterUsage(context, file, source) {
   let complete = !dynamic;
   const traceBudget = { remaining: 20000 };
   const configured = new Set();
+  const targets = new Map();
+  const deferred = [];
+  let currentLoad;
   const text = expression => {
     const value = constant(context, expression, evidenceState());
     return typeof value === 'string' ? value : undefined;
@@ -123,10 +127,17 @@ export function adapterUsage(context, file, source) {
   function readCall(library, method, call, defaultNamespace = false) {
     const adapter = entries.get(library);
     if (!adapter.inspect) return record(library, method, call) && instanceUnused(library, method, call);
-    const result = adapter.inspect(method, call, (start, state, visit) =>
-      traceInstance(context, start, references, traceBudget, state, visit), configured.has(adapter.library));
+    const result = adapter.inspect(method, call, (start, state, visit, consume) => {
+      if (adapter.instanceOption) {
+        deferred.push({ load: currentLoad, start, state, visit, consume: (_, use) => adapter.instanceOption(use, targets) });
+        return true;
+      }
+      return traceInstance(context, start, references, traceBudget, state, visit, consume);
+    }, configured.has(adapter.library));
     if (!result) return false;
     const interval = defaultNamespace && adapter.defaultNamespaceInterval;
+    if (adapter.instanceOption && result.complete) targets.set(call, method);
+    if (interval) defaultNamespaces.add(adapter.library);
     const byCall = new Map();
     for (const { node, category, ...spec } of result.records) {
       if (category) auxiliary.set(node, { library: adapter.library, method: spec.method, category });
@@ -138,7 +149,7 @@ export function adapterUsage(context, file, source) {
     for (const [node, parts] of byCall) calls.set(node, parts.map((part, index) => ({
       ...part, ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
     })));
-    return result.complete && (!interval || result.records.length > 0);
+    return result.complete;
   }
 
   // EN: An instance that cannot be followed keeps the warning and reports none of its calls.
@@ -284,8 +295,9 @@ export function adapterUsage(context, file, source) {
     const adapter = entries.get(library);
     const configuration = adapter.configuration;
     function configAccess(use) {
+      if (!configuration) return false;
       const member = memberAccess(use.parent);
-      if (configuration && member?.receiver === use && member.name === configuration) {
+      if (member?.receiver === use && member.name === configuration) {
         configured.add(adapter.library);
         return true;
       }
@@ -342,6 +354,7 @@ export function adapterUsage(context, file, source) {
     const library = loadLibrary(node);
     const { library: name } = entries.get(library);
     complete = !dynamic;
+    currentLoad = node;
     if (ts.isImportDeclaration(node)) importDeclaration(node);
     else if (ts.isImportEqualsDeclaration(node)) {
       if (node.isTypeOnly) continue;
@@ -349,6 +362,9 @@ export function adapterUsage(context, file, source) {
       if (!bound(node.moduleReference.expression.text, node.name, node, 'import')) complete = false;
     } else if (!loadExpression(library, node)) complete = false;
     if (complete) loaded.set(node, name);
+  }
+  for (const { load, start, state, visit, consume } of deferred) {
+    if (!traceInstance(context, start, references, traceBudget, state, visit, consume)) loaded.delete(load);
   }
   for (const [node, library] of loaded) {
     if (changed.has(library)) continue;

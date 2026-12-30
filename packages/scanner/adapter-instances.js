@@ -109,7 +109,7 @@ export function instanceCalls(context, start, references, unresolved) {
 // EN: Closed instance chains use a separate budget; an escaped or changed receiver invalidates that chain.
 // ES: Las cadenas cerradas tienen un límite propio; una instancia escapada o modificada invalida la cadena.
 // PT: Cadeias fechadas têm limite próprio; uma instância escapada ou alterada invalida a cadeia.
-export function traceInstance(context, start, references, budget, state, visit) {
+export function traceInstance(context, start, references, budget, state, visit, consume) {
   const seen = new Set();
   const { checker } = context;
   function follow(node, kind, depth) {
@@ -135,7 +135,8 @@ export function traceInstance(context, start, references, budget, state, visit) 
     }
     const member = memberAccess(parent);
     const call = member?.receiver === use && direct(parent);
-    if (!call || written(checker, use)) return false;
+    if (written(checker, use)) return false;
+    if (!call) return Boolean(consume?.(kind, use));
     const next = visit(kind, member.name, call);
     return next === true || Boolean(next) && follow(call, next, depth + 1);
   }

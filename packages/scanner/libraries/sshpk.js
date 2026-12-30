@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { plainOptions, property, stringLiteralValue, unwrapKeyExpression } from '../ast-values.js';
+import { erasedExpression, plainOptions, property, stringLiteralValue, unwrapKeyExpression } from '../ast-values.js';
 
 const curves = new Set(['nistp256', 'nistp384', 'nistp521']);
 const hashes = new Map([['md5', 'MD5'], ['sha1', 'SHA-1'], ['sha256', 'SHA-256'],
@@ -14,6 +14,8 @@ const certificates = new Set(['parseCertificate', 'Certificate.parse']);
 const signedCertificates = new Set(['createCertificate', 'createSelfSignedCertificate', 'Certificate.create', 'Certificate.createSelfSigned']);
 const top = [...generation, ...publicKeys, ...privateKeys, ...certificates, ...signedCertificates];
 const auxiliaryCategories = Object.fromEntries([...certificates].map(name => [name, 'certificate']));
+const keyData = new Set(['type', 'size', 'curve', 'comment', 'source']);
+const certificateData = new Set(['serial', 'validFrom', 'validUntil', 'purposes']);
 const nonCrypto = ['Key.isKey', 'PrivateKey.isPrivateKey', 'Certificate.isCertificate'];
 
 const literal = node => stringLiteralValue(unwrapKeyExpression(node));
@@ -127,7 +129,24 @@ function inspect(method, call, trace) {
     return false;
   }
 
-  const complete = trace(call, root, member);
+  function readData({ kind }, use) {
+    let access = use.parent;
+    const fields = kind === 'certificate' ? certificateData
+      : kind === 'private' || kind === 'public' ? keyData : undefined;
+    if (!fields || !ts.isPropertyAccessExpression(access) || access.expression !== use ||
+        access.questionDotToken || !fields.has(access.name.text)) return false;
+    let remaining = 8;
+    while (erasedExpression(access.parent)) {
+      if (--remaining < 0) return false;
+      access = access.parent;
+    }
+    const parent = access.parent;
+    return !((ts.isCallExpression(parent) || ts.isNewExpression(parent) ||
+      ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) && parent.expression === access ||
+      ts.isTaggedTemplateExpression(parent) && parent.tag === access);
+  }
+
+  const complete = trace(call, root, member, readData);
   return { records: complete ? [...records, ...derived] : records, complete };
 }
 

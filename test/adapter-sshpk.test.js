@@ -154,3 +154,21 @@ test('sshpk public entry points attribute all import forms without attributing s
     });
   });
 });
+
+test('sshpk known data fields are reads, never cryptographic operations', async () => {
+  const cases = [
+    [load + "const k=s.parseKey(input); if(k.type !== 'rsa') use(k.size,k.curve,k.comment,k.source);", 'parseKey'],
+    [pk + 'const t=k.type; const n=k.size; const c=k.curve; const note=k.comment; const src=k.source;', 'parsePrivateKey'],
+    [cert + 'const serial=c.serial; const from=c.validFrom; const until=c.validUntil; const purposes=c.purposes;', null],
+    ...['k.type=other;', 'delete k.type;', 'k.size++;', 'k.unknown;', 'k[field];', "k['type'];", 'k.type();', 'new k.type();', 'k.type.value=other;', 'Object.assign(k,options);', 'const t=k.type; use(k);', 'const t=k.type; k.comment=other;'].map(tail => [pk+tail,'parsePrivateKey',true]),
+    ...['c.subjectKey;', 'c.issuerKey;', 'c.validFrom.setTime(value);', 'c.serial[0]=value;', 'delete c.purposes;', 'c.unknown;'].map(tail => [cert+tail,null,true])
+  ];
+  await scanned(cases, report => {
+    cases.forEach(([source, method, warns], i) => {
+      const file = 'f' + i + '.ts';
+      assert.equal(report.semanticSkipped.some(x => x.file === file), Boolean(warns), source);
+      assert.deepEqual(report.operations.filter(x => x.file === file).map(x => x.method), method ? [method] : [], source);
+      if (!method) assert.deepEqual(report.auxiliaryOperations.filter(x => x.file === file).map(x => x.method), ['parseCertificate'], source);
+    });
+  });
+});

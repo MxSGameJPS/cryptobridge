@@ -168,5 +168,6 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
     ...(suspectedTerms.size ? { suspectedTerms: [...suspectedTerms].sort() } : {}),
     ...(nativeCalls.length ? { nativeCalls } : {}),
     ...(nativeCallLimitReached ? { nativeCallLimitReached: true } : {}),
-    ...(adapters.read.size ? { adapterLibraries: [...adapters.read] } : {}) };
+    ...(adapters.read.size ? { adapterLibraries: [...adapters.read] } : {}),
+    ...(adapters.defaultNamespaces.size ? { adapterDefaultNamespaces: [...adapters.defaultNamespaces] } : {}) };
 }

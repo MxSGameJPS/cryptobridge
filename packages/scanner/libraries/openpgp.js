@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { plainOptions, property, stringLiteralValue, unwrapKeyExpression } from '../ast-values.js';
+import { erasedExpression, plainOptions, property, stringLiteralValue, unwrapKeyExpression } from '../ast-values.js';
 
 const purposes = Object.freeze({
   generateKey: 'key-generation',
@@ -9,10 +9,55 @@ const purposes = Object.freeze({
   generateSessionKey: 'key-generation', encryptSessionKey: 'key-management', decryptSessionKeys: 'key-management',
   reformatKey: 'key-management', revokeKey: 'key-management'
 });
-const formatting = ['createMessage', 'readMessage', 'readSignature', 'armor', 'unarmor'];
+const formatting = ['createMessage', 'readMessage', 'readSignature', 'createCleartextMessage', 'readCleartextMessage', 'armor', 'unarmor'];
 const instances = new Set(['readKey', 'readKeys', 'readPrivateKey', 'readPrivateKeys', 'encryptKey', 'decryptKey',
-  'createMessage', 'readMessage', 'readSignature']);
+  'createMessage', 'readMessage', 'readSignature', 'createCleartextMessage', 'readCleartextMessage']);
 const formatted = new Set(['generateKey', 'reformatKey', 'revokeKey', 'encrypt', 'encryptSessionKey', 'sign']);
+
+const optionFields = Object.freeze({
+  encrypt: ['message', 'encryptionKeys', 'signingKeys', 'signature'],
+  decrypt: ['message', 'decryptionKeys', 'verificationKeys', 'signature'],
+  sign: ['message', 'signingKeys'], verify: ['message', 'verificationKeys', 'signature'],
+  encryptKey: ['privateKey'], decryptKey: ['privateKey'], reformatKey: ['privateKey'], revokeKey: ['key'],
+  generateSessionKey: ['encryptionKeys'], encryptSessionKey: ['encryptionKeys'],
+  decryptSessionKeys: ['message', 'decryptionKeys']
+});
+const listFields = new Set(['encryptionKeys', 'signingKeys', 'decryptionKeys', 'verificationKeys']);
+
+// EN: Only a direct, closed options argument of a resolved OpenPGP call consumes an instance.
+// ES: Solo un argumento de opciones cerrado de una llamada OpenPGP resuelta consume una instancia.
+// PT: Só um argumento fechado de opções de uma chamada OpenPGP resolvida consome uma instância.
+function instanceOption(use, targets) {
+  let parent = use.parent;
+  let list = false;
+  if (ts.isArrayLiteralExpression(parent)) {
+    if (parent.elements.length > 64 || !parent.elements.includes(use) || parent.elements.some(ts.isSpreadElement)) return false;
+    list = true;
+    use = parent;
+    let remaining = 8;
+    while (erasedExpression(use.parent)) {
+      if (--remaining < 0) return false;
+      use = use.parent;
+    }
+    parent = use.parent;
+  }
+  if (!(ts.isPropertyAssignment(parent) && parent.initializer === use ||
+      ts.isShorthandPropertyAssignment(parent) && parent.name === use && !parent.objectAssignmentInitializer)) return false;
+  const options = parent.parent;
+  if (!plainOptions(options)) return false;
+  const field = parent.name.text;
+  if (list && !listFields.has(field)) return false;
+  let argument = options;
+  let remaining = 8;
+  while (erasedExpression(argument.parent)) {
+    if (--remaining < 0) return false;
+    argument = argument.parent;
+  }
+  const call = argument.parent;
+  const method = targets.get(call);
+  return Boolean(method && call.arguments.length === 1 && call.arguments[0] === argument &&
+    optionFields[method]?.includes(field));
+}
 
 const literal = node => stringLiteralValue(unwrapKeyExpression(node));
 
@@ -72,5 +117,6 @@ export const openpgp = Object.freeze({
   auxiliaries: Object.freeze(formatting),
   values: Object.freeze(['config']),
   warningOnly: true,
+  instanceOption,
   inspect
 });
