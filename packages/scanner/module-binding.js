@@ -14,7 +14,7 @@ function moduleName(node, allowed) {
 export function requireModule(checker, expression, allowed = modules) {
   if (!expression || !ts.isCallExpression(expression) ||
       !ts.isIdentifier(expression.expression) || expression.expression.text !== 'require' ||
-      checker.getSymbolAtLocation(expression.expression)?.declarations?.length ||
+      locallyDeclared(checker.getSymbolAtLocation(expression.expression)) ||
       expression.questionDotToken || expression.arguments.length !== 1) return;
   const name = expression.arguments[0];
   if (ts.isStringLiteral(name) && allowed.has(name.text)) return name.text;
@@ -98,12 +98,13 @@ function hasGlobalThisDeclaration(source) {
   return found;
 }
 
-// EN: `declare` variables and `declare global` describe a global value; they create no local one.
-// ES: Las variables `declare` y `declare global` describen un valor global; no crean uno local.
-// PT: Variáveis `declare` e `declare global` descrevem um valor global; elas não criam um valor local.
+// EN: `declare` variables or functions and `declare global` describe a global value; they create no local one.
+// ES: Las variables o funciones `declare` y `declare global` describen un valor global; no crean uno local.
+// PT: Variáveis ou funções `declare` e `declare global` descrevem um valor global; elas não criam um valor local.
 function describesGlobal(node) {
-  return ts.isVariableDeclaration(node) && (Boolean(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Ambient) ||
-    Boolean(node.parent.parent?.parent?.parent?.flags & ts.NodeFlags.GlobalAugmentation));
+  const statement = ts.isVariableDeclaration(node) ? node.parent.parent : ts.isFunctionDeclaration(node) && !node.body ? node : undefined;
+  return Boolean(statement) && (Boolean(ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Ambient) ||
+    Boolean(statement.parent?.parent?.flags & ts.NodeFlags.GlobalAugmentation));
 }
 
 // EN: In JavaScript, TypeScript lists writes such as `crypto.x = y` as declarations; they declare no local name.

@@ -78,6 +78,44 @@ test('an ambient declaration of crypto describes the global handle, not a local 
   }
 });
 
+test('an ambient declaration of require loads libraries like the Node.js require', async () => {
+  const hash = "const c = require('crypto'); c.createHash('sha256');", any = 'declare const require: any; ';
+  const escape = 'crypto-binding-escape', unresolved = 'crypto-acquisition-unresolved';
+  const jwt = "const j = require('jsonwebtoken'); j.sign(a, k, { algorithm: 'HS256' });";
+  const bcrypt = "const b = require('bcryptjs'); b.hash(p, 10);", version = 'crypto-library-version-unverified';
+  const cases = [
+    ...['const', 'let', 'var'].map(kind => ['declare ' + kind + ' require: any; ' + hash, 1]),
+    ['declare function require(name: string): any; ' + hash, 1],
+    ['export {}; declare global { var require: any } ' + hash, 1],
+    ['export {}; declare global { function require(name: string): any } ' + hash, 1],
+    [any + "const { createHash } = require('crypto'); createHash('sha256');", 1],
+    [any + "require('crypto').createHash('sha256');", 1],
+    [any + "const c = require('crypto'); c.createHash = r; c.createHash('sha256');", 1, escape],
+    [any + 'require(name);', 0, unresolved],
+    [jwt, 1], [any + jwt, 1], [bcrypt, 1, version], [any + bcrypt, 1, version],
+    ['const require = make(); ' + hash, 0],
+    ['function require(name: string): any { return name } ' + hash, 0],
+    ['function require(name: string): any; function require(name: any) { return name } ' + hash, 0],
+    ['function f(require: any) { ' + hash + ' }', 0],
+    ["import require from './own.js'; " + hash, 0],
+    ["declare module 'own' { const require: any } import { require } from 'own'; " + hash, 0],
+    ["import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); " + hash, 0, unresolved]
+  ];
+  const root = await mkdtemp(join(tmpdir(), 'cryptobridge-ambient-require-'));
+  try {
+    await writeFile(join(root, 'package.json'), '{}');
+    await Promise.all(cases.map(([source], index) => writeFile(join(root, 'f' + index + '.ts'), source)));
+    const report = await scan(root);
+    cases.forEach(([source, count, reason], index) => {
+      const own = list => list.filter(item => item.file === 'f' + index + '.ts');
+      assert.equal(own(report.operations).length, count, source);
+      assert.deepEqual(own(report.semanticSkipped).map(item => item.reason), reason ? [reason] : [], source);
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('R3-01 original escape fixtures remain inconclusive or definitively blocked when recovered', async t => {
   const root = await mkdtemp(join(tmpdir(), 'cryptobridge-escape-'));
   try {
