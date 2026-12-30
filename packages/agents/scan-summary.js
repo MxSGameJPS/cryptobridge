@@ -1,6 +1,7 @@
 import { unavailable } from './workspace.js';
 import { apiClassification } from '../scanner/crypto-api-catalog.js';
 import { countCallSites } from '../core/call-sites.js';
+import { auxiliaryCategory } from '../scanner/libraries/index.js';
 
 const maxEntries = 2048;
 const maxEvidence = 2048;
@@ -47,7 +48,8 @@ export function summarizeRestrictedScan(scan) {
       if (!record(item) || typeof item.file !== 'string' || !Number.isSafeInteger(item.line) || item.line < 1 ||
           !Number.isSafeInteger(item.column) || item.column < 1 || typeof item.library !== 'string' ||
           typeof item.method !== 'string' || typeof item.category !== 'string' ||
-          apiClassification(item.library, item.method)?.category !== item.category) return unavailable();
+          (apiClassification(item.library, item.method)?.category ??
+            auxiliaryCategory(item.library, item.method)) !== item.category) return unavailable();
     }
     for (const item of findings) {
       if (!record(item) || item.confidence !== 'lexical') return unavailable();

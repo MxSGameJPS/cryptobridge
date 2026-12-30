@@ -300,7 +300,7 @@ async function scanInternal(root, options, authorizedScope) {
       if (onProgress) progress('analyze', ++analyzed, sources.size);
     }
   }
-  await verifyAdapterVersions({ scope, operations, reads: adapterReads, semanticSkipped, sources: sourceEvidence, restricted, expired, deadline });
+  await verifyAdapterVersions({ scope, operations, auxiliaryOperations, reads: adapterReads, semanticSkipped, sources: sourceEvidence, restricted, expired, deadline });
   const unstable = await revalidateSources(scope, sourceEvidence, directoryEvidence, expired, restricted);
   if (unstable.length) {
     coverage.truncated = true;

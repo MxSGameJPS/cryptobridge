@@ -72,11 +72,16 @@ export function analyzeSource(file, source, lookup, maxOperations = 2000, maxNat
     if (suspected) suspectedTerms.add(suspected);
     if (library && !adapters.silent.has(node)) libraries.add(library);
     const adapted = adapters.calls.get(node);
+    const generated = adapters.auxiliary.get(node);
+    if (generated) {
+      if (auxiliaryOperations.length >= maxAuxiliaryOperations) auxiliaryOperationsTruncated = true;
+      else auxiliaryOperations.push({ ...sourcePosition(context, node), ...generated });
+    }
     for (const record of adapted ?? []) {
       if (operations.length >= maxOperations) return { operations, auxiliaryOperations, auxiliaryOperationsTruncated, status: 'operation-limit' };
       operations.push(adapterOperation(sourcePosition(context, node), record));
     }
-    if (!adapted && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
+    if (!adapted && !generated && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
       const call = ts.isCallExpression(node);
       const binding = call ? (callee(context, node.expression) ?? joseGeneralBinding(context, node.expression)) : newCallBinding(context, node);
       const operation = call && binding && argumentsFor(context, binding, node.arguments);
