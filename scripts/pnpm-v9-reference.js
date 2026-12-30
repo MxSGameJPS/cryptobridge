@@ -15,12 +15,14 @@ const sha256 = createHash('sha256').update(source).digest('hex');
 assert.equal(sha256, '5a448f5a8f428fa77acdc83d7bd56ef23576a36342283842076b0a5a8b9e2901');
 
 const expected = [
+  ['apache-md5', '1.1.8'],
   ['bcryptjs', '2.4.3'],
   ['cookie-signature', '1.0.6'],
   ['jsonwebtoken', '9.0.0'],
   ['jwa', '1.4.1'],
   ['jws', '3.2.2'],
-  ['tweetnacl', '0.14.5']
+  ['tweetnacl', '0.14.5'],
+  ['unix-crypt-td-js', '1.1.4']
 ];
 
 const root = await mkdtemp(join(tmpdir(), 'cryptobridge-pnpm-reference-'));

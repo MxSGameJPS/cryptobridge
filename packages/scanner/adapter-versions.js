@@ -4,7 +4,7 @@ import { performance } from 'node:perf_hooks';
 import { adapterEvidence } from '../inventory/index.js';
 import { collectAdapterEvidence } from '../inventory/adapter-lockfiles.js';
 import { matchesWorkspace } from '../inventory/workspaces.js';
-import { exactVersion, supportedVersion, compareVersions } from './libraries/index.js';
+import { adapters, exactVersion, supportedVersion, compareVersions } from './libraries/index.js';
 import { boundedLibraries } from './library-coverage.js';
 import { adapterRecords } from './adapter-usage.js';
 
@@ -87,7 +87,7 @@ function confirmed(operation, versions) {
   const { file, line, column, library, method, purpose, confidence, part } = operation;
   return {
     file, line, column, library, method, purpose,
-    ...(conditional ? { algorithm: null, possibleAlgorithms: [algorithm], possibleAlgorithmsIncomplete: false }
+    ...(conditional && algorithm !== null ? { algorithm: null, possibleAlgorithms: [algorithm], possibleAlgorithmsIncomplete: false }
       : { algorithm, ...(parameters ? { parameters: { ...parameters } } : {}) }),
     libraryVersion: { status: 'verified', ...(versions.length === 1
       ? { version: versions[0] } : { versions: versions.slice(0, 16) }) },
@@ -110,10 +110,13 @@ function addReason(semanticSkipped, entries, file, reason, names) {
 // EN: `reads` lists files that load an adapter library, so auxiliary-only files are checked too.
 // ES: `reads` lista los archivos que cargan una biblioteca con adaptador, para comprobar también los de solo auxiliares.
 // PT: `reads` lista os arquivos que carregam biblioteca com adaptador, para conferir também os só de auxiliares.
-export async function verifyAdapterVersions({ scope, operations, reads = [], semanticSkipped, sources, restricted, expired, deadline }) {
+export async function verifyAdapterVersions({ scope, operations, auxiliaryOperations = [], reads = [], semanticSkipped,
+  sources, restricted, expired, deadline }) {
   const adapted = operations.filter(operation => operation.libraryVersion);
-  if (!adapted.length && !reads.length) return;
-  const packages = [...new Set([...adapted.map(operation => operation.library), ...reads.flatMap(read => read.libraries)])].sort();
+  const auxiliary = auxiliaryOperations.filter(item => adapters.has(item.library));
+  if (!adapted.length && !reads.length && !auxiliary.length) return;
+  const packages = [...new Set([...[...adapted, ...auxiliary].map(item => item.library),
+    ...reads.flatMap(read => read.libraries)])].sort();
   const evidence = await evidenceFor(scope, packages, { restricted, expired, deadline });
   for (const [path, digest, limit] of evidence?.digests ?? []) sources.set(path, { digest, limit });
   const decisions = new Map();
@@ -147,6 +150,15 @@ export async function verifyAdapterVersions({ scope, operations, reads = [], sem
   }
   operations.length = 0;
   for (const operation of kept) operations.push(operation);
+  // EN: An auxiliary of a library with adapter is listed only for a verified version.
+  // ES: Un auxiliar de una biblioteca con adaptador solo se lista con versión verificada.
+  // PT: Auxiliar de biblioteca com adaptador só é listado com versão verificada.
+  const listed = [];
+  for (const item of auxiliaryOperations) {
+    if (!adapters.has(item.library) || (await decide(item.file, item.library, item.method)).status === 'verified') listed.push(item);
+  }
+  auxiliaryOperations.length = 0;
+  for (const item of listed) auxiliaryOperations.push(item);
   const entries = new Map(semanticSkipped.map(entry => [entry.file, entry]));
   for (const [file, byReason] of reasons) {
     for (const [reason, names] of byReason) addReason(semanticSkipped, entries, file, reason, names);
