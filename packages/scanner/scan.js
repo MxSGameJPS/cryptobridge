@@ -278,7 +278,9 @@ async function scanInternal(root, options, authorizedScope) {
       for (const operation of semantic.operations) operations.push(operation);
       for (const item of semantic.auxiliaryOperations ?? []) auxiliaryOperations.push(item);
       if (semantic.auxiliaryOperationsTruncated) auxiliaryOperationsTruncated = true;
-      if (semantic.adapterLibraries) adapterReads.push({ file, libraries: semantic.adapterLibraries });
+      if (semantic.adapterLibraries || semantic.adapterDefaultNamespaces) adapterReads.push({
+        file, libraries: semantic.adapterLibraries ?? [], defaultNamespaces: semantic.adapterDefaultNamespaces ?? []
+      });
       if (semantic.status === 'parsed') {
         coverage.filesParsed++;
         const libraries = semantic.unsupportedLibraries;

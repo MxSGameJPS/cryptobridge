@@ -55,7 +55,10 @@ function adaptedSource(name, props, curve) {
   const hash = props.get('configured-hash');
   if (purpose === 'mac' && hash) return hash === 'SHA-1' ? ['notp', 'totp.gen'] : ['cookie-signature', 'sign'];
   if (purpose === 'password-hashing' && hash) return ['password-hash', 'generate'];
-  if (curve && name === 'ECDSA') return ['web-push', 'getVapidHeaders'];
+  if (!curve && hash && ['ECDSA', 'Ed25519'].includes(name) && ['signature', 'verification'].includes(purpose))
+    return ['sshpk', purpose === 'signature' ? 'createSign' : 'createVerify'];
+  if (curve && name === 'ECDSA') return purpose === 'key-generation'
+    ? ['sshpk', 'generatePrivateKey'] : ['web-push', 'getVapidHeaders'];
   if (curve && name === 'ECDH') return curve === 'P-256' ? ['web-push', 'encrypt'] : ['nostr-tools', 'nip04.encrypt'];
   if (curve && name === 'Schnorr') return ['nostr-tools', purpose === 'verification' ? 'verifyEvent' : 'finalizeEvent'];
 }
@@ -69,7 +72,9 @@ function componentCount(component) {
   if (n === 0) throw new Error('Empty component');
   const nativeDsa = props.has('dsa-modulus-length-bits') || props.has('dsa-divisor-length-bits');
   const nativeRsa = props.has('rsa-padding');
-  const curve = ({ secp256r1: 'P-256', secp256k1: 'secp256k1' })[component.cryptoProperties?.algorithmProperties?.curve];
+  const sshpkGeneration = component.name === 'ECDSA' && props.get('purpose') === 'key-generation';
+  const curve = (sshpkGeneration ? { secp256r1: 'nistp256', secp384r1: 'nistp384', secp521r1: 'nistp521' }
+    : { secp256r1: 'P-256', secp256k1: 'secp256k1' })[component.cryptoProperties?.algorithmProperties?.curve];
   const adapted = adaptedSource(component.name, props, curve);
   const operation = {
     file: 'redacted', confidence: 'static-call', algorithm: component.name,
@@ -80,6 +85,7 @@ function componentCount(component) {
       signature: 'sign', verification: 'verify'
     })[props.get('purpose')] : undefined,
     algorithmRole: props.has('allowlist-count') ? 'allowlist' : 'operation',
+    ...(adapted?.[0] === 'sshpk' ? { libraryVersion: { status: 'verified', version: '1.18.0' } } : {}),
     parameters: {
       parameterSetIdentifier: component.cryptoProperties?.algorithmProperties?.parameterSetIdentifier,
       modulusLength: Number(props.get(nativeDsa ? 'dsa-modulus-length-bits' : 'rsa-modulus-length-bits')),

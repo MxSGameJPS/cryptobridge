@@ -116,7 +116,7 @@ export async function verifyAdapterVersions({ scope, operations, auxiliaryOperat
   const auxiliary = auxiliaryOperations.filter(item => adapters.has(item.library));
   if (!adapted.length && !reads.length && !auxiliary.length) return;
   const packages = [...new Set([...[...adapted, ...auxiliary].map(item => item.library),
-    ...reads.flatMap(read => read.libraries)])].sort();
+    ...reads.flatMap(read => [...read.libraries, ...(read.defaultNamespaces ?? [])])])].sort();
   const evidence = await evidenceFor(scope, packages, { restricted, expired, deadline });
   for (const [path, digest, limit] of evidence?.digests ?? []) sources.set(path, { digest, limit });
   const decisions = new Map();
@@ -143,10 +143,11 @@ export async function verifyAdapterVersions({ scope, operations, auxiliaryOperat
     }
     const decision = await decide(operation.file, operation.library, adapterRecords.get(operation).interval);
     if (decision.status === 'verified') kept.push(confirmed(operation, decision.versions));
-    else if (decision.status === 'unverified') kept.push(operation);
+    else if (decision.status === 'unverified' && !adapters.get(operation.library)?.warningOnly) kept.push(operation);
   }
-  for (const { file, libraries } of reads) {
+  for (const { file, libraries, defaultNamespaces = [] } of reads) {
     for (const library of libraries) await decide(file, library);
+    for (const library of defaultNamespaces) await decide(file, library, adapters.get(library).defaultNamespaceInterval);
   }
   operations.length = 0;
   for (const operation of kept) operations.push(operation);

@@ -19,7 +19,7 @@ export interface Operation extends SourceLocation {
   method: string;
   purpose: string;
   algorithmRole?: 'allowlist';
-  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; divisorLength?: number; rsaPadding?: 'RSA_PKCS1_PADDING' | 'RSA_PKCS1_OAEP_PADDING' | 'RSA_NO_PADDING'; jweSuite?: string; joseAlgorithm?: string; curve?: 'P-256' | 'secp256k1'; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512' | 'MD5'; rsaScheme?: 'RSA-PSS' | 'RSA-OAEP' | 'RSASSA-PKCS1-v1_5' };
+  parameters?: { parameterSetIdentifier?: string; modulusLength?: number; divisorLength?: number; rsaPadding?: 'RSA_PKCS1_PADDING' | 'RSA_PKCS1_OAEP_PADDING' | 'RSA_NO_PADDING'; jweSuite?: string; joseAlgorithm?: string; curve?: 'P-256' | 'secp256k1' | 'nistp256' | 'nistp384' | 'nistp521'; configuredHash?: 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512' | 'MD5'; rsaScheme?: 'RSA-PSS' | 'RSA-OAEP' | 'RSASSA-PKCS1-v1_5' };
   valueSources?: string[];
   /** Present only for operations of version-checked library adapters. */
   libraryVersion?: { status: 'verified'; version?: string; versions?: string[] } | { status: 'unverified' };

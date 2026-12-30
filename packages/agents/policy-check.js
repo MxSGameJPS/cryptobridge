@@ -28,6 +28,7 @@ function evidence(item, parameterPolicy = false) {
   const configuredHash = parameters?.configuredHash;
   return { file: item.file, line: item.line, column: item.column, algorithm: item.algorithm,
     confidence: item.confidence, purpose: item.purpose, context: item.context, fileRole: item.fileRole,
+    ...(parameters && item.library === 'sshpk' ? { libraryVersion: item.libraryVersion } : {}),
     ...(parameterPolicy && item.confidence === 'static-call' ? {
       library: item.library, method: item.method,
       ...(item.algorithmRole === 'allowlist' ? { algorithmRole: 'allowlist' } : {}),

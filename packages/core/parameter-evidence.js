@@ -3,7 +3,7 @@ import { joseFamily } from './jose-evidence.js';
 
 const otp = ['hotp.gen', 'hotp.verify', 'totp.gen', 'totp.verify'];
 const otpauth = ['HOTP.generate', 'HOTP.validate', 'TOTP.generate', 'TOTP.validate'];
-const passwordHashes = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'MD5'];
+const literalHashes = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'MD5'];
 
 const nip59 = ['nip59.createSeal', 'nip59.createWrap', 'nip59.wrapEvent'];
 const shared = [...nip59, 'nip59.unwrapEvent'];
@@ -23,7 +23,7 @@ function adapterEvidence(library, method, purpose, name, hash, curve) {
       library === 'otpauth' && name === 'HMAC' && purpose === 'mac' && otpauth.includes(method) &&
       ['SHA-1', 'SHA-256'].includes(hash) ||
       library === 'password-hash' && name === 'HMAC' && purpose === 'password-hashing' && method === 'generate' &&
-      passwordHashes.includes(hash)) return { configuredHash: hash };
+      literalHashes.includes(hash)) return { configuredHash: hash };
   if (library === 'nostr-tools' && nostr[purpose + ' ' + name]?.includes(method)) {
     if (name === 'ECDH') return curve === 'secp256k1' ? { curve } : undefined;
     if (hash !== 'SHA-256') return;
@@ -78,7 +78,16 @@ export function staticParameterEvidence(operation) {
       (operation.method === 'publicEncrypt' && purpose === 'encryption' ||
        operation.method === 'privateDecrypt' && purpose === 'decryption') &&
       ['RSA_PKCS1_PADDING', 'RSA_PKCS1_OAEP_PADDING', 'RSA_NO_PADDING'].includes(padding)) return { rsaPadding: padding };
+  const curve = operation.parameters?.curve;
   const configuredHash = operation.parameters?.configuredHash;
+  if (library === 'sshpk' && operation.algorithmRole !== 'allowlist' &&
+      operation.libraryVersion?.status === 'verified' && operation.libraryVersion.version === '1.18.0') {
+    if (name === 'ECDSA' && purpose === 'key-generation' && ['generatePrivateKey', 'PrivateKey.generate'].includes(operation.method) &&
+        ['nistp256', 'nistp384', 'nistp521'].includes(curve)) return { curve };
+    if ([null, 'ECDSA', 'Ed25519'].includes(name) && literalHashes.includes(configuredHash) &&
+        (operation.method === 'createSign' && purpose === 'signature' ||
+         operation.method === 'createVerify' && purpose === 'verification')) return { configuredHash };
+  }
   if (library === 'cookie-signature' && name === 'HMAC' && purpose === 'mac' && operation.algorithmRole !== 'allowlist' &&
       ['sign', 'unsign'].includes(operation.method) && configuredHash === 'SHA-256') return { configuredHash };
   const adapted = operation.algorithmRole !== 'allowlist' &&

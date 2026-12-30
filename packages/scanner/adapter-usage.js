@@ -5,7 +5,7 @@ import { erasedExpression } from './ast-values.js';
 import { unchangedVar } from './var-binding.js';
 import { aliasNames, boundNames, written } from './adapter-writes.js';
 import { ambient } from './library-coverage.js';
-import { instanceCalls } from './adapter-instances.js';
+import { instanceCalls, traceInstance } from './adapter-instances.js';
 import { constant } from './constant-value.js';
 import { evidenceState } from './key-evidence.js';
 
@@ -13,7 +13,7 @@ const maxNodes = 100000;
 // EN: Bare words would match unrelated names.
 // ES: Las palabras sueltas coinciden con otros nombres.
 // PT: Palavras soltas casam com outros nomes.
-const mention = /['"`](?:apache-md5|otpauth|unix-crypt-td-js|bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
+const mention = /['"`](?:sshpk|openpgp|apache-md5|otpauth|unix-crypt-td-js|bcrypt|bcryptjs|cookie-signature|notp|password-hash|radius|web-push|nostr-tools(?:\/(?:pure|nip04|nip44|nip59))?)['"`]/;
 // EN: Unconfirmed parameters stay off the report.
 // ES: Parámetros sin confirmar no van al informe.
 // PT: Parâmetros não confirmados não vão ao relatório.
@@ -58,7 +58,8 @@ export function adapterUsage(context, file, source) {
   const silent = new Set();
   const read = new Set();
   const auxiliary = new Map();
-  const usage = { calls, silent, read, auxiliary };
+  const defaultNamespaces = new Set();
+  const usage = { calls, silent, read, auxiliary, defaultNamespaces };
   const { parsed, checker } = context;
   if (!mention.test(source)) return usage;
 
@@ -102,6 +103,11 @@ export function adapterUsage(context, file, source) {
   }
 
   let complete = !dynamic;
+  const traceBudget = { remaining: 20000 };
+  const configured = new Set();
+  const targets = new Map();
+  const deferred = [];
+  let currentLoad;
   const text = expression => {
     const value = constant(context, expression, evidenceState());
     return typeof value === 'string' ? value : undefined;
@@ -116,6 +122,34 @@ export function adapterUsage(context, file, source) {
       ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
     })));
     return true;
+  }
+
+  function readCall(library, method, call, defaultNamespace = false) {
+    const adapter = entries.get(library);
+    if (!adapter.inspect) return record(library, method, call) && instanceUnused(library, method, call);
+    const result = adapter.inspect(method, call, (start, state, visit, consume) => {
+      if (adapter.instanceOption) {
+        deferred.push({ load: currentLoad, start, state, visit, consume: (_, use) => adapter.instanceOption(use, targets) });
+        return true;
+      }
+      return traceInstance(context, start, references, traceBudget, state, visit, consume);
+    }, configured.has(adapter.library));
+    if (!result) return false;
+    const interval = defaultNamespace && adapter.defaultNamespaceInterval;
+    if (adapter.instanceOption && result.complete) targets.set(call, method);
+    if (interval) defaultNamespaces.add(adapter.library);
+    const byCall = new Map();
+    for (const { node, category, ...spec } of result.records) {
+      if (category) auxiliary.set(node, { library: adapter.library, method: spec.method, category });
+      else {
+        if (!byCall.has(node)) byCall.set(node, []);
+        byCall.get(node).push({ ...spec, library: adapter.library, interval: interval || spec.method });
+      }
+    }
+    for (const [node, parts] of byCall) calls.set(node, parts.map((part, index) => ({
+      ...part, ...(parts.length > 1 ? { part: { index: index + 1, total: parts.length } } : {})
+    })));
+    return result.complete;
   }
 
   // EN: An instance that cannot be followed keeps the warning and reports none of its calls.
@@ -133,7 +167,7 @@ export function adapterUsage(context, file, source) {
     return Boolean(found) && !kind.warn;
   }
 
-  function memberUse(library, node, group) {
+  function memberUse(library, node, group, defaultNamespace = false) {
     const parent = node.parent;
     if (group && ts.isNewExpression(parent) && parent.expression === node) return construct(library, group, parent);
     const direct = !group && Object.hasOwn(entries.get(library).operations, 'default') && operationCall(node);
@@ -141,12 +175,12 @@ export function adapterUsage(context, file, source) {
     const member = parent && memberAccess(parent);
     if (!member || member.receiver !== node || member.name.includes('.')) return false;
     if (!group) {
-      if (grouped(library, member.name)) return memberUse(library, parent, member.name);
+      if (grouped(library, member.name)) return memberUse(library, parent, member.name, defaultNamespace);
       if (isValue(library, member.name)) return valueRead(parent);
     }
     const call = operationCall(parent);
     const method = group ? group + '.' + member.name : member.name;
-    return Boolean(call) && record(library, method, call) && instanceUnused(library, method, call);
+    return Boolean(call) && readCall(library, method, call, defaultNamespace);
   }
 
   // EN: A parsed URI yields an unknown type and hash, so any generate or validate on it warns.
@@ -157,7 +191,7 @@ export function adapterUsage(context, file, source) {
     return instanceCalls(context, call, references, unresolved)?.length === 0;
   }
 
-  function bound(library, name, declaration, kind, method) {
+  function bound(library, name, declaration, kind, method, defaultNamespace = false) {
     const symbol = checker.getSymbolAtLocation(name);
     let uses = 0;
     for (const ref of references.get(symbol) ?? []) {
@@ -165,12 +199,12 @@ export function adapterUsage(context, file, source) {
       uses++;
       if (kind !== 'import' && ref.getStart() < declaration.getStart()) { complete = false; continue; }
       if (method === undefined || grouped(library, method)) {
-        if (!memberUse(library, ref, method)) complete = false;
+        if (!memberUse(library, ref, method, defaultNamespace)) complete = false;
       } else if (isValue(library, method)) {
         if (!valueRead(ref)) complete = false;
       } else {
         const call = operationCall(ref);
-        if (!call || !record(library, method, call)) complete = false;
+        if (!call || !(entries.get(library).inspect ? readCall(library, method, call, defaultNamespace) : record(library, method, call))) complete = false;
       }
     }
     return uses;
@@ -193,14 +227,14 @@ export function adapterUsage(context, file, source) {
     if (!clause) { complete = false; return; }
     if (clause.isTypeOnly) return;
     const names = [];
-    if (clause.name) names.push([clause.name]);
+    if (clause.name) names.push([clause.name, undefined, true]);
     const named = clause.namedBindings;
     if (named && ts.isNamespaceImport(named)) names.push([named.name]);
     else if (named) {
       for (const element of named.elements) {
         if (element.isTypeOnly) continue;
         const imported = (element.propertyName ?? element.name).text;
-        if (imported === 'default') names.push([element.name]);
+        if (imported === 'default') names.push([element.name, undefined, true]);
         else {
           if (!listed(library, imported)) complete = false;
           if (!imported.includes('.')) names.push([element.name, imported]);
@@ -209,7 +243,7 @@ export function adapterUsage(context, file, source) {
     }
     if (exported(node)) complete = false;
     let uses = 0;
-    for (const [name, method] of names) uses += bound(library, name, node, 'import', method);
+    for (const [name, method, defaultNamespace] of names) uses += bound(library, name, node, 'import', method, defaultNamespace);
     // EN: One unused specifier beside used ones changes nothing; a declaration with no use at all still warns.
     // ES: Un especificador sin uso junto a otros usados no cambia nada; una declaración sin ningún uso avisa.
     // PT: Um especificador sem uso ao lado de usados não muda nada; uma declaração sem uso algum avisa.
@@ -257,7 +291,18 @@ export function adapterUsage(context, file, source) {
   // EN: Every binding of a library shares one object, so one write invalidates all of them in the file.
   // ES: Todos los enlaces de una biblioteca comparten un objeto, así que una escritura invalida todos en el archivo.
   // PT: Todas as ligações de uma biblioteca compartilham um objeto, então uma escrita invalida todas no arquivo.
-  function changes(node) {
+  function changes(node, library) {
+    const adapter = entries.get(library);
+    const configuration = adapter.configuration;
+    function configAccess(use) {
+      if (!configuration) return false;
+      const member = memberAccess(use.parent);
+      if (member?.receiver === use && member.name === configuration) {
+        configured.add(adapter.library);
+        return true;
+      }
+      return false;
+    }
     let names = [];
     if (ts.isImportDeclaration(node)) {
       const clause = node.importClause;
@@ -268,6 +313,7 @@ export function adapterUsage(context, file, source) {
     else {
       let use = node;
       while (ts.isParenthesizedExpression(use.parent) || ts.isAwaitExpression(use.parent)) use = use.parent;
+      if (configAccess(use)) return false;
       if (written(checker, use)) return true;
       names = aliasNames(use);
     }
@@ -280,8 +326,14 @@ export function adapterUsage(context, file, source) {
       const symbol = checker.getSymbolAtLocation(name);
       if (seen.has(symbol)) continue;
       seen.add(symbol);
+      const declaration = symbol?.declarations?.[0];
+      if (configuration && declaration && (ts.isImportSpecifier(declaration) || ts.isBindingElement(declaration)) &&
+          (declaration.propertyName ?? declaration.name).text === configuration) {
+        configured.add(adapter.library);
+        continue;
+      }
       for (const ref of references.get(symbol) ?? []) {
-        if (ref === name) continue;
+        if (ref === name || configAccess(ref)) continue;
         if (written(checker, ref)) return true;
         names.push(...aliasNames(ref));
       }
@@ -291,12 +343,18 @@ export function adapterUsage(context, file, source) {
 
   const changed = new Set();
   const loaded = new Map();
+  const loadLibrary = node => ts.isImportDeclaration(node) ? node.moduleSpecifier.text
+    : ts.isImportEqualsDeclaration(node) ? node.moduleReference.expression.text : loadedName(checker, node);
   for (const node of loads) {
-    const library = ts.isImportDeclaration(node) ? node.moduleSpecifier.text
-      : ts.isImportEqualsDeclaration(node) ? node.moduleReference.expression.text : loadedName(checker, node);
+    const library = loadLibrary(node);
+    const entry = entries.get(library);
+    if (changes(node, library) || dynamic && entry.inspect) changed.add(entry.library);
+  }
+  for (const node of loads) {
+    const library = loadLibrary(node);
     const { library: name } = entries.get(library);
-    if (changes(node)) changed.add(name);
     complete = !dynamic;
+    currentLoad = node;
     if (ts.isImportDeclaration(node)) importDeclaration(node);
     else if (ts.isImportEqualsDeclaration(node)) {
       if (node.isTypeOnly) continue;
@@ -304,6 +362,9 @@ export function adapterUsage(context, file, source) {
       if (!bound(node.moduleReference.expression.text, node.name, node, 'import')) complete = false;
     } else if (!loadExpression(library, node)) complete = false;
     if (complete) loaded.set(node, name);
+  }
+  for (const { load, start, state, visit, consume } of deferred) {
+    if (!traceInstance(context, start, references, traceBudget, state, visit, consume)) loaded.delete(load);
   }
   for (const [node, library] of loaded) {
     if (changed.has(library)) continue;
